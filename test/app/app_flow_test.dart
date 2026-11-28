@@ -20,7 +20,7 @@ void main() {
     final app = TestApp();
     await app.pump(tester);
     expect(app.location, '/login');
-    expect(find.text('ברוכים השבים. התחברו כדי להמשיך לסטודיו.'), findsOneWidget);
+    expect(find.text('ברוכים השבים. נשלח קוד חד-פעמי לאימייל שלכם.'), findsOneWidget);
   });
 
   testWidgets('a remembered session with finished onboarding lands on home', (tester) async {

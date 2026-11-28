@@ -5,10 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/session_controller.dart';
 import '../core/routing/route_guard.dart';
-import '../features/auth/screens/forgot_password_screen.dart';
 import '../features/auth/screens/invite_screen.dart';
 import '../features/auth/screens/login_screen.dart';
-import '../features/auth/screens/reset_password_screen.dart';
 import '../features/auth/screens/setup_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/shell/app_shell.dart';
@@ -47,8 +45,6 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Paths.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Paths.setup, builder: (_, _) => const SetupScreen()),
       GoRoute(path: Paths.login, builder: (_, _) => const LoginScreen()),
-      GoRoute(path: Paths.forgotPassword, builder: (_, _) => const ForgotPasswordScreen()),
-      GoRoute(path: Paths.resetPassword, builder: (_, state) => ResetPasswordScreen(token: state.uri.queryParameters['token'])),
       GoRoute(path: Paths.invite, builder: (_, state) => InviteScreen(token: state.uri.queryParameters['token'])),
       GoRoute(path: Paths.onboarding, builder: (_, _) => const OnboardingScreen()),
       StatefulShellRoute.indexedStack(
@@ -90,8 +86,6 @@ const _utilityPaths = {
   Paths.splash,
   Paths.setup,
   Paths.login,
-  Paths.forgotPassword,
-  Paths.resetPassword,
   Paths.invite,
   Paths.onboarding,
   Paths.playground,

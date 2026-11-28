@@ -4,8 +4,6 @@ abstract final class Paths {
   static const splash = '/splash';
   static const setup = '/setup';
   static const login = '/login';
-  static const forgotPassword = '/forgot-password';
-  static const resetPassword = '/reset-password';
   static const invite = '/invite';
   static const onboarding = '/onboarding';
   static const home = '/home';
@@ -24,8 +22,8 @@ abstract final class Paths {
 }
 
 /// Pages anyone can open, signed in or not, because a mailed link points at them.
-const _linkPaths = {Paths.resetPassword, Paths.invite};
-const _signedOutPaths = {Paths.login, Paths.forgotPassword};
+const _linkPaths = {Paths.invite};
+const _signedOutPaths = {Paths.login};
 
 /// The one place that decides where the user may be. Returns null to stay, or the location to go to.
 ///
@@ -84,6 +82,6 @@ String _withFrom(String page, Uri location, {String? keep}) {
 String? _safeFrom(String? from) {
   if (from == null || !from.startsWith('/') || from.startsWith('//')) return null;
   final path = Uri.parse(from).path;
-  const skipped = {'/', Paths.splash, Paths.setup, Paths.login, Paths.forgotPassword, Paths.home};
+  const skipped = {'/', Paths.splash, Paths.setup, Paths.login, Paths.home};
   return skipped.contains(path) || path.startsWith(Paths.onboarding) ? null : from;
 }

@@ -87,12 +87,12 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**authControllerAcceptInvite**](doc/AuthApi.md#authcontrolleracceptinvite) | **POST** /v1/auth/invite/accept | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerBootstrap**](doc/AuthApi.md#authcontrollerbootstrap) | **POST** /v1/auth/bootstrap | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerBootstrapStatus**](doc/AuthApi.md#authcontrollerbootstrapstatus) | **GET** /v1/auth/bootstrap-status | 
-[*AuthApi*](doc/AuthApi.md) | [**authControllerConfirmPasswordReset**](doc/AuthApi.md#authcontrollerconfirmpasswordreset) | **POST** /v1/auth/password-reset/confirm | 
-[*AuthApi*](doc/AuthApi.md) | [**authControllerLogin**](doc/AuthApi.md#authcontrollerlogin) | **POST** /v1/auth/login | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerLogout**](doc/AuthApi.md#authcontrollerlogout) | **POST** /v1/auth/logout | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerMe**](doc/AuthApi.md#authcontrollerme) | **GET** /v1/auth/me | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerRefresh**](doc/AuthApi.md#authcontrollerrefresh) | **POST** /v1/auth/refresh | Spend a refresh token for a new pair. Each refresh token works once.
-[*AuthApi*](doc/AuthApi.md) | [**authControllerRequestPasswordReset**](doc/AuthApi.md#authcontrollerrequestpasswordreset) | **POST** /v1/auth/password-reset/request | Always answers 204, whether or not the email has an account
+[*AuthApi*](doc/AuthApi.md) | [**authControllerRequestBootstrapCode**](doc/AuthApi.md#authcontrollerrequestbootstrapcode) | **POST** /v1/auth/bootstrap/code | Mail a code to the address that will own the studio
+[*AuthApi*](doc/AuthApi.md) | [**authControllerRequestCode**](doc/AuthApi.md#authcontrollerrequestcode) | **POST** /v1/auth/code | Mail a sign-in code
+[*AuthApi*](doc/AuthApi.md) | [**authControllerVerifyCode**](doc/AuthApi.md#authcontrollerverifycode) | **POST** /v1/auth/code/verify | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerVerifyInvite**](doc/AuthApi.md#authcontrollerverifyinvite) | **POST** /v1/auth/invite/verify | 
 [*ClosuresApi*](doc/ClosuresApi.md) | [**closuresControllerCreate**](doc/ClosuresApi.md#closurescontrollercreate) | **POST** /v1/closures | 
 [*ClosuresApi*](doc/ClosuresApi.md) | [**closuresControllerCreateMany**](doc/ClosuresApi.md#closurescontrollercreatemany) | **POST** /v1/closures/batch | Create many closures in one transaction; ones that already exist are skipped
@@ -186,7 +186,6 @@ Class | Method | HTTP request | Description
 [*StaffApi*](doc/StaffApi.md) | [**staffControllerRemoveAvatar**](doc/StaffApi.md#staffcontrollerremoveavatar) | **DELETE** /v1/staff/{id}/avatar | 
 [*StaffApi*](doc/StaffApi.md) | [**staffControllerResendInvite**](doc/StaffApi.md#staffcontrollerresendinvite) | **POST** /v1/staff/{id}/invite | 
 [*StaffApi*](doc/StaffApi.md) | [**staffControllerSetAvatar**](doc/StaffApi.md#staffcontrollersetavatar) | **PUT** /v1/staff/{id}/avatar | 
-[*StaffApi*](doc/StaffApi.md) | [**staffControllerSetPassword**](doc/StaffApi.md#staffcontrollersetpassword) | **PUT** /v1/staff/{id}/password | 
 [*StaffApi*](doc/StaffApi.md) | [**staffControllerUpdate**](doc/StaffApi.md#staffcontrollerupdate) | **PATCH** /v1/staff/{id} | 
 [*TimeBlocksApi*](doc/TimeBlocksApi.md) | [**timeBlocksControllerCreate**](doc/TimeBlocksApi.md#timeblockscontrollercreate) | **POST** /v1/time-blocks | Block an artist’s time (reserve duty, vacation, a meeting)
 [*TimeBlocksApi*](doc/TimeBlocksApi.md) | [**timeBlocksControllerList**](doc/TimeBlocksApi.md#timeblockscontrollerlist) | **GET** /v1/time-blocks | Blocked time, soonest first; filter by artist and by overlap with a range
@@ -230,6 +229,9 @@ Class | Method | HTTP request | Description
  - [CloseSessionDto](doc/CloseSessionDto.md)
  - [CloseSessionDtoPaymentsInner](doc/CloseSessionDtoPaymentsInner.md)
  - [ClosureDtoOutput](doc/ClosureDtoOutput.md)
+ - [CodeRequestDto](doc/CodeRequestDto.md)
+ - [CodeRequestedDtoOutput](doc/CodeRequestedDtoOutput.md)
+ - [CodeVerifyDto](doc/CodeVerifyDto.md)
  - [ConfirmCancellationDto](doc/ConfirmCancellationDto.md)
  - [ConnectResultDtoOutput](doc/ConnectResultDtoOutput.md)
  - [ConnectionStatusDtoOutput](doc/ConnectionStatusDtoOutput.md)
@@ -274,7 +276,6 @@ Class | Method | HTTP request | Description
  - [InviteVerifyResultDtoOutput](doc/InviteVerifyResultDtoOutput.md)
  - [InviteVerifyResultDtoOutputStaff](doc/InviteVerifyResultDtoOutputStaff.md)
  - [LeadDtoOutput](doc/LeadDtoOutput.md)
- - [LoginDto](doc/LoginDto.md)
  - [MarkLostDto](doc/MarkLostDto.md)
  - [McpActionDtoOutput](doc/McpActionDtoOutput.md)
  - [McpActionDtoOutputDiff](doc/McpActionDtoOutputDiff.md)
@@ -295,8 +296,6 @@ Class | Method | HTTP request | Description
  - [OkDtoOutput](doc/OkDtoOutput.md)
  - [OnboardingGapDtoOutput](doc/OnboardingGapDtoOutput.md)
  - [OpenProjectDtoOutput](doc/OpenProjectDtoOutput.md)
- - [PasswordResetConfirmDto](doc/PasswordResetConfirmDto.md)
- - [PasswordResetRequestDto](doc/PasswordResetRequestDto.md)
  - [PendingActionsCountDtoOutput](doc/PendingActionsCountDtoOutput.md)
  - [PipelineDtoOutput](doc/PipelineDtoOutput.md)
  - [PipelineDtoOutputLeadsWithoutProjectInner](doc/PipelineDtoOutputLeadsWithoutProjectInner.md)
@@ -328,7 +327,6 @@ Class | Method | HTTP request | Description
  - [SessionDtoOutputStaff](doc/SessionDtoOutputStaff.md)
  - [SessionStaffDtoOutput](doc/SessionStaffDtoOutput.md)
  - [SetMediaCategoryDto](doc/SetMediaCategoryDto.md)
- - [SetPasswordDto](doc/SetPasswordDto.md)
  - [StaffDtoOutput](doc/StaffDtoOutput.md)
  - [StartWithTemplateDto](doc/StartWithTemplateDto.md)
  - [StartWithTemplateResultDtoOutput](doc/StartWithTemplateResultDtoOutput.md)

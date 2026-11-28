@@ -109,61 +109,6 @@ class _AppTextFieldState extends State<AppTextField> with _FocusTracking {
   }
 }
 
-/// Password input with the show/hide toggle.
-class AppPasswordField extends StatefulWidget {
-  const AppPasswordField({
-    super.key,
-    this.label = 'סיסמה',
-    this.hint = 'הקלידו סיסמה',
-    this.helper,
-    this.errorText,
-    this.controller,
-    this.onChanged,
-    this.enabled = true,
-  });
-
-  final String label;
-  final String hint;
-  final String? helper;
-  final String? errorText;
-  final TextEditingController? controller;
-  final ValueChanged<String>? onChanged;
-  final bool enabled;
-
-  @override
-  State<AppPasswordField> createState() => _AppPasswordFieldState();
-}
-
-class _AppPasswordFieldState extends State<AppPasswordField> {
-  bool _shown = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return AppTextField(
-      label: widget.label,
-      hint: widget.hint,
-      helper: widget.helper,
-      errorText: widget.errorText,
-      controller: widget.controller,
-      onChanged: widget.onChanged,
-      enabled: widget.enabled,
-      obscureText: !_shown,
-      ltr: true,
-      autofillHints: const [AutofillHints.password],
-      trailing: Pressable(
-        onTap: widget.enabled ? () => setState(() => _shown = !_shown) : null,
-        borderRadius: Radii.full,
-        semanticLabel: _shown ? 'הסתרת סיסמה' : 'הצגת סיסמה',
-        builder: (_, _) => Icon(
-          _shown ? AppIcons.eyeOff : AppIcons.eye,
-          color: widget.enabled ? c.iconSecondary : c.iconDisabled,
-        ),
-      ),
-    );
-  }
-}
-
 /// Multi-line input with a character counter.
 class AppTextArea extends StatefulWidget {
   const AppTextArea({

@@ -113,19 +113,20 @@ void main() {
       await open(app, tester, '/chats');
       expect(app.location, '/login?from=%2Fchats');
       await type(tester, 'אימייל', 'dana@studio.com');
-      await type(tester, 'סיסמה', 'Studio#2026');
-      await tester.tap(button('התחברות'));
+      await tester.tap(button('שליחת קוד'));
+      await settle(tester);
+      await typeCode(tester, '042917');
       await settle(tester);
       await settle(tester);
       expect(app.location, '/chats');
       expect(page(destinations[1]), findsOneWidget);
     });
 
-    testWidgets('a signed-out visitor who opens a reset link at startup lands on it, not on login', (tester) async {
+    testWidgets('a signed-out visitor who opens an invite link at startup lands on it, not on login', (tester) async {
       final app = TestApp();
       await app.pump(tester);
-      await open(app, tester, '/splash?from=%2Freset-password%3Ftoken%3Dabc');
-      expect(app.location, '/reset-password?token=abc');
+      await open(app, tester, '/splash?from=%2Finvite%3Ftoken%3Dabc');
+      expect(app.location, '/invite?token=abc');
     });
 
     testWidgets('a link opened at startup, before the session is known, is kept', (tester) async {

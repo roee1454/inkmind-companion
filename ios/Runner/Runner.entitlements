@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Universal links for the mailed invite and reset-password pages. Not attached to the Xcode target yet:
+	<!-- Universal links for the mailed invite page. Not attached to the Xcode target yet:
 	     Associated Domains needs a paid developer team, and the host is the server's APP_URL. To turn it on,
 	     add the Associated Domains capability in Xcode (it uses this file) and fix the host below. -->
 	<key>com.apple.developer.associated-domains</key>

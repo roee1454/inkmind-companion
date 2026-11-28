@@ -39,7 +39,7 @@ class _InputsSectionState extends State<InputsSection> {
             ],
           ),
         ),
-        const PlayDemo(label: 'סיסמה', child: AppPasswordField(helper: 'לפחות 8 תווים')),
+        const PlayDemo(label: 'קוד חד-פעמי', child: AppCodeField(label: 'קוד אימות', helper: '6 ספרות שנשלחו לאימייל')),
         const PlayDemo(label: 'טלפון', child: AppPhoneField()),
         const PlayDemo(label: 'חיפוש', child: AppSearchField(hint: 'חיפוש לקוחות')),
         const PlayDemo(

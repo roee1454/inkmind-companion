@@ -24,7 +24,7 @@ class BootstrapDto {
 
     required  this.phone,
 
-    required  this.password,
+    required  this.code,
   });
 
   @JsonKey(
@@ -65,13 +65,13 @@ class BootstrapDto {
 
   @JsonKey(
     
-    name: r'password',
+    name: r'code',
     required: true,
     includeIfNull: false,
   )
 
 
-  final String password;
+  final String code;
 
 
 
@@ -82,14 +82,14 @@ class BootstrapDto {
       other.name == name &&
       other.email == email &&
       other.phone == phone &&
-      other.password == password;
+      other.code == code;
 
     @override
     int get hashCode =>
         name.hashCode +
         email.hashCode +
         phone.hashCode +
-        password.hashCode;
+        code.hashCode;
 
   factory BootstrapDto.fromJson(Map<String, dynamic> json) => _$BootstrapDtoFromJson(json);
 

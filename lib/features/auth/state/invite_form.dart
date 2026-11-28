@@ -15,10 +15,10 @@ final inviteCheckProvider = FutureProvider.autoDispose.family<InviteCheck, Strin
 );
 
 class InviteForm extends SubmitNotifier {
-  Future<bool> accept({required String token, required String phone, required String password}) => submit(
-    checks: {'phone': FieldRules.phone(phone), 'password': FieldRules.newPassword(password)},
+  Future<bool> accept({required String token, required String phone}) => submit(
+    checks: {'phone': FieldRules.phone(phone)},
     action: () async {
-      final session = await ref.read(accountRepositoryProvider).acceptInvite(token: token, password: password, phone: phone.trim());
+      final session = await ref.read(accountRepositoryProvider).acceptInvite(token: token, phone: phone.trim());
       await ref.read(sessionProvider.notifier).adopt(session);
     },
   );

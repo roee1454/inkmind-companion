@@ -4,7 +4,7 @@ import '../../../theme/app_theme.dart';
 
 enum StatusIconTone { accent, success, warning, danger }
 
-/// The round icon above a "something happened" message (mail sent, link expired, password changed).
+/// The round icon above a "something happened" message (mail sent, link expired).
 class StatusIcon extends StatelessWidget {
   const StatusIcon({super.key, required this.icon, this.tone = StatusIconTone.accent});
 

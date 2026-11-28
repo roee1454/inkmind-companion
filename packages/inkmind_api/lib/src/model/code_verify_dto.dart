@@ -5,7 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:json_annotation/json_annotation.dart';
 
-part 'login_dto.g.dart';
+part 'code_verify_dto.g.dart';
 
 
 @JsonSerializable(
@@ -14,13 +14,13 @@ part 'login_dto.g.dart';
   disallowUnrecognizedKeys: false,
   explicitToJson: true,
 )
-class LoginDto {
-  /// Returns a new [LoginDto] instance.
-  LoginDto({
+class CodeVerifyDto {
+  /// Returns a new [CodeVerifyDto] instance.
+  CodeVerifyDto({
 
     required  this.email,
 
-    required  this.password,
+    required  this.code,
   });
 
   @JsonKey(
@@ -37,31 +37,31 @@ class LoginDto {
 
   @JsonKey(
     
-    name: r'password',
+    name: r'code',
     required: true,
     includeIfNull: false,
   )
 
 
-  final String password;
+  final String code;
 
 
 
 
 
     @override
-    bool operator ==(Object other) => identical(this, other) || other is LoginDto &&
+    bool operator ==(Object other) => identical(this, other) || other is CodeVerifyDto &&
       other.email == email &&
-      other.password == password;
+      other.code == code;
 
     @override
     int get hashCode =>
         email.hashCode +
-        password.hashCode;
+        code.hashCode;
 
-  factory LoginDto.fromJson(Map<String, dynamic> json) => _$LoginDtoFromJson(json);
+  factory CodeVerifyDto.fromJson(Map<String, dynamic> json) => _$CodeVerifyDtoFromJson(json);
 
-  Map<String, dynamic> toJson() => _$LoginDtoToJson(this);
+  Map<String, dynamic> toJson() => _$CodeVerifyDtoToJson(this);
 
   @override
   String toString() {

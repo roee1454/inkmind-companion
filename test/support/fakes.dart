@@ -37,8 +37,10 @@ class FakeAuthRepository implements AuthRepository {
   bool needsBootstrapAnswer = false;
   Object? needsBootstrapError;
   AuthSession Function(String? token) onRefresh = (_) => sessionOf();
-  Object? loginError;
-  Completer<void>? holdLogin;
+  Object? codeError;
+  Object? verifyError;
+  Completer<void>? holdVerify;
+  int codeWait = 60;
   final calls = <String>[];
 
   @override
@@ -49,10 +51,17 @@ class FakeAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<AuthSession> login({required String email, required String password}) async {
-    calls.add('login');
-    if (holdLogin != null) await holdLogin!.future;
-    if (loginError != null) throw loginError!;
+  Future<int> requestCode(String email) async {
+    calls.add('requestCode:$email');
+    if (codeError != null) throw codeError!;
+    return codeWait;
+  }
+
+  @override
+  Future<AuthSession> verifyCode({required String email, required String code}) async {
+    calls.add('verifyCode:$email|$code');
+    if (holdVerify != null) await holdVerify!.future;
+    if (verifyError != null) throw verifyError!;
     return sessionOf();
   }
 
@@ -84,11 +93,10 @@ class FakeStudioRepository implements StudioRepository {
   }
 }
 
-/// Scripted answers for setup, reset and invites. Set a `*Error` to make that call fail; `gate` holds calls open.
+/// Scripted answers for setup and invites. Set a `*Error` to make that call fail; `gate` holds calls open.
 class FakeAccountRepository implements AccountRepository {
+  Object? bootstrapCodeError;
   Object? bootstrapError;
-  Object? resetRequestError;
-  Object? resetConfirmError;
   Object? acceptError;
   Object? verifyError;
   InviteCheck invite = const InviteCheck.valid(name: 'יעל לוי', email: 'yael@studio.com', role: StaffRole.staff);
@@ -100,25 +108,19 @@ class FakeAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<AuthSession> bootstrap({required String name, required String email, required String phone, required String password}) async {
-    calls.add('bootstrap:$name|$email|$phone');
+  Future<int> requestBootstrapCode(String email) async {
+    calls.add('requestBootstrapCode:$email');
+    await _maybeWait();
+    if (bootstrapCodeError != null) throw bootstrapCodeError!;
+    return 60;
+  }
+
+  @override
+  Future<AuthSession> bootstrap({required String name, required String email, required String phone, required String code}) async {
+    calls.add('bootstrap:$name|$email|$phone|$code');
     await _maybeWait();
     if (bootstrapError != null) throw bootstrapError!;
     return sessionOf();
-  }
-
-  @override
-  Future<void> requestPasswordReset(String email) async {
-    calls.add('requestReset:$email');
-    await _maybeWait();
-    if (resetRequestError != null) throw resetRequestError!;
-  }
-
-  @override
-  Future<void> confirmPasswordReset({required String token, required String password}) async {
-    calls.add('confirmReset:$token');
-    await _maybeWait();
-    if (resetConfirmError != null) throw resetConfirmError!;
   }
 
   @override
@@ -129,7 +131,7 @@ class FakeAccountRepository implements AccountRepository {
   }
 
   @override
-  Future<AuthSession> acceptInvite({required String token, required String password, required String phone}) async {
+  Future<AuthSession> acceptInvite({required String token, required String phone}) async {
     calls.add('acceptInvite:$token|$phone');
     await _maybeWait();
     if (acceptError != null) throw acceptError!;

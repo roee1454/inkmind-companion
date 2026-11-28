@@ -81,14 +81,14 @@ void main() {
     expect(t.store.token, isNull, reason: 'no refresh token comes back in the body on web');
   });
 
-  test('login signs in and stores the refresh token; a failed login throws and changes nothing', () async {
+  test('a right code signs in and stores the refresh token; a wrong one throws and changes nothing', () async {
     final t = _make();
     await _controller(t.container).restore();
-    t.auth.loginError = const AppError(code: 'invalid_credentials', message: 'אימייל או סיסמה שגויים.', status: 401);
-    await expectLater(_controller(t.container).login(email: 'a@b.c', password: 'x'), throwsA(isA<AppError>()));
+    t.auth.verifyError = const AppError(code: 'code_invalid', message: 'הקוד שגוי או שפג תוקפו. בקשו קוד חדש.', status: 401);
+    await expectLater(_controller(t.container).signInWithCode(email: 'a@b.c', code: '000000'), throwsA(isA<AppError>()));
     expect(t.container.read(sessionProvider), isA<SignedOut>());
-    t.auth.loginError = null;
-    await _controller(t.container).login(email: 'a@b.c', password: 'x');
+    t.auth.verifyError = null;
+    await _controller(t.container).signInWithCode(email: 'a@b.c', code: '123456');
     expect(t.container.read(sessionProvider), isA<SignedIn>());
     expect(t.store.token, 'refresh-1');
   });
@@ -128,7 +128,7 @@ void main() {
     expect(t.store.token, isNull);
   });
 
-  test('a session taken from another flow (setup, invite) is adopted like a login', () async {
+  test('a session taken from another flow (setup, invite) is adopted like a sign-in', () async {
     final t = _make();
     await _controller(t.container).restore();
     await _controller(t.container).adopt(sessionOf(access: 'x', refresh: 'y'));

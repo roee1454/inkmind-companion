@@ -33,7 +33,7 @@ void main() {
   test('adds the bearer token to protected routes only', () async {
     final s = _setup([(200, {}), (200, {})]);
     await s.dio.get<dynamic>('/v1/customers');
-    await s.dio.post<dynamic>('/v1/auth/login');
+    await s.dio.post<dynamic>('/v1/auth/code/verify');
     expect(s.adapter.sentHeaders[0]['Authorization'], 'Bearer old');
     expect(s.adapter.sentHeaders[1].containsKey('Authorization'), isFalse);
   });
@@ -61,9 +61,9 @@ void main() {
     expect(s.adapter.requests, hasLength(1));
   });
 
-  test('a 401 from a public auth route (wrong password) never triggers a refresh', () async {
-    final s = _setup([(401, {'code': 'invalid_credentials'})]);
-    await expectLater(s.dio.post<dynamic>('/v1/auth/login'), throwsA(isA<DioException>()));
+  test('a 401 from a public auth route (wrong code) never triggers a refresh', () async {
+    final s = _setup([(401, {'code': 'code_invalid'})]);
+    await expectLater(s.dio.post<dynamic>('/v1/auth/code/verify'), throwsA(isA<DioException>()));
     expect(s.session.refreshCalls, 0);
   });
 

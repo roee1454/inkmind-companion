@@ -286,6 +286,34 @@ void main() {
     expect(tester.getTopLeft(title).dy, greaterThan(tester.getBottomLeft(mark).dy));
   });
 
+  testWidgets('the code field fills one box per digit, ignores non-digits and reports the full code once', (tester) async {
+    final completed = <String>[];
+    final controller = TextEditingController();
+    await _pump(tester, AppCodeField(label: 'קוד אימות', controller: controller, onCompleted: completed.add));
+    final input = find.descendant(of: find.byType(AppCodeField), matching: find.byType(EditableText));
+
+    await tester.enterText(input, '04a2');
+    await tester.pump();
+    expect(controller.text, '042');
+    for (final digit in ['0', '4', '2']) {
+      expect(find.text(digit), findsOneWidget, reason: digit);
+    }
+    expect(completed, isEmpty);
+
+    await tester.enterText(input, '042917');
+    await tester.pump();
+    expect(completed, ['042917']);
+
+    await tester.enterText(input, '0429171234');
+    await tester.pump();
+    expect(controller.text, '042917', reason: 'longer input is cut at six digits');
+  });
+
+  testWidgets('the code field shows its error under the boxes', (tester) async {
+    await _pump(tester, const AppCodeField(errorText: 'הקוד שגוי'));
+    expect(find.text('הקוד שגוי'), findsOneWidget);
+  });
+
   testWidgets('logo mark paints without errors', (tester) async {
     await _pump(tester, const Column(children: [LogoMark(height: 48), BrandLockup(), AppLoader()]));
     expect(tester.takeException(), isNull);

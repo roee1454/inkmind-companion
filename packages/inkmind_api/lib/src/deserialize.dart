@@ -26,6 +26,9 @@ import 'package:inkmind_api/src/model/checklist_dto_output_items_value.dart';
 import 'package:inkmind_api/src/model/close_session_dto.dart';
 import 'package:inkmind_api/src/model/close_session_dto_payments_inner.dart';
 import 'package:inkmind_api/src/model/closure_dto_output.dart';
+import 'package:inkmind_api/src/model/code_request_dto.dart';
+import 'package:inkmind_api/src/model/code_requested_dto_output.dart';
+import 'package:inkmind_api/src/model/code_verify_dto.dart';
 import 'package:inkmind_api/src/model/confirm_cancellation_dto.dart';
 import 'package:inkmind_api/src/model/connect_result_dto_output.dart';
 import 'package:inkmind_api/src/model/connection_status_dto_output.dart';
@@ -70,7 +73,6 @@ import 'package:inkmind_api/src/model/invite_verify_dto.dart';
 import 'package:inkmind_api/src/model/invite_verify_result_dto_output.dart';
 import 'package:inkmind_api/src/model/invite_verify_result_dto_output_staff.dart';
 import 'package:inkmind_api/src/model/lead_dto_output.dart';
-import 'package:inkmind_api/src/model/login_dto.dart';
 import 'package:inkmind_api/src/model/mark_lost_dto.dart';
 import 'package:inkmind_api/src/model/mcp_action_dto_output.dart';
 import 'package:inkmind_api/src/model/mcp_action_dto_output_diff.dart';
@@ -91,8 +93,6 @@ import 'package:inkmind_api/src/model/notification_selector_dto.dart';
 import 'package:inkmind_api/src/model/ok_dto_output.dart';
 import 'package:inkmind_api/src/model/onboarding_gap_dto_output.dart';
 import 'package:inkmind_api/src/model/open_project_dto_output.dart';
-import 'package:inkmind_api/src/model/password_reset_confirm_dto.dart';
-import 'package:inkmind_api/src/model/password_reset_request_dto.dart';
 import 'package:inkmind_api/src/model/pending_actions_count_dto_output.dart';
 import 'package:inkmind_api/src/model/pipeline_dto_output.dart';
 import 'package:inkmind_api/src/model/pipeline_dto_output_leads_without_project_inner.dart';
@@ -124,7 +124,6 @@ import 'package:inkmind_api/src/model/session_dto_output.dart';
 import 'package:inkmind_api/src/model/session_dto_output_staff.dart';
 import 'package:inkmind_api/src/model/session_staff_dto_output.dart';
 import 'package:inkmind_api/src/model/set_media_category_dto.dart';
-import 'package:inkmind_api/src/model/set_password_dto.dart';
 import 'package:inkmind_api/src/model/staff_dto_output.dart';
 import 'package:inkmind_api/src/model/start_with_template_dto.dart';
 import 'package:inkmind_api/src/model/start_with_template_result_dto_output.dart';
@@ -229,6 +228,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CloseSessionDtoPaymentsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ClosureDtoOutput':
           return ClosureDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CodeRequestDto':
+          return CodeRequestDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CodeRequestedDtoOutput':
+          return CodeRequestedDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CodeVerifyDto':
+          return CodeVerifyDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConfirmCancellationDto':
           return ConfirmCancellationDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConnectResultDtoOutput':
@@ -317,8 +322,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return InviteVerifyResultDtoOutputStaff.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'LeadDtoOutput':
           return LeadDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'LoginDto':
-          return LoginDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MarkLostDto':
           return MarkLostDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'McpActionDtoOutput':
@@ -359,10 +362,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OnboardingGapDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OpenProjectDtoOutput':
           return OpenProjectDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'PasswordResetConfirmDto':
-          return PasswordResetConfirmDto.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'PasswordResetRequestDto':
-          return PasswordResetRequestDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PendingActionsCountDtoOutput':
           return PendingActionsCountDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PipelineDtoOutput':
@@ -425,8 +424,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SessionStaffDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SetMediaCategoryDto':
           return SetMediaCategoryDto.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'SetPasswordDto':
-          return SetPasswordDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StaffDtoOutput':
           return StaffDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StartWithTemplateDto':

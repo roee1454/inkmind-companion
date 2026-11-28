@@ -34,7 +34,6 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="${appLinkHost}"/>
                 <data android:pathPrefix="/invite"/>
-                <data android:pathPrefix="/reset-password"/>
             </intent-filter>
             <!-- inkmind://app/<path> opens any page of the app (push notification taps, testing with adb). -->
             <intent-filter>

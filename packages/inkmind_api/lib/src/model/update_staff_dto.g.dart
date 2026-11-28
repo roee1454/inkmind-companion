@@ -10,7 +10,6 @@ UpdateStaffDto _$UpdateStaffDtoFromJson(Map<String, dynamic> json) =>
     $checkedCreate('UpdateStaffDto', json, ($checkedConvert) {
       final val = UpdateStaffDto(
         name: $checkedConvert('name', (v) => v as String?),
-        email: $checkedConvert('email', (v) => v as String?),
         phone: $checkedConvert('phone', (v) => v as String?),
         role: $checkedConvert(
           'role',
@@ -40,7 +39,6 @@ UpdateStaffDto _$UpdateStaffDtoFromJson(Map<String, dynamic> json) =>
 Map<String, dynamic> _$UpdateStaffDtoToJson(UpdateStaffDto instance) =>
     <String, dynamic>{
       'name': ?instance.name,
-      'email': ?instance.email,
       'phone': ?instance.phone,
       'role': ?_$UpdateStaffDtoRoleEnumEnumMap[instance.role],
       'active': ?instance.active,

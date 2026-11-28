@@ -8,8 +8,20 @@ import 'submit_state.dart';
 final loginFormProvider = NotifierProvider.autoDispose<LoginForm, SubmitState>(LoginForm.new);
 
 class LoginForm extends SubmitNotifier {
-  Future<bool> login({required String email, required String password}) => submit(
-    checks: {'email': FieldRules.email(email), 'password': FieldRules.loginPassword(password)},
-    action: () => ref.read(sessionProvider.notifier).login(email: email.trim().toLowerCase(), password: password),
+  /// Mails the code. Returns the seconds before another can be asked for, or null when it failed.
+  Future<int?> requestCode(String email) async {
+    int? wait;
+    final ok = await submit(
+      checks: {'email': FieldRules.email(email)},
+      action: () async => wait = await ref.read(authRepositoryProvider).requestCode(_normalized(email)),
+    );
+    return ok ? wait : null;
+  }
+
+  Future<bool> verify({required String email, required String code}) => submit(
+    checks: {'code': FieldRules.code(code)},
+    action: () => ref.read(sessionProvider.notifier).signInWithCode(email: _normalized(email), code: code.trim()),
   );
+
+  static String _normalized(String email) => email.trim().toLowerCase();
 }

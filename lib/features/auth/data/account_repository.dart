@@ -21,7 +21,7 @@ class InviteCheck {
   bool get isValid => problem == null;
 }
 
-/// Accounts: the first owner, password reset and invitations. Sign-in itself is in `core/auth`.
+/// Accounts: the first owner and invitations. Sign-in itself is in `core/auth`.
 class AccountRepository {
   AccountRepository(this._api);
 
@@ -29,19 +29,15 @@ class AccountRepository {
 
   AuthApi get _auth => _api.getAuthApi();
 
-  Future<AuthSession> bootstrap({required String name, required String email, required String phone, required String password}) =>
+  /// Mails a code to the address that will own the studio. Returns the seconds to wait before asking for another.
+  Future<int> requestBootstrapCode(String email) => guard(
+    () async => (await _auth.authControllerRequestBootstrapCode(codeRequestDto: CodeRequestDto(email: email))).data!.resendAfterSeconds,
+  );
+
+  Future<AuthSession> bootstrap({required String name, required String email, required String phone, required String code}) =>
       guard(() async => authSessionFrom((await _auth.authControllerBootstrap(
-        bootstrapDto: BootstrapDto(name: name, email: email, phone: phone, password: password),
+        bootstrapDto: BootstrapDto(name: name, email: email, phone: phone, code: code),
       )).data!));
-
-  /// Always succeeds, whether or not the address has an account, so the screen never reveals which.
-  Future<void> requestPasswordReset(String email) => guard(
-    () async => _auth.authControllerRequestPasswordReset(passwordResetRequestDto: PasswordResetRequestDto(email: email)),
-  );
-
-  Future<void> confirmPasswordReset({required String token, required String password}) => guard(
-    () async => _auth.authControllerConfirmPasswordReset(passwordResetConfirmDto: PasswordResetConfirmDto(token: token, password: password)),
-  );
 
   Future<InviteCheck> verifyInvite(String token) => guard(() async {
     final result = (await _auth.authControllerVerifyInvite(inviteVerifyDto: InviteVerifyDto(token: token))).data!;
@@ -64,9 +60,9 @@ class AccountRepository {
     });
   });
 
-  Future<AuthSession> acceptInvite({required String token, required String password, required String phone}) =>
+  Future<AuthSession> acceptInvite({required String token, required String phone}) =>
       guard(() async => authSessionFrom((await _auth.authControllerAcceptInvite(
-        inviteAcceptDto: InviteAcceptDto(token: token, password: password, phone: phone),
+        inviteAcceptDto: InviteAcceptDto(token: token, phone: phone),
       )).data!));
 }
 

@@ -182,6 +182,10 @@ assistantModelFailed(r'assistant_model_failed'),
 closureNotFound(r'closure_not_found'),
 @JsonValue(r'completion_requires_final_price')
 completionRequiresFinalPrice(r'completion_requires_final_price'),
+@JsonValue(r'code_invalid')
+codeInvalid(r'code_invalid'),
+@JsonValue(r'code_rate_limited')
+codeRateLimited(r'code_rate_limited'),
 @JsonValue(r'consultation_not_closable')
 consultationNotClosable(r'consultation_not_closable'),
 @JsonValue(r'conversation_not_found')
@@ -216,8 +220,6 @@ googleNotConfigured(r'google_not_configured'),
 healthDeclarationUrlMissing(r'health_declaration_url_missing'),
 @JsonValue(r'hebcal_unavailable')
 hebcalUnavailable(r'hebcal_unavailable'),
-@JsonValue(r'invalid_credentials')
-invalidCredentials(r'invalid_credentials'),
 @JsonValue(r'invalid_cursor')
 invalidCursor(r'invalid_cursor'),
 @JsonValue(r'invalid_phone')
@@ -272,8 +274,6 @@ quoteSlotUnavailable(r'quote_slot_unavailable'),
 refreshTokenRequired(r'refresh_token_required'),
 @JsonValue(r'refresh_invalid')
 refreshInvalid(r'refresh_invalid'),
-@JsonValue(r'reset_token_invalid')
-resetTokenInvalid(r'reset_token_invalid'),
 @JsonValue(r'session_already_closed')
 sessionAlreadyClosed(r'session_already_closed'),
 @JsonValue(r'session_cancelled')

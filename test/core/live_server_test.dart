@@ -1,13 +1,21 @@
 // Runs against a real server, skipped unless one is named:
 //   flutter test test/core/live_server_test.dart --dart-define=LIVE_API=http://localhost:3100 \\
-//     --dart-define=LIVE_EMAIL=<owner email> --dart-define=LIVE_PASSWORD=<password>
-// The session test needs the credentials too; use the server's `pnpm dev:flow --until studio-setup --keep`.
+//     --dart-define=LIVE_EMAIL=<owner email> --dart-define=LIVE_MAIL_DIR=<the server's MAIL_OUTBOX_DIR>
+// The session tests sign in with a code, which they read from that directory. Use the server's
+// `pnpm dev:flow --until studio-setup --keep`: it prints the directory (/tmp/dev-flow/runs/<time>/mail).
+@Timeout(Duration(minutes: 3))
+library;
+
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:companion/core/api/api_client.dart';
 import 'package:companion/core/api/api_providers.dart';
+import 'package:companion/core/auth/auth_repository.dart';
 import 'package:companion/core/auth/session.dart';
 import 'package:companion/core/auth/session_controller.dart';
 import 'package:companion/core/auth/token_store.dart';
@@ -24,7 +32,30 @@ import 'package:inkmind_api/inkmind_api.dart';
 
 const _live = String.fromEnvironment('LIVE_API');
 const _email = String.fromEnvironment('LIVE_EMAIL');
-const _password = String.fromEnvironment('LIVE_PASSWORD');
+const _mailDir = String.fromEnvironment('LIVE_MAIL_DIR');
+
+/// Signs in the way a user does: asks for a code, reads it from the mail the server wrote, enters it.
+Future<void> _signIn(ProviderContainer container) async {
+  final auth = container.read(authRepositoryProvider);
+  try {
+    await auth.requestCode(_email);
+  } on AppError catch (error) {
+    // A second sign-in within the minute: the server holds back a new code until then.
+    if (error.code != 'code_rate_limited') rethrow;
+    await Future<void>.delayed(const Duration(seconds: 61));
+    await auth.requestCode(_email);
+  }
+  final files = Directory(_mailDir).listSync().whereType<File>().toList()..sort((a, b) => b.path.compareTo(a.path));
+  for (final file in files) {
+    final mail = jsonDecode(file.readAsStringSync()) as Map<String, dynamic>;
+    if ((mail['to'] as List).contains(_email)) {
+      final code = RegExp(r'\b(\d{6})\b').firstMatch(mail['text'] as String)!.group(1)!;
+      await container.read(sessionProvider.notifier).signInWithCode(email: _email, code: code);
+      return;
+    }
+  }
+  fail('no mail to $_email in $_mailDir');
+}
 
 void main() {
   final skip = _live.isEmpty ? 'set --dart-define=LIVE_API=<server origin>' : null;
@@ -36,16 +67,16 @@ void main() {
     expect(response.data, isNotNull);
   }, skip: skip);
 
-  test('wrong credentials come back as AppError(invalid_credentials) with the Hebrew message', () async {
-    final body = LoginDto(email: 'nobody@example.com', password: 'wrong-password');
-    final error = await guard(() => client.api.getAuthApi().authControllerLogin(loginDto: body)).then<AppError?>((_) => null, onError: (Object e) => e as AppError);
-    expect(error?.code, anyOf('invalid_credentials', 'rate_limited'));
+  test('a wrong code comes back as AppError(code_invalid) with the Hebrew message', () async {
+    final body = CodeVerifyDto(email: 'nobody@example.com', code: '000000');
+    final error = await guard(() => client.api.getAuthApi().authControllerVerifyCode(codeVerifyDto: body)).then<AppError?>((_) => null, onError: (Object e) => e as AppError);
+    expect(error?.code, anyOf('code_invalid', 'rate_limited'));
     expect(error?.message, isNotEmpty);
     expect(error?.status, anyOf(401, 429));
   }, skip: skip);
 
   test('an invalid body is validation_failed with a message per field', () async {
-    final response = await client.dio.post<dynamic>('/v1/auth/login', data: {'email': 'not-an-email'}).then<DioException?>((_) => null, onError: (Object e) => e as DioException);
+    final response = await client.dio.post<dynamic>('/v1/auth/code/verify', data: {'email': 'not-an-email'}).then<DioException?>((_) => null, onError: (Object e) => e as DioException);
     final error = appErrorFrom(response!);
     expect(error.code, anyOf('validation_failed', 'rate_limited'));
   }, skip: skip);
@@ -60,14 +91,10 @@ void main() {
 
     expect((await accounts.verifyInvite('not-a-real-token')).problem, InviteProblem.notFound);
 
-    final badReset = await accounts.confirmPasswordReset(token: 'not-a-real-token', password: 'Studio#2026').then<AppError?>((_) => null, onError: (Object e) => e as AppError);
-    expect(badReset?.code, 'reset_token_invalid');
-    expect(badReset?.message, isNotEmpty);
-
     // Same answer whether or not the address has an account.
-    await accounts.requestPasswordReset('nobody@example.com');
+    expect(await AuthRepository(client.api).requestCode('nobody@example.com'), anyOf(60, greaterThan(0)));
 
-    final again = await accounts.bootstrap(name: 'x y', email: 'x@y.com', phone: '0501234567', password: 'Studio#2026').then<AppError?>((_) => null, onError: (Object e) => e as AppError);
+    final again = await accounts.requestBootstrapCode('x@y.com').then<AppError?>((_) => null, onError: (Object e) => e as AppError);
     expect(again?.code, anyOf('already_bootstrapped', 'rate_limited'));
   }, skip: skip);
 
@@ -78,7 +105,7 @@ void main() {
     ]);
     addTearDown(container.dispose);
     await container.read(sessionProvider.notifier).restore();
-    await container.read(sessionProvider.notifier).login(email: _email, password: _password);
+    await _signIn(container);
     final me = (container.read(sessionProvider) as SignedIn).staff;
     final repo = container.read(onboardingRepositoryProvider);
 
@@ -106,7 +133,7 @@ void main() {
     expect(invite.inviteUrl, contains('/invite?token='));
 
     await repo.complete();
-  }, skip: (_live.isEmpty || _email.isEmpty) ? 'needs LIVE_API, LIVE_EMAIL and LIVE_PASSWORD' : null);
+  }, skip: (_live.isEmpty || _email.isEmpty || _mailDir.isEmpty) ? 'needs LIVE_API, LIVE_EMAIL and LIVE_MAIL_DIR' : null);
 
   test('a real session: sign in, survive a restart, call a protected route, sign out', () async {
     final store = _MemoryStore();
@@ -118,7 +145,7 @@ void main() {
     final first = start();
     await first.read(sessionProvider.notifier).restore();
     expect(first.read(sessionProvider), isA<SignedOut>());
-    await first.read(sessionProvider.notifier).login(email: _email, password: _password);
+    await _signIn(first);
     final signedIn = first.read(sessionProvider) as SignedIn;
     expect(signedIn.staff.email, _email);
     expect(store.token, isNotNull, reason: 'the refresh token is kept for the next start');
@@ -139,7 +166,7 @@ void main() {
     expect(second.read(sessionProvider), isA<SignedOut>());
     expect(store.token, isNull);
     second.dispose();
-  }, skip: (_live.isEmpty || _email.isEmpty) ? 'needs LIVE_API, LIVE_EMAIL and LIVE_PASSWORD' : null);
+  }, skip: (_live.isEmpty || _email.isEmpty || _mailDir.isEmpty) ? 'needs LIVE_API, LIVE_EMAIL and LIVE_PASSWORD' : null);
 }
 
 class _MemoryStore implements TokenStore {

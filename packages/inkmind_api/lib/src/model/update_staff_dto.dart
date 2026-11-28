@@ -21,8 +21,6 @@ class UpdateStaffDto {
 
      this.name,
 
-     this.email,
-
      this.phone,
 
      this.role,
@@ -45,18 +43,6 @@ class UpdateStaffDto {
 
 
   final String? name;
-
-
-
-  @JsonKey(
-    
-    name: r'email',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final String? email;
 
 
 
@@ -138,7 +124,6 @@ class UpdateStaffDto {
     @override
     bool operator ==(Object other) => identical(this, other) || other is UpdateStaffDto &&
       other.name == name &&
-      other.email == email &&
       other.phone == phone &&
       other.role == role &&
       other.active == active &&
@@ -149,7 +134,6 @@ class UpdateStaffDto {
     @override
     int get hashCode =>
         name.hashCode +
-        email.hashCode +
         phone.hashCode +
         role.hashCode +
         active.hashCode +

@@ -68,6 +68,8 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.closureNotFound: 'closure_not_found',
   ProblemDetailsDtoCodeEnum.completionRequiresFinalPrice:
       'completion_requires_final_price',
+  ProblemDetailsDtoCodeEnum.codeInvalid: 'code_invalid',
+  ProblemDetailsDtoCodeEnum.codeRateLimited: 'code_rate_limited',
   ProblemDetailsDtoCodeEnum.consultationNotClosable:
       'consultation_not_closable',
   ProblemDetailsDtoCodeEnum.conversationNotFound: 'conversation_not_found',
@@ -89,7 +91,6 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.healthDeclarationUrlMissing:
       'health_declaration_url_missing',
   ProblemDetailsDtoCodeEnum.hebcalUnavailable: 'hebcal_unavailable',
-  ProblemDetailsDtoCodeEnum.invalidCredentials: 'invalid_credentials',
   ProblemDetailsDtoCodeEnum.invalidCursor: 'invalid_cursor',
   ProblemDetailsDtoCodeEnum.invalidPhone: 'invalid_phone',
   ProblemDetailsDtoCodeEnum.invalidStateTransition: 'invalid_state_transition',
@@ -120,7 +121,6 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.quoteSlotUnavailable: 'quote_slot_unavailable',
   ProblemDetailsDtoCodeEnum.refreshTokenRequired: 'refresh_token_required',
   ProblemDetailsDtoCodeEnum.refreshInvalid: 'refresh_invalid',
-  ProblemDetailsDtoCodeEnum.resetTokenInvalid: 'reset_token_invalid',
   ProblemDetailsDtoCodeEnum.sessionAlreadyClosed: 'session_already_closed',
   ProblemDetailsDtoCodeEnum.sessionCancelled: 'session_cancelled',
   ProblemDetailsDtoCodeEnum.staffNotFound: 'staff_not_found',

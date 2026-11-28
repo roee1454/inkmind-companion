@@ -44,13 +44,12 @@ void main() {
     test('after the user signs out themselves, login does not offer the page they left', () {
       expect(_go(const SignedOut(userInitiated: true), '/settings', bootstrap: false), '/login');
     });
-    test('login and forgot password are open', () {
+    test('login is open', () {
       expect(_go(const SignedOut(), '/login', bootstrap: false), isNull);
-      expect(_go(const SignedOut(), '/forgot-password', bootstrap: false), isNull);
     });
     test('the app opened on a mailed link keeps it through the splash', () {
       for (final b in [true, false]) {
-        expect(_go(const SignedOut(), '/splash?from=%2Freset-password%3Ftoken%3Dabc', bootstrap: b), '/reset-password?token=abc');
+        expect(_go(const SignedOut(), '/splash?from=%2Finvite%3Ftoken%3Dabc', bootstrap: b), '/invite?token=abc');
         expect(_go(const SignedOut(), '/splash?from=%2Finvite%3Ftoken%3Dxyz', bootstrap: b), '/invite?token=xyz');
       }
     });
@@ -59,7 +58,6 @@ void main() {
     });
     test('mailed links are open in every case', () {
       for (final b in [true, false]) {
-        expect(_go(const SignedOut(), '/reset-password?token=t', bootstrap: b), isNull);
         expect(_go(const SignedOut(), '/invite?token=t', bootstrap: b), isNull);
       }
     });

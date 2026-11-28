@@ -5,7 +5,7 @@
 // ignore_for_file: unused_element
 import 'package:json_annotation/json_annotation.dart';
 
-part 'password_reset_request_dto.g.dart';
+part 'code_request_dto.g.dart';
 
 
 @JsonSerializable(
@@ -14,9 +14,9 @@ part 'password_reset_request_dto.g.dart';
   disallowUnrecognizedKeys: false,
   explicitToJson: true,
 )
-class PasswordResetRequestDto {
-  /// Returns a new [PasswordResetRequestDto] instance.
-  PasswordResetRequestDto({
+class CodeRequestDto {
+  /// Returns a new [CodeRequestDto] instance.
+  CodeRequestDto({
 
     required  this.email,
   });
@@ -36,16 +36,16 @@ class PasswordResetRequestDto {
 
 
     @override
-    bool operator ==(Object other) => identical(this, other) || other is PasswordResetRequestDto &&
+    bool operator ==(Object other) => identical(this, other) || other is CodeRequestDto &&
       other.email == email;
 
     @override
     int get hashCode =>
         email.hashCode;
 
-  factory PasswordResetRequestDto.fromJson(Map<String, dynamic> json) => _$PasswordResetRequestDtoFromJson(json);
+  factory CodeRequestDto.fromJson(Map<String, dynamic> json) => _$CodeRequestDtoFromJson(json);
 
-  Map<String, dynamic> toJson() => _$PasswordResetRequestDtoToJson(this);
+  Map<String, dynamic> toJson() => _$CodeRequestDtoToJson(this);
 
   @override
   String toString() {

@@ -11,7 +11,7 @@ import '../widgets/auth_scaffold.dart';
 import '../widgets/invite_card.dart';
 import '../widgets/status_icon.dart';
 
-/// Opened from the mailed link: `/invite?token=...`. Checks the link, then asks for a phone and a password.
+/// Opened from the mailed link: `/invite?token=...`. Checks the link, then asks for a phone.
 class InviteScreen extends ConsumerStatefulWidget {
   const InviteScreen({super.key, required this.token});
 
@@ -23,17 +23,15 @@ class InviteScreen extends ConsumerStatefulWidget {
 
 class _InviteScreenState extends ConsumerState<InviteScreen> {
   final _phone = TextEditingController();
-  final _password = TextEditingController();
 
   @override
   void dispose() {
     _phone.dispose();
-    _password.dispose();
     super.dispose();
   }
 
   Future<void> _accept() async {
-    final ok = await ref.read(inviteFormProvider.notifier).accept(token: widget.token!, phone: _phone.text, password: _password.text);
+    final ok = await ref.read(inviteFormProvider.notifier).accept(token: widget.token!, phone: _phone.text);
     // The link page stays reachable when signed in, so leave it ourselves.
     if (ok && mounted) context.go(Paths.home);
   }
@@ -68,7 +66,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     final error = form.error;
     return AuthScaffold(
       title: 'הוזמנתם להצטרף לצוות',
-      subtitle: 'כדי להפעיל את החשבון הזינו טלפון ובחרו סיסמה.',
+      subtitle: 'כדי להפעיל את החשבון הזינו מספר טלפון. בהמשך תתחברו עם קוד שנשלח לאימייל.',
       fields: [
         if (error != null) AppBanner(message: error.message, tone: FeedbackTone.danger),
         InviteCard(name: invite.name!, email: invite.email!, role: invite.role!),
@@ -80,17 +78,9 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
           ltr: true,
           keyboardType: TextInputType.phone,
           errorText: form.fieldErrors['phone'],
-          textInputAction: TextInputAction.next,
+          textInputAction: TextInputAction.done,
           autofillHints: const [AutofillHints.telephoneNumber],
           onChanged: (_) => notifier.clearField('phone'),
-        ),
-        AppPasswordField(
-          label: 'בחירת סיסמה',
-          controller: _password,
-          enabled: !busy,
-          helper: 'לפחות 8 תווים',
-          errorText: form.fieldErrors['password'],
-          onChanged: (_) => notifier.clearField('password'),
         ),
       ],
       actions: [AppButton(label: busy ? 'מצטרפים…' : 'הצטרפות לצוות', expand: true, loading: busy, onPressed: busy ? null : _accept)],
@@ -100,7 +90,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
   Widget _problem(BuildContext context, InviteProblem problem) {
     final (String title, String subtitle, IconData icon, StatusIconTone tone) = switch (problem) {
       InviteProblem.expired => ('פג תוקף ההזמנה', 'פג תוקף ההזמנה. פנו למנהל הסטודיו לקבלת קישור חדש.', AppIcons.clock, StatusIconTone.warning),
-      InviteProblem.alreadyAccepted => ('ההזמנה כבר מומשה', 'נא להתחבר עם הסיסמה שנקבעה.', AppIcons.info, StatusIconTone.accent),
+      InviteProblem.alreadyAccepted => ('ההזמנה כבר מומשה', 'אפשר להתחבר עם קוד שיישלח לאימייל.', AppIcons.info, StatusIconTone.accent),
       InviteProblem.notFound => ('ההזמנה לא נמצאה', 'ההזמנה לא נמצאה או שאינה תקינה. בדקו שהקישור הועתק במלואו.', AppIcons.alertCircle, StatusIconTone.danger),
     };
     return AuthScaffold(
@@ -110,8 +100,6 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
       statusIcon: icon,
       actions: [
         AppButton(label: 'מעבר להתחברות', expand: true, onPressed: () => context.go(Paths.login)),
-        if (problem == InviteProblem.alreadyAccepted)
-          AppButton(label: 'שכחתם סיסמה?', expand: true, style: AppButtonStyle.tertiary, onPressed: () => context.go(Paths.forgotPassword)),
       ],
     );
   }

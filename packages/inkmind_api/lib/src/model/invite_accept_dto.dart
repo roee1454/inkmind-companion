@@ -20,8 +20,6 @@ class InviteAcceptDto {
 
     required  this.token,
 
-    required  this.password,
-
     required  this.phone,
   });
 
@@ -34,18 +32,6 @@ class InviteAcceptDto {
 
 
   final String token;
-
-
-
-  @JsonKey(
-    
-    name: r'password',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final String password;
 
 
 
@@ -66,13 +52,11 @@ class InviteAcceptDto {
     @override
     bool operator ==(Object other) => identical(this, other) || other is InviteAcceptDto &&
       other.token == token &&
-      other.password == password &&
       other.phone == phone;
 
     @override
     int get hashCode =>
         token.hashCode +
-        password.hashCode +
         phone.hashCode;
 
   factory InviteAcceptDto.fromJson(Map<String, dynamic> json) => _$InviteAcceptDtoFromJson(json);

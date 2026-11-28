@@ -64,6 +64,9 @@ lib/src/model/checklist_dto_output_items_value.dart
 lib/src/model/close_session_dto.dart
 lib/src/model/close_session_dto_payments_inner.dart
 lib/src/model/closure_dto_output.dart
+lib/src/model/code_request_dto.dart
+lib/src/model/code_requested_dto_output.dart
+lib/src/model/code_verify_dto.dart
 lib/src/model/confirm_cancellation_dto.dart
 lib/src/model/connect_result_dto_output.dart
 lib/src/model/connection_status_dto_output.dart
@@ -108,7 +111,6 @@ lib/src/model/invite_verify_dto.dart
 lib/src/model/invite_verify_result_dto_output.dart
 lib/src/model/invite_verify_result_dto_output_staff.dart
 lib/src/model/lead_dto_output.dart
-lib/src/model/login_dto.dart
 lib/src/model/mark_lost_dto.dart
 lib/src/model/mcp_action_dto_output.dart
 lib/src/model/mcp_action_dto_output_diff.dart
@@ -129,8 +131,6 @@ lib/src/model/notification_selector_dto.dart
 lib/src/model/ok_dto_output.dart
 lib/src/model/onboarding_gap_dto_output.dart
 lib/src/model/open_project_dto_output.dart
-lib/src/model/password_reset_confirm_dto.dart
-lib/src/model/password_reset_request_dto.dart
 lib/src/model/pending_actions_count_dto_output.dart
 lib/src/model/pipeline_dto_output.dart
 lib/src/model/pipeline_dto_output_leads_without_project_inner.dart
@@ -162,7 +162,6 @@ lib/src/model/session_dto_output.dart
 lib/src/model/session_dto_output_staff.dart
 lib/src/model/session_staff_dto_output.dart
 lib/src/model/set_media_category_dto.dart
-lib/src/model/set_password_dto.dart
 lib/src/model/staff_dto_output.dart
 lib/src/model/start_with_template_dto.dart
 lib/src/model/start_with_template_result_dto_output.dart

@@ -9,9 +9,6 @@ abstract final class FieldRules {
 
   static String? phone(String value) => value.trim().length >= 9 ? null : 'נא להזין מספר טלפון תקין';
 
-  /// A new password (setup, reset, invite): at least 8 characters.
-  static String? newPassword(String value) => value.length >= 8 ? null : 'הסיסמה חייבת להכיל לפחות 8 תווים';
-
-  /// The password at login: only has to exist; whether it is right is the server's answer.
-  static String? loginPassword(String value) => value.isEmpty ? 'נא להזין סיסמה' : null;
+  /// The 6-digit sign-in code.
+  static String? code(String value) => RegExp(r'^\d{6}$').hasMatch(value.trim()) ? null : 'הקוד מורכב מ-6 ספרות';
 }
