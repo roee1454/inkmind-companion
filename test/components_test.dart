@@ -256,6 +256,36 @@ void main() {
     expect(picked, '09:00');
   });
 
+  testWidgets('the loader brings its own Material and keeps the mark on the screen centre', (tester) async {
+    tester.view.physicalSize = const Size(600, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    // No Scaffold around it, as on the splash route: this used to render black with yellow-underlined text.
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        locale: const Locale('he'),
+        supportedLocales: const [Locale('he')],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: const AppLoader(),
+      ),
+    );
+    await tester.pump();
+
+    final title = find.text('טוענים את הסטודיו');
+    final material = find.ancestor(of: title, matching: find.byType(Material));
+    expect(material, findsOneWidget);
+    expect(tester.widget<Material>(material).color, AppTheme.light.scaffoldBackgroundColor);
+    expect(DefaultTextStyle.of(tester.element(title)).style.decoration, isNot(TextDecoration.underline));
+    final mark = find.byWidgetPredicate((w) => w is SizedBox && w.width == 160);
+    expect(tester.getCenter(mark), const Offset(300, 700));
+    expect(tester.getTopLeft(title).dy, greaterThan(tester.getBottomLeft(mark).dy));
+  });
+
   testWidgets('logo mark paints without errors', (tester) async {
     await _pump(tester, const Column(children: [LogoMark(height: 48), BrandLockup(), AppLoader()]));
     expect(tester.takeException(), isNull);

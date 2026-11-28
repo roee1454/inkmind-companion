@@ -151,26 +151,54 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
     super.dispose();
   }
 
+  /// The mark's size is also the one the native launch screens draw (android res/drawable, ios LaunchImage), so the
+  /// hand-over from the system splash to this loader does not move it.
+  static const double _markWidth = 160;
+  static const double _markHeight = _markWidth * logoHeight / logoWidth;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Padding(
-      padding: const EdgeInsets.all(Space.xl),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            width: 160,
-            height: 160 * logoHeight / logoWidth,
-            child: CustomPaint(
-              painter: _LogoPainter(c.borderDefault, sweep: _anim, sweepColor: c.borderFocus, repaint: _anim),
-            ),
-          ),
-          const SizedBox(height: Space.xl),
-          Text(widget.title, style: AppText.titleMedium.copyWith(color: c.textPrimary)),
-          const SizedBox(height: Space.xs),
-          Text(widget.subtitle, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
-        ],
+    final mark = SizedBox(
+      width: _markWidth,
+      height: _markHeight,
+      child: CustomPaint(
+        painter: _LogoPainter(c.borderDefault, sweep: _anim, sweepColor: c.borderFocus, repaint: _anim),
+      ),
+    );
+    final texts = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(widget.title, textAlign: TextAlign.center, style: AppText.titleMedium.copyWith(color: c.textPrimary)),
+        const SizedBox(height: Space.xs),
+        Text(widget.subtitle, textAlign: TextAlign.center, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+      ],
+    );
+    // Runs before any Scaffold exists (the splash route), so it brings its own Material: without one the page is
+    // black and Text falls back to the yellow-underlined debug style.
+    return Material(
+      color: c.bgCanvas,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          if (!box.hasBoundedHeight) {
+            return Padding(
+              padding: const EdgeInsets.all(Space.xl),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [mark, const SizedBox(height: Space.xl), texts]),
+            );
+          }
+          // The mark stays on the screen's centre, like the native launch screen; the text hangs below it.
+          return Stack(
+            children: [
+              Center(child: mark),
+              Positioned(
+                left: Space.xl,
+                right: Space.xl,
+                top: box.maxHeight / 2 + _markHeight / 2 + Space.xl,
+                child: texts,
+              ),
+            ],
+          );
+        },
       ),
     );
   }
