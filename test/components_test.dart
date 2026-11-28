@@ -1,0 +1,263 @@
+import 'package:companion/theme/app_theme.dart';
+import 'package:companion/ui/ui.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+Future<void> _pump(WidgetTester tester, Widget child) async {
+  tester.view.physicalSize = const Size(600, 1400);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      theme: AppTheme.light,
+      locale: const Locale('he'),
+      supportedLocales: const [Locale('he')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      home: Scaffold(body: SingleChildScrollView(padding: const EdgeInsets.all(16), child: child)),
+    ),
+  );
+  await tester.pump();
+}
+
+/// Looping animations never settle, so advance time in fixed steps.
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}
+
+void main() {
+  testWidgets('tapping the row after the selected one moves a wheel to it', (tester) async {
+    int? picked;
+    await _pump(
+      tester,
+      SizedBox(
+        height: wheelHeight,
+        child: WheelColumn(
+          itemCount: 30,
+          selectedIndex: 10,
+          labelOf: (i) => 'ערך $i',
+          onChanged: (i) => picked = i,
+        ),
+      ),
+    );
+    await tester.tap(find.text('ערך 11'));
+    await _settle(tester);
+    expect(picked, 11);
+  });
+
+  testWidgets('time picker sheet returns the confirmed time, null on cancel', (tester) async {
+    TimeOfDay? result;
+    var asked = false;
+    await _pump(
+      tester,
+      Builder(
+        builder: (context) => AppButton(
+          label: 'פתח',
+          onPressed: () async {
+            result = await showAppTimePicker(context, initial: const TimeOfDay(hour: 14, minute: 30));
+            asked = true;
+          },
+        ),
+      ),
+    );
+    await tester.tap(find.text('פתח'));
+    await _settle(tester);
+    await tester.tap(find.text('15').first);
+    await _settle(tester);
+    await tester.tap(find.text('אישור'));
+    await _settle(tester);
+    expect(asked, isTrue);
+    expect(result, const TimeOfDay(hour: 15, minute: 30));
+
+    asked = false;
+    await tester.tap(find.text('פתח'));
+    await _settle(tester);
+    await tester.tap(find.text('ביטול'));
+    await _settle(tester);
+    expect(asked, isTrue);
+    expect(result, isNull);
+  });
+
+  testWidgets('date wheel keeps the day inside a shorter month', (tester) async {
+    DateTime? last;
+    await _pump(
+      tester,
+      DateWheel(
+        value: DateTime(2026, 1, 31),
+        firstYear: 2025,
+        lastYear: 2028,
+        onChanged: (d) => last = d,
+      ),
+    );
+    // February has 28 days in 2026: tap the month after January.
+    await tester.tap(find.text('פברואר'));
+    await _settle(tester);
+    expect(last, DateTime(2026, 2, 28));
+  });
+
+  testWidgets('client messages start on the reading side, staff messages end there', (tester) async {
+    await _pump(
+      tester,
+      const Column(
+        children: [
+          MessageBubble(text: 'שלום מהלקוח', sender: MessageSender.client, time: '10:00'),
+          MessageBubble(text: 'תשובה מהצוות', sender: MessageSender.staff, time: '10:01'),
+        ],
+      ),
+    );
+    final client = tester.getCenter(find.text('שלום מהלקוח')).dx;
+    final staff = tester.getCenter(find.text('תשובה מהצוות')).dx;
+    expect(client, greaterThan(staff)); // right to left: start is the right side
+  });
+
+  testWidgets('composer sends trimmed text and clears, send is off while empty', (tester) async {
+    final sent = <String>[];
+    await _pump(tester, ComposerBar(onSend: sent.add));
+
+    await tester.tap(find.bySemanticsLabel('שליחה'));
+    await tester.pump();
+    expect(sent, isEmpty);
+
+    await tester.enterText(find.byType(TextField), '  היי  ');
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('שליחה'));
+    await tester.pump();
+    expect(sent, ['היי']);
+    expect(find.text('היי'), findsNothing);
+  });
+
+  testWidgets('takeover bar hands the conversation over and back', (tester) async {
+    var taken = false;
+    var returned = false;
+    await _pump(
+      tester,
+      Column(
+        children: [
+          TakeoverBar.botActive(onTakeover: () => taken = true),
+          TakeoverBar.youReply(onReturnToBot: () => returned = true),
+        ],
+      ),
+    );
+    await tester.tap(find.text('קחו את השיחה'));
+    await tester.tap(find.text('החזרה לבוט'));
+    expect(taken, isTrue);
+    expect(returned, isTrue);
+  });
+
+  testWidgets('appointment card shows the badge of its status', (tester) async {
+    await _pump(
+      tester,
+      const Column(
+        children: [
+          AppointmentCard(time: '10:00 – 11:00', clientName: 'דנה לוי', service: 'קעקוע', status: AppointmentStatus.confirmed, deposit: 1250),
+          AppointmentCard(time: '12:00 – 13:00', clientName: 'רון כהן', service: 'ייעוץ', status: AppointmentStatus.noShow),
+        ],
+      ),
+    );
+    expect(find.text('מאושר'), findsOneWidget);
+    expect(find.text('לא הגיע'), findsOneWidget);
+    expect(find.text('1,250'), findsOneWidget);
+    expect(find.text('דל'), findsOneWidget); // initials come from the name
+  });
+
+  testWidgets('stage timeline lists every stage', (tester) async {
+    await _pump(
+      tester,
+      const StageTimeline(
+        steps: [
+          TimelineStepData(label: 'פנייה', date: '02.11', state: TimelineState.done),
+          TimelineStepData(label: 'תור נקבע', date: '12.11', state: TimelineState.current),
+          TimelineStepData(label: 'הושלם', date: 'בהמשך', state: TimelineState.upcoming),
+        ],
+      ),
+    );
+    for (final t in ['פנייה', 'תור נקבע', 'הושלם']) {
+      expect(find.text(t), findsOneWidget);
+    }
+  });
+
+  testWidgets('setup checklist counts what is done and collapses', (tester) async {
+    var expanded = true;
+    late StateSetter set;
+    await _pump(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) {
+          set = setState;
+          return SetupChecklist(
+            title: 'השלמת ההגדרות',
+            expanded: expanded,
+            onToggle: () => setState(() => expanded = !expanded),
+            sections: const [
+              ChecklistSection('חיוניים', [
+                ChecklistEntry(icon: AppIcons.phone, title: 'וואטסאפ', description: 'חיבור', done: true),
+                ChecklistEntry(icon: AppIcons.bot, title: 'בוט', description: 'הפעלה'),
+              ]),
+            ],
+          );
+        },
+      ),
+    );
+    expect(find.text('1 מתוך 2 הושלמו'), findsOneWidget);
+    expect(find.text('בוט'), findsOneWidget);
+    set(() => expanded = false);
+    await tester.pump();
+    expect(find.text('בוט'), findsNothing);
+  });
+
+  testWidgets('menu button opens, runs the chosen entry and closes', (tester) async {
+    String? chosen;
+    await _pump(
+      tester,
+      AppMenuButton(
+        entries: [
+          AppMenuEntry(label: 'עריכה', onSelected: () => chosen = 'edit'),
+          AppMenuEntry(label: 'מחיקה', danger: true, onSelected: () => chosen = 'delete'),
+        ],
+        builder: (context, toggle) => AppButton(label: 'פעולות', onPressed: toggle),
+      ),
+    );
+    await tester.tap(find.text('פעולות'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('עריכה'), findsOneWidget);
+    await tester.tap(find.text('מחיקה'));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(chosen, 'delete');
+    expect(find.text('עריכה'), findsNothing);
+  });
+
+  testWidgets('amount presets report the tapped sum', (tester) async {
+    int? picked;
+    await _pump(tester, AmountPresets(values: const [100, 200, 300], selected: 200, onSelected: (v) => picked = v));
+    await tester.tap(find.text('300'));
+    expect(picked, 300);
+  });
+
+  testWidgets('taken slots cannot be selected', (tester) async {
+    String? picked;
+    await _pump(
+      tester,
+      AppSlotGrid(
+        slots: const [AppSlot('09:00'), AppSlot('09:30', taken: true)],
+        selected: null,
+        onSelected: (s) => picked = s,
+      ),
+    );
+    await tester.tap(find.text('09:30'));
+    expect(picked, isNull);
+    await tester.tap(find.text('09:00'));
+    expect(picked, '09:00');
+  });
+
+  testWidgets('logo mark paints without errors', (tester) async {
+    await _pump(tester, const Column(children: [LogoMark(height: 48), BrandLockup(), AppLoader()]));
+    expect(tester.takeException(), isNull);
+  });
+}

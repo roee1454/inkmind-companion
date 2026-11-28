@@ -1,0 +1,39 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../ui/ui.dart';
+import '../state/wizard_controller.dart';
+import '../widgets/wizard_scaffold.dart';
+
+/// Setup is complete.
+class AllSetPage extends ConsumerWidget {
+  const AllSetPage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    return WizardScaffold(
+      title: 'הכול מוכן',
+      subtitle: 'ההגדרות החיוניות הושלמו. עוד כמה הגדרות מחכות בלוח הבקרה כדי שהכול יעבוד כמו שצריך.',
+      fields: const [AppBanner(message: 'וואטסאפ, מקדמה, בוט וטופס בריאות: את אלה כדאי להשלים ראשונים.')],
+      actions: [AppButton(label: 'כניסה ללוח הבקרה', expand: true, onPressed: ref.read(wizardProvider.notifier).enterApp)],
+    );
+  }
+}
+
+/// The server refused to finish: something required is missing.
+class IncompletePage extends ConsumerWidget {
+  const IncompletePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final wizard = ref.watch(wizardProvider);
+    return WizardScaffold(
+      title: 'כמעט סיימנו',
+      subtitle: 'לפני שנסיים צריך להשלים שלב אחד.',
+      number: wizard.total,
+      total: wizard.total,
+      fields: [AppBanner(message: 'לא ניתן לסיים עדיין: ${wizard.missing?.message ?? ''}', tone: FeedbackTone.danger)],
+      actions: [AppButton(label: 'מעבר לשלב החסר', expand: true, onPressed: ref.read(wizardProvider.notifier).goToMissing)],
+    );
+  }
+}

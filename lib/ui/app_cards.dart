@@ -1,0 +1,420 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_theme.dart';
+import 'app_avatar.dart';
+import 'app_badge.dart';
+import 'app_button.dart';
+import 'app_controls.dart';
+import 'app_feedback.dart';
+import 'app_list.dart';
+import 'app_pickers.dart';
+import 'app_icons.dart';
+import 'format.dart';
+import 'pressable.dart';
+
+/// Mirrors the server's appointment statuses.
+enum AppointmentStatus { pending, confirmed, cancelled, completed, noShow }
+
+(String, StatusTone) _appointmentBadge(AppointmentStatus s) => switch (s) {
+  AppointmentStatus.pending => ('ממתין', StatusTone.warning),
+  AppointmentStatus.confirmed => ('מאושר', StatusTone.success),
+  AppointmentStatus.cancelled => ('בוטל', StatusTone.danger),
+  AppointmentStatus.completed => ('הושלם', StatusTone.neutral),
+  AppointmentStatus.noShow => ('לא הגיע', StatusTone.danger),
+};
+
+class AppointmentCard extends StatelessWidget {
+  const AppointmentCard({
+    super.key,
+    required this.time,
+    required this.clientName,
+    required this.service,
+    required this.status,
+    this.deposit,
+    this.initials,
+    this.onTap,
+  });
+
+  /// "14:30 – 16:00".
+  final String time;
+  final String clientName;
+
+  /// "קעקוע בינוני · יואב".
+  final String service;
+  final AppointmentStatus status;
+  final int? deposit;
+  final String? initials;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (label, tone) = _appointmentBadge(status);
+    final dim = status == AppointmentStatus.cancelled;
+    return Pressable(
+      onTap: onTap,
+      borderRadius: Radii.lg,
+      semanticLabel: '$clientName, $time',
+      builder: (_, pressed) => Container(
+        padding: const EdgeInsets.all(Space.lg),
+        decoration: BoxDecoration(
+          color: pressed ? c.bgSubtle : c.bgSurface,
+          borderRadius: Radii.circular(Radii.lg),
+          border: Border.all(color: c.borderDefault),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.md,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Text(
+                        time,
+                        style: AppText.labelLarge.copyWith(
+                          color: dim ? c.textTertiary : c.textPrimary,
+                          decoration: dim ? TextDecoration.lineThrough : null,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                StatusBadge(label: label, tone: tone),
+              ],
+            ),
+            Row(
+              children: [
+                AppAvatar(initials: initials ?? _initialsOf(clientName)),
+                const SizedBox(width: Space.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(clientName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
+                      Text(service, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    ],
+                  ),
+                ),
+                if (deposit != null) AmountDisplay(deposit!, size: AmountSize.small),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+String _initialsOf(String name) {
+  final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+  if (parts.isEmpty) return '';
+  return parts.length == 1 ? parts.first[0] : parts.first[0] + parts.last[0];
+}
+
+enum EventStatus { confirmed, pending, cancelled, closure }
+
+/// Appointment or closure on the calendar grid. Compact is one line, regular
+/// shows the service too.
+class EventBlock extends StatelessWidget {
+  const EventBlock({
+    super.key,
+    required this.title,
+    required this.time,
+    required this.status,
+    this.subtitle,
+    this.compact = false,
+    this.onTap,
+  });
+
+  final String title;
+  final String time;
+  final EventStatus status;
+  final String? subtitle;
+  final bool compact;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (Color bg, Color bar) = switch (status) {
+      EventStatus.confirmed => (c.bgSuccessSubtle, c.textSuccess),
+      EventStatus.pending => (c.bgWarningSubtle, c.textWarning),
+      EventStatus.cancelled => (c.bgSubtle, c.textTertiary),
+      EventStatus.closure => (Colors.transparent, c.borderStrong),
+    };
+    final cancelled = status == EventStatus.cancelled;
+    final titleStyle = AppText.labelMedium.copyWith(
+      color: cancelled ? c.textTertiary : c.textPrimary,
+      decoration: cancelled ? TextDecoration.lineThrough : null,
+    );
+    final timeText = Directionality(
+      textDirection: TextDirection.ltr,
+      child: Text(time, style: AppText.caption.copyWith(color: c.textSecondary)),
+    );
+    return Pressable(
+      onTap: onTap,
+      borderRadius: Radii.md,
+      semanticLabel: '$title $time',
+      builder: (_, _) => Container(
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: Radii.circular(Radii.md),
+          border: status == EventStatus.closure ? Border.all(color: c.borderStrong) : null,
+        ),
+        clipBehavior: Clip.antiAlias,
+        constraints: BoxConstraints(minHeight: compact ? 42 : 86),
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(width: 4, color: bar),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.md - 4, vertical: Space.sm),
+                  child: compact
+                      ? Row(
+                          children: [
+                            Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle)),
+                            const SizedBox(width: Space.sm),
+                            timeText,
+                          ],
+                        )
+                      : Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
+                            timeText,
+                            if (subtitle != null)
+                              Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
+                          ],
+                        ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum IntegrationStatus { notConnected, waiting, connected, failed }
+
+/// A connected service (Google Calendar, WhatsApp) with its state and action.
+class IntegrationCard extends StatelessWidget {
+  const IntegrationCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.description,
+    required this.status,
+    this.benefits = const [],
+    this.errorMessage,
+    this.onAction,
+  });
+
+  final IconData icon;
+  final String title;
+  final String description;
+  final IntegrationStatus status;
+
+  /// Reasons to connect, listed while not connected.
+  final List<String> benefits;
+  final String? errorMessage;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (String statusLabel, StatusTone tone) = switch (status) {
+      IntegrationStatus.notConnected => ('לא מחובר', StatusTone.neutral),
+      IntegrationStatus.waiting => ('ממתין לאישור', StatusTone.warning),
+      IntegrationStatus.connected => ('מחובר', StatusTone.success),
+      IntegrationStatus.failed => ('החיבור נכשל', StatusTone.danger),
+    };
+    final (String actionLabel, AppButtonStyle actionStyle) = switch (status) {
+      IntegrationStatus.notConnected => ('חיבור $title', AppButtonStyle.primary),
+      IntegrationStatus.waiting => ('בדיקת החיבור', AppButtonStyle.secondary),
+      IntegrationStatus.connected => ('ניתוק', AppButtonStyle.tertiary),
+      IntegrationStatus.failed => ('ניסיון חוזר', AppButtonStyle.primary),
+    };
+    return Container(
+      padding: const EdgeInsets.all(Space.lg),
+      decoration: BoxDecoration(
+        color: c.bgSurface,
+        borderRadius: Radii.circular(Radii.lg),
+        border: Border.all(color: c.borderDefault),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.lg,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
+                child: Icon(icon, color: c.textBrand),
+              ),
+              const SizedBox(width: Space.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
+                    Text(description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: Space.sm),
+              StatusBadge(label: statusLabel, tone: tone, dot: false),
+            ],
+          ),
+          if (status == IntegrationStatus.notConnected)
+            for (final b in benefits)
+              Row(
+                children: [
+                  Icon(AppIcons.check, size: 20, color: c.textSuccess),
+                  const SizedBox(width: Space.sm),
+                  Expanded(child: Text(b, style: AppText.bodySmall.copyWith(color: c.textPrimary))),
+                ],
+              ),
+          if (status == IntegrationStatus.failed && errorMessage != null)
+            AppBanner(message: errorMessage!, tone: FeedbackTone.danger),
+          AppButton(label: actionLabel, onPressed: onAction, style: actionStyle, expand: true),
+        ],
+      ),
+    );
+  }
+}
+
+/// Pill with a preset sum.
+class AmountChip extends StatelessWidget {
+  const AmountChip({super.key, required this.amount, required this.selected, required this.onTap});
+
+  final int amount;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final fg = selected ? c.textOnPrimary : c.textPrimary;
+    final symbolColor = selected ? c.textOnPrimary : c.textSecondary;
+    return Pressable(
+      onTap: onTap,
+      borderRadius: Radii.full,
+      semanticLabel: '${formatAmount(amount)} ₪',
+      builder: (_, pressed) => AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: selected ? (pressed ? c.actionPrimaryPressed : c.actionPrimary) : (pressed ? c.bgSubtle : c.bgSurface),
+          borderRadius: Radii.circular(Radii.full),
+          border: selected ? null : Border.all(color: c.borderStrong),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(formatAmount(amount), style: AppText.amountPresetNumber.copyWith(color: fg)),
+            ),
+            const SizedBox(width: Space.xxs),
+            Text('₪', style: AppText.amountLargeSymbol.copyWith(color: symbolColor)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Row of [AmountChip]s next to an amount field (deposit quick picks).
+class AmountPresets extends StatelessWidget {
+  const AmountPresets({super.key, required this.values, required this.selected, required this.onSelected});
+
+  final List<int> values;
+  final int? selected;
+  final ValueChanged<int> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var i = 0; i < values.length; i++) ...[
+          if (i > 0) const SizedBox(width: Space.sm),
+          Expanded(
+            child: AmountChip(amount: values[i], selected: values[i] == selected, onTap: () => onSelected(values[i])),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Opening hours of one weekday: switch, from–to, add a second window.
+class DayHoursRow extends StatelessWidget {
+  const DayHoursRow({
+    super.key,
+    required this.day,
+    required this.active,
+    required this.onToggle,
+    required this.from,
+    required this.to,
+    required this.onFromChanged,
+    required this.onToChanged,
+    this.onAddWindow,
+  });
+
+  final String day;
+  final bool active;
+  final ValueChanged<bool> onToggle;
+  final TimeOfDay from;
+  final TimeOfDay to;
+  final ValueChanged<TimeOfDay> onFromChanged;
+  final ValueChanged<TimeOfDay> onToChanged;
+  final VoidCallback? onAddWindow;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.sm),
+      child: Row(
+        children: [
+          SizedBox(width: 56, child: Text(day, style: AppText.labelLarge.copyWith(color: c.textPrimary))),
+          const SizedBox(width: Space.sm),
+          AppSwitch(value: active, onChanged: onToggle, semanticLabel: day),
+          const SizedBox(width: Space.md),
+          Expanded(
+            child: active
+                ? Row(
+                    children: [
+                      AppTimeField(value: from, onChanged: onFromChanged, width: 76, title: '$day, התחלה'),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+                        child: Text('–', style: AppText.bodyMedium.copyWith(color: c.textTertiary)),
+                      ),
+                      AppTimeField(value: to, onChanged: onToChanged, width: 76, title: '$day, סיום'),
+                      const Spacer(),
+                      if (onAddWindow != null)
+                        AppIconButton(icon: AppIcons.plus, onPressed: onAddWindow, semanticLabel: 'הוספת חלון שעות'),
+                    ],
+                  )
+                : Text('סגור', style: AppText.bodyMedium.copyWith(color: c.textTertiary)),
+          ),
+        ],
+      ),
+    );
+  }
+}

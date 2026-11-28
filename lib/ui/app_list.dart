@@ -1,0 +1,249 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_theme.dart';
+import 'app_badge.dart';
+import 'app_icons.dart';
+import 'format.dart';
+import 'pressable.dart';
+
+/// Row of a list: leading (avatar), title and subtitle, trailing (chevron,
+/// time, badge), hairline divider underneath.
+class AppListRow extends StatelessWidget {
+  const AppListRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.showChevron = false,
+    this.showDivider = true,
+    this.unread = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Widget? leading;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool showChevron;
+  final bool showDivider;
+
+  /// Bold title and darker subtitle, for conversations with new messages.
+  final bool unread;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Pressable(
+      onTap: onTap,
+      borderRadius: Radii.none,
+      builder: (_, pressed) => Container(
+        color: pressed ? c.bgSubtle : c.bgSurface,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: 72,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                child: Row(
+                  children: [
+                    if (leading != null) ...[leading!, const SizedBox(width: Space.md)],
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.labelLarge.copyWith(
+                              color: c.textPrimary,
+                              height: 1.375,
+                              fontWeight: unread ? FontWeight.w700 : null,
+                            ),
+                          ),
+                          if (subtitle != null)
+                            Text(
+                              subtitle!,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.bodySmall.copyWith(
+                                color: unread ? c.textPrimary : c.textSecondary,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    if (trailing != null) ...[const SizedBox(width: Space.md), trailing!],
+                    if (showChevron) ...[
+                      const SizedBox(width: Space.sm),
+                      Icon(AppIcons.forward(context), color: c.iconSecondary),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+            if (showDivider) Container(height: 1, color: c.borderDefault),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Conversation row trailing: time above, unread counter below.
+class ConversationTrailing extends StatelessWidget {
+  const ConversationTrailing({super.key, required this.time, this.unreadCount});
+
+  final String time;
+  final int? unreadCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          time,
+          style: AppText.caption.copyWith(color: unreadCount != null ? c.textBrand : c.textTertiary),
+        ),
+        const SizedBox(height: Space.xs),
+        if (unreadCount != null) CountBadge(unreadCount!) else const SizedBox(height: 18),
+      ],
+    );
+  }
+}
+
+/// "Label ........ value" line of a details card.
+class KeyValueRow extends StatelessWidget {
+  const KeyValueRow({super.key, required this.label, this.value, this.valueWidget})
+    : assert(value != null || valueWidget != null);
+
+  final String label;
+  final String? value;
+  final Widget? valueWidget;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return SizedBox(
+      height: 44,
+      child: Row(
+        children: [
+          Text(label, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+          const SizedBox(width: Space.md),
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child:
+                  valueWidget ??
+                  Text(value!, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class SectionHeader extends StatelessWidget {
+  const SectionHeader({super.key, required this.title, this.actionLabel, this.onAction});
+
+  final String title;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return SizedBox(
+      height: 32,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(title, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
+          ),
+          if (actionLabel != null)
+            Pressable(
+              onTap: onAction,
+              borderRadius: Radii.sm,
+              builder: (_, _) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xs),
+                child: Text(actionLabel!, style: AppText.labelMedium.copyWith(color: c.textLink)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+enum AmountSize { small, large }
+
+enum AmountStyle { normal, voided, refund, waived }
+
+/// Money, whole units: big number, small symbol beside it.
+class AmountDisplay extends StatelessWidget {
+  const AmountDisplay(
+    this.value, {
+    super.key,
+    this.size = AmountSize.large,
+    this.style = AmountStyle.normal,
+    this.symbol = '₪',
+  });
+
+  final int value;
+  final AmountSize size;
+  final AmountStyle style;
+  final String symbol;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final large = size == AmountSize.large;
+    if (style == AmountStyle.waived) {
+      return Text(
+        'ללא חיוב',
+        style: (large ? AppText.titleMedium : AppText.labelMedium).copyWith(color: c.textSecondary),
+      );
+    }
+    final refund = style == AmountStyle.refund;
+    final numberColor = refund
+        ? c.textDanger
+        : style == AmountStyle.voided
+        ? c.textTertiary
+        : c.textPrimary;
+    final symbolColor = refund ? c.textDanger : c.textSecondary;
+    final number = '${refund ? '−' : ''}${formatAmount(value)}';
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      textBaseline: TextBaseline.alphabetic,
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      children: [
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text(
+            number,
+            style: (large ? AppText.amountLargeNumber : AppText.amountSmallNumber).copyWith(
+              color: numberColor,
+              decoration: style == AmountStyle.voided ? TextDecoration.lineThrough : null,
+              decorationColor: numberColor,
+            ),
+          ),
+        ),
+        SizedBox(width: large ? Space.xs : Space.xxs),
+        Text(
+          symbol,
+          style: (large ? AppText.amountLargeSymbol : AppText.amountSmallSymbol).copyWith(
+            color: symbolColor,
+          ),
+        ),
+      ],
+    );
+  }
+}

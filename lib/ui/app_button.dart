@@ -1,0 +1,172 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_theme.dart';
+import 'pressable.dart';
+
+enum AppButtonStyle { primary, secondary, tertiary, inverse, danger }
+
+enum AppButtonSize { medium, small }
+
+/// Button from the design system. `onPressed: null` renders the disabled look.
+class AppButton extends StatelessWidget {
+  const AppButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.style = AppButtonStyle.primary,
+    this.size = AppButtonSize.medium,
+    this.icon,
+    this.loading = false,
+    this.expand = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final AppButtonStyle style;
+  final AppButtonSize size;
+  final IconData? icon;
+  final bool loading;
+
+  /// Fill the available width (sheet and dialog footers).
+  final bool expand;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final enabled = onPressed != null && !loading;
+    final medium = size == AppButtonSize.medium;
+    final textStyle = medium ? AppText.labelLarge : AppText.labelMedium;
+
+    return Pressable(
+      onTap: enabled ? onPressed : null,
+      semanticLabel: label,
+      builder: (context, pressed) {
+        final (Color bg, Color fg) = _colors(c, pressed, enabled);
+        final border = style == AppButtonStyle.inverse
+            ? Border.all(color: c.borderDefault, width: Strokes.thin)
+            : null;
+        return Container(
+          height: medium ? Sizes.controlMd : Sizes.controlSm,
+          constraints: BoxConstraints(minWidth: expand ? double.infinity : 0),
+          padding: EdgeInsets.symmetric(horizontal: medium ? Space.xl : Space.lg),
+          decoration: BoxDecoration(
+            color: bg,
+            border: border,
+            borderRadius: Radii.circular(Radii.md),
+          ),
+          child: Row(
+            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Loading keeps the label and puts the spinner before it, on the disabled look (as designed).
+              if (loading) ...[
+                SizedBox.square(
+                  dimension: Sizes.iconSm + 2,
+                  child: CircularProgressIndicator(strokeWidth: 2, color: c.textLink),
+                ),
+                const SizedBox(width: Space.sm),
+              ] else if (icon != null) ...[
+                Icon(icon, size: Sizes.iconMd, color: fg),
+                const SizedBox(width: Space.sm),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: textStyle.copyWith(color: fg),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  (Color, Color) _colors(AppColors c, bool pressed, bool enabled) {
+    if (!enabled) {
+      return switch (style) {
+        AppButtonStyle.tertiary => (Colors.transparent, c.textDisabled),
+        AppButtonStyle.inverse => (c.actionInverse, c.textDisabled),
+        _ => (c.actionPrimaryDisabled, c.textDisabled),
+      };
+    }
+    return switch (style) {
+      AppButtonStyle.primary => (
+        pressed ? c.actionPrimaryPressed : c.actionPrimary,
+        c.textOnPrimary,
+      ),
+      AppButtonStyle.secondary => (
+        pressed ? c.actionSecondaryPressed : c.actionSecondary,
+        c.textOnSecondary,
+      ),
+      AppButtonStyle.tertiary => (
+        pressed ? c.actionTertiaryPressed : Colors.transparent,
+        c.textBrand,
+      ),
+      AppButtonStyle.inverse => (
+        pressed ? c.actionInversePressed : c.actionInverse,
+        c.textOnInverse,
+      ),
+      AppButtonStyle.danger => (
+        pressed ? c.actionDangerPressed : c.actionDanger,
+        c.textOnDanger,
+      ),
+    };
+  }
+}
+
+/// Square icon-only button (toolbar actions).
+class AppIconButton extends StatelessWidget {
+  const AppIconButton({
+    super.key,
+    required this.icon,
+    required this.onPressed,
+    required this.semanticLabel,
+    this.badge = false,
+  });
+
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final String semanticLabel;
+  final bool badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Pressable(
+      onTap: onPressed,
+      borderRadius: Radii.full,
+      semanticLabel: semanticLabel,
+      builder: (context, pressed) => Container(
+        width: Sizes.controlSm,
+        height: Sizes.controlSm,
+        decoration: BoxDecoration(
+          color: pressed ? c.actionTertiaryPressed : Colors.transparent,
+          shape: BoxShape.circle,
+        ),
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Icon(icon, color: onPressed == null ? c.iconDisabled : c.iconPrimary),
+            if (badge)
+              PositionedDirectional(
+                top: 8,
+                end: 9,
+                child: Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: c.actionDanger,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: c.bgSurface, width: 2),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

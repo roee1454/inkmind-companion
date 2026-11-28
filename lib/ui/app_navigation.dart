@@ -1,0 +1,249 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_theme.dart';
+import 'app_avatar.dart';
+import 'brand/logo_mark.dart';
+import 'pressable.dart';
+
+class NavLinkData {
+  const NavLinkData({required this.label, this.icon});
+
+  final String label;
+  final IconData? icon;
+}
+
+/// Top bar link of the desktop layout: label with a 3px underline when current.
+class NavLink extends StatefulWidget {
+  const NavLink({super.key, required this.label, required this.selected, required this.onTap});
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  State<NavLink> createState() => _NavLinkState();
+}
+
+class _NavLinkState extends State<NavLink> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: Pressable(
+        onTap: widget.onTap,
+        borderRadius: Radii.none,
+        semanticLabel: widget.label,
+        builder: (_, _) => Container(
+          height: 64,
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: widget.selected
+                    ? c.borderFocus
+                    : _hover
+                    ? c.borderDefault
+                    : Colors.transparent,
+                width: 3,
+              ),
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+          alignment: Alignment.center,
+          child: Text(
+            widget.label,
+            style: AppText.labelLarge.copyWith(color: widget.selected ? c.textBrand : c.textSecondary),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Desktop top bar: brand, links, then actions (search, bell, profile).
+class TopNavbar extends StatelessWidget {
+  const TopNavbar({
+    super.key,
+    required this.links,
+    required this.index,
+    required this.onChanged,
+    this.actions = const [],
+    this.profileInitials,
+  });
+
+  final List<NavLinkData> links;
+  final int index;
+  final ValueChanged<int> onChanged;
+  final List<Widget> actions;
+  final String? profileInitials;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      height: 64,
+      padding: const EdgeInsets.symmetric(horizontal: Space.xl),
+      decoration: BoxDecoration(
+        color: c.bgSurface,
+        border: Border(bottom: BorderSide(color: c.borderDefault)),
+      ),
+      child: Row(
+        children: [
+          const BrandLockup(),
+          const SizedBox(width: Space.xxl),
+          // Links scroll sideways when the window is narrower than the bar needs.
+          Expanded(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  for (var i = 0; i < links.length; i++)
+                    NavLink(label: links[i].label, selected: i == index, onTap: () => onChanged(i)),
+                ],
+              ),
+            ),
+          ),
+          ...actions,
+          if (profileInitials != null) ...[
+            const SizedBox(width: Space.sm),
+            AppAvatar(initials: profileInitials, size: AvatarSize.small),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class SideNavItemData {
+  const SideNavItemData({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+}
+
+/// Desktop side navigation: brand, items, profile at the bottom.
+class SideNavigation extends StatelessWidget {
+  const SideNavigation({
+    super.key,
+    required this.items,
+    required this.index,
+    required this.onChanged,
+    this.profileName,
+    this.profileRole,
+    this.profileInitials,
+    this.width = 240,
+  });
+
+  final List<SideNavItemData> items;
+  final int index;
+  final ValueChanged<int> onChanged;
+  final String? profileName;
+  final String? profileRole;
+  final String? profileInitials;
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      width: width,
+      padding: const EdgeInsets.all(Space.lg),
+      color: c.bgSurface,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
+            child: Align(alignment: AlignmentDirectional.centerStart, child: BrandLockup(markHeight: 32)),
+          ),
+          const SizedBox(height: Space.sm),
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const SizedBox(height: Space.xs),
+            SideNavItem(data: items[i], selected: i == index, onTap: () => onChanged(i)),
+          ],
+          const Spacer(),
+          Container(height: 1, color: c.borderDefault),
+          if (profileName != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.xs),
+              child: Row(
+                children: [
+                  AppAvatar(initials: profileInitials),
+                  const SizedBox(width: Space.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(profileName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.25)),
+                        if (profileRole != null)
+                          Text(profileRole!, style: AppText.caption.copyWith(color: c.textSecondary)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class SideNavItem extends StatefulWidget {
+  const SideNavItem({super.key, required this.data, required this.selected, required this.onTap});
+
+  final SideNavItemData data;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  State<SideNavItem> createState() => _SideNavItemState();
+}
+
+class _SideNavItemState extends State<SideNavItem> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final selected = widget.selected;
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hover = true),
+      onExit: (_) => setState(() => _hover = false),
+      child: Pressable(
+        onTap: widget.onTap,
+        borderRadius: Radii.md,
+        semanticLabel: widget.data.label,
+        builder: (_, pressed) => Container(
+          height: Sizes.controlMd,
+          padding: const EdgeInsets.symmetric(horizontal: Space.md),
+          decoration: BoxDecoration(
+            color: selected
+                ? c.bgAccentSubtle
+                : (_hover || pressed)
+                ? c.bgSubtle
+                : Colors.transparent,
+            borderRadius: Radii.circular(Radii.md),
+          ),
+          child: Row(
+            children: [
+              Icon(widget.data.icon, color: selected ? c.textBrand : c.iconSecondary),
+              const SizedBox(width: Space.md),
+              Expanded(
+                child: Text(
+                  widget.data.label,
+                  style: (selected ? AppText.labelLarge : AppText.bodyMedium).copyWith(
+                    color: selected ? c.textBrand : c.textSecondary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

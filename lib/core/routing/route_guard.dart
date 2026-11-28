@@ -1,0 +1,89 @@
+import '../auth/session.dart';
+
+abstract final class Paths {
+  static const splash = '/splash';
+  static const setup = '/setup';
+  static const login = '/login';
+  static const forgotPassword = '/forgot-password';
+  static const resetPassword = '/reset-password';
+  static const invite = '/invite';
+  static const onboarding = '/onboarding';
+  static const home = '/home';
+  static const chats = '/chats';
+  static const calendar = '/calendar';
+  static const customers = '/customers';
+  static const projects = '/projects';
+  static const payments = '/payments';
+  static const assistant = '/assistant';
+  static const notifications = '/notifications';
+  static const team = '/team';
+  static const closures = '/closures';
+  static const faq = '/faq';
+  static const settings = '/settings';
+  static const playground = '/playground';
+}
+
+/// Pages anyone can open, signed in or not, because a mailed link points at them.
+const _linkPaths = {Paths.resetPassword, Paths.invite};
+const _signedOutPaths = {Paths.login, Paths.forgotPassword};
+
+/// The one place that decides where the user may be. Returns null to stay, or the location to go to.
+///
+/// [needsBootstrap] and [onboardingCompleted] are null until the server has answered.
+String? redirectFor({
+  required SessionState session,
+  required bool? needsBootstrap,
+  required bool? onboardingCompleted,
+  required Uri location,
+}) {
+  final path = location.path;
+  if (path == Paths.playground) return null;
+  final from = location.queryParameters['from'];
+
+  String toSplash() => path == Paths.splash ? '' : _withFrom(Paths.splash, location);
+  String landing() => _safeFrom(from) ?? Paths.home;
+
+  switch (session) {
+    case SessionLoading() || SessionUnavailable():
+      final target = toSplash();
+      return target.isEmpty ? null : target;
+    case SignedOut():
+      if (needsBootstrap == null) {
+        final target = toSplash();
+        return target.isEmpty ? null : target;
+      }
+      // The app was opened on a mailed link: the splash held it while the session loaded, so open it now.
+      final remembered = path == Paths.splash ? _safeFrom(from) : null;
+      if (remembered != null && _linkPaths.contains(Uri.parse(remembered).path)) return remembered;
+      if (_linkPaths.contains(path)) return null;
+      if (needsBootstrap) return path == Paths.setup ? null : Paths.setup;
+      if (_signedOutPaths.contains(path)) return null;
+      if (path == Paths.splash) return remembered == null ? Paths.login : _withFrom(Paths.login, location, keep: remembered);
+      if (path == '/' || path == Paths.setup || session.userInitiated) return Paths.login;
+      return _withFrom(Paths.login, location, keep: from);
+    case SignedIn():
+      if (onboardingCompleted == null) {
+        final target = toSplash();
+        return target.isEmpty ? null : target;
+      }
+      if (_linkPaths.contains(path)) return null;
+      if (!onboardingCompleted) return path.startsWith(Paths.onboarding) ? null : Paths.onboarding;
+      final authOnly = path == Paths.splash || path == '/' || path == Paths.setup || path.startsWith(Paths.onboarding) || _signedOutPaths.contains(path);
+      return authOnly ? landing() : null;
+  }
+}
+
+/// Remembers where the user was going so login or startup can return there. Never remembers an auth page.
+String _withFrom(String page, Uri location, {String? keep}) {
+  final target = keep ?? (location.path == Paths.splash ? location.queryParameters['from'] : _safeFrom(location.toString()));
+  if (target == null || _safeFrom(target) == null) return page;
+  return Uri(path: page, queryParameters: {'from': target}).toString();
+}
+
+/// Only in-app paths that are not auth pages, the splash or home (the default landing) are worth returning to.
+String? _safeFrom(String? from) {
+  if (from == null || !from.startsWith('/') || from.startsWith('//')) return null;
+  final path = Uri.parse(from).path;
+  const skipped = {'/', Paths.splash, Paths.setup, Paths.login, Paths.forgotPassword, Paths.home};
+  return skipped.contains(path) || path.startsWith(Paths.onboarding) ? null : from;
+}

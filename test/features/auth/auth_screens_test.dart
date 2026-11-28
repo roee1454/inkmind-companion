@@ -1,0 +1,329 @@
+import 'dart:async';
+import 'dart:ui' show Size;
+
+import 'package:companion/core/errors/app_error.dart';
+import 'package:companion/features/auth/data/account_repository.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../support/fakes.dart';
+import '../../support/finders.dart';
+import 'package:companion/app/app_router.dart';
+import '../../support/test_app.dart';
+
+const _rateLimited = AppError(code: 'rate_limited', message: 'יותר מדי ניסיונות. נסו שוב מאוחר יותר.', status: 429);
+const _invalidCredentials = AppError(code: 'invalid_credentials', message: 'אימייל או סיסמה שגויים.', status: 401);
+
+void main() {
+  group('first-owner setup', () {
+    Future<TestApp> open(WidgetTester tester, {FakeAccountRepository? accounts, FakeStudioRepository? studio}) async {
+      final app = TestApp(auth: FakeAuthRepository()..needsBootstrapAnswer = true, accounts: accounts, studio: studio ?? FakeStudioRepository(completed: false));
+      await app.pump(tester);
+      return app;
+    }
+
+    testWidgets('shows the empty form', (tester) async {
+      await open(tester);
+      expect(find.text('הקמת חשבון מנהל'), findsOneWidget);
+      for (final label in ['שם הסטודיו', 'שם מלא', 'אימייל', 'טלפון', 'סיסמה']) {
+        expect(inputLabelled(label), findsOneWidget, reason: label);
+      }
+      expect(button('יצירת חשבון'), findsOneWidget);
+      expect(find.text('עמוד ההקמה זמין רק עד שנוצר החשבון הראשון.'), findsOneWidget);
+    });
+
+    testWidgets('an empty submit marks every field, and typing clears that field only', (tester) async {
+      final app = await open(tester);
+      await tester.tap(button('יצירת חשבון'));
+      await settle(tester);
+      for (final message in ['שם הסטודיו הוא שדה חובה', 'שם מלא הוא שדה חובה', 'נא להזין אימייל תקין', 'נא להזין מספר טלפון תקין', 'הסיסמה חייבת להכיל לפחות 8 תווים']) {
+        expect(find.text(message), findsOneWidget, reason: message);
+      }
+      expect(app.accounts.calls, isEmpty);
+      await type(tester, 'אימייל', 'dana@studio.com');
+      await settle(tester);
+      expect(find.text('נא להזין אימייל תקין'), findsNothing);
+      expect(find.text('שם מלא הוא שדה חובה'), findsOneWidget);
+    });
+
+    testWidgets('a valid form creates the owner, names the studio and continues to onboarding', (tester) async {
+      final app = await open(tester);
+      await type(tester, 'שם הסטודיו', 'סטודיו דנה');
+      await type(tester, 'שם מלא', 'דנה כהן');
+      await type(tester, 'אימייל', ' Dana@Studio.com ');
+      await type(tester, 'טלפון', '050-1234567');
+      await type(tester, 'סיסמה', 'Studio#2026');
+      await tester.tap(button('יצירת חשבון'));
+      await settle(tester);
+      await settle(tester);
+      expect(app.accounts.calls, ['bootstrap:דנה כהן|dana@studio.com|050-1234567']);
+      expect(app.studio.named, ['סטודיו דנה']);
+      expect(app.location, '/onboarding');
+    });
+
+    testWidgets('while sending, the fields lock and the button says so', (tester) async {
+      final accounts = FakeAccountRepository()..gate = Completer<void>();
+      await open(tester, accounts: accounts);
+      await type(tester, 'שם הסטודיו', 'סטודיו דנה');
+      await type(tester, 'שם מלא', 'דנה כהן');
+      await type(tester, 'אימייל', 'dana@studio.com');
+      await type(tester, 'טלפון', '050-1234567');
+      await type(tester, 'סיסמה', 'Studio#2026');
+      await tester.tap(button('יצירת חשבון'));
+      await settle(tester);
+      expect(button('יוצרים חשבון…'), findsOneWidget);
+      accounts.gate!.complete();
+      await settle(tester);
+    });
+
+    testWidgets('too many attempts shows a banner and keeps what was typed', (tester) async {
+      final accounts = FakeAccountRepository()..bootstrapError = _rateLimited;
+      await open(tester, accounts: accounts);
+      await type(tester, 'שם הסטודיו', 'סטודיו דנה');
+      await type(tester, 'שם מלא', 'דנה כהן');
+      await type(tester, 'אימייל', 'dana@studio.com');
+      await type(tester, 'טלפון', '050-1234567');
+      await type(tester, 'סיסמה', 'Studio#2026');
+      await tester.tap(button('יצירת חשבון'));
+      await settle(tester);
+      expect(find.text(_rateLimited.message), findsOneWidget);
+      expect(find.text('dana@studio.com'), findsOneWidget);
+    });
+
+    testWidgets('already set up offers the way to login', (tester) async {
+      final accounts = FakeAccountRepository()..bootstrapError = const AppError(code: 'already_bootstrapped', message: 'כבר קיים חשבון מנהל.', status: 409);
+      final app = await open(tester, accounts: accounts);
+      await type(tester, 'שם הסטודיו', 'סטודיו דנה');
+      await type(tester, 'שם מלא', 'דנה כהן');
+      await type(tester, 'אימייל', 'dana@studio.com');
+      await type(tester, 'טלפון', '050-1234567');
+      await type(tester, 'סיסמה', 'Studio#2026');
+      await tester.tap(button('יצירת חשבון'));
+      await settle(tester);
+      expect(find.text('המערכת כבר הוקמה'), findsOneWidget);
+      app.auth.needsBootstrapAnswer = false;
+      await tester.tap(button('מעבר להתחברות'));
+      await settle(tester);
+      expect(app.location, '/login');
+    });
+  });
+
+  group('login', () {
+    testWidgets('an empty submit marks email and password', (tester) async {
+      final app = TestApp();
+      await app.pump(tester);
+      await tester.tap(button('התחברות'));
+      await settle(tester);
+      expect(find.text('נא להזין אימייל תקין'), findsOneWidget);
+      expect(find.text('נא להזין סיסמה'), findsOneWidget);
+      expect(app.auth.calls, isNot(contains('login')));
+    });
+
+    testWidgets('wrong credentials show the server message and keep the email', (tester) async {
+      final app = TestApp(auth: FakeAuthRepository()..loginError = _invalidCredentials);
+      await app.pump(tester);
+      await type(tester, 'אימייל', 'dana@studio.com');
+      await type(tester, 'סיסמה', 'wrong-password');
+      await tester.tap(button('התחברות'));
+      await settle(tester);
+      expect(find.text(_invalidCredentials.message), findsOneWidget);
+      expect(find.text('dana@studio.com'), findsOneWidget);
+      expect(app.location, '/login');
+    });
+
+    testWidgets('too many attempts shows its banner', (tester) async {
+      final app = TestApp(auth: FakeAuthRepository()..loginError = _rateLimited);
+      await app.pump(tester);
+      await type(tester, 'אימייל', 'dana@studio.com');
+      await type(tester, 'סיסמה', 'whatever1');
+      await tester.tap(button('התחברות'));
+      await settle(tester);
+      expect(find.text(_rateLimited.message), findsOneWidget);
+    });
+
+    testWidgets('a session that ended says so', (tester) async {
+      final auth = FakeAuthRepository()..onRefresh = (_) => throw rejected;
+      final app = TestApp(auth: auth, store: MemoryTokenStore(token: 'dead'));
+      await app.pump(tester);
+      expect(app.location, startsWith('/login'));
+      expect(find.text('ההתחברות פגה. יש להתחבר מחדש.'), findsOneWidget);
+    });
+
+    testWidgets('a good login lands on home', (tester) async {
+      final app = TestApp();
+      await app.pump(tester);
+      await type(tester, 'אימייל', 'dana@studio.com');
+      await type(tester, 'סיסמה', 'Studio#2026');
+      await tester.tap(button('התחברות'));
+      await settle(tester);
+      await settle(tester);
+      expect(app.location, '/home');
+    });
+
+    testWidgets('while signing in, the button says so', (tester) async {
+      final gate = Completer<void>();
+      final app = TestApp(auth: FakeAuthRepository()..holdLogin = gate);
+      await app.pump(tester);
+      await type(tester, 'אימייל', 'dana@studio.com');
+      await type(tester, 'סיסמה', 'Studio#2026');
+      await tester.tap(button('התחברות'));
+      await settle(tester);
+      expect(button('מתחברים…'), findsOneWidget);
+      gate.complete();
+      await settle(tester);
+    });
+
+    testWidgets('forgot password opens its page', (tester) async {
+      final app = TestApp();
+      await app.pump(tester);
+      await tester.tap(button('שכחתם סיסמה?'));
+      await settle(tester);
+      expect(app.location, '/forgot-password');
+    });
+
+    testWidgets('a wide window puts the form beside the brand panel', (tester) async {
+      final app = TestApp();
+      await app.pump(tester, size: const Size(1440, 900));
+      expect(find.text('כל הסטודיו במקום אחד'), findsOneWidget);
+      expect(find.text('התחברות'), findsWidgets);
+    });
+  });
+
+  group('forgot password', () {
+    testWidgets('an invalid email is marked and nothing is sent', (tester) async {
+      final app = TestApp();
+      await app.pump(tester);
+      app.container.read(routerProvider).go('/forgot-password');
+      await settle(tester);
+      await type(tester, 'אימייל', 'dana@');
+      await tester.tap(button('שליחת קישור'));
+      await settle(tester);
+      expect(find.text('נא להזין אימייל תקין'), findsOneWidget);
+      expect(app.accounts.calls, isEmpty);
+    });
+
+    testWidgets('sending shows the mailbox message, and resend sends again', (tester) async {
+      final app = TestApp();
+      await app.pump(tester);
+      app.container.read(routerProvider).go('/forgot-password');
+      await settle(tester);
+      await type(tester, 'אימייל', 'Dana@Studio.com');
+      await tester.tap(button('שליחת קישור'));
+      await settle(tester);
+      expect(find.text('בדקו את תיבת הדואר'), findsOneWidget);
+      expect(app.accounts.calls, ['requestReset:dana@studio.com']);
+      await tester.tap(button('לא הגיע מייל? שליחה חוזרת'));
+      await settle(tester);
+      expect(app.accounts.calls, hasLength(2));
+      await tester.tap(button('חזרה להתחברות'));
+      await settle(tester);
+      expect(app.location, '/login');
+    });
+  });
+
+  group('reset password', () {
+    Future<TestApp> open(WidgetTester tester, String url, {FakeAccountRepository? accounts}) async {
+      final app = TestApp(accounts: accounts);
+      await app.pump(tester);
+      app.container.read(routerProvider).go(url);
+      await settle(tester);
+      return app;
+    }
+
+    testWidgets('a short password is marked', (tester) async {
+      final app = await open(tester, '/reset-password?token=t1');
+      await type(tester, 'סיסמה חדשה', 'short');
+      await tester.tap(button('שמירת סיסמה'));
+      await settle(tester);
+      expect(find.text('הסיסמה חייבת להכיל לפחות 8 תווים'), findsWidgets);
+      expect(app.accounts.calls, isEmpty);
+    });
+
+    testWidgets('saving shows done and leads to login', (tester) async {
+      final app = await open(tester, '/reset-password?token=t1');
+      await type(tester, 'סיסמה חדשה', 'Studio#2026');
+      await tester.tap(button('שמירת סיסמה'));
+      await settle(tester);
+      expect(app.accounts.calls, ['confirmReset:t1']);
+      expect(find.text('הסיסמה עודכנה'), findsOneWidget);
+      await tester.tap(button('מעבר להתחברות'));
+      await settle(tester);
+      expect(app.location, '/login');
+    });
+
+    testWidgets('a dead link says so and offers a new one', (tester) async {
+      final accounts = FakeAccountRepository()..resetConfirmError = const AppError(code: 'reset_token_invalid', message: 'הקישור פג תוקף או שאינו תקין. יש לבקש איפוס סיסמה חדש.', status: 400);
+      final app = await open(tester, '/reset-password?token=old', accounts: accounts);
+      await type(tester, 'סיסמה חדשה', 'Studio#2026');
+      await tester.tap(button('שמירת סיסמה'));
+      await settle(tester);
+      expect(find.text('הקישור פג תוקף'), findsOneWidget);
+      await tester.tap(button('בקשת קישור חדש'));
+      await settle(tester);
+      expect(app.location, '/forgot-password');
+    });
+
+    testWidgets('a link without a token is a dead link', (tester) async {
+      await open(tester, '/reset-password');
+      expect(find.text('הקישור פג תוקף'), findsOneWidget);
+    });
+  });
+
+  group('invite', () {
+    Future<TestApp> open(WidgetTester tester, {FakeAccountRepository? accounts}) async {
+      final app = TestApp(accounts: accounts);
+      await app.pump(tester);
+      app.container.read(routerProvider).go('/invite?token=inv1');
+      await settle(tester);
+      return app;
+    }
+
+    testWidgets('a valid invite shows who it is for and asks for phone and password', (tester) async {
+      final app = await open(tester);
+      expect(app.accounts.calls, ['verifyInvite:inv1']);
+      expect(find.text('יעל לוי'), findsOneWidget);
+      expect(find.text('yael@studio.com'), findsOneWidget);
+      expect(find.text('תפקיד: צוות'), findsOneWidget);
+      expect(inputLabelled('טלפון'), findsOneWidget);
+      expect(inputLabelled('בחירת סיסמה'), findsOneWidget);
+    });
+
+    testWidgets('empty fields are marked', (tester) async {
+      final app = await open(tester);
+      await tester.tap(button('הצטרפות לצוות'));
+      await settle(tester);
+      expect(find.text('נא להזין מספר טלפון תקין'), findsOneWidget);
+      expect(find.text('הסיסמה חייבת להכיל לפחות 8 תווים'), findsWidgets);
+      expect(app.accounts.calls, ['verifyInvite:inv1']);
+    });
+
+    testWidgets('accepting signs in and lands on home', (tester) async {
+      final app = await open(tester);
+      await type(tester, 'טלפון', '050-1234567');
+      await type(tester, 'בחירת סיסמה', 'Studio#2026');
+      await tester.tap(button('הצטרפות לצוות'));
+      await settle(tester);
+      await settle(tester);
+      expect(app.accounts.calls, ['verifyInvite:inv1', 'acceptInvite:inv1|050-1234567']);
+      expect(app.location, '/home');
+    });
+
+    for (final (problem, title) in [
+      (InviteProblem.expired, 'פג תוקף ההזמנה'),
+      (InviteProblem.alreadyAccepted, 'ההזמנה כבר מומשה'),
+      (InviteProblem.notFound, 'ההזמנה לא נמצאה'),
+    ]) {
+      testWidgets('a $problem invite shows "$title"', (tester) async {
+        final accounts = FakeAccountRepository()..invite = InviteCheck.invalid(problem);
+        await open(tester, accounts: accounts);
+        expect(find.text(title), findsOneWidget);
+        expect(button('מעבר להתחברות'), findsOneWidget);
+      });
+    }
+
+    testWidgets('a check that cannot reach the server offers a retry', (tester) async {
+      final accounts = FakeAccountRepository()..verifyError = AppError.network;
+      await open(tester, accounts: accounts);
+      expect(find.text('נסו שוב'), findsOneWidget);
+    });
+  });
+}

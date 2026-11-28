@@ -1,0 +1,32 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../theme/app_theme.dart';
+import 'logo_mark.dart';
+
+/// The dark panel beside the form on wide screens: the logo and the studio's tagline.
+class BrandPanel extends StatelessWidget {
+  const BrandPanel({super.key, this.width = 560});
+
+  final double width;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      width: width,
+      color: c.bgInverse,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        spacing: Space.xl,
+        children: [
+          LogoMark(height: 280, color: c.textOnPrimary),
+          Text('כל הסטודיו במקום אחד', style: AppText.titleLarge.copyWith(color: c.textOnPrimary)),
+          Opacity(
+            opacity: 0.8,
+            child: Text('שיחות, יומן, לקוחות ותשלומים', style: AppText.bodyLarge.copyWith(color: c.textOnPrimary)),
+          ),
+        ],
+      ),
+    );
+  }
+}

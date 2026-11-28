@@ -1,0 +1,121 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../ui/ui.dart';
+import '../play_widgets.dart';
+
+class DisplaySection extends StatelessWidget {
+  const DisplaySection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return PlaySection(
+      title: 'הצגת מידע',
+      children: [
+        const PlayDemo(
+          label: 'תגי סטטוס',
+          child: PlayWrap(
+            children: [
+              StatusBadge(label: 'ממתין'),
+              StatusBadge(label: 'בשיחה', tone: StatusTone.info),
+              StatusBadge(label: 'מאושר', tone: StatusTone.success),
+              StatusBadge(label: 'ממתין לאימות', tone: StatusTone.warning),
+              StatusBadge(label: 'בוטל', tone: StatusTone.danger),
+              StatusBadge(label: 'ללא נקודה', tone: StatusTone.success, dot: false),
+            ],
+          ),
+        ),
+        const PlayDemo(
+          label: 'אווטאר',
+          child: PlayWrap(
+            children: [
+              AppAvatar(initials: 'דל', size: AvatarSize.small),
+              AppAvatar(initials: 'דל'),
+              AppAvatar(initials: 'דל', size: AvatarSize.large),
+              AppAvatar(),
+              AvatarStack(initials: ['דל', 'רכ', 'מא', 'יש', 'נב']),
+            ],
+          ),
+        ),
+        PlayDemo(
+          label: 'שורות רשימה',
+          padded: false,
+          child: Column(
+            children: [
+              AppListRow(
+                title: 'דנה לוי',
+                subtitle: '050-123-4567',
+                leading: const AppAvatar(initials: 'דל'),
+                showChevron: true,
+                onTap: () {},
+              ),
+              AppListRow(
+                title: 'רון כהן',
+                subtitle: 'מתי אפשר לקבוע תור לשבוע הבא?',
+                unread: true,
+                leading: const AppAvatar(initials: 'רכ'),
+                trailing: const ConversationTrailing(time: '14:32', unreadCount: 2),
+                onTap: () {},
+              ),
+              AppListRow(
+                title: 'מאיה אברהם',
+                subtitle: 'תודה רבה, נתראה ביום חמישי',
+                leading: const AppAvatar(initials: 'מא'),
+                trailing: const ConversationTrailing(time: 'אתמול'),
+                showDivider: false,
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+        const PlayDemo(
+          label: 'כותרת אזור וזוגות מפתח-ערך',
+          child: Column(
+            children: [
+              SectionHeader(title: 'התורים של היום', actionLabel: 'הצג הכל'),
+              KeyValueRow(label: 'שירות', value: 'קעקוע בינוני'),
+              KeyValueRow(label: 'פיקדון', valueWidget: AmountDisplay(300, size: AmountSize.small)),
+              KeyValueRow(label: 'סטטוס', valueWidget: StatusBadge(label: 'מאושר', tone: StatusTone.success)),
+            ],
+          ),
+        ),
+        const PlayDemo(
+          label: 'סכומים',
+          child: Wrap(
+            spacing: 24,
+            runSpacing: 12,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            children: [
+              AmountDisplay(1250),
+              AmountDisplay(1250, style: AmountStyle.voided),
+              AmountDisplay(1250, style: AmountStyle.refund),
+              AmountDisplay(0, style: AmountStyle.waived),
+              AmountDisplay(1250, size: AmountSize.small),
+              AmountDisplay(1250, size: AmountSize.small, style: AmountStyle.refund),
+            ],
+          ),
+        ),
+        const PlayDemo(
+          label: 'שלד טעינה',
+          child: Column(
+            children: [
+              ListRowSkeleton(),
+              ListRowSkeleton(),
+              SizedBox(height: 8),
+              AppSkeleton.block(),
+            ],
+          ),
+        ),
+        PlayDemo(
+          label: 'מצב ריק',
+          child: AppEmptyState(
+            icon: AppIcons.users,
+            title: 'עדיין אין לקוחות',
+            description: 'לקוחות חדשים יופיעו כאן אחרי השיחה הראשונה.',
+            actionLabel: 'הוספת לקוח',
+            onAction: () {},
+          ),
+        ),
+      ],
+    );
+  }
+}

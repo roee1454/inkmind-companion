@@ -1,0 +1,383 @@
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+// ignore_for_file: unused_element
+import 'package:json_annotation/json_annotation.dart';
+
+part 'messages_page_dto_output_messages_inner.g.dart';
+
+
+@JsonSerializable(
+  checked: true,
+  createToJson: true,
+  disallowUnrecognizedKeys: false,
+  explicitToJson: true,
+)
+class MessagesPageDtoOutputMessagesInner {
+  /// Returns a new [MessagesPageDtoOutputMessagesInner] instance.
+  MessagesPageDtoOutputMessagesInner({
+
+    required  this.id,
+
+    required  this.direction,
+
+    required  this.senderType,
+
+    required  this.type,
+
+    required  this.body,
+
+    required  this.mediaUrl,
+
+    required  this.status,
+
+    required  this.timestamp,
+
+    required  this.replyToWamid,
+
+    required  this.errorDetail,
+
+    required  this.seen,
+
+    required  this.mediaCategory,
+
+    required  this.whatsappMessageId,
+
+    required  this.appointmentId,
+  });
+
+  @JsonKey(
+    
+    name: r'id',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String id;
+
+
+
+  @JsonKey(
+    
+    name: r'direction',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: MessagesPageDtoOutputMessagesInnerDirectionEnum.unknownDefaultOpenApi,
+  )
+
+
+  final MessagesPageDtoOutputMessagesInnerDirectionEnum direction;
+
+
+
+  @JsonKey(
+    
+    name: r'senderType',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: MessagesPageDtoOutputMessagesInnerSenderTypeEnum.unknownDefaultOpenApi,
+  )
+
+
+  final MessagesPageDtoOutputMessagesInnerSenderTypeEnum senderType;
+
+
+
+  @JsonKey(
+    
+    name: r'type',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: MessagesPageDtoOutputMessagesInnerTypeEnum.unknownDefaultOpenApi,
+  )
+
+
+  final MessagesPageDtoOutputMessagesInnerTypeEnum type;
+
+
+
+  @JsonKey(
+    
+    name: r'body',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String body;
+
+
+
+  @JsonKey(
+    
+    name: r'mediaUrl',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? mediaUrl;
+
+
+
+  @JsonKey(
+    
+    name: r'status',
+    required: true,
+    includeIfNull: true,
+  unknownEnumValue: MessagesPageDtoOutputMessagesInnerStatusEnum.unknownDefaultOpenApi,
+  )
+
+
+  final MessagesPageDtoOutputMessagesInnerStatusEnum? status;
+
+
+
+  @JsonKey(
+    
+    name: r'timestamp',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final DateTime timestamp;
+
+
+
+  @JsonKey(
+    
+    name: r'replyToWamid',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? replyToWamid;
+
+
+
+  @JsonKey(
+    
+    name: r'errorDetail',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? errorDetail;
+
+
+
+  @JsonKey(
+    
+    name: r'seen',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool seen;
+
+
+
+  @JsonKey(
+    
+    name: r'mediaCategory',
+    required: true,
+    includeIfNull: true,
+  unknownEnumValue: MessagesPageDtoOutputMessagesInnerMediaCategoryEnum.unknownDefaultOpenApi,
+  )
+
+
+  final MessagesPageDtoOutputMessagesInnerMediaCategoryEnum? mediaCategory;
+
+
+
+  @JsonKey(
+    
+    name: r'whatsappMessageId',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String whatsappMessageId;
+
+
+
+  @JsonKey(
+    
+    name: r'appointmentId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? appointmentId;
+
+
+
+
+
+    @override
+    bool operator ==(Object other) => identical(this, other) || other is MessagesPageDtoOutputMessagesInner &&
+      other.id == id &&
+      other.direction == direction &&
+      other.senderType == senderType &&
+      other.type == type &&
+      other.body == body &&
+      other.mediaUrl == mediaUrl &&
+      other.status == status &&
+      other.timestamp == timestamp &&
+      other.replyToWamid == replyToWamid &&
+      other.errorDetail == errorDetail &&
+      other.seen == seen &&
+      other.mediaCategory == mediaCategory &&
+      other.whatsappMessageId == whatsappMessageId &&
+      other.appointmentId == appointmentId;
+
+    @override
+    int get hashCode =>
+        id.hashCode +
+        direction.hashCode +
+        senderType.hashCode +
+        type.hashCode +
+        body.hashCode +
+        (mediaUrl == null ? 0 : mediaUrl.hashCode) +
+        (status == null ? 0 : status.hashCode) +
+        timestamp.hashCode +
+        (replyToWamid == null ? 0 : replyToWamid.hashCode) +
+        (errorDetail == null ? 0 : errorDetail.hashCode) +
+        seen.hashCode +
+        (mediaCategory == null ? 0 : mediaCategory.hashCode) +
+        whatsappMessageId.hashCode +
+        (appointmentId == null ? 0 : appointmentId.hashCode);
+
+  factory MessagesPageDtoOutputMessagesInner.fromJson(Map<String, dynamic> json) => _$MessagesPageDtoOutputMessagesInnerFromJson(json);
+
+  Map<String, dynamic> toJson() => _$MessagesPageDtoOutputMessagesInnerToJson(this);
+
+  @override
+  String toString() {
+    return toJson().toString();
+  }
+
+}
+
+
+enum MessagesPageDtoOutputMessagesInnerDirectionEnum {
+@JsonValue(r'inbound')
+inbound(r'inbound'),
+@JsonValue(r'outbound')
+outbound(r'outbound'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const MessagesPageDtoOutputMessagesInnerDirectionEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+
+enum MessagesPageDtoOutputMessagesInnerSenderTypeEnum {
+@JsonValue(r'customer')
+customer(r'customer'),
+@JsonValue(r'ai_bot')
+aiBot(r'ai_bot'),
+@JsonValue(r'staff')
+staff(r'staff'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const MessagesPageDtoOutputMessagesInnerSenderTypeEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+
+enum MessagesPageDtoOutputMessagesInnerTypeEnum {
+@JsonValue(r'text')
+text(r'text'),
+@JsonValue(r'image')
+image(r'image'),
+@JsonValue(r'audio')
+audio(r'audio'),
+@JsonValue(r'document')
+document(r'document'),
+@JsonValue(r'template')
+template(r'template'),
+@JsonValue(r'interactive')
+interactive(r'interactive'),
+@JsonValue(r'video')
+video(r'video'),
+@JsonValue(r'location')
+location(r'location'),
+@JsonValue(r'sticker')
+sticker(r'sticker'),
+@JsonValue(r'contacts')
+contacts(r'contacts'),
+@JsonValue(r'reaction')
+reaction(r'reaction'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const MessagesPageDtoOutputMessagesInnerTypeEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+
+enum MessagesPageDtoOutputMessagesInnerStatusEnum {
+@JsonValue(r'sent')
+sent(r'sent'),
+@JsonValue(r'delivered')
+delivered(r'delivered'),
+@JsonValue(r'read')
+read(r'read'),
+@JsonValue(r'failed')
+failed(r'failed'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const MessagesPageDtoOutputMessagesInnerStatusEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+
+enum MessagesPageDtoOutputMessagesInnerMediaCategoryEnum {
+@JsonValue(r'inspiration')
+inspiration(r'inspiration'),
+@JsonValue(r'verification')
+verification(r'verification'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const MessagesPageDtoOutputMessagesInnerMediaCategoryEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+

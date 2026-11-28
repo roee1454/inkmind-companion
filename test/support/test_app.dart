@@ -1,0 +1,61 @@
+import 'package:companion/app/app.dart';
+import 'package:companion/app/app_router.dart';
+import 'package:companion/core/auth/session_controller.dart';
+import 'package:companion/core/auth/token_store.dart';
+import 'package:companion/features/auth/data/account_repository.dart';
+import 'package:companion/core/platform/url_opener.dart';
+import 'package:companion/core/studio/studio_repository.dart';
+import 'package:companion/features/onboarding/data/onboarding_repository.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fakes.dart';
+
+class TestApp {
+  TestApp({FakeAuthRepository? auth, FakeAccountRepository? accounts, FakeStudioRepository? studio, FakeOnboardingRepository? onboarding, FakeUrlOpener? opener, TokenStore? store})
+    : auth = auth ?? FakeAuthRepository(),
+      accounts = accounts ?? FakeAccountRepository(),
+      studio = studio ?? FakeStudioRepository(),
+      onboarding = onboarding ?? FakeOnboardingRepository(),
+      opener = opener ?? FakeUrlOpener(),
+      store = store ?? MemoryTokenStore() {
+    container = ProviderContainer(
+      overrides: [
+        authRepositoryProvider.overrideWithValue(this.auth),
+        accountRepositoryProvider.overrideWithValue(this.accounts),
+        studioRepositoryProvider.overrideWithValue(this.studio),
+        onboardingRepositoryProvider.overrideWithValue(this.onboarding),
+        urlOpenerProvider.overrideWithValue(this.opener),
+        tokenStoreProvider.overrideWithValue(this.store),
+      ],
+    );
+  }
+
+  final FakeAuthRepository auth;
+  final FakeAccountRepository accounts;
+  final FakeStudioRepository studio;
+  final FakeOnboardingRepository onboarding;
+  final FakeUrlOpener opener;
+  final TokenStore store;
+  late final ProviderContainer container;
+
+  String get location => container.read(routerProvider).routeInformationProvider.value.uri.toString();
+
+  /// Starts the app on a phone-sized view and lets startup finish.
+  Future<void> pump(WidgetTester tester, {Size size = const Size(900, 1600)}) async {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(container.dispose);
+    await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const InkmindApp()));
+    await settle(tester);
+  }
+}
+
+/// Startup and redirects are a few async hops; the loader animates forever, so pumpAndSettle cannot be used.
+Future<void> settle(WidgetTester tester) async {
+  for (var i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}

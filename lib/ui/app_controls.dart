@@ -1,0 +1,173 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_theme.dart';
+import 'app_icons.dart';
+import 'pressable.dart';
+
+class AppCheckbox extends StatelessWidget {
+  const AppCheckbox({super.key, required this.value, required this.onChanged, this.label});
+
+  final bool value;
+
+  /// Null disables the checkbox.
+  final ValueChanged<bool>? onChanged;
+  final String? label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final enabled = onChanged != null;
+    return Pressable(
+      onTap: enabled ? () => onChanged!(!value) : null,
+      borderRadius: Radii.xs,
+      semanticLabel: label,
+      builder: (_, _) {
+        final Color fill = !enabled
+            ? (value ? c.actionPrimaryDisabled : c.bgSubtle)
+            : (value ? c.actionPrimary : c.bgSurface);
+        final Color? border = value
+            ? null
+            : (enabled ? c.borderStrong : c.borderDefault);
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              width: 24,
+              height: 24,
+              decoration: BoxDecoration(
+                color: fill,
+                borderRadius: Radii.circular(Radii.xs),
+                border: border == null ? null : Border.all(color: border, width: Strokes.thick),
+              ),
+              child: value
+                  ? Icon(AppIcons.check, size: 18, color: enabled ? c.textOnPrimary : c.textDisabled)
+                  : null,
+            ),
+            if (label != null) ...[
+              const SizedBox(width: Space.md),
+              Flexible(
+                child: Text(
+                  label!,
+                  style: AppText.bodyMedium.copyWith(
+                    color: enabled ? c.textPrimary : c.textDisabled,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class AppSwitch extends StatelessWidget {
+  const AppSwitch({super.key, required this.value, required this.onChanged, this.semanticLabel});
+
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final enabled = onChanged != null;
+    final Color track = value
+        ? (enabled ? c.actionPrimary : c.actionPrimaryDisabled)
+        : c.bgSubtle;
+    final Color thumb = value
+        ? (enabled ? c.textOnPrimary : c.bgSurface)
+        : (enabled ? c.iconSecondary : c.iconDisabled);
+    return Pressable(
+      onTap: enabled ? () => onChanged!(!value) : null,
+      borderRadius: Radii.full,
+      semanticLabel: semanticLabel,
+      builder: (_, _) => AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        width: 52,
+        height: 32,
+        padding: const EdgeInsets.all(Space.xs),
+        decoration: BoxDecoration(
+          color: track,
+          borderRadius: Radii.circular(Radii.full),
+          border: value
+              ? null
+              : Border.all(
+                  color: enabled ? c.borderStrong : c.borderDefault,
+                  width: Strokes.thick,
+                ),
+        ),
+        child: AnimatedAlign(
+          duration: const Duration(milliseconds: 160),
+          alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 160),
+            width: value ? 24 : 16,
+            height: value ? 24 : 16,
+            decoration: BoxDecoration(color: thumb, shape: BoxShape.circle),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Selectable pill (filters, service types).
+class AppChip extends StatelessWidget {
+  const AppChip({super.key, required this.label, this.selected = false, this.onSelected});
+
+  final String label;
+  final bool selected;
+
+  /// Null disables the chip.
+  final ValueChanged<bool>? onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final enabled = onSelected != null;
+    return Pressable(
+      onTap: enabled ? () => onSelected!(!selected) : null,
+      borderRadius: Radii.full,
+      semanticLabel: label,
+      builder: (_, pressed) {
+        final Color bg = !enabled
+            ? c.bgSubtle
+            : selected
+            ? c.bgAccentSubtle
+            : (pressed ? c.bgSubtle : c.bgSurface);
+        final Color border = !enabled
+            ? c.borderDefault
+            : selected
+            ? c.borderFocus
+            : c.borderStrong;
+        final Color fg = !enabled
+            ? c.textDisabled
+            : selected
+            ? c.textBrand
+            : c.textPrimary;
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          height: Sizes.controlSm,
+          padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: Radii.circular(Radii.full),
+            border: Border.all(color: border, width: selected ? Strokes.thick : Strokes.thin),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (selected) ...[
+                Icon(AppIcons.check, size: 18, color: fg),
+                const SizedBox(width: Space.xs),
+              ],
+              Text(label, style: AppText.labelMedium.copyWith(color: fg)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

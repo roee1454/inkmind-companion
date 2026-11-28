@@ -1,0 +1,332 @@
+import 'dart:math' as math;
+
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_theme.dart';
+import 'app_button.dart';
+import 'app_field.dart';
+import 'app_icons.dart';
+import 'pressable.dart';
+
+enum MessageSender { client, bot, staff }
+
+/// One chat message. The client's messages start on the reading side, the
+/// studio's (bot and staff) end on the opposite side.
+class MessageBubble extends StatelessWidget {
+  const MessageBubble({
+    super.key,
+    required this.text,
+    required this.sender,
+    required this.time,
+    this.delivered = false,
+  });
+
+  final String text;
+  final MessageSender sender;
+  final String time;
+
+  /// Shows the double check on messages the studio sent.
+  final bool delivered;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (Color bg, Color fg, Color meta, bool border) = switch (sender) {
+      MessageSender.client => (c.bgSurface, c.textPrimary, c.textTertiary, true),
+      MessageSender.bot => (c.bgAccentSubtle, c.textPrimary, c.textSecondary, false),
+      MessageSender.staff => (c.actionPrimary, c.textOnPrimary, c.textOnPrimary.withValues(alpha: 0.72), false),
+    };
+    return Align(
+      alignment: sender == MessageSender.client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 270),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: Radii.circular(Radii.lg),
+            border: border ? Border.all(color: c.borderDefault) : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(text, style: AppText.bodyMedium.copyWith(color: fg)),
+              const SizedBox(height: Space.xs),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(time, style: AppText.caption.copyWith(color: meta)),
+                  if (delivered && sender != MessageSender.client) ...[
+                    const SizedBox(width: Space.xs),
+                    Icon(AppIcons.checkDouble, size: 14, color: meta),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "The customer is typing" bubble with three pulsing dots.
+class TypingIndicator extends StatefulWidget {
+  const TypingIndicator({super.key});
+
+  @override
+  State<TypingIndicator> createState() => _TypingIndicatorState();
+}
+
+class _TypingIndicatorState extends State<TypingIndicator> with SingleTickerProviderStateMixin {
+  late final AnimationController _anim = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Container(
+        width: 56,
+        height: 36,
+        decoration: BoxDecoration(
+          color: c.bgSurface,
+          borderRadius: Radii.circular(Radii.lg),
+          border: Border.all(color: c.borderDefault),
+        ),
+        child: AnimatedBuilder(
+          animation: _anim,
+          builder: (_, _) => Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                if (i > 0) const SizedBox(width: Space.xs),
+                Opacity(
+                  opacity: 0.35 + 0.65 * _pulse((_anim.value - i * 0.18) % 1),
+                  child: Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(color: c.textTertiary, shape: BoxShape.circle),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 0..1 wave, one period per cycle.
+  double _pulse(double t) => (math.sin(2 * math.pi * t) + 1) / 2;
+}
+
+/// Date label between messages of different days.
+class DaySeparator extends StatelessWidget {
+  const DaySeparator(this.label, {super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Center(
+      child: Container(
+        height: 24,
+        padding: const EdgeInsets.symmetric(horizontal: Space.md),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.full)),
+        child: Text(label, style: AppText.caption.copyWith(color: c.textSecondary)),
+      ),
+    );
+  }
+}
+
+/// Message input: attach, text, send. Send is active once there is text.
+class ComposerBar extends StatefulWidget {
+  const ComposerBar({
+    super.key,
+    required this.onSend,
+    this.onAttach,
+    this.hint = 'כתבו הודעה…',
+    this.enabled = true,
+  });
+
+  final ValueChanged<String> onSend;
+  final VoidCallback? onAttach;
+  final String hint;
+  final bool enabled;
+
+  @override
+  State<ComposerBar> createState() => _ComposerBarState();
+}
+
+class _ComposerBarState extends State<ComposerBar> {
+  final TextEditingController _controller = TextEditingController();
+
+  bool get _hasText => _controller.text.trim().isNotEmpty;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _send() {
+    if (!_hasText) return;
+    widget.onSend(_controller.text.trim());
+    _controller.clear();
+    setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final canSend = widget.enabled && _hasText;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.bgSurface,
+        border: Border(top: BorderSide(color: c.borderDefault)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.md, 10, Space.md, 10),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              AppIconButton(icon: AppIcons.paperclip, onPressed: widget.onAttach, semanticLabel: 'צירוף קובץ'),
+              const SizedBox(width: Space.sm),
+              Expanded(
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 44),
+                  padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
+                  decoration: BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.full)),
+                  child: TextField(
+                    controller: _controller,
+                    enabled: widget.enabled,
+                    minLines: 1,
+                    maxLines: 4,
+                    textInputAction: TextInputAction.newline,
+                    onChanged: (_) => setState(() {}),
+                    cursorColor: c.borderFocus,
+                    style: AppText.bodyMedium.copyWith(color: c.textPrimary),
+                    decoration: bareInputDecoration(widget.hint, c.textTertiary, AppText.bodyMedium),
+                  ),
+                ),
+              ),
+              const SizedBox(width: Space.sm),
+              Pressable(
+                onTap: canSend ? _send : null,
+                borderRadius: Radii.full,
+                semanticLabel: 'שליחה',
+                builder: (_, pressed) => AnimatedContainer(
+                  duration: const Duration(milliseconds: 140),
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: canSend
+                        ? (pressed ? c.actionPrimaryPressed : c.actionPrimary)
+                        : c.actionPrimaryDisabled,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(AppIcons.send, color: canSend ? c.textOnPrimary : c.textDisabled),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Banner under a conversation that says who is answering and lets the staff
+/// take over from the bot, or hand back.
+class TakeoverBar extends StatelessWidget {
+  const TakeoverBar.botActive({super.key, required VoidCallback this.onTakeover}) : onReturnToBot = null;
+
+  const TakeoverBar.youReply({super.key, required VoidCallback this.onReturnToBot}) : onTakeover = null;
+
+  final VoidCallback? onTakeover;
+  final VoidCallback? onReturnToBot;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    if (onReturnToBot != null) {
+      return Container(
+        color: c.bgWarningSubtle,
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
+        child: Row(
+          children: [
+            Icon(AppIcons.user, color: c.textWarning),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: Text(
+                'אתם עונים ללקוח. הבוט מושהה.',
+                style: AppText.bodySmall.copyWith(color: c.textPrimary),
+              ),
+            ),
+            AppButton(
+              label: 'החזרה לבוט',
+              onPressed: onReturnToBot,
+              style: AppButtonStyle.tertiary,
+              size: AppButtonSize.small,
+            ),
+          ],
+        ),
+      );
+    }
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.bgSurface,
+        border: Border(top: BorderSide(color: c.borderDefault)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.lg, 14, Space.lg, Space.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.md,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
+                    child: Icon(AppIcons.bot, color: c.textBrand),
+                  ),
+                  const SizedBox(width: Space.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('הבוט מנהל את השיחה', style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
+                        Text('אפשר להשתלט בכל רגע', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              AppButton(label: 'קחו את השיחה', onPressed: onTakeover, expand: true),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,97 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../ui/ui.dart';
+import '../play_widgets.dart';
+
+class FeedbackSection extends StatelessWidget {
+  const FeedbackSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return PlaySection(
+      title: 'משוב והתקדמות',
+      children: [
+        PlayDemo(
+          label: 'הודעת Toast',
+          child: PlayWrap(
+            children: [
+              AppButton(
+                label: 'הצלחה',
+                size: AppButtonSize.small,
+                style: AppButtonStyle.secondary,
+                onPressed: () => AppToast.show(context, 'נשמר בהצלחה'),
+              ),
+              AppButton(
+                label: 'שגיאה',
+                size: AppButtonSize.small,
+                style: AppButtonStyle.secondary,
+                onPressed: () => AppToast.show(context, 'השמירה נכשלה', tone: FeedbackTone.danger),
+              ),
+              AppButton(
+                label: 'עם פעולה',
+                size: AppButtonSize.small,
+                style: AppButtonStyle.secondary,
+                onPressed: () => AppToast.show(
+                  context,
+                  'התור בוטל',
+                  tone: FeedbackTone.neutral,
+                  actionLabel: 'ביטול פעולה',
+                  onAction: () {},
+                ),
+              ),
+            ],
+          ),
+        ),
+        const PlayDemo(
+          label: 'באנר',
+          child: Column(
+            spacing: 12,
+            children: [
+              AppBanner(message: 'הבוט עובד על השיחה הזו. שלחו הודעה כדי להשתלט.'),
+              AppBanner(message: 'החיבור ליומן Google פג. יש להתחבר מחדש.', tone: FeedbackTone.warning),
+              AppBanner(message: 'לא ניתן לשלוח הודעה מחוץ לחלון 24 השעות.', tone: FeedbackTone.danger),
+              AppBanner(message: 'הפיקדון אומת.', tone: FeedbackTone.success),
+            ],
+          ),
+        ),
+        const PlayDemo(
+          label: 'פס התקדמות',
+          child: Column(
+            spacing: 16,
+            children: [
+              AppProgressBar(value: 0.4),
+              AppProgressBar(value: 0.7, tone: ProgressTone.accent),
+              AppProgressBar(value: 0.55, thick: true),
+              AppProgressBar(value: 0.3, thick: true, tone: ProgressTone.neutral),
+            ],
+          ),
+        ),
+        const PlayDemo(
+          label: 'שלבים (שלב 3 מתוך 6)',
+          child: AppStepper(steps: 6, current: 3),
+        ),
+        const PlayDemo(
+          label: 'נקודות טעינה',
+          child: PlayWrap(
+            children: [
+              AppDots(size: 6),
+              AppDots(size: 8, tone: ProgressTone.accent),
+              AppDots(size: 10, tone: ProgressTone.neutral),
+            ],
+          ),
+        ),
+        const PlayDemo(label: 'מסך טעינה', child: Center(child: AppLoader())),
+        const PlayDemo(
+          label: 'ספינר',
+          child: PlayWrap(
+            children: [
+              AppSpinner(),
+              AppSpinner(size: SpinnerSize.medium, tone: ProgressTone.accent),
+              AppSpinner(size: SpinnerSize.large, tone: ProgressTone.neutral),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
