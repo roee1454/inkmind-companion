@@ -20,6 +20,8 @@ DateTime? nextOccurrence(Closure c, DateTime today) {
   final upcoming = <(Closure, DateTime)>[];
   final past = <Closure>[];
   for (final c in all) {
+    // The days of a holiday the studio closes for every year are one row, see [holidayClosures].
+    if (c.holidayKey != null) continue;
     final next = nextOccurrence(c, today);
     if (next == null) {
       past.add(c);
@@ -32,13 +34,35 @@ DateTime? nextOccurrence(Closure c, DateTime today) {
   return (upcoming: upcoming, past: past);
 }
 
-/// Holidays that are not closures yet, grouped by the year they fall in.
-Map<int, List<Holiday>> newHolidaysByYear(List<Holiday> holidays, List<Closure> closures) {
-  final taken = {for (final c in closures) c.date};
-  final byYear = <int, List<Holiday>>{};
-  for (final h in holidays) {
-    if (taken.contains(h.date)) continue;
-    (byYear[int.parse(h.date.substring(0, 4))] ??= []).add(h);
+/// A holiday the studio is closed for every year: all its closures as one row. [next] is the first closed day of the next
+/// occurrence and [days] how many days in a row that is.
+class HolidayClosure {
+  const HolidayClosure({required this.key, required this.name, required this.next, required this.days});
+
+  final String key;
+  final String name;
+  final DateTime next;
+  final int days;
+}
+
+DateTime _utc(DateTime d) => DateTime.utc(d.year, d.month, d.day);
+
+/// The holidays the studio is closed for, soonest first. One whose closures are all behind us is left out.
+List<HolidayClosure> holidayClosures(List<Closure> all, DateTime today) {
+  final day = DateTime(today.year, today.month, today.day);
+  final byKey = <String, List<Closure>>{};
+  for (final c in all) {
+    final key = c.holidayKey;
+    if (key != null && !c.day.isBefore(day)) (byKey[key] ??= []).add(c);
   }
-  return byYear;
+  final out = <HolidayClosure>[];
+  for (final e in byKey.entries) {
+    final rows = e.value..sort((a, b) => a.date.compareTo(b.date));
+    var days = 1;
+    while (days < rows.length && _utc(rows[days].day).difference(_utc(rows[days - 1].day)).inDays == 1) {
+      days++;
+    }
+    out.add(HolidayClosure(key: e.key, name: (rows.first.reason ?? '').trim().isEmpty ? e.key : rows.first.reason!.trim(), next: rows.first.day, days: days));
+  }
+  return out..sort((a, b) => a.next.compareTo(b.next));
 }

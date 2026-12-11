@@ -10,7 +10,14 @@ ClosureDtoOutput _$ClosureDtoOutputFromJson(Map<String, dynamic> json) =>
     $checkedCreate('ClosureDtoOutput', json, ($checkedConvert) {
       $checkKeys(
         json,
-        requiredKeys: const ['id', 'date', 'reason', 'isRecurring', 'source'],
+        requiredKeys: const [
+          'id',
+          'date',
+          'reason',
+          'isRecurring',
+          'source',
+          'holidayKey',
+        ],
       );
       final val = ClosureDtoOutput(
         id: $checkedConvert('id', (v) => v as String),
@@ -25,6 +32,7 @@ ClosureDtoOutput _$ClosureDtoOutputFromJson(Map<String, dynamic> json) =>
             unknownValue: ClosureDtoOutputSource_Enum.unknownDefaultOpenApi,
           ),
         ),
+        holidayKey: $checkedConvert('holidayKey', (v) => v as String?),
       );
       return val;
     }, fieldKeyMap: const {'source_': 'source'});
@@ -36,6 +44,7 @@ Map<String, dynamic> _$ClosureDtoOutputToJson(ClosureDtoOutput instance) =>
       'reason': instance.reason,
       'isRecurring': instance.isRecurring,
       'source': _$ClosureDtoOutputSource_EnumEnumMap[instance.source_]!,
+      'holidayKey': instance.holidayKey,
     };
 
 const _$ClosureDtoOutputSource_EnumEnumMap = {

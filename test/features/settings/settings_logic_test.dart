@@ -3,7 +3,8 @@ import 'package:companion/features/settings/logic/closures_logic.dart';
 import 'package:companion/features/settings/logic/settings_format.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Closure closure(String date, {bool recurring = false, String id = 'x'}) => Closure(id: id, date: date, reason: null, isRecurring: recurring, fromHolidays: false);
+Closure closure(String date, {bool recurring = false, String id = 'x'}) =>
+    Closure(id: id, date: date, reason: null, isRecurring: recurring, fromHolidays: false);
 
 void main() {
   final today = DateTime(2026, 6, 15);
@@ -38,15 +39,30 @@ void main() {
     expect([for (final p in parts.past) p.id], ['old', 'older']);
   });
 
-  test('holidays already closed are left out of the picker, grouped by year', () {
-    const holidays = [
-      Holiday(title: 'a', date: '2026-09-12', hebrew: 'ראש השנה'),
-      Holiday(title: 'b', date: '2026-09-21', hebrew: 'יום כיפור'),
-      Holiday(title: 'c', date: '2027-04-22', hebrew: 'פסח'),
-    ];
-    final byYear = newHolidaysByYear(holidays, [closure('2026-09-12')]);
-    expect(byYear.keys, [2026, 2027]);
-    expect([for (final h in byYear[2026]!) h.hebrew], ['יום כיפור']);
+  group('holidays the studio is closed for every year', () {
+    Closure day(String date, String key) => Closure(id: '$key$date', date: date, reason: ' פסח ', isRecurring: false, fromHolidays: true, holidayKey: key);
+
+    test('one holiday is one row: the next occurrence, how many days in a row, and not the days behind', () {
+      final all = [
+        day('2026-04-22', 'pesach'),
+        day('2026-04-23', 'pesach'),
+        day('2027-04-11', 'pesach'),
+        day('2027-04-12', 'pesach'),
+        day('2027-04-13', 'pesach'),
+        day('2026-10-11', 'yom-kippur'),
+      ];
+      final rows = holidayClosures(all, DateTime(2026, 6, 15));
+      expect([for (final r in rows) (r.key, r.next, r.days)], [('yom-kippur', DateTime(2026, 10, 11), 1), ('pesach', DateTime(2027, 4, 11), 3)]);
+      expect(rows.last.name, 'פסח', reason: 'the name is the reason, trimmed');
+    });
+
+    test('a holiday whose days are all behind us has no row, and its days are not listed as one-off closures', () {
+      final all = [day('2025-04-22', 'pesach'), closure('2026-07-01', id: 'mine')];
+      expect(holidayClosures(all, today), isEmpty);
+      final parts = splitClosures(all, today);
+      expect([for (final u in parts.upcoming) u.$1.id], ['mine']);
+      expect(parts.past, isEmpty);
+    });
   });
 
   group('words for numbers', () {

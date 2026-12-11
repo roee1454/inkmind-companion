@@ -203,6 +203,7 @@ void main() {
     final holidays = (await closures.closuresControllerHolidays()).data!;
     expect(holidays, isNotEmpty);
     expect([for (final h in holidays) h.date], ([for (final h in holidays) h.date]..sort()));
+    expect(holidays.map((h) => h.key).toSet(), hasLength(holidays.length), reason: 'each holiday once, whatever the year');
     final created = (await closures.closuresControllerCreateMany(
       createClosuresBatchDto: CreateClosuresBatchDto(
         items: [
@@ -228,6 +229,26 @@ void main() {
     )).data!;
     expect(again, isEmpty);
     await closures.closuresControllerRemove(id: created.single.id);
+
+    // A holiday is closed once for every year: its days are keyed closures, closing it again adds nothing, opening removes them all.
+    final yomKippur = holidays.firstWhere((h) => h.key == 'yom-kippur');
+    expect(yomKippur.closed, isFalse);
+    expect((await closures.closuresControllerCloseHoliday(key: 'yom-kippur')).data!.closed, isTrue);
+    final keyed = () async => [
+      for (final c in (await closures.closuresControllerList()).data!)
+        if (c.holidayKey == 'yom-kippur') c,
+    ];
+    final days = await keyed();
+    expect(days, isNotEmpty);
+    await closures.closuresControllerCloseHoliday(key: 'yom-kippur');
+    expect(await keyed(), hasLength(days.length));
+    expect((await closures.closuresControllerHolidays()).data!.firstWhere((h) => h.key == 'yom-kippur').closed, isTrue);
+    await closures.closuresControllerOpenHoliday(key: 'yom-kippur');
+    expect(await keyed(), isEmpty);
+    await expectLater(closures.closuresControllerOpenHoliday(key: 'yom-kippur'), throwsA(isA<DioException>()));
+    await expectLater(closures.closuresControllerCloseHoliday(key: 'nope'), throwsA(isA<DioException>()));
+    expect((await closures.closuresControllerHolidays(includeMinor: 'true')).data!.any((h) => h.minor), isTrue);
+    expect((await closures.closuresControllerHolidays()).data!.any((h) => h.minor), isFalse);
   });
 
   test('many_projects has enough customers to page through', () async {

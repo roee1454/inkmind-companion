@@ -235,23 +235,18 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<List<Closure>> addHolidays(List<Holiday> holidays) async {
-    calls.add('addHolidays ${holidays.map((h) => h.date).join(',')}');
-    final taken = {for (final c in closureList) c.date};
-    final created = [
-      for (final h in holidays)
-        if (!taken.contains(h.date)) Closure(id: 'new${++_seq}', date: h.date, reason: h.hebrew, isRecurring: false, fromHolidays: true),
-    ];
-    closureList.addAll(created);
-    return created;
-  }
-
-  @override
   Future<Closure> updateClosure(String id, {String? date, String? reason}) async {
     calls.add('updateClosure $id date=$date reason=$reason');
     final i = closureList.indexWhere((c) => c.id == id);
     final old = closureList[i];
-    return closureList[i] = Closure(id: id, date: date ?? old.date, reason: reason ?? old.reason, isRecurring: old.isRecurring, fromHolidays: old.fromHolidays);
+    return closureList[i] = Closure(
+      id: id,
+      date: date ?? old.date,
+      reason: reason ?? old.reason,
+      isRecurring: old.isRecurring,
+      fromHolidays: old.fromHolidays,
+      holidayKey: old.holidayKey,
+    );
   }
 
   @override
@@ -260,13 +255,53 @@ class FakeSettingsRepository implements SettingsRepository {
     closureList.removeWhere((c) => c.id == id);
   }
 
+  /// The holidays the fake serves: two days of Rosh Hashana and one of Yom Kippur, and a minor one.
+  static const _holidayDays = {
+    'rosh-hashana': ['2099-09-12', '2099-09-13'],
+    'yom-kippur': ['2099-09-21'],
+    'tu-bishvat': ['2099-01-23'],
+  };
+  static const _holidayNames = {'rosh-hashana': 'ראש השנה', 'yom-kippur': 'יום כיפור', 'tu-bishvat': 'ט״ו בשבט'};
+
+  Holiday _holiday(String key) {
+    final days = _holidayDays[key]!;
+    return Holiday(
+      key: key,
+      title: key,
+      hebrew: _holidayNames[key]!,
+      date: days.first,
+      days: days.length,
+      minor: key == 'tu-bishvat',
+      closed: closureList.any((c) => c.holidayKey == key),
+    );
+  }
+
   @override
-  Future<List<Holiday>> holidays() async {
+  Future<List<Holiday>> holidays({bool includeMinor = false}) async {
+    calls.add('holidays minor=$includeMinor');
     await _enter('holidays');
-    return const [
-      Holiday(title: 'Rosh Hashana 2099', date: '2099-09-12', hebrew: 'ראש השנה'),
-      Holiday(title: 'Yom Kippur 2099', date: '2099-09-21', hebrew: 'יום כיפור'),
+    return [
+      for (final k in _holidayDays.keys)
+        if (includeMinor || k != 'tu-bishvat' || closureList.any((c) => c.holidayKey == k)) _holiday(k),
     ];
+  }
+
+  @override
+  Future<Holiday> closeHoliday(String key) async {
+    calls.add('closeHoliday $key');
+    await _enter('holidays');
+    if (!closureList.any((c) => c.holidayKey == key)) {
+      for (final d in _holidayDays[key]!) {
+        closureList.add(Closure(id: 'new${++_seq}', date: d, reason: _holidayNames[key], isRecurring: false, fromHolidays: true, holidayKey: key));
+      }
+    }
+    return _holiday(key);
+  }
+
+  @override
+  Future<void> openHoliday(String key) async {
+    calls.add('openHoliday $key');
+    closureList.removeWhere((c) => c.holidayKey == key);
   }
 
   @override

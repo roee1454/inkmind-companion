@@ -20,6 +20,8 @@
   { "method": "PATCH",  "path": "/v1/closures",                "handler": "setup.closuresGroup" },
   { "method": "POST",   "path": "/v1/closures/batch", "status": 201, "handler": "setup.closuresBatch" },
   { "method": "GET",    "path": "/v1/closures/holidays",       "handler": "setup.holidays" },
+  { "method": "POST",   "path": "/v1/closures/holidays/{key}", "status": 201, "handler": "setup.holidayClose" },
+  { "method": "DELETE", "path": "/v1/closures/holidays/{key}", "status": 204, "handler": "setup.holidayOpen" },
   { "method": "PATCH",  "path": "/v1/closures/{id}",           "handler": "setup.closuresUpdate" },
   { "method": "DELETE", "path": "/v1/closures/{id}", "status": 204, "handler": "setup.closuresRemove" }
 ]
