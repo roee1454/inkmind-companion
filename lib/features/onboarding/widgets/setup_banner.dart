@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/routing/route_guard.dart';
+import '../../settings/settings_paths.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/setup_checklist_repository.dart';
@@ -38,9 +39,9 @@ class _SetupSheet extends ConsumerWidget {
   const _SetupSheet();
 
   static const _info = {
-    SetupItemId.whatsapp: (AppIcons.phone, 'חיבור וואטסאפ', 'הלקוחות כותבים לך ישירות', Paths.settings),
-    SetupItemId.depositMethod: (AppIcons.wallet, 'מקדמה ואופן תשלום', 'איך הלקוחות משלמים ומה גובה המקדמה', Paths.settings),
-    SetupItemId.googleCalendar: (AppIcons.calendar, 'יומן גוגל', 'תורים מסונכרנים ליומן שלך', Paths.team),
+    SetupItemId.whatsapp: (AppIcons.phone, 'חיבור וואטסאפ', 'הלקוחות כותבים לך ישירות', SettingsPaths.whatsapp),
+    SetupItemId.depositMethod: (AppIcons.wallet, 'מקדמה ואופן תשלום', 'איך הלקוחות משלמים ומה גובה המקדמה', SettingsPaths.payments),
+    SetupItemId.googleCalendar: (AppIcons.calendar, 'יומן גוגל', 'תורים מסונכרנים ליומן שלך', SettingsPaths.calendar),
     SetupItemId.team: (AppIcons.users, 'צוות', 'הזמנת אמנים ועובדים', Paths.team),
     SetupItemId.closures: (AppIcons.closures, 'סגירות', 'חגים וימים שהסטודיו סגור', Paths.closures),
     SetupItemId.faq: (AppIcons.helpCircle, 'שאלות נפוצות', 'תשובות שהבוט נותן ללקוחות', Paths.faq),
