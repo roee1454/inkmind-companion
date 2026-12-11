@@ -245,12 +245,14 @@ void main() {
           closures: [
             const Closure(id: 'a', date: '2099-05-01', reason: 'חופשה', isRecurring: false, fromHolidays: false),
             const Closure(id: 'b', date: '2001-05-01', reason: 'אירוע', isRecurring: false, fromHolidays: false),
-            const Closure(id: 'c', date: '2099-09-12', reason: 'ראש השנה', isRecurring: false, fromHolidays: true),
+            const Closure(id: 'c', date: '2099-09-12', reason: 'ראש השנה', isRecurring: false, fromHolidays: true, holidayKey: 'rosh-hashana'),
+            const Closure(id: 'd', date: '2099-09-13', reason: 'ראש השנה', isRecurring: false, fromHolidays: true, holidayKey: 'rosh-hashana'),
           ],
         ),
         at: '/closures',
       );
-      expect(find.text('קרובים · 2'), findsOneWidget);
+      expect(find.text('קרובים · 2'), findsOneWidget, reason: 'the two days of the holiday are one row');
+      expect(find.textContaining('2 ימים · כל שנה'), findsOneWidget);
       expect(find.text('בעבר · 1'), findsOneWidget);
       expect(find.text('חג'), findsOneWidget);
 
@@ -278,18 +280,58 @@ void main() {
       expect(repo.calls.where((c) => c.startsWith('addClosure')), isEmpty);
     });
 
-    testWidgets('the holiday list: pick, add, and the source credit is shown', (tester) async {
+    testWidgets('the holiday list shows each holiday once, with the source credit', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(closures: []), at: '/closures');
+      await tester.tap(find.bySemanticsLabel('הוספת חגים'));
+      await settleSettings(tester);
+      expect(find.text('ראש השנה'), findsOneWidget);
+      expect(find.text('יום כיפור'), findsOneWidget);
+      expect(find.textContaining('2 ימים'), findsOneWidget, reason: 'Rosh Hashana is two days in a row');
+      expect(find.text('ט״ו בשבט'), findsNothing, reason: 'minor holidays are behind a switch');
+      expect(find.text('מקור רשימת החגים: Hebcal.com (CC BY).'), findsOneWidget);
+    });
+
+    testWidgets('switching a holiday on closes it for every year, and off opens the studio again', (tester) async {
       final repo = FakeSettingsRepository(closures: []);
       await pumpSettings(tester, repo, at: '/closures');
       await tester.tap(find.bySemanticsLabel('הוספת חגים'));
       await settleSettings(tester);
-      expect(find.text('ראש השנה'), findsOneWidget);
-      expect(find.text('מקור רשימת החגים: Hebcal.com (CC BY).'), findsOneWidget);
-      await tester.tap(find.text('ראש השנה'));
-      await tester.pump();
-      await tester.tap(button('הוספת יום אחד'));
+      await tester.tap(find.byType(AppSwitch).first);
       await settleSettings(tester);
-      expect(repo.calls.last, 'addHolidays 2099-09-12');
+      expect(repo.calls, contains('closeHoliday rosh-hashana'));
+      expect(repo.closureList.where((c) => c.holidayKey == 'rosh-hashana'), hasLength(2));
+      await tester.tap(find.byType(AppSwitch).first);
+      await settleSettings(tester);
+      expect(repo.calls, contains('openHoliday rosh-hashana'));
+      expect(repo.closureList, isEmpty);
+    });
+
+    testWidgets('the minor holidays are asked for with their switch', (tester) async {
+      final repo = FakeSettingsRepository(closures: []);
+      await pumpSettings(tester, repo, at: '/closures');
+      await tester.tap(find.bySemanticsLabel('הוספת חגים'));
+      await settleSettings(tester);
+      await tester.tap(find.byType(AppSwitch).last);
+      await settleSettings(tester);
+      expect(repo.calls, contains('holidays minor=true'));
+      expect(find.text('ט״ו בשבט'), findsOneWidget);
+    });
+
+    testWidgets('a holiday row opens its sheet, and stopping asks first', (tester) async {
+      final repo = FakeSettingsRepository(
+        closures: [const Closure(id: 'c', date: '2099-09-12', reason: 'ראש השנה', isRecurring: false, fromHolidays: true, holidayKey: 'rosh-hashana')],
+      );
+      await pumpSettings(tester, repo, at: '/closures');
+      await tester.tap(find.text('ראש השנה'));
+      await settleSettings(tester);
+      expect(find.text('הסטודיו סגור בחג הזה בכל שנה.'), findsOneWidget);
+      await tester.tap(button('הפסקת הסגירה בחג'));
+      await settleSettings(tester);
+      expect(repo.calls, isNot(contains('openHoliday rosh-hashana')), reason: 'the dialog asks first');
+      await tester.tap(button('הפסקת הסגירה'));
+      await settleSettings(tester);
+      expect(repo.calls, contains('openHoliday rosh-hashana'));
+      expect(find.text('לא הוגדרו ימי סגירה'), findsOneWidget);
     });
 
     testWidgets('when the holiday source is down the sheet says so and retries', (tester) async {

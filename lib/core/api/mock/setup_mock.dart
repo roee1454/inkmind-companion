@@ -69,12 +69,18 @@ class SetupMock {
       // The first four are the interesting kinds (one-off, yearly, from the holiday list, already past); any more are plain days further out.
       final seeded = i < _closureSeeds.length;
       final (reason, month, day, offset, recurring, hebcal) = seeded ? _closureSeeds[i] : ('סגור (מדומה)', 0, 0, 60 + i * 14, false, false);
+      if (hebcal) {
+        // The studio is closed for this holiday every year: one closure for each of its days.
+        _closeHoliday(_holidayTable.firstWhere((h) => h.hebrew == reason).key);
+        continue;
+      }
       _closures.add({
         'id': 'closure-${i + 1}',
         'date': _date(month == 0 ? now.add(Duration(days: offset)) : _nextDay(now, month, day)),
         'reason': reason,
         'isRecurring': recurring,
-        'source': hebcal ? 'hebcal' : 'manual',
+        'source': 'manual',
+        'holidayKey': null,
       });
     }
   }
@@ -104,7 +110,8 @@ class SetupMock {
     'גרד קל זה נורמלי. אל תגרדו, אפשר למרוח משחה ולפנות אלינו אם זה לא עובר.',
   ];
 
-  /// reason, then either a fixed month and day (the next one) or, with month 0, days from today; recurring; from the holiday list.
+  /// reason, then either a fixed month and day (the next one) or, with month 0, days from today; recurring; a holiday the studio is
+  /// closed for every year (the reason is its Hebrew name).
   static const _closureSeeds = <(String, int, int, int, bool, bool)>[
     ('חופשה משפחתית', 0, 0, 21, false, false),
     ('ראש השנה האזרחית', 1, 1, 0, true, false),
@@ -112,16 +119,18 @@ class SetupMock {
     ('אירוע משפחתי', 0, 0, -30, false, false),
   ];
 
-  /// Jewish holidays as (title, Hebrew name, month, day). Fixed month and day every year: a mock, not a calendar.
-  static const _holidayTable = <(String, String, int, int)>[
-    ('Rosh Hashana', 'ראש השנה', 9, 12),
-    ('Yom Kippur', 'יום כיפור', 9, 21),
-    ('Sukkot', 'סוכות', 9, 26),
-    ('Simchat Torah', 'שמחת תורה', 10, 4),
-    ('Chanukah: 1 Candle', 'חנוכה', 12, 5),
-    ('Purim', 'פורים', 3, 23),
-    ('Pesach', 'פסח', 4, 22),
-    ('Shavuot', 'שבועות', 6, 11),
+  /// Jewish holidays as (key, title, Hebrew name, month, day, days in a row, minor). Fixed month and day every year: a mock, not a calendar.
+  static const _holidayTable = <({String key, String title, String hebrew, int month, int day, int days, bool minor})>[
+    (key: 'tu-bishvat', title: 'Tu BiShvat', hebrew: 'ט״ו בשבט', month: 1, day: 23, days: 1, minor: true),
+    (key: 'purim', title: 'Purim', hebrew: 'פורים', month: 3, day: 23, days: 1, minor: false),
+    (key: 'pesach', title: 'Pesach', hebrew: 'פסח', month: 4, day: 22, days: 8, minor: false),
+    (key: 'lag-baomer', title: 'Lag BaOmer', hebrew: 'ל״ג בעומר', month: 5, day: 25, days: 1, minor: true),
+    (key: 'shavuot', title: 'Shavuot', hebrew: 'שבועות', month: 6, day: 11, days: 2, minor: false),
+    (key: 'rosh-hashana', title: 'Rosh Hashana', hebrew: 'ראש השנה', month: 9, day: 12, days: 2, minor: false),
+    (key: 'yom-kippur', title: 'Yom Kippur', hebrew: 'יום כיפור', month: 9, day: 21, days: 1, minor: false),
+    (key: 'sukkot', title: 'Sukkot', hebrew: 'סוכות', month: 9, day: 26, days: 7, minor: false),
+    (key: 'simchat-torah', title: 'Simchat Torah', hebrew: 'שמחת תורה', month: 10, day: 4, days: 1, minor: false),
+    (key: 'chanukah', title: 'Chanukah', hebrew: 'חנוכה', month: 12, day: 5, days: 8, minor: false),
   ];
 
   final bool _whatsapp;
@@ -289,18 +298,73 @@ class SetupMock {
         return null;
       case 'setup.holidays':
         final today = DateTime.now();
+        final includeMinor = params['q.includeMinor'] == 'true';
         final out = <Map<String, dynamic>>[];
-        for (var year = today.year; year <= today.year + 2; year++) {
-          for (final (title, hebrew, month, day) in _holidayTable) {
-            final date = DateTime(year, month, day);
-            if (date.isBefore(today)) continue;
-            out.add({'title': '$title $year', 'date': _date(date), 'hebrew': hebrew});
-          }
+        for (final h in _holidayTable) {
+          final closed = _closures.any((c) => c['holidayKey'] == h.key);
+          if (h.minor && !includeMinor && !closed) continue;
+          out.add({
+            'key': h.key,
+            'title': h.title,
+            'hebrew': h.hebrew,
+            'date': _date(_nextDay(today, h.month, h.day)),
+            'days': h.days,
+            'minor': h.minor,
+            'closed': closed,
+          });
         }
         out.sort((a, b) => (a['date'] as String).compareTo(b['date'] as String));
         return out;
+      case 'setup.holidayClose':
+        final key = params['key'] ?? '';
+        if (!_holidayTable.any((h) => h.key == key)) throw SetupMockProblem('not_found');
+        _closeHoliday(key);
+        return _holidayEntry(key);
+      case 'setup.holidayOpen':
+        final key = params['key'] ?? '';
+        if (!_closures.any((c) => c['holidayKey'] == key)) throw SetupMockProblem('not_found');
+        _closures.removeWhere((c) => c['holidayKey'] == key);
+        return null;
     }
     throw StateError('Unknown setup mock handler: $name');
+  }
+
+  /// One closure for each day of the holiday in the next three years (the server does ten), none twice.
+  void _closeHoliday(String key) {
+    final h = _holidayTable.firstWhere((h) => h.key == key);
+    final today = DateTime.now();
+    final from = DateTime(today.year, today.month, today.day);
+    final taken = {
+      for (final c in _closures)
+        if (c['holidayKey'] == key) c['date'],
+    };
+    for (var year = today.year; year <= today.year + 2; year++) {
+      for (var i = 0; i < h.days; i++) {
+        final date = DateTime(year, h.month, h.day + i);
+        if (date.isBefore(from) || !taken.add(_date(date))) continue;
+        _closures.add({
+          'id': 'closure-${key}-${_date(date)}',
+          'date': _date(date),
+          'reason': h.hebrew,
+          'isRecurring': false,
+          'source': 'hebcal',
+          'holidayKey': key,
+        });
+      }
+    }
+  }
+
+  Map<String, dynamic> _holidayEntry(String key) {
+    final h = _holidayTable.firstWhere((h) => h.key == key);
+    return {
+      'key': h.key,
+      'title': h.title,
+      'hebrew': h.hebrew,
+      'date': _date(_nextDay(DateTime.now(), h.month, h.day)),
+      'days': h.days,
+      'minor': h.minor,
+      'closed': true,
+    };
   }
 
   Map<String, dynamic> _addClosure(Map<String, dynamic> body) {
@@ -311,6 +375,7 @@ class SetupMock {
       'reason': reason == null || reason.isEmpty ? null : reason,
       'isRecurring': body['isRecurring'] ?? false,
       'source': body['source'] ?? 'manual',
+      'holidayKey': null,
     };
     _closures.add(entry);
     return entry;

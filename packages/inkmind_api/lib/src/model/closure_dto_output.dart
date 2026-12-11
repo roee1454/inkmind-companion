@@ -27,6 +27,8 @@ class ClosureDtoOutput {
     required  this.isRecurring,
 
     required  this.source_,
+
+    required  this.holidayKey,
   });
 
   @JsonKey(
@@ -90,6 +92,18 @@ class ClosureDtoOutput {
 
 
 
+  @JsonKey(
+    
+    name: r'holidayKey',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? holidayKey;
+
+
+
 
 
     @override
@@ -98,7 +112,8 @@ class ClosureDtoOutput {
       other.date == date &&
       other.reason == reason &&
       other.isRecurring == isRecurring &&
-      other.source_ == source_;
+      other.source_ == source_ &&
+      other.holidayKey == holidayKey;
 
     @override
     int get hashCode =>
@@ -106,7 +121,8 @@ class ClosureDtoOutput {
         date.hashCode +
         (reason == null ? 0 : reason.hashCode) +
         isRecurring.hashCode +
-        source_.hashCode;
+        source_.hashCode +
+        (holidayKey == null ? 0 : holidayKey.hashCode);
 
   factory ClosureDtoOutput.fromJson(Map<String, dynamic> json) => _$ClosureDtoOutputFromJson(json);
 

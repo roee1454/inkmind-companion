@@ -40,6 +40,7 @@ class ClosuresScreen extends ConsumerWidget {
           canEdit: admin,
           onRefresh: ref.read(closuresProvider.notifier).refresh,
           onOpen: (c) => showClosureSheet(context, closure: c),
+          onOpenHoliday: (h) => showHolidayClosureSheet(context, h),
           onAdd: () => showClosureSheet(context),
           onAddHolidays: () => showHolidaysSheet(context),
         ),
@@ -50,11 +51,22 @@ class ClosuresScreen extends ConsumerWidget {
 
 /// The list without any loading of its own (the same widget fills the tests and the catalog).
 class ClosuresList extends StatelessWidget {
-  const ClosuresList({super.key, required this.closures, required this.canEdit, this.onOpen, this.onAdd, this.onAddHolidays, this.onRefresh, this.today});
+  const ClosuresList({
+    super.key,
+    required this.closures,
+    required this.canEdit,
+    this.onOpen,
+    this.onOpenHoliday,
+    this.onAdd,
+    this.onAddHolidays,
+    this.onRefresh,
+    this.today,
+  });
 
   final List<Closure> closures;
   final bool canEdit;
   final ValueChanged<Closure>? onOpen;
+  final ValueChanged<HolidayClosure>? onOpenHoliday;
   final VoidCallback? onAdd;
   final VoidCallback? onAddHolidays;
   final Future<void> Function()? onRefresh;
@@ -83,20 +95,23 @@ class ClosuresList extends StatelessWidget {
         ),
       );
     }
-    final parts = splitClosures(closures, today ?? DateTime.now());
+    final now = today ?? DateTime.now();
+    final parts = splitClosures(closures, now);
+    final holidays = holidayClosures(closures, now);
+    // Days and holidays in one list, by the day they come next.
+    final upcoming = <(DateTime, Widget Function(bool))>[
+      for (final (c, next) in parts.upcoming)
+        (next, (divider) => ClosureRow(closure: c, next: next, showDivider: divider, onTap: canEdit && onOpen != null ? () => onOpen!(c) : null)),
+      for (final h in holidays)
+        (h.next, (divider) => HolidayClosureRow(holiday: h, showDivider: divider, onTap: canEdit && onOpenHoliday != null ? () => onOpenHoliday!(h) : null)),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
     final list = ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: Space.xxl),
       children: [
-        if (parts.upcoming.isNotEmpty) ...[
-          _Heading('קרובים · ${parts.upcoming.length}'),
-          for (var i = 0; i < parts.upcoming.length; i++)
-            ClosureRow(
-              closure: parts.upcoming[i].$1,
-              next: parts.upcoming[i].$2,
-              showDivider: i < parts.upcoming.length - 1,
-              onTap: canEdit && onOpen != null ? () => onOpen!(parts.upcoming[i].$1) : null,
-            ),
+        if (upcoming.isNotEmpty) ...[
+          _Heading('קרובים · ${upcoming.length}'),
+          for (var i = 0; i < upcoming.length; i++) upcoming[i].$2(i < upcoming.length - 1),
         ],
         if (parts.past.isNotEmpty) ...[
           _Heading('בעבר · ${parts.past.length}'),
@@ -160,6 +175,39 @@ class ClosureRow extends StatelessWidget {
         children: [
           if (closure.fromHolidays) const StatusBadge(label: 'חג', tone: StatusTone.info, dot: false),
           if (closure.isRecurring && !closure.fromHolidays) const StatusBadge(label: 'שנתי', dot: false),
+          if (onTap != null) ...[const SizedBox(width: Space.sm), Icon(AppIcons.chevronRight, color: c.iconSecondary)],
+        ],
+      ),
+    );
+  }
+}
+
+/// A holiday the studio is closed for every year, as one row.
+class HolidayClosureRow extends StatelessWidget {
+  const HolidayClosureRow({super.key, required this.holiday, this.onTap, this.showDivider = true});
+
+  final HolidayClosure holiday;
+  final VoidCallback? onTap;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AppListRow(
+      title: holiday.name,
+      subtitle: '${closureDateLabel(holiday.next)}${holiday.days > 1 ? ' · ${holiday.days} ימים' : ''} · כל שנה',
+      showDivider: showDivider,
+      onTap: onTap,
+      leading: Container(
+        width: Sizes.controlSm,
+        height: Sizes.controlSm,
+        decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
+        child: Icon(AppIcons.closures, size: 20, color: c.iconSecondary),
+      ),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const StatusBadge(label: 'חג', tone: StatusTone.info, dot: false),
           if (onTap != null) ...[const SizedBox(width: Space.sm), Icon(AppIcons.chevronRight, color: c.iconSecondary)],
         ],
       ),

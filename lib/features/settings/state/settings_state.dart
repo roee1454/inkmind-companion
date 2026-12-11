@@ -137,11 +137,21 @@ class ClosuresSection extends SettingsSection<List<Closure>> {
     _change((l) => [...l, created]);
   }
 
-  /// Returns how many of [holidays] were new (the server skips ones that exist).
-  Future<int> addHolidays(List<Holiday> holidays) async {
-    final created = await repo.addHolidays(holidays);
-    _change((l) => [...l, ...created]);
-    return created.length;
+  /// Closes the studio for a holiday in every year. The server adds the days, so the list is read again.
+  Future<Holiday> closeHoliday(String key) async {
+    final holiday = await repo.closeHoliday(key);
+    await refresh();
+    return holiday;
+  }
+
+  Future<void> openHoliday(String key) async {
+    await repo.openHoliday(key);
+    _change(
+      (l) => [
+        for (final c in l)
+          if (c.holidayKey != key) c,
+      ],
+    );
   }
 
   Future<void> edit(String id, {String? date, String? reason}) async {
@@ -199,8 +209,11 @@ final calendarConnectionsProvider = _section<CalendarConnectionsSection, List<Ca
 final closuresProvider = _section<ClosuresSection, List<Closure>>(ClosuresSection.new);
 final faqProvider = _section<FaqSection, List<FaqEntry>>(FaqSection.new);
 
-/// The holiday list is fetched when the sheet opens and dropped when it closes.
-final holidaysProvider = FutureProvider.autoDispose<List<Holiday>>((ref) => ref.read(settingsRepositoryProvider).holidays(), retry: (_, _) => null);
+/// The holiday list is fetched when the sheet opens and dropped when it closes. The flag asks for the minor holidays and fasts too.
+final holidaysProvider = FutureProvider.autoDispose.family<List<Holiday>, bool>(
+  (ref, includeMinor) => ref.read(settingsRepositoryProvider).holidays(includeMinor: includeMinor),
+  retry: (_, _) => null,
+);
 
 /// Where connecting the signed-in member's Google calendar stands while Google's page is open.
 enum CalendarLinkStatus { idle, waiting, failed }

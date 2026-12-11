@@ -175,19 +175,6 @@ class SettingsRepository {
     ),
   );
 
-  /// Only the closures that were new; ones that exist already are skipped by the server.
-  Future<List<Closure>> addHolidays(List<Holiday> holidays) => guard(() async {
-    final created = (await _api.getClosuresApi().closuresControllerCreateMany(
-      createClosuresBatchDto: CreateClosuresBatchDto(
-        items: [
-          for (final h in holidays)
-            CreateClosuresBatchDtoItemsInner(date: h.date, reason: h.hebrew, isRecurring: false, source_: CreateClosuresBatchDtoItemsInnerSource_Enum.hebcal),
-        ],
-      ),
-    )).data!;
-    return [for (final c in created) _closure(c)];
-  });
-
   Future<Closure> updateClosure(String id, {String? date, String? reason}) => guard(
     () async => _closure(
       (await _api.getClosuresApi().closuresControllerUpdate(
@@ -199,14 +186,29 @@ class SettingsRepository {
 
   Future<void> removeClosure(String id) => guard(() async => _api.getClosuresApi().closuresControllerRemove(id: id));
 
-  /// Jewish holidays for the next years (Hebcal). Fails with 502 when the source is down.
-  Future<List<Holiday>> holidays() => guard(() async {
-    final all = (await _api.getClosuresApi().closuresControllerHolidays()).data!;
-    return [for (final h in all) Holiday(title: h.title, date: h.date, hebrew: h.hebrew)];
+  /// The Jewish holidays, each once (Hebcal), with whether the studio is closed for them every year. Fails with 502 when the source is down.
+  Future<List<Holiday>> holidays({bool includeMinor = false}) => guard(() async {
+    final all = (await _api.getClosuresApi().closuresControllerHolidays(includeMinor: includeMinor ? 'true' : 'false')).data!;
+    return [for (final h in all) _holiday(h)];
   });
 
-  static Closure _closure(ClosureDtoOutput c) =>
-      Closure(id: c.id, date: c.date, reason: c.reason, isRecurring: c.isRecurring, fromHolidays: c.source_ == ClosureDtoOutputSource_Enum.hebcal);
+  /// Closes the studio for a holiday in every year; the server adds a closure for each of its days.
+  Future<Holiday> closeHoliday(String key) => guard(() async => _holiday((await _api.getClosuresApi().closuresControllerCloseHoliday(key: key)).data!));
+
+  /// Stops closing for a holiday and removes its closures in every year.
+  Future<void> openHoliday(String key) => guard(() async => _api.getClosuresApi().closuresControllerOpenHoliday(key: key));
+
+  static Holiday _holiday(HolidayDtoOutput h) =>
+      Holiday(key: h.key, title: h.title, hebrew: h.hebrew, date: h.date, days: h.days, minor: h.minor, closed: h.closed);
+
+  static Closure _closure(ClosureDtoOutput c) => Closure(
+    id: c.id,
+    date: c.date,
+    reason: c.reason,
+    isRecurring: c.isRecurring,
+    fromHolidays: c.source_ == ClosureDtoOutputSource_Enum.hebcal,
+    holidayKey: c.holidayKey,
+  );
 
   // ── FAQ ──
 

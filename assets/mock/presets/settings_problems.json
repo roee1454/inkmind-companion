@@ -30,6 +30,14 @@
       "status": 502,
       "code": "hebcal_unavailable",
       "detail": "שירות החגים אינו זמין כרגע. נסו שוב מאוחר יותר."
+    },
+    {
+      "method": "POST",
+      "path": "^/v1/closures/holidays/",
+      "kind": "status",
+      "status": 502,
+      "code": "hebcal_unavailable",
+      "detail": "שירות החגים אינו זמין כרגע. נסו שוב מאוחר יותר."
     }
   ]
 }

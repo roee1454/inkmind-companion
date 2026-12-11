@@ -203,7 +203,7 @@ class CalendarConnection {
 
 /// A day the studio is closed. [date] is `YYYY-MM-DD`; a recurring closure repeats on that day every year.
 class Closure {
-  const Closure({required this.id, required this.date, required this.reason, required this.isRecurring, required this.fromHolidays});
+  const Closure({required this.id, required this.date, required this.reason, required this.isRecurring, required this.fromHolidays, this.holidayKey});
 
   final String id;
   final String date;
@@ -213,16 +213,35 @@ class Closure {
   /// Added from the holiday list (Hebcal) rather than by hand.
   final bool fromHolidays;
 
+  /// The Hebcal id of the holiday this day belongs to, when the studio is closed for the holiday every year. Such days are
+  /// shown as one row for the holiday and removed together.
+  final String? holidayKey;
+
   DateTime get day => DateTime.parse(date);
 }
 
-/// A Jewish holiday offered as a ready-made closure.
+/// A Jewish holiday, listed once whatever the year. [date] is the first closed day of its next occurrence and [days] how many
+/// days in a row that is. [closed]: the studio is closed for it every year.
 class Holiday {
-  const Holiday({required this.title, required this.date, required this.hebrew});
+  const Holiday({
+    required this.key,
+    required this.title,
+    required this.hebrew,
+    required this.date,
+    required this.days,
+    required this.minor,
+    required this.closed,
+  });
 
+  final String key;
   final String title;
-  final String date;
   final String hebrew;
+  final String date;
+  final int days;
+  final bool minor;
+  final bool closed;
+
+  DateTime get day => DateTime.parse(date);
 }
 
 class FaqEntry {
