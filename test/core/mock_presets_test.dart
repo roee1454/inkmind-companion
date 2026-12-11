@@ -76,6 +76,9 @@ void main() {
         for (final item in customers.items) {
           CustomerOverviewDtoOutput.fromJson(await getMap(c, '/v1/customers/${item.id}/overview'));
         }
+        final notifications = NotificationListDtoOutput.fromJson(await getMap(c, '/v1/notifications', query: {'limit': 500}));
+        final unread = (await c.api.getNotificationsApi().notificationsControllerUnreadCount()).data!.count;
+        expect(unread, notifications.items.where((n) => !n.read).length, reason: reason);
         final chats = (await c.dio.get<Object?>('/v1/conversations')).data! as List;
         for (final raw in chats) {
           final chat = ConversationDtoOutput.fromJson(Map<String, dynamic>.from(raw as Map));
@@ -213,6 +216,22 @@ void main() {
     expect(first['nextCursor'], isNotNull);
     final all = await getMap(c, '/v1/customers', query: {'limit': 500});
     expect(all['items'], hasLength(150));
+  });
+
+  test('notifications follow the studio: none when it is empty, paged when it is busy, awkward in edge_content', () async {
+    Future<Map<String, dynamic>> list(String preset, [Map<String, dynamic>? query]) async => getMap(await signedIn(preset), '/v1/notifications', query: query);
+
+    expect((await list('empty_studio'))['items'], isEmpty);
+    expect((await list('standard'))['items'], hasLength(18));
+
+    final busy = await list('busy_day', {'limit': 30});
+    expect(busy['items'], hasLength(30));
+    expect(busy['nextCursor'], isNotNull);
+    expect(((await list('busy_day', {'limit': 500}))['items'] as List).length, greaterThan(70));
+
+    final edge = ((await list('edge_content'))['items'] as List).cast<Map>();
+    expect(edge.any((n) => '${n['title']}'.length > 50), isTrue);
+    expect(edge.any((n) => n['link'] == null), isTrue);
   });
 
   test('edge_content has customers without a name', () async {

@@ -1,0 +1,326 @@
+import 'dart:async';
+
+import 'package:companion/core/errors/app_error.dart';
+import 'package:companion/features/notifications/state/notifications_state.dart';
+import 'package:companion/features/notifications/widgets/notification_widgets.dart';
+import 'package:companion/ui/ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'notifications_support.dart';
+
+Finder row(String title) =>
+    find.ancestor(of: find.text(title), matching: find.byType(NotificationRow));
+
+Future<void> tapTab(WidgetTester tester, String label) async {
+  await tester.tap(
+    find.descendant(of: find.byType(AppTabs), matching: find.text(label)),
+  );
+  await settleNotifications(tester);
+}
+
+Future<void> openRowMenu(WidgetTester tester, String title) async {
+  await tester.tap(
+    find.descendant(
+      of: row(title),
+      matching: find.bySemanticsLabel('פעולות להתראה'),
+    ),
+  );
+  await settleNotifications(tester);
+}
+
+void main() {
+  group('the list', () {
+    testWidgets(
+      'shows the unread summary, the tabs with their unread counts and the newest notification first',
+      (tester) async {
+        await pumpNotifications(tester, mockNotificationsRepository());
+        expect(find.text('התראות'), findsWidgets);
+        expect(find.text('8 שלא נקראו'), findsOneWidget);
+        expect(
+          find.descendant(of: find.byType(AppTabs), matching: find.text('8')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: find.byType(AppTabs), matching: find.text('5')),
+          findsOneWidget,
+          reason: 'whatsapp tab',
+        );
+        expect(
+          find.descendant(of: find.byType(AppTabs), matching: find.text('3')),
+          findsOneWidget,
+          reason: 'system tab',
+        );
+        expect(row('דנה לוי'), findsOneWidget);
+        expect(find.text('מחכה להצעת מחיר'), findsOneWidget);
+        expect(find.text('היום'), findsOneWidget);
+        expect(find.text('אתמול'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'the WhatsApp tab keeps only customers\' messages and the system tab only the rest',
+      (tester) async {
+        await pumpNotifications(tester, mockNotificationsRepository());
+        await tapTab(tester, 'וואטסאפ');
+        expect(row('דנה לוי'), findsOneWidget);
+        expect(row('עדכון תור'), findsNothing);
+        await tapTab(tester, 'מערכת');
+        expect(row('עדכון תור'), findsWidgets);
+        expect(row('דנה לוי'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'a long list loads the next page when its end comes into view',
+      (tester) async {
+        final p = await pumpNotifications(
+          tester,
+          mockNotificationsRepository(preset: 'busy_day'),
+        );
+        expect(
+          p.container.read(notificationListProvider).value!.items.length,
+          30,
+        );
+        final list = find
+            .byWidgetPredicate(
+              (w) => w is Scrollable && w.axis == Axis.vertical,
+            )
+            .first;
+        await tester.drag(list, const Offset(0, -20000));
+        await settleNotifications(tester);
+        expect(
+          p.container.read(notificationListProvider).value!.items.length,
+          greaterThan(30),
+        );
+      },
+    );
+  });
+
+  group('opening a notification', () {
+    testWidgets('a customer\'s message reads it and opens the conversation', (
+      tester,
+    ) async {
+      final p = await pumpNotifications(tester, mockNotificationsRepository());
+      await tester.tap(row('דנה לוי'));
+      await settleNotifications(tester);
+      expect(
+        p.location,
+        '/chats/c1',
+        reason: 'the server\'s /conversations/c1 is the app\'s /chats/c1',
+      );
+      p.router.go('/');
+      await settleNotifications(tester);
+      expect(find.text('7 שלא נקראו'), findsOneWidget);
+    });
+
+    testWidgets('a link to a page the app has opens it', (tester) async {
+      final p = await pumpNotifications(tester, mockNotificationsRepository());
+      await tester.tap(row('סוכן ה-AI הופעל'));
+      await settleNotifications(tester);
+      expect(p.location, '/settings/bot');
+    });
+
+    testWidgets('reading fails quietly: the page still opens', (tester) async {
+      final repo = FlakyNotificationsRepository(mockNotificationsRepository())
+        ..actionFailure = AppError.network;
+      final p = await pumpNotifications(tester, repo);
+      await tester.tap(row('דנה לוי'));
+      await settleNotifications(tester);
+      expect(p.location, '/chats/c1');
+    });
+  });
+
+  group('actions', () {
+    testWidgets('the row menu marks one as read', (tester) async {
+      final p = await pumpNotifications(tester, mockNotificationsRepository());
+      await openRowMenu(tester, 'דנה לוי');
+      expect(find.text('פתיחת השיחה'), findsOneWidget);
+      await tester.tap(find.text('סימון כנקראה'));
+      await settleNotifications(tester);
+      expect(find.text('7 שלא נקראו'), findsOneWidget);
+      expect(p.location, '/');
+    });
+
+    testWidgets('the row menu deletes one for everyone', (tester) async {
+      await pumpNotifications(tester, mockNotificationsRepository());
+      await openRowMenu(tester, 'יוסי כהן');
+      await tester.tap(find.text('מחיקה'));
+      await settleNotifications(tester);
+      expect(row('יוסי כהן'), findsNothing);
+      expect(find.text('ההתראה נמחקה'), findsOneWidget);
+    });
+
+    testWidgets('a read notification has no "mark as read" in its menu', (
+      tester,
+    ) async {
+      await pumpNotifications(tester, mockNotificationsRepository());
+      await tapTab(tester, 'מערכת');
+      final read = find.text('סוכן ה-AI הופעל');
+      await tester.ensureVisible(read);
+      await openRowMenu(tester, 'סוכן ה-AI הופעל');
+      expect(find.text('סימון כנקראה'), findsNothing);
+      expect(find.text('מחיקה'), findsOneWidget);
+    });
+
+    testWidgets(
+      'mark all as read clears the numbers, but only for the open tab',
+      (tester) async {
+        await pumpNotifications(tester, mockNotificationsRepository());
+        await tapTab(tester, 'וואטסאפ');
+        await tester.tap(find.bySemanticsLabel('סימון הכל כנקרא'));
+        await settleNotifications(tester);
+        expect(find.text('הכל סומן כנקרא'), findsOneWidget);
+        await tapTab(tester, 'הכל');
+        expect(
+          find.text('3 שלא נקראו'),
+          findsOneWidget,
+          reason: 'the 3 system ones are still unread',
+        );
+      },
+    );
+
+    testWidgets(
+      'delete all asks first, and then empties the tab for everyone',
+      (tester) async {
+        final p = await pumpNotifications(
+          tester,
+          mockNotificationsRepository(),
+        );
+        await tester.tap(find.bySemanticsLabel('עוד פעולות'));
+        await settleNotifications(tester);
+        await tester.tap(find.text('מחיקת כל ההתראות'));
+        await settleNotifications(tester);
+        expect(find.text('למחוק כל ההתראות?'), findsOneWidget);
+        await tester.tap(find.text('ביטול'));
+        await settleNotifications(tester);
+        expect(
+          p.container.read(notificationListProvider).value!.items,
+          isNotEmpty,
+        );
+
+        await tester.tap(find.bySemanticsLabel('עוד פעולות'));
+        await settleNotifications(tester);
+        await tester.tap(find.text('מחיקת כל ההתראות'));
+        await settleNotifications(tester);
+        await tester.tap(find.widgetWithText(AppButton, 'מחיקה'));
+        await settleNotifications(tester);
+        expect(find.text('אין התראות'), findsOneWidget);
+        expect(find.text('הכל נקרא'), findsOneWidget);
+      },
+    );
+
+    testWidgets('a failed action puts the row back and says why', (
+      tester,
+    ) async {
+      final repo = FlakyNotificationsRepository(mockNotificationsRepository())
+        ..actionFailure = const AppError(
+          code: 'server_error',
+          message: 'השרת נתקל בבעיה.',
+          status: 500,
+        );
+      await pumpNotifications(tester, repo);
+      await openRowMenu(tester, 'יוסי כהן');
+      await tester.tap(find.text('מחיקה'));
+      await settleNotifications(tester);
+      expect(row('יוסי כהן'), findsOneWidget);
+      expect(find.text('השרת נתקל בבעיה.'), findsOneWidget);
+    });
+  });
+
+  group('states', () {
+    testWidgets('loading shows skeleton rows', (tester) async {
+      final repo = FlakyNotificationsRepository(mockNotificationsRepository())
+        ..hold = Completer<void>();
+      await pumpNotifications(tester, repo);
+      expect(find.byType(ListRowSkeleton), findsWidgets);
+      expect(find.byType(NotificationRow), findsNothing);
+    });
+
+    testWidgets(
+      'an empty studio shows the empty state, and no tab has a count',
+      (tester) async {
+        await pumpNotifications(
+          tester,
+          mockNotificationsRepository(preset: 'empty_studio'),
+        );
+        expect(find.text('אין התראות'), findsOneWidget);
+        expect(find.text('הכל נקרא'), findsOneWidget);
+        await tapTab(tester, 'וואטסאפ');
+        expect(find.text('אין הודעות וואטסאפ חדשות'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'a server error on the first load offers a retry, and the retry recovers',
+      (tester) async {
+        final repo = FlakyNotificationsRepository(mockNotificationsRepository())
+          ..failure = const AppError(
+            code: 'server_error',
+            message: 'x',
+            status: 500,
+          );
+        await pumpNotifications(tester, repo);
+        expect(find.text('לא הצלחנו לטעון את ההתראות'), findsOneWidget);
+        expect(find.text('יש בעיה בחיבור לשרת. נסו שוב.'), findsOneWidget);
+        repo.failure = null;
+        await tester.tap(find.text('ניסיון חוזר'));
+        await settleNotifications(tester);
+        expect(row('דנה לוי'), findsOneWidget);
+      },
+    );
+
+    testWidgets('no connection on the first load says so', (tester) async {
+      final repo = FlakyNotificationsRepository(mockNotificationsRepository())
+        ..failure = AppError.network;
+      await pumpNotifications(tester, repo);
+      expect(
+        find.text('אין חיבור לשרת. בדקו את החיבור ונסו שוב.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets(
+      'losing the connection after a load keeps the list and shows the offline bar',
+      (tester) async {
+        final repo = FlakyNotificationsRepository(
+          mockNotificationsRepository(),
+        );
+        final p = await pumpNotifications(tester, repo);
+        repo.failure = AppError.network;
+        await p.container.read(notificationListProvider.notifier).refresh();
+        await settleNotifications(tester);
+        expect(find.text('אין חיבור. מציגים התראות שמורות.'), findsOneWidget);
+        expect(row('דנה לוי'), findsOneWidget);
+
+        repo.failure = null;
+        await tester.tap(find.text('ניסיון חוזר'));
+        await settleNotifications(tester);
+        expect(find.text('אין חיבור. מציגים התראות שמורות.'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'edge content: a very long sender and message, no title and an unknown link do not break the rows',
+      (tester) async {
+        final p = await pumpNotifications(
+          tester,
+          mockNotificationsRepository(preset: 'edge_content'),
+        );
+        expect(tester.takeException(), isNull);
+        final list = find
+            .byWidgetPredicate(
+              (w) => w is Scrollable && w.axis == Axis.vertical,
+            )
+            .first;
+        await tester.drag(list, const Offset(0, -3000));
+        await settleNotifications(tester);
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.text('קישור שלא קיים באפליקציה'));
+        await settleNotifications(tester);
+        expect(p.location, '/', reason: 'an unknown link goes nowhere');
+      },
+    );
+  });
+}

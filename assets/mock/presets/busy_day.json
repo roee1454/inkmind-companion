@@ -1,6 +1,6 @@
 {
   "label": "יום עמוס",
-  "description": "40 שיחות, רבות עם הודעות שלא נקראו, קריאות לצוות מהבוט, מקדמות שמחכות ותשלומים לאימות.",
+  "description": "40 שיחות, רבות עם הודעות שלא נקראו, קריאות לצוות מהבוט, מקדמות שמחכות, תשלומים לאימות וכ-100 התראות (רבות שלא נקראו).",
   "dataset": {
     "seed": 31,
     "team": 4,
@@ -13,6 +13,7 @@
     "attention": 0.35,
     "depositsPending": 0.25,
     "unpaid": 0.5,
-    "calendarConnected": "all"
+    "calendarConnected": "all",
+    "notifications": 70
   }
 }

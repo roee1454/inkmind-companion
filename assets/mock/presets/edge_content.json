@@ -1,6 +1,6 @@
 {
   "label": "תוכן קיצוני",
-  "description": "לקוחות בלי שם, עם שם ארוך מאוד, באנגלית, עם אימוג'י, עם כיוונים מעורבים ועם אימייל ארוך. לבדיקת חיתוך טקסט ו-RTL.",
+  "description": "לקוחות בלי שם, עם שם ארוך מאוד, באנגלית, עם אימוג'י, עם כיוונים מעורבים ועם אימייל ארוך. לבדיקת חיתוך טקסט ו-RTL. בהתראות: שם שולח ארוך מאוד, אנגלית, אימוג'י, כותרת ארוכה, הודעה ארוכה, בלי כותרת ועם קישור לא מוכר.",
   "dataset": {
     "seed": 8,
     "team": 2,
@@ -12,5 +12,92 @@
     "chats": 4,
     "edge": true,
     "calendarConnected": "owner"
+  },
+  "files": {
+    "notifications/list.json": {
+      "items": [
+        {
+          "id": "n-e1",
+          "title": "Alexandria Montgomery-Featherstonehaugh-Smythe the Third",
+          "message": "הלקוחה שלחה הודעה ארוכה מאוד שמתארת בפירוט רב את הרעיון שלה לקעקוע: ציור של ענף זית שמתפתל סביב פרק כף היד, עם ציפור קטנה שעומדת על הקצה, וגם כתובת בשפה האלבנית שאי אפשר לתרגם. היא מבקשת לדעת מה המחיר, כמה זמן זה לוקח, ואם אפשר להתחיל כבר בשבוע הבא.",
+          "type": "info",
+          "kind": "whatsapp_message",
+          "read": false,
+          "link": "/conversations/g1",
+          "createdAt": "@now-3m"
+        },
+        {
+          "id": "n-e2",
+          "title": "972501234567+",
+          "message": "Hi! Can I book a session for next week? 🙏🔥",
+          "type": "info",
+          "kind": "whatsapp_message",
+          "read": false,
+          "link": "/conversations/g2",
+          "createdAt": "@now-14m"
+        },
+        {
+          "id": "n-e3",
+          "title": "😀🎨 Studio Friend",
+          "message": "❤️❤️❤️",
+          "type": "info",
+          "kind": "whatsapp_message",
+          "read": false,
+          "link": "/conversations/g3",
+          "createdAt": "@now-40m"
+        },
+        {
+          "id": "n-e4",
+          "title": "התראת מערכת עם כותרת ארוכה מאוד שלא נכנסת בשורה אחת ועוברת לשורה הבאה בכל מכשיר",
+          "message": "הודעה קצרה",
+          "type": "warning",
+          "kind": "system",
+          "read": false,
+          "link": "/calendar",
+          "createdAt": "@now-2h"
+        },
+        {
+          "id": "n-e5",
+          "title": "Sync failed",
+          "message": "Google Calendar returned 403 (rate limit exceeded): retry in 15 minutes. התור של דנה לוי לא נשמר ביומן.",
+          "type": "error",
+          "kind": "system",
+          "read": false,
+          "link": "/settings/calendar",
+          "createdAt": "@now-5h"
+        },
+        {
+          "id": "n-e6",
+          "title": "נקבע תור חדש",
+          "message": "נקבע תור עבור  לתאריך 14.12.2026 בשעה 16:00",
+          "type": "success",
+          "kind": "system",
+          "read": true,
+          "link": null,
+          "createdAt": "@now-1d2h"
+        },
+        {
+          "id": "n-e7",
+          "title": "",
+          "message": "הודעה בלי כותרת",
+          "type": "info",
+          "kind": "system",
+          "read": true,
+          "link": null,
+          "createdAt": "@now-2d"
+        },
+        {
+          "id": "n-e8",
+          "title": "קישור שלא קיים באפליקציה",
+          "message": "ההתראה הזאת מצביעה על דף שאין באפליקציה, אז לחיצה רק מסמנת אותה כנקראה.",
+          "type": "info",
+          "kind": "system",
+          "read": true,
+          "link": "/not-a-page",
+          "createdAt": "@now-3d"
+        }
+      ],
+      "nextCursor": null
+    }
   }
 }

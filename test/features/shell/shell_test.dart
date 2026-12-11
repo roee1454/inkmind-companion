@@ -11,6 +11,7 @@ import 'package:companion/ui/ui.dart';
 import 'package:companion/features/chats/screens/inbox_screen.dart';
 import 'package:companion/features/customers/screens/customers_screen.dart';
 import 'package:companion/features/calendar/screens/calendar_screen.dart';
+import 'package:companion/features/notifications/screens/notifications_screen.dart';
 import 'package:companion/features/projects/screens/projects_screen.dart';
 import 'package:companion/features/team/screens/team_screen.dart';
 import 'package:flutter/widgets.dart' show Scrollable;
@@ -41,6 +42,7 @@ Finder page(Destination d) => switch (d.path) {
   '/customers' => find.byType(CustomersScreen),
   '/calendar' => find.byType(CalendarScreen),
   '/projects' => find.byType(ProjectsScreen),
+  '/notifications' => find.byType(NotificationsScreen),
   _ => find.byWidgetPredicate((w) => w is DestinationPage && w.destination.path == d.path),
 };
 
