@@ -49,6 +49,7 @@ class CalendarMock {
         finalPrice: s['finalPrice'] as int?,
         deposit: s['deposit'] as int?,
         hasDeposit: s['hasDeposit'] == true,
+        chatId: s['chatId'] as String?,
         notes: s['notes'] as String?,
         isException: s['isException'] == true,
         bot: s['bot'] == true,
@@ -90,6 +91,7 @@ class CalendarMock {
     bool chargeWaived = false,
     int? deposit,
     bool hasDeposit = false,
+    String? chatId,
     String? notes,
     bool isException = false,
     bool bot = false,
@@ -104,7 +106,7 @@ class CalendarMock {
     'projectPosition': sessionNumber == null ? null : {'sessionNumber': sessionNumber, 'sessionCount': sessionCount ?? sessionNumber, 'hasConsultation': false, 'appointmentCount': sessionCount ?? 1},
     'projectBalance': null,
     'customerId': customerId,
-    'chatId': null,
+    'chatId': chatId,
     'staffId': staffId,
     'startTime': _iso(start),
     'durationMinutes': minutes,
@@ -201,6 +203,7 @@ class CalendarMock {
         for (final k in ['durationMinutes', 'priceMin', 'priceMax', 'depositAmount', 'notes']) {
           if (body.containsKey(k)) a[k] = body[k];
         }
+        if (body.containsKey('depositPaid')) a['hasDeposit'] = body['depositPaid'] == true;
         if (a['googleSyncStatus'] == 'synced') a['googleSyncStatus'] = 'pending';
         _blocks.keys.toList().forEach(_recount);
         return a;

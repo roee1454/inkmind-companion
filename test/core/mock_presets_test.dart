@@ -76,6 +76,14 @@ void main() {
         for (final item in customers.items) {
           CustomerOverviewDtoOutput.fromJson(await getMap(c, '/v1/customers/${item.id}/overview'));
         }
+        final board = PipelineDtoOutput.fromJson(await getMap(c, '/v1/projects/pipeline'));
+        for (final p in board.projects) {
+          ProjectFinanceDtoOutput.fromJson(await getMap(c, '/v1/projects/${p.projectId}/finance'));
+        }
+        final appointments = (await c.dio.get<Object?>('/v1/appointments')).data! as List;
+        for (final raw in appointments) {
+          AppointmentDtoOutput.fromJson(Map<String, dynamic>.from(raw as Map));
+        }
         final notifications = NotificationListDtoOutput.fromJson(await getMap(c, '/v1/notifications', query: {'limit': 500}));
         final unread = (await c.api.getNotificationsApi().notificationsControllerUnreadCount()).data!.count;
         expect(unread, notifications.items.where((n) => !n.read).length, reason: reason);
@@ -127,6 +135,19 @@ void main() {
     expect((await c.api.getWhatsappApi().whatsAppStaffControllerStatus()).data!.configured, isFalse);
     expect((await c.api.getSettingsApi().policyControllerGet()).data!.paymentInstructions, isNull);
     expect((await c.api.getFaqApi().faqControllerList()).data, isEmpty);
+  });
+
+  test('unpaid_deposits owes money on eight projects and has fourteen appointments still waiting for a deposit', () async {
+    final c = await signedIn('unpaid_deposits');
+    final board = PipelineDtoOutput.fromJson(await getMap(c, '/v1/projects/pipeline'));
+    expect(board.projects.where((p) => p.due > 0), hasLength(8));
+    final appointments = [
+      for (final raw in (await c.dio.get<Object?>('/v1/appointments')).data! as List) AppointmentDtoOutput.fromJson(Map<String, dynamic>.from(raw as Map)),
+    ];
+    expect(appointments.where((a) => (a.depositAmount ?? 0) > 0 && !a.hasDeposit), hasLength(14));
+    final waiting = board.projects.first;
+    final finance = ProjectFinanceDtoOutput.fromJson(await getMap(c, '/v1/projects/${waiting.projectId}/finance'));
+    expect(finance.balance.due, waiting.due);
   });
 
   test('skipping a checklist item is remembered', () async {

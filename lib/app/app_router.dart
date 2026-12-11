@@ -12,6 +12,7 @@ import '../features/chats/screens/thread_screen.dart';
 import '../features/customers/screens/customer_screen.dart';
 import '../features/customers/screens/customers_screen.dart';
 import '../features/notifications/screens/notifications_screen.dart';
+import '../features/payments/screens/payments_screen.dart';
 import '../features/projects/screens/project_screen.dart';
 import '../features/projects/screens/projects_screen.dart';
 import '../features/auth/screens/login_screen.dart';
@@ -102,6 +103,8 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
       ? (_, _) => const ProjectsScreen()
       : d.path == Paths.notifications
       ? (_, _) => const NotificationsScreen()
+      : d.path == Paths.payments
+      ? (_, _) => const PaymentsScreen()
       : d.path == Paths.team
       ? (_, _) => const TeamScreen()
       : (_, _) => DestinationPage(destination: d),
