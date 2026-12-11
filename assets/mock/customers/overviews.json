@@ -160,7 +160,7 @@
       {
         "projectId": "p-4",
         "title": "פרח על הכתף",
-        "stage": "booked",
+        "stage": "in_progress",
         "stageChangedAt": "@now-5d",
         "customerId": "cust-3",
         "customerName": "נועה בן־דוד",
