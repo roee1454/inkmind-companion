@@ -41,7 +41,7 @@ class ProjectCard extends StatelessWidget {
         _Meta(AppIcons.calendar, whenText(p.nextAppointmentAt!), c.textSecondary)
       else if (p.closed && p.stageChangedAt != null)
         Text(agoText(p.stageChangedAt!), style: AppText.bodySmall.copyWith(color: c.textTertiary)),
-      if (balance != null) _Meta(AppIcons.wallet, balance, p.due > 0 ? c.textDanger : c.textSuccess),
+      if (balance != null) _Pill(AppIcons.wallet, balance, p.due > 0 ? c.bgDangerSubtle : c.bgSuccessSubtle, p.due > 0 ? c.textDanger : c.textSuccess),
     ];
     return Pressable(
       onTap: onTap,
@@ -57,7 +57,7 @@ class ProjectCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AppAvatar(initials: rowInitials(p.customerName), size: AvatarSize.small),
+            AppAvatar(initials: rowInitials(p.customerName), size: AvatarSize.medium),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(
@@ -69,7 +69,7 @@ class ProjectCard extends StatelessWidget {
                         child: Text(p.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
                       ),
                       const SizedBox(width: Space.sm),
-                      StatusBadge(label: stageLabel(p.stage), tone: stageTone(p.stage)),
+                      StatusBadge(label: stageLabel(p.stage), tone: stageTone(p.stage), dot: false),
                     ],
                   ),
                   const SizedBox(height: Space.xxs),
@@ -113,6 +113,31 @@ class _Meta extends StatelessWidget {
   );
 }
 
+/// A short text on a tinted pill, for the one figure of a card that asks for action (what is owed).
+class _Pill extends StatelessWidget {
+  const _Pill(this.icon, this.text, this.bg, this.fg);
+  final IconData icon;
+  final String text;
+  final Color bg;
+  final Color fg;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xxs),
+    decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.full)),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: Sizes.iconSm, color: fg),
+        const SizedBox(width: Space.xs),
+        Flexible(
+          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelSmall.copyWith(color: fg)),
+        ),
+      ],
+    ),
+  );
+}
+
 /// Placeholder shaped like a [ProjectCard] while the board loads.
 class ProjectCardSkeleton extends StatelessWidget {
   const ProjectCardSkeleton({super.key});
@@ -126,7 +151,7 @@ class ProjectCardSkeleton extends StatelessWidget {
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppSkeleton.circle(size: 32),
+          AppSkeleton.circle(size: 40),
           SizedBox(width: Space.md),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,

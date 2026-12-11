@@ -155,7 +155,7 @@ class _ListPane extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg),
           itemCount: projects.length,
           itemBuilder: (_, i) => Padding(
-            padding: const EdgeInsets.only(bottom: Space.md),
+            padding: const EdgeInsets.only(bottom: Space.sm),
             child: ProjectCard(project: projects[i], selected: projects[i].projectId == selectedId, onTap: () => onOpen(projects[i].projectId)),
           ),
         ),
@@ -185,7 +185,12 @@ class _ListPane extends ConsumerWidget {
             child: Row(
               children: [
                 Expanded(child: Text('פרויקטים', style: AppText.titleLarge.copyWith(color: c.textPrimary))),
-                if (openCount != null && !noData) Text('$openCount פתוחים', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                if (openCount != null && !noData)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.xs),
+                    decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.full)),
+                    child: Text('$openCount פתוחים', style: AppText.labelSmall.copyWith(color: c.textBrand)),
+                  ),
               ],
             ),
           ),
