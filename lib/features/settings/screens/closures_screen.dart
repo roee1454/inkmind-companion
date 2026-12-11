@@ -195,7 +195,7 @@ class HolidayClosureRow extends StatelessWidget {
     final c = context.colors;
     return AppListRow(
       title: holiday.name,
-      subtitle: '${closureDateLabel(holiday.next)}${holiday.days > 1 ? ' · ${holiday.days} ימים' : ''} · כל שנה',
+      subtitle: '${closureDateLabel(holiday.next)}${holiday.days > 1 ? ' · ${holiday.days} ימים' : ''}',
       showDivider: showDivider,
       onTap: onTap,
       leading: Container(
@@ -207,7 +207,7 @@ class HolidayClosureRow extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const StatusBadge(label: 'חג', tone: StatusTone.info, dot: false),
+          const StatusBadge(label: 'חג שנתי', tone: StatusTone.info, dot: false),
           if (onTap != null) ...[const SizedBox(width: Space.sm), Icon(AppIcons.chevronRight, color: c.iconSecondary)],
         ],
       ),

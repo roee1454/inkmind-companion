@@ -252,9 +252,9 @@ void main() {
         at: '/closures',
       );
       expect(find.text('קרובים · 2'), findsOneWidget, reason: 'the two days of the holiday are one row');
-      expect(find.textContaining('2 ימים · כל שנה'), findsOneWidget);
+      expect(find.textContaining('2 ימים'), findsOneWidget);
       expect(find.text('בעבר · 1'), findsOneWidget);
-      expect(find.text('חג'), findsOneWidget);
+      expect(find.text('חג שנתי'), findsOneWidget);
 
       await pumpSettings(tester, FakeSettingsRepository(closures: []), at: '/closures');
       expect(find.text('לא הוגדרו ימי סגירה'), findsOneWidget);
