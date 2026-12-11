@@ -6,7 +6,9 @@ abstract final class Paths {
   static const login = '/login';
   static const invite = '/invite';
   static const onboarding = '/onboarding';
-  static const home = '/home';
+  /// The studio has no home page: the app opens on the conversations. Old `/home` links land there too.
+  static const landing = chats;
+  static const home = chats;
   static const chats = '/chats';
   static const calendar = '/calendar';
   static const customers = '/customers';
@@ -39,7 +41,7 @@ String? redirectFor({
   final from = location.queryParameters['from'];
 
   String toSplash() => path == Paths.splash ? '' : _withFrom(Paths.splash, location);
-  String landing() => _safeFrom(from) ?? Paths.home;
+  String landing() => _safeFrom(from) ?? Paths.landing;
 
   switch (session) {
     case SessionLoading() || SessionUnavailable():
@@ -78,10 +80,10 @@ String _withFrom(String page, Uri location, {String? keep}) {
   return Uri(path: page, queryParameters: {'from': target}).toString();
 }
 
-/// Only in-app paths that are not auth pages, the splash or home (the default landing) are worth returning to.
+/// Only in-app paths that are not auth pages or the splash are worth returning to.
 String? _safeFrom(String? from) {
   if (from == null || !from.startsWith('/') || from.startsWith('//')) return null;
   final path = Uri.parse(from).path;
-  const skipped = {'/', Paths.splash, Paths.setup, Paths.login, Paths.home};
+  const skipped = {'/', Paths.splash, Paths.setup, Paths.login};
   return skipped.contains(path) || path.startsWith(Paths.onboarding) ? null : from;
 }

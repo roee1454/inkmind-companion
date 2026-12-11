@@ -1,0 +1,239 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/errors/app_error.dart';
+import '../../../theme/app_theme.dart';
+import '../../../ui/ui.dart';
+import '../../chats/modals/chat_modals.dart' show showNewConversationSheet;
+import '../data/customer_models.dart';
+import '../logic/customer_format.dart';
+import '../modals/customer_modals.dart';
+import '../state/customers_state.dart';
+import '../widgets/customer_widgets.dart';
+
+/// A customer's card: who they are, their health declaration, projects and money.
+/// [onBack] is set on a phone (the card is a page); beside the list on desktop it is null.
+class CustomerCard extends ConsumerWidget {
+  const CustomerCard({super.key, required this.customerId, this.onBack});
+  final String customerId;
+  final VoidCallback? onBack;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final customer = ref.watch(customerProvider(customerId));
+    return Column(
+      children: [
+        SizedBox(
+          height: 64,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+            child: Row(
+              children: [
+                if (onBack != null) AppIconButton(icon: AppIcons.forward(context), onPressed: onBack, semanticLabel: 'חזרה'),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: Space.sm),
+                    child: Text('כרטיס לקוח', style: AppText.titleSmall.copyWith(color: c.textPrimary)),
+                  ),
+                ),
+                if (customer.value != null)
+                  AppIconButton(icon: AppIcons.edit, onPressed: () => showCustomerFormSheet(context, customer: customer.value), semanticLabel: 'עריכה'),
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: customer.when(
+            loading: () => const _CardSkeleton(),
+            error: (e, _) => _CardError(error: e, onRetry: () => ref.invalidate(customerProvider(customerId))),
+            data: (data) => _CardBody(customer: data),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CardBody extends ConsumerWidget {
+  const _CardBody({required this.customer});
+  final Customer customer;
+
+  Future<void> _openChat(BuildContext context) async {
+    final chatId = customer.chatId;
+    if (chatId != null) {
+      context.go('/chats/$chatId');
+      return;
+    }
+    // No conversation yet: the new-conversation sheet starts one with an approved template.
+    final id = await showNewConversationSheet(context);
+    if (id != null && context.mounted) context.go('/chats/$id');
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final overview = ref.watch(customerOverviewProvider(customer.id));
+    final email = customer.email?.trim();
+    final source = sourceLabel(customer.source);
+
+    Widget empty(String text) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.md),
+      child: Text(text, style: AppText.bodySmall.copyWith(color: c.textTertiary)),
+    );
+
+    final Widget projects = overview.when(
+      loading: () => const _BlockSkeleton(height: 72),
+      error: (e, _) => _InlineError(onRetry: () => ref.invalidate(customerOverviewProvider(customer.id))),
+      data: (o) => o.projects.isEmpty ? empty('אין פרויקטים עדיין.') : Column(children: [for (final p in o.projects) CustomerProjectRow(project: p)]),
+    );
+    final Widget money = overview.when(
+      loading: () => const _BlockSkeleton(height: 140),
+      error: (e, _) => _InlineError(onRetry: () => ref.invalidate(customerOverviewProvider(customer.id))),
+      data: (o) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: Space.xs),
+          MoneySummary(totals: o.totals),
+          const SizedBox(height: Space.sm),
+          if (o.payments.isEmpty) empty('אין תשלומים עדיין.') else for (final p in o.payments) CustomerPaymentRow(payment: p),
+        ],
+      ),
+    );
+
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: RefreshIndicator(
+          onRefresh: () async {
+            ref.invalidate(customerProvider(customer.id));
+            ref.invalidate(customerOverviewProvider(customer.id));
+          },
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xl),
+            children: [
+              CustomerProfileHeader(customer: customer),
+              const SizedBox(height: Space.lg),
+              Row(
+                children: [
+                  Expanded(child: AppButton(label: customer.hasChat ? 'פתיחת שיחה' : 'שיחה חדשה', icon: AppIcons.chat, expand: true, onPressed: () => _openChat(context))),
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: AppButton(
+                      label: 'עריכה',
+                      icon: AppIcons.edit,
+                      style: AppButtonStyle.secondary,
+                      expand: true,
+                      onPressed: () => showCustomerFormSheet(context, customer: customer),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.lg),
+              CardBlock(
+                title: 'פרטים',
+                child: Column(
+                  children: [
+                    DetailRow('טלפון', phoneDisplay(customer.phone), ltr: true),
+                    DetailRow('אימייל', email == null || email.isEmpty ? 'לא הוזן' : email, ltr: email != null && email.isNotEmpty, muted: email == null || email.isEmpty),
+                    DetailRow('מקור', source ?? 'לא ידוע', muted: source == null),
+                    DetailRow('נוצר ב', dateText(customer.createdAt)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: Space.md),
+              CardBlock(title: 'הצהרת בריאות', child: HealthCard(customer: customer)),
+              const SizedBox(height: Space.md),
+              CardBlock(title: 'פרויקטים', child: projects),
+              const SizedBox(height: Space.md),
+              CardBlock(title: 'כסף', child: money),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CardError extends StatelessWidget {
+  const _CardError({required this.error, required this.onRetry});
+  final Object error;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    // The server answers 404 both for a customer that is gone and for one an artist may not see.
+    if (error is AppError && (error as AppError).code == 'customer_not_found') {
+      return const Center(
+        child: AppEmptyState(icon: AppIcons.user, title: 'הלקוח לא נמצא', description: 'ייתכן שהלקוח הוסר, או שאין לך הרשאה לראות אותו.'),
+      );
+    }
+    final network = error is AppError && (error as AppError).code == AppError.network.code;
+    return Center(
+      child: AppEmptyState(
+        icon: AppIcons.alertCircle,
+        title: 'לא הצלחנו לטעון את הלקוח',
+        description: network ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.' : 'יש בעיה בחיבור לשרת. נסו שוב.',
+        actionLabel: 'ניסיון חוזר',
+        onAction: onRetry,
+      ),
+    );
+  }
+}
+
+class _InlineError extends StatelessWidget {
+  const _InlineError({required this.onRetry});
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: Space.sm),
+      child: Row(
+        children: [
+          Icon(AppIcons.alertCircle, size: 18, color: c.textDanger),
+          const SizedBox(width: Space.sm),
+          Expanded(child: Text('לא הצלחנו לטעון את הנתונים.', style: AppText.bodySmall.copyWith(color: c.textSecondary))),
+          AppButton(label: 'ניסיון חוזר', size: AppButtonSize.small, style: AppButtonStyle.tertiary, onPressed: onRetry),
+        ],
+      ),
+    );
+  }
+}
+
+class _BlockSkeleton extends StatelessWidget {
+  const _BlockSkeleton({required this.height});
+  final double height;
+
+  @override
+  Widget build(BuildContext context) =>
+      Padding(padding: const EdgeInsets.only(bottom: Space.sm), child: AppSkeleton(height: height));
+}
+
+class _CardSkeleton extends StatelessWidget {
+  const _CardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget block(double h) => Padding(padding: const EdgeInsets.only(bottom: Space.md), child: AppSkeleton(height: h));
+    return ListView(
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(Space.lg),
+      children: [
+        const Center(child: AppSkeleton(height: 56, circle: true)),
+        const SizedBox(height: Space.md),
+        const Center(child: AppSkeleton(width: 140, height: 20)),
+        const SizedBox(height: Space.sm),
+        const Center(child: AppSkeleton(width: 96, height: 24)),
+        const SizedBox(height: Space.xl),
+        block(48),
+        block(160),
+        block(96),
+        block(120),
+      ],
+    );
+  }
+}

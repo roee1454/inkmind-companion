@@ -93,6 +93,13 @@ class SheetActions extends StatelessWidget {
 }
 
 /// Modal bottom sheet: header, scrolling body, pinned footer.
+/// Bottom sheets never grow past this share of the screen height, so the page behind stays visible at the top.
+const double kSheetMaxHeightFactor = 0.85;
+
+/// Pass as `constraints:` to `showModalBottomSheet` so a sheet stops at [kSheetMaxHeightFactor].
+BoxConstraints sheetConstraints(BuildContext context) =>
+    BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor);
+
 Future<T?> showAppSheet<T>(
   BuildContext context, {
   required String title,
@@ -105,8 +112,9 @@ Future<T?> showAppSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    constraints: sheetConstraints(context),
     builder: (sheetContext) => ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.85),
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * kSheetMaxHeightFactor),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [

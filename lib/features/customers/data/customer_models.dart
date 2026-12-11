@@ -1,0 +1,143 @@
+/// Where a customer stands with the studio. The server derives it from the customer's projects on every read.
+enum Lifecycle { lead, prospect, client, returning, dormant }
+
+enum CustomerSort { recent, name }
+
+/// One customer, as the list and the card need it. Matches the server's `customer`.
+class Customer {
+  const Customer({
+    required this.id,
+    required this.phone,
+    required this.isVip,
+    required this.lifecycle,
+    required this.healthSigned,
+    required this.createdAt,
+    required this.updatedAt,
+    this.name,
+    this.email,
+    this.source,
+    this.chatId,
+    this.healthDate,
+    this.allergies,
+    this.medicalNotes,
+  });
+
+  final String id;
+  final String? name;
+  final String phone;
+  final String? email;
+
+  /// Free text on the server: `instagram`, `whatsapp`, `referral`...
+  final String? source;
+  final bool isVip;
+
+  /// The customer's WhatsApp conversation, when there is one.
+  final String? chatId;
+  final Lifecycle lifecycle;
+  final bool healthSigned;
+  final DateTime? healthDate;
+  final String? allergies;
+  final String? medicalNotes;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  /// A customer can be created from a phone number alone, so the name may be missing.
+  String get displayName => (name ?? '').trim().isEmpty ? phone : name!.trim();
+  bool get hasName => (name ?? '').trim().isNotEmpty;
+  bool get hasChat => chatId != null;
+}
+
+/// One page of the list. [nextCursor] is passed back for the next page; null on the last one.
+class CustomerPage {
+  const CustomerPage({required this.items, this.nextCursor});
+  final List<Customer> items;
+  final String? nextCursor;
+}
+
+/// What the add / edit sheet sends. Empty text clears a field on the server.
+class CustomerDraft {
+  const CustomerDraft({required this.phone, this.name = '', this.email = '', this.source = '', this.isVip = false});
+  final String phone;
+  final String name;
+  final String email;
+  final String source;
+  final bool isVip;
+}
+
+class CustomerProject {
+  const CustomerProject({
+    required this.id,
+    required this.title,
+    required this.stage,
+    required this.sessionsDone,
+    required this.due,
+    required this.credit,
+    this.estimatedSessions,
+    this.quoteMin,
+    this.quoteMax,
+    this.nextAppointmentAt,
+    this.lastSessionAt,
+    this.lostReason,
+  });
+
+  final String id;
+  final String title;
+
+  /// The server's stage: `inquiry`, `quoted`, `in_progress`, `completed`, `lost`...
+  final String stage;
+  final int sessionsDone;
+  final int? estimatedSessions;
+  final int? quoteMin;
+  final int? quoteMax;
+  final DateTime? nextAppointmentAt;
+  final DateTime? lastSessionAt;
+  final String? lostReason;
+  final int due;
+  final int credit;
+}
+
+class CustomerPayment {
+  const CustomerPayment({
+    required this.id,
+    required this.kind,
+    required this.method,
+    required this.amount,
+    required this.status,
+    required this.createdAt,
+    required this.projectTitle,
+    this.receivedAt,
+  });
+
+  final String id;
+
+  /// `deposit`, `payment` or `refund`.
+  final String kind;
+
+  /// `bit`, `paybox`, `cash`, `credit_card`, `bank_transfer` or `other`.
+  final String method;
+  final int amount;
+
+  /// `pending_verification`, `verified`, `rejected` or `voided`.
+  final String status;
+  final DateTime? receivedAt;
+  final DateTime createdAt;
+  final String projectTitle;
+}
+
+class MoneyTotals {
+  const MoneyTotals({required this.paid, required this.due, required this.credit, required this.awaitingVerification});
+  static const zero = MoneyTotals(paid: 0, due: 0, credit: 0, awaitingVerification: 0);
+  final int paid;
+  final int due;
+  final int credit;
+  final int awaitingVerification;
+}
+
+/// The customer card's second half: projects and money.
+class CustomerOverview {
+  const CustomerOverview({required this.projects, required this.payments, required this.totals, this.conversationId});
+  final String? conversationId;
+  final List<CustomerProject> projects;
+  final List<CustomerPayment> payments;
+  final MoneyTotals totals;
+}

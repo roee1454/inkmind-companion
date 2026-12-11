@@ -71,6 +71,62 @@ class AppTimeField extends StatelessWidget {
   }
 }
 
+/// One field that shows "from – to" and opens the time range picker.
+class AppTimeRangeField extends StatelessWidget {
+  const AppTimeRangeField({
+    super.key,
+    required this.from,
+    required this.to,
+    required this.onChanged,
+    this.enabled = true,
+    this.width = 168,
+    this.minuteStep = 5,
+    this.title = 'שעות פעילות',
+  });
+
+  final TimeOfDay from;
+  final TimeOfDay to;
+  final void Function(TimeOfDay from, TimeOfDay to) onChanged;
+  final bool enabled;
+  final double width;
+  final int minuteStep;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Pressable(
+      semanticLabel: title,
+      onTap: enabled
+          ? () async {
+              final picked = await showAppTimeRangePicker(context, start: from, end: to, title: title, minuteStep: minuteStep);
+              if (picked != null) onChanged(picked.$1, picked.$2);
+            }
+          : null,
+      builder: (_, pressed) => Container(
+        width: width,
+        height: Sizes.controlMd - 4,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: enabled ? c.bgSurface : c.bgSubtle,
+          borderRadius: Radii.circular(Radii.md),
+          border: Border.all(
+            color: !enabled ? c.borderDefault : pressed ? c.borderFocus : c.borderStrong,
+            width: pressed && enabled ? Strokes.thick : Strokes.thin,
+          ),
+        ),
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Text(
+            '${formatTime(from)} – ${formatTime(to)}',
+            style: AppText.labelLarge.copyWith(color: enabled ? c.textPrimary : c.textDisabled),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// "Start" and "End" tabs above a time wheel.
 class AppRangeTabs extends StatelessWidget {
   const AppRangeTabs({
@@ -271,6 +327,7 @@ Future<T?> showAppPickerSheet<T>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
+    constraints: sheetConstraints(context),
     builder: (sheetContext) => _PickerSheet<T>(
       title: title,
       subtitle: subtitle,

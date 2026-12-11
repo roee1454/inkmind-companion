@@ -18,14 +18,13 @@ class Destination {
 
 /// The single list behind the bottom bar, the side navigation, the More sheet and the router.
 const destinations = [
-  Destination(path: Paths.home, label: 'בית', icon: AppIcons.home, tab: true),
   Destination(path: Paths.chats, label: 'שיחות', icon: AppIcons.chat, tab: true),
   Destination(path: Paths.calendar, label: 'יומן', icon: AppIcons.calendar, tab: true),
   Destination(path: Paths.customers, label: 'לקוחות', icon: AppIcons.users, tab: true),
   Destination(path: Paths.projects, label: 'פרויקטים', icon: AppIcons.folder),
   Destination(path: Paths.payments, label: 'תשלומים', icon: AppIcons.wallet),
   Destination(path: Paths.assistant, label: 'עוזר', icon: AppIcons.bot),
-  Destination(path: Paths.notifications, label: 'התראות', icon: AppIcons.bell),
+  Destination(path: Paths.notifications, label: 'התראות', icon: AppIcons.bell, tab: true),
   Destination(path: Paths.team, label: 'צוות', icon: AppIcons.team),
   Destination(path: Paths.closures, label: 'סגירות', icon: AppIcons.closures),
   Destination(path: Paths.faq, label: 'שאלות נפוצות', icon: AppIcons.helpCircle),

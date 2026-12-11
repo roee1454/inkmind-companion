@@ -168,7 +168,7 @@ void main() {
       expect(find.textContaining('dana@studio.com'), findsOneWidget);
     });
 
-    testWidgets('the sixth digit signs in and lands on home', (tester) async {
+    testWidgets('the sixth digit signs in and lands on the conversations', (tester) async {
       final app = TestApp();
       await app.pump(tester);
       await type(tester, 'אימייל', 'dana@studio.com');
@@ -178,7 +178,7 @@ void main() {
       await settle(tester);
       await settle(tester);
       expect(app.auth.calls, contains('verifyCode:dana@studio.com|042917'));
-      expect(app.location, '/home');
+      expect(app.location, '/chats');
     });
 
     testWidgets('the button with an incomplete code marks it and sends nothing', (tester) async {
@@ -310,14 +310,14 @@ void main() {
       expect(app.accounts.calls, ['verifyInvite:inv1']);
     });
 
-    testWidgets('accepting signs in and lands on home', (tester) async {
+    testWidgets('accepting signs in and lands on the conversations', (tester) async {
       final app = await open(tester);
       await type(tester, 'טלפון', '050-1234567');
       await tester.tap(button('הצטרפות לצוות'));
       await settle(tester);
       await settle(tester);
       expect(app.accounts.calls, ['verifyInvite:inv1', 'acceptInvite:inv1|050-1234567']);
-      expect(app.location, '/home');
+      expect(app.location, '/chats');
     });
 
     for (final (problem, title) in [

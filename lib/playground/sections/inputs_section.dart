@@ -67,6 +67,10 @@ class _InputsSectionState extends State<InputsSection> {
           ),
         ),
         PlayDemo(
+          label: 'שדה טקסט · סכום (מטבע)',
+          child: AppTextField.currency(label: 'מחיר מ-', helper: 'שקלים שלמים, עם מפרידי אלפים'),
+        ),
+        PlayDemo(
           label: 'בחירה מרשימה',
           child: AppSelectField(
             label: 'סוג הקעקוע',

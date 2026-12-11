@@ -1,0 +1,257 @@
+/// The calendar routes of the offline (mock) API: appointments (list, get, create, edit, close a session, Google sync),
+/// time blocks and closures. State lives for the life of the app, so a change shows up the next time the screen loads.
+///
+/// The seed is `assets/mock/calendar/*.json`; days are given as a week offset from the current week plus a weekday
+/// (0 = Sunday), so the demo always has appointments around today.
+class CalendarMock {
+  CalendarMock(this._fresh);
+
+  /// Reads a data file (the adapter's own loader).
+  final Future<Object?> Function(String relative) _fresh;
+
+  final Map<String, Map<String, dynamic>> _appointments = {};
+  final Map<String, Map<String, dynamic>> _blocks = {};
+  final List<Map<String, dynamic>> _closures = [];
+  Map<String, Map<String, dynamic>> _staffNames = {};
+  var _loaded = false;
+  var _seq = 0;
+
+  static DateTime _sunday() {
+    final n = DateTime.now();
+    return DateTime(n.year, n.month, n.day - n.weekday % 7);
+  }
+
+  static DateTime _at(Map<String, dynamic> s, String time) {
+    final base = _sunday();
+    final d = DateTime(base.year, base.month, base.day + (s['week'] as int) * 7 + (s['dow'] as int));
+    return DateTime(d.year, d.month, d.day, int.parse(time.substring(0, 2)), int.parse(time.substring(3, 5)));
+  }
+
+  static String _iso(DateTime local) => local.toUtc().toIso8601String();
+
+  Future<void> _load(Map<String, String> staffNames) async {
+    if (_loaded) return;
+    _loaded = true;
+    _staffNames = {for (final e in staffNames.entries) e.key: {'name': e.value}};
+    for (final s in (await _fresh('calendar/appointments.json') as List).cast<Map<String, dynamic>>()) {
+      final start = _at(s, s['time'] as String);
+      _appointments[s['id'] as String] = _dto(
+        id: s['id'] as String,
+        customerId: s['customerId'] as String,
+        staffId: s['staffId'] as String?,
+        start: start,
+        minutes: s['minutes'] as int,
+        kind: s['kind'] as String,
+        status: s['status'] as String,
+        style: s['style'] as String?,
+        priceMin: s['priceMin'] as int?,
+        priceMax: s['priceMax'] as int?,
+        finalPrice: s['finalPrice'] as int?,
+        deposit: s['deposit'] as int?,
+        hasDeposit: s['hasDeposit'] == true,
+        notes: s['notes'] as String?,
+        isException: s['isException'] == true,
+        bot: s['bot'] == true,
+        health: s['healthSigned'] == true,
+        sync: s['sync'] as String?,
+        sessionNumber: s['sessionNumber'] as int?,
+        sessionCount: s['sessionCount'] as int?,
+      );
+    }
+    for (final b in (await _fresh('calendar/time_blocks.json') as List).cast<Map<String, dynamic>>()) {
+      _blocks[b['id'] as String] = {
+        'id': b['id'],
+        'staffId': b['staffId'],
+        'startTime': _iso(_at(b, b['from'] as String)),
+        'endTime': _iso(_at(b, b['to'] as String)),
+        'reason': b['reason'],
+        'createdById': null,
+        'createdAt': _iso(DateTime.now()),
+        'conflictingAppointments': 0,
+      };
+    }
+    for (final id in _blocks.keys) {
+      _recount(id);
+    }
+  }
+
+  Map<String, dynamic> _dto({
+    required String id,
+    required String customerId,
+    required String? staffId,
+    required DateTime start,
+    required int minutes,
+    required String kind,
+    required String status,
+    String? style,
+    int? priceMin,
+    int? priceMax,
+    int? finalPrice,
+    bool chargeWaived = false,
+    int? deposit,
+    bool hasDeposit = false,
+    String? notes,
+    bool isException = false,
+    bool bot = false,
+    bool health = false,
+    String? sync,
+    int? sessionNumber,
+    int? sessionCount,
+  }) => {
+    'id': id,
+    'projectId': 'proj-$id',
+    'kind': kind,
+    'projectPosition': sessionNumber == null ? null : {'sessionNumber': sessionNumber, 'sessionCount': sessionCount ?? sessionNumber, 'hasConsultation': false, 'appointmentCount': sessionCount ?? 1},
+    'projectBalance': null,
+    'customerId': customerId,
+    'chatId': null,
+    'staffId': staffId,
+    'startTime': _iso(start),
+    'durationMinutes': minutes,
+    'status': status,
+    'createdAt': _iso(DateTime.now()),
+    'leadName': null,
+    'leadPhone': null,
+    'staffName': _staffNames[staffId]?['name'],
+    'style': style,
+    'priceMin': priceMin,
+    'priceMax': priceMax,
+    'finalPrice': finalPrice,
+    'chargeWaived': chargeWaived,
+    'depositAmount': deposit,
+    'hasDeposit': hasDeposit,
+    'slotConfirmed': status == 'confirmed',
+    'notes': notes,
+    'isException': isException,
+    'source': bot ? 'ai_bot' : 'staff_manual',
+    'referenceImages': <String>[],
+    'paymentReceiptUrl': null,
+    'healthDeclarationSigned': health,
+    'healthDeclarationDate': null,
+    'healthDeclarationFileUrl': null,
+    'medicalNotes': null,
+    'healthDeclarationAnswers': null,
+    'allergies': null,
+    'googleSyncStatus': sync,
+    'googleEventId': null,
+  };
+
+  void _recount(String blockId) {
+    final b = _blocks[blockId]!;
+    final s = DateTime.parse(b['startTime'] as String);
+    final e = DateTime.parse(b['endTime'] as String);
+    b['conflictingAppointments'] = _appointments.values.where((a) {
+      if (a['staffId'] != b['staffId'] || (a['status'] != 'pending' && a['status'] != 'confirmed')) return false;
+      final as = DateTime.parse(a['startTime'] as String);
+      final ae = as.add(Duration(minutes: a['durationMinutes'] as int));
+      return as.isBefore(e) && ae.isAfter(s);
+    }).length;
+  }
+
+  /// Answers one of the calendar routes. [staffNames] maps a staff id to the name the adapter knows. Throws [CalendarMockProblem] for an error answer.
+  Future<Object?> handle(String name, Object? template, Map<String, dynamic> body, Map<String, String> params, Map<String, String> staffNames) async {
+    await _load(staffNames);
+    Map<String, dynamic> byId() => _appointments[params['id']] ?? (throw CalendarMockProblem('not_found'));
+    switch (name) {
+      case 'cal.list':
+        final from = DateTime.tryParse(params['q.from'] ?? '');
+        final to = DateTime.tryParse(params['q.to'] ?? '');
+        final rows = [
+          for (final a in _appointments.values)
+            if ((from == null || !DateTime.parse(a['startTime'] as String).isBefore(from)) &&
+                (to == null || DateTime.parse(a['startTime'] as String).isBefore(to)) &&
+                (params['q.staffId'] == null || a['staffId'] == params['q.staffId']) &&
+                (params['q.customerId'] == null || a['customerId'] == params['q.customerId']))
+              a,
+        ]..sort((a, b) => (a['startTime'] as String).compareTo(b['startTime'] as String));
+        return rows;
+      case 'cal.get':
+        return byId();
+      case 'cal.create':
+        final id = 'ap-new-${++_seq}';
+        final status = (body['status'] as String?) ?? 'pending';
+        _appointments[id] = _dto(
+          id: id,
+          customerId: body['customerId'] as String,
+          staffId: body['staffId'] as String?,
+          start: DateTime.parse(body['startTime'] as String).toLocal(),
+          minutes: (body['durationMinutes'] as int?) ?? 60,
+          kind: (body['kind'] as String?) ?? 'session',
+          status: status,
+          style: body['tattooDescription'] as String?,
+          priceMin: body['priceMin'] as int?,
+          priceMax: body['priceMax'] as int?,
+          deposit: body['depositAmount'] as int?,
+          hasDeposit: body['depositPaid'] == true,
+          notes: body['notes'] as String?,
+          isException: body['allowException'] == true,
+        );
+        _blocks.keys.toList().forEach(_recount);
+        return _appointments[id];
+      case 'cal.update':
+        final a = byId();
+        if (body['status'] is String) a['status'] = body['status'];
+        if (body['status'] == 'confirmed') a['slotConfirmed'] = true;
+        if (body['startTime'] is String) a['startTime'] = _iso(DateTime.parse(body['startTime'] as String).toLocal());
+        if (body['allowException'] == true) a['isException'] = true;
+        if (body['staffId'] is String) {
+          a['staffId'] = body['staffId'];
+          a['staffName'] = _staffNames[body['staffId']]?['name'];
+        }
+        for (final k in ['durationMinutes', 'priceMin', 'priceMax', 'depositAmount', 'notes']) {
+          if (body.containsKey(k)) a[k] = body[k];
+        }
+        if (a['googleSyncStatus'] == 'synced') a['googleSyncStatus'] = 'pending';
+        _blocks.keys.toList().forEach(_recount);
+        return a;
+      case 'cal.closeSession':
+        final a = byId();
+        final waived = body['chargeWaived'] == true;
+        if (!waived && ((body['finalPrice'] as int?) ?? 0) <= 0) throw CalendarMockProblem('validation_price');
+        a['status'] = 'completed';
+        a['chargeWaived'] = waived;
+        a['finalPrice'] = waived ? 0 : body['finalPrice'];
+        return template;
+      case 'cal.googleSync':
+        final a = byId();
+        a['googleSyncStatus'] = 'synced';
+        return template;
+      case 'cal.blocks':
+        final from = DateTime.tryParse(params['q.from'] ?? '');
+        final to = DateTime.tryParse(params['q.to'] ?? '');
+        return [
+          for (final b in _blocks.values)
+            if ((from == null || DateTime.parse(b['endTime'] as String).isAfter(from)) &&
+                (to == null || DateTime.parse(b['startTime'] as String).isBefore(to)) &&
+                (params['q.staffId'] == null || b['staffId'] == params['q.staffId']))
+              b,
+        ];
+      case 'cal.createBlock':
+        final id = 'tb-new-${++_seq}';
+        _blocks[id] = {
+          'id': id,
+          'staffId': body['staffId'],
+          'startTime': body['startTime'],
+          'endTime': body['endTime'],
+          'reason': body['reason'],
+          'createdById': null,
+          'createdAt': _iso(DateTime.now()),
+          'conflictingAppointments': 0,
+        };
+        _recount(id);
+        return _blocks[id];
+      case 'cal.removeBlock':
+        _blocks.remove(params['id']) ?? (throw CalendarMockProblem('not_found'));
+        return null;
+      case 'cal.closures':
+        return _closures;
+    }
+    throw StateError('Unknown cal mock handler: $name');
+  }
+}
+
+/// An error answer: [file] names a file in `assets/mock/errors/`.
+class CalendarMockProblem implements Exception {
+  CalendarMockProblem(this.file);
+  final String file;
+}

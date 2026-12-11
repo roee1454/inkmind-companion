@@ -3,8 +3,11 @@ import 'dart:ui' show Size;
 import 'package:companion/app/app_router.dart';
 import 'package:companion/features/shell/destinations.dart';
 import 'package:companion/features/shell/widgets/destination_page.dart';
-import 'package:companion/features/team/screens/team_screen.dart';
 import 'package:companion/ui/ui.dart';
+import 'package:companion/features/chats/screens/inbox_screen.dart';
+import 'package:companion/features/customers/screens/customers_screen.dart';
+import 'package:companion/features/calendar/screens/calendar_screen.dart';
+import 'package:companion/features/team/screens/team_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fakes.dart';
@@ -22,15 +25,21 @@ Future<void> open(TestApp app, WidgetTester tester, String url) async {
   await settle(tester);
 }
 
-Finder page(Destination d) => d.path == '/team'
+Finder page(Destination d) => d.path == '/chats'
+    ? find.byType(InboxScreen)
+    : d.path == '/team'
     ? find.byType(TeamScreen)
+    : d.path == '/customers'
+    ? find.byType(CustomersScreen)
+    : d.path == '/calendar'
+    ? find.byType(CalendarScreen)
     : find.byWidgetPredicate((w) => w is DestinationPage && w.destination.path == d.path);
 
 void main() {
   group('the destination list', () {
     test('has unique paths, four tabs and the rest under More', () {
       expect({for (final d in destinations) d.path}, hasLength(destinations.length));
-      expect(tabDestinations.map((d) => d.label), ['בית', 'שיחות', 'יומן', 'לקוחות']);
+      expect(tabDestinations.map((d) => d.label), ['שיחות', 'יומן', 'לקוחות', 'התראות']);
       expect(moreDestinations, hasLength(destinations.length - 4));
     });
 
@@ -43,10 +52,10 @@ void main() {
   });
 
   group('phone', () {
-    testWidgets('shows the four tabs and More, home selected', (tester) async {
+    testWidgets('shows the four tabs and More, conversations selected', (tester) async {
       await signedIn(tester);
       final nav = tester.widget<AppBottomNav>(find.byType(AppBottomNav));
-      expect(nav.items.map((i) => i.label), ['בית', 'שיחות', 'יומן', 'לקוחות', 'עוד']);
+      expect(nav.items.map((i) => i.label), ['שיחות', 'יומן', 'לקוחות', 'התראות', 'עוד']);
       expect(nav.index, 0);
       expect(find.byType(SideNavigation), findsNothing);
     });
@@ -56,7 +65,7 @@ void main() {
       await tester.tap(find.descendant(of: find.byType(AppBottomNav), matching: find.text('יומן')));
       await settle(tester);
       expect(app.location, '/calendar');
-      expect(tester.widget<AppBottomNav>(find.byType(AppBottomNav)).index, 2);
+      expect(tester.widget<AppBottomNav>(find.byType(AppBottomNav)).index, 1);
     });
 
     testWidgets('More lists the rest, opens the chosen page and stays selected', (tester) async {
@@ -103,11 +112,11 @@ void main() {
       }
     });
 
-    testWidgets('an address the app does not know opens home', (tester) async {
+    testWidgets('an address the app does not know opens the conversations', (tester) async {
       final app = await signedIn(tester);
       await open(app, tester, '/chats');
       await open(app, tester, '/definitely-not-a-page');
-      expect(app.location, '/home');
+      expect(app.location, '/chats');
     });
 
     testWidgets('a link opened while signed out leads to login and back to the page after signing in', (tester) async {
@@ -122,7 +131,7 @@ void main() {
       await settle(tester);
       await settle(tester);
       expect(app.location, '/chats');
-      expect(page(destinations[1]), findsOneWidget);
+      expect(page(destinations.firstWhere((d) => d.path == '/chats')), findsOneWidget);
     });
 
     testWidgets('a signed-out visitor who opens an invite link at startup lands on it, not on login', (tester) async {

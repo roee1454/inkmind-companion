@@ -64,8 +64,10 @@ class _CardsSectionState extends State<CardsSection> {
                 onToggle: (v) => setState(() => _sundayActive = v),
                 from: _from,
                 to: _to,
-                onFromChanged: (t) => setState(() => _from = t),
-                onToChanged: (t) => setState(() => _to = t),
+                onRangeChanged: (f, t) => setState(() {
+                  _from = f;
+                  _to = t;
+                }),
                 onAddWindow: () {},
               ),
               DayHoursRow(
@@ -74,8 +76,10 @@ class _CardsSectionState extends State<CardsSection> {
                 onToggle: (v) => setState(() => _fridayActive = v),
                 from: _from,
                 to: _to,
-                onFromChanged: (t) => setState(() => _from = t),
-                onToChanged: (t) => setState(() => _to = t),
+                onRangeChanged: (f, t) => setState(() {
+                  _from = f;
+                  _to = t;
+                }),
               ),
             ],
           ),

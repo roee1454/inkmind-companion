@@ -197,7 +197,7 @@ void main() {
       await toHours(tester, onboarding: onboarding);
       final switches = tester.widgetList<AppSwitch>(find.byType(AppSwitch)).toList();
       expect(switches.map((s) => s.value), [true, true, true, true, true, false, false]);
-      expect(find.text('10:00'), findsWidgets);
+      expect(find.text('10:00 – 19:00'), findsWidgets);
     });
   });
 
@@ -345,7 +345,7 @@ void main() {
       studio.completed = true;
       await go(tester, 'כניסה ללוח הבקרה');
       await settle(tester);
-      expect(app.location, '/home');
+      expect(app.location, '/chats');
     });
 
     testWidgets('when the server says something is missing, the incomplete page names it and leads to the step', (tester) async {

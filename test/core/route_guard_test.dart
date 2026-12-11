@@ -68,26 +68,26 @@ void main() {
 
   group('signed in', () {
     test('unfinished onboarding sends everything to onboarding', () {
-      expect(_go(_in, '/home', done: false), '/onboarding');
+      expect(_go(_in, '/chats', done: false), '/onboarding');
       expect(_go(_in, '/login', done: false), '/onboarding');
       expect(_go(_in, '/onboarding', done: false), isNull);
     });
     test('finished onboarding keeps the user out of auth pages and onboarding', () {
-      expect(_go(_in, '/login', done: true), '/home');
-      expect(_go(_in, '/setup', done: true), '/home');
-      expect(_go(_in, '/onboarding', done: true), '/home');
-      expect(_go(_in, '/splash', done: true), '/home');
-      expect(_go(_in, '/', done: true), '/home');
+      expect(_go(_in, '/login', done: true), '/chats');
+      expect(_go(_in, '/setup', done: true), '/chats');
+      expect(_go(_in, '/onboarding', done: true), '/chats');
+      expect(_go(_in, '/splash', done: true), '/chats');
+      expect(_go(_in, '/', done: true), '/chats');
     });
     test('the splash returns to the remembered link', () {
       expect(_go(_in, '/splash?from=%2Fcalendar', done: true), '/calendar');
     });
-    test('home is the default landing, so it is never remembered', () {
-      expect(_go(const SessionLoading(), '/home'), '/splash');
+    test('the conversations are the landing: there is no home page', () {
+      expect(Paths.landing, Paths.chats);
     });
     test('an unsafe or auth-page return target is ignored', () {
-      expect(_go(_in, '/splash?from=https%3A%2F%2Fevil.test', done: true), '/home');
-      expect(_go(_in, '/splash?from=%2Flogin', done: true), '/home');
+      expect(_go(_in, '/splash?from=https%3A%2F%2Fevil.test', done: true), '/chats');
+      expect(_go(_in, '/splash?from=%2Flogin', done: true), '/chats');
     });
     test('app pages are open and mailed links still open', () {
       expect(_go(_in, '/chats', done: true), isNull);

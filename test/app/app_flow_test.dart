@@ -1,7 +1,7 @@
 import 'package:companion/app/app_router.dart';
 import 'package:companion/core/auth/session_controller.dart';
 import 'package:companion/core/errors/app_error.dart';
-import 'package:companion/features/shell/widgets/destination_page.dart';
+import 'package:companion/features/chats/screens/inbox_screen.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -23,11 +23,11 @@ void main() {
     expect(find.text('ברוכים השבים. נשלח קוד חד-פעמי לאימייל שלכם.'), findsOneWidget);
   });
 
-  testWidgets('a remembered session with finished onboarding lands on home', (tester) async {
+  testWidgets('a remembered session with finished onboarding lands on the conversations', (tester) async {
     final app = TestApp(store: MemoryTokenStore(token: 'r'));
     await app.pump(tester);
-    expect(app.location, '/home');
-    expect(find.byType(DestinationPage), findsOneWidget);
+    expect(app.location, '/chats');
+    expect(find.byType(InboxScreen), findsOneWidget);
   });
 
   testWidgets('a remembered session with unfinished onboarding lands on onboarding', (tester) async {
@@ -75,11 +75,11 @@ void main() {
   testWidgets('a session that ends while the app is open sends the user to login', (tester) async {
     final app = TestApp(store: MemoryTokenStore(token: 'r'));
     await app.pump(tester);
-    expect(app.location, '/home');
+    expect(app.location, '/chats');
     app.auth.onRefresh = (_) => throw rejected;
     final refreshed = app.container.read(sessionProvider.notifier).refresh();
     await settle(tester);
     expect(await refreshed, isFalse);
-    expect(app.location, '/login');
+    expect(app.location, '/login?from=%2Fchats');
   });
 }

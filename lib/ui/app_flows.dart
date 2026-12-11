@@ -134,6 +134,7 @@ class ChecklistItem extends StatelessWidget {
     required this.description,
     this.done = false,
     this.onTap,
+    this.onSkip,
   });
 
   final IconData icon;
@@ -141,6 +142,9 @@ class ChecklistItem extends StatelessWidget {
   final String description;
   final bool done;
   final VoidCallback? onTap;
+
+  /// Offers a "skip" next to an item that is not done; null hides it.
+  final VoidCallback? onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -182,6 +186,16 @@ class ChecklistItem extends StatelessWidget {
                 ],
               ),
             ),
+            if (!done && onSkip != null)
+              Pressable(
+                onTap: onSkip,
+                borderRadius: Radii.full,
+                semanticLabel: 'דילוג על $title',
+                builder: (_, _) => Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),
+                  child: Text('דלגו', style: AppText.labelSmall.copyWith(color: c.textSecondary)),
+                ),
+              ),
             if (!done) Icon(AppIcons.forward(context), color: c.iconSecondary),
           ],
         ),
@@ -191,13 +205,14 @@ class ChecklistItem extends StatelessWidget {
 }
 
 class ChecklistEntry {
-  const ChecklistEntry({required this.icon, required this.title, required this.description, this.done = false, this.onTap});
+  const ChecklistEntry({required this.icon, required this.title, required this.description, this.done = false, this.onTap, this.onSkip});
 
   final IconData icon;
   final String title;
   final String description;
   final bool done;
   final VoidCallback? onTap;
+  final VoidCallback? onSkip;
 }
 
 class ChecklistSection {
@@ -276,7 +291,7 @@ class SetupChecklist extends StatelessWidget {
               if (i > 0) Container(height: 1, color: c.borderDefault),
               Text(sections[i].title, style: AppText.labelSmall.copyWith(color: c.textSecondary)),
               for (final e in sections[i].entries)
-                ChecklistItem(icon: e.icon, title: e.title, description: e.description, done: e.done, onTap: e.onTap),
+                ChecklistItem(icon: e.icon, title: e.title, description: e.description, done: e.done, onTap: e.onTap, onSkip: e.onSkip),
             ],
           if (expanded && onDismiss != null)
             Align(

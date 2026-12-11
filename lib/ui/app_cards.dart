@@ -33,7 +33,11 @@ class AppointmentCard extends StatelessWidget {
     this.deposit,
     this.initials,
     this.onTap,
+    this.statusLabel,
   });
+
+  /// Replaces the badge text (the calendar uses the server's labels).
+  final String? statusLabel;
 
   /// "14:30 – 16:00".
   final String time;
@@ -49,7 +53,8 @@ class AppointmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final (label, tone) = _appointmentBadge(status);
+    final (badgeLabel, tone) = _appointmentBadge(status);
+    final label = statusLabel ?? badgeLabel;
     final dim = status == AppointmentStatus.cancelled;
     return Pressable(
       onTap: onTap,
@@ -362,7 +367,7 @@ class AmountPresets extends StatelessWidget {
   }
 }
 
-/// Opening hours of one weekday: switch, from–to, add a second window.
+/// Opening hours of one weekday: switch, one from–to field (opens the time range picker), add a second window.
 class DayHoursRow extends StatelessWidget {
   const DayHoursRow({
     super.key,
@@ -371,8 +376,7 @@ class DayHoursRow extends StatelessWidget {
     required this.onToggle,
     required this.from,
     required this.to,
-    required this.onFromChanged,
-    required this.onToChanged,
+    required this.onRangeChanged,
     this.onAddWindow,
   });
 
@@ -381,8 +385,7 @@ class DayHoursRow extends StatelessWidget {
   final ValueChanged<bool> onToggle;
   final TimeOfDay from;
   final TimeOfDay to;
-  final ValueChanged<TimeOfDay> onFromChanged;
-  final ValueChanged<TimeOfDay> onToChanged;
+  final void Function(TimeOfDay from, TimeOfDay to) onRangeChanged;
   final VoidCallback? onAddWindow;
 
   @override
@@ -400,12 +403,7 @@ class DayHoursRow extends StatelessWidget {
             child: active
                 ? Row(
                     children: [
-                      AppTimeField(value: from, onChanged: onFromChanged, width: 76, title: '$day, התחלה'),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-                        child: Text('–', style: AppText.bodyMedium.copyWith(color: c.textTertiary)),
-                      ),
-                      AppTimeField(value: to, onChanged: onToChanged, width: 76, title: '$day, סיום'),
+                      AppTimeRangeField(from: from, to: to, onChanged: onRangeChanged, title: day),
                       const Spacer(),
                       if (onAddWindow != null)
                         AppIconButton(icon: AppIcons.plus, onPressed: onAddWindow, semanticLabel: 'הוספת חלון שעות'),

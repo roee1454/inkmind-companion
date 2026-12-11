@@ -6,6 +6,11 @@ import 'package:material_ui/material_ui.dart';
 import '../core/auth/session_controller.dart';
 import '../core/routing/route_guard.dart';
 import '../features/auth/screens/invite_screen.dart';
+import '../features/calendar/screens/calendar_screen.dart';
+import '../features/chats/screens/inbox_screen.dart';
+import '../features/chats/screens/thread_screen.dart';
+import '../features/customers/screens/customer_screen.dart';
+import '../features/customers/screens/customers_screen.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/setup_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
@@ -27,7 +32,11 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(needsBootstrapProvider, changed);
   ref.listen(onboardingCompletedProvider, changed);
 
+  // The thread opens over the tab bar (full screen), so it lives on the root navigator.
+  final rootKey = GlobalKey<NavigatorState>();
+
   final router = GoRouter(
+    navigatorKey: rootKey,
     initialLocation: Paths.splash,
     refreshListenable: changes,
     redirect: (context, state) {
@@ -39,7 +48,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       );
       if (guard != null) return guard;
       // An address the app does not know opens home, so an old or mistyped link is never a dead end.
-      return _isKnown(state.uri.path) ? null : Paths.home;
+      return _isKnown(state.uri.path) ? null : Paths.landing;
     },
     routes: [
       GoRoute(path: '/', builder: (_, _) => const SplashScreen()),
@@ -51,9 +60,9 @@ final routerProvider = Provider<GoRouter>((ref) {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell, location: state.uri.toString()),
         branches: [
-          for (final d in tabDestinations) StatefulShellBranch(routes: [_page(d)]),
+          for (final d in tabDestinations) StatefulShellBranch(routes: [_page(d, rootKey)]),
           // One branch for everything under "More", so the last tab stays selected inside it.
-          StatefulShellBranch(routes: [for (final d in moreDestinations) _page(d)]),
+          StatefulShellBranch(routes: [for (final d in moreDestinations) _page(d, rootKey)]),
         ],
       ),
       if (kDebugMode) GoRoute(path: Paths.playground, builder: (_, _) => _Playground()),
@@ -71,9 +80,20 @@ class _Playground extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => PlaygroundScreen(themeMode: ref.watch(themeModeProvider));
 }
 
-GoRoute _page(Destination d) => GoRoute(
+GoRoute _page(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
   path: d.path,
-  builder: d.path == Paths.team
+  routes: d.path == Paths.chats
+      ? [GoRoute(path: ':id', parentNavigatorKey: rootKey, builder: (_, state) => ThreadScreen(chatId: state.pathParameters['id']!))]
+      : d.path == Paths.customers
+      ? [GoRoute(path: ':id', parentNavigatorKey: rootKey, builder: (_, state) => CustomerScreen(customerId: state.pathParameters['id']!))]
+      : const [],
+  builder: d.path == Paths.chats
+      ? (_, _) => const InboxScreen()
+      : d.path == Paths.customers
+      ? (_, _) => const CustomersScreen()
+      : d.path == Paths.calendar
+      ? (_, _) => const CalendarScreen()
+      : d.path == Paths.team
       ? (_, _) => const TeamScreen()
       : (_, _) => DestinationPage(
     destination: d,

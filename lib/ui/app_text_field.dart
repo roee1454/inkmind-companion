@@ -23,6 +23,26 @@ mixin _FocusTracking<T extends StatefulWidget> on State<T> {
 }
 
 
+/// Keeps digits only (at most [maxDigits]) and groups them in thousands: 1250 → 1,250.
+class ThousandsSeparatorFormatter extends TextInputFormatter {
+  const ThousandsSeparatorFormatter({this.maxDigits = 7});
+  final int maxDigits;
+
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+    var digits = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
+    if (digits.length > maxDigits) digits = digits.substring(0, maxDigits);
+    digits = digits.replaceFirst(RegExp(r'^0+(?=\d)'), '');
+    final out = StringBuffer();
+    for (var i = 0; i < digits.length; i++) {
+      if (i > 0 && (digits.length - i) % 3 == 0) out.write(',');
+      out.write(digits[i]);
+    }
+    final text = out.toString();
+    return TextEditingValue(text: text, selection: TextSelection.collapsed(offset: text.length));
+  }
+}
+
 /// Single-line text input. Give it `errorText` to show the error state.
 class AppTextField extends StatefulWidget {
   const AppTextField({
@@ -42,7 +62,42 @@ class AppTextField extends StatefulWidget {
     this.onSubmitted,
     this.autofillHints,
     this.ltr = false,
+    this.currency,
+    this.onAmountChanged,
   });
+
+  /// A money input: whole numbers with thousands separators and the [symbol] beside them, e.g. "₪ 1,250".
+  const AppTextField.currency({
+    Key? key,
+    String? label,
+    String? hint = '0',
+    String? helper,
+    String? errorText,
+    TextEditingController? controller,
+    bool enabled = true,
+    String symbol = '₪',
+    ValueChanged<int?>? onAmountChanged,
+    ValueChanged<String>? onSubmitted,
+    TextInputAction? textInputAction,
+  }) : this(
+         key: key,
+         label: label,
+         hint: hint,
+         helper: helper,
+         errorText: errorText,
+         controller: controller,
+         enabled: enabled,
+         currency: symbol,
+         onAmountChanged: onAmountChanged,
+         onSubmitted: onSubmitted,
+         textInputAction: textInputAction,
+       );
+
+  /// The whole number in a currency text field's text ("1,250" → 1250), or null when empty.
+  static int? parseAmount(String text) {
+    final digits = text.replaceAll(RegExp(r'[^0-9]'), '');
+    return digits.isEmpty ? null : int.parse(digits);
+  }
 
   final String? label;
   final String? hint;
@@ -62,6 +117,12 @@ class AppTextField extends StatefulWidget {
   /// Latin content (email, codes) typed inside a right-to-left screen.
   final bool ltr;
 
+  /// Currency symbol; set (see [AppTextField.currency]) to turn the field into a money input.
+  final String? currency;
+
+  /// Called with the whole amount (null when empty) for a currency field.
+  final ValueChanged<int?>? onAmountChanged;
+
   @override
   State<AppTextField> createState() => _AppTextFieldState();
 }
@@ -70,6 +131,7 @@ class _AppTextFieldState extends State<AppTextField> with _FocusTracking {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final money = widget.currency != null;
     return FieldFrame(
       label: widget.label,
       helper: widget.helper,
@@ -78,6 +140,10 @@ class _AppTextFieldState extends State<AppTextField> with _FocusTracking {
       focused: focused,
       child: Row(
         children: [
+          if (money) ...[
+            Text(widget.currency!, style: AppText.labelLarge.copyWith(color: widget.enabled ? c.textSecondary : c.textDisabled)),
+            const SizedBox(width: Space.sm),
+          ],
           if (widget.leadingIcon != null) ...[
             Icon(widget.leadingIcon, color: widget.enabled ? c.iconSecondary : c.iconDisabled),
             const SizedBox(width: Space.sm),
@@ -88,13 +154,19 @@ class _AppTextFieldState extends State<AppTextField> with _FocusTracking {
               focusNode: focusNode,
               enabled: widget.enabled,
               obscureText: widget.obscureText,
-              keyboardType: widget.keyboardType,
+              keyboardType: money ? TextInputType.number : widget.keyboardType,
               textInputAction: widget.textInputAction,
-              onChanged: widget.onChanged,
+              inputFormatters: money ? [const ThousandsSeparatorFormatter()] : null,
+              onChanged: money
+                  ? (v) {
+                      widget.onChanged?.call(v);
+                      widget.onAmountChanged?.call(AppTextField.parseAmount(v));
+                    }
+                  : widget.onChanged,
               onSubmitted: widget.onSubmitted,
               autofillHints: widget.autofillHints,
-              textDirection: widget.ltr ? TextDirection.ltr : null,
-              textAlign: widget.ltr ? TextAlign.right : TextAlign.start,
+              textDirection: widget.ltr || money ? TextDirection.ltr : null,
+              textAlign: widget.ltr || money ? TextAlign.start : TextAlign.start,
               cursorColor: c.borderFocus,
               style: AppText.bodyMedium.copyWith(
                 color: widget.enabled ? c.textPrimary : c.textDisabled,

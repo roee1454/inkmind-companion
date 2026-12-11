@@ -36,10 +36,12 @@ class AppBottomNav extends StatelessWidget {
           ),
         ],
       ),
-      child: SafeArea(
-        top: false,
+      // The nav background runs to the very bottom edge. Below the labels it keeps only half of the phone's
+      // home-indicator inset (at least Space.xs), so there is no empty band under the nav.
+      child: Padding(
+        padding: EdgeInsets.only(bottom: (MediaQuery.viewPaddingOf(context).bottom * 0.5).clamp(Space.xs, 24.0)),
         child: Padding(
-          padding: const EdgeInsets.only(bottom: Space.sm),
+          padding: EdgeInsets.zero,
           child: Row(
             children: [
               for (var i = 0; i < items.length; i++)
