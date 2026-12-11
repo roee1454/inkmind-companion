@@ -177,7 +177,7 @@ void main() {
       (tester) async {
         await pumpNotifications(tester, mockNotificationsRepository());
         await tapTab(tester, 'וואטסאפ');
-        await tester.tap(find.bySemanticsLabel('סימון הכל כנקרא'));
+        await tester.tap(find.widgetWithText(AppButton, 'סימון הכל כנקרא'));
         await settleNotifications(tester);
         expect(find.text('הכל סומן כנקרא'), findsOneWidget);
         await tapTab(tester, 'הכל');

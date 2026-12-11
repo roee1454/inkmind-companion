@@ -50,10 +50,10 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
     final pane = _ListPane(search: _search, onClearSearch: _clearSearch, onOpen: _open, selectedId: _wide ? selected : null);
     return Scaffold(
       backgroundColor: c.bgCanvas,
-      body: SafeArea(
-        bottom: false,
-        child: _wide
-            ? Row(
+      body: _wide
+          ? SafeArea(
+              bottom: false,
+              child: Row(
                 children: [
                   SizedBox(width: 420, child: pane),
                   Container(width: 1, color: c.borderDefault),
@@ -63,9 +63,9 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
                         : ProjectPanel(key: ValueKey(selected), projectId: selected),
                   ),
                 ],
-              )
-            : pane,
-      ),
+              ),
+            )
+          : pane,
     );
   }
 }
@@ -190,42 +190,31 @@ class _ListPane extends ConsumerWidget {
     final showTools = state != null && !noData;
     return Column(
       children: [
-        if (offline)
-          Container(
-            width: double.infinity,
-            color: c.bgWarningSubtle,
-            padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
-            child: Row(
-              children: [
-                Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
-                const SizedBox(width: Space.md),
-                Expanded(child: Text('אין חיבור. מציגים פרויקטים שמורים.', style: AppText.labelMedium.copyWith(color: c.textWarning))),
-              ],
-            ),
-          ),
-        SizedBox(
-          height: 72,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('פרויקטים', style: AppText.titleLarge.copyWith(color: c.textPrimary)),
-                  if (state != null && !noData) Text(openSummary(openCount ?? 0, state.board.projects.length), style: AppText.caption.copyWith(color: c.textSecondary)),
-                ],
-              ),
-            ),
-          ),
+        AppScreenTop(
+          title: 'פרויקטים',
+          summary: state == null || noData ? null : openSummary(openCount ?? 0, state.board.projects.length),
+          notice: offline
+              ? Container(
+                  width: double.infinity,
+                  color: c.bgWarningSubtle,
+                  padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
+                  child: Row(
+                    children: [
+                      Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
+                      const SizedBox(width: Space.md),
+                      Expanded(child: Text('אין חיבור. מציגים פרויקטים שמורים.', style: AppText.labelMedium.copyWith(color: c.textWarning))),
+                    ],
+                  ),
+                )
+              : null,
+          tabs: showTools
+              ? AppTabs(
+                  tabs: [AppTabData('פרויקטים', count: state.board.projects.length), AppTabData('ללא פרויקט', count: state.board.leads.length)],
+                  index: tab,
+                  onChanged: (i) => ref.read(projectsTabProvider.notifier).set(i),
+                )
+              : null,
         ),
-        if (showTools)
-          AppTabs(
-            tabs: [AppTabData('פרויקטים', count: state.board.projects.length), AppTabData('ללא פרויקט', count: state.board.leads.length)],
-            index: tab,
-            onChanged: (i) => ref.read(projectsTabProvider.notifier).set(i),
-          ),
         Expanded(child: body),
       ],
     );

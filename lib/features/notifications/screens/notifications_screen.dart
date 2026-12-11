@@ -178,99 +178,57 @@ class NotificationsScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: c.bgCanvas,
-      body: SafeArea(
-        bottom: false,
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Column(
-              children: [
-                if (state?.offline ?? false)
-                  OfflineBar(onRetry: controller.refresh),
-                SizedBox(
-                  height: 72,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'התראות',
-                                style: AppText.titleLarge.copyWith(
-                                  color: c.textPrimary,
-                                ),
-                              ),
-                              if (state != null)
-                                Text(
-                                  unreadSummary(counts.total),
-                                  style: AppText.caption.copyWith(
-                                    color: c.textSecondary,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        const SetupChip(),
-                        AppIconButton(
-                          icon: AppIcons.checkDouble,
-                          onPressed: unread > 0
-                              ? () => _run(
-                                  context,
-                                  controller.markAllRead,
-                                  done: 'הכל סומן כנקרא',
-                                )
-                              : null,
-                          semanticLabel: 'סימון הכל כנקרא',
-                        ),
-                        AppMenuButton(
-                          entries: [
-                            AppMenuEntry(
-                              label: tab == NotificationTab.all
-                                  ? 'מחיקת כל ההתראות'
-                                  : 'מחיקת התראות ${tab.label}',
-                              icon: AppIcons.trash,
-                              danger: true,
-                              enabled: state != null && !empty,
-                              onSelected: () => _deleteAll(context, ref),
-                            ),
-                          ],
-                          builder: (_, toggle) => AppIconButton(
-                            icon: AppIcons.more,
-                            onPressed: toggle,
-                            semanticLabel: 'עוד פעולות',
-                          ),
-                        ),
-                      ],
-                    ),
+      body: Column(
+        children: [
+          AppScreenTop(
+            maxWidth: 760,
+            title: 'התראות',
+            summary: state == null ? null : unreadSummary(counts.total),
+            notice: (state?.offline ?? false) ? OfflineBar(onRetry: controller.refresh) : null,
+            actions: [
+              const SetupChip(),
+              if (unread > 0)
+                AppButton(
+                  label: 'סימון הכל כנקרא',
+                  size: AppButtonSize.small,
+                  style: AppButtonStyle.tertiary,
+                  onPressed: () => _run(context, controller.markAllRead, done: 'הכל סומן כנקרא'),
+                ),
+              AppMenuButton(
+                entries: [
+                  AppMenuEntry(
+                    label: tab == NotificationTab.all ? 'מחיקת כל ההתראות' : 'מחיקת התראות ${tab.label}',
+                    icon: AppIcons.trash,
+                    danger: true,
+                    enabled: state != null && !empty,
+                    onSelected: () => _deleteAll(context, ref),
                   ),
-                ),
-                AppTabs(
-                  index: tab.index,
-                  onChanged: (i) => ref
-                      .read(notificationTabProvider.notifier)
-                      .set(NotificationTab.values[i]),
-                  tabs: [
-                    for (final t in NotificationTab.values)
-                      AppTabData(
-                        t.label,
-                        count: t.unread(counts) > 0 ? t.unread(counts) : null,
-                      ),
-                  ],
-                ),
-                // In the list states that scroll, the banner is the list's first row; otherwise it sits here.
-                if (!listed) const NotificationPermissionBanner(),
-                Expanded(
-                  child: Opacity(opacity: reloading ? 0.5 : 1, child: body),
-                ),
-              ],
+                ],
+                builder: (_, toggle) => AppIconButton(icon: AppIcons.more, onPressed: toggle, semanticLabel: 'עוד פעולות'),
+              ),
+            ],
+            tabs: AppTabs(
+              index: tab.index,
+              onChanged: (i) => ref.read(notificationTabProvider.notifier).set(NotificationTab.values[i]),
+              tabs: [for (final t in NotificationTab.values) AppTabData(t.label, count: t.unread(counts) > 0 ? t.unread(counts) : null)],
             ),
           ),
-        ),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: Column(
+                  children: [
+                    // In the list states that scroll, the banner is the list's first row; otherwise it sits here.
+                    if (!listed) const NotificationPermissionBanner(),
+                    Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: body)),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
