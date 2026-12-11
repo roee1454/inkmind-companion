@@ -85,8 +85,9 @@ class CalendarScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: Space.lg),
                       Row(children: [
-                        // In right-to-left "previous" is on the right.
-                        CalNavButton(icon: AppIcons.chevronRight, label: 'הקודם', onTap: () => focusCtl.step(-1)),
+                        // In right-to-left "previous" is on the right. The chevrons flip with the text direction, so the
+                        // left one is the one that points right here, and the right one points left.
+                        CalNavButton(icon: AppIcons.chevronLeft, label: 'הקודם', onTap: () => focusCtl.step(-1)),
                         Expanded(
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
@@ -97,7 +98,7 @@ class CalendarScreen extends ConsumerWidget {
                             ]),
                           ),
                         ),
-                        CalNavButton(icon: AppIcons.chevronLeft, label: 'הבא', onTap: () => focusCtl.step(1)),
+                        CalNavButton(icon: AppIcons.chevronRight, label: 'הבא', onTap: () => focusCtl.step(1)),
                       ]),
                       const SizedBox(height: Space.md),
                       if (data != null && focus.view != CalendarView.month) ...[

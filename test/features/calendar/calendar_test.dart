@@ -9,6 +9,8 @@ import 'package:companion/features/calendar/data/calendar_models.dart';
 import 'package:companion/features/calendar/logic/calendar_format.dart';
 import 'package:companion/features/calendar/screens/calendar_screen.dart';
 import 'package:companion/features/calendar/state/calendar_state.dart';
+import 'package:companion/features/calendar/widgets/calendar_widgets.dart' show CalNavButton;
+import 'package:companion/ui/app_icons.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
@@ -85,6 +87,23 @@ void main() {
     final title = tester.getCenter(find.text('חסימת זמן'));
     final newBtn = tester.getCenter(find.text('תור חדש'));
     expect(title.dx, lessThan(newBtn.dx + 200));
+  });
+
+  testWidgets('previous is on the right and points right, next is on the left and points left, in every view', (tester) async {
+    final c = container();
+    await pumpCalendar(tester, c);
+    for (final view in ['חודש', 'שבוע', 'יום']) {
+      await tester.tap(find.text(view));
+      await settle(tester);
+      Finder nav(String label) => find.byWidgetPredicate((w) => w is CalNavButton && w.label == label);
+      final prev = tester.widget<CalNavButton>(nav('הקודם'));
+      final next = tester.widget<CalNavButton>(nav('הבא'));
+      expect(tester.getCenter(nav('הקודם')).dx, greaterThan(tester.getCenter(nav('הבא')).dx), reason: '$view: previous sits on the right');
+      // Both icons mirror in right-to-left, so the left chevron is drawn pointing right and the right chevron pointing left.
+      expect(prev.icon, AppIcons.chevronLeft, reason: '$view: previous');
+      expect(next.icon, AppIcons.chevronRight, reason: '$view: next');
+      expect(prev.icon.matchTextDirection && next.icon.matchTextDirection, isTrue, reason: 'the chevrons mirror with the text');
+    }
   });
 
   testWidgets('switches between month, week and day', (tester) async {
