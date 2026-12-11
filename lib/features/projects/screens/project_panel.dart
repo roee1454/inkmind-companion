@@ -31,6 +31,10 @@ class ProjectPanel extends ConsumerWidget {
 
     void run(ProjectAction a) => runProjectAction(context, ref, value!, a);
 
+    // The oldest started session nobody closed (the timeline runs newest first).
+    final waitingList = value == null || !value.canManage ? const <ProjectAppt>[] : [for (final a in value.timeline) if (a.awaitingClose()) a];
+    final waiting = waitingList.isEmpty ? null : waitingList.last;
+
     return Column(
       children: [
         SizedBox(
@@ -91,6 +95,15 @@ class ProjectPanel extends ConsumerWidget {
                 constraints: const BoxConstraints(maxWidth: 720),
                 child: value.closed
                     ? AppButton(label: 'פתיחה מחדש', icon: AppIcons.refresh, expand: true, onPressed: () => run(ProjectAction.reopen))
+                    : waiting != null
+                    // A started session comes first. "Mark completed" (the whole project) stays in the ⋮ menu.
+                    ? Row(
+                        children: [
+                          Expanded(child: AppButton(label: waiting.sessionNumber == null || waiting.kind != 'session' ? 'סגירת סשן' : 'סגירת סשן ${waiting.sessionNumber}', expand: true, onPressed: () => showCloseSession(context, waiting.id))),
+                          const SizedBox(width: Space.sm),
+                          Expanded(child: AppButton(label: 'עריכת פרטים', icon: AppIcons.edit, style: AppButtonStyle.tertiary, expand: true, onPressed: () => run(ProjectAction.edit))),
+                        ],
+                      )
                     : Row(
                         children: [
                           Expanded(child: AppButton(label: 'עריכת פרטים', icon: AppIcons.edit, expand: true, onPressed: () => run(ProjectAction.edit))),
@@ -233,6 +246,7 @@ class _PanelBody extends ConsumerWidget {
                 padding: const EdgeInsets.only(bottom: Space.sm),
                 child: ApptTile(
                   appt: a,
+                  onClose: d.canManage ? () => showCloseSession(context, a.id) : null,
                   onTap: d.canManage
                       ? () async {
                           final moved = await showSheet<bool>(context, (_) => MoveAppointmentSheet(detail: d, appointment: a));

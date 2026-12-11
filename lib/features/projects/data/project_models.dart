@@ -4,6 +4,17 @@
 /// The server's funnel, in order. A project is always on exactly one of these (or "lost").
 const projectFunnel = ['inquiry', 'consultation_scheduled', 'consultation_done', 'quoted', 'booked', 'in_progress', 'completed'];
 
+/// A session or touch-up that has started and still has to be closed with a final price.
+class AwaitingClose {
+  const AwaitingClose({required this.appointmentId, required this.kind, required this.start, this.sessionNumber});
+  final String appointmentId;
+  final String kind;
+  final DateTime start;
+
+  /// Null for a touch-up, which is not counted among the sessions.
+  final int? sessionNumber;
+}
+
 /// One row of the leads board: a project, who it is for and where it stands.
 class ProjectRow {
   const ProjectRow({
@@ -24,6 +35,7 @@ class ProjectRow {
     this.quoteMin,
     this.quoteMax,
     this.nextAppointmentAt,
+    this.awaitingClose,
     this.estimatedSessions,
     this.lastSessionAt,
     this.lostReason,
@@ -44,6 +56,9 @@ class ProjectRow {
   final int? quoteMin;
   final int? quoteMax;
   final DateTime? nextAppointmentAt;
+
+  /// The oldest started session nobody has closed, when the viewer may close it. The next appointment only looks ahead.
+  final AwaitingClose? awaitingClose;
   final int sessionsDone;
   final int? estimatedSessions;
   final DateTime? lastSessionAt;
@@ -82,6 +97,9 @@ class ProjectAppt {
   final DateTime start;
   final int? sessionNumber;
   final int sessionCount;
+
+  /// A confirmed session or touch-up whose start has passed: it happened, and waits for its final price.
+  bool awaitingClose([DateTime? now]) => status == 'confirmed' && kind != 'consultation' && !start.isAfter(now ?? DateTime.now());
 }
 
 /// An appointment of the same customer that sits in another project and could move here.

@@ -217,6 +217,7 @@ class CalendarRepository {
       sync: GoogleSync.parse(d.googleSyncStatus?.value),
       sessionNumber: pos?.sessionNumber,
       sessionCount: pos?.sessionCount,
+      projectId: d.projectId,
     );
   }
 

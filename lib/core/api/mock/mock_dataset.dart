@@ -317,6 +317,7 @@ class MockDataset {
       'lostNote': null,
       'due': owes ? (3 + rnd.nextInt(8)) * 100 : 0,
       'credit': 0,
+      'awaitingClose': null,
     };
   }
 

@@ -51,7 +51,7 @@ class MockApiAdapter implements HttpClientAdapter {
   final Map<String, Map<String, dynamic>?> _appointments = {};
   var _chatsLoaded = false;
   late final _customersMock = CustomersMock(_fresh);
-  late final _calendarMock = CalendarMock(_fresh);
+  late final _calendarMock = CalendarMock(_fresh, _projectsMock);
   late final _projectsMock = ProjectsMock(_fresh);
   late final _notificationsMock = NotificationsMock(_fresh);
   late final _setupMock = SetupMock(preset.setup);

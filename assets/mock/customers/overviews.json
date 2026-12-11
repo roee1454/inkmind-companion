@@ -23,7 +23,8 @@
         "lostReason": null,
         "lostNote": null,
         "due": 1100,
-        "credit": 0
+        "credit": 0,
+        "awaitingClose": null
       },
       {
         "projectId": "p-2",
@@ -46,7 +47,8 @@
         "lostReason": null,
         "lostNote": null,
         "due": 0,
-        "credit": 0
+        "credit": 0,
+        "awaitingClose": null
       }
     ],
     "payments": [
@@ -130,7 +132,8 @@
         "lostReason": null,
         "lostNote": null,
         "due": 0,
-        "credit": 0
+        "credit": 0,
+        "awaitingClose": null
       }
     ],
     "payments": [
@@ -178,7 +181,8 @@
         "lostReason": null,
         "lostNote": null,
         "due": 300,
-        "credit": 0
+        "credit": 0,
+        "awaitingClose": null
       },
       {
         "projectId": "p-5",
@@ -201,7 +205,8 @@
         "lostReason": null,
         "lostNote": null,
         "due": 0,
-        "credit": 0
+        "credit": 0,
+        "awaitingClose": null
       },
       {
         "projectId": "p-6",
@@ -224,7 +229,8 @@
         "lostReason": "price",
         "lostNote": null,
         "due": 0,
-        "credit": 0
+        "credit": 0,
+        "awaitingClose": null
       }
     ],
     "payments": [
@@ -296,7 +302,8 @@
         "lostReason": null,
         "lostNote": null,
         "due": 0,
-        "credit": 0
+        "credit": 0,
+        "awaitingClose": null
       }
     ],
     "payments": [
@@ -344,7 +351,8 @@
         "lostReason": null,
         "lostNote": null,
         "due": 2500,
-        "credit": 0
+        "credit": 0,
+        "awaitingClose": null
       },
       {
         "projectId": "p-9",
@@ -367,7 +375,8 @@
         "lostReason": null,
         "lostNote": null,
         "due": 0,
-        "credit": 0
+        "credit": 0,
+        "awaitingClose": null
       }
     ],
     "payments": [

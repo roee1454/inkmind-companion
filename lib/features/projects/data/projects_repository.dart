@@ -33,6 +33,14 @@ class ProjectsRepository {
             quoteMin: p.quoteMin,
             quoteMax: p.quoteMax,
             nextAppointmentAt: p.nextAppointmentAt,
+            awaitingClose: p.awaitingClose == null
+                ? null
+                : AwaitingClose(
+                    appointmentId: p.awaitingClose!.appointmentId,
+                    kind: p.awaitingClose!.kind.value,
+                    start: p.awaitingClose!.startTime,
+                    sessionNumber: p.awaitingClose!.sessionNumber,
+                  ),
             sessionsDone: p.sessionsDone,
             estimatedSessions: p.estimatedSessions,
             lastSessionAt: p.lastSessionAt,

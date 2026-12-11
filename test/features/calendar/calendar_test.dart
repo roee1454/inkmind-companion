@@ -10,6 +10,7 @@ import 'package:companion/features/calendar/logic/calendar_format.dart';
 import 'package:companion/features/calendar/screens/calendar_screen.dart';
 import 'package:companion/features/calendar/state/calendar_state.dart';
 import 'package:companion/features/calendar/widgets/calendar_widgets.dart' show CalNavButton;
+import 'package:companion/features/projects/state/projects_state.dart' show projectBoardProvider;
 import 'package:companion/ui/app_icons.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
@@ -42,6 +43,8 @@ Future<void> pumpCalendar(WidgetTester tester, ProviderContainer c) async {
   addTearDown(c.dispose);
   // The mock reads assets and waits on real timers: load it outside the test's fake clock.
   await tester.runAsync(() => c.read(calendarDataProvider.future));
+  // The tiles name each appointment's project from the projects board, which the app already holds.
+  await tester.runAsync(() => c.read(projectBoardProvider.future));
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: c,

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../calendar/modals/calendar_sheet_frame.dart' show showCalSheet;
+import '../../calendar/modals/calendar_sheets.dart' show CloseSessionSheet;
 import '../../chats/modals/sheet_frame.dart';
 import '../../customers/logic/customer_format.dart' show lostReasonLabel, stageLabel;
 import '../data/project_models.dart';
@@ -13,6 +15,9 @@ import '../widgets/project_widgets.dart';
 
 // Sheets and dialogs of the project panel. Each one is one server action: PATCH /projects/:id (edit), POST /lost,
 // /complete and /reopen, PUT /projects/:id/appointments/:id (attach) and POST /projects/from-appointment/:id (split).
+
+/// Closes a started session: the calendar's close sheet, opened from the projects screen. It refreshes the board on success.
+Future<void> showCloseSession(BuildContext context, String appointmentId) => showCalSheet<void>(context, CloseSessionSheet(id: appointmentId));
 
 /// What the ⋮ menu of a project can do.
 enum ProjectAction { edit, attach, complete, lost, reopen }

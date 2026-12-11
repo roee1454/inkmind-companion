@@ -225,5 +225,11 @@ class CalendarDataController extends AsyncNotifier<CalendarData> {
 final appointmentProvider = Provider.family<Appointment?, String>((ref, id) =>
     ref.watch(calendarDataProvider).value?.appointments.where((a) => a.id == id).firstOrNull);
 
+/// An appointment fetched by id, for one the calendar has not loaded (the projects screen opens sessions from any date).
+final fetchedAppointmentProvider = FutureProvider.autoDispose.family<Appointment, String>(
+  (ref, id) => ref.read(calendarRepositoryProvider).appointment(id),
+  retry: (_, _) => null,
+);
+
 /// Customers for the booking sheet's picker.
 final calendarCustomersProvider = FutureProvider.family<List<CalCustomer>, String>((ref, q) => ref.read(calendarRepositoryProvider).customers(query: q.trim().isEmpty ? null : q.trim()));

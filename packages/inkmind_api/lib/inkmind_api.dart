@@ -43,6 +43,7 @@ export 'package:inkmind_api/src/model/active_agent_policies_dto_output_iron_rule
 export 'package:inkmind_api/src/model/active_project_result_dto_output.dart';
 export 'package:inkmind_api/src/model/active_project_result_dto_output_active.dart';
 export 'package:inkmind_api/src/model/active_project_result_dto_output_active_project.dart';
+export 'package:inkmind_api/src/model/active_project_result_dto_output_active_project_awaiting_close.dart';
 export 'package:inkmind_api/src/model/affected_dto_output.dart';
 export 'package:inkmind_api/src/model/ai_settings_dto_output.dart';
 export 'package:inkmind_api/src/model/analytics_summary_dto_output.dart';

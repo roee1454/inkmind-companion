@@ -11,16 +11,18 @@ import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalization
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The real repository over the offline server, so the screens run against the same answers the web mock gives.
-ProjectsRepository mockProjectsRepository() => ProjectsRepository(
-  ApiClient(
-    config: const AppConfig(apiBaseUrl: 'http://unused', useMockApi: true),
-    session: const NoSession(),
-    adapter: MockApiAdapter(latency: Duration.zero),
-  ).api,
+ProjectsRepository mockProjectsRepository() => ProjectsRepository(mockApiClient().api);
+
+/// One offline server. The projects and the calendar screens must share it to see each other's changes.
+ApiClient mockApiClient() => ApiClient(
+  config: const AppConfig(apiBaseUrl: 'http://unused', useMockApi: true),
+  session: const NoSession(),
+  adapter: MockApiAdapter(latency: Duration.zero),
 );
 
 /// A repository whose board can be made to fail, to see the error and offline states.
@@ -64,12 +66,12 @@ Future<void> warmUp(WidgetTester tester) => tester.runAsync(() async {
 }).then((_) {});
 
 /// Pumps the projects page in Hebrew on a phone-sized view (or [size]).
-Future<ProviderContainer> pumpProjects(WidgetTester tester, ProjectsRepository repo, {Size size = const Size(390, 844), bool settle = true}) async {
+Future<ProviderContainer> pumpProjects(WidgetTester tester, ProjectsRepository repo, {Size size = const Size(390, 844), bool settle = true, List<Override> overrides = const []}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await warmUp(tester);
-  final container = ProviderContainer(overrides: [projectsRepositoryProvider.overrideWithValue(repo)]);
+  final container = ProviderContainer(overrides: [projectsRepositoryProvider.overrideWithValue(repo), ...overrides]);
   addTearDown(container.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(

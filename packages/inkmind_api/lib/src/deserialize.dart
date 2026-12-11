@@ -5,6 +5,7 @@ import 'package:inkmind_api/src/model/active_agent_policies_dto_output_health_de
 import 'package:inkmind_api/src/model/active_agent_policies_dto_output_iron_rules.dart';
 import 'package:inkmind_api/src/model/active_project_result_dto_output.dart';
 import 'package:inkmind_api/src/model/active_project_result_dto_output_active.dart';
+import 'package:inkmind_api/src/model/active_project_result_dto_output_active_project_awaiting_close.dart';
 import 'package:inkmind_api/src/model/active_project_result_dto_output_active_project.dart';
 import 'package:inkmind_api/src/model/affected_dto_output.dart';
 import 'package:inkmind_api/src/model/ai_settings_dto_output.dart';
@@ -186,6 +187,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ActiveProjectResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ActiveProjectResultDtoOutputActive':
           return ActiveProjectResultDtoOutputActive.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ActiveProjectResultDtoOutputActiveProjectAwaitingClose':
+          return ActiveProjectResultDtoOutputActiveProjectAwaitingClose.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ActiveProjectResultDtoOutputActiveProject':
           return ActiveProjectResultDtoOutputActiveProject.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AffectedDtoOutput':

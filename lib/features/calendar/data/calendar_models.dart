@@ -111,9 +111,13 @@ class Appointment {
     this.sync,
     this.sessionNumber,
     this.sessionCount,
+    this.projectId,
   });
 
   final String id;
+
+  /// The project this appointment belongs to (every appointment has one on the server); its title comes from the projects board.
+  final String? projectId;
   final String customerId;
   final String? staffId;
   final String? staffName;
@@ -159,6 +163,16 @@ class Appointment {
   bool get isOpen => status == ApptStatus.pending || status == ApptStatus.confirmed;
 
   /// "מפגש 2 מתוך 3", when the appointment belongs to a project with several sessions.
+  /// What this is within its project, then the project: `סשן 2 מתוך 3 · פרח על הכתף`, `ייעוץ · ציור על הצלע`. Null without a
+  /// title (the projects board has not loaded, or the project is not one the viewer sees).
+  String? projectLine(String? title) {
+    final t = title?.trim();
+    if (t == null || t.isEmpty) return null;
+    final n = sessionNumber, count = sessionCount;
+    final what = kind == ApptKind.session && n != null ? (count != null && count >= 2 && count >= n ? 'סשן $n מתוך $count' : 'סשן $n') : kind.label;
+    return '$what · $t';
+  }
+
   String? get position => sessionNumber == null || sessionCount == null || sessionCount! < 2 ? null : 'מפגש $sessionNumber מתוך $sessionCount';
 }
 

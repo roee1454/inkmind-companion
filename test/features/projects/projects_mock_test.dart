@@ -1,4 +1,6 @@
 import 'package:companion/core/errors/app_error.dart';
+import 'package:companion/features/calendar/data/calendar_repository.dart';
+import 'package:companion/features/projects/data/projects_repository.dart';
 import 'package:companion/features/projects/logic/project_format.dart';
 import 'package:companion/features/projects/data/project_models.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,6 +18,38 @@ void main() {
     }
     throw StateError('expected the call to fail');
   }
+
+  group('a session waiting to be closed', () {
+    test('is on the board from the moment it starts, oldest first, and closing it from the calendar clears it', () async {
+      final client = mockApiClient();
+      final projects = ProjectsRepository(client.api);
+      final calendar = CalendarRepository(client.api);
+
+      var board = await projects.board();
+      final p1 = board.projects.firstWhere((p) => p.projectId == 'p-1');
+      expect(p1.awaitingClose, isNotNull);
+      expect(p1.awaitingClose!.kind, 'session');
+      expect(p1.awaitingClose!.sessionNumber, 3);
+      expect(board.projects.where((p) => p.awaitingClose != null).map((p) => p.projectId), unorderedEquals(['p-1', 'p-4']));
+
+      // The same appointment is in the calendar, under its project.
+      final a = await calendar.appointment(p1.awaitingClose!.appointmentId);
+      expect(a.projectId, 'p-1');
+
+      await calendar.closeSession(a.id, finalPrice: 1500, chargeWaived: false);
+      board = await projects.board();
+      expect(board.projects.firstWhere((p) => p.projectId == 'p-1').awaitingClose, isNull);
+      expect(board.projects.firstWhere((p) => p.projectId == 'p-4').awaitingClose, isNotNull);
+      final d = await projects.details('p-1');
+      expect(d.timeline.where((t) => t.awaitingClose()), isEmpty);
+    });
+
+    test('a consultation, a future session and a cancelled one never wait', () async {
+      final board = await mockProjectsRepository().board();
+      final waiting = board.projects.where((p) => p.awaitingClose != null).map((p) => p.awaitingClose!.kind).toSet();
+      expect(waiting, {'session'});
+    });
+  });
 
   group('order', () {
     // The server lists a project's history oldest first; the app shows every list newest first.
@@ -96,10 +130,10 @@ void main() {
       final d = await mockProjectsRepository().details('p-1');
       expect(d.canManage, isTrue);
       // Newest first.
-      expect(d.timeline.map((a) => a.kind), ['session', 'session', 'session', 'session', 'consultation']);
-      expect(d.timeline.map((a) => a.sessionNumber), [3, 2, null, 1, null]);
-      expect(d.timeline.every((a) => a.sessionCount == 3), isTrue);
-      expect(apptLabel(d.timeline[3]), 'סשן 1 מתוך 3');
+      expect(d.timeline.map((a) => a.kind), ['session', 'session', 'session', 'session', 'session', 'consultation']);
+      expect(d.timeline.map((a) => a.sessionNumber), [4, 3, 2, null, 1, null]);
+      expect(d.timeline.every((a) => a.sessionCount == 4), isTrue);
+      expect(apptLabel(d.timeline[4]), 'סשן 1 מתוך 4');
       expect(apptLabel(d.timeline.last), 'ייעוץ');
       expect(d.reschedules.single.actor, 'רואי חיילי');
     });

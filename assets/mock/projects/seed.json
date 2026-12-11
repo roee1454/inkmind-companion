@@ -17,7 +17,7 @@
    "stageChangedAt": "@now-5d",
    "appointments": [
     {
-     "id": "ap-1",
+     "id": "pa-1",
      "kind": "consultation",
      "status": "completed",
      "startTime": "@now-60d",
@@ -25,7 +25,7 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-2",
+     "id": "pa-2",
      "kind": "session",
      "status": "completed",
      "startTime": "@now-40d",
@@ -33,7 +33,7 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-3",
+     "id": "pa-3",
      "kind": "session",
      "status": "cancelled",
      "startTime": "@now-24d",
@@ -41,7 +41,7 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-4",
+     "id": "pa-4",
      "kind": "session",
      "status": "completed",
      "startTime": "@now-10d",
@@ -49,10 +49,18 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-5",
+     "id": "pa-5",
      "kind": "session",
      "status": "confirmed",
      "startTime": "@now+6d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-17",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now-3h",
      "finalPrice": null,
      "chargeWaived": false
     }
@@ -114,7 +122,7 @@
    "stageChangedAt": "@now-250d",
    "appointments": [
     {
-     "id": "ap-6",
+     "id": "pa-6",
      "kind": "session",
      "status": "completed",
      "startTime": "@now-300d",
@@ -122,7 +130,7 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-7",
+     "id": "pa-7",
      "kind": "session",
      "status": "completed",
      "startTime": "@now-280d",
@@ -130,7 +138,7 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-8",
+     "id": "pa-8",
      "kind": "session",
      "status": "completed",
      "startTime": "@now-250d",
@@ -138,7 +146,7 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-9",
+     "id": "pa-9",
      "kind": "touch_up",
      "status": "completed",
      "startTime": "@now-200d",
@@ -187,7 +195,7 @@
    "stageChangedAt": "@now-3d",
    "appointments": [
     {
-     "id": "ap-10",
+     "id": "pa-10",
      "kind": "consultation",
      "status": "completed",
      "startTime": "@now-4d",
@@ -228,7 +236,7 @@
    "stageChangedAt": "@now-2d",
    "appointments": [
     {
-     "id": "ap-11",
+     "id": "pa-11",
      "kind": "consultation",
      "status": "completed",
      "startTime": "@now-45d",
@@ -236,7 +244,7 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-12",
+     "id": "pa-12",
      "kind": "session",
      "status": "completed",
      "startTime": "@now-30d",
@@ -244,10 +252,18 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-13",
+     "id": "pa-13",
      "kind": "session",
      "status": "confirmed",
      "startTime": "@now+3d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-16",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now-26h",
      "finalPrice": null,
      "chargeWaived": false
     }
@@ -293,7 +309,7 @@
    "stageChangedAt": "@now-400d",
    "appointments": [
     {
-     "id": "ap-14",
+     "id": "pa-14",
      "kind": "session",
      "status": "completed",
      "startTime": "@now-400d",
@@ -334,7 +350,7 @@
    "stageChangedAt": "@now-30d",
    "appointments": [
     {
-     "id": "ap-15",
+     "id": "pa-15",
      "kind": "consultation",
      "status": "completed",
      "startTime": "@now-45d",
@@ -375,7 +391,7 @@
    "stageChangedAt": "@now-600d",
    "appointments": [
     {
-     "id": "ap-16",
+     "id": "pa-16",
      "kind": "session",
      "status": "completed",
      "startTime": "@now-600d",
@@ -416,7 +432,7 @@
    "stageChangedAt": "@now-14d",
    "appointments": [
     {
-     "id": "ap-17",
+     "id": "pa-17",
      "kind": "consultation",
      "status": "completed",
      "startTime": "@now-125d",
@@ -424,7 +440,7 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-18",
+     "id": "pa-18",
      "kind": "session",
      "status": "completed",
      "startTime": "@now-110d",
@@ -432,7 +448,7 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-19",
+     "id": "pa-19",
      "kind": "session",
      "status": "completed",
      "startTime": "@now-60d",
@@ -440,7 +456,7 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-20",
+     "id": "pa-20",
      "kind": "session",
      "status": "completed",
      "startTime": "@now-14d",
@@ -448,7 +464,7 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-21",
+     "id": "pa-21",
      "kind": "session",
      "status": "confirmed",
      "startTime": "@now+10d",
@@ -505,7 +521,7 @@
    "stageChangedAt": "@now-500d",
    "appointments": [
     {
-     "id": "ap-22",
+     "id": "pa-22",
      "kind": "session",
      "status": "completed",
      "startTime": "@now-500d",
@@ -546,7 +562,7 @@
    "stageChangedAt": "@now-4d",
    "appointments": [
     {
-     "id": "ap-23",
+     "id": "pa-23",
      "kind": "consultation",
      "status": "completed",
      "startTime": "@now-9d",
@@ -554,7 +570,7 @@
      "chargeWaived": false
     },
     {
-     "id": "ap-24",
+     "id": "pa-24",
      "kind": "session",
      "status": "confirmed",
      "startTime": "@now+1d",
@@ -595,7 +611,7 @@
    "stageChangedAt": "@now-3d",
    "appointments": [
     {
-     "id": "ap-25",
+     "id": "pa-25",
      "kind": "consultation",
      "status": "confirmed",
      "startTime": "@now+1d",
@@ -627,7 +643,7 @@
    "stageChangedAt": "@now-12d",
    "appointments": [
     {
-     "id": "ap-26",
+     "id": "pa-26",
      "kind": "consultation",
      "status": "completed",
      "startTime": "@now-25d",
@@ -659,7 +675,7 @@
    "stageChangedAt": "@now-6d",
    "appointments": [
     {
-     "id": "ap-27",
+     "id": "pa-27",
      "kind": "consultation",
      "status": "completed",
      "startTime": "@now-6d",
@@ -714,7 +730,7 @@
    "stageChangedAt": "@now-9d",
    "appointments": [
     {
-     "id": "ap-28",
+     "id": "pa-28",
      "kind": "consultation",
      "status": "completed",
      "startTime": "@now-11d",
@@ -746,7 +762,7 @@
    "stageChangedAt": "@now-6d",
    "appointments": [
     {
-     "id": "ap-29",
+     "id": "pa-29",
      "kind": "consultation",
      "status": "completed",
      "startTime": "@now-16d",

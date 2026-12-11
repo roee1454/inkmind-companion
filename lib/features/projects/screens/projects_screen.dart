@@ -6,6 +6,7 @@ import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../customers/logic/customer_format.dart' show sourceLabel;
+import '../modals/project_modals.dart' show showCloseSession;
 import '../state/projects_state.dart';
 import '../widgets/project_widgets.dart';
 import 'project_panel.dart';
@@ -85,6 +86,7 @@ class _ListPane extends ConsumerWidget {
     final filter = ref.watch(projectFilterProvider);
     final query = ref.watch(projectQueryProvider);
     final tab = ref.watch(projectsTabProvider);
+    final awaiting = ref.watch(awaitingCloseCountProvider);
     final state = board.value;
     final offline = state?.offline ?? false;
     final loading = board.isLoading && state == null;
@@ -136,6 +138,14 @@ class _ListPane extends ConsumerWidget {
       } else if (projects!.isEmpty) {
         message = query.isNotEmpty
             ? AppEmptyState(icon: AppIcons.search, title: 'לא נמצאו תוצאות', description: 'נסו פרויקט, לקוח או מקעקע אחרים, או בדקו את האיות.', actionLabel: 'ניקוי החיפוש', onAction: onClearSearch)
+            : filter == ProjectFilter.awaitingClose
+            ? AppEmptyState(
+                icon: AppIcons.check,
+                title: 'אין סשנים שממתינים לסגירה',
+                description: 'כל מה שהתחיל נסגר.',
+                actionLabel: 'הצגת הכל',
+                onAction: () => ref.read(projectFilterProvider.notifier).set(ProjectFilter.all),
+              )
             : AppEmptyState(
                 icon: AppIcons.filter,
                 title: 'אין פרויקטים בשלב "${filter.label}"',
@@ -149,7 +159,15 @@ class _ListPane extends ConsumerWidget {
           sliver: SliverList.separated(
             itemCount: projects.length,
             separatorBuilder: (_, _) => const SizedBox(height: Space.sm),
-            itemBuilder: (_, i) => ProjectCard(project: projects[i], selected: projects[i].projectId == selectedId, onTap: () => onOpen(projects[i].projectId)),
+            itemBuilder: (_, i) {
+              final waiting = projects[i].awaitingClose;
+              return ProjectCard(
+                project: projects[i],
+                selected: projects[i].projectId == selectedId,
+                onTap: () => onOpen(projects[i].projectId),
+                onCloseSession: waiting == null ? null : () => showCloseSession(context, waiting.appointmentId),
+              );
+            },
           ),
         );
       }
@@ -163,6 +181,7 @@ class _ListPane extends ConsumerWidget {
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _StageChips(
+                  awaiting: awaiting,
                   selected: filter,
                   onSelected: (f) => ref.read(projectFilterProvider.notifier).set(f),
                   background: c.bgCanvas,
@@ -208,7 +227,10 @@ class _ListPane extends ConsumerWidget {
 
 /// The stage filter, pinned under the tabs while the list scrolls beneath it.
 class _StageChips extends SliverPersistentHeaderDelegate {
-  const _StageChips({required this.selected, required this.onSelected, required this.background, required this.line});
+  const _StageChips({required this.awaiting, required this.selected, required this.onSelected, required this.background, required this.line});
+
+  /// Sessions waiting to be closed: their chip shows only while there are some (or while it is the chosen one).
+  final int awaiting;
   final ProjectFilter selected;
   final ValueChanged<ProjectFilter> onSelected;
   final Color background;
@@ -232,14 +254,15 @@ class _StageChips extends SliverPersistentHeaderDelegate {
       padding: const EdgeInsets.symmetric(horizontal: Space.lg),
       children: [
         for (final f in ProjectFilter.values)
-          Padding(
-            padding: const EdgeInsetsDirectional.only(end: Space.sm),
-            child: Center(child: AppChip(label: f.label, selected: f == selected, onSelected: (_) => onSelected(f))),
-          ),
+          if (f != ProjectFilter.awaitingClose || awaiting > 0 || selected == f)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: Space.sm),
+              child: Center(child: AppChip(label: f == ProjectFilter.awaitingClose ? '${f.label} ($awaiting)' : f.label, selected: f == selected, onSelected: (_) => onSelected(f))),
+            ),
       ],
     ),
   );
 
   @override
-  bool shouldRebuild(_StageChips old) => old.selected != selected || old.background != background || old.line != line;
+  bool shouldRebuild(_StageChips old) => old.awaiting != awaiting || old.selected != selected || old.background != background || old.line != line;
 }

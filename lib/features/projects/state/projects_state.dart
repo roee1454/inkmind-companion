@@ -7,6 +7,7 @@ import '../data/projects_repository.dart';
 /// The stage chips. "ייעוץ" covers both consultation stages.
 enum ProjectFilter {
   all('הכל'),
+  awaitingClose('ממתינים לסגירה'),
   inquiry('פנייה'),
   consultation('ייעוץ'),
   quoted('הצעת מחיר'),
@@ -18,8 +19,10 @@ enum ProjectFilter {
   const ProjectFilter(this.label);
   final String label;
 
+  /// The stage chips. "Waiting to be closed" is about a session, not a stage, so no stage matches it: see [matchesRow].
   bool matches(String stage) => switch (this) {
     ProjectFilter.all => true,
+    ProjectFilter.awaitingClose => false,
     ProjectFilter.inquiry => stage == 'inquiry',
     ProjectFilter.consultation => stage == 'consultation_scheduled' || stage == 'consultation_done',
     ProjectFilter.quoted => stage == 'quoted',
@@ -28,6 +31,8 @@ enum ProjectFilter {
     ProjectFilter.completed => stage == 'completed',
     ProjectFilter.lost => stage == 'lost',
   };
+
+  bool matchesRow(ProjectRow p) => this == ProjectFilter.awaitingClose ? p.awaitingClose != null : matches(p.stage);
 }
 
 /// The board as last loaded. [offline] means the last refresh failed and this is what was kept from before.
@@ -115,7 +120,19 @@ final visibleProjectsProvider = Provider<List<ProjectRow>?>((ref) {
   if (board == null) return null;
   final filter = ref.watch(projectFilterProvider);
   final query = ref.watch(projectQueryProvider).trim();
-  return [for (final p in board.board.projects) if (filter.matches(p.stage) && _matches(p, query)) p];
+  return [for (final p in board.board.projects) if (filter.matchesRow(p) && _matches(p, query)) p];
+});
+
+/// How many projects have a started session waiting to be closed. Zero while loading.
+final awaitingCloseCountProvider = Provider<int>((ref) {
+  final board = ref.watch(projectBoardProvider).value;
+  return board == null ? 0 : board.board.projects.where((p) => p.awaitingClose != null).length;
+});
+
+/// Project titles by id, for the screens that only know an appointment's project id (the calendar). Empty until the board loads.
+final projectTitlesProvider = Provider<Map<String, String>>((ref) {
+  final board = ref.watch(projectBoardProvider).value;
+  return board == null ? const {} : {for (final p in board.board.projects) p.projectId: p.title};
 });
 
 /// The customers without a project, after the search.
@@ -149,6 +166,9 @@ class ProjectActions {
   final Ref _ref;
 
   ProjectsRepository get _repo => _ref.read(projectsRepositoryProvider);
+
+  /// A session was closed (from the calendar or from here): the project's money, stage and "waiting to be closed" changed.
+  void sessionClosed() => _changed();
 
   void _changed() {
     _ref.invalidate(projectDetailProvider);

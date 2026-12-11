@@ -1,13 +1,19 @@
+import 'projects_mock.dart';
+
 /// The calendar routes of the offline (mock) API: appointments (list, get, create, edit, close a session, Google sync),
 /// time blocks and closures. State lives for the life of the app, so a change shows up the next time the screen loads.
 ///
 /// The seed is `assets/mock/calendar/*.json`; days are given as a week offset from the current week plus a weekday
 /// (0 = Sunday), so the demo always has appointments around today.
 class CalendarMock {
-  CalendarMock(this._fresh);
+  CalendarMock(this._fresh, this._projects);
 
   /// Reads a data file (the adapter's own loader).
   final Future<Object?> Function(String relative) _fresh;
+
+  /// The projects mock: its appointments appear here under their real project, and closing or moving one here is
+  /// written back to it, so the board and the calendar always agree.
+  final ProjectsMock _projects;
 
   final Map<String, Map<String, dynamic>> _appointments = {};
   final Map<String, Map<String, dynamic>> _blocks = {};
@@ -59,6 +65,30 @@ class CalendarMock {
         sessionCount: s['sessionCount'] as int?,
       );
     }
+    // The projects' own appointments, under their real project (the calendar's seed keeps its own ids, so none collide).
+    await _projects.ensureLoaded();
+    for (final s in _projects.calendarSeeds()) {
+      final id = s['id'] as String;
+      if (_appointments.containsKey(id)) continue;
+      _appointments[id] = _dto(
+        id: id,
+        projectId: s['projectId'] as String,
+        customerId: s['customerId'] as String,
+        staffId: s['staffId'] as String?,
+        start: s['start'] as DateTime,
+        minutes: s['minutes'] as int,
+        kind: s['kind'] as String,
+        status: s['status'] as String,
+        style: s['style'] as String?,
+        priceMin: s['priceMin'] as int?,
+        priceMax: s['priceMax'] as int?,
+        finalPrice: s['finalPrice'] as int?,
+        deposit: s['deposit'] as int?,
+        hasDeposit: s['hasDeposit'] == true,
+        sessionNumber: s['sessionNumber'] as int?,
+        sessionCount: s['sessionCount'] as int?,
+      );
+    }
     for (final b in (await _fresh('calendar/time_blocks.json') as List).cast<Map<String, dynamic>>()) {
       _blocks[b['id'] as String] = {
         'id': b['id'],
@@ -84,6 +114,7 @@ class CalendarMock {
     required int minutes,
     required String kind,
     required String status,
+    String? projectId,
     String? style,
     int? priceMin,
     int? priceMax,
@@ -101,7 +132,7 @@ class CalendarMock {
     int? sessionCount,
   }) => {
     'id': id,
-    'projectId': 'proj-$id',
+    'projectId': projectId ?? 'proj-$id',
     'kind': kind,
     'projectPosition': sessionNumber == null ? null : {'sessionNumber': sessionNumber, 'sessionCount': sessionCount ?? sessionNumber, 'hasConsultation': false, 'appointmentCount': sessionCount ?? 1},
     'projectBalance': null,
@@ -206,6 +237,11 @@ class CalendarMock {
         if (body.containsKey('depositPaid')) a['hasDeposit'] = body['depositPaid'] == true;
         if (a['googleSyncStatus'] == 'synced') a['googleSyncStatus'] = 'pending';
         _blocks.keys.toList().forEach(_recount);
+        _projects.applyCalendarChange(
+          a['id'] as String,
+          status: body['status'] as String?,
+          start: body['startTime'] is String ? DateTime.parse(body['startTime'] as String) : null,
+        );
         return a;
       case 'cal.closeSession':
         final a = byId();
@@ -214,6 +250,13 @@ class CalendarMock {
         a['status'] = 'completed';
         a['chargeWaived'] = waived;
         a['finalPrice'] = waived ? 0 : body['finalPrice'];
+        _projects.applyCalendarChange(
+          a['id'] as String,
+          status: 'completed',
+          chargeWaived: waived,
+          finalPrice: waived ? 0 : body['finalPrice'] as int?,
+          payments: [for (final x in (body['payments'] as List? ?? const <Object?>[]).cast<Map<String, dynamic>>()) x],
+        );
         return template;
       case 'cal.googleSync':
         final a = byId();

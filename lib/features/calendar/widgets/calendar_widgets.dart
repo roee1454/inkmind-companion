@@ -1,8 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/calendar_models.dart';
+import '../../projects/state/projects_state.dart' show projectTitlesProvider;
 import '../logic/calendar_format.dart';
 
 Color _dot(AppColors c, ApptStatus s) => switch (s) {
@@ -107,14 +109,15 @@ class CalArtistChips extends StatelessWidget {
 }
 
 /// Appointment row: the appointment card plus small flags underneath.
-class CalApptTile extends StatelessWidget {
+class CalApptTile extends ConsumerWidget {
   const CalApptTile(this.appt, {super.key, this.onTap});
   final Appointment appt;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final a = appt;
+    final line = a.projectLine(ref.watch(projectTitlesProvider)[a.projectId]);
     final flags = [
       if (a.isException) const StatusBadge(label: 'חריגה: מחוץ לשעות', tone: StatusTone.warning, dot: false),
       if (a.sync == GoogleSync.pushFailed) const StatusBadge(label: 'סנכרון גוגל נכשל', tone: StatusTone.danger, dot: false),
@@ -127,7 +130,7 @@ class CalApptTile extends StatelessWidget {
       AppointmentCard(
         time: a.plainRange,
         clientName: a.clientName,
-        service: a.service,
+        service: line ?? a.service,
         status: a.status.cardStatus,
         statusLabel: a.status.label,
         deposit: amount,
@@ -164,13 +167,20 @@ class CalBlockTile extends StatelessWidget {
 }
 
 /// One line of a compact list (week view, month's selected day).
-class CalCompactTile extends StatelessWidget {
+class CalCompactTile extends ConsumerWidget {
   const CalCompactTile(this.appt, {super.key, this.onTap});
   final Appointment appt;
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => EventBlock(title: appt.clientName, time: appt.startText, status: appt.status.eventStatus, compact: true, onTap: onTap);
+  Widget build(BuildContext context, WidgetRef ref) => EventBlock(
+    title: appt.clientName,
+    subtitle: appt.projectLine(ref.watch(projectTitlesProvider)[appt.projectId]),
+    time: appt.startText,
+    status: appt.status.eventStatus,
+    compact: true,
+    onTap: onTap,
+  );
 }
 
 /// A free-time hint between two entries of the agenda.
@@ -185,9 +195,11 @@ class CalGapLabel extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: Space.xs),
       child: Row(children: [
         Expanded(child: Container(height: 1, color: c.borderDefault)),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.md),
-          child: Text('פנוי ${duration(to - from)} · ${ltrRange('${minutesToHhmm(from)}–${minutesToHhmm(to)}')}', style: AppText.caption.copyWith(color: c.textTertiary)),
+        Flexible(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.md),
+            child: Text('פנוי ${duration(to - from)} · ${ltrRange('${minutesToHhmm(from)}–${minutesToHhmm(to)}')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textTertiary)),
+          ),
         ),
         Expanded(child: Container(height: 1, color: c.borderDefault)),
       ]),

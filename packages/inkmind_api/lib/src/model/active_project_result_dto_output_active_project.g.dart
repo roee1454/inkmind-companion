@@ -29,6 +29,7 @@ _$ActiveProjectResultDtoOutputActiveProjectFromJson(
       'quoteMin',
       'quoteMax',
       'nextAppointmentAt',
+      'awaitingClose',
       'sessionsDone',
       'estimatedSessions',
       'lastSessionAt',
@@ -66,6 +67,14 @@ _$ActiveProjectResultDtoOutputActiveProjectFromJson(
     nextAppointmentAt: $checkedConvert(
       'nextAppointmentAt',
       (v) => v == null ? null : DateTime.parse(v as String),
+    ),
+    awaitingClose: $checkedConvert(
+      'awaitingClose',
+      (v) => v == null
+          ? null
+          : ActiveProjectResultDtoOutputActiveProjectAwaitingClose.fromJson(
+              v as Map<String, dynamic>,
+            ),
     ),
     sessionsDone: $checkedConvert('sessionsDone', (v) => (v as num).toInt()),
     estimatedSessions: $checkedConvert(
@@ -111,6 +120,7 @@ Map<String, dynamic> _$ActiveProjectResultDtoOutputActiveProjectToJson(
   'quoteMin': instance.quoteMin,
   'quoteMax': instance.quoteMax,
   'nextAppointmentAt': instance.nextAppointmentAt?.toIso8601String(),
+  'awaitingClose': instance.awaitingClose?.toJson(),
   'sessionsDone': instance.sessionsDone,
   'estimatedSessions': instance.estimatedSessions,
   'lastSessionAt': instance.lastSessionAt?.toIso8601String(),

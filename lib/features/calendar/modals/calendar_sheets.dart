@@ -9,6 +9,7 @@ import '../data/calendar_models.dart';
 import '../data/calendar_repository.dart';
 import '../logic/calendar_format.dart';
 import '../logic/calendar_slots.dart';
+import '../../projects/state/projects_state.dart' show projectActionsProvider, projectTitlesProvider;
 import '../state/calendar_state.dart';
 import '../widgets/calendar_widgets.dart';
 import 'calendar_sheet_frame.dart';
@@ -100,6 +101,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
     }
     primary = SheetActions(primaryLabel: primaryLabel, onPrimary: _busy ? null : onPrimary, secondaryLabel: secondaryLabel, onSecondary: _busy ? null : onSecondary);
 
+    final projectTitle = a.projectId == null ? null : ref.watch(projectTitlesProvider)[a.projectId];
     final price = a.finalPrice != null && a.finalPrice! > 0
         ? AmountDisplay(a.finalPrice!, size: AmountSize.small)
         : a.chargeWaived || a.finalPrice == 0
@@ -125,7 +127,16 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
             GoogleSync.pushFailed => const StatusBadge(label: 'הסנכרון נכשל', tone: StatusTone.danger, dot: false),
           },
         ),
-      if (a.position != null) KeyValueRow(label: 'פרויקט', value: a.position),
+      if (projectTitle != null)
+        _ProjectRow(
+          text: projectTitle,
+          onTap: () {
+            final router = GoRouter.of(context);
+            Navigator.pop(context);
+            router.go('/projects/${a.projectId}');
+          },
+        ),
+      if (a.position != null) KeyValueRow(label: projectTitle == null ? 'פרויקט' : 'מיקום בפרויקט', value: a.position),
       KeyValueRow(label: 'נקבע על ידי', value: a.fromBot ? 'הבוט' : 'הצוות'),
       if (a.clientPhone != null)
         KeyValueRow(label: 'טלפון', valueWidget: Directionality(textDirection: TextDirection.ltr, child: Text(a.clientPhone!, style: AppText.labelLarge.copyWith(color: c.textPrimary)))),
@@ -278,6 +289,37 @@ class _StatusState extends ConsumerState<ChangeStatusSheet> {
   }
 }
 
+/// The project this appointment belongs to, as a row of the details: tapping it opens the project.
+class _ProjectRow extends StatelessWidget {
+  const _ProjectRow({required this.text, required this.onTap});
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Pressable(
+      onTap: onTap,
+      borderRadius: Radii.md,
+      semanticLabel: 'פתיחת הפרויקט: $text',
+      builder: (_, pressed) => Container(
+        color: pressed ? c.bgSubtle : null,
+        child: KeyValueRow(
+          label: 'פרויקט',
+          valueWidget: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textLink))),
+              const SizedBox(width: Space.xs),
+              Icon(AppIcons.chevronRight, size: Sizes.iconSm, color: c.textLink),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 // ───────────── Close session ─────────────
 
 class CloseSessionSheet extends ConsumerStatefulWidget {
@@ -295,12 +337,7 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
   String? _problem;
   late final TextEditingController _unused = TextEditingController();
 
-  @override
-  void initState() {
-    super.initState();
-    final a = ref.read(appointmentProvider(widget.id));
-    if (a != null && a.priceMin != null && a.priceMin == (a.priceMax ?? a.priceMin)) _price = a.priceMin;
-  }
+  bool _seeded = false;
 
   @override
   void dispose() {
@@ -310,9 +347,22 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final a = ref.watch(appointmentProvider(widget.id));
-    if (a == null) return const CalSheetFrame(title: 'סגירת סשן', body: Text('התור לא נמצא.'));
+    final loaded = ref.watch(appointmentProvider(widget.id));
+    // Opened from the projects screen the appointment may be outside the weeks the calendar has loaded: fetch it.
+    final fetched = loaded == null ? ref.watch(fetchedAppointmentProvider(widget.id)) : null;
+    final a = loaded ?? fetched?.value;
+    if (a == null) {
+      return CalSheetFrame(
+        title: 'סגירת סשן',
+        body: fetched == null || fetched.hasError ? const Text('התור לא נמצא.') : const AppSkeleton.block(height: 160),
+      );
+    }
+    if (!_seeded) {
+      _seeded = true;
+      if (a.priceMin != null && a.priceMin == (a.priceMax ?? a.priceMin)) _price = a.priceMin;
+    }
     final c = context.colors;
+    final projectLine = a.projectLine(ref.watch(projectTitlesProvider)[a.projectId]);
     final deposit = a.hasDeposit ? (a.deposit ?? 0) : 0;
     final price = _noCharge ? 0 : (_price ?? 0);
     final balance = (price - deposit).clamp(0, 1 << 30);
@@ -334,6 +384,8 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
       });
       try {
         await _ctl(ref).closeSession(a, finalPrice: _price, chargeWaived: _noCharge, method: _noCharge || balance == 0 ? null : _method, paidNow: balance);
+        // The project's stage, money and "waiting to be closed" all changed.
+        if (mounted) ref.read(projectActionsProvider).sessionClosed();
         if (mounted) {
           AppToast.show(context, 'הסשן נסגר');
           Navigator.pop(context);
@@ -348,6 +400,7 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
     return CalSheetFrame(
       title: 'סגירת סשן',
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (projectLine != null) Text(projectLine, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
         Text('${a.clientName} · ${shortDate(a.day)}, ${a.startText}', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
         const SizedBox(height: Space.lg),
         AppAmountField(

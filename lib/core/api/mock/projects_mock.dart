@@ -28,6 +28,65 @@ class ProjectsMock {
     _leads = (seed['leadsWithoutProject'] as List).cast<Map<String, dynamic>>();
   }
 
+  Future<void> ensureLoaded() => _load();
+
+  /// The project's appointments as the calendar mock needs them (it files them next to its own, under the real project).
+  List<Map<String, dynamic>> calendarSeeds() {
+    final out = <Map<String, dynamic>>[];
+    for (final p in _projects.values) {
+      final sessions = [for (final a in p.appointments) if (a.kind == 'session' && !a.notHappening) a];
+      for (final a in p.appointments) {
+        final deposit = p.payments.where((x) => x['appointmentId'] == a.id && x['kind'] == 'deposit' && x['status'] == 'verified').fold<int>(0, (t, x) => t + (x['amount'] as int));
+        out.add({
+          'id': a.id,
+          'projectId': p.id,
+          'customerId': p.customerId,
+          'staffId': p.staffId,
+          'start': a.start,
+          'minutes': switch (a.kind) { 'consultation' => 30, 'touch_up' => 60, _ => 150 },
+          'kind': a.kind,
+          'status': a.status,
+          'style': p.title,
+          'priceMin': a.finalPrice == null && a.kind != 'consultation' ? p.quoteMin : null,
+          'priceMax': a.finalPrice == null && a.kind != 'consultation' ? p.quoteMax : null,
+          'finalPrice': a.finalPrice,
+          'chargeWaived': a.chargeWaived,
+          'deposit': deposit > 0 ? deposit : null,
+          'hasDeposit': deposit > 0,
+          'sessionNumber': sessions.contains(a) ? sessions.indexOf(a) + 1 : null,
+          'sessionCount': sessions.length,
+        });
+      }
+    }
+    return out;
+  }
+
+  /// The calendar changed one of this mock's appointments (status, time, or closing it with a price and what was paid).
+  void applyCalendarChange(String id, {String? status, DateTime? start, int? finalPrice, bool? chargeWaived, List<Map<String, dynamic>> payments = const []}) {
+    for (final p in _projects.values) {
+      for (final a in p.appointments) {
+        if (a.id != id) continue;
+        if (status != null) a.status = status;
+        if (start != null) a.start = start;
+        if (chargeWaived != null) a.chargeWaived = chargeWaived;
+        if (finalPrice != null) a.finalPrice = finalPrice;
+        for (final pay in payments) {
+          p.payments.add({
+            'id': 'pay-${p.id}-${p.payments.length + 1}',
+            'appointmentId': id,
+            'kind': 'payment',
+            'method': pay['method'],
+            'amount': pay['amount'],
+            'status': 'verified',
+            'receivedAt': DateTime.now().toUtc().toIso8601String(),
+          });
+        }
+        p.touchStage();
+        return;
+      }
+    }
+  }
+
   /// Answers one of the projects routes (`projects.pipeline`, `projects.details`, ...). Throws [ProjectsMockProblem] for an error answer.
   Future<Object?> handle(String name, Map<String, dynamic> body, Map<String, String> params) async {
     await _load();
@@ -122,6 +181,9 @@ class ProjectsMock {
     final next = p.appointments.where((a) => (a.status == 'pending' || a.status == 'confirmed') && a.start.isAfter(now)).toList();
     final done = p.appointments.where((a) => a.kind == 'session' && a.status == 'completed').toList()..sort((a, b) => b.start.compareTo(a.start));
     final b = p.balance();
+    // The oldest confirmed session or touch-up that has started and is not closed (the server's `awaitingClose`).
+    final waiting = p.appointments.where((a) => a.status == 'confirmed' && a.kind != 'consultation' && !a.start.isAfter(now)).toList();
+    final sessions = [for (final a in p.appointments) if (a.kind == 'session' && !a.notHappening) a];
     return {
       'projectId': p.id,
       'title': p.title,
@@ -137,6 +199,14 @@ class ProjectsMock {
       'quoteMin': p.quoteMin,
       'quoteMax': p.quoteMax,
       'nextAppointmentAt': next.isEmpty ? null : next.first.start.toIso8601String(),
+      'awaitingClose': waiting.isEmpty
+          ? null
+          : {
+              'appointmentId': waiting.first.id,
+              'kind': waiting.first.kind,
+              'startTime': waiting.first.start.toIso8601String(),
+              'sessionNumber': sessions.contains(waiting.first) ? sessions.indexOf(waiting.first) + 1 : null,
+            },
       'sessionsDone': done.length,
       'estimatedSessions': p.estimatedSessions,
       'lastSessionAt': done.isEmpty ? null : done.first.start.toIso8601String(),
@@ -219,10 +289,10 @@ class _Appointment {
 
   final String id;
   final String kind;
-  final String status;
-  final DateTime start;
-  final int? finalPrice;
-  final bool chargeWaived;
+  String status;
+  DateTime start;
+  int? finalPrice;
+  bool chargeWaived;
 
   /// Cancelled and no-show appointments stay in the project but are not sessions.
   bool get notHappening => status == 'cancelled' || status == 'no_show';

@@ -182,11 +182,19 @@ class EventBlock extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: Space.md - 4, vertical: Space.sm),
                   child: compact
-                      ? Row(
+                      ? Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle)),
-                            const SizedBox(width: Space.sm),
-                            timeText,
+                            Row(
+                              children: [
+                                Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle)),
+                                const SizedBox(width: Space.sm),
+                                timeText,
+                              ],
+                            ),
+                            if (subtitle != null)
+                              Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
                           ],
                         )
                       : Column(

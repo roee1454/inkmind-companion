@@ -11,9 +11,12 @@ import '../logic/project_format.dart';
 /// (the stage, then the single thing that needs attention: the next appointment or why it was lost).
 /// The quote, the money and the history live in the project's own page.
 class ProjectCard extends StatelessWidget {
-  const ProjectCard({super.key, required this.project, required this.onTap, this.selected = false});
+  const ProjectCard({super.key, required this.project, required this.onTap, this.onCloseSession, this.selected = false});
   final ProjectRow project;
   final VoidCallback onTap;
+
+  /// Closes the session that is waiting (the band at the foot of the card); null hides the button.
+  final VoidCallback? onCloseSession;
 
   /// The open project of the desktop split.
   final bool selected;
@@ -30,6 +33,7 @@ class ProjectCard extends StatelessWidget {
         : p.credit > 0
         ? 'זכות ₪${shekels(p.credit)}'
         : null;
+    final waiting = p.closed ? null : p.awaitingClose;
     final lostNote = p.lostNote?.trim();
     final note = p.stage == 'lost'
         ? Text(
@@ -46,15 +50,20 @@ class ProjectCard extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.lg,
-      semanticLabel: '${p.title}, ${stageLabel(p.stage)}${balance == null ? '' : ', $balance'}',
+      semanticLabel: '${p.title}, ${stageLabel(p.stage)}${balance == null ? '' : ', $balance'}${waiting == null ? '' : ', סשן ממתין לסגירה'}',
       builder: (_, pressed) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.md),
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           color: pressed ? c.bgSubtle : c.bgSurface,
           borderRadius: Radii.circular(Radii.lg),
           border: Border.all(color: selected ? c.borderFocus : c.borderDefault, width: selected ? Strokes.thick : Strokes.thin),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.md),
+              child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AppAvatar(initials: rowInitials(p.customerName), size: AvatarSize.medium),
@@ -92,6 +101,45 @@ class ProjectCard extends StatelessWidget {
             ),
           ],
         ),
+            ),
+            if (waiting != null) _CloseBand(waiting: waiting, onClose: onCloseSession),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The foot of a card whose session has started and not been closed: which one, and the button that closes it. The one place a
+/// card asks for action beyond what is owed, so it is the only tinted band on the list.
+class _CloseBand extends StatelessWidget {
+  const _CloseBand({required this.waiting, required this.onClose});
+  final AwaitingClose waiting;
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final what = waiting.kind == 'touch_up' ? 'טאץ׳ אפ' : waiting.sessionNumber == null ? 'סשן' : 'סשן ${waiting.sessionNumber}';
+    return Container(
+      padding: const EdgeInsetsDirectional.fromSTEB(Space.md, Space.sm, Space.sm, Space.sm),
+      decoration: BoxDecoration(color: c.bgWarningSubtle, border: Border(top: BorderSide(color: c.borderDefault))),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('$what · ${whenText(waiting.start)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textWarning)),
+                Text('ממתין לסגירה', style: AppText.caption.copyWith(color: c.textWarning)),
+              ],
+            ),
+          ),
+          if (onClose != null) ...[
+            const SizedBox(width: Space.sm),
+            AppButton(label: 'סגירת סשן', size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: onClose),
+          ],
+        ],
       ),
     );
   }
@@ -270,16 +318,20 @@ class ActionPanel extends StatelessWidget {
 
 /// An appointment on the project's timeline.
 class ApptTile extends StatelessWidget {
-  const ApptTile({super.key, required this.appt, required this.onTap});
+  const ApptTile({super.key, required this.appt, required this.onTap, this.onClose});
   final ProjectAppt appt;
 
   /// Null when the viewer may not edit the project.
   final VoidCallback? onTap;
 
+  /// Closes a started session; shown on the tile only while [appt] waits for it.
+  final VoidCallback? onClose;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final dim = appt.status == 'cancelled' || appt.status == 'no_show';
+    final waiting = onClose != null && appt.awaitingClose();
     final tone = switch (appt.status) {
       'confirmed' => StatusTone.success,
       'cancelled' || 'no_show' => StatusTone.danger,
@@ -295,27 +347,36 @@ class ApptTile extends StatelessWidget {
         decoration: BoxDecoration(
           color: pressed ? c.bgSubtle : c.bgSurface,
           borderRadius: Radii.circular(Radii.lg),
-          border: Border.all(color: c.borderDefault),
+          border: Border.all(color: waiting ? c.textWarning : c.borderDefault),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-              child: Icon(AppIcons.calendar, size: 20, color: c.iconSecondary),
+            Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(color: waiting ? c.bgWarningSubtle : c.bgSubtle, shape: BoxShape.circle),
+                  child: Icon(AppIcons.calendar, size: 20, color: waiting ? c.textWarning : c.iconSecondary),
+                ),
+                const SizedBox(width: Space.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(apptLabel(appt), style: AppText.labelLarge.copyWith(color: dim ? c.textTertiary : c.textPrimary, height: 1.375)),
+                      Text(whenText(appt.start), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    ],
+                  ),
+                ),
+                if (waiting) const StatusBadge(label: 'ממתין לסגירה', tone: StatusTone.warning) else StatusBadge(label: apptStatusLabel(appt.status), tone: tone),
+              ],
             ),
-            const SizedBox(width: Space.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(apptLabel(appt), style: AppText.labelLarge.copyWith(color: dim ? c.textTertiary : c.textPrimary, height: 1.375)),
-                  Text(whenText(appt.start), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-                ],
-              ),
-            ),
-            StatusBadge(label: apptStatusLabel(appt.status), tone: tone),
+            if (waiting) ...[
+              const SizedBox(height: Space.md),
+              AppButton(label: 'סגירת סשן', size: AppButtonSize.small, expand: true, onPressed: onClose),
+            ],
           ],
         ),
       ),

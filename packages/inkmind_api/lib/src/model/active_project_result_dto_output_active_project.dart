@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:inkmind_api/src/model/active_project_result_dto_output_active_project_awaiting_close.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'active_project_result_dto_output_active_project.g.dart';
@@ -45,6 +46,8 @@ class ActiveProjectResultDtoOutputActiveProject {
     required  this.quoteMax,
 
     required  this.nextAppointmentAt,
+
+    required  this.awaitingClose,
 
     required  this.sessionsDone,
 
@@ -234,6 +237,18 @@ class ActiveProjectResultDtoOutputActiveProject {
 
 
 
+  @JsonKey(
+    
+    name: r'awaitingClose',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final ActiveProjectResultDtoOutputActiveProjectAwaitingClose? awaitingClose;
+
+
+
           // minimum: -9007199254740991
           // maximum: 9007199254740991
   @JsonKey(
@@ -345,6 +360,7 @@ class ActiveProjectResultDtoOutputActiveProject {
       other.quoteMin == quoteMin &&
       other.quoteMax == quoteMax &&
       other.nextAppointmentAt == nextAppointmentAt &&
+      other.awaitingClose == awaitingClose &&
       other.sessionsDone == sessionsDone &&
       other.estimatedSessions == estimatedSessions &&
       other.lastSessionAt == lastSessionAt &&
@@ -369,6 +385,7 @@ class ActiveProjectResultDtoOutputActiveProject {
         (quoteMin == null ? 0 : quoteMin.hashCode) +
         (quoteMax == null ? 0 : quoteMax.hashCode) +
         (nextAppointmentAt == null ? 0 : nextAppointmentAt.hashCode) +
+        (awaitingClose == null ? 0 : awaitingClose.hashCode) +
         sessionsDone.hashCode +
         (estimatedSessions == null ? 0 : estimatedSessions.hashCode) +
         (lastSessionAt == null ? 0 : lastSessionAt.hashCode) +
