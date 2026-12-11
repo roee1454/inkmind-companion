@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme_mode.dart';
 import '../../../core/auth/session_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
@@ -39,6 +40,7 @@ class SettingsScreen extends ConsumerWidget {
     return SettingsPageFrame(
       title: 'הגדרות',
       showBack: false,
+      actions: const [_ThemeQuickToggle()],
       body: RefreshIndicator(
         onRefresh: () async {
           await Future.wait([
@@ -131,6 +133,8 @@ class SettingsScreen extends ConsumerWidget {
               onTap: () => context.go(SettingsPaths.bot),
               showDivider: false,
             ),
+            const _Group('מראה'),
+            const Padding(padding: EdgeInsets.symmetric(horizontal: Space.lg), child: _ThemeModePicker()),
             const _Group('החשבון'),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: Space.lg),
@@ -274,4 +278,39 @@ class _Group extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.xs),
     child: SectionHeader(title: title),
   );
+}
+
+const _modeOptions = [ThemeMode.system, ThemeMode.light, ThemeMode.dark];
+
+/// System, light or dark. Saved on this device and applied at once.
+class _ThemeModePicker extends ConsumerWidget {
+  const _ThemeModePicker();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifier = ref.watch(themeModeProvider);
+    return ValueListenableBuilder<ThemeMode>(
+      valueListenable: notifier,
+      builder: (context, mode, _) => AppSegmentedControl(
+        options: const ['לפי המכשיר', 'יום', 'לילה'],
+        selectedIndex: _modeOptions.indexOf(mode),
+        onChanged: (i) => notifier.value = _modeOptions[i],
+      ),
+    );
+  }
+}
+
+/// One tap in the header: from what is on screen now to the other one.
+class _ThemeQuickToggle extends ConsumerWidget {
+  const _ThemeQuickToggle();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return AppIconButton(
+      icon: dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+      semanticLabel: dark ? 'מעבר למצב יום' : 'מעבר למצב לילה',
+      onPressed: () => ref.read(themeModeProvider).value = dark ? ThemeMode.light : ThemeMode.dark,
+    );
+  }
 }

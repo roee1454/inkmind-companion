@@ -43,19 +43,33 @@
   <link rel="icon" type="image/png" href="favicon.png"/>
 
   <style>
-    /* The page behind the Flutter canvas is painted like the app (flat colour; light/dark). */
-    html, body { margin: 0; min-height: 100%; color-scheme: dark; background: #0B1220; }
-    @media (prefers-color-scheme: light) { html, body { color-scheme: light; background: #F5F8FC; } }
+    /* The page behind the Flutter canvas is painted like the app (flat colour; light/dark). The app's own choice
+       (data-theme, set below and by the app) wins over the system's. */
+    :root { --bg: #0B1220; --bg2: #121B2E; --scheme: dark; }
+    @media (prefers-color-scheme: light) { :root { --bg: #F5F8FC; --bg2: #FFFFFF; --scheme: light; } }
+    :root[data-theme="dark"] { --bg: #0B1220; --bg2: #121B2E; --scheme: dark; }
+    :root[data-theme="light"] { --bg: #F5F8FC; --bg2: #FFFFFF; --scheme: light; }
+    html, body { margin: 0; min-height: 100%; color-scheme: var(--scheme); background: var(--bg); }
 
     /* Phones only: iOS standalone leaves strips the canvas does not paint (under the status bar and under the
        bottom nav). The bottom of the page is painted in the nav's surface colour so the nav reaches the very bottom. */
     @media (max-width: 767px) {
-      html, body { background: linear-gradient(to bottom, #0B1220 0 60%, #121B2E 60% 100%) fixed #0B1220; }
-    }
-    @media (max-width: 767px) and (prefers-color-scheme: light) {
-      html, body { background: linear-gradient(to bottom, #F5F8FC 0 60%, #FFFFFF 60% 100%) fixed #F5F8FC; }
+      html, body { background: linear-gradient(to bottom, var(--bg) 0 60%, var(--bg2) 60% 100%) fixed var(--bg); }
     }
   </style>
+  <script>
+    // Apply the saved choice before the first paint (shared_preferences keeps it as flutter.theme_mode).
+    (function () {
+      try {
+        var v = JSON.parse(localStorage.getItem('flutter.theme_mode'));
+        if (v === 'dark' || v === 'light') {
+          document.documentElement.setAttribute('data-theme', v);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', v === 'dark' ? '#0B1220' : '#F5F8FC');
+        }
+      } catch (e) {}
+    })();
+  </script>
 
   <script>
     // Chrome announces the install prompt once, early: keep it so the app can open it from its own button.
