@@ -7,6 +7,7 @@ import 'package:companion/ui/ui.dart';
 import 'package:companion/features/chats/screens/inbox_screen.dart';
 import 'package:companion/features/customers/screens/customers_screen.dart';
 import 'package:companion/features/calendar/screens/calendar_screen.dart';
+import 'package:companion/features/projects/screens/projects_screen.dart';
 import 'package:companion/features/team/screens/team_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -33,6 +34,8 @@ Finder page(Destination d) => d.path == '/chats'
     ? find.byType(CustomersScreen)
     : d.path == '/calendar'
     ? find.byType(CalendarScreen)
+    : d.path == '/projects'
+    ? find.byType(ProjectsScreen)
     : find.byWidgetPredicate((w) => w is DestinationPage && w.destination.path == d.path);
 
 void main() {

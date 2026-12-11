@@ -90,6 +90,7 @@ flutter:
     - assets/mock/customers/
     - assets/mock/appointments/
     - assets/mock/calendar/
+    - assets/mock/projects/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
 import 'calendar_mock.dart';
 import 'customers_mock.dart';
+import 'projects_mock.dart';
 
 /// Offline mode: answers the app's HTTP calls from JSON files in `assets/mock/` instead of reaching the server.
 ///
@@ -42,6 +43,7 @@ class MockApiAdapter implements HttpClientAdapter {
   var _chatsLoaded = false;
   late final _customersMock = CustomersMock(_fresh);
   late final _calendarMock = CalendarMock(_fresh);
+  late final _projectsMock = ProjectsMock(_fresh);
 
   Future<void> _load() => _loading ??= () async {
     final manifest = jsonDecode(await _bundle.loadString('$_root/manifest.json')) as Map<String, dynamic>;
@@ -147,6 +149,13 @@ class MockApiAdapter implements HttpClientAdapter {
       try {
         return await _calendarMock.handle(name, template, b, params, {for (final s in _staff.values) s['id'] as String: s['name'] as String});
       } on CalendarMockProblem catch (p) {
+        throw _Problem(p.file);
+      }
+    }
+    if (name.startsWith('projects.')) {
+      try {
+        return await _projectsMock.handle(name, b, params);
+      } on ProjectsMockProblem catch (p) {
         throw _Problem(p.file);
       }
     }

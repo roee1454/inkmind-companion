@@ -1,0 +1,349 @@
+import 'package:companion/core/errors/app_error.dart';
+import 'package:companion/features/chats/modals/sheet_frame.dart';
+import 'package:companion/features/projects/state/projects_state.dart';
+import 'package:companion/features/projects/widgets/project_widgets.dart';
+import 'package:companion/ui/ui.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/finders.dart';
+import 'projects_support.dart';
+
+Finder card(String title) => find.ancestor(of: find.text(title), matching: find.byType(ProjectCard));
+
+/// Taps a stage chip, scrolling the chip row to it first (the test font is wide, so the last chips start off screen).
+Future<void> tapChip(WidgetTester tester, String label) async {
+  final chip = find.widgetWithText(AppChip, label);
+  final row = find.descendant(of: find.byWidgetPredicate((w) => w is ListView && w.scrollDirection == Axis.horizontal), matching: find.byType(Scrollable));
+  // Build the chip (the row is lazy), then bring it on screen.
+  if (chip.evaluate().isEmpty) await tester.scrollUntilVisible(chip, 120, scrollable: row);
+  await tester.ensureVisible(chip);
+  await tester.pump();
+  await tester.tap(chip);
+  await settleProjects(tester);
+}
+
+/// Scrolls the list to a project's card and taps it (the list is lazy, and the test font is wide).
+Future<void> openCard(WidgetTester tester, String title) async {
+  final list = find.byWidgetPredicate((w) => w is Scrollable && w.axis == Axis.vertical).first;
+  await tester.scrollUntilVisible(find.text(title), 200, scrollable: list);
+  await tester.tap(card(title));
+  await settleProjects(tester);
+}
+
+/// The n-th text input of the open sheet: name, minimum, maximum, sessions.
+Finder sheetField(int n) => find.descendant(of: find.byType(SheetFrame), matching: find.byType(EditableText)).at(n);
+
+/// Wide enough for the list and the open project side by side, and tall enough that the lazy lists build the whole panel.
+const wide = Size(1280, 2600);
+
+void main() {
+  group('the list', () {
+    testWidgets('shows the open count, the tabs with their counts and the newest project first', (tester) async {
+      await pumpProjects(tester, mockProjectsRepository());
+      expect(find.text('פרויקטים'), findsWidgets);
+      expect(find.text('9 פתוחים'), findsOneWidget);
+      expect(find.text('16'), findsOneWidget, reason: 'projects tab count');
+      expect(find.text('2'), findsOneWidget, reason: 'leads tab count');
+      expect(find.text('ללא פרויקט'), findsOneWidget);
+      expect(card('ורד קטן · צוואר'), findsOneWidget);
+      expect(find.text('פנייה'), findsWidgets, reason: 'the stage badge and the chip');
+    });
+
+    testWidgets('a card is compact: the project and its stage, who it is for and how far along, and one line of what needs attention', (tester) async {
+      await pumpProjects(tester, mockProjectsRepository());
+      await tapChip(tester, 'בעבודה');
+      final c = card('קעקוע שרוול · זרוע ימין');
+      expect(c, findsOneWidget);
+      expect(find.descendant(of: c, matching: find.text('דנה לוי · 2 מתוך ~4 סשנים')), findsOneWidget);
+      expect(find.descendant(of: c, matching: find.text('בעבודה')), findsOneWidget);
+      expect(find.descendant(of: c, matching: find.text('חייב ₪1,100')), findsOneWidget, reason: 'what is owed is the thing worth a line');
+      expect(find.descendant(of: c, matching: find.byIcon(AppIcons.calendar)), findsOneWidget, reason: 'and so is the next appointment');
+      // The quote and the progress bar moved to the project's page.
+      expect(find.descendant(of: c, matching: find.text('₪1,800–2,400')), findsNothing);
+      expect(find.descendant(of: c, matching: find.byType(AppProgressBar)), findsNothing);
+      expect(find.descendant(of: c, matching: find.byIcon(AppIcons.chevronRight)), findsNothing);
+    });
+
+    testWidgets('a project with nothing to flag is a two line card, much shorter than one with attention lines', (tester) async {
+      await pumpProjects(tester, mockProjectsRepository());
+      await tapChip(tester, 'פנייה');
+      final plain = tester.getSize(card('ורד קטן · צוואר')).height;
+      expect(plain, lessThan(84), reason: 'avatar, title and one secondary line');
+      await tapChip(tester, 'בעבודה');
+      final flagged = tester.getSize(card('קעקוע שרוול · זרוע ימין')).height;
+      expect(flagged, greaterThan(plain));
+    });
+
+    testWidgets('is right to left: avatar and title on the right, the stage on the left', (tester) async {
+      await pumpProjects(tester, mockProjectsRepository());
+      final c = card('ורד קטן · צוואר');
+      final avatar = tester.getCenter(find.descendant(of: c, matching: find.byType(AppAvatar)));
+      final title = tester.getCenter(find.descendant(of: c, matching: find.text('ורד קטן · צוואר')));
+      final stage = tester.getCenter(find.descendant(of: c, matching: find.byType(StatusBadge)));
+      expect(avatar.dx, greaterThan(title.dx));
+      expect(title.dx, greaterThan(stage.dx));
+      final heading = tester.getCenter(find.text('פרויקטים').first);
+      final open = tester.getCenter(find.text('9 פתוחים'));
+      expect(heading.dx, greaterThan(open.dx), reason: 'the heading sits on the right, the count on the left');
+    });
+
+    testWidgets('the lost chip shows only lost projects, with the reason', (tester) async {
+      await pumpProjects(tester, mockProjectsRepository());
+      await tapChip(tester, 'אבודים');
+      expect(find.byType(ProjectCard), findsNWidgets(3));
+      expect(find.textContaining('סיבה: המחיר היה גבוה מדי'), findsOneWidget);
+      expect(find.textContaining('מצאה מחיר זול יותר'), findsOneWidget);
+      expect(find.text('סיבה: בחר סטודיו אחר'), findsOneWidget);
+    });
+
+    testWidgets('the consultation chip covers both consultation stages', (tester) async {
+      await pumpProjects(tester, mockProjectsRepository());
+      await tapChip(tester, 'ייעוץ');
+      expect(find.byType(ProjectCard), findsNWidgets(2));
+    });
+
+    testWidgets('search finds by project, customer, artist or phone, and says when nothing matches', (tester) async {
+      await pumpProjects(tester, mockProjectsRepository());
+      await tester.enterText(find.byType(EditableText).first, 'דנה');
+      await settleProjects(tester);
+      expect(find.byType(ProjectCard), findsNWidgets(2));
+      await tester.enterText(find.byType(EditableText).first, '054-222');
+      await settleProjects(tester);
+      expect(find.byType(ProjectCard), findsNWidgets(3), reason: 'noa has three projects');
+      await tester.enterText(find.byType(EditableText).first, 'קקקק');
+      await settleProjects(tester);
+      expect(find.text('לא נמצאו תוצאות'), findsOneWidget);
+      await tester.tap(find.text('ניקוי החיפוש'));
+      await settleProjects(tester);
+      expect(find.byType(ProjectCard), findsWidgets);
+    });
+
+    testWidgets('a filter with nothing in it offers to show everything', (tester) async {
+      final r = mockProjectsRepository();
+      final container = await pumpProjects(tester, r);
+      container.read(projectQueryProvider.notifier).set('קקקק');
+      await settleProjects(tester);
+      container.read(projectQueryProvider.notifier).set('');
+      await tapChip(tester, 'פנייה');
+      expect(find.byType(ProjectCard), findsOneWidget);
+    });
+
+    testWidgets('the leads tab lists customers who never asked to book, a phone standing in for a missing name', (tester) async {
+      await pumpProjects(tester, mockProjectsRepository());
+      await tester.tap(find.text('ללא פרויקט'));
+      await settleProjects(tester);
+      expect(find.text('הדר מילר'), findsOneWidget);
+      expect(find.text('050-777-8899'), findsOneWidget);
+      expect(find.byType(ProjectCard), findsNothing);
+      expect(find.widgetWithText(AppChip, 'אבודים'), findsNothing, reason: 'stage chips belong to the projects tab');
+    });
+  });
+
+  group('loading, failing and offline', () {
+    testWidgets('shows skeleton cards while the board loads', (tester) async {
+      await pumpProjects(tester, mockProjectsRepository(), settle: false);
+      await tester.pump();
+      expect(find.byType(ProjectCardSkeleton), findsWidgets);
+      await settleProjects(tester);
+      expect(find.byType(ProjectCardSkeleton), findsNothing);
+    });
+
+    testWidgets('an unreachable server shows an error with a retry that recovers', (tester) async {
+      final repo = FlakyProjectsRepository(mockProjectsRepository())..boardFailure = AppError.network;
+      await pumpProjects(tester, repo);
+      expect(find.text('לא הצלחנו לטעון את הפרויקטים'), findsOneWidget);
+      expect(find.text('אין חיבור לשרת. בדקו את החיבור ונסו שוב.'), findsOneWidget);
+      repo.boardFailure = null;
+      await tester.tap(find.text('ניסיון חוזר'));
+      await settleProjects(tester);
+      expect(find.byType(ProjectCard), findsWidgets);
+      expect(find.text('לא הצלחנו לטעון את הפרויקטים'), findsNothing);
+    });
+
+    testWidgets('a failed refresh keeps the list and says it is offline', (tester) async {
+      final repo = FlakyProjectsRepository(mockProjectsRepository());
+      final container = await pumpProjects(tester, repo);
+      repo.boardFailure = AppError.network;
+      await container.read(projectBoardProvider.notifier).refresh();
+      await settleProjects(tester);
+      expect(find.text('אין חיבור. מציגים פרויקטים שמורים.'), findsOneWidget);
+      expect(find.byType(ProjectCard), findsWidgets);
+    });
+  });
+
+  group('the project panel beside the list (desktop)', () {
+    testWidgets('asks to pick a project, then shows it when a card is tapped', (tester) async {
+      await pumpProjects(tester, mockProjectsRepository(), size: wide);
+      expect(find.text('בחרו פרויקט כדי לראות את הפרטים שלו'), findsOneWidget);
+      await openCard(tester, 'קעקוע שרוול · זרוע ימין');
+      expect(find.text('בחרו פרויקט כדי לראות את הפרטים שלו'), findsNothing);
+      for (final t in ['סיכום', 'כספים', 'שלבי הפרויקט', 'תורים (5)', 'תיאומים מחדש', 'כרטיס לקוח']) {
+        expect(find.text(t), findsWidgets, reason: t);
+      }
+      expect(find.text('עריכת פרטים'), findsOneWidget);
+      expect(find.text('סימון כהושלם'), findsOneWidget);
+    });
+
+    testWidgets("the money block shows what was billed and paid, and what is still owed", (tester) async {
+      final container = await pumpProjects(tester, mockProjectsRepository(), size: wide);
+      container.read(selectedProjectProvider.notifier).set('p-1');
+      await settleProjects(tester);
+      expect(find.text('יתרה לתשלום'), findsOneWidget);
+      expect(find.text('₪1,100'), findsOneWidget);
+      expect(find.text('מקדמה · ביט'), findsOneWidget);
+      expect(find.text('ממתין לאימות'), findsOneWidget, reason: 'the transfer that nobody verified yet');
+      expect(find.text('המקדמה מנוכה מהסשן הראשון'), findsOneWidget);
+    });
+
+    testWidgets('a lost project says why and offers only to reopen it', (tester) async {
+      final container = await pumpProjects(tester, mockProjectsRepository(), size: wide);
+      container.read(selectedProjectProvider.notifier).set('p-6');
+      await settleProjects(tester);
+      expect(find.textContaining('סומן כאבוד · המחיר היה גבוה מדי'), findsOneWidget);
+      expect(find.text('פתיחה מחדש'), findsOneWidget);
+      expect(find.text('עריכת פרטים'), findsNothing);
+      expect(find.text('שלבי הפרויקט'), findsNothing, reason: 'a lost project has no funnel');
+    });
+
+    testWidgets('a quoted project says it is waiting for the customer', (tester) async {
+      final container = await pumpProjects(tester, mockProjectsRepository(), size: wide);
+      container.read(selectedProjectProvider.notifier).set('p-3');
+      await settleProjects(tester);
+      expect(find.text('ממתינים לתשובת הלקוח'), findsOneWidget);
+    });
+
+    testWidgets("an appointment of the customer in another project can be attached", (tester) async {
+      final container = await pumpProjects(tester, mockProjectsRepository(), size: wide);
+      container.read(selectedProjectProvider.notifier).set('p-4');
+      await settleProjects(tester);
+      expect(find.text('יש ללקוח תור בפרויקט אחר'), findsOneWidget);
+      await tester.tap(find.text('שיוך תור'));
+      await settleProjects(tester);
+      expect(find.text('שיוך תור לפרויקט'), findsOneWidget);
+      expect(find.textContaining('כרגע בפרויקט: כתובת על האמה'), findsOneWidget);
+      await tester.tap(find.text('שיוך לפרויקט'));
+      await settleProjects(tester);
+      expect(find.text('התור שויך לפרויקט'), findsOneWidget);
+      expect(find.text('תורים (4)'), findsOneWidget);
+    });
+  });
+
+  group('actions', () {
+    Future<void> openProject(WidgetTester tester, String id) async {
+      final container = await pumpProjects(tester, mockProjectsRepository(), size: wide);
+      container.read(selectedProjectProvider.notifier).set(id);
+      await settleProjects(tester);
+    }
+
+    testWidgets('the appointments are listed newest first, the next one on top', (tester) async {
+      await openProject(tester, 'p-1');
+      final tiles = tester.widgetList<ApptTile>(find.byType(ApptTile)).toList();
+      expect(tiles.length, 5);
+      expect([for (final t in tiles) t.appt.start], orderedEquals([for (final t in tiles) t.appt.start]..sort((a, b) => b.compareTo(a))));
+      expect(tiles.first.appt.status, 'confirmed', reason: 'the coming session is on top');
+      final ys = [for (final e in find.byType(ApptTile).evaluate()) tester.getTopLeft(find.byWidget(e.widget)).dy];
+      expect(ys, orderedEquals([...ys]..sort()), reason: 'and drawn top to bottom in that order');
+    });
+
+    testWidgets('completing by hand asks first, then the project is completed and can be reopened', (tester) async {
+      await openProject(tester, 'p-1');
+      await tester.tap(find.text('סימון כהושלם'));
+      await settleProjects(tester);
+      expect(find.text('בדרך כלל הפרויקט מושלם לבד כשסוגרים את הסשן האחרון. סימון ידני מתאים לחריגים. אפשר לפתוח אותו מחדש בכל שלב.'), findsOneWidget);
+      await tester.tap(find.widgetWithText(AppButton, 'סימון כהושלם').last);
+      await settleProjects(tester);
+      expect(find.text('הפרויקט סומן כהושלם'), findsOneWidget);
+      expect(find.text('הפרויקט הושלם.'), findsOneWidget);
+      expect(find.text('פתיחה מחדש'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5)); // the toast sits over the bottom bar until it goes
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.text('פתיחה מחדש'));
+      await settleProjects(tester);
+      await tester.tap(find.widgetWithText(AppButton, 'פתיחה מחדש').last);
+      await settleProjects(tester);
+      expect(find.text('הפרויקט נפתח מחדש'), findsOneWidget);
+      expect(find.text('הפרויקט הושלם.'), findsNothing);
+    });
+
+    testWidgets('marking lost needs a reason, and a future appointment blocks it with the server message', (tester) async {
+      await openProject(tester, 'p-4');
+      await tester.tap(find.bySemanticsLabel('פעולות'));
+      await settleProjects(tester);
+      await tester.tap(find.text('סימון כאבוד'));
+      await settleProjects(tester);
+      expect(find.text('מה הסיבה?'), findsOneWidget);
+      await tester.tap(find.text('המחיר היה גבוה מדי'));
+      await tester.tap(find.widgetWithText(AppButton, 'סימון כאבוד'));
+      await settleProjects(tester);
+      expect(find.text('לפרויקט יש תור עתידי פעיל. יש לבטל אותו לפני שמסמנים את הפרויקט כאבוד.'), findsOneWidget);
+    });
+
+    testWidgets('marking lost with a reason and a note updates the project and the list', (tester) async {
+      await openProject(tester, 'p-3');
+      await tester.tap(find.bySemanticsLabel('פעולות'));
+      await settleProjects(tester);
+      await tester.tap(find.text('סימון כאבוד'));
+      await settleProjects(tester);
+      await tester.tap(find.text('הלקוח הפסיק להגיב'));
+      await tester.enterText(find.byType(EditableText).last, 'ניסינו שלוש פעמים');
+      await tester.tap(find.widgetWithText(AppButton, 'סימון כאבוד'));
+      await settleProjects(tester);
+      expect(find.text('הפרויקט סומן כאבוד'), findsOneWidget);
+      expect(find.textContaining('סומן כאבוד · הלקוח הפסיק להגיב'), findsOneWidget);
+      expect(find.textContaining('ניסינו שלוש פעמים'), findsWidgets);
+      expect(find.text('10 פתוחים'), findsNothing);
+      expect(find.text('8 פתוחים'), findsOneWidget, reason: 'one open project fewer');
+    });
+
+    testWidgets('editing validates the name and the price range before asking the server', (tester) async {
+      await openProject(tester, 'p-3');
+      await tester.tap(find.text('עריכת פרטים'));
+      await settleProjects(tester);
+      expect(find.text('עריכת פרויקט'), findsOneWidget);
+      await tester.enterText(inputLabelled('שם הפרויקט'), '');
+      await tester.tap(find.widgetWithText(AppButton, 'שמירה'));
+      await settleProjects(tester);
+      expect(find.text('יש לתת לפרויקט שם.'), findsOneWidget);
+      await tester.enterText(inputLabelled('שם הפרויקט'), 'ציור גדול');
+      await tester.enterText(sheetField(1), '2000');
+      await tester.enterText(sheetField(2), '1500');
+      await tester.tap(find.widgetWithText(AppButton, 'שמירה'));
+      await settleProjects(tester);
+      expect(find.text('המחיר המינימלי גבוה מהמקסימלי.'), findsOneWidget);
+    });
+
+    testWidgets('a saved edit shows in the panel and in the list', (tester) async {
+      await openProject(tester, 'p-3');
+      await tester.tap(find.text('עריכת פרטים'));
+      await settleProjects(tester);
+      await tester.enterText(inputLabelled('שם הפרויקט'), 'ציור גדול על הצלע');
+      await tester.enterText(sheetField(1), '700');
+      await tester.enterText(sheetField(2), '1000');
+      await tester.tap(find.widgetWithText(AppButton, 'שמירה'));
+      await settleProjects(tester);
+      expect(find.text('הפרויקט עודכן'), findsOneWidget);
+      expect(find.text('ציור גדול על הצלע'), findsWidgets);
+      expect(find.text('₪700–1,000'), findsWidgets);
+    });
+
+    testWidgets('moving an appointment offers the customer\'s other projects and a new one', (tester) async {
+      await openProject(tester, 'p-4');
+      await tester.tap(find.textContaining('סשן 1 מתוך 2').first);
+      await settleProjects(tester);
+      Finder inSheet(String text) => find.descendant(of: find.byType(SheetFrame), matching: find.text(text));
+      expect(find.text('העברת תור'), findsOneWidget);
+      expect(inSheet('כתובת על האמה'), findsOneWidget);
+      expect(inSheet('קעקוע גב'), findsOneWidget);
+      expect(inSheet('פרויקט חדש לתור הזה'), findsOneWidget);
+      await tester.tap(inSheet('פרויקט חדש לתור הזה'));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(AppButton, 'הפרדה לפרויקט חדש'));
+      await settleProjects(tester);
+      expect(find.text('התור הועבר'), findsOneWidget);
+      expect(find.text('תורים (2)'), findsOneWidget, reason: 'the appointment left for a project of its own');
+    });
+  });
+}

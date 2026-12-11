@@ -1,0 +1,783 @@
+{
+ "projects": [
+  {
+   "id": "p-1",
+   "customerId": "cust-1",
+   "title": "קעקוע שרוול · זרוע ימין",
+   "staffId": "mock-staff-owner",
+   "staffName": "רואי חיילי",
+   "quoteMin": 1800,
+   "quoteMax": 2400,
+   "estimatedSessions": 4,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-5d",
+   "appointments": [
+    {
+     "id": "ap-1",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-60d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-2",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-40d",
+     "finalPrice": 1200,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-3",
+     "kind": "session",
+     "status": "cancelled",
+     "startTime": "@now-24d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-4",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-10d",
+     "finalPrice": 1150,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-5",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now+6d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "deposit",
+     "method": "bit",
+     "amount": 500,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-40d"
+    },
+    {
+     "kind": "payment",
+     "method": "cash",
+     "amount": 750,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-20d"
+    },
+    {
+     "kind": "payment",
+     "method": "bank_transfer",
+     "amount": 350,
+     "status": "pending_verification",
+     "appointmentIndex": 3,
+     "receivedAt": null
+    }
+   ],
+   "reschedules": [
+    {
+     "appointmentIndex": 4,
+     "fromStart": "@now+1d",
+     "toStart": "@now+6d",
+     "actor": "רואי חיילי",
+     "at": "@now-2d"
+    }
+   ],
+   "customerName": "דנה לוי",
+   "customerPhone": "050-123-4567",
+   "conversationId": "c1",
+   "source": "whatsapp"
+  },
+  {
+   "id": "p-2",
+   "customerId": "cust-1",
+   "title": "כיסוי קעקוע ישן",
+   "staffId": "mock-staff-owner",
+   "staffName": "רואי חיילי",
+   "quoteMin": null,
+   "quoteMax": null,
+   "estimatedSessions": 3,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": "@now-250d",
+   "stageChangedAt": "@now-250d",
+   "appointments": [
+    {
+     "id": "ap-6",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-300d",
+     "finalPrice": 300,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-7",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-280d",
+     "finalPrice": 300,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-8",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-250d",
+     "finalPrice": 300,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-9",
+     "kind": "touch_up",
+     "status": "completed",
+     "startTime": "@now-200d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "payment",
+     "method": "credit_card",
+     "amount": 1000,
+     "status": "verified",
+     "appointmentIndex": 2,
+     "receivedAt": "@now-251d"
+    },
+    {
+     "kind": "refund",
+     "method": "bit",
+     "amount": 100,
+     "status": "verified",
+     "appointmentIndex": null,
+     "receivedAt": "@now-250d"
+    }
+   ],
+   "reschedules": [],
+   "customerName": "דנה לוי",
+   "customerPhone": "050-123-4567",
+   "conversationId": "c1",
+   "source": "whatsapp"
+  },
+  {
+   "id": "p-3",
+   "customerId": "cust-2",
+   "title": "ציור על הצלע",
+   "staffId": "mock-staff-2",
+   "staffName": "יובל אברהם",
+   "quoteMin": 600,
+   "quoteMax": 800,
+   "estimatedSessions": null,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-3d",
+   "appointments": [
+    {
+     "id": "ap-10",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-4d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "deposit",
+     "method": "paybox",
+     "amount": 200,
+     "status": "pending_verification",
+     "appointmentIndex": null,
+     "receivedAt": null
+    }
+   ],
+   "reschedules": [],
+   "customerName": "יוסי כהן",
+   "customerPhone": "052-765-4321",
+   "conversationId": "c2",
+   "source": "instagram"
+  },
+  {
+   "id": "p-4",
+   "customerId": "cust-3",
+   "title": "פרח על הכתף",
+   "staffId": "mock-staff-3",
+   "staffName": "מיכל לוי",
+   "quoteMin": 900,
+   "quoteMax": 1200,
+   "estimatedSessions": 2,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-2d",
+   "appointments": [
+    {
+     "id": "ap-11",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-45d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-12",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-30d",
+     "finalPrice": 1200,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-13",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now+3d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "deposit",
+     "method": "bit",
+     "amount": 300,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-35d"
+    },
+    {
+     "kind": "payment",
+     "method": "credit_card",
+     "amount": 600,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-30d"
+    }
+   ],
+   "reschedules": [],
+   "customerName": "נועה בן־דוד",
+   "customerPhone": "054-222-3344",
+   "conversationId": "c3",
+   "source": "instagram"
+  },
+  {
+   "id": "p-5",
+   "customerId": "cust-3",
+   "title": "כתובת על האמה",
+   "staffId": "mock-staff-3",
+   "staffName": "מיכל לוי",
+   "quoteMin": 350,
+   "quoteMax": 350,
+   "estimatedSessions": 1,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": "@now-400d",
+   "stageChangedAt": "@now-400d",
+   "appointments": [
+    {
+     "id": "ap-14",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-400d",
+     "finalPrice": 350,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "payment",
+     "method": "bit",
+     "amount": 350,
+     "status": "verified",
+     "appointmentIndex": 0,
+     "receivedAt": "@now-400d"
+    }
+   ],
+   "reschedules": [],
+   "customerName": "נועה בן־דוד",
+   "customerPhone": "054-222-3344",
+   "conversationId": "c3",
+   "source": "instagram"
+  },
+  {
+   "id": "p-6",
+   "customerId": "cust-3",
+   "title": "קעקוע גב",
+   "staffId": "mock-staff-3",
+   "staffName": "מיכל לוי",
+   "quoteMin": 3000,
+   "quoteMax": 4000,
+   "estimatedSessions": null,
+   "quoteSent": true,
+   "lostAt": "@now-30d",
+   "lostReason": "price",
+   "lostNote": "מצאה מחיר זול יותר, ביקשה הנחה של 30%.",
+   "completedAt": null,
+   "stageChangedAt": "@now-30d",
+   "appointments": [
+    {
+     "id": "ap-15",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-45d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "deposit",
+     "method": "cash",
+     "amount": 150,
+     "status": "voided",
+     "appointmentIndex": null,
+     "receivedAt": null
+    }
+   ],
+   "reschedules": [],
+   "customerName": "נועה בן־דוד",
+   "customerPhone": "054-222-3344",
+   "conversationId": "c3",
+   "source": "instagram"
+  },
+  {
+   "id": "p-7",
+   "customerId": "cust-6",
+   "title": "קעקוע קטן בשורש כף היד",
+   "staffId": "mock-staff-4",
+   "staffName": "נועם דור",
+   "quoteMin": null,
+   "quoteMax": null,
+   "estimatedSessions": 1,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": "@now-600d",
+   "stageChangedAt": "@now-600d",
+   "appointments": [
+    {
+     "id": "ap-16",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-600d",
+     "finalPrice": 450,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "payment",
+     "method": "cash",
+     "amount": 450,
+     "status": "verified",
+     "appointmentIndex": 0,
+     "receivedAt": "@now-600d"
+    }
+   ],
+   "reschedules": [],
+   "customerName": "עמית גולן",
+   "customerPhone": "058-100-2000",
+   "conversationId": "c6",
+   "source": "google"
+  },
+  {
+   "id": "p-8",
+   "customerId": "cust-9",
+   "title": "שרוול מלא",
+   "staffId": "mock-staff-2",
+   "staffName": "יובל אברהם",
+   "quoteMin": 5000,
+   "quoteMax": 6500,
+   "estimatedSessions": 6,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-14d",
+   "appointments": [
+    {
+     "id": "ap-17",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-125d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-18",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-110d",
+     "finalPrice": 1600,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-19",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-60d",
+     "finalPrice": 1700,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-20",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-14d",
+     "finalPrice": 1700,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-21",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now+10d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "deposit",
+     "method": "bit",
+     "amount": 500,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-120d"
+    },
+    {
+     "kind": "payment",
+     "method": "bank_transfer",
+     "amount": 2000,
+     "status": "verified",
+     "appointmentIndex": 2,
+     "receivedAt": "@now-60d"
+    },
+    {
+     "kind": "payment",
+     "method": "paybox",
+     "amount": 300,
+     "status": "rejected",
+     "appointmentIndex": 3,
+     "receivedAt": null
+    }
+   ],
+   "reschedules": [],
+   "customerName": "שירה מזרחי",
+   "customerPhone": "050-444-5566",
+   "conversationId": "c9",
+   "source": "instagram"
+  },
+  {
+   "id": "p-9",
+   "customerId": "cust-9",
+   "title": "ציור קטן על הקרסול",
+   "staffId": "mock-staff-2",
+   "staffName": "יובל אברהם",
+   "quoteMin": 450,
+   "quoteMax": 450,
+   "estimatedSessions": 1,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": "@now-500d",
+   "stageChangedAt": "@now-500d",
+   "appointments": [
+    {
+     "id": "ap-22",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-500d",
+     "finalPrice": 450,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "payment",
+     "method": "cash",
+     "amount": 450,
+     "status": "verified",
+     "appointmentIndex": 0,
+     "receivedAt": "@now-500d"
+    }
+   ],
+   "reschedules": [],
+   "customerName": "שירה מזרחי",
+   "customerPhone": "050-444-5566",
+   "conversationId": "c9",
+   "source": "instagram"
+  },
+  {
+   "id": "p-10",
+   "customerId": "cust-4",
+   "title": "שמות הילדים · פרק כף יד",
+   "staffId": "mock-staff-3",
+   "staffName": "מיכל לוי",
+   "quoteMin": 700,
+   "quoteMax": 800,
+   "estimatedSessions": 1,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-4d",
+   "appointments": [
+    {
+     "id": "ap-23",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-9d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "ap-24",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now+1d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "deposit",
+     "method": "bit",
+     "amount": 200,
+     "status": "verified",
+     "appointmentIndex": null,
+     "receivedAt": "@now-4d"
+    }
+   ],
+   "reschedules": [],
+   "customerName": "רון אביב",
+   "customerPhone": "053-555-1212",
+   "conversationId": "c4",
+   "source": "tiktok"
+  },
+  {
+   "id": "p-11",
+   "customerId": "cust-5",
+   "title": "מנדלה גדולה · גב",
+   "staffId": "mock-staff-4",
+   "staffName": "נועם דור",
+   "quoteMin": null,
+   "quoteMax": null,
+   "estimatedSessions": null,
+   "quoteSent": false,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-3d",
+   "appointments": [
+    {
+     "id": "ap-25",
+     "kind": "consultation",
+     "status": "confirmed",
+     "startTime": "@now+1d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [],
+   "reschedules": [],
+   "customerName": "מיכל שפירא",
+   "customerPhone": "050-888-7766",
+   "conversationId": "c5",
+   "source": "referral"
+  },
+  {
+   "id": "p-12",
+   "customerId": "cust-7",
+   "title": "לוגו החברה · כתף",
+   "staffId": "mock-staff-2",
+   "staffName": "יובל אברהם",
+   "quoteMin": 1500,
+   "quoteMax": 2000,
+   "estimatedSessions": 2,
+   "quoteSent": true,
+   "lostAt": "@now-12d",
+   "lostReason": "chose_other_studio",
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-12d",
+   "appointments": [
+    {
+     "id": "ap-26",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-25d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [],
+   "reschedules": [],
+   "customerName": "תמר רז",
+   "customerPhone": "052-333-9090",
+   "conversationId": "c7",
+   "source": "website"
+  },
+  {
+   "id": "p-13",
+   "customerId": "cust-8",
+   "title": "דרקון סיני · צלעות",
+   "staffId": "mock-staff-2",
+   "staffName": "יובל אברהם",
+   "quoteMin": null,
+   "quoteMax": null,
+   "estimatedSessions": null,
+   "quoteSent": false,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-6d",
+   "appointments": [
+    {
+     "id": "ap-27",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-6d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [],
+   "reschedules": [],
+   "customerName": "אורן פז",
+   "customerPhone": "054-909-1010",
+   "conversationId": "c8",
+   "source": "instagram"
+  },
+  {
+   "id": "p-14",
+   "customerId": "cust-10",
+   "title": "ורד קטן · צוואר",
+   "staffId": null,
+   "staffName": null,
+   "quoteMin": null,
+   "quoteMax": null,
+   "estimatedSessions": null,
+   "quoteSent": false,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-1h",
+   "appointments": [],
+   "payments": [],
+   "reschedules": [],
+   "customerName": "גל ברק",
+   "customerPhone": "053-717-0707",
+   "conversationId": "c10",
+   "source": "facebook"
+  },
+  {
+   "id": "p-15",
+   "customerId": "cust-11",
+   "title": "כיסוי צלקת · זרוע",
+   "staffId": "mock-staff-owner",
+   "staffName": "רואי חיילי",
+   "quoteMin": 1200,
+   "quoteMax": 1500,
+   "estimatedSessions": 2,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-9d",
+   "appointments": [
+    {
+     "id": "ap-28",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-11d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [],
+   "reschedules": [],
+   "customerName": "ליאור נחום",
+   "customerPhone": "052-121-3434",
+   "conversationId": "c11",
+   "source": "whatsapp"
+  },
+  {
+   "id": "p-16",
+   "customerId": "cust-12",
+   "title": "כתובת בעברית · צלעות",
+   "staffId": "mock-staff-4",
+   "staffName": "נועם דור",
+   "quoteMin": 600,
+   "quoteMax": 600,
+   "estimatedSessions": 1,
+   "quoteSent": true,
+   "lostAt": "@now-6d",
+   "lostReason": "no_response",
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-6d",
+   "appointments": [
+    {
+     "id": "ap-29",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-16d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [],
+   "reschedules": [],
+   "customerName": "ענבר שלו",
+   "customerPhone": "050-606-7070",
+   "conversationId": "c12",
+   "source": "walk-in"
+  }
+ ],
+ "leadsWithoutProject": [
+  {
+   "customerId": "cust-20",
+   "name": "הדר מילר",
+   "phone": "052-000-1111",
+   "source": "unknown",
+   "conversationId": null,
+   "updatedAt": "@now-3h"
+  },
+  {
+   "customerId": "cust-21",
+   "name": null,
+   "phone": "050-777-8899",
+   "source": "walk-in",
+   "conversationId": null,
+   "updatedAt": "@now-2d"
+  }
+ ]
+}

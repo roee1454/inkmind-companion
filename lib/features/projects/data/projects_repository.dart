@@ -1,0 +1,146 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:inkmind_api/inkmind_api.dart';
+
+import '../../../core/api/api_providers.dart';
+import '../../../core/api/problem_mapper.dart';
+import 'project_models.dart';
+
+/// Everything the projects feature asks the server. Screens never see the generated DTOs.
+class ProjectsRepository {
+  ProjectsRepository(this._api);
+  final InkmindApi _api;
+
+  ProjectsApi get _projects => _api.getProjectsApi();
+
+  /// The leads board: every project the signed-in member may see, newest stage change first, plus the customers who never asked to book.
+  Future<ProjectBoard> board() => guard(() async {
+    final b = (await _projects.projectsControllerBoard()).data!;
+    return ProjectBoard(
+      projects: [
+        for (final p in b.projects)
+          ProjectRow(
+            projectId: p.projectId,
+            title: p.title,
+            stage: p.stage.value,
+            stageChangedAt: p.stageChangedAt,
+            customerId: p.customerId,
+            customerName: p.customerName,
+            customerPhone: p.customerPhone,
+            source: p.source_,
+            conversationId: p.conversationId,
+            staffId: p.staffId,
+            staffName: p.staffName,
+            quoteMin: p.quoteMin,
+            quoteMax: p.quoteMax,
+            nextAppointmentAt: p.nextAppointmentAt,
+            sessionsDone: p.sessionsDone,
+            estimatedSessions: p.estimatedSessions,
+            lastSessionAt: p.lastSessionAt,
+            lostReason: p.lostReason?.value,
+            lostNote: p.lostNote,
+            due: p.due,
+            credit: p.credit,
+          ),
+      ],
+      leads: [
+        for (final l in b.leadsWithoutProject)
+          LeadRow(customerId: l.customerId, name: l.name, phone: l.phone, source: l.source_, conversationId: l.conversationId, updatedAt: l.updatedAt),
+      ],
+    );
+  });
+
+  Future<ProjectDetail> details(String id) => guard(() async => _detail((await _projects.projectsControllerDetails(id: id)).data!));
+
+  /// The project's money: what was billed, paid, refunded and what is still owed.
+  Future<ProjectFinance> finance(String id) => guard(() async {
+    final f = (await _api.getPaymentsApi().paymentsControllerFinance(id: id)).data!;
+    return ProjectFinance(
+      billed: f.balance.billed,
+      paid: f.balance.paid,
+      refunded: f.balance.refunded,
+      due: f.balance.due,
+      credit: f.balance.credit,
+      depositApplication: f.depositApplication.value,
+      appointments: <FinanceAppt>[
+        for (final a in f.appointments)
+          FinanceAppt(id: a.id, kind: a.kind.value, status: a.status.value, start: a.startTime, finalPrice: a.finalPrice, chargeWaived: a.chargeWaived),
+      ]..sort((a, b) => b.start.compareTo(a.start)),
+      payments: <FinancePayment>[
+        for (final p in f.payments)
+          FinancePayment(id: p.id, appointmentId: p.appointmentId, kind: p.kind.value, method: p.method.value, amount: p.amount, status: p.status.value, receivedAt: p.receivedAt),
+      ]..sort((a, b) => (b.receivedAt ?? _epoch).compareTo(a.receivedAt ?? _epoch)),
+    );
+  });
+
+  /// Name, price range and session estimate. The stage stays: editing a quote is not sending it.
+  Future<ProjectDetail> update(String id, ProjectEdit edit) => guard(
+    () async => _detail(
+      (await _projects.projectsControllerUpdate(
+        id: id,
+        updateProjectDto: UpdateProjectDto(title: edit.title, quoteMin: edit.quoteMin, quoteMax: edit.quoteMax, estimatedSessions: edit.estimatedSessions),
+      )).data!,
+    ),
+  );
+
+  /// [reason] is one of the server's lost reasons (`price`, `no_response`...). A future active appointment blocks it (`project_has_active_appointments`).
+  Future<ProjectDetail> markLost(String id, {required String reason, String? note}) => guard(
+    () async => _detail(
+      (await _projects.projectsControllerLost(
+        id: id,
+        markLostDto: MarkLostDto(reason: MarkLostDtoReasonEnum.values.firstWhere((e) => e.value == reason, orElse: () => MarkLostDtoReasonEnum.other), note: note),
+      )).data!,
+    ),
+  );
+
+  Future<ProjectDetail> complete(String id) => guard(() async => _detail((await _projects.projectsControllerComplete(id: id)).data!));
+
+  /// Undoes "lost" or "completed"; the stage goes back to what the appointments say.
+  Future<ProjectDetail> reopen(String id) => guard(() async => _detail((await _projects.projectsControllerReopen(id: id)).data!));
+
+  /// Files an appointment of the same customer under [projectId].
+  Future<void> attach(String projectId, String appointmentId) =>
+      guard(() async => _projects.projectsControllerAttach(id: projectId, appointmentId: appointmentId));
+
+  /// Moves one appointment into a project of its own. Returns the new project's id.
+  Future<String> split(String appointmentId) => guard(() async => (await _projects.projectsControllerSplit(appointmentId: appointmentId)).data!.projectId);
+}
+
+final _epoch = DateTime.fromMillisecondsSinceEpoch(0);
+
+ProjectDetail _detail(ProjectDetailsDtoOutput d) => ProjectDetail(
+  id: d.id,
+  title: d.title,
+  stage: d.stage.value,
+  stageChangedAt: d.stageChangedAt,
+  lostReason: d.lostReason?.value,
+  lostNote: d.lostNote,
+  quoteMin: d.quoteMin,
+  quoteMax: d.quoteMax,
+  estimatedSessions: d.estimatedSessions,
+  customerId: d.customer.id,
+  customerName: d.customer.name,
+  customerPhone: d.customer.phone,
+  canManage: d.canManage,
+  primaryStaffId: d.primaryStaffId,
+  // The server lists the project's history oldest first; every list the screen shows runs newest first, so sort here and
+  // let the widgets render in the order they are given.
+  timeline: <ProjectAppt>[
+    for (final a in d.timeline)
+      ProjectAppt(
+        id: a.id,
+        kind: a.kind.value,
+        status: a.status.value,
+        start: a.startTime,
+        sessionNumber: a.projectPosition?.sessionNumber,
+        sessionCount: a.projectPosition?.sessionCount ?? 0,
+      ),
+  ]..sort((a, b) => b.start.compareTo(a.start)),
+  otherProjects: [for (final o in d.otherProjects) OtherProject(id: o.id, title: o.title, stage: o.stage.value)],
+  attachable: [for (final a in d.attachable) AttachableAppt(id: a.id, kind: a.kind.value, status: a.status.value, start: a.startTime, projectTitle: a.projectTitle)],
+  reschedules: <Reschedule>[
+    for (final r in d.reschedules)
+      Reschedule(appointmentId: r.appointmentId, from: DateTime.tryParse(r.fromStart)?.toLocal(), to: DateTime.tryParse(r.toStart)?.toLocal(), actor: r.actor, at: r.at),
+  ]..sort((a, b) => b.at.compareTo(a.at)),
+);
+
+final projectsRepositoryProvider = Provider<ProjectsRepository>((ref) => ProjectsRepository(ref.watch(apiClientProvider).api));

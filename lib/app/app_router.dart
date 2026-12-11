@@ -11,6 +11,8 @@ import '../features/chats/screens/inbox_screen.dart';
 import '../features/chats/screens/thread_screen.dart';
 import '../features/customers/screens/customer_screen.dart';
 import '../features/customers/screens/customers_screen.dart';
+import '../features/projects/screens/project_screen.dart';
+import '../features/projects/screens/projects_screen.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/setup_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
@@ -86,6 +88,8 @@ GoRoute _page(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
       ? [GoRoute(path: ':id', parentNavigatorKey: rootKey, builder: (_, state) => ThreadScreen(chatId: state.pathParameters['id']!))]
       : d.path == Paths.customers
       ? [GoRoute(path: ':id', parentNavigatorKey: rootKey, builder: (_, state) => CustomerScreen(customerId: state.pathParameters['id']!))]
+      : d.path == Paths.projects
+      ? [GoRoute(path: ':id', parentNavigatorKey: rootKey, builder: (_, state) => ProjectScreen(projectId: state.pathParameters['id']!))]
       : const [],
   builder: d.path == Paths.chats
       ? (_, _) => const InboxScreen()
@@ -93,6 +97,8 @@ GoRoute _page(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
       ? (_, _) => const CustomersScreen()
       : d.path == Paths.calendar
       ? (_, _) => const CalendarScreen()
+      : d.path == Paths.projects
+      ? (_, _) => const ProjectsScreen()
       : d.path == Paths.team
       ? (_, _) => const TeamScreen()
       : (_, _) => DestinationPage(
