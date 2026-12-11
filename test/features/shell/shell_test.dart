@@ -3,6 +3,7 @@ import 'dart:ui' show Size;
 import 'package:companion/app/app_router.dart';
 import 'package:companion/features/shell/destinations.dart';
 import 'package:companion/features/shell/widgets/destination_page.dart';
+import 'package:companion/features/team/screens/team_screen.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,7 +22,9 @@ Future<void> open(TestApp app, WidgetTester tester, String url) async {
   await settle(tester);
 }
 
-Finder page(Destination d) => find.byWidgetPredicate((w) => w is DestinationPage && w.destination.path == d.path);
+Finder page(Destination d) => d.path == '/team'
+    ? find.byType(TeamScreen)
+    : find.byWidgetPredicate((w) => w is DestinationPage && w.destination.path == d.path);
 
 void main() {
   group('the destination list', () {

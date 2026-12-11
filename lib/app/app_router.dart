@@ -12,6 +12,7 @@ import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/destinations.dart';
 import '../features/shell/widgets/destination_page.dart';
+import '../features/team/screens/team_screen.dart';
 import '../playground/playground_screen.dart';
 import '../ui/ui.dart';
 import '../core/routing/app_facts.dart';
@@ -72,7 +73,9 @@ class _Playground extends ConsumerWidget {
 
 GoRoute _page(Destination d) => GoRoute(
   path: d.path,
-  builder: (_, _) => DestinationPage(
+  builder: d.path == Paths.team
+      ? (_, _) => const TeamScreen()
+      : (_, _) => DestinationPage(
     destination: d,
     // Sign-out lives on the settings page until it has real content.
     children: d.path == Paths.settings
