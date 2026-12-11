@@ -25,10 +25,6 @@ void main() {
     testWidgets('shows every part of the setup, grouped, with the state it is in', (tester) async {
       await pumpSettings(tester, FakeSettingsRepository());
       expect(find.text('הגדרות'), findsWidgets);
-      expect(find.text('פרטי הסטודיו'), findsOneWidget);
-      expect(find.text('INK MIND'), findsWidgets);
-      expect(find.text('ימי סגירה'), findsOneWidget);
-      expect(find.text('שאלות נפוצות'), findsOneWidget);
       await scrollTo(tester, find.text('העוזר החכם'));
       for (final t in ['וואטסאפ', 'יומן גוגל', 'תשלום ומקדמה', 'ביטולים והצהרת בריאות', 'מדיניות פרויקטים', 'העוזר החכם']) {
         expect(find.text(t), findsOneWidget, reason: t);
@@ -39,9 +35,9 @@ void main() {
 
     testWidgets('is right to left: the title on the right, the forward chevron closing each row on the left', (tester) async {
       await pumpSettings(tester, FakeSettingsRepository());
-      expect(Directionality.of(tester.element(find.text('פרטי הסטודיו'))), TextDirection.rtl);
-      final r = row('פרטי הסטודיו');
-      final title = tester.getCenter(find.descendant(of: r, matching: find.text('פרטי הסטודיו')));
+      expect(Directionality.of(tester.element(find.text('וואטסאפ'))), TextDirection.rtl);
+      final r = row('וואטסאפ');
+      final title = tester.getCenter(find.descendant(of: r, matching: find.text('וואטסאפ')));
       final chevron = tester.getCenter(find.descendant(of: r, matching: find.byIcon(AppIcons.chevronRight)));
       expect(title.dx, greaterThan(chevron.dx));
       expect(find.byIcon(AppIcons.chevronLeft), findsNothing, reason: 'back arrows live on sub-pages only');
@@ -78,23 +74,31 @@ void main() {
 
     testWidgets('shows skeletons while loading, never a blank page', (tester) async {
       final gate = Completer<void>();
-      await pumpSettings(tester, FakeSettingsRepository(gates: {'studio': gate, 'faq': gate, 'closures': gate}));
+      await pumpSettings(tester, FakeSettingsRepository(gates: {'policy': gate, 'whatsapp': gate}));
       expect(find.byType(AppSkeleton), findsWidgets);
-      expect(find.text('פרטי הסטודיו'), findsOneWidget, reason: 'the rows are there already');
+      expect(find.text('וואטסאפ'), findsOneWidget, reason: 'the rows are there already');
       gate.complete();
       await settleSettings(tester);
       expect(find.byType(AppSkeleton), findsNothing);
     });
 
     testWidgets('a part that fails is named in a banner with one retry that reloads it', (tester) async {
-      final repo = FakeSettingsRepository(errors: {'faq': AppError.network});
+      final repo = FakeSettingsRepository(errors: {'policy': AppError.network});
       await pumpSettings(tester, repo);
       expect(find.text('לא הצלחנו לטעון חלק מההגדרות. אפשר להיכנס לכל חלק ולנסות שוב.'), findsOneWidget);
       repo.errors = {};
       await tester.tap(button('ניסיון חוזר'));
       await settleSettings(tester);
       expect(find.text('לא הצלחנו לטעון חלק מההגדרות. אפשר להיכנס לכל חלק ולנסות שוב.'), findsNothing);
-      expect(find.text('שאלה אחת'), findsOneWidget);
+      expect(find.text('תשלום ומקדמה'), findsOneWidget);
+    });
+
+    testWidgets('has no studio section: its pages are reached from the navigation, not from here', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository());
+      for (final gone in ['הסטודיו', 'פרטי הסטודיו', 'צוות', 'ימי סגירה', 'שאלות נפוצות']) {
+        expect(find.text(gone), findsNothing, reason: gone);
+      }
+      expect(find.text('חיבורים'), findsOneWidget);
     });
 
     testWidgets('has the sign-out button', (tester) async {
@@ -106,14 +110,12 @@ void main() {
 
   group('every row opens its page', () {
     final targets = <String, String>{
-      'פרטי הסטודיו': SettingsPaths.studio,
       'וואטסאפ': SettingsPaths.whatsapp,
       'יומן גוגל': SettingsPaths.calendar,
       'תשלום ומקדמה': SettingsPaths.payments,
       'ביטולים והצהרת בריאות': SettingsPaths.policy,
       'מדיניות פרויקטים': SettingsPaths.projects,
       'העוזר החכם': SettingsPaths.bot,
-      'צוות': '/team',
     };
     for (final e in targets.entries) {
       testWidgets(e.key, (tester) async {
@@ -126,29 +128,6 @@ void main() {
         expect(h.location, e.value);
       });
     }
-  });
-
-  group('closures and the FAQ open on top of the list, so back returns to it', () {
-    testWidgets('ימי סגירה', (tester) async {
-      final h = await pumpSettings(tester, FakeSettingsRepository());
-      await scrollTo(tester, row('ימי סגירה'));
-      await tester.tap(row('ימי סגירה'));
-      await settleSettings(tester);
-      expect(find.text('קרובים · 1'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('חזרה להגדרות'));
-      await settleSettings(tester);
-      expect(h.location, '/settings');
-      expect(find.text('קרובים · 1'), findsNothing);
-      expect(find.text('ימי סגירה'), findsOneWidget);
-    });
-
-    testWidgets('שאלות נפוצות', (tester) async {
-      await pumpSettings(tester, FakeSettingsRepository());
-      await scrollTo(tester, row('שאלות נפוצות'));
-      await tester.tap(row('שאלות נפוצות'));
-      await settleSettings(tester);
-      expect(find.text('כמה כואב?'), findsOneWidget);
-    });
   });
 
   group('the setup checklist targets exist', () {

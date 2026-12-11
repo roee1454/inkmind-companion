@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/session_controller.dart';
-import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../team/logic/team_format.dart' show initialsOf, roleLabel, roleTone;
@@ -21,27 +20,21 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final viewer = ref.watch(settingsViewerProvider);
-    final studio = ref.watch(studioProvider);
     final whatsapp = ref.watch(whatsappProvider);
     final calendar = ref.watch(calendarConnectionsProvider);
     final policy = ref.watch(policyProvider);
     final projectPolicy = ref.watch(projectPolicyProvider);
-    final closures = ref.watch(closuresProvider);
-    final faq = ref.watch(faqProvider);
     final bot = ref.watch(botProvider);
 
     final failed = [
-      (studio, ref.read(studioProvider.notifier).retry),
       (whatsapp, ref.read(whatsappProvider.notifier).retry),
       (calendar, ref.read(calendarConnectionsProvider.notifier).retry),
       (policy, ref.read(policyProvider.notifier).retry),
       (projectPolicy, ref.read(projectPolicyProvider.notifier).retry),
-      (closures, ref.read(closuresProvider.notifier).retry),
-      (faq, ref.read(faqProvider.notifier).retry),
       (bot, ref.read(botProvider.notifier).retry),
     ].where((e) => e.$1.hasError && !e.$1.hasValue).toList();
 
-    final progress = _Progress.of(viewer: viewer, whatsapp: whatsapp, calendar: calendar, policy: policy, closures: closures, faq: faq);
+    final progress = _Progress.of(viewer: viewer, whatsapp: whatsapp, calendar: calendar, policy: policy);
 
     return SettingsPageFrame(
       title: 'הגדרות',
@@ -49,13 +42,10 @@ class SettingsScreen extends ConsumerWidget {
       body: RefreshIndicator(
         onRefresh: () async {
           await Future.wait([
-            ref.read(studioProvider.notifier).refresh(),
             ref.read(whatsappProvider.notifier).refresh(),
             ref.read(calendarConnectionsProvider.notifier).refresh(),
             ref.read(policyProvider.notifier).refresh(),
             ref.read(projectPolicyProvider.notifier).refresh(),
-            ref.read(closuresProvider.notifier).refresh(),
-            ref.read(faqProvider.notifier).refresh(),
             ref.read(botProvider.notifier).refresh(),
           ]);
         },
@@ -88,30 +78,6 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
             if (progress != null && progress.left > 0) _ProgressCard(progress: progress),
-            const _Group('הסטודיו'),
-            SettingsNavRow(
-              icon: AppIcons.settings,
-              title: 'פרטי הסטודיו',
-              subtitle: studio.value?.name ?? 'שם ולוגו',
-              status: studio.isLoading && !studio.hasValue ? const StatusSkeleton() : null,
-              onTap: () => context.go(SettingsPaths.studio),
-            ),
-            SettingsNavRow(icon: AppIcons.team, title: 'צוות', subtitle: 'אמנים, מנהלים והזמנות', onTap: () => context.go(Paths.team)),
-            SettingsNavRow(
-              icon: AppIcons.closures,
-              title: 'ימי סגירה',
-              subtitle: closures.value == null ? 'חגים וימים שהסטודיו סגור' : closuresCount(closures.value!.length),
-              status: _state(closures, done: (l) => l.isNotEmpty, doneLabel: 'מוגדר'),
-              onTap: () => context.push(Paths.closures),
-            ),
-            SettingsNavRow(
-              icon: AppIcons.helpCircle,
-              title: 'שאלות נפוצות',
-              subtitle: faq.value == null ? 'תשובות שהבוט נותן ללקוחות' : faqCount(faq.value!.length),
-              status: _state(faq, done: (l) => l.isNotEmpty, doneLabel: 'מוגדר'),
-              onTap: () => context.push(Paths.faq),
-              showDivider: false,
-            ),
             const _Group('חיבורים'),
             SettingsNavRow(
               icon: AppIcons.phone,
@@ -193,7 +159,7 @@ class SettingsScreen extends ConsumerWidget {
   }
 }
 
-/// How much of the setup is done, over the five parts the checklist tracks that this page can see. Null until they have loaded
+/// How much of the setup is done, over the three parts the checklist tracks that this page lists. Null until they have loaded
 /// (and for an artist, who does not run the setup).
 class _Progress {
   const _Progress(this.done, this.total);
@@ -207,16 +173,12 @@ class _Progress {
     required AsyncValue<WhatsAppOverview> whatsapp,
     required AsyncValue<List<CalendarConnection>> calendar,
     required AsyncValue<StudioPolicy> policy,
-    required AsyncValue<List<Closure>> closures,
-    required AsyncValue<List<FaqEntry>> faq,
   }) {
-    if (!viewer.isAdmin || !whatsapp.hasValue || !calendar.hasValue || !policy.hasValue || !closures.hasValue || !faq.hasValue) return null;
+    if (!viewer.isAdmin || !whatsapp.hasValue || !calendar.hasValue || !policy.hasValue) return null;
     final checks = [
       whatsapp.requireValue.status.configured,
       calendar.requireValue.any((c) => c.staffId == viewer.id),
       SettingsScreen._paymentDone(policy.requireValue),
-      closures.requireValue.isNotEmpty,
-      faq.requireValue.isNotEmpty,
     ];
     return _Progress(checks.where((c) => c).length, checks.length);
   }
