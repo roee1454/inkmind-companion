@@ -6,8 +6,9 @@ import '../../customers/logic/customer_format.dart' show lostReasonLabel, shekel
 import '../data/project_models.dart';
 import '../logic/project_format.dart';
 
-/// One project of the board, as compact as a list row: the project and its stage, who it is for and how far along, and one
-/// line for the single thing that needs attention (the next appointment, what is owed, why it was lost).
+/// One project of the board, as compact as a list row. Three lines, always: the project (and what is owed on it, the one
+/// figure that asks for action, as the only filled shape of the card), who it is for and how far along, and where it stands
+/// (the stage, then the single thing that needs attention: the next appointment or why it was lost).
 /// The quote, the money and the history live in the project's own page.
 class ProjectCard extends StatelessWidget {
   const ProjectCard({super.key, required this.project, required this.onTap, this.selected = false});
@@ -23,30 +24,29 @@ class ProjectCard extends StatelessWidget {
     final p = project;
     final progress = p.closed ? null : progressLabel(p);
     final who = customerLabel(p.customerName, p.customerPhone);
-    final balance = p.due > 0
+    final owed = p.due > 0;
+    final balance = owed
         ? 'חייב ₪${shekels(p.due)}'
         : p.credit > 0
         ? 'זכות ₪${shekels(p.credit)}'
         : null;
     final lostNote = p.lostNote?.trim();
-    final metas = <Widget>[
-      if (p.stage == 'lost')
-        Text(
-          'סיבה: ${lostReasonLabel(p.lostReason)}${lostNote == null || lostNote.isEmpty ? '' : ' · $lostNote'}',
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: AppText.bodySmall.copyWith(color: c.textSecondary),
-        )
-      else if (p.nextAppointmentAt != null && !p.closed)
-        _Meta(AppIcons.calendar, whenText(p.nextAppointmentAt!), c.textSecondary)
-      else if (p.closed && p.stageChangedAt != null)
-        Text(agoText(p.stageChangedAt!), style: AppText.bodySmall.copyWith(color: c.textTertiary)),
-      if (balance != null) _Pill(AppIcons.wallet, balance, p.due > 0 ? c.bgDangerSubtle : c.bgSuccessSubtle, p.due > 0 ? c.textDanger : c.textSuccess),
-    ];
+    final note = p.stage == 'lost'
+        ? Text(
+            'סיבה: ${lostReasonLabel(p.lostReason)}${lostNote == null || lostNote.isEmpty ? '' : ' · $lostNote'}',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+          )
+        : p.nextAppointmentAt != null && !p.closed
+        ? _Meta(AppIcons.calendar, whenText(p.nextAppointmentAt!), c.textSecondary)
+        : p.closed && p.stageChangedAt != null
+        ? Text(agoText(p.stageChangedAt!), style: AppText.bodySmall.copyWith(color: c.textTertiary))
+        : null;
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.lg,
-      semanticLabel: '${p.title}, ${stageLabel(p.stage)}',
+      semanticLabel: '${p.title}, ${stageLabel(p.stage)}${balance == null ? '' : ', $balance'}',
       builder: (_, pressed) => Container(
         padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.md),
         decoration: BoxDecoration(
@@ -68,27 +68,63 @@ class ProjectCard extends StatelessWidget {
                       Expanded(
                         child: Text(p.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
                       ),
-                      const SizedBox(width: Space.sm),
-                      StatusBadge(label: stageLabel(p.stage), tone: stageTone(p.stage), dot: false),
+                      if (balance != null) ...[
+                        const SizedBox(width: Space.sm),
+                        _Pill(owed ? c.bgDangerSubtle : c.bgSuccessSubtle, owed ? c.textDanger : c.textSuccess, balance),
+                      ],
                     ],
                   ),
-                  const SizedBox(height: Space.xxs),
                   Text(
                     progress == null ? who : '$who · $progress',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppText.bodySmall.copyWith(color: c.textSecondary),
                   ),
-                  if (metas.isNotEmpty) ...[
-                    const SizedBox(height: Space.sm),
-                    Wrap(spacing: Space.md, runSpacing: Space.xs, crossAxisAlignment: WrapCrossAlignment.center, children: metas),
-                  ],
+                  const SizedBox(height: Space.sm),
+                  Wrap(
+                    spacing: Space.md,
+                    runSpacing: Space.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [_Stage(stageLabel(p.stage), stageTone(p.stage)), ?note],
+                  ),
                 ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Where a project stands: a coloured dot and the stage's name, with no fill, so a row of cards does not read as a row of
+/// pills.
+class _Stage extends StatelessWidget {
+  const _Stage(this.label, this.tone);
+  final String label;
+  final StatusTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final color = switch (tone) {
+      StatusTone.neutral => c.textSecondary,
+      StatusTone.info => c.textLink,
+      StatusTone.success => c.textSuccess,
+      StatusTone.warning => c.textWarning,
+      StatusTone.danger => c.textDanger,
+    };
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: Space.xs + Space.xxs),
+        Text(label, style: AppText.labelSmall.copyWith(color: color)),
+      ],
     );
   }
 }
@@ -115,26 +151,16 @@ class _Meta extends StatelessWidget {
 
 /// A short text on a tinted pill, for the one figure of a card that asks for action (what is owed).
 class _Pill extends StatelessWidget {
-  const _Pill(this.icon, this.text, this.bg, this.fg);
-  final IconData icon;
-  final String text;
+  const _Pill(this.bg, this.fg, this.text);
   final Color bg;
   final Color fg;
+  final String text;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xxs),
+    padding: const EdgeInsets.symmetric(horizontal: Space.sm + Space.xxs, vertical: Space.xxs),
     decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.full)),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: Sizes.iconSm, color: fg),
-        const SizedBox(width: Space.xs),
-        Flexible(
-          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelSmall.copyWith(color: fg)),
-        ),
-      ],
-    ),
+    child: Text(text, maxLines: 1, style: AppText.labelSmall.copyWith(color: fg)),
   );
 }
 

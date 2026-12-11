@@ -6,6 +6,7 @@ import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../customers/logic/customer_format.dart' show sourceLabel;
+import '../logic/project_format.dart' show openSummary;
 import '../state/projects_state.dart';
 import '../widgets/project_widgets.dart';
 import 'project_panel.dart';
@@ -92,12 +93,16 @@ class _ListPane extends ConsumerWidget {
     final noData = state != null && state.board.projects.isEmpty && state.board.leads.isEmpty;
     final openCount = state?.board.projects.where((p) => !p.closed).length;
 
+    // The states with nothing to show under the search field and the stage chips: they stay on screen, so the way out of
+    // an empty search is always one tap away.
+    Widget? message;
+    Widget? list;
     Widget body;
     if (loading) {
       body = ListView(
         physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg),
-        children: [for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: Space.md), child: ProjectCardSkeleton())],
+        children: [for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: Space.sm), child: ProjectCardSkeleton())],
       );
     } else if (failed) {
       final network = board.error is AppError && (board.error as AppError).code == AppError.network.code;
@@ -114,30 +119,24 @@ class _ListPane extends ConsumerWidget {
       body = const Center(
         child: AppEmptyState(icon: AppIcons.folder, title: 'אין פרויקטים עדיין', description: 'פרויקט נפתח אוטומטית כשלקוח מבקש לקבוע תור. הוא יופיע כאן.'),
       );
-    } else if (tab == 1) {
-      if (leads!.isEmpty) {
-        body = Center(
-          child: query.isNotEmpty
+    } else {
+      if (tab == 1) {
+        if (leads!.isEmpty) {
+          message = query.isNotEmpty
               ? AppEmptyState(icon: AppIcons.search, title: 'לא נמצאו תוצאות', description: 'נסו שם או טלפון אחרים, או בדקו את האיות.', actionLabel: 'ניקוי החיפוש', onAction: onClearSearch)
-              : const AppEmptyState(icon: AppIcons.users, title: 'אין פניות ללא פרויקט', description: 'לקוחות ששוחחו עם הבוט ולא ביקשו לקבוע תור יופיעו כאן.'),
-        );
-      } else {
-        body = RefreshIndicator(
-          onRefresh: ref.read(projectBoardProvider.notifier).refresh,
-          child: ListView.builder(
-            physics: const AlwaysScrollableScrollPhysics(),
+              : const AppEmptyState(icon: AppIcons.users, title: 'אין פניות ללא פרויקט', description: 'לקוחות ששוחחו עם הבוט ולא ביקשו לקבוע תור יופיעו כאן.');
+        } else {
+          list = SliverList.builder(
             itemCount: leads.length,
             itemBuilder: (_, i) => LeadTile(
               lead: leads[i],
               sourceText: sourceLabel(leads[i].source),
               onTap: () => context.go(leads[i].conversationId == null ? '/customers/${leads[i].customerId}' : '/chats/${leads[i].conversationId}'),
             ),
-          ),
-        );
-      }
-    } else if (projects!.isEmpty) {
-      body = Center(
-        child: query.isNotEmpty
+          );
+        }
+      } else if (projects!.isEmpty) {
+        message = query.isNotEmpty
             ? AppEmptyState(icon: AppIcons.search, title: 'לא נמצאו תוצאות', description: 'נסו פרויקט, לקוח או מקעקע אחרים, או בדקו את האיות.', actionLabel: 'ניקוי החיפוש', onAction: onClearSearch)
             : AppEmptyState(
                 icon: AppIcons.filter,
@@ -145,19 +144,45 @@ class _ListPane extends ConsumerWidget {
                 description: 'נסו מסנן אחר.',
                 actionLabel: 'הצגת הכל',
                 onAction: () => ref.read(projectFilterProvider.notifier).set(ProjectFilter.all),
-              ),
-      );
-    } else {
+              );
+      } else {
+        list = SliverPadding(
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg),
+          sliver: SliverList.separated(
+            itemCount: projects.length,
+            separatorBuilder: (_, _) => const SizedBox(height: Space.sm),
+            itemBuilder: (_, i) => ProjectCard(project: projects[i], selected: projects[i].projectId == selectedId, onTap: () => onOpen(projects[i].projectId)),
+          ),
+        );
+      }
+      // One scroll: the search field is its first row and leaves with the list; the stage chips stay under the tabs.
       body = RefreshIndicator(
         onRefresh: ref.read(projectBoardProvider.notifier).refresh,
-        child: ListView.builder(
+        child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg),
-          itemCount: projects.length,
-          itemBuilder: (_, i) => Padding(
-            padding: const EdgeInsets.only(bottom: Space.sm),
-            child: ProjectCard(project: projects[i], selected: projects[i].projectId == selectedId, onTap: () => onOpen(projects[i].projectId)),
-          ),
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.sm),
+                child: AppSearchField(
+                  hint: tab == 0 ? 'חיפוש לפי פרויקט, לקוח או מקעקע' : 'חיפוש לפי שם או טלפון',
+                  controller: search,
+                  onChanged: (t) => ref.read(projectQueryProvider.notifier).set(t),
+                ),
+              ),
+            ),
+            if (tab == 0)
+              SliverPersistentHeader(
+                pinned: true,
+                delegate: _StageChips(
+                  selected: filter,
+                  onSelected: (f) => ref.read(projectFilterProvider.notifier).set(f),
+                  background: c.bgCanvas,
+                  line: c.borderDefault,
+                ),
+              ),
+            if (message != null) SliverFillRemaining(hasScrollBody: false, child: Center(child: message)) else ?list,
+          ],
         ),
       );
     }
@@ -182,16 +207,16 @@ class _ListPane extends ConsumerWidget {
           height: 72,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-            child: Row(
-              children: [
-                Expanded(child: Text('פרויקטים', style: AppText.titleLarge.copyWith(color: c.textPrimary))),
-                if (openCount != null && !noData)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.xs),
-                    decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.full)),
-                    child: Text('$openCount פתוחים', style: AppText.labelSmall.copyWith(color: c.textBrand)),
-                  ),
-              ],
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('פרויקטים', style: AppText.titleLarge.copyWith(color: c.textPrimary)),
+                  if (state != null && !noData) Text(openSummary(openCount ?? 0, state.board.projects.length), style: AppText.caption.copyWith(color: c.textSecondary)),
+                ],
+              ),
             ),
           ),
         ),
@@ -201,36 +226,46 @@ class _ListPane extends ConsumerWidget {
             index: tab,
             onChanged: (i) => ref.read(projectsTabProvider.notifier).set(i),
           ),
-        if (showTools) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
-            child: AppSearchField(
-              hint: tab == 0 ? 'חיפוש לפי פרויקט, לקוח או מקעקע' : 'חיפוש לפי שם או טלפון',
-              controller: search,
-              onChanged: (t) => ref.read(projectQueryProvider.notifier).set(t),
-            ),
-          ),
-          if (tab == 0)
-            SizedBox(
-              height: 56,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-                children: [
-                  for (final f in ProjectFilter.values)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: Space.sm),
-                      child: Center(child: AppChip(label: f.label, selected: f == filter, onSelected: (_) => ref.read(projectFilterProvider.notifier).set(f))),
-                    ),
-                ],
-              ),
-            )
-          else
-            const SizedBox(height: Space.sm),
-        ] else
-          const SizedBox(height: Space.sm),
         Expanded(child: body),
       ],
     );
   }
+}
+
+/// The stage filter, pinned under the tabs while the list scrolls beneath it.
+class _StageChips extends SliverPersistentHeaderDelegate {
+  const _StageChips({required this.selected, required this.onSelected, required this.background, required this.line});
+  final ProjectFilter selected;
+  final ValueChanged<ProjectFilter> onSelected;
+  final Color background;
+  final Color line;
+
+  static const double _height = 56;
+
+  @override
+  double get minExtent => _height;
+  @override
+  double get maxExtent => _height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) => Container(
+    decoration: BoxDecoration(
+      color: background,
+      border: Border(bottom: BorderSide(color: overlapsContent ? line : background)),
+    ),
+    child: ListView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+      children: [
+        for (final f in ProjectFilter.values)
+          Padding(
+            padding: const EdgeInsetsDirectional.only(end: Space.sm),
+            child: Center(child: AppChip(label: f.label, selected: f == selected, onSelected: (_) => onSelected(f))),
+          ),
+      ],
+    ),
+  );
+
+  @override
+  bool shouldRebuild(_StageChips old) => old.selected != selected || old.background != background || old.line != line;
 }

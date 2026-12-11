@@ -43,12 +43,12 @@ void main() {
     testWidgets('shows the open count, the tabs with their counts and the newest project first', (tester) async {
       await pumpProjects(tester, mockProjectsRepository());
       expect(find.text('פרויקטים'), findsWidgets);
-      expect(find.text('9 פתוחים'), findsOneWidget);
+      expect(find.text('9 פתוחים מתוך 16'), findsOneWidget, reason: 'the line under the title says how many are open, of all');
       expect(find.text('16'), findsOneWidget, reason: 'projects tab count');
       expect(find.text('2'), findsOneWidget, reason: 'leads tab count');
       expect(find.text('ללא פרויקט'), findsOneWidget);
       expect(card('ורד קטן · צוואר'), findsOneWidget);
-      expect(find.text('פנייה'), findsWidgets, reason: 'the stage badge and the chip');
+      expect(find.text('פנייה'), findsWidgets, reason: 'the stage and the chip');
     });
 
     testWidgets('a card is compact: the project and its stage, who it is for and how far along, and one line of what needs attention', (tester) async {
@@ -66,27 +66,31 @@ void main() {
       expect(find.descendant(of: c, matching: find.byIcon(AppIcons.chevronRight)), findsNothing);
     });
 
-    testWidgets('a project with nothing to flag is a two line card, much shorter than one with attention lines', (tester) async {
+    testWidgets('every card has the same three lines, so a plain one is not much shorter than one with attention lines', (tester) async {
       await pumpProjects(tester, mockProjectsRepository());
       await tapChip(tester, 'פנייה');
       final plain = tester.getSize(card('ורד קטן · צוואר')).height;
-      expect(plain, lessThan(84), reason: 'avatar, title and one secondary line');
+      expect(plain, lessThan(100), reason: 'title, who it is for, and the stage');
+      expect(find.descendant(of: card('ורד קטן · צוואר'), matching: find.text('פנייה')), findsOneWidget, reason: 'the stage line is always there');
       await tapChip(tester, 'בעבודה');
       final flagged = tester.getSize(card('קעקוע שרוול · זרוע ימין')).height;
-      expect(flagged, greaterThan(plain));
+      expect(flagged - plain, lessThan(28), reason: 'at most a wrapped line more');
     });
 
-    testWidgets('is right to left: avatar and title on the right, the stage on the left', (tester) async {
+    testWidgets('is right to left: avatar and title on the right, what is owed on the left, the stage under the title', (tester) async {
       await pumpProjects(tester, mockProjectsRepository());
-      final c = card('ורד קטן · צוואר');
+      final c = card('קעקוע שרוול · זרוע ימין');
       final avatar = tester.getCenter(find.descendant(of: c, matching: find.byType(AppAvatar)));
-      final title = tester.getCenter(find.descendant(of: c, matching: find.text('ורד קטן · צוואר')));
-      final stage = tester.getCenter(find.descendant(of: c, matching: find.byType(StatusBadge)));
-      expect(avatar.dx, greaterThan(title.dx));
-      expect(title.dx, greaterThan(stage.dx));
-      final heading = tester.getCenter(find.text('פרויקטים').first);
-      final open = tester.getCenter(find.text('9 פתוחים'));
-      expect(heading.dx, greaterThan(open.dx), reason: 'the heading sits on the right, the count on the left');
+      final title = find.descendant(of: c, matching: find.text('קעקוע שרוול · זרוע ימין'));
+      final owed = tester.getCenter(find.descendant(of: c, matching: find.text('חייב ₪1,100')));
+      final stage = find.descendant(of: c, matching: find.text('בעבודה'));
+      expect(avatar.dx, greaterThan(tester.getCenter(title).dx));
+      expect(tester.getCenter(title).dx, greaterThan(owed.dx));
+      expect(tester.getTopRight(stage).dx, closeTo(tester.getTopRight(title).dx - 14, 1), reason: 'the stage starts where the title starts, after its 8 pt dot and a 6 pt gap');
+      expect(tester.getCenter(title).dy, lessThan(tester.getCenter(stage).dy));
+      final heading = tester.getTopRight(find.text('פרויקטים').first);
+      final summary = tester.getTopRight(find.text('9 פתוחים מתוך 16'));
+      expect(heading.dx, closeTo(summary.dx, 1), reason: 'the heading and the count under it start on the right');
     });
 
     testWidgets('the lost chip shows only lost projects, with the reason', (tester) async {
@@ -294,8 +298,8 @@ void main() {
       expect(find.text('הפרויקט סומן כאבוד'), findsOneWidget);
       expect(find.textContaining('סומן כאבוד · הלקוח הפסיק להגיב'), findsOneWidget);
       expect(find.textContaining('ניסינו שלוש פעמים'), findsWidgets);
-      expect(find.text('10 פתוחים'), findsNothing);
-      expect(find.text('8 פתוחים'), findsOneWidget, reason: 'one open project fewer');
+      expect(find.text('9 פתוחים מתוך 16'), findsNothing);
+      expect(find.text('8 פתוחים מתוך 16'), findsOneWidget, reason: 'one open project fewer');
     });
 
     testWidgets('editing validates the name and the price range before asking the server', (tester) async {
