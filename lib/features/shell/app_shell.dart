@@ -9,6 +9,7 @@ import '../../ui/ui.dart';
 import '../chats/state/chats_state.dart';
 import '../notifications/state/notifications_state.dart';
 import '../../core/routing/route_guard.dart';
+import '../pwa/pwa_install_gate.dart';
 import 'destinations.dart';
 
 /// The frame around every signed-in page: a bottom bar on phones, a side navigation from 1024 px wide.
@@ -23,7 +24,7 @@ class AppShell extends ConsumerWidget {
     final current = destinationFor(location);
     final unread = ref.watch(unreadTotalProvider);
     final unreadNotifications = ref.watch(unreadNotificationsProvider);
-    return LayoutBuilder(
+    return PwaInstallGate(child: LayoutBuilder(
       builder: (context, box) {
         if (box.maxWidth >= Breakpoints.desktop) return _wide(context, ref, current);
         return Scaffold(
@@ -39,7 +40,7 @@ class AppShell extends ConsumerWidget {
           ),
         );
       },
-    );
+    ));
   }
 
   /// The number on a tab of the bottom bar: unread conversations on the chats tab, unread notifications on the bell.

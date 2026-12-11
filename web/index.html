@@ -57,6 +57,25 @@
     }
   </style>
 
+  <script>
+    // Chrome announces the install prompt once, early: keep it so the app can open it from its own button.
+    window.__pwaPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__pwaPrompt = e;
+      window.dispatchEvent(new Event('pwa-install-available'));
+    });
+    window.addEventListener('appinstalled', function () { window.__pwaPrompt = null; });
+    window.__pwaInstall = async function () {
+      var p = window.__pwaPrompt;
+      if (!p) return 'unavailable';
+      p.prompt();
+      var choice = await p.userChoice;
+      window.__pwaPrompt = null;
+      return choice.outcome;
+    };
+  </script>
+
   <title>INKMIND Companion</title>
   <link rel="manifest" href="manifest.json">
 </head>
