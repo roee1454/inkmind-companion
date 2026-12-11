@@ -18,8 +18,7 @@ class TeamSheetFrame extends StatelessWidget {
     final c = context.colors;
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: KeyboardAnchored(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

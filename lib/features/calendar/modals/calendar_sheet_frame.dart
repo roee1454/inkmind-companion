@@ -16,8 +16,7 @@ class CalSheetFrame extends StatelessWidget {
     final c = context.colors;
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: KeyboardAnchored(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Padding(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg), child: SheetHeader(title: title, subtitle: subtitle)),
           Container(height: 1, color: c.borderDefault),

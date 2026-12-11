@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -15,58 +17,176 @@ IconData _toneIcon(FeedbackTone tone) => switch (tone) {
   FeedbackTone.neutral => AppIcons.info,
 };
 
-/// Transient message at the bottom of the screen.
+/// Transient message at the top edge of the screen, below the status bar. It slides down and fades in,
+/// and leaves the same way: after a few seconds, on a swipe up, or when its action is tapped.
 abstract final class AppToast {
+  static _ToastHandle? _current;
+
   static void show(
     BuildContext context,
     String message, {
     FeedbackTone tone = FeedbackTone.success,
     String? actionLabel,
     VoidCallback? onAction,
+    Duration duration = const Duration(seconds: 4),
   }) {
-    final c = context.colors;
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        padding: EdgeInsets.zero,
-        margin: const EdgeInsets.all(Space.lg),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        duration: const Duration(seconds: 4),
-        content: Container(
-          padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14),
-          decoration: BoxDecoration(
-            color: c.actionPrimary,
-            borderRadius: Radii.circular(Radii.md),
-          ),
-          child: Row(
-            children: [
-              Icon(_toneIcon(tone), color: c.textOnPrimary),
-              const SizedBox(width: Space.md),
-              Expanded(
-                child: Text(message, style: AppText.bodyMedium.copyWith(color: c.textOnPrimary)),
-              ),
-              if (actionLabel != null)
-                Pressable(
-                  borderRadius: Radii.sm,
-                  onTap: () {
-                    messenger.hideCurrentSnackBar();
-                    onAction?.call();
-                  },
-                  builder: (_, _) => Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),
-                    child: Text(
-                      actionLabel,
-                      style: AppText.labelMedium.copyWith(
-                        color: c.textOnPrimary,
-                        decoration: TextDecoration.underline,
-                        decorationColor: c.textOnPrimary,
-                      ),
+    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    if (overlay == null) return;
+    _current?.dismiss();
+    final handle = _ToastHandle();
+    late final OverlayEntry entry;
+    entry = OverlayEntry(
+      builder: (_) => _ToastView(
+        handle: handle,
+        message: message,
+        tone: tone,
+        actionLabel: actionLabel,
+        onAction: onAction,
+        duration: duration,
+        colors: context.colors,
+        onGone: () {
+          entry.remove();
+          if (identical(_current, handle)) _current = null;
+        },
+      ),
+    );
+    _current = handle;
+    overlay.insert(entry);
+  }
+}
+
+class _ToastHandle {
+  VoidCallback? _dismiss;
+  void dismiss() => _dismiss?.call();
+}
+
+class _ToastView extends StatefulWidget {
+  const _ToastView({
+    required this.handle,
+    required this.message,
+    required this.tone,
+    required this.actionLabel,
+    required this.onAction,
+    required this.duration,
+    required this.colors,
+    required this.onGone,
+  });
+
+  final _ToastHandle handle;
+  final String message;
+  final FeedbackTone tone;
+  final String? actionLabel;
+  final VoidCallback? onAction;
+  final Duration duration;
+  final AppColors colors;
+  final VoidCallback onGone;
+
+  @override
+  State<_ToastView> createState() => _ToastViewState();
+}
+
+class _ToastViewState extends State<_ToastView> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 280),
+    reverseDuration: const Duration(milliseconds: 200),
+  );
+  late final Animation<double> _curve = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+  Timer? _timer;
+  double _drag = 0;
+  bool _leaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.handle._dismiss = _leave;
+    _controller.forward();
+    _timer = Timer(widget.duration, _leave);
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _leave() async {
+    if (_leaving || !mounted) return;
+    _leaving = true;
+    _timer?.cancel();
+    await _controller.reverse();
+    if (mounted) widget.onGone();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.colors;
+    final top = MediaQuery.paddingOf(context).top;
+    return Positioned(
+      top: top + Space.sm,
+      left: Space.lg,
+      right: Space.lg,
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: AnimatedBuilder(
+            animation: _curve,
+            builder: (_, child) => Opacity(
+              opacity: _curve.value.clamp(0.0, 1.0),
+              child: Transform.translate(offset: Offset(0, -(1 - _curve.value) * 48 + _drag), child: child),
+            ),
+            child: GestureDetector(
+              onVerticalDragUpdate: (d) => setState(() => _drag = (_drag + d.delta.dy).clamp(-120.0, 0.0)),
+              onVerticalDragEnd: (d) {
+                if (_drag < -24 || d.velocity.pixelsPerSecond.dy < -300) {
+                  _leave();
+                } else {
+                  setState(() => _drag = 0);
+                }
+              },
+              child: Material(
+                type: MaterialType.transparency,
+                child: Semantics(
+                  liveRegion: true,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: c.actionPrimary,
+                      borderRadius: Radii.circular(Radii.md),
+                      boxShadow: [BoxShadow(color: const Color(0xFF0A1F4D).withValues(alpha: 0.28), offset: const Offset(0, 6), blurRadius: 18)],
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(_toneIcon(widget.tone), color: c.textOnPrimary),
+                        const SizedBox(width: Space.md),
+                        Expanded(child: Text(widget.message, style: AppText.bodyMedium.copyWith(color: c.textOnPrimary))),
+                        if (widget.actionLabel != null)
+                          Pressable(
+                            borderRadius: Radii.sm,
+                            onTap: () {
+                              _leave();
+                              widget.onAction?.call();
+                            },
+                            builder: (_, _) => Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),
+                              child: Text(
+                                widget.actionLabel!,
+                                style: AppText.labelMedium.copyWith(
+                                  color: c.textOnPrimary,
+                                  decoration: TextDecoration.underline,
+                                  decorationColor: c.textOnPrimary,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ),
-            ],
+              ),
+            ),
           ),
         ),
       ),

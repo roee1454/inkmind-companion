@@ -15,8 +15,7 @@ class SheetFrame extends StatelessWidget {
     final c = context.colors;
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor),
-      child: Padding(
-        padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: KeyboardAnchored(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

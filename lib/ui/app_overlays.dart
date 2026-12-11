@@ -93,6 +93,46 @@ class SheetActions extends StatelessWidget {
 }
 
 /// Modal bottom sheet: header, scrolling body, pinned footer.
+/// Makes a bottom sheet absorb the on-screen keyboard: the sheet keeps the height it had without the keyboard,
+/// so its top edge stays put, and its content area shrinks (and scrolls) by the keyboard height instead of the
+/// whole sheet being pushed up. Short sheets keep at least [minVisible] of content above the keyboard.
+class KeyboardAnchored extends StatefulWidget {
+  const KeyboardAnchored({super.key, required this.child, this.minVisible = 220});
+
+  final Widget child;
+  final double minVisible;
+
+  @override
+  State<KeyboardAnchored> createState() => _KeyboardAnchoredState();
+}
+
+class _KeyboardAnchoredState extends State<KeyboardAnchored> {
+  final _key = GlobalKey();
+  double? _restHeight;
+
+  @override
+  Widget build(BuildContext context) {
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    if (inset == 0) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final h = _key.currentContext?.size?.height;
+        if (h != null) _restHeight = h;
+      });
+    }
+    final rest = _restHeight;
+    final cap = MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor;
+    final height = inset > 0 && rest != null ? (rest > inset + widget.minVisible ? rest : (inset + widget.minVisible).clamp(0.0, cap)) : null;
+    // Same widget chain with or without the keyboard, so the focused field keeps its state.
+    return SizedBox(
+      height: height,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: inset),
+        child: KeyedSubtree(key: _key, child: widget.child),
+      ),
+    );
+  }
+}
+
 /// Bottom sheets never grow past this share of the screen height, so the page behind stays visible at the top.
 const double kSheetMaxHeightFactor = 0.85;
 
@@ -113,7 +153,7 @@ Future<T?> showAppSheet<T>(
     isScrollControlled: true,
     useSafeArea: true,
     constraints: sheetConstraints(context),
-    builder: (sheetContext) => ConstrainedBox(
+    builder: (sheetContext) => KeyboardAnchored(child: ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * kSheetMaxHeightFactor),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -143,7 +183,7 @@ Future<T?> showAppSheet<T>(
           ],
         ],
       ),
-    ),
+    )),
   );
 }
 
