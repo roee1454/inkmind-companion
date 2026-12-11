@@ -20,6 +20,8 @@ import 'dart:math';
 /// - `chats` (0): how many customers (from the first) have a conversation.
 /// - `attention` (0.15): share of conversations where the bot called the staff for help.
 /// - `depositsPending` (0.1): share of conversations waiting for the deposit to be paid.
+/// - `notifications` (4 when there are conversations, else 0): system notifications. Every conversation with unread messages
+///   also has one unread WhatsApp notification, and a few older read ones are added; `0` gives an empty list.
 /// - `edge` (false): add customers with awkward data (no name, very long text, English, emoji, mixed directions).
 class MockDataset {
   MockDataset(this.spec);
@@ -108,7 +110,70 @@ class MockDataset {
     out['customers/list.json'] = {'items': customers, 'nextCursor': null};
     out['customers/overviews.json'] = overviews;
     out['conversations/list.json'] = chats;
+    out['notifications/list.json'] = {'items': _notifications(rnd, chats, customers), 'nextCursor': null};
     return out;
+  }
+
+  // ── notifications ──
+
+  static const _systemNotifications = [
+    ('נקבע תור חדש', 'נקבע תור עבור {name} לתאריך 14.12.2026 בשעה 16:00', 'success', '/calendar'),
+    ('עדכון תור', 'התור של {name} בוטל על ידי הלקוח. המשבצת התפנתה ביומן.', 'warning', '/calendar'),
+    ('סוכן ה-AI הופעל', 'הבוט חזר לפעילות ומשיב ללקוחות בוואטסאפ.', 'info', '/settings/ai'),
+    ('סשנים שלא נסגרו', 'סשן של {name} הסתיים ועדיין לא נסגר עם מחיר סופי.', 'warning', '/calendar'),
+    ('שליחת הודעה נכשלה', 'ההודעה ל{name} לא נשלחה: חלון השיחה בוואטסאפ נסגר.', 'error', null),
+    ('עדכון תור', 'התור של {name} אושר.', 'info', '/calendar'),
+  ];
+
+  /// Newest first. Each conversation with unread messages is one unread WhatsApp notification (the server keeps one per message;
+  /// one per conversation is enough for the list to look alive), then system notifications spread over the last days.
+  List<Map<String, dynamic>> _notifications(Random rnd, List<Map<String, dynamic>> chats, List<Map<String, dynamic>> customers) {
+    final items = <Map<String, dynamic>>[];
+    for (final c in chats) {
+      final unread = (c['unreadCount'] as int?) ?? 0;
+      if (unread == 0) continue;
+      items.add({
+        'id': 'n-w-${c['id']}',
+        'title': c['customerName'],
+        'message': c['lastMessagePreview'],
+        'type': 'info',
+        'kind': 'whatsapp_message',
+        'read': false,
+        'link': '/conversations/${c['id']}',
+        'createdAt': c['lastMessageAt'],
+      });
+    }
+    final system = _int('notifications', chats.isEmpty ? 0 : 4);
+    for (var i = 0; i < system; i++) {
+      final t = _systemNotifications[(i + rnd.nextInt(3)) % _systemNotifications.length];
+      final name = customers.isEmpty ? 'לקוח' : customers[rnd.nextInt(customers.length)]['name'] ?? 'לקוח';
+      items.add({
+        'id': 'n-s-${i + 1}',
+        'title': t.$1,
+        'message': t.$2.replaceAll('{name}', '$name'),
+        'type': t.$3,
+        'kind': 'system',
+        'read': i >= 2 && rnd.nextDouble() < 0.6,
+        'link': t.$4,
+        'createdAt': '@now-${20 + i * 95 + rnd.nextInt(60)}m',
+      });
+    }
+    // A few conversations that were answered long ago leave read WhatsApp notifications behind.
+    if (chats.isNotEmpty) {
+      for (final c in chats.where((c) => ((c['unreadCount'] as int?) ?? 0) == 0).take(3 + system ~/ 4)) {
+        items.add({
+          'id': 'n-w-${c['id']}',
+          'title': c['customerName'],
+          'message': c['lastMessagePreview'],
+          'type': 'info',
+          'kind': 'whatsapp_message',
+          'read': true,
+          'link': '/conversations/${c['id']}',
+          'createdAt': c['lastMessageAt'],
+        });
+      }
+    }
+    return items;
   }
 
   String _phone(int i) => '05${const [0, 2, 3, 4, 5][i % 5]}-${100 + (i * 37) % 900}-${1000 + (i * 7919) % 9000}';

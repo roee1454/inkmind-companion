@@ -91,6 +91,7 @@ flutter:
     - assets/mock/appointments/
     - assets/mock/calendar/
     - assets/mock/projects/
+    - assets/mock/notifications/
     - assets/mock/setup/
     - assets/mock/presets/
 

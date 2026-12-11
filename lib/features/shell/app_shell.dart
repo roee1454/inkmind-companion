@@ -7,6 +7,7 @@ import '../../core/auth/session_controller.dart';
 import '../../theme/app_theme.dart';
 import '../../ui/ui.dart';
 import '../chats/state/chats_state.dart';
+import '../notifications/state/notifications_state.dart';
 import '../../core/routing/route_guard.dart';
 import 'destinations.dart';
 
@@ -21,6 +22,7 @@ class AppShell extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final current = destinationFor(location);
     final unread = ref.watch(unreadTotalProvider);
+    final unreadNotifications = ref.watch(unreadNotificationsProvider);
     return LayoutBuilder(
       builder: (context, box) {
         if (box.maxWidth >= Breakpoints.desktop) return _wide(context, ref, current);
@@ -28,7 +30,7 @@ class AppShell extends ConsumerWidget {
           body: navigationShell,
           bottomNavigationBar: AppBottomNav(
             items: [
-              for (final d in tabDestinations) AppNavItem(icon: d.icon, label: d.label, count: d.path == Paths.chats && unread > 0 ? unread : null),
+              for (final d in tabDestinations) AppNavItem(icon: d.icon, label: d.label, count: _badge(d, unread, unreadNotifications)),
               const AppNavItem(icon: AppIcons.more, label: 'עוד'),
             ],
             // The last branch holds every page under "More".
@@ -38,6 +40,16 @@ class AppShell extends ConsumerWidget {
         );
       },
     );
+  }
+
+  /// The number on a tab of the bottom bar: unread conversations on the chats tab, unread notifications on the bell.
+  static int? _badge(Destination d, int unreadChats, int unreadNotifications) {
+    final n = switch (d.path) {
+      Paths.chats => unreadChats,
+      Paths.notifications => unreadNotifications,
+      _ => 0,
+    };
+    return n > 0 ? n : null;
   }
 
   Widget _wide(BuildContext context, WidgetRef ref, Destination? current) {
