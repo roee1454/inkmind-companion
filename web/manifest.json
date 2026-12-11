@@ -1,11 +1,13 @@
 {
-    "name": "companion",
-    "short_name": "companion",
+    "name": "INKMIND Companion",
+    "short_name": "INKMIND",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0B1220",
     "theme_color": "#0B1220",
-    "description": "A new Flutter project.",
+    "description": "ניהול שיחות, תורים ולקוחות לסטודיו של INKMIND.",
+    "lang": "he",
+    "dir": "rtl",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
