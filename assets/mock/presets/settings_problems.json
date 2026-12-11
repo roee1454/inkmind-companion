@@ -1,0 +1,35 @@
+{
+  "label": "הגדרות עם תקלות",
+  "description": "וואטסאפ מחובר אבל בדיקת החיבור נכשלת ויש יומן שגיאות, גוגל לא מוגדר בשרת, הבוט כבוי, אין מקדמה ורשימת החגים לא זמינה.",
+  "dataset": {
+    "seed": 5,
+    "team": 3,
+    "customers": 6,
+    "projects": [1, 2],
+    "chats": 4,
+    "calendarConnected": "none"
+  },
+  "setup": {
+    "whatsappConfigured": true,
+    "whatsappTest": "fail",
+    "whatsappErrors": 5,
+    "googleConfigured": false,
+    "depositRequired": false,
+    "depositAmount": null,
+    "paymentInstructions": null,
+    "ai": { "aiEnabled": false },
+    "projectPolicy": { "touchUpPolicy": null, "touchUpFreeDays": null, "healingPeriodDays": null },
+    "faq": 0,
+    "closures": 2
+  },
+  "faults": [
+    {
+      "method": "GET",
+      "path": "^/v1/closures/holidays",
+      "kind": "status",
+      "status": 502,
+      "code": "hebcal_unavailable",
+      "detail": "שירות החגים אינו זמין כרגע. נסו שוב מאוחר יותר."
+    }
+  ]
+}

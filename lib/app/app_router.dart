@@ -18,10 +18,10 @@ import '../features/auth/screens/setup_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/destinations.dart';
+import '../features/settings/settings_routes.dart';
 import '../features/shell/widgets/destination_page.dart';
 import '../features/team/screens/team_screen.dart';
 import '../playground/playground_screen.dart';
-import '../ui/ui.dart';
 import '../core/routing/app_facts.dart';
 import 'splash_screen.dart';
 import 'theme_mode.dart';
@@ -82,7 +82,7 @@ class _Playground extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => PlaygroundScreen(themeMode: ref.watch(themeModeProvider));
 }
 
-GoRoute _page(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
+GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
   path: d.path,
   routes: d.path == Paths.chats
       ? [GoRoute(path: ':id', parentNavigatorKey: rootKey, builder: (_, state) => ThreadScreen(chatId: state.pathParameters['id']!))]
@@ -101,14 +101,16 @@ GoRoute _page(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
       ? (_, _) => const ProjectsScreen()
       : d.path == Paths.team
       ? (_, _) => const TeamScreen()
-      : (_, _) => DestinationPage(
-    destination: d,
-    // Sign-out lives on the settings page until it has real content.
-    children: d.path == Paths.settings
-        ? [Consumer(builder: (context, ref, _) => AppButton(label: 'התנתקות', style: AppButtonStyle.secondary, onPressed: ref.read(sessionProvider.notifier).logout))]
-        : const [],
-  ),
+      : (_, _) => DestinationPage(destination: d),
 );
+
+/// The real screens that live outside the list's own builder (settings and the pages opened from it), else the destination's route.
+GoRoute _page(Destination d, GlobalKey<NavigatorState> rootKey) => switch (d.path) {
+  Paths.settings => settingsRoute(),
+  Paths.closures => closuresRoute(),
+  Paths.faq => faqRoute(),
+  _ => _pageRoute(d, rootKey),
+};
 
 const _utilityPaths = {
   '/',

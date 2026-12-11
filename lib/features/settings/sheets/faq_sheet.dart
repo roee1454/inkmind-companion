@@ -1,0 +1,134 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/errors/app_error.dart';
+import '../../../core/forms/submit_state.dart';
+import '../../../theme/app_theme.dart';
+import '../../../ui/ui.dart';
+import '../../team/widgets/team_sheet.dart';
+import '../data/settings_models.dart';
+import '../state/settings_state.dart';
+
+Future<void> showFaqSheet(BuildContext context, {FaqEntry? entry, bool canEdit = true}) =>
+    showTeamSheet<void>(context, (_) => FaqSheet(entry: entry, canEdit: canEdit));
+
+/// A question and the answer the assistant gives clients. Opens empty to add one; an artist sees an entry but cannot change it.
+class FaqSheet extends ConsumerStatefulWidget {
+  const FaqSheet({super.key, this.entry, this.canEdit = true});
+
+  final FaqEntry? entry;
+  final bool canEdit;
+
+  @override
+  ConsumerState<FaqSheet> createState() => _FaqSheetState();
+}
+
+class _FaqSheetState extends ConsumerState<FaqSheet> {
+  late final _question = TextEditingController(text: widget.entry?.question ?? '');
+  late final _answer = TextEditingController(text: widget.entry?.answer ?? '');
+  SubmitState _submit = const SubmitState();
+
+  bool get _editing => widget.entry != null;
+
+  @override
+  void dispose() {
+    _question.dispose();
+    _answer.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final q = _question.text.trim();
+    final a = _answer.text.trim();
+    final checks = failedChecks({'question': q.isEmpty ? 'שאלה היא שדה חובה' : null, 'answer': a.isEmpty ? 'תשובה היא שדה חובה' : null});
+    if (checks.isNotEmpty) return setState(() => _submit = SubmitState(fieldErrors: checks));
+    setState(() => _submit = const SubmitState(submitting: true));
+    final section = ref.read(faqProvider.notifier);
+    try {
+      if (_editing) {
+        await section.edit(widget.entry!.id, question: q, answer: a);
+      } else {
+        await section.add(question: q, answer: a);
+      }
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AppToast.show(context, _editing ? 'השאלה עודכנה' : 'השאלה נוספה');
+    } on AppError catch (e) {
+      if (mounted) setState(() => _submit = stateAfterFailure(e));
+    }
+  }
+
+  Future<void> _delete() async {
+    final sure = await showAppDialog(
+      context,
+      title: 'מחיקת שאלה',
+      body: 'העוזר יפסיק להשתמש בתשובה הזאת. אי אפשר לשחזר אותה.',
+      confirmLabel: 'מחיקה',
+      cancelLabel: 'ביטול',
+      destructive: true,
+    );
+    if (sure != true || !mounted) return;
+    setState(() => _submit = const SubmitState(submitting: true));
+    try {
+      await ref.read(faqProvider.notifier).remove(widget.entry!.id);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AppToast.show(context, 'השאלה נמחקה');
+    } on AppError catch (e) {
+      if (mounted) setState(() => _submit = stateAfterFailure(e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final busy = _submit.submitting;
+    final enabled = widget.canEdit && !busy;
+    return TeamSheetFrame(
+      title: !widget.canEdit ? 'שאלה נפוצה' : (_editing ? 'עריכת שאלה' : 'שאלה חדשה'),
+      subtitle: widget.canEdit ? null : 'רק בעלים ומנהלים יכולים לשנות שאלות.',
+      onClose: () => Navigator.of(context).pop(),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.lg,
+        children: [
+          if (_submit.error != null) AppBanner(message: _submit.error!.message, tone: FeedbackTone.danger),
+          AppTextField(
+            label: 'השאלה',
+            hint: 'לדוגמה: כמה כואב קעקוע?',
+            controller: _question,
+            enabled: enabled,
+            errorText: _submit.fieldErrors['question'],
+            textInputAction: TextInputAction.next,
+          ),
+          AppTextArea(
+            label: 'התשובה',
+            hint: 'מה העוזר עונה ללקוח',
+            controller: _answer,
+            maxLength: 5000,
+            minLines: 4,
+            maxLines: 10,
+            enabled: enabled,
+            errorText: _submit.fieldErrors['answer'],
+          ),
+          if (_editing && widget.canEdit)
+            AppButton(
+              label: 'מחיקת השאלה',
+              style: AppButtonStyle.danger,
+              size: AppButtonSize.small,
+              icon: AppIcons.trash,
+              expand: true,
+              onPressed: busy ? null : _delete,
+            ),
+        ],
+      ),
+      footer: widget.canEdit
+          ? SheetActions(
+              primaryLabel: busy ? 'שומרים…' : (_editing ? 'שמירה' : 'הוספה'),
+              onPrimary: busy ? null : _save,
+              secondaryLabel: 'ביטול',
+              onSecondary: busy ? null : () => Navigator.of(context).pop(),
+            )
+          : SheetActions(primaryLabel: 'סגירה', onPrimary: () => Navigator.of(context).pop()),
+    );
+  }
+}

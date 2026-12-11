@@ -182,7 +182,13 @@ class MockApiAdapter implements HttpClientAdapter {
         throw _Problem(p.file);
       }
     }
-    if (name.startsWith('setup.')) return _setupMock.handle(name, b, params);
+    if (name.startsWith('setup.')) {
+      try {
+        return _setupMock.handle(name, b, params, template);
+      } on SetupMockProblem catch (p) {
+        throw _Problem(p.file);
+      }
+    }
     final chatId = params['id'];
     if (name.startsWith('chats.') && chatId != null) {
       await _loadChats();
@@ -256,6 +262,9 @@ class MockApiAdapter implements HttpClientAdapter {
       case 'settings.studio':
         if (b['studioName'] is String) _studio['studioName'] = b['studioName'];
         return _studio;
+      case 'settings.logoRemove':
+        _studio['logoUrl'] = null;
+        return _studio;
       case 'staff.create':
         if (_staff.values.any((e) => e['email'] == (b['email'] as String).toLowerCase())) throw _Problem('email_taken');
         final token = 'mock-invite-${++_seq}';
@@ -307,6 +316,7 @@ class MockApiAdapter implements HttpClientAdapter {
             },
         ];
       case 'calendar.connect':
+        if (!_setupMock.googleConfigured) throw _Problem('google_not_configured');
         // No Google here: approval is instant, so the next status check reports connected.
         _calendar.add(params['staffId']!);
         return template;

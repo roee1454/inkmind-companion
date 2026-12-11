@@ -1,6 +1,10 @@
 import 'dart:ui' show Size;
 
 import 'package:companion/app/app_router.dart';
+import 'package:companion/core/routing/route_guard.dart';
+import 'package:companion/features/settings/screens/closures_screen.dart';
+import 'package:companion/features/settings/screens/faq_screen.dart';
+import 'package:companion/features/settings/screens/settings_screen.dart';
 import 'package:companion/features/shell/destinations.dart';
 import 'package:companion/features/shell/widgets/destination_page.dart';
 import 'package:companion/ui/ui.dart';
@@ -9,6 +13,7 @@ import 'package:companion/features/customers/screens/customers_screen.dart';
 import 'package:companion/features/calendar/screens/calendar_screen.dart';
 import 'package:companion/features/projects/screens/projects_screen.dart';
 import 'package:companion/features/team/screens/team_screen.dart';
+import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/fakes.dart';
@@ -26,17 +31,18 @@ Future<void> open(TestApp app, WidgetTester tester, String url) async {
   await settle(tester);
 }
 
-Finder page(Destination d) => d.path == '/chats'
-    ? find.byType(InboxScreen)
-    : d.path == '/team'
-    ? find.byType(TeamScreen)
-    : d.path == '/customers'
-    ? find.byType(CustomersScreen)
-    : d.path == '/calendar'
-    ? find.byType(CalendarScreen)
-    : d.path == '/projects'
-    ? find.byType(ProjectsScreen)
-    : find.byWidgetPredicate((w) => w is DestinationPage && w.destination.path == d.path);
+/// The page a destination opens: the real screen of the destinations that have one, else the placeholder.
+Finder page(Destination d) => switch (d.path) {
+  Paths.settings => find.byType(SettingsScreen),
+  Paths.closures => find.byType(ClosuresScreen),
+  Paths.faq => find.byType(FaqScreen),
+  '/chats' => find.byType(InboxScreen),
+  '/team' => find.byType(TeamScreen),
+  '/customers' => find.byType(CustomersScreen),
+  '/calendar' => find.byType(CalendarScreen),
+  '/projects' => find.byType(ProjectsScreen),
+  _ => find.byWidgetPredicate((w) => w is DestinationPage && w.destination.path == d.path),
+};
 
 void main() {
   group('the destination list', () {
@@ -156,6 +162,11 @@ void main() {
   testWidgets('settings has the sign-out button', (tester) async {
     final app = await signedIn(tester);
     await open(app, tester, '/settings');
+    await tester.scrollUntilVisible(
+      button('התנתקות'),
+      300,
+      scrollable: find.descendant(of: find.byType(SettingsScreen), matching: find.byType(Scrollable)).first,
+    );
     expect(button('התנתקות'), findsOneWidget);
   });
 }

@@ -1,0 +1,1 @@
+{ "status": 400, "code": "deposit_amount_required", "detail": "נא להזין סכום מקדמה תקין (גדול מ-0)." }

@@ -222,12 +222,16 @@ class IntegrationCard extends StatelessWidget {
     this.benefits = const [],
     this.errorMessage,
     this.onAction,
+    this.showAction = true,
   });
 
   final IconData icon;
   final String title;
   final String description;
   final IntegrationStatus status;
+
+  /// False for a service the app can only report on (WhatsApp is connected on the server): no connect or disconnect button.
+  final bool showAction;
 
   /// Reasons to connect, listed while not connected.
   final List<String> benefits;
@@ -295,7 +299,7 @@ class IntegrationCard extends StatelessWidget {
               ),
           if (status == IntegrationStatus.failed && errorMessage != null)
             AppBanner(message: errorMessage!, tone: FeedbackTone.danger),
-          AppButton(label: actionLabel, onPressed: onAction, style: actionStyle, expand: true),
+          if (showAction) AppButton(label: actionLabel, onPressed: onAction, style: actionStyle, expand: true),
         ],
       ),
     );
