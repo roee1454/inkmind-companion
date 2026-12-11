@@ -89,121 +89,125 @@ class NotificationRow extends StatelessWidget {
     final c = context.colors;
     final n = notification;
     final unread = !n.read;
-    return Pressable(
-      onTap: onTap,
-      borderRadius: Radii.none,
-      semanticLabel: '${unread ? 'לא נקראה. ' : ''}${n.title}. ${n.message}',
-      builder: (_, pressed) => Container(
-        color: pressed ? c.bgSubtle : c.bgSurface,
-        child: Stack(
-          children: [
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: Space.lg,
-                end: Space.xs,
-                top: Space.md,
-                bottom: Space.md,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      n.isWhatsApp
-                          ? AppAvatar(
-                              initials: _initials(n.title),
-                              size: AvatarSize.medium,
-                            )
-                          : NotificationIcon(n.type, link: n.link),
-                      if (unread)
-                        PositionedDirectional(
-                          end: -2,
-                          top: -2,
-                          child: Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(
-                              color: c.textLink,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: c.bgSurface, width: 2),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  const SizedBox(width: Space.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+    return GestureDetector(
+      onLongPress: onMenu,
+      child: Pressable(
+        onTap: onTap,
+        borderRadius: Radii.none,
+        semanticLabel: '${unread ? 'לא נקראה. ' : ''}${n.title}. ${n.message}',
+        builder: (_, pressed) => Container(
+          color: pressed ? c.bgSubtle : c.bgSurface,
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.only(
+                  start: Space.lg,
+                  end: Space.xs,
+                  // 10 + the 44 pt menu target + 10 is the 64 pt of a one line row.
+                  top: 10,
+                  bottom: 10,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Stack(
+                      clipBehavior: Clip.none,
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                n.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppText.labelMedium.copyWith(
-                                  color: unread
-                                      ? c.textPrimary
-                                      : c.textSecondary,
-                                  fontWeight: unread
-                                      ? FontWeight.w700
-                                      : FontWeight.w500,
+                        n.isWhatsApp
+                            ? AppAvatar(
+                                initials: _initials(n.title),
+                                size: AvatarSize.medium,
+                              )
+                            : NotificationIcon(n.type, link: n.link),
+                        if (unread)
+                          PositionedDirectional(
+                            end: -2,
+                            top: -2,
+                            child: Container(
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: c.textLink,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: c.bgSurface,
+                                  width: 2,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: Space.sm),
-                            Text(
-                              notificationTime(n.createdAt, now),
-                              style: AppText.caption.copyWith(
-                                color: unread ? c.textLink : c.textTertiary,
-                                fontWeight: unread
-                                    ? FontWeight.w600
-                                    : FontWeight.w400,
-                              ),
-                            ),
-                          ],
-                        ),
-                        Text(
-                          n.message,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.bodySmall.copyWith(
-                            color: unread ? c.textPrimary : c.textSecondary,
-                            height: 1.35,
                           ),
-                        ),
                       ],
                     ),
-                  ),
-                  Pressable(
-                    onTap: onMenu,
-                    borderRadius: Radii.full,
-                    semanticLabel: 'פעולות להתראה',
-                    builder: (_, _) => SizedBox(
-                      width: 36,
-                      height: 36,
-                      child: Icon(
-                        AppIcons.more,
-                        size: 18,
-                        color: c.iconSecondary,
+                    const SizedBox(width: Space.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  n.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.labelMedium.copyWith(
+                                    color: unread
+                                        ? c.textPrimary
+                                        : c.textSecondary,
+                                    fontWeight: unread
+                                        ? FontWeight.w700
+                                        : FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: Space.sm),
+                              Text(
+                                notificationTime(n.createdAt, now),
+                                style: AppText.caption.copyWith(
+                                  color: c.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                          Text(
+                            n.message,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.bodySmall.copyWith(
+                              color: unread ? c.textPrimary : c.textSecondary,
+                              height: 1.35,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
+                    Pressable(
+                      onTap: onMenu,
+                      borderRadius: Radii.full,
+                      semanticLabel: 'פעולות להתראה',
+                      builder: (_, _) => SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Icon(
+                          AppIcons.more,
+                          size: 18,
+                          color: c.textTertiary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            if (showDivider)
-              PositionedDirectional(
-                start: Space.lg + _picture + Space.md,
-                end: 0,
-                bottom: 0,
-                height: 1,
-                child: ColoredBox(color: c.borderDefault),
-              ),
-          ],
+              if (showDivider)
+                PositionedDirectional(
+                  start: Space.lg + _picture + Space.md,
+                  end: 0,
+                  bottom: 0,
+                  height: 1,
+                  child: ColoredBox(color: c.borderDefault),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -224,11 +228,10 @@ class NotificationRow extends StatelessWidget {
   }
 }
 
-/// "היום" / "אתמול" / ... above a day's rows, with how many of them are still unread.
+/// "היום" / "אתמול" / ... above a day's rows.
 class DayHeader extends StatelessWidget {
-  const DayHeader(this.group, {super.key, this.unread = 0});
+  const DayHeader(this.group, {super.key});
   final DayGroup group;
-  final int unread;
 
   @override
   Widget build(BuildContext context) {
@@ -242,23 +245,9 @@ class DayHeader extends StatelessWidget {
         Space.lg,
         Space.sm,
       ),
-      child: Row(
-        children: [
-          Text(
-            group.label,
-            style: AppText.labelMedium.copyWith(color: c.textPrimary),
-          ),
-          if (unread > 0) ...[
-            const SizedBox(width: Space.sm),
-            Text(
-              unread == 1 ? 'אחת חדשה' : '$unread חדשות',
-              style: AppText.caption.copyWith(
-                color: c.textLink,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ],
+      child: Text(
+        group.label,
+        style: AppText.labelMedium.copyWith(color: c.textSecondary),
       ),
     );
   }

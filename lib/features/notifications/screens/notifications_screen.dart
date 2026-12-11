@@ -88,6 +88,11 @@ class NotificationsScreen extends ConsumerWidget {
     final empty = state != null && state.items.isEmpty && !state.hasMore;
     final unread = tab.unread(counts);
 
+    final listed =
+        !(list.isLoading && state == null) &&
+        !(list.hasError && state == null) &&
+        !empty;
+
     Widget body;
     if (list.isLoading && state == null) {
       body = ListView(
@@ -144,8 +149,10 @@ class NotificationsScreen extends ConsumerWidget {
       final now = DateTime.now();
       final groups = groupByDay(state!.items, now);
       final rows = <Widget>[
+        // The permission offer scrolls away with the list; it is a prompt, not furniture.
+        const NotificationPermissionBanner(),
         for (final (group, items) in groups) ...[
-          DayHeader(group, unread: items.where((n) => !n.read).length),
+          DayHeader(group),
           for (final (i, n) in items.indexed)
             NotificationRow(
               key: ValueKey(n.id),
@@ -223,16 +230,6 @@ class NotificationsScreen extends ConsumerWidget {
                         AppMenuButton(
                           entries: [
                             AppMenuEntry(
-                              label: 'סימון הכל כנקרא',
-                              icon: AppIcons.checkDouble,
-                              enabled: unread > 0,
-                              onSelected: () => _run(
-                                context,
-                                controller.markAllRead,
-                                done: 'הכל סומן כנקרא',
-                              ),
-                            ),
-                            AppMenuEntry(
                               label: tab == NotificationTab.all
                                   ? 'מחיקת כל ההתראות'
                                   : 'מחיקת התראות ${tab.label}',
@@ -265,7 +262,8 @@ class NotificationsScreen extends ConsumerWidget {
                       ),
                   ],
                 ),
-                const NotificationPermissionBanner(),
+                // In the list states that scroll, the banner is the list's first row; otherwise it sits here.
+                if (!listed) const NotificationPermissionBanner(),
                 Expanded(
                   child: Opacity(opacity: reloading ? 0.5 : 1, child: body),
                 ),

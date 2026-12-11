@@ -75,30 +75,25 @@ class _NotificationPermissionBannerState
     if (message.isEmpty) return const SizedBox.shrink();
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+      padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
       child: Container(
         padding: const EdgeInsetsDirectional.only(
           start: Space.md,
           end: Space.xs,
-          top: Space.md,
-          bottom: Space.sm,
+          top: Space.sm,
+          bottom: Space.xs,
         ),
         decoration: BoxDecoration(
           color: c.bgSurface,
-          borderRadius: Radii.circular(Radii.md),
+          borderRadius: Radii.circular(Radii.lg),
           border: Border.all(color: c.borderDefault),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: c.bgAccentSubtle,
-                borderRadius: Radii.circular(Radii.sm),
-              ),
-              child: Icon(AppIcons.bell, size: 18, color: c.textLink),
+            Padding(
+              padding: const EdgeInsets.only(top: Space.sm),
+              child: Icon(AppIcons.bell, size: 20, color: c.textLink),
             ),
             const SizedBox(width: Space.md),
             Expanded(
@@ -106,7 +101,7 @@ class _NotificationPermissionBannerState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(top: 3),
+                    padding: const EdgeInsets.only(top: Space.sm),
                     child: Text(
                       message,
                       style: AppText.bodySmall.copyWith(color: c.textPrimary),
@@ -128,7 +123,7 @@ class _NotificationPermissionBannerState
                       ),
                     )
                   else
-                    const SizedBox(height: Space.xs),
+                    const SizedBox(height: Space.sm),
                 ],
               ),
             ),
