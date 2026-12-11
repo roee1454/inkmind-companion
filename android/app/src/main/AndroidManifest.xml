@@ -1,12 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The API is reached over the network; the template only grants this to debug and profile builds. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Android 13+ asks before an app may show notifications (the app opens the dialog from its own offer). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <application
-        android:label="companion"
+        android:label="INKMIND Companion"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
+            android:label="INKMIND"
             android:exported="true"
             android:launchMode="singleTop"
             android:taskAffinity=""
