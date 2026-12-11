@@ -55,6 +55,9 @@
        bottom nav). The bottom of the page is painted in the nav's surface colour so the nav reaches the very bottom. */
     @media (max-width: 767px) {
       html, body { background: linear-gradient(to bottom, var(--bg) 0 60%, var(--bg2) 60% 100%) fixed var(--bg); }
+      /* iOS ignores `fixed` backgrounds, so the strip under the canvas is also painted by a fixed strip behind it
+         (the canvas covers it wherever it reaches), in the nav's colour. */
+      body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 120px; background: var(--bg2); z-index: -1; pointer-events: none; }
     }
   </style>
   <script>
