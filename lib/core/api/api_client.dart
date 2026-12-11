@@ -5,11 +5,12 @@ import 'package:inkmind_api/inkmind_api.dart';
 import '../config/app_config.dart';
 import 'auth_interceptor.dart';
 import 'mock/mock_api_adapter.dart';
+import 'mock/mock_presets.dart';
 import 'session_tokens.dart';
 
 /// The one place that builds the HTTP stack. Repositories take [api]; nothing else touches Dio.
 class ApiClient {
-  ApiClient({required AppConfig config, required SessionTokens session, HttpClientAdapter? adapter}) {
+  ApiClient({required AppConfig config, required SessionTokens session, HttpClientAdapter? adapter, String mockPreset = MockPreset.defaultId}) {
     dio = Dio(
       BaseOptions(
         baseUrl: config.apiBaseUrl,
@@ -25,7 +26,7 @@ class ApiClient {
     if (adapter != null) {
       dio.httpClientAdapter = adapter;
     } else if (config.useMockApi) {
-      dio.httpClientAdapter = MockApiAdapter();
+      dio.httpClientAdapter = MockApiAdapter(presetId: mockPreset);
     }
     dio.interceptors.add(AuthInterceptor(dio: dio, session: session));
     api = InkmindApi(dio: dio, interceptors: const []);

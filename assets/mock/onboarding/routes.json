@@ -10,20 +10,5 @@
     "path": "/v1/onboarding/complete",
     "status": 204,
     "handler": "onboarding.complete"
-  },
-  {
-    "method": "GET",
-    "path": "/v1/onboarding/checklist",
-    "handler": "onboarding.checklist"
-  },
-  {
-    "method": "POST",
-    "path": "/v1/onboarding/checklist/items/{itemId}/dismiss",
-    "handler": "onboarding.dismissItem"
-  },
-  {
-    "method": "POST",
-    "path": "/v1/onboarding/checklist/dismiss",
-    "handler": "onboarding.dismissCard"
   }
 ]

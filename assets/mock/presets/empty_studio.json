@@ -1,0 +1,16 @@
+{
+  "label": "סטודיו ריק אחרי אונבורדינג",
+  "description": "האונבורדינג הסתיים: אין לקוחות, שיחות, פרויקטים או צוות. צ'קליסט ההגדרה מלא בפריטים פתוחים.",
+  "dataset": {
+    "customers": 0,
+    "chats": 0,
+    "team": 0,
+    "calendarConnected": "none"
+  },
+  "setup": {
+    "whatsappConfigured": false,
+    "paymentInstructions": null,
+    "faq": 0,
+    "closures": 0
+  }
+}

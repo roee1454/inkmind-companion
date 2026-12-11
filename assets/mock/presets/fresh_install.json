@@ -1,0 +1,28 @@
+{
+  "label": "התקנה חדשה: אין בעלים",
+  "description": "השרת ריק. האפליקציה פותחת את הקמת חשבון המנהל הראשון, ואז את האונבורדינג.",
+  "needsBootstrap": true,
+  "patch": {
+    "settings/studio.json": {
+      "studioName": "",
+      "onboardingCompleted": false
+    },
+    "staff/owner.json": {
+      "phone": "",
+      "portfolioUrl": null,
+      "workHours": []
+    }
+  },
+  "dataset": {
+    "customers": 0,
+    "chats": 0,
+    "team": 0,
+    "calendarConnected": "none"
+  },
+  "setup": {
+    "whatsappConfigured": false,
+    "paymentInstructions": null,
+    "faq": 0,
+    "closures": 0
+  }
+}

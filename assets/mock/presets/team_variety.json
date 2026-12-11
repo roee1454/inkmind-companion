@@ -1,0 +1,17 @@
+{
+  "label": "צוות מגוון",
+  "description": "8 חברי צוות: מנהל, אמנים, שתי הזמנות שעוד לא אושרו ושני חברים לא פעילים.",
+  "dataset": {
+    "seed": 5,
+    "team": 8,
+    "inactiveMembers": 2,
+    "pendingInvites": 2,
+    "customers": 6,
+    "projects": [
+      1,
+      2
+    ],
+    "chats": 4,
+    "calendarConnected": "all"
+  }
+}

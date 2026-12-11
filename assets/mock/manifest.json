@@ -10,6 +10,7 @@
     "customers",
     "appointments",
     "calendar",
-    "projects"
+    "projects",
+    "setup"
   ]
 }

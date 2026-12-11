@@ -1,0 +1,27 @@
+{
+  "label": "בעלים חדש: דורש אונבורדינג",
+  "description": "יש בעלים אבל חסרים שם סטודיו, טלפון, תיק עבודות ושעות. ההתחברות מובילה ישר לאשף ההגדרה.",
+  "patch": {
+    "settings/studio.json": {
+      "studioName": "",
+      "onboardingCompleted": false
+    },
+    "staff/owner.json": {
+      "phone": "",
+      "portfolioUrl": null,
+      "workHours": []
+    }
+  },
+  "dataset": {
+    "customers": 0,
+    "chats": 0,
+    "team": 0,
+    "calendarConnected": "none"
+  },
+  "setup": {
+    "whatsappConfigured": false,
+    "paymentInstructions": null,
+    "faq": 0,
+    "closures": 0
+  }
+}

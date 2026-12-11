@@ -7,6 +7,8 @@ import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 import 'calendar_mock.dart';
 import 'customers_mock.dart';
 import 'projects_mock.dart';
+import 'mock_presets.dart';
+import 'setup_mock.dart';
 
 /// Offline mode: answers the app's HTTP calls from JSON files in `assets/mock/` instead of reaching the server.
 ///
@@ -14,16 +16,24 @@ import 'projects_mock.dart';
 /// unchanged. The responses are plain files grouped by app area (`assets/mock/<category>/…`, see its README); a
 /// route that depends on state (sign in, edits) names a Dart handler below that fills the file in. State lives for the
 /// life of the app. Turn it on with `--dart-define=MOCK_API=true`. Demo sign-in: any email, code [demoCode].
+///
+/// Which data it starts with is a [MockPreset] (`assets/mock/presets/`, see its README): the preset can replace or patch
+/// any seed file, generate a whole studio, start the server without an owner, or make requests fail.
 class MockApiAdapter implements HttpClientAdapter {
-  MockApiAdapter({this.latency = const Duration(milliseconds: 250), AssetBundle? bundle, this.needsBootstrap = false})
+  MockApiAdapter({this.latency, AssetBundle? bundle, this.needsBootstrap = false, this.presetId = MockPreset.defaultId})
     : _bundle = bundle ?? rootBundle;
 
   static const demoCode = '123456';
   static const _root = 'assets/mock';
 
-  final Duration latency;
+  /// How long each answer takes; null uses the preset's own (250 ms unless it says otherwise).
+  final Duration? latency;
   final AssetBundle _bundle;
+  final String presetId;
   bool needsBootstrap;
+
+  /// The preset in use; available once the first request was answered (or after [ready]).
+  late MockPreset preset;
 
   Future<void>? _loading;
   final List<_Route> _routes = [];
@@ -34,8 +44,6 @@ class MockApiAdapter implements HttpClientAdapter {
   final Map<String, Map<String, dynamic>> _staff = {};
   final Map<String, String> _invites = {};
   final Set<String> _calendar = {};
-  final Set<String> _dismissedChecklistItems = {};
-  var _checklistCardDismissed = false;
   String? _ownerId;
   final Map<String, Map<String, dynamic>> _chats = {};
   final Map<String, List<Map<String, dynamic>>> _messages = {};
@@ -44,8 +52,14 @@ class MockApiAdapter implements HttpClientAdapter {
   late final _customersMock = CustomersMock(_fresh);
   late final _calendarMock = CalendarMock(_fresh);
   late final _projectsMock = ProjectsMock(_fresh);
+  late final _setupMock = SetupMock(preset.setup);
+
+  /// Completes when the preset and the seed data are loaded. Tests call it to read [preset] before the first request.
+  Future<void> ready() => _load();
 
   Future<void> _load() => _loading ??= () async {
+    preset = await MockPreset.load(_bundle, presetId);
+    needsBootstrap = needsBootstrap || preset.needsBootstrap;
     final manifest = jsonDecode(await _bundle.loadString('$_root/manifest.json')) as Map<String, dynamic>;
     for (final category in (manifest['categories'] as List).cast<String>()) {
       final routes = jsonDecode(await _bundle.loadString('$_root/$category/routes.json')) as List;
@@ -75,19 +89,21 @@ class MockApiAdapter implements HttpClientAdapter {
     }
   }();
 
-  Future<Object?> _file(String relative) async =>
-      _files[relative] ??= jsonDecode(await _bundle.loadString('$_root/$relative'));
+  /// A seed file as the active preset sees it: its own copy, else the base file with the preset's patch on top.
+  Future<Object?> _file(String relative) async {
+    final cached = _files[relative];
+    if (cached != null) return cached;
+    var value = preset.fileFor(relative) ?? jsonDecode(await _bundle.loadString('$_root/$relative'));
+    final patch = preset.patchFor(relative);
+    if (patch != null && value is Map) value = {...value, ...patch};
+    return _files[relative] = value;
+  }
 
   Future<Map<String, dynamic>> _error(String name, [Map<String, String> vars = const {}]) async {
     var text = jsonEncode(await _file('errors/$name.json'));
     vars.forEach((k, v) => text = text.replaceAll('{$k}', v));
     return jsonDecode(text) as Map<String, dynamic>;
   }
-
-  Map<String, dynamic> _checklistJson() => {
-    'items': {for (final id in _dismissedChecklistItems) id: {'dismissed': true}},
-    'cardDismissed': _checklistCardDismissed,
-  };
 
   Map<String, dynamic>? get _owner => _ownerId == null ? null : _staff[_ownerId];
 
@@ -109,9 +125,16 @@ class MockApiAdapter implements HttpClientAdapter {
   @override
   Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
     await _load();
-    await Future<void>.delayed(latency);
+    await Future<void>.delayed(latency ?? preset.latency);
     final path = options.path.startsWith('http') ? Uri.parse(options.path).path : options.path;
     final method = options.method.toUpperCase();
+    final fault = preset.faultFor(method, path);
+    if (fault != null) {
+      if (fault.isConnection) {
+        throw DioException.connectionError(requestOptions: options, reason: 'Mock preset "${preset.id}": no connection');
+      }
+      return _problem(fault.problem);
+    }
     final raw = options.data is String && (options.data as String).isNotEmpty ? jsonDecode(options.data as String) : options.data;
     final body = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
     try {
@@ -159,6 +182,7 @@ class MockApiAdapter implements HttpClientAdapter {
         throw _Problem(p.file);
       }
     }
+    if (name.startsWith('setup.')) return _setupMock.handle(name, b, params);
     final chatId = params['id'];
     if (name.startsWith('chats.') && chatId != null) {
       await _loadChats();
@@ -172,10 +196,14 @@ class MockApiAdapter implements HttpClientAdapter {
       }
     }
     switch (name) {
+      case 'auth.bootstrapStatus':
+        return {'needsBootstrap': needsBootstrap};
       case 'auth.verifyCode':
         if (b['code'] != demoCode) throw _Problem('invalid_code');
         final email = (b['email'] as String?)?.trim().toLowerCase();
-        final s = _staff.values.where((e) => e['email'] == email).firstOrNull ?? _owner;
+        // An email that is on the team signs in as that member; any other email signs in as the preset's default role.
+        final asRole = preset.defaultRole == null ? null : _staff.values.where((e) => e['role'] == preset.defaultRole && e['active'] == true).firstOrNull;
+        final s = _staff.values.where((e) => e['email'] == email).firstOrNull ?? asRole ?? _owner;
         if (s == null) throw _Problem('invalid_code');
         _cookieSession = true;
         return _session(s);
@@ -222,14 +250,6 @@ class MockApiAdapter implements HttpClientAdapter {
           if ((s?['portfolioUrl'] ?? '') == '') gaps['portfolio'],
           if (((s?['workHours'] as List?) ?? const []).isEmpty) gaps['hours'],
         ];
-      case 'onboarding.checklist':
-        return _checklistJson();
-      case 'onboarding.dismissItem':
-        _dismissedChecklistItems.add(params['itemId']!);
-        return _checklistJson();
-      case 'onboarding.dismissCard':
-        _checklistCardDismissed = true;
-        return _checklistJson();
       case 'onboarding.complete':
         _studio['onboardingCompleted'] = true;
         return null;

@@ -8,6 +8,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../state/setup_form.dart';
 import '../widgets/auth_scaffold.dart';
+import '../widgets/mock_preset_picker.dart';
 import '../widgets/resend_code_button.dart';
 import '../widgets/status_icon.dart';
 
@@ -185,6 +186,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
           textAlign: TextAlign.center,
           style: AppText.caption.copyWith(color: context.colors.textTertiary),
         ),
+        const MockPresetPicker(),
       ],
     );
   }

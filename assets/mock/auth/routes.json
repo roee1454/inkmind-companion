@@ -1,5 +1,5 @@
 [
-  { "method": "GET",  "path": "/v1/auth/bootstrap-status",  "file": "bootstrap_status.json" },
+  { "method": "GET",  "path": "/v1/auth/bootstrap-status",  "handler": "auth.bootstrapStatus", "file": "bootstrap_status.json" },
   { "method": "POST", "path": "/v1/auth/code",              "status": 202, "file": "code_requested.json" },
   { "method": "POST", "path": "/v1/auth/bootstrap/code",    "status": 202, "file": "code_requested.json" },
   { "method": "POST", "path": "/v1/auth/code/verify",       "handler": "auth.verifyCode" },

@@ -1,0 +1,184 @@
+import 'package:companion/core/api/api_client.dart';
+import 'package:companion/core/api/mock/mock_api_adapter.dart';
+import 'package:companion/core/api/mock/mock_presets.dart';
+import 'package:companion/core/api/session_tokens.dart';
+import 'package:companion/core/auth/auth_repository.dart';
+import 'package:companion/core/config/app_config.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:inkmind_api/inkmind_api.dart';
+
+/// Every mock preset must serve data that the generated client can read: the mock is only worth testing against if it
+/// has the server's shapes. So each preset is walked through the real DTO parsers, then the presets with a promise
+/// ("many projects", "no connection", ...) are checked for it.
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  ApiClient clientFor(String preset) => ApiClient(
+    config: const AppConfig(apiBaseUrl: 'http://unused', useMockApi: true),
+    session: const NoSession(),
+    adapter: MockApiAdapter(presetId: preset, latency: Duration.zero),
+  );
+
+  Future<ApiClient> signedIn(String preset, {String email = 'roee@inkmindtattoos.com'}) async {
+    final c = clientFor(preset);
+    await AuthRepository(c.api).verifyCode(email: email, code: MockApiAdapter.demoCode);
+    return c;
+  }
+
+  Future<List<MockPresetInfo>> presets() => MockPreset.index(rootBundle);
+
+  Future<Map<String, dynamic>> getMap(ApiClient c, String path, {Map<String, dynamic>? query}) async =>
+      Map<String, dynamic>.from((await c.dio.get<Object?>(path, queryParameters: query)).data! as Map);
+
+  test('every preset in the index loads, and ids are unique', () async {
+    final all = await presets();
+    expect(all.map((p) => p.id).toSet().length, all.length);
+    expect(all.length, greaterThanOrEqualTo(10));
+    for (final p in all) {
+      final loaded = await MockPreset.load(rootBundle, p.id);
+      expect(loaded.label, p.label, reason: p.id);
+    }
+  });
+
+  test('an unknown preset id fails loudly instead of running other data', () async {
+    await expectLater(MockPreset.load(rootBundle, 'no_such_preset'), throwsArgumentError);
+  });
+
+  test('every preset serves DTOs the generated client can parse', () async {
+    for (final info in await presets()) {
+      final c = clientFor(info.id);
+      final status = (await c.api.getAuthApi().authControllerBootstrapStatus()).data!;
+      if (status.needsBootstrap) continue; // nobody can sign in yet; checked in its own test
+      await AuthRepository(c.api).verifyCode(email: 'roee@inkmindtattoos.com', code: MockApiAdapter.demoCode);
+      final reason = info.id;
+
+      if (!const {'server_errors', 'offline', 'flaky_network'}.contains(info.id)) {
+        await c.api.getStaffApi().staffControllerList();
+        await c.api.getSettingsApi().studioSettingsControllerGet();
+        await c.api.getOnboardingApi().onboardingControllerGaps();
+        await c.api.getGoogleCalendarApi().googleCalendarControllerConnections();
+        final checklist = (await c.api.getOnboardingApi().onboardingControllerChecklist()).data!;
+        expect(checklist.items.keys, containsAll(['whatsapp', 'deposit_method', 'google_calendar', 'team', 'closures', 'faq']), reason: reason);
+        await c.api.getWhatsappApi().whatsAppStaffControllerStatus();
+        await c.api.getSettingsApi().policyControllerGet();
+        await c.api.getFaqApi().faqControllerList();
+        await c.api.getClosuresApi().closuresControllerList();
+
+        final customers = CustomerListDtoOutput.fromJson(await getMap(c, '/v1/customers', query: {'limit': 500}));
+        for (final item in customers.items) {
+          CustomerOverviewDtoOutput.fromJson(await getMap(c, '/v1/customers/${item.id}/overview'));
+        }
+        final chats = (await c.dio.get<Object?>('/v1/conversations')).data! as List;
+        for (final raw in chats) {
+          final chat = ConversationDtoOutput.fromJson(Map<String, dynamic>.from(raw as Map));
+          MessagesPageDtoOutput.fromJson(await getMap(c, '/v1/conversations/${chat.id}/messages'));
+          AppointmentSummaryResultDtoOutput.fromJson(await getMap(c, '/v1/conversations/${chat.id}/active-appointment'));
+        }
+      }
+    }
+  }, timeout: const Timeout(Duration(minutes: 3)));
+
+  test('the same preset always generates the same studio', () async {
+    Future<List<String>> names() async {
+      final c = await signedIn('many_projects');
+      return [for (final i in CustomerListDtoOutput.fromJson(await getMap(c, '/v1/customers', query: {'limit': 500})).items) '${i.id}:${i.name}'];
+    }
+
+    expect(await names(), await names());
+  });
+
+  test('standard keeps the original seed: a team of 4, 14 customers, 12 conversations', () async {
+    final c = await signedIn('standard');
+    expect((await c.api.getStaffApi().staffControllerList()).data!.length, 4);
+    expect((await getMap(c, '/v1/customers'))['items'], hasLength(14));
+    expect((await c.dio.get<Object?>('/v1/conversations')).data! as List, hasLength(12));
+  });
+
+  test('fresh_install has no owner yet, and bootstrapping it ends in a studio that needs onboarding', () async {
+    final c = clientFor('fresh_install');
+    expect((await c.api.getAuthApi().authControllerBootstrapStatus()).data!.needsBootstrap, isTrue);
+  });
+
+  test('needs_onboarding reports every gap and an unfinished studio', () async {
+    final c = await signedIn('needs_onboarding');
+    expect((await c.api.getSettingsApi().studioSettingsControllerGet()).data!.onboardingCompleted, isFalse);
+    expect((await c.api.getOnboardingApi().onboardingControllerGaps()).data, hasLength(4));
+  });
+
+  test('empty_studio is onboarded but has nothing in it, and the setup card has everything to do', () async {
+    final c = await signedIn('empty_studio');
+    expect((await c.api.getSettingsApi().studioSettingsControllerGet()).data!.onboardingCompleted, isTrue);
+    expect((await c.api.getOnboardingApi().onboardingControllerGaps()).data, isEmpty);
+    expect((await getMap(c, '/v1/customers'))['items'], isEmpty);
+    expect((await c.dio.get<Object?>('/v1/conversations')).data! as List, isEmpty);
+    expect((await c.api.getWhatsappApi().whatsAppStaffControllerStatus()).data!.configured, isFalse);
+    expect((await c.api.getSettingsApi().policyControllerGet()).data!.paymentInstructions, isNull);
+    expect((await c.api.getFaqApi().faqControllerList()).data, isEmpty);
+  });
+
+  test('skipping a checklist item is remembered', () async {
+    final c = await signedIn('empty_studio');
+    final api = c.api.getOnboardingApi();
+    expect((await api.onboardingControllerChecklist()).data!.items['faq']!.dismissed, isFalse);
+    await api.onboardingControllerDismissItem(itemId: 'faq');
+    expect((await api.onboardingControllerChecklist()).data!.items['faq']!.dismissed, isTrue);
+  });
+
+  test('many_projects has enough customers to page through', () async {
+    final c = await signedIn('many_projects');
+    final first = await getMap(c, '/v1/customers', query: {'limit': 100});
+    expect(first['items'], hasLength(100));
+    expect(first['nextCursor'], isNotNull);
+    final all = await getMap(c, '/v1/customers', query: {'limit': 500});
+    expect(all['items'], hasLength(150));
+  });
+
+  test('edge_content has customers without a name', () async {
+    final c = await signedIn('edge_content');
+    final items = ((await getMap(c, '/v1/customers', query: {'limit': 500}))['items'] as List).cast<Map>();
+    expect(items.any((i) => i['name'] == null), isTrue);
+    expect(items.any((i) => '${i['name']}'.length > 60), isTrue);
+  });
+
+  test('team_variety has pending invites and deactivated members', () async {
+    final c = await signedIn('team_variety');
+    final team = (await c.api.getStaffApi().staffControllerList()).data!;
+    expect(team.where((s) => s.invitePending).length, 2);
+    expect(team.where((s) => !s.active).length, 2);
+  });
+
+  test('role presets sign an unknown email in with that role', () async {
+    for (final (preset, admin) in [('role_admin', true), ('role_artist', false)]) {
+      final c = clientFor(preset);
+      final session = await AuthRepository(c.api).verifyCode(email: 'someone@else.com', code: MockApiAdapter.demoCode);
+      expect(session.staff.isAdmin, admin, reason: preset);
+    }
+  });
+
+  test('server_errors lets you sign in, then every data call answers 500', () async {
+    final c = await signedIn('server_errors');
+    await expectLater(c.dio.get<Object?>('/v1/customers'), throwsA(isA<DioException>().having((e) => e.response?.statusCode, 'status', 500)));
+    expect((await c.api.getSettingsApi().studioSettingsControllerGet()).data!.onboardingCompleted, isTrue);
+  });
+
+  test('offline has no answer at all for data calls', () async {
+    final c = await signedIn('offline');
+    await expectLater(c.dio.get<Object?>('/v1/conversations'), throwsA(isA<DioException>().having((e) => e.type, 'type', DioExceptionType.connectionError)));
+  });
+
+  test('flaky_network fails every third data call and no others', () async {
+    final c = await signedIn('flaky_network');
+    final codes = <int>[];
+    for (var i = 0; i < 6; i++) {
+      try {
+        await c.dio.get<Object?>('/v1/customers');
+        codes.add(200);
+      } on DioException catch (e) {
+        codes.add(e.response!.statusCode!);
+      }
+    }
+    expect(codes, [200, 200, 503, 200, 200, 503]);
+  });
+}

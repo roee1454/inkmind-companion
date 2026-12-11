@@ -1,0 +1,16 @@
+{
+  "label": "תוכן קיצוני",
+  "description": "לקוחות בלי שם, עם שם ארוך מאוד, באנגלית, עם אימוג'י, עם כיוונים מעורבים ועם אימייל ארוך. לבדיקת חיתוך טקסט ו-RTL.",
+  "dataset": {
+    "seed": 8,
+    "team": 2,
+    "customers": 8,
+    "projects": [
+      0,
+      2
+    ],
+    "chats": 4,
+    "edge": true,
+    "calendarConnected": "owner"
+  }
+}
