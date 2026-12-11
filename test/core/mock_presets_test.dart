@@ -65,6 +65,12 @@ void main() {
         await c.api.getSettingsApi().policyControllerGet();
         await c.api.getFaqApi().faqControllerList();
         await c.api.getClosuresApi().closuresControllerList();
+        await c.api.getWhatsappApi().whatsAppStaffControllerList();
+        await c.api.getWhatsappApi().whatsAppDiagnosticsControllerSettings();
+        await c.api.getWhatsappApi().whatsAppDiagnosticsControllerErrorLog();
+        await c.api.getSettingsApi().projectPolicyControllerGet();
+        await c.api.getSettingsApi().aiSettingsControllerGet();
+        if (info.id != 'settings_problems') await c.api.getClosuresApi().closuresControllerHolidays();
 
         final customers = CustomerListDtoOutput.fromJson(await getMap(c, '/v1/customers', query: {'limit': 500}));
         for (final item in customers.items) {
@@ -83,7 +89,9 @@ void main() {
   test('the same preset always generates the same studio', () async {
     Future<List<String>> names() async {
       final c = await signedIn('many_projects');
-      return [for (final i in CustomerListDtoOutput.fromJson(await getMap(c, '/v1/customers', query: {'limit': 500})).items) '${i.id}:${i.name}'];
+      return [
+        for (final i in CustomerListDtoOutput.fromJson(await getMap(c, '/v1/customers', query: {'limit': 500})).items) '${i.id}:${i.name}',
+      ];
     }
 
     expect(await names(), await names());
@@ -124,6 +132,78 @@ void main() {
     expect((await api.onboardingControllerChecklist()).data!.items['faq']!.dismissed, isFalse);
     await api.onboardingControllerDismissItem(itemId: 'faq');
     expect((await api.onboardingControllerChecklist()).data!.items['faq']!.dismissed, isTrue);
+  });
+
+  test('settings_problems: failing WhatsApp test, no Google, bot off, no holiday list', () async {
+    final c = await signedIn('settings_problems');
+    expect((await c.api.getWhatsappApi().whatsAppDiagnosticsControllerErrorLog()).data, hasLength(5));
+    await expectLater(c.api.getWhatsappApi().whatsAppDiagnosticsControllerTestConnection(), throwsA(isA<DioException>()));
+    await expectLater(c.api.getGoogleCalendarApi().googleCalendarControllerConnect(staffId: 'anyone'), throwsA(isA<DioException>()));
+    expect((await c.api.getSettingsApi().aiSettingsControllerGet()).data!.aiEnabled, isFalse);
+    await expectLater(c.api.getClosuresApi().closuresControllerHolidays(), throwsA(isA<DioException>()));
+  });
+
+  test('the settings calls keep what was saved, and refuse what the server refuses', () async {
+    final c = await signedIn('standard');
+    final settings = c.api.getSettingsApi();
+
+    // Deposit on without an amount is refused; with one it is saved; clearing a text field with '' empties it.
+    await expectLater(
+      settings.policyControllerUpdate(updatePolicySettingsDto: UpdatePolicySettingsDto(depositRequired: true, depositAmount: 0)),
+      throwsA(isA<DioException>()),
+    );
+    final saved = (await settings.policyControllerUpdate(updatePolicySettingsDto: UpdatePolicySettingsDto(paymentInstructions: '', depositAmount: 450))).data!;
+    expect(saved.depositAmount, 450);
+    expect(saved.paymentInstructions, isNull);
+
+    // Project policy: "free touch-ups" needs a number of days; null clears a decision.
+    await expectLater(c.dio.patch<Object?>('/v1/settings/project-policy', data: {'touchUpFreeDays': null}), throwsA(isA<DioException>()));
+    final project = await c.dio.patch<Map>('/v1/settings/project-policy', data: {'healingPeriodDays': null});
+    expect(project.data!['healingPeriodDays'], isNull);
+
+    // FAQ and closures: create, edit, remove; holidays come back in date order and the batch skips taken days.
+    final faq = c.api.getFaqApi();
+    final before = (await faq.faqControllerList()).data!.length;
+    final entry = (await faq.faqControllerCreate(
+      faqInputDto: FaqInputDto(question: 'שאלה?', answer: 'תשובה'),
+    )).data!;
+    await faq.faqControllerUpdate(
+      id: entry.id,
+      faqInputDto: FaqInputDto(question: 'שאלה?', answer: 'תשובה חדשה'),
+    );
+    expect((await faq.faqControllerList()).data!.firstWhere((f) => f.id == entry.id).answer, 'תשובה חדשה');
+    await faq.faqControllerRemove(id: entry.id);
+    expect((await faq.faqControllerList()).data, hasLength(before));
+
+    final closures = c.api.getClosuresApi();
+    final holidays = (await closures.closuresControllerHolidays()).data!;
+    expect(holidays, isNotEmpty);
+    expect([for (final h in holidays) h.date], ([for (final h in holidays) h.date]..sort()));
+    final created = (await closures.closuresControllerCreateMany(
+      createClosuresBatchDto: CreateClosuresBatchDto(
+        items: [
+          CreateClosuresBatchDtoItemsInner(
+            date: holidays.first.date,
+            reason: holidays.first.hebrew,
+            source_: CreateClosuresBatchDtoItemsInnerSource_Enum.hebcal,
+          ),
+        ],
+      ),
+    )).data!;
+    expect(created, hasLength(1));
+    final again = (await closures.closuresControllerCreateMany(
+      createClosuresBatchDto: CreateClosuresBatchDto(
+        items: [
+          CreateClosuresBatchDtoItemsInner(
+            date: holidays.first.date,
+            reason: holidays.first.hebrew,
+            source_: CreateClosuresBatchDtoItemsInnerSource_Enum.hebcal,
+          ),
+        ],
+      ),
+    )).data!;
+    expect(again, isEmpty);
+    await closures.closuresControllerRemove(id: created.single.id);
   });
 
   test('many_projects has enough customers to page through', () async {

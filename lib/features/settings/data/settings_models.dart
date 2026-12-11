@@ -1,0 +1,234 @@
+/// The studio's identity: what the server lets the app read, and the one field it lets an admin change.
+class StudioInfo {
+  const StudioInfo({required this.name, required this.timezone, required this.currency, required this.logoUrl});
+
+  final String name;
+  final String timezone;
+  final String currency;
+
+  /// A time-limited link; null without a logo.
+  final String? logoUrl;
+}
+
+/// Payment, deposit, cancellation and health-declaration rules (`/v1/settings/policy`).
+class StudioPolicy {
+  const StudioPolicy({
+    required this.paymentInstructions,
+    required this.reviewLink,
+    required this.cancellationCutoffHours,
+    required this.healthDeclarationFormUrl,
+    required this.healthDeclarationValidityMonths,
+    required this.depositRequired,
+    required this.depositAmount,
+  });
+
+  final String? paymentInstructions;
+  final String? reviewLink;
+
+  /// Hours before a visit after which cancelling costs the deposit. 0 means free cancellation any time.
+  final int cancellationCutoffHours;
+  final String? healthDeclarationFormUrl;
+
+  /// -1 never expires, 0 renew for every appointment, above 0 valid for that many months.
+  final int healthDeclarationValidityMonths;
+  final bool depositRequired;
+  final int? depositAmount;
+
+  bool get hasPaymentInstructions => (paymentInstructions ?? '').trim().isNotEmpty;
+}
+
+/// A choice the server stores as a word (`free_within_days`).
+abstract interface class WireValue {
+  String get wire;
+}
+
+T? fromWire<T extends WireValue>(List<T> values, String? raw) {
+  for (final v in values) {
+    if (v.wire == raw) return v;
+  }
+  return null;
+}
+
+enum TouchUpPolicy implements WireValue {
+  freeWithinDays('free_within_days'),
+  charged('charged');
+
+  const TouchUpPolicy(this.wire);
+  @override
+  final String wire;
+}
+
+enum DepositApplication implements WireValue {
+  firstSession('first_session'),
+  lastSession('last_session');
+
+  const DepositApplication(this.wire);
+  @override
+  final String wire;
+}
+
+enum DepositPerSession implements WireValue {
+  required('required'),
+  notRequired('not_required');
+
+  const DepositPerSession(this.wire);
+  @override
+  final String wire;
+}
+
+enum PostProjectFeedback implements WireValue {
+  reviewLinks('review_links'),
+  npsThenReview('nps_then_review');
+
+  const PostProjectFeedback(this.wire);
+  @override
+  final String wire;
+}
+
+/// How projects are run: touch-ups, where the deposit goes, healing and follow-up timing. Every value may be "not decided yet" (null).
+class ProjectPolicy {
+  const ProjectPolicy({
+    this.touchUpPolicy,
+    this.touchUpFreeDays,
+    this.depositApplication,
+    this.depositPerSession,
+    this.healingPeriodDays,
+    this.consultationFollowupDays,
+    this.consultationLostAfterDays,
+    this.inquiryLostAfterDays,
+    this.dormantAfterMonths,
+    this.postProjectFeedback,
+    this.easyReviewLink,
+  });
+
+  final TouchUpPolicy? touchUpPolicy;
+  final int? touchUpFreeDays;
+  final DepositApplication? depositApplication;
+  final DepositPerSession? depositPerSession;
+  final int? healingPeriodDays;
+  final int? consultationFollowupDays;
+  final int? consultationLostAfterDays;
+  final int? inquiryLostAfterDays;
+  final int? dormantAfterMonths;
+  final PostProjectFeedback? postProjectFeedback;
+  final String? easyReviewLink;
+
+  /// The one decision with no default: until it is made, staff settle each touch-up themselves.
+  bool get touchUpDecided => touchUpPolicy != null;
+}
+
+/// The booking assistant's settings (`/v1/settings/ai`).
+class BotSettings {
+  const BotSettings({required this.enabled, required this.temperature, required this.maxTokens, required this.instructions});
+
+  final bool enabled;
+  final double temperature;
+
+  /// Null means the system default.
+  final int? maxTokens;
+  final String? instructions;
+}
+
+/// What the server says about the WhatsApp line. The credentials themselves live in the server's environment.
+class WhatsAppStatus {
+  const WhatsAppStatus({required this.configured});
+
+  final bool configured;
+}
+
+/// Admin-only diagnostics: which credentials the server holds (never their values).
+class WhatsAppDetails {
+  const WhatsAppDetails({
+    required this.phoneNumberId,
+    required this.businessAccountId,
+    required this.hasAccessToken,
+    required this.hasAppSecret,
+    required this.hasVerifyToken,
+  });
+
+  final String phoneNumberId;
+  final String businessAccountId;
+  final bool hasAccessToken;
+  final bool hasAppSecret;
+  final bool hasVerifyToken;
+}
+
+class WhatsAppTemplate {
+  const WhatsAppTemplate({required this.id, required this.displayName, required this.category, required this.status, required this.bodyText});
+
+  final String id;
+  final String displayName;
+  final String category;
+  final String status;
+  final String bodyText;
+
+  bool get approved => status.toUpperCase() == 'APPROVED';
+}
+
+class WhatsAppTestResult {
+  const WhatsAppTestResult({required this.displayPhoneNumber, required this.verifiedName});
+
+  final String displayPhoneNumber;
+  final String verifiedName;
+}
+
+class WhatsAppError {
+  const WhatsAppError({required this.id, required this.source, required this.message, required this.createdAt});
+
+  final String id;
+  final String source;
+  final String message;
+  final DateTime createdAt;
+}
+
+/// Everything the WhatsApp page shows. The diagnostics are admin-only; a failure to read them does not hide the rest.
+class WhatsAppOverview {
+  const WhatsAppOverview({required this.status, required this.templates, this.details, this.errors = const []});
+
+  final WhatsAppStatus status;
+  final List<WhatsAppTemplate> templates;
+  final WhatsAppDetails? details;
+  final List<WhatsAppError> errors;
+}
+
+/// A member who has linked a Google calendar.
+class CalendarConnection {
+  const CalendarConnection({required this.staffId, required this.staffName, required this.email, required this.connectedAt});
+
+  final String staffId;
+  final String? staffName;
+  final String? email;
+  final DateTime connectedAt;
+}
+
+/// A day the studio is closed. [date] is `YYYY-MM-DD`; a recurring closure repeats on that day every year.
+class Closure {
+  const Closure({required this.id, required this.date, required this.reason, required this.isRecurring, required this.fromHolidays});
+
+  final String id;
+  final String date;
+  final String? reason;
+  final bool isRecurring;
+
+  /// Added from the holiday list (Hebcal) rather than by hand.
+  final bool fromHolidays;
+
+  DateTime get day => DateTime.parse(date);
+}
+
+/// A Jewish holiday offered as a ready-made closure.
+class Holiday {
+  const Holiday({required this.title, required this.date, required this.hebrew});
+
+  final String title;
+  final String date;
+  final String hebrew;
+}
+
+class FaqEntry {
+  const FaqEntry({required this.id, required this.question, required this.answer});
+
+  final String id;
+  final String question;
+  final String answer;
+}

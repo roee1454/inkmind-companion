@@ -1,0 +1,366 @@
+import 'dart:async';
+
+import 'package:companion/core/auth/session.dart';
+import 'package:companion/core/errors/app_error.dart';
+import 'package:companion/core/platform/url_opener.dart';
+import 'package:companion/features/settings/data/settings_models.dart';
+import 'package:companion/features/settings/data/settings_repository.dart';
+import 'package:companion/features/settings/settings_routes.dart';
+import 'package:companion/features/settings/state/settings_state.dart';
+import 'package:companion/theme/app_theme.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/fakes.dart';
+
+const _plainPolicy = StudioPolicy(
+  paymentInstructions: 'ביט: 050-1234567',
+  reviewLink: null,
+  cancellationCutoffHours: 24,
+  healthDeclarationFormUrl: null,
+  healthDeclarationValidityMonths: 12,
+  depositRequired: true,
+  depositAmount: 300,
+);
+
+/// An in-memory server for the settings pages: answers like the real one for the cases the tests need (a deposit
+/// without an amount is refused, an unreachable section fails) and records what was asked.
+class FakeSettingsRepository implements SettingsRepository {
+  FakeSettingsRepository({
+    this.studioInfo = const StudioInfo(name: 'INK MIND', timezone: 'Asia/Jerusalem', currency: 'ILS', logoUrl: null),
+    this.policyData = _plainPolicy,
+    this.projectPolicyData = const ProjectPolicy(touchUpPolicy: TouchUpPolicy.freeWithinDays, touchUpFreeDays: 30),
+    this.botData = const BotSettings(enabled: true, temperature: 0.7, maxTokens: null, instructions: 'תמיד בלשון רבים.'),
+    this.whatsappConfigured = true,
+    List<Closure>? closures,
+    List<FaqEntry>? faq,
+    List<CalendarConnection>? calendars,
+    this.errors = const {},
+    this.gates = const {},
+  }) : closureList = closures ?? [const Closure(id: 'c1', date: '2099-05-01', reason: 'חופשה', isRecurring: false, fromHolidays: false)],
+       faqList = faq ?? [const FaqEntry(id: 'f1', question: 'כמה כואב?', answer: 'תלוי במיקום.')],
+       calendarList = calendars ?? [];
+
+  StudioInfo studioInfo;
+  StudioPolicy policyData;
+  ProjectPolicy projectPolicyData;
+  BotSettings botData;
+  bool whatsappConfigured;
+  final List<Closure> closureList;
+  final List<FaqEntry> faqList;
+  final List<CalendarConnection> calendarList;
+
+  /// Sections that fail, by name (`studio`, `policy`, `projectPolicy`, `bot`, `whatsapp`, `calendar`, `closures`, `faq`, `holidays`, `testWhatsapp`, `calendarAuth`).
+  Map<String, AppError> errors;
+
+  /// Sections that wait until their completer finishes, by the same names.
+  Map<String, Completer<void>> gates;
+
+  final calls = <String>[];
+  var _seq = 0;
+
+  Future<void> _enter(String section) async {
+    calls.add(section);
+    final gate = gates[section];
+    if (gate != null) await gate.future;
+    final error = errors[section];
+    if (error != null) throw error;
+  }
+
+  @override
+  Future<StudioInfo> studio() async {
+    await _enter('studio');
+    return studioInfo;
+  }
+
+  @override
+  Future<StudioInfo> renameStudio(String name) async {
+    calls.add('rename $name');
+    return studioInfo = StudioInfo(name: name, timezone: studioInfo.timezone, currency: studioInfo.currency, logoUrl: studioInfo.logoUrl);
+  }
+
+  @override
+  Future<StudioInfo> removeLogo() async {
+    calls.add('removeLogo');
+    return studioInfo = StudioInfo(name: studioInfo.name, timezone: studioInfo.timezone, currency: studioInfo.currency, logoUrl: null);
+  }
+
+  @override
+  Future<StudioPolicy> policy() async {
+    await _enter('policy');
+    return policyData;
+  }
+
+  @override
+  Future<StudioPolicy> updatePolicy({
+    String? paymentInstructions,
+    String? reviewLink,
+    int? cancellationCutoffHours,
+    String? healthDeclarationFormUrl,
+    int? healthDeclarationValidityMonths,
+    bool? depositRequired,
+    int? depositAmount,
+  }) async {
+    calls.add(
+      'updatePolicy payment=$paymentInstructions review=$reviewLink cancel=$cancellationCutoffHours form=$healthDeclarationFormUrl '
+      'validity=$healthDeclarationValidityMonths deposit=$depositRequired amount=$depositAmount',
+    );
+    final p = policyData;
+    String? text(String? v, String? old) => v == null ? old : (v.trim().isEmpty ? null : v.trim());
+    final next = StudioPolicy(
+      paymentInstructions: text(paymentInstructions, p.paymentInstructions),
+      reviewLink: text(reviewLink, p.reviewLink),
+      cancellationCutoffHours: cancellationCutoffHours ?? p.cancellationCutoffHours,
+      healthDeclarationFormUrl: text(healthDeclarationFormUrl, p.healthDeclarationFormUrl),
+      healthDeclarationValidityMonths: healthDeclarationValidityMonths ?? p.healthDeclarationValidityMonths,
+      depositRequired: depositRequired ?? p.depositRequired,
+      depositAmount: depositAmount ?? p.depositAmount,
+    );
+    if (next.depositRequired && (next.depositAmount ?? 0) <= 0) {
+      throw const AppError(code: 'deposit_amount_required', message: 'כשמקדמה נדרשת, צריך לקבוע את הסכום שלה.', status: 400);
+    }
+    return policyData = next;
+  }
+
+  @override
+  Future<ProjectPolicy> projectPolicy() async {
+    await _enter('projectPolicy');
+    return projectPolicyData;
+  }
+
+  @override
+  Future<ProjectPolicy> updateProjectPolicy(Map<String, Object?> changes) async {
+    calls.add('updateProjectPolicy $changes');
+    final p = projectPolicyData;
+    T? pick<T>(String key, T? old) => changes.containsKey(key) ? changes[key] as T? : old;
+    return projectPolicyData = ProjectPolicy(
+      touchUpPolicy: changes.containsKey('touchUpPolicy') ? fromWire(TouchUpPolicy.values, changes['touchUpPolicy'] as String?) : p.touchUpPolicy,
+      touchUpFreeDays: pick<int>('touchUpFreeDays', p.touchUpFreeDays),
+      depositApplication: changes.containsKey('depositApplication')
+          ? fromWire(DepositApplication.values, changes['depositApplication'] as String?)
+          : p.depositApplication,
+      depositPerSession: changes.containsKey('depositPerSession')
+          ? fromWire(DepositPerSession.values, changes['depositPerSession'] as String?)
+          : p.depositPerSession,
+      healingPeriodDays: pick<int>('healingPeriodDays', p.healingPeriodDays),
+      consultationFollowupDays: pick<int>('consultationFollowupDays', p.consultationFollowupDays),
+      consultationLostAfterDays: pick<int>('consultationLostAfterDays', p.consultationLostAfterDays),
+      inquiryLostAfterDays: pick<int>('inquiryLostAfterDays', p.inquiryLostAfterDays),
+      dormantAfterMonths: pick<int>('dormantAfterMonths', p.dormantAfterMonths),
+      postProjectFeedback: changes.containsKey('postProjectFeedback')
+          ? fromWire(PostProjectFeedback.values, changes['postProjectFeedback'] as String?)
+          : p.postProjectFeedback,
+      easyReviewLink: pick<String>('easyReviewLink', p.easyReviewLink),
+    );
+  }
+
+  @override
+  Future<BotSettings> bot() async {
+    await _enter('bot');
+    return botData;
+  }
+
+  @override
+  Future<BotSettings> updateBot(Map<String, Object?> changes) async {
+    calls.add('updateBot $changes');
+    final b = botData;
+    return botData = BotSettings(
+      enabled: changes['aiEnabled'] as bool? ?? b.enabled,
+      temperature: (changes['temperature'] as num?)?.toDouble() ?? b.temperature,
+      maxTokens: changes.containsKey('maxTokens') ? changes['maxTokens'] as int? : b.maxTokens,
+      instructions: changes.containsKey('systemInstructions') ? changes['systemInstructions'] as String? : b.instructions,
+    );
+  }
+
+  @override
+  Future<WhatsAppOverview> whatsapp({required bool admin}) async {
+    await _enter('whatsapp');
+    return WhatsAppOverview(
+      status: WhatsAppStatus(configured: whatsappConfigured),
+      templates: whatsappConfigured
+          ? const [
+              WhatsAppTemplate(id: 't1', displayName: 'תזכורת לתור', category: 'UTILITY', status: 'APPROVED', bodyText: 'שלום {{1}}'),
+              WhatsAppTemplate(id: 't2', displayName: 'מבצע ישן', category: 'MARKETING', status: 'REJECTED', bodyText: 'מבצע'),
+            ]
+          : const [],
+      details: admin && whatsappConfigured
+          ? const WhatsAppDetails(phoneNumberId: '1012345', businessAccountId: '1098765', hasAccessToken: true, hasAppSecret: true, hasVerifyToken: false)
+          : null,
+      errors: admin && whatsappConfigured
+          ? [WhatsAppError(id: 'e1', source: 'test_connection', message: 'בדיקת החיבור נכשלה', createdAt: DateTime.now())]
+          : const [],
+    );
+  }
+
+  @override
+  Future<WhatsAppTestResult> testWhatsapp() async {
+    await _enter('testWhatsapp');
+    return const WhatsAppTestResult(displayPhoneNumber: '+972 50-123-4567', verifiedName: 'INK MIND');
+  }
+
+  @override
+  Future<List<CalendarConnection>> calendarConnections() async {
+    await _enter('calendar');
+    return [...calendarList];
+  }
+
+  @override
+  Future<String> calendarAuthUrl(String staffId) async {
+    await _enter('calendarAuth');
+    return 'https://accounts.google.test/auth?staff=$staffId';
+  }
+
+  @override
+  Future<void> disconnectCalendar(String staffId) async {
+    calls.add('disconnectCalendar $staffId');
+    calendarList.removeWhere((c) => c.staffId == staffId);
+  }
+
+  @override
+  Future<List<Closure>> closures() async {
+    await _enter('closures');
+    return [...closureList];
+  }
+
+  @override
+  Future<Closure> addClosure({required String date, String? reason, bool recurring = false}) async {
+    calls.add('addClosure $date $reason recurring=$recurring');
+    final c = Closure(id: 'new${++_seq}', date: date, reason: reason, isRecurring: recurring, fromHolidays: false);
+    closureList.add(c);
+    return c;
+  }
+
+  @override
+  Future<List<Closure>> addHolidays(List<Holiday> holidays) async {
+    calls.add('addHolidays ${holidays.map((h) => h.date).join(',')}');
+    final taken = {for (final c in closureList) c.date};
+    final created = [
+      for (final h in holidays)
+        if (!taken.contains(h.date)) Closure(id: 'new${++_seq}', date: h.date, reason: h.hebrew, isRecurring: false, fromHolidays: true),
+    ];
+    closureList.addAll(created);
+    return created;
+  }
+
+  @override
+  Future<Closure> updateClosure(String id, {String? date, String? reason}) async {
+    calls.add('updateClosure $id date=$date reason=$reason');
+    final i = closureList.indexWhere((c) => c.id == id);
+    final old = closureList[i];
+    return closureList[i] = Closure(id: id, date: date ?? old.date, reason: reason ?? old.reason, isRecurring: old.isRecurring, fromHolidays: old.fromHolidays);
+  }
+
+  @override
+  Future<void> removeClosure(String id) async {
+    calls.add('removeClosure $id');
+    closureList.removeWhere((c) => c.id == id);
+  }
+
+  @override
+  Future<List<Holiday>> holidays() async {
+    await _enter('holidays');
+    return const [
+      Holiday(title: 'Rosh Hashana 2099', date: '2099-09-12', hebrew: 'ראש השנה'),
+      Holiday(title: 'Yom Kippur 2099', date: '2099-09-21', hebrew: 'יום כיפור'),
+    ];
+  }
+
+  @override
+  Future<List<FaqEntry>> faq() async {
+    await _enter('faq');
+    return [...faqList];
+  }
+
+  @override
+  Future<FaqEntry> addFaq({required String question, required String answer}) async {
+    calls.add('addFaq $question');
+    final f = FaqEntry(id: 'nf${++_seq}', question: question, answer: answer);
+    faqList.add(f);
+    return f;
+  }
+
+  @override
+  Future<FaqEntry> updateFaq(String id, {required String question, required String answer}) async {
+    calls.add('updateFaq $id');
+    final i = faqList.indexWhere((f) => f.id == id);
+    return faqList[i] = FaqEntry(id: id, question: question, answer: answer);
+  }
+
+  @override
+  Future<void> removeFaq(String id) async {
+    calls.add('removeFaq $id');
+    faqList.removeWhere((f) => f.id == id);
+  }
+}
+
+SettingsViewer viewerOf({StaffRole role = StaffRole.owner}) => SettingsViewer(id: 's1', name: 'דנה כהן', email: 'dana@studio.com', role: role);
+
+/// What the pumped settings area is: where the router currently is, the container and the pushed pages' recorder.
+class SettingsHarness {
+  SettingsHarness(this.container, this.router, this.opener);
+
+  final ProviderContainer container;
+  final GoRouter router;
+  final FakeUrlOpener opener;
+
+  String get location => router.routeInformationProvider.value.uri.toString();
+}
+
+/// Pumps the settings routes on a phone-sized view, in Hebrew, starting at [at]. `/team`, `/closures` and `/faq`
+/// that are not settings pages are stubs or the real page, as in the app.
+Future<SettingsHarness> pumpSettings(
+  WidgetTester tester,
+  FakeSettingsRepository repo, {
+  String at = '/settings',
+  StaffRole role = StaffRole.owner,
+  Size size = const Size(390, 844),
+  bool settle = true,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final opener = FakeUrlOpener();
+  final container = ProviderContainer(
+    overrides: [
+      settingsRepositoryProvider.overrideWithValue(repo),
+      settingsViewerProvider.overrideWithValue(viewerOf(role: role)),
+      urlOpenerProvider.overrideWithValue(opener),
+    ],
+  );
+  addTearDown(container.dispose);
+  final router = GoRouter(
+    initialLocation: at,
+    routes: [
+      settingsRoute(),
+      closuresRoute(),
+      faqRoute(),
+      GoRoute(path: '/team', builder: (_, _) => const Text('team-page')),
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: MaterialApp.router(
+        routerConfig: router,
+        theme: AppTheme.light,
+        locale: const Locale('he'),
+        supportedLocales: const [Locale('he')],
+        localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+      ),
+    ),
+  );
+  if (settle) await settleSettings(tester);
+  return SettingsHarness(container, router, opener);
+}
+
+/// Skeletons pulse forever, so pumpAndSettle would never return: advance a fixed time instead.
+Future<void> settleSettings(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+}

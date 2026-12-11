@@ -1,0 +1,237 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:inkmind_api/inkmind_api.dart';
+
+import '../../../core/api/api_client.dart';
+import '../../../core/api/api_providers.dart';
+import '../../../core/api/problem_mapper.dart';
+import 'settings_models.dart';
+
+/// Everything the settings pages ask the server. The pages never see the generated DTOs.
+///
+/// The generated client leaves out a field that is null, so it can never *clear* a setting. The three PATCH calls that
+/// need to clear one (`project-policy`, `ai`, and the policy's text fields) send a plain map, and the server's "null
+/// clears it" rule applies.
+class SettingsRepository {
+  SettingsRepository(this._client);
+
+  final ApiClient _client;
+
+  InkmindApi get _api => _client.api;
+  SettingsApi get _settings => _api.getSettingsApi();
+
+  // ── studio ──
+
+  Future<StudioInfo> studio() => guard(() async => _studio((await _settings.studioSettingsControllerGet()).data!));
+
+  Future<StudioInfo> renameStudio(String name) =>
+      guard(() async => _studio((await _settings.studioSettingsControllerUpdate(updateStudioSettingsDto: UpdateStudioSettingsDto(studioName: name))).data!));
+
+  Future<StudioInfo> removeLogo() => guard(() async => _studio((await _settings.studioSettingsControllerRemoveLogo()).data!));
+
+  static StudioInfo _studio(StudioSettingsDtoOutput s) => StudioInfo(name: s.studioName, timezone: s.timezone, currency: s.currency, logoUrl: s.logoUrl);
+
+  // ── policy ──
+
+  Future<StudioPolicy> policy() => guard(() async => _policy((await _settings.policyControllerGet()).data!));
+
+  /// Saves only the fields given. A text field given as `''` is cleared on the server.
+  Future<StudioPolicy> updatePolicy({
+    String? paymentInstructions,
+    String? reviewLink,
+    int? cancellationCutoffHours,
+    String? healthDeclarationFormUrl,
+    int? healthDeclarationValidityMonths,
+    bool? depositRequired,
+    int? depositAmount,
+  }) => guard(
+    () async => _policy(
+      (await _settings.policyControllerUpdate(
+        updatePolicySettingsDto: UpdatePolicySettingsDto(
+          paymentInstructions: paymentInstructions,
+          reviewLink: reviewLink,
+          cancellationCutoffHours: cancellationCutoffHours,
+          healthDeclarationFormUrl: healthDeclarationFormUrl,
+          healthDeclarationValidityMonths: healthDeclarationValidityMonths,
+          depositRequired: depositRequired,
+          depositAmount: depositAmount,
+        ),
+      )).data!,
+    ),
+  );
+
+  static StudioPolicy _policy(PolicySettingsDtoOutput p) => StudioPolicy(
+    paymentInstructions: p.paymentInstructions,
+    reviewLink: p.reviewLink,
+    cancellationCutoffHours: p.cancellationCutoffHours,
+    healthDeclarationFormUrl: p.healthDeclarationFormUrl,
+    healthDeclarationValidityMonths: p.healthDeclarationValidityMonths,
+    depositRequired: p.depositRequired,
+    depositAmount: p.depositAmount,
+  );
+
+  // ── project policy ──
+
+  Future<ProjectPolicy> projectPolicy() => guard(() async => _projectPolicy((await _settings.projectPolicyControllerGet()).data!));
+
+  /// [changes] holds only what changed; a null value clears that decision.
+  Future<ProjectPolicy> updateProjectPolicy(Map<String, Object?> changes) => guard(() async {
+    final response = await _client.dio.patch<Object?>('/v1/settings/project-policy', data: changes);
+    return _projectPolicy(ProjectPolicySettingsDtoOutput.fromJson(Map<String, dynamic>.from(response.data! as Map)));
+  });
+
+  static ProjectPolicy _projectPolicy(ProjectPolicySettingsDtoOutput p) => ProjectPolicy(
+    touchUpPolicy: fromWire(TouchUpPolicy.values, p.touchUpPolicy?.value),
+    touchUpFreeDays: p.touchUpFreeDays,
+    depositApplication: fromWire(DepositApplication.values, p.depositApplication?.value),
+    depositPerSession: fromWire(DepositPerSession.values, p.depositPerSession?.value),
+    healingPeriodDays: p.healingPeriodDays,
+    consultationFollowupDays: p.consultationFollowupDays,
+    consultationLostAfterDays: p.consultationLostAfterDays,
+    inquiryLostAfterDays: p.inquiryLostAfterDays,
+    dormantAfterMonths: p.dormantAfterMonths,
+    postProjectFeedback: fromWire(PostProjectFeedback.values, p.postProjectFeedback?.value),
+    easyReviewLink: p.easyReviewLink,
+  );
+
+  // ── bot ──
+
+  Future<BotSettings> bot() => guard(() async => _bot((await _settings.aiSettingsControllerGet()).data!));
+
+  /// [changes] holds only what changed (`aiEnabled`, `temperature`, `maxTokens` (null = default), `systemInstructions`).
+  Future<BotSettings> updateBot(Map<String, Object?> changes) => guard(() async {
+    final response = await _client.dio.patch<Object?>('/v1/settings/ai', data: changes);
+    return _bot(AiSettingsDtoOutput.fromJson(Map<String, dynamic>.from(response.data! as Map)));
+  });
+
+  static BotSettings _bot(AiSettingsDtoOutput s) =>
+      BotSettings(enabled: s.aiEnabled, temperature: s.temperature.toDouble(), maxTokens: s.maxTokens, instructions: s.systemInstructions);
+
+  // ── WhatsApp ──
+
+  /// What anyone may read (is the line connected, which templates are approved) plus, for admins, the diagnostics.
+  /// A failure of the diagnostics alone does not fail the page.
+  Future<WhatsAppOverview> whatsapp({required bool admin}) => guard(() async {
+    final api = _api.getWhatsappApi();
+    final status = (await api.whatsAppStaffControllerStatus()).data!;
+    final templates = (await api.whatsAppStaffControllerList()).data!.templates;
+    WhatsAppDetails? details;
+    var errors = <WhatsAppError>[];
+    if (admin) {
+      try {
+        final d = (await api.whatsAppDiagnosticsControllerSettings()).data!;
+        details = WhatsAppDetails(
+          phoneNumberId: d.phoneNumberId,
+          businessAccountId: d.businessAccountId,
+          hasAccessToken: d.hasAccessToken,
+          hasAppSecret: d.hasAppSecret,
+          hasVerifyToken: d.hasVerifyToken,
+        );
+        errors = [
+          for (final e in (await api.whatsAppDiagnosticsControllerErrorLog()).data!)
+            WhatsAppError(id: e.id, source: e.source_.value, message: e.message, createdAt: e.createdAt),
+        ];
+      } catch (_) {
+        // Diagnostics are a detail of the page.
+      }
+    }
+    return WhatsAppOverview(
+      status: WhatsAppStatus(configured: status.configured),
+      templates: [
+        for (final t in templates) WhatsAppTemplate(id: t.id, displayName: t.displayName, category: t.category, status: t.status, bodyText: t.bodyText),
+      ],
+      details: details,
+      errors: errors,
+    );
+  });
+
+  /// A live check against Meta. Fails with the server's message (`whatsapp_not_configured`, `whatsapp_connection_failed`).
+  Future<WhatsAppTestResult> testWhatsapp() => guard(() async {
+    final r = (await _api.getWhatsappApi().whatsAppDiagnosticsControllerTestConnection()).data!;
+    return WhatsAppTestResult(displayPhoneNumber: r.displayPhoneNumber, verifiedName: r.verifiedName);
+  });
+
+  // ── Google Calendar ──
+
+  Future<List<CalendarConnection>> calendarConnections() => guard(() async {
+    final all = (await _api.getGoogleCalendarApi().googleCalendarControllerConnections()).data!;
+    return [for (final c in all) CalendarConnection(staffId: c.staffId, staffName: c.staffName, email: c.email, connectedAt: c.connectedAt)];
+  });
+
+  /// The Google page the member approves access on. Opening it is the caller's job. Fails with `google_not_configured` while the server has no Google credentials.
+  Future<String> calendarAuthUrl(String staffId) =>
+      guard(() async => (await _api.getGoogleCalendarApi().googleCalendarControllerConnect(staffId: staffId)).data!.authUrl);
+
+  Future<void> disconnectCalendar(String staffId) => guard(() async => _api.getGoogleCalendarApi().googleCalendarControllerDisconnect(staffId: staffId));
+
+  // ── closures ──
+
+  Future<List<Closure>> closures() => guard(() async => [for (final c in (await _api.getClosuresApi().closuresControllerList()).data!) _closure(c)]);
+
+  Future<Closure> addClosure({required String date, String? reason, bool recurring = false}) => guard(
+    () async => _closure(
+      (await _api.getClosuresApi().closuresControllerCreate(
+        createClosureDto: CreateClosureDto(date: date, reason: reason, isRecurring: recurring),
+      )).data!,
+    ),
+  );
+
+  /// Only the closures that were new; ones that exist already are skipped by the server.
+  Future<List<Closure>> addHolidays(List<Holiday> holidays) => guard(() async {
+    final created = (await _api.getClosuresApi().closuresControllerCreateMany(
+      createClosuresBatchDto: CreateClosuresBatchDto(
+        items: [
+          for (final h in holidays)
+            CreateClosuresBatchDtoItemsInner(date: h.date, reason: h.hebrew, isRecurring: false, source_: CreateClosuresBatchDtoItemsInnerSource_Enum.hebcal),
+        ],
+      ),
+    )).data!;
+    return [for (final c in created) _closure(c)];
+  });
+
+  Future<Closure> updateClosure(String id, {String? date, String? reason}) => guard(
+    () async => _closure(
+      (await _api.getClosuresApi().closuresControllerUpdate(
+        id: id,
+        updateClosureDto: UpdateClosureDto(date: date, reason: reason),
+      )).data!,
+    ),
+  );
+
+  Future<void> removeClosure(String id) => guard(() async => _api.getClosuresApi().closuresControllerRemove(id: id));
+
+  /// Jewish holidays for the next years (Hebcal). Fails with 502 when the source is down.
+  Future<List<Holiday>> holidays() => guard(() async {
+    final all = (await _api.getClosuresApi().closuresControllerHolidays()).data!;
+    return [for (final h in all) Holiday(title: h.title, date: h.date, hebrew: h.hebrew)];
+  });
+
+  static Closure _closure(ClosureDtoOutput c) =>
+      Closure(id: c.id, date: c.date, reason: c.reason, isRecurring: c.isRecurring, fromHolidays: c.source_ == ClosureDtoOutputSource_Enum.hebcal);
+
+  // ── FAQ ──
+
+  Future<List<FaqEntry>> faq() => guard(() async => [for (final f in (await _api.getFaqApi().faqControllerList()).data!) _faq(f)]);
+
+  Future<FaqEntry> addFaq({required String question, required String answer}) => guard(
+    () async => _faq(
+      (await _api.getFaqApi().faqControllerCreate(
+        faqInputDto: FaqInputDto(question: question, answer: answer),
+      )).data!,
+    ),
+  );
+
+  Future<FaqEntry> updateFaq(String id, {required String question, required String answer}) => guard(
+    () async => _faq(
+      (await _api.getFaqApi().faqControllerUpdate(
+        id: id,
+        faqInputDto: FaqInputDto(question: question, answer: answer),
+      )).data!,
+    ),
+  );
+
+  Future<void> removeFaq(String id) => guard(() async => _api.getFaqApi().faqControllerRemove(id: id));
+
+  static FaqEntry _faq(FaqDtoOutput f) => FaqEntry(id: f.id, question: f.question, answer: f.answer);
+}
+
+final settingsRepositoryProvider = Provider<SettingsRepository>((ref) => SettingsRepository(ref.watch(apiClientProvider)));

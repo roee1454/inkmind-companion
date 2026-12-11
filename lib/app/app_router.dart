@@ -11,9 +11,9 @@ import '../features/auth/screens/setup_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/destinations.dart';
+import '../features/settings/settings_routes.dart';
 import '../features/shell/widgets/destination_page.dart';
 import '../playground/playground_screen.dart';
-import '../ui/ui.dart';
 import '../core/routing/app_facts.dart';
 import 'splash_screen.dart';
 import 'theme_mode.dart';
@@ -70,16 +70,12 @@ class _Playground extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => PlaygroundScreen(themeMode: ref.watch(themeModeProvider));
 }
 
-GoRoute _page(Destination d) => GoRoute(
-  path: d.path,
-  builder: (_, _) => DestinationPage(
-    destination: d,
-    // Sign-out lives on the settings page until it has real content.
-    children: d.path == Paths.settings
-        ? [Consumer(builder: (context, ref, _) => AppButton(label: 'התנתקות', style: AppButtonStyle.secondary, onPressed: ref.read(sessionProvider.notifier).logout))]
-        : const [],
-  ),
-);
+GoRoute _page(Destination d) => switch (d.path) {
+  Paths.settings => settingsRoute(),
+  Paths.closures => closuresRoute(),
+  Paths.faq => faqRoute(),
+  _ => GoRoute(path: d.path, builder: (_, _) => DestinationPage(destination: d)),
+};
 
 const _utilityPaths = {
   '/',

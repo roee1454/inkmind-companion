@@ -6,26 +6,35 @@ import 'package:companion/features/auth/data/account_repository.dart';
 import 'package:companion/core/platform/url_opener.dart';
 import 'package:companion/core/studio/studio_repository.dart';
 import 'package:companion/features/onboarding/data/onboarding_repository.dart';
+import 'package:companion/features/settings/data/settings_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../features/settings/settings_support.dart';
 import 'fakes.dart';
 
 class TestApp {
-  TestApp({FakeAuthRepository? auth, FakeAccountRepository? accounts, FakeStudioRepository? studio, FakeOnboardingRepository? onboarding, FakeUrlOpener? opener, TokenStore? store})
-    : auth = auth ?? FakeAuthRepository(),
-      accounts = accounts ?? FakeAccountRepository(),
-      studio = studio ?? FakeStudioRepository(),
-      onboarding = onboarding ?? FakeOnboardingRepository(),
-      opener = opener ?? FakeUrlOpener(),
-      store = store ?? MemoryTokenStore() {
+  TestApp({
+    FakeAuthRepository? auth,
+    FakeAccountRepository? accounts,
+    FakeStudioRepository? studio,
+    FakeOnboardingRepository? onboarding,
+    FakeUrlOpener? opener,
+    TokenStore? store,
+  }) : auth = auth ?? FakeAuthRepository(),
+       accounts = accounts ?? FakeAccountRepository(),
+       studio = studio ?? FakeStudioRepository(),
+       onboarding = onboarding ?? FakeOnboardingRepository(),
+       opener = opener ?? FakeUrlOpener(),
+       store = store ?? MemoryTokenStore() {
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(this.auth),
         accountRepositoryProvider.overrideWithValue(this.accounts),
         studioRepositoryProvider.overrideWithValue(this.studio),
         onboardingRepositoryProvider.overrideWithValue(this.onboarding),
+        settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
         urlOpenerProvider.overrideWithValue(this.opener),
         tokenStoreProvider.overrideWithValue(this.store),
       ],
