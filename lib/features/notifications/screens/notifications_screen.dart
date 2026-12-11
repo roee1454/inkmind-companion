@@ -145,12 +145,13 @@ class NotificationsScreen extends ConsumerWidget {
       final groups = groupByDay(state!.items, now);
       final rows = <Widget>[
         for (final (group, items) in groups) ...[
-          DayHeader(group),
-          for (final n in items)
+          DayHeader(group, unread: items.where((n) => !n.read).length),
+          for (final (i, n) in items.indexed)
             NotificationRow(
               key: ValueKey(n.id),
               notification: n,
               now: now,
+              showDivider: i < items.length - 1,
               onTap: () => _open(context, ref, n),
               onMenu: () => _menu(context, ref, n),
             ),

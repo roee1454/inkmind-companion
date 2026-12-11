@@ -5,37 +5,50 @@ import '../../../ui/ui.dart';
 import '../data/notification_models.dart';
 import '../logic/notification_format.dart';
 
-/// The round icon of a system notification, coloured by its tone.
+/// The glyph of a system notification: what it is about (taken from where it leads), or its tone when it leads nowhere.
+IconData notificationGlyph(NotificationType type, String? link) {
+  final path = (link ?? '').split('?').first;
+  bool under(String root) => path == root || path.startsWith('$root/');
+  if (under('/calendar')) return AppIcons.calendar;
+  if (under('/payments')) return AppIcons.wallet;
+  if (under('/conversations') || under('/chats')) return AppIcons.chat;
+  if (under('/customers')) return AppIcons.users;
+  if (under('/projects')) return AppIcons.folder;
+  if (under('/team')) return AppIcons.team;
+  if (under('/closures')) return AppIcons.closures;
+  if (path == '/settings/ai' || path == '/settings/bot') return AppIcons.bot;
+  if (under('/settings')) return AppIcons.settings;
+  return switch (type) {
+    NotificationType.success => AppIcons.check,
+    NotificationType.warning || NotificationType.error => AppIcons.alertCircle,
+    NotificationType.info => AppIcons.info,
+  };
+}
+
+/// The tile of a system notification. A customer is a circle with initials; the system is a rounded square, so the
+/// two kinds read apart at a glance. Its colour is the tone, its glyph is what the notification is about.
 class NotificationIcon extends StatelessWidget {
-  const NotificationIcon(this.type, {super.key});
+  const NotificationIcon(this.type, {super.key, this.link});
   final NotificationType type;
+  final String? link;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final (IconData icon, Color bg, Color fg) = switch (type) {
-      NotificationType.info => (AppIcons.info, c.bgAccentSubtle, c.textLink),
-      NotificationType.success => (
-        AppIcons.check,
-        c.bgSuccessSubtle,
-        c.textSuccess,
-      ),
-      NotificationType.warning => (
-        AppIcons.alertCircle,
-        c.bgWarningSubtle,
-        c.textWarning,
-      ),
-      NotificationType.error => (
-        AppIcons.alertCircle,
-        c.bgDangerSubtle,
-        c.textDanger,
-      ),
+    final (Color bg, Color fg) = switch (type) {
+      NotificationType.info => (c.bgAccentSubtle, c.textLink),
+      NotificationType.success => (c.bgSuccessSubtle, c.textSuccess),
+      NotificationType.warning => (c.bgWarningSubtle, c.textWarning),
+      NotificationType.error => (c.bgDangerSubtle, c.textDanger),
     };
     return Container(
-      width: 32,
-      height: 32,
-      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      child: Icon(icon, size: 18, color: fg),
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: Radii.circular(Radii.md),
+      ),
+      child: Icon(notificationGlyph(type, link), size: 20, color: fg),
     );
   }
 }
@@ -48,8 +61,9 @@ String notificationTypeLabel(NotificationType t) => switch (t) {
   NotificationType.error => 'שגיאה',
 };
 
-/// One row: who or what (avatar for a customer's message, tone icon for the system), title, text, time and an unread dot.
-/// Tapping opens what the notification is about; the menu button offers mark-as-read and delete.
+/// One row: who or what (avatar for a customer's message, a tile for the system), title, text and time. An unread row has
+/// a dot on its picture, a bold title and a blue time; a read one steps back. Tapping opens what the notification is
+/// about; the menu button offers mark-as-read and delete.
 class NotificationRow extends StatelessWidget {
   const NotificationRow({
     super.key,
@@ -57,12 +71,18 @@ class NotificationRow extends StatelessWidget {
     required this.now,
     required this.onTap,
     required this.onMenu,
+    this.showDivider = true,
   });
 
   final AppNotification notification;
   final DateTime now;
   final VoidCallback onTap;
   final VoidCallback onMenu;
+
+  /// The hairline under the row, which starts under the text, not under the picture. Off for the last row of a day.
+  final bool showDivider;
+
+  static const double _picture = 40;
 
   @override
   Widget build(BuildContext context) {
@@ -74,54 +94,115 @@ class NotificationRow extends StatelessWidget {
       borderRadius: Radii.none,
       semanticLabel: '${unread ? 'לא נקראה. ' : ''}${n.title}. ${n.message}',
       builder: (_, pressed) => Container(
-        padding: const EdgeInsetsDirectional.only(start: Space.lg, end: Space.xs, top: 10, bottom: 10),
-        decoration: BoxDecoration(
-          color: pressed ? c.bgSubtle : (unread ? c.bgAccentSubtle.withValues(alpha: 0.28) : c.bgSurface),
-          border: Border(top: BorderSide(color: c.borderDefault)),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        color: pressed ? c.bgSubtle : c.bgSurface,
+        child: Stack(
           children: [
-            n.isWhatsApp ? AppAvatar(initials: _initials(n.title), size: AvatarSize.small) : NotificationIcon(n.type),
-            const SizedBox(width: Space.md),
-            Expanded(
-              child: Column(
+            Padding(
+              padding: const EdgeInsetsDirectional.only(
+                start: Space.lg,
+                end: Space.xs,
+                top: Space.md,
+                bottom: Space.md,
+              ),
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
+                  Stack(
+                    clipBehavior: Clip.none,
                     children: [
-                      if (unread) ...[
-                        Container(width: 6, height: 6, decoration: BoxDecoration(color: c.actionPrimary, shape: BoxShape.circle)),
-                        const SizedBox(width: 6),
-                      ],
-                      Expanded(
-                        child: Text(
-                          n.title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.labelMedium.copyWith(color: c.textPrimary, fontWeight: unread ? FontWeight.w700 : FontWeight.w500),
+                      n.isWhatsApp
+                          ? AppAvatar(
+                              initials: _initials(n.title),
+                              size: AvatarSize.medium,
+                            )
+                          : NotificationIcon(n.type, link: n.link),
+                      if (unread)
+                        PositionedDirectional(
+                          end: -2,
+                          top: -2,
+                          child: Container(
+                            width: 12,
+                            height: 12,
+                            decoration: BoxDecoration(
+                              color: c.textLink,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: c.bgSurface, width: 2),
+                            ),
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: Space.sm),
-                      Text(notificationTime(n.createdAt, now), style: AppText.caption.copyWith(color: c.textTertiary)),
                     ],
                   ),
-                  const SizedBox(height: 1),
-                  Text(
-                    n.message,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary, height: 1.35),
+                  const SizedBox(width: Space.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                n.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.labelMedium.copyWith(
+                                  color: unread
+                                      ? c.textPrimary
+                                      : c.textSecondary,
+                                  fontWeight: unread
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: Space.sm),
+                            Text(
+                              notificationTime(n.createdAt, now),
+                              style: AppText.caption.copyWith(
+                                color: unread ? c.textLink : c.textTertiary,
+                                fontWeight: unread
+                                    ? FontWeight.w600
+                                    : FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
+                        Text(
+                          n.message,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.bodySmall.copyWith(
+                            color: unread ? c.textPrimary : c.textSecondary,
+                            height: 1.35,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Pressable(
+                    onTap: onMenu,
+                    borderRadius: Radii.full,
+                    semanticLabel: 'פעולות להתראה',
+                    builder: (_, _) => SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: Icon(
+                        AppIcons.more,
+                        size: 18,
+                        color: c.iconSecondary,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
-            Pressable(
-              onTap: onMenu,
-              borderRadius: Radii.full,
-              semanticLabel: 'פעולות להתראה',
-              builder: (_, _) => SizedBox(width: 36, height: 36, child: Icon(AppIcons.more, size: 18, color: c.iconSecondary)),
-            ),
+            if (showDivider)
+              PositionedDirectional(
+                start: Space.lg + _picture + Space.md,
+                end: 0,
+                bottom: 0,
+                height: 1,
+                child: ColoredBox(color: c.borderDefault),
+              ),
           ],
         ),
       ),
@@ -143,10 +224,11 @@ class NotificationRow extends StatelessWidget {
   }
 }
 
-/// "היום" / "אתמול" / ... above a day's rows.
+/// "היום" / "אתמול" / ... above a day's rows, with how many of them are still unread.
 class DayHeader extends StatelessWidget {
-  const DayHeader(this.group, {super.key});
+  const DayHeader(this.group, {super.key, this.unread = 0});
   final DayGroup group;
+  final int unread;
 
   @override
   Widget build(BuildContext context) {
@@ -154,15 +236,29 @@ class DayHeader extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: c.bgCanvas,
-      padding: const EdgeInsets.fromLTRB(
+      padding: const EdgeInsetsDirectional.fromSTEB(
         Space.lg,
-        Space.md,
+        Space.lg,
         Space.lg,
         Space.sm,
       ),
-      child: Text(
-        group.label,
-        style: AppText.labelMedium.copyWith(color: c.textSecondary),
+      child: Row(
+        children: [
+          Text(
+            group.label,
+            style: AppText.labelMedium.copyWith(color: c.textPrimary),
+          ),
+          if (unread > 0) ...[
+            const SizedBox(width: Space.sm),
+            Text(
+              unread == 1 ? 'אחת חדשה' : '$unread חדשות',
+              style: AppText.caption.copyWith(
+                color: c.textLink,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }
