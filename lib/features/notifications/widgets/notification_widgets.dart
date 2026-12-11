@@ -32,10 +32,10 @@ class NotificationIcon extends StatelessWidget {
       ),
     };
     return Container(
-      width: 40,
-      height: 40,
+      width: 32,
+      height: 32,
       decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      child: Icon(icon, size: 20, color: fg),
+      child: Icon(icon, size: 18, color: fg),
     );
   }
 }
@@ -74,26 +74,15 @@ class NotificationRow extends StatelessWidget {
       borderRadius: Radii.none,
       semanticLabel: '${unread ? 'לא נקראה. ' : ''}${n.title}. ${n.message}',
       builder: (_, pressed) => Container(
-        padding: const EdgeInsetsDirectional.only(
-          start: Space.lg,
-          end: Space.xs,
-          top: Space.md,
-          bottom: Space.md,
-        ),
+        padding: const EdgeInsetsDirectional.only(start: Space.lg, end: Space.xs, top: 10, bottom: 10),
         decoration: BoxDecoration(
-          color: pressed
-              ? c.bgSubtle
-              : (unread
-                    ? c.bgAccentSubtle.withValues(alpha: 0.45)
-                    : c.bgSurface),
+          color: pressed ? c.bgSubtle : (unread ? c.bgAccentSubtle.withValues(alpha: 0.28) : c.bgSurface),
           border: Border(top: BorderSide(color: c.borderDefault)),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            n.isWhatsApp
-                ? AppAvatar(initials: _initials(n.title))
-                : NotificationIcon(n.type),
+            n.isWhatsApp ? AppAvatar(initials: _initials(n.title), size: AvatarSize.small) : NotificationIcon(n.type),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(
@@ -101,59 +90,37 @@ class NotificationRow extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      if (unread) ...[
+                        Container(width: 6, height: 6, decoration: BoxDecoration(color: c.actionPrimary, shape: BoxShape.circle)),
+                        const SizedBox(width: 6),
+                      ],
                       Expanded(
                         child: Text(
                           n.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppText.labelLarge.copyWith(
-                            color: c.textPrimary,
-                            fontWeight: unread ? FontWeight.w700 : null,
-                          ),
+                          style: AppText.labelMedium.copyWith(color: c.textPrimary, fontWeight: unread ? FontWeight.w700 : FontWeight.w500),
                         ),
                       ),
                       const SizedBox(width: Space.sm),
-                      Text(
-                        notificationTime(n.createdAt, now),
-                        style: AppText.caption.copyWith(
-                          color: unread ? c.textBrand : c.textTertiary,
-                        ),
-                      ),
+                      Text(notificationTime(n.createdAt, now), style: AppText.caption.copyWith(color: c.textTertiary)),
                     ],
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 1),
                   Text(
                     n.message,
-                    maxLines: 3,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.bodySmall.copyWith(
-                      color: unread ? c.textPrimary : c.textSecondary,
-                    ),
+                    style: AppText.bodySmall.copyWith(color: c.textSecondary, height: 1.35),
                   ),
                 ],
               ),
             ),
-            SizedBox(
-              width: Sizes.controlSm,
-              child: Column(
-                children: [
-                  AppIconButton(
-                    icon: AppIcons.more,
-                    onPressed: onMenu,
-                    semanticLabel: 'פעולות להתראה',
-                  ),
-                  if (unread)
-                    Container(
-                      width: 8,
-                      height: 8,
-                      margin: const EdgeInsets.only(top: 2),
-                      decoration: BoxDecoration(
-                        color: c.actionPrimary,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                ],
-              ),
+            Pressable(
+              onTap: onMenu,
+              borderRadius: Radii.full,
+              semanticLabel: 'פעולות להתראה',
+              builder: (_, _) => SizedBox(width: 36, height: 36, child: Icon(AppIcons.more, size: 18, color: c.iconSecondary)),
             ),
           ],
         ),
