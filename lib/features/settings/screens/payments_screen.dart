@@ -16,7 +16,6 @@ class PaymentsScreen extends ConsumerWidget {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
     return SettingsPageFrame(
       title: 'תשלום ומקדמה',
-      notice: admin ? null : const ReadOnlyNotice(),
       body: SectionView<StudioPolicy>(
         value: ref.watch(policyProvider),
         onRetry: ref.read(policyProvider.notifier).retry,
@@ -71,6 +70,10 @@ class _PaymentsFormState extends ConsumerState<PaymentsForm> with SubmitMixin {
   Widget build(BuildContext context) {
     final enabled = widget.canEdit && !busy;
     return SettingsForm(
+      readOnly: !widget.canEdit,
+      dirty: _dirty,
+      busy: busy,
+      onSave: widget.canEdit ? _save : null,
       children: [
         ?errorBanner,
         AppTextArea(
@@ -111,7 +114,6 @@ class _PaymentsFormState extends ConsumerState<PaymentsForm> with SubmitMixin {
               clearError('depositAmount');
             }),
           ),
-        if (widget.canEdit) SaveButton(dirty: _dirty, busy: busy, onSave: _save),
       ],
     );
   }

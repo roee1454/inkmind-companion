@@ -9,6 +9,7 @@ import 'package:companion/features/settings/data/settings_repository.dart';
 import 'package:companion/features/settings/settings_routes.dart';
 import 'package:companion/features/settings/state/settings_state.dart';
 import 'package:companion/theme/app_theme.dart';
+import 'package:companion/ui/ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -401,4 +402,10 @@ Future<void> settleSettings(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
+}
+
+/// The save bar slides in once a field changed; this waits for it and presses "save".
+Future<void> tapSave(WidgetTester tester) async {
+  await tester.pump(const Duration(milliseconds: 300));
+  await tester.tap(find.widgetWithText(AppButton, 'שמירה'));
 }

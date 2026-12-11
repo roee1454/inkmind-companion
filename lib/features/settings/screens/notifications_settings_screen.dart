@@ -57,9 +57,12 @@ class _NotificationsSettingsScreenState extends ConsumerState<NotificationsSetti
         builder: (context, status) => SettingsForm(
           children: [
             _StatusCard(status: status, busy: _busy, onEnable: _enable, onOpenSettings: _openSettings),
-            Text(
-              'ההרשאה נקבעת לכל מכשיר ודפדפן בנפרד: כדי לקבל התראות גם בטלפון וגם במחשב, מפעילים אותה בכל אחד מהם.',
-              style: AppText.bodySmall.copyWith(color: context.colors.textSecondary),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+              child: Text(
+                'ההרשאה נקבעת לכל מכשיר ודפדפן בנפרד: כדי לקבל התראות גם בטלפון וגם במחשב, מפעילים אותה בכל אחד מהם.',
+                style: AppText.bodySmall.copyWith(color: context.colors.textSecondary),
+              ),
             ),
           ],
         ),
@@ -96,9 +99,7 @@ class _StatusCard extends StatelessWidget {
       NotificationPermission.unsupported => ('המכשיר הזה לא תומך בהתראות', 'הדפדפן או המכשיר לא מאפשרים להציג התראות מהאפליקציה.'),
     };
     final canOpenSettings = status == NotificationPermission.blocked && !kIsWeb;
-    return Container(
-      padding: const EdgeInsets.all(Space.lg),
-      decoration: BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.lg), border: Border.all(color: c.borderDefault)),
+    return SettingsCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.md,
@@ -108,17 +109,21 @@ class _StatusCard extends StatelessWidget {
               Container(
                 width: Sizes.controlSm,
                 height: Sizes.controlSm,
-                decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-                child: Icon(AppIcons.bell, size: 20, color: c.textBrand),
+                decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
+                child: Icon(AppIcons.bell, size: 20, color: c.iconSecondary),
               ),
               const SizedBox(width: Space.md),
-              Expanded(child: Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary))),
+              Expanded(
+                child: Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
+              ),
               if (badge != null) ...[const SizedBox(width: Space.sm), StatusBadge(label: badge.label, tone: badge.tone, dot: false)],
             ],
           ),
           Text(text, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-          if (status == NotificationPermission.undecided) AppButton(label: 'הפעלת התראות', icon: AppIcons.bell, expand: true, loading: busy, onPressed: onEnable),
-          if (canOpenSettings) AppButton(label: 'פתיחת הגדרות המכשיר', style: AppButtonStyle.secondary, icon: AppIcons.settings, expand: true, onPressed: onOpenSettings),
+          if (status == NotificationPermission.undecided)
+            AppButton(label: 'הפעלת התראות', icon: AppIcons.bell, expand: true, loading: busy, onPressed: onEnable),
+          if (canOpenSettings)
+            AppButton(label: 'פתיחת הגדרות המכשיר', style: AppButtonStyle.secondary, icon: AppIcons.settings, expand: true, onPressed: onOpenSettings),
         ],
       ),
     );

@@ -30,7 +30,7 @@ class AppTopBar extends StatefulWidget {
     required this.onChanged,
     this.actions = const [],
     this.search,
-    this.leading,
+    this.onBack,
     this.notice,
     this.below,
     this.maxWidth,
@@ -45,8 +45,13 @@ class AppTopBar extends StatefulWidget {
 
   final TopBarSearch? search;
 
-  /// Before the tabs, for a page that is one level down: its back button. Such a page has a single tab, its name.
-  final Widget? leading;
+  /// For a page that is one level down: shows the back button before the tabs (such a page has a single tab, its name) and
+  /// owns what "back" does, for the button and for the system back (Android back, the browser's) alike.
+  ///
+  /// When the page has something under it in its navigator, the system back is left alone and pops as usual; when it has
+  /// nothing (opened by address), the system back runs [onBack] too, so it goes where the button goes instead of leaving
+  /// the app.
+  final VoidCallback? onBack;
 
   /// A bar above the row.
   final Widget? notice;
@@ -87,7 +92,12 @@ class _AppTopBarState extends State<AppTopBar> {
           height: AppTopBar.height,
           child: Row(
             children: [
-              if (widget.leading != null) Padding(padding: const EdgeInsetsDirectional.only(start: Space.xs), child: widget.leading),
+              if (widget.onBack != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: Space.xs),
+                  // chevron_left mirrors itself in right-to-left, so it points to the start of the line: back.
+                  child: AppIconButton(icon: AppIcons.chevronLeft, onPressed: widget.onBack, semanticLabel: 'חזרה'),
+                ),
               Expanded(
                 child: SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
@@ -133,13 +143,26 @@ class _AppTopBarState extends State<AppTopBar> {
         child: ConstrainedBox(constraints: BoxConstraints(maxWidth: widget.maxWidth!), child: bar),
       );
     }
-    return DecoratedBox(
+    Widget surface = DecoratedBox(
       decoration: BoxDecoration(
         color: c.bgSurface,
         border: Border(bottom: BorderSide(color: c.borderDefault)),
       ),
       child: SafeArea(bottom: false, child: bar),
     );
+    final onBack = widget.onBack;
+    if (onBack != null) {
+      // The system back (Android back, the browser's) goes where the button goes when the page has nothing under it to
+      // pop to; otherwise the navigator pops as usual, with its own transition.
+      surface = PopScope(
+        canPop: Navigator.canPop(context),
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) onBack();
+        },
+        child: surface,
+      );
+    }
+    return surface;
   }
 }
 

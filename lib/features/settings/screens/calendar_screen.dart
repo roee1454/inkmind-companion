@@ -128,10 +128,10 @@ class CalendarView extends StatelessWidget {
     };
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(0, Space.sm, 0, Space.xxl),
+      padding: const EdgeInsets.only(bottom: Space.xxl),
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
           child: IntegrationCard(
             icon: AppIcons.calendar,
             title: 'היומן שלי',
@@ -144,29 +144,36 @@ class CalendarView extends StatelessWidget {
         ),
         if (status == IntegrationStatus.connected)
           Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
-            child: Text('ניתוק מפסיק את הסנכרון ומבטל את ההרשאה שנתת לגוגל.', style: AppText.bodySmall.copyWith(color: c.textTertiary)),
+            padding: const EdgeInsets.fromLTRB(Space.lg + Space.xs, Space.sm, Space.lg, 0),
+            child: Text('ניתוק מפסיק את הסנכרון ומבטל את ההרשאה שנתת לגוגל.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
           ),
-        if (onDisconnectOther != null) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.xs),
-            child: SectionHeader(title: others.isEmpty ? 'יומנים של הצוות' : 'יומנים של הצוות · ${others.length}'),
-          ),
+        if (onDisconnectOther != null)
           if (others.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-              child: Text('אף איש צוות אחר עוד לא חיבר יומן.', style: AppText.bodyMedium.copyWith(color: c.textTertiary)),
+              padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.xs,
+                children: [
+                  const SectionHeader(title: 'יומנים של הצוות'),
+                  Text('אף איש צוות אחר עוד לא חיבר יומן.', style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+                ],
+              ),
             )
           else
-            for (var i = 0; i < others.length; i++)
-              AppListRow(
-                title: others[i].staffName ?? others[i].email ?? '',
-                subtitle: 'מחובר מאז ${fullDate(others[i].connectedAt)}',
-                showDivider: i < others.length - 1,
-                leading: AppAvatar(initials: initialsOf(others[i].staffName ?? others[i].email ?? '')),
-                trailing: AppButton(label: 'ניתוק', style: AppButtonStyle.tertiary, size: AppButtonSize.small, onPressed: () => onDisconnectOther!(others[i])),
-              ),
-        ],
+            SettingsGroup(
+              title: 'יומנים של הצוות · ${others.length}',
+              children: [
+                for (final o in others)
+                  AppListRow(
+                    title: o.staffName ?? o.email ?? '',
+                    subtitle: 'מחובר מאז ${fullDate(o.connectedAt)}',
+                    showDivider: false,
+                    leading: AppAvatar(initials: initialsOf(o.staffName ?? o.email ?? '')),
+                    trailing: AppButton(label: 'ניתוק', style: AppButtonStyle.tertiary, size: AppButtonSize.small, onPressed: () => onDisconnectOther!(o)),
+                  ),
+              ],
+            ),
       ],
     );
   }

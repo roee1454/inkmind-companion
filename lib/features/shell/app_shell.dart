@@ -25,7 +25,7 @@ class AppShell extends ConsumerWidget {
     final current = destinationFor(location);
     final unread = ref.watch(unreadTotalProvider);
     final unreadNotifications = ref.watch(unreadNotificationsProvider);
-    return PwaInstallGate(child: NotificationPermissionGate(child: LayoutBuilder(
+    final content = PwaInstallGate(child: NotificationPermissionGate(child: LayoutBuilder(
       builder: (context, box) {
         if (box.maxWidth >= Breakpoints.desktop) return _wide(context, ref, current);
         return Scaffold(
@@ -42,6 +42,16 @@ class AppShell extends ConsumerWidget {
         );
       },
     )));
+    // A page of the navigation other than the one the app opens on has no "back" of its own: the system back (Android back,
+    // the browser's when there is no history) takes you to the landing page first and only leaves the app from there.
+    // Pages with something under them (a thread, a settings page) pop within their own navigator before this is asked.
+    return PopScope(
+      canPop: Uri.parse(location).path == Paths.landing,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) context.go(Paths.landing);
+      },
+      child: content,
+    );
   }
 
   /// The number on a tab of the bottom bar: unread conversations on the chats tab, unread notifications on the bell.

@@ -64,16 +64,15 @@ class _WhatsAppViewState extends State<WhatsAppView> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final o = widget.overview;
     final configured = o.status.configured;
     final details = o.details;
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(0, Space.sm, 0, Space.xxl),
+      padding: const EdgeInsets.only(bottom: Space.xxl),
       children: [
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.md,
@@ -95,18 +94,24 @@ class _WhatsAppViewState extends State<WhatsAppView> {
           ),
         ),
         if (details != null) ...[
-          const _Heading('פרטי החיבור'),
+          SettingsGroup(
+            title: 'פרטי החיבור',
+            inset: true,
+            footer: 'הערכים עצמם לא מוצגים באפליקציה, רק אם הם קיימים בשרת.',
+            children: [
+              KeyValueRow(label: 'מזהה מספר', valueWidget: details.phoneNumberId.isEmpty ? _missing() : LtrText(details.phoneNumberId)),
+              KeyValueRow(label: 'מזהה חשבון עסקי', valueWidget: details.businessAccountId.isEmpty ? _missing() : LtrText(details.businessAccountId)),
+              KeyValueRow(label: 'טוקן גישה', valueWidget: _held(details.hasAccessToken)),
+              KeyValueRow(label: 'סוד האפליקציה', valueWidget: _held(details.hasAppSecret)),
+              KeyValueRow(label: 'טוקן אימות', valueWidget: _held(details.hasVerifyToken)),
+            ],
+          ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.md,
               children: [
-                KeyValueRow(label: 'מזהה מספר', valueWidget: details.phoneNumberId.isEmpty ? _missing() : LtrText(details.phoneNumberId)),
-                KeyValueRow(label: 'מזהה חשבון עסקי', valueWidget: details.businessAccountId.isEmpty ? _missing() : LtrText(details.businessAccountId)),
-                KeyValueRow(label: 'טוקן גישה', valueWidget: _held(details.hasAccessToken)),
-                KeyValueRow(label: 'סוד האפליקציה', valueWidget: _held(details.hasAppSecret)),
-                KeyValueRow(label: 'טוקן אימות', valueWidget: _held(details.hasVerifyToken)),
-                const SizedBox(height: Space.md),
                 AppButton(
                   label: 'בדיקת חיבור',
                   style: AppButtonStyle.secondary,
@@ -115,87 +120,87 @@ class _WhatsAppViewState extends State<WhatsAppView> {
                   loading: _testing,
                   onPressed: configured ? _test : null,
                 ),
-                if (_result != null) ...[
-                  const SizedBox(height: Space.md),
-                  AppBanner(message: 'החיבור תקין: ${_result!.verifiedName} · ${_result!.displayPhoneNumber}', tone: FeedbackTone.success),
-                ],
-                if (_failure != null) ...[const SizedBox(height: Space.md), AppBanner(message: _failure!, tone: FeedbackTone.danger)],
-                Padding(
-                  padding: const EdgeInsets.only(top: Space.sm),
-                  child: Text('הערכים עצמם לא מוצגים באפליקציה, רק אם הם קיימים בשרת.', style: AppText.bodySmall.copyWith(color: c.textTertiary)),
-                ),
+                if (_result != null) AppBanner(message: 'החיבור תקין: ${_result!.verifiedName} · ${_result!.displayPhoneNumber}', tone: FeedbackTone.success),
+                if (_failure != null) AppBanner(message: _failure!, tone: FeedbackTone.danger),
               ],
             ),
           ),
         ],
-        _Heading('תבניות הודעה', trailing: o.templates.isEmpty ? null : '${o.templates.length}'),
         if (o.templates.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-            child: Text(
-              configured ? 'אין עדיין תבניות מאושרות. תבניות נוצרות ומאושרות בחשבון העסקי של Meta.' : 'התבניות יופיעו כאן אחרי שהקו יתחבר.',
-              style: AppText.bodyMedium.copyWith(color: c.textTertiary),
-            ),
+          _Empty(
+            title: 'תבניות הודעה',
+            text: configured ? 'אין עדיין תבניות מאושרות. תבניות נוצרות ומאושרות בחשבון העסקי של Meta.' : 'התבניות יופיעו כאן אחרי שהקו יתחבר.',
           )
         else
-          for (var i = 0; i < o.templates.length; i++)
-            AppListRow(
-              title: o.templates[i].displayName,
-              subtitle: o.templates[i].bodyText,
-              showDivider: i < o.templates.length - 1,
-              trailing: StatusBadge(
-                label: o.templates[i].approved ? templateCategoryLabel(o.templates[i].category) : 'לא מאושרת',
-                tone: o.templates[i].approved ? StatusTone.neutral : StatusTone.warning,
-                dot: false,
-              ),
-            ),
-        if (details != null) ...[
-          const _Heading('שגיאות אחרונות'),
+          SettingsGroup(
+            title: 'תבניות הודעה · ${o.templates.length}',
+            children: [
+              for (final t in o.templates)
+                AppListRow(
+                  title: t.displayName,
+                  subtitle: t.bodyText,
+                  showDivider: false,
+                  trailing: StatusBadge(
+                    label: t.approved ? templateCategoryLabel(t.category) : 'לא מאושרת',
+                    tone: t.approved ? StatusTone.neutral : StatusTone.warning,
+                    dot: false,
+                  ),
+                ),
+            ],
+          ),
+        if (details != null)
           if (o.errors.isEmpty)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-              child: Text('אין שגיאות לאחרונה.', style: AppText.bodyMedium.copyWith(color: c.textTertiary)),
-            )
+            const _Empty(title: 'שגיאות אחרונות', text: 'אין שגיאות לאחרונה.')
           else
-            for (var i = 0; i < o.errors.length; i++) _ErrorRow(error: o.errors[i], showDivider: i < o.errors.length - 1),
-        ],
+            SettingsGroup(
+              title: 'שגיאות אחרונות',
+              children: [for (final e in o.errors) _ErrorRow(error: e)],
+            ),
       ],
     );
   }
 
-  Widget _held(bool held) => StatusBadge(label: held ? 'קיים בשרת' : 'חסר', tone: held ? StatusTone.success : StatusTone.danger, dot: false);
+  Widget _held(bool held) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: StatusBadge(label: held ? 'קיים בשרת' : 'חסר', tone: held ? StatusTone.success : StatusTone.danger, dot: false),
+  );
 
-  Widget _missing() => const StatusBadge(label: 'חסר', tone: StatusTone.danger, dot: false);
+  Widget _missing() => const FittedBox(
+    fit: BoxFit.scaleDown,
+    child: StatusBadge(label: 'חסר', tone: StatusTone.danger, dot: false),
+  );
 }
 
-class _Heading extends StatelessWidget {
-  const _Heading(this.title, {this.trailing});
+/// A section with nothing in it: its heading and one quiet line.
+class _Empty extends StatelessWidget {
+  const _Empty({required this.title, required this.text});
 
   final String title;
-  final String? trailing;
+  final String text;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.xs),
-    child: SectionHeader(title: trailing == null ? title : '$title · $trailing'),
+    padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.xs,
+      children: [
+        SectionHeader(title: title),
+        Text(text, style: AppText.bodyMedium.copyWith(color: context.colors.textSecondary)),
+      ],
+    ),
   );
 }
 
 class _ErrorRow extends StatelessWidget {
-  const _ErrorRow({required this.error, required this.showDivider});
+  const _ErrorRow({required this.error});
 
   final WhatsAppError error;
-  final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      decoration: showDivider
-          ? BoxDecoration(
-              border: Border(bottom: BorderSide(color: c.borderDefault)),
-            )
-          : null,
       padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

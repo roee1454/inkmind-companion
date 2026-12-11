@@ -17,7 +17,6 @@ class BotScreen extends ConsumerWidget {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
     return SettingsPageFrame(
       title: 'העוזר החכם',
-      notice: admin ? null : const ReadOnlyNotice(),
       body: SectionView<BotSettings>(
         value: ref.watch(botProvider),
         onRetry: ref.read(botProvider.notifier).retry,
@@ -90,7 +89,12 @@ class _BotFormState extends ConsumerState<BotForm> with SubmitMixin {
   @override
   Widget build(BuildContext context) {
     final enabled = widget.canEdit && !busy;
+    final advancedFailed = fieldError('temperature') != null || fieldError('maxTokens') != null;
     return SettingsForm(
+      readOnly: !widget.canEdit,
+      dirty: _dirty,
+      busy: busy,
+      onSave: widget.canEdit ? _save : null,
       children: [
         ?errorBanner,
         SwitchRow(
@@ -98,33 +102,6 @@ class _BotFormState extends ConsumerState<BotForm> with SubmitMixin {
           description: 'כשהוא כבוי, הלקוחות לא מקבלים תשובות אוטומטיות והצוות עונה בעצמו.',
           value: _enabled,
           onChanged: enabled ? (v) => setState(() => _enabled = v) : null,
-        ),
-        AppTextField(
-          label: 'יצירתיות',
-          helper: 'בין 0 (עונה בדיוק ובעקביות) ל-2 (חופשי יותר ופחות צפוי).',
-          controller: _temperature,
-          enabled: enabled,
-          ltr: true,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          errorText: fieldError('temperature'),
-          onChanged: (_) {
-            clearError('temperature');
-            setState(() {});
-          },
-        ),
-        AppTextField(
-          label: 'אורך תשובה מרבי',
-          hint: 'ברירת מחדל',
-          helper: 'מספר מרבי של "אסימונים" בתשובה אחת. השאירו ריק לברירת המחדל של המערכת.',
-          controller: _maxTokens,
-          enabled: enabled,
-          ltr: true,
-          keyboardType: TextInputType.number,
-          errorText: fieldError('maxTokens'),
-          onChanged: (_) {
-            clearError('maxTokens');
-            setState(() {});
-          },
         ),
         AppTextArea(
           label: 'הנחיות לעוזר',
@@ -141,7 +118,40 @@ class _BotFormState extends ConsumerState<BotForm> with SubmitMixin {
             setState(() {});
           },
         ),
-        if (widget.canEdit) SaveButton(dirty: _dirty, busy: busy, onSave: _save),
+        DisclosureSection(
+          title: 'הגדרות מתקדמות',
+          summary: 'יצירתיות ואורך תשובה',
+          forceOpen: advancedFailed,
+          children: [
+            AppTextField(
+              label: 'יצירתיות',
+              helper: 'בין 0 (עונה בדיוק ובעקביות) ל-2 (חופשי יותר ופחות צפוי).',
+              controller: _temperature,
+              enabled: enabled,
+              ltr: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              errorText: fieldError('temperature'),
+              onChanged: (_) {
+                clearError('temperature');
+                setState(() {});
+              },
+            ),
+            AppTextField(
+              label: 'אורך תשובה מרבי',
+              hint: 'ברירת מחדל',
+              helper: 'מספר מרבי של "אסימונים" בתשובה אחת. השאירו ריק לברירת המחדל של המערכת.',
+              controller: _maxTokens,
+              enabled: enabled,
+              ltr: true,
+              keyboardType: TextInputType.number,
+              errorText: fieldError('maxTokens'),
+              onChanged: (_) {
+                clearError('maxTokens');
+                setState(() {});
+              },
+            ),
+          ],
+        ),
       ],
     );
   }

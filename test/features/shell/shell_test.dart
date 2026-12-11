@@ -116,6 +116,31 @@ void main() {
     });
   });
 
+  group('back', () {
+    testWidgets('the system back from a page of the navigation goes to the conversations, then leaves', (tester) async {
+      final app = await signedIn(tester);
+      await open(app, tester, '/calendar');
+      expect(await tester.binding.handlePopRoute(), isTrue, reason: 'handled inside the app');
+      await settle(tester);
+      expect(app.location, '/chats');
+      expect(await tester.binding.handlePopRoute(), isFalse, reason: 'from the landing page the app is left');
+    });
+
+    testWidgets('a settings page pops to the list before the shell is asked, and the button does the same', (tester) async {
+      final app = await signedIn(tester);
+      await open(app, tester, '/settings/payments');
+      expect(await tester.binding.handlePopRoute(), isTrue);
+      await settle(tester);
+      expect(app.location, '/settings');
+
+      await open(app, tester, '/settings/bot');
+      await tester.tap(find.bySemanticsLabel('חזרה'));
+      await settle(tester);
+      expect(app.location, '/settings');
+      expect(find.bySemanticsLabel('חזרה'), findsNothing, reason: 'the list itself is a page of the navigation');
+    });
+  });
+
   group('deep links', () {
     testWidgets('every destination opens by its path', (tester) async {
       final app = await signedIn(tester);

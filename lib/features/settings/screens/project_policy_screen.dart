@@ -19,7 +19,6 @@ class ProjectPolicyScreen extends ConsumerWidget {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
     return SettingsPageFrame(
       title: 'מדיניות פרויקטים',
-      notice: admin ? null : const ReadOnlyNotice(),
       body: SectionView<ProjectPolicy>(
         value: ref.watch(projectPolicyProvider),
         onRetry: ref.read(projectPolicyProvider.notifier).retry,
@@ -176,82 +175,96 @@ class _ProjectPolicyFormState extends ConsumerState<ProjectPolicyForm> with Subm
   Widget build(BuildContext context) {
     final enabled = widget.canEdit && !busy;
     return SettingsForm(
+      readOnly: !widget.canEdit,
+      dirty: _changes.isNotEmpty,
+      busy: busy,
+      onSave: widget.canEdit ? _save : null,
       children: [
         ?errorBanner,
-        const SectionHeader(title: 'טאץ׳-אפ'),
-        _choice<TouchUpPolicy>(
-          label: 'תיקון אחרי ההחלמה',
-          title: 'מדיניות טאץ׳-אפ',
-          undecidedLabel: 'לא הוחלט (הצוות מחליט בכל מקרה)',
-          helper: 'ברירת מחדל אין: כל עוד זה פתוח, הצוות מחליט בעצמו.',
-          values: TouchUpPolicy.values,
-          labelOf: (v) => switch (v) {
-            TouchUpPolicy.freeWithinDays => 'חינם בתוך תקופה',
-            TouchUpPolicy.charged => 'תמיד בתשלום',
-          },
-          value: _touchUp,
-          onChanged: (v) => _touchUp = v,
+        FormSection(
+          title: 'טאץ׳-אפ',
+          children: [
+            _choice<TouchUpPolicy>(
+              label: 'תיקון אחרי ההחלמה',
+              title: 'מדיניות טאץ׳-אפ',
+              undecidedLabel: 'לא הוחלט (הצוות מחליט בכל מקרה)',
+              helper: 'ברירת מחדל אין: כל עוד זה פתוח, הצוות מחליט בעצמו.',
+              values: TouchUpPolicy.values,
+              labelOf: (v) => switch (v) {
+                TouchUpPolicy.freeWithinDays => 'חינם בתוך תקופה',
+                TouchUpPolicy.charged => 'תמיד בתשלום',
+              },
+              value: _touchUp,
+              onChanged: (v) => _touchUp = v,
+            ),
+            if (_touchUp == TouchUpPolicy.freeWithinDays)
+              AppTextField(
+                label: 'עד כמה ימים התיקון חינם',
+                controller: _touchUpDays,
+                enabled: enabled,
+                ltr: true,
+                keyboardType: TextInputType.number,
+                trailing: Text('ימים', style: AppText.bodyMedium.copyWith(color: context.colors.textSecondary)),
+                errorText: fieldError('touchUpFreeDays'),
+                onChanged: (_) {
+                  clearError('touchUpFreeDays');
+                  setState(() {});
+                },
+              ),
+          ],
         ),
-        if (_touchUp == TouchUpPolicy.freeWithinDays)
-          AppTextField(
-            label: 'עד כמה ימים התיקון חינם',
-            controller: _touchUpDays,
-            enabled: enabled,
-            ltr: true,
-            keyboardType: TextInputType.number,
-            trailing: Text('ימים', style: AppText.bodyMedium.copyWith(color: context.colors.textSecondary)),
-            errorText: fieldError('touchUpFreeDays'),
-            onChanged: (_) {
-              clearError('touchUpFreeDays');
-              setState(() {});
-            },
-          ),
-        const SectionHeader(title: 'מקדמה בפרויקט עם כמה מפגשים'),
-        _choice<DepositApplication>(
-          label: 'על חשבון איזה מפגש המקדמה',
-          title: 'המקדמה יורדת מ…',
-          undecidedLabel: 'ברירת מחדל (מהמפגש הראשון)',
-          values: DepositApplication.values,
-          labelOf: (v) => v == DepositApplication.firstSession ? 'מהמפגש הראשון' : 'מהמפגש האחרון',
-          value: _application,
-          onChanged: (v) => _application = v,
+        FormSection(
+          title: 'מקדמה בפרויקט עם כמה מפגשים',
+          children: [
+            _choice<DepositApplication>(
+              label: 'על חשבון איזה מפגש המקדמה',
+              title: 'המקדמה יורדת מ…',
+              undecidedLabel: 'ברירת מחדל (מהמפגש הראשון)',
+              values: DepositApplication.values,
+              labelOf: (v) => v == DepositApplication.firstSession ? 'מהמפגש הראשון' : 'מהמפגש האחרון',
+              value: _application,
+              onChanged: (v) => _application = v,
+            ),
+            _choice<DepositPerSession>(
+              label: 'מקדמה בכל מפגש',
+              title: 'מקדמה בכל מפגש',
+              undecidedLabel: 'ברירת מחדל (נדרשת בכל מפגש)',
+              values: DepositPerSession.values,
+              labelOf: (v) => v == DepositPerSession.required ? 'נדרשת בכל מפגש' : 'לא נדרשת בכל מפגש',
+              value: _perSession,
+              onChanged: (v) => _perSession = v,
+            ),
+          ],
         ),
-        _choice<DepositPerSession>(
-          label: 'מקדמה בכל מפגש',
-          title: 'מקדמה בכל מפגש',
-          undecidedLabel: 'ברירת מחדל (נדרשת בכל מפגש)',
-          values: DepositPerSession.values,
-          labelOf: (v) => v == DepositPerSession.required ? 'נדרשת בכל מפגש' : 'לא נדרשת בכל מפגש',
-          value: _perSession,
-          onChanged: (v) => _perSession = v,
+        FormSection(title: 'החלמה ומעקב', children: [for (final n in _counts) _number(n, enabled)]),
+        FormSection(
+          title: 'אחרי הפרויקט',
+          children: [
+            _choice<PostProjectFeedback>(
+              label: 'בקשת משוב מהלקוח',
+              title: 'איך מבקשים משוב',
+              undecidedLabel: 'ברירת מחדל (קישורי ביקורת)',
+              values: PostProjectFeedback.values,
+              labelOf: (v) => v == PostProjectFeedback.reviewLinks ? 'שולחים קישורי ביקורת' : 'קודם דירוג, ואז ביקורת',
+              value: _feedback,
+              onChanged: (v) => _feedback = v,
+            ),
+            AppTextField(
+              label: 'קישור ביקורת קל',
+              hint: 'https://',
+              helper: 'קישור אחד שמוביל ישר לכתיבת ביקורת. אפשר להשאיר ריק.',
+              controller: _easyLink,
+              enabled: enabled,
+              ltr: true,
+              keyboardType: TextInputType.url,
+              errorText: fieldError('easyReviewLink'),
+              onChanged: (_) {
+                clearError('easyReviewLink');
+                setState(() {});
+              },
+            ),
+          ],
         ),
-        const SectionHeader(title: 'החלמה ומעקב'),
-        for (final n in _counts) _number(n, enabled),
-        const SectionHeader(title: 'אחרי הפרויקט'),
-        _choice<PostProjectFeedback>(
-          label: 'בקשת משוב מהלקוח',
-          title: 'איך מבקשים משוב',
-          undecidedLabel: 'ברירת מחדל (קישורי ביקורת)',
-          values: PostProjectFeedback.values,
-          labelOf: (v) => v == PostProjectFeedback.reviewLinks ? 'שולחים קישורי ביקורת' : 'קודם דירוג, ואז ביקורת',
-          value: _feedback,
-          onChanged: (v) => _feedback = v,
-        ),
-        AppTextField(
-          label: 'קישור ביקורת קל',
-          hint: 'https://',
-          helper: 'קישור אחד שמוביל ישר לכתיבת ביקורת. אפשר להשאיר ריק.',
-          controller: _easyLink,
-          enabled: enabled,
-          ltr: true,
-          keyboardType: TextInputType.url,
-          errorText: fieldError('easyReviewLink'),
-          onChanged: (_) {
-            clearError('easyReviewLink');
-            setState(() {});
-          },
-        ),
-        if (widget.canEdit) SaveButton(dirty: _changes.isNotEmpty, busy: busy, onSave: _save),
       ],
     );
   }

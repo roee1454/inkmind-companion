@@ -22,8 +22,14 @@ void main() {
   testWidgets('the settings list has a notifications row with the state, and it opens the page', (tester) async {
     final permission = FakePermission(NotificationPermission.undecided);
     final h = await pumpSettings(tester, FakeSettingsRepository(), notifications: permission);
-    await tester.scrollUntilVisible(find.text(subtitle), 300, scrollable: find.descendant(of: find.byType(RefreshIndicator), matching: find.byType(Scrollable)).first);
+    await tester.scrollUntilVisible(
+      find.text(subtitle),
+      300,
+      scrollable: find.descendant(of: find.byType(RefreshIndicator), matching: find.byType(Scrollable)).first,
+    );
     expect(find.text('כבויות'), findsOneWidget);
+    await tester.ensureVisible(row());
+    await tester.pump();
     await tester.tap(row());
     await settleSettings(tester);
     expect(find.byType(NotificationsSettingsScreen), findsOneWidget);

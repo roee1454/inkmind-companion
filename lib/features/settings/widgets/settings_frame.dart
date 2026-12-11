@@ -1,14 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/routing/back_navigation.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../settings_paths.dart';
 
-/// The frame of every settings page: a header (back to the settings list, the title, optional actions) and the body,
-/// centred and no wider than a reading column.
+/// The frame of every settings page: the one top bar (the page's name as its single tab, a back button to the settings list
+/// on a sub-page, optional actions) and the body, centred and no wider than a reading column.
+///
+/// Back is the bar's: the button and the system back (Android back, the browser's) both pop to the page this one was opened
+/// from, or go to the settings list when it was opened by address. A page that is a destination of the navigation
+/// (closures, FAQ) passes `showBack: false`, like every other page of the navigation.
 class SettingsPageFrame extends StatelessWidget {
   const SettingsPageFrame({super.key, required this.title, required this.body, this.actions = const [], this.showBack = true, this.notice});
 
@@ -18,10 +22,10 @@ class SettingsPageFrame extends StatelessWidget {
   /// Buttons at the far end of the header (an "add" button).
   final List<Widget> actions;
 
-  /// Settings sub-pages go back to the list; a page opened from the navigation (closures, FAQ) has nothing to go back to.
+  /// Sub-pages of the settings go back to the list; a page of the navigation has nothing to go back to.
   final bool showBack;
 
-  /// A strip above the header row (offline, read-only).
+  /// A strip above the header row (offline).
   final Widget? notice;
 
   @override
@@ -34,10 +38,7 @@ class SettingsPageFrame extends StatelessWidget {
           AppTopBar(
             maxWidth: 720,
             notice: notice,
-            leading: showBack
-                // chevron_left mirrors itself in right-to-left, so it points to the start of the line: back.
-                ? AppIconButton(icon: AppIcons.chevronLeft, semanticLabel: 'חזרה להגדרות', onPressed: () => goBackToSettings(context))
-                : null,
+            onBack: showBack ? () => goBack(context, fallback: SettingsPaths.home) : null,
             tabs: [AppTabData(title)],
             index: 0,
             onChanged: (_) {},
@@ -55,20 +56,153 @@ class SettingsPageFrame extends StatelessWidget {
   }
 }
 
-void goBackToSettings(BuildContext context) => context.canPop() ? context.pop() : context.go(SettingsPaths.home);
-
-/// A form page's scrolling body: padded, with room for the keyboard.
+/// A form page: the fields scroll, and the save bar waits under them. It appears when something changed (and stays while it
+/// saves), so a long form never makes you scroll to the bottom to find "save", and a page nobody has touched carries no dead
+/// button. Without [onSave] (a page the viewer may only read) there is no bar, and the page says why at its top.
 class SettingsForm extends StatelessWidget {
-  const SettingsForm({super.key, required this.children});
+  const SettingsForm({super.key, required this.children, this.onSave, this.dirty = false, this.busy = false, this.readOnly = false});
 
+  final List<Widget> children;
+  final VoidCallback? onSave;
+  final bool dirty;
+  final bool busy;
+
+  /// The viewer may read but not change this page.
+  final bool readOnly;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final showBar = onSave != null && (dirty || busy);
+    return Column(
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xxl),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.lg, children: [if (readOnly) const ReadOnlyNotice(), ...children]),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.bottomCenter,
+          child: SizedBox(
+            width: double.infinity,
+            child: showBar
+                ? DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: c.bgSurface,
+                      border: Border(top: BorderSide(color: c.borderDefault)),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(Space.md),
+                      child: SaveButton(dirty: dirty, busy: busy, onSave: onSave!),
+                    ),
+                  )
+                : null,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// A part of a form under its own heading: the fields that belong together.
+class FormSection extends StatelessWidget {
+  const FormSection({super.key, required this.title, required this.children});
+
+  final String title;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-    padding: EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xxl + MediaQuery.viewInsetsOf(context).bottom),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.lg, children: children),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: Space.sm),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.lg,
+      children: [
+        SectionHeader(title: title),
+        ...children,
+      ],
+    ),
   );
+}
+
+/// Fields most studios never touch, folded away under one row. It opens by itself when one of them has an error to show.
+class DisclosureSection extends StatefulWidget {
+  const DisclosureSection({super.key, required this.title, required this.children, this.summary, this.forceOpen = false});
+
+  final String title;
+
+  /// What is inside, said in a few words while it is closed.
+  final String? summary;
+  final List<Widget> children;
+  final bool forceOpen;
+
+  @override
+  State<DisclosureSection> createState() => _DisclosureSectionState();
+}
+
+class _DisclosureSectionState extends State<DisclosureSection> {
+  late bool _open = widget.forceOpen;
+
+  @override
+  void didUpdateWidget(DisclosureSection old) {
+    super.didUpdateWidget(old);
+    if (widget.forceOpen && !old.forceOpen) _open = true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Pressable(
+          onTap: () => setState(() => _open = !_open),
+          borderRadius: Radii.md,
+          semanticLabel: widget.title,
+          builder: (_, _) => ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Sizes.controlMd),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(widget.title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
+                      if (widget.summary != null && !_open) Text(widget.summary!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    ],
+                  ),
+                ),
+                AnimatedRotation(
+                  turns: _open ? 0.5 : 0,
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOutCubic,
+                  child: Icon(AppIcons.chevronDown, color: c.iconSecondary),
+                ),
+              ],
+            ),
+          ),
+        ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: double.infinity,
+            child: _open
+                ? Padding(
+                    padding: const EdgeInsets.only(top: Space.md),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.lg, children: widget.children),
+                  )
+                : null,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// What a page shows for a section that is loading, failed, or has data.
@@ -135,26 +269,108 @@ class FormSkeleton extends StatelessWidget {
               AppSkeleton(height: Sizes.controlMd, radius: Radii.md),
             ],
           ),
-        const AppSkeleton(height: Sizes.controlMd, radius: Radii.md),
       ],
     ),
   );
 }
 
-/// The strip an artist sees on a page they may read but not change.
+/// The strip an artist sees on a page they may read but not change. It is the first thing in the page and scrolls away.
 class ReadOnlyNotice extends StatelessWidget {
   const ReadOnlyNotice({super.key});
 
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
-    child: AppBanner(message: 'רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.', tone: FeedbackTone.neutral),
+  Widget build(BuildContext context) => const AppBanner(message: 'רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.', tone: FeedbackTone.neutral);
+}
+
+/// The surface everything on a settings page sits on: a rounded, outlined panel.
+BoxDecoration settingsPanel(BuildContext context) {
+  final c = context.colors;
+  return BoxDecoration(
+    color: c.bgSurface,
+    borderRadius: Radii.circular(Radii.lg),
+    border: Border.all(color: c.borderDefault),
   );
+}
+
+/// One panel with its content padded: the status of a thing, a fact, a switch.
+class SettingsCard extends StatelessWidget {
+  const SettingsCard({super.key, required this.child, this.padding = const EdgeInsets.all(Space.lg)});
+
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) => Container(padding: padding, decoration: settingsPanel(context), child: child);
+}
+
+/// Rows grouped under a small heading in one inset panel, with a hairline between them. [inset] pads rows that are not list
+/// rows (a fact, a field) to the same edge as a list row's content.
+class SettingsGroup extends StatelessWidget {
+  const SettingsGroup({
+    super.key,
+    this.title,
+    required this.children,
+    this.footer,
+    this.inset = false,
+    this.margin = const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
+  });
+
+  final String? title;
+  final List<Widget> children;
+
+  /// A line of small print under the panel.
+  final String? footer;
+  final bool inset;
+
+  /// Around the group: room for a list that has none of its own; a form passes zero.
+  final EdgeInsetsGeometry margin;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: margin,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (title != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.xs),
+              child: SectionHeader(title: title!),
+            ),
+          DecoratedBox(
+            decoration: settingsPanel(context),
+            child: ClipRRect(
+              borderRadius: Radii.circular(Radii.lg - 1),
+              child: Column(
+                children: [
+                  for (var i = 0; i < children.length; i++) ...[
+                    if (i > 0) Container(height: 1, color: c.borderDefault),
+                    inset
+                        ? Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                            child: children[i],
+                          )
+                        : children[i],
+                  ],
+                ],
+              ),
+            ),
+          ),
+          if (footer != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.xs, 0),
+              child: Text(footer!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 /// A row of the settings list: an icon, the name, a line under it and, on the far side, the state of that setting.
 class SettingsNavRow extends StatelessWidget {
-  const SettingsNavRow({super.key, required this.icon, required this.title, this.subtitle, this.status, this.onTap, this.showDivider = true});
+  const SettingsNavRow({super.key, required this.icon, required this.title, this.subtitle, this.status, this.onTap});
 
   final IconData icon;
   final String title;
@@ -163,7 +379,6 @@ class SettingsNavRow extends StatelessWidget {
   /// A badge, a skeleton while loading, or nothing.
   final Widget? status;
   final VoidCallback? onTap;
-  final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
@@ -171,13 +386,13 @@ class SettingsNavRow extends StatelessWidget {
     return AppListRow(
       title: title,
       subtitle: subtitle,
-      showDivider: showDivider,
+      showDivider: false,
       onTap: onTap,
       leading: Container(
         width: Sizes.controlSm,
         height: Sizes.controlSm,
-        decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-        child: Icon(icon, size: 20, color: c.textBrand),
+        decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
+        child: Icon(icon, size: 20, color: c.iconSecondary),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -192,6 +407,16 @@ class SettingsNavRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The state of a row that is in order, said quietly: plain text, no pill. Only what is left to do is a badge.
+class SettingsStateText extends StatelessWidget {
+  const SettingsStateText(this.label, {super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Text(label, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary));
 }
 
 /// A grey placeholder where a row's badge will be.
@@ -268,7 +493,7 @@ class ChoiceField<T> extends StatelessWidget {
   }
 }
 
-/// "Switch + what it does" line of a form.
+/// "Switch + what it does": one panel, the switch at its end.
 class SwitchRow extends StatelessWidget {
   const SwitchRow({super.key, required this.title, required this.description, required this.value, required this.onChanged});
 
@@ -280,25 +505,28 @@ class SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Row(
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-              Text(description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-            ],
+    return SettingsCard(
+      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
+                Text(description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(width: Space.md),
-        AppSwitch(value: value, semanticLabel: title, onChanged: onChanged),
-      ],
+          const SizedBox(width: Space.md),
+          AppSwitch(value: value, semanticLabel: title, onChanged: onChanged),
+        ],
+      ),
     );
   }
 }
 
-/// The save button of a form page: only lit when something changed.
+/// The save button of a form page, in the bar under the fields.
 class SaveButton extends StatelessWidget {
   const SaveButton({super.key, required this.dirty, required this.busy, required this.onSave, this.label = 'שמירה'});
 

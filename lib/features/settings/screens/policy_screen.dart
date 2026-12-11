@@ -18,7 +18,6 @@ class PolicyScreen extends ConsumerWidget {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
     return SettingsPageFrame(
       title: 'ביטולים והצהרת בריאות',
-      notice: admin ? null : const ReadOnlyNotice(),
       body: SectionView<StudioPolicy>(
         value: ref.watch(policyProvider),
         onRetry: ref.read(policyProvider.notifier).retry,
@@ -100,59 +99,77 @@ class _PolicyFormState extends ConsumerState<PolicyForm> with SubmitMixin {
   Widget build(BuildContext context) {
     final enabled = widget.canEdit && !busy;
     return SettingsForm(
+      readOnly: !widget.canEdit,
+      dirty: _dirty,
+      busy: busy,
+      onSave: widget.canEdit ? _save : null,
       children: [
         ?errorBanner,
-        ChoiceField<int>(
-          label: 'ביטול ללא חיוב',
-          title: 'עד מתי אפשר לבטל בחינם',
-          helper: 'אחרי המועד הזה, ביטול עולה ללקוח את המקדמה.',
-          enabled: enabled,
-          value: _cutoff,
-          options: [
-            for (final h in {...cancellationChoices, _cutoff}.toList()..sort()) AppOption(h, cancellationChoiceLabel(h)),
+        FormSection(
+          title: 'ביטולים',
+          children: [
+            ChoiceField<int>(
+              label: 'ביטול ללא חיוב',
+              title: 'עד מתי אפשר לבטל בחינם',
+              helper: 'אחרי המועד הזה, ביטול עולה ללקוח את המקדמה.',
+              enabled: enabled,
+              value: _cutoff,
+              options: [
+                for (final h in {...cancellationChoices, _cutoff}.toList()..sort()) AppOption(h, cancellationChoiceLabel(h)),
+              ],
+              onChanged: (v) => setState(() => _cutoff = v),
+            ),
           ],
-          onChanged: (v) => setState(() => _cutoff = v),
         ),
-        AppTextField(
-          label: 'קישור לטופס הצהרת בריאות',
-          hint: 'https://',
-          helper: 'הלקוח מקבל את הקישור לפני התור. השאירו ריק אם אין טופס.',
-          controller: _form,
-          enabled: enabled,
-          ltr: true,
-          keyboardType: TextInputType.url,
-          errorText: fieldError('healthDeclarationFormUrl'),
-          onChanged: (_) {
-            clearError('healthDeclarationFormUrl');
-            setState(() {});
-          },
-        ),
-        ChoiceField<int>(
-          label: 'תוקף הצהרת הבריאות',
-          title: 'כמה זמן ההצהרה בתוקף',
-          helper: 'אחרי שהתוקף עובר, הלקוח ימלא את הטופס מחדש.',
-          enabled: enabled,
-          value: _validity,
-          options: [
-            for (final m in {...validityChoices, _validity}.toList()..sort()) AppOption(m, validityLabel(m)),
+        FormSection(
+          title: 'הצהרת בריאות',
+          children: [
+            AppTextField(
+              label: 'קישור לטופס הצהרת בריאות',
+              hint: 'https://',
+              helper: 'הלקוח מקבל את הקישור לפני התור. השאירו ריק אם אין טופס.',
+              controller: _form,
+              enabled: enabled,
+              ltr: true,
+              keyboardType: TextInputType.url,
+              errorText: fieldError('healthDeclarationFormUrl'),
+              onChanged: (_) {
+                clearError('healthDeclarationFormUrl');
+                setState(() {});
+              },
+            ),
+            ChoiceField<int>(
+              label: 'תוקף הצהרת הבריאות',
+              title: 'כמה זמן ההצהרה בתוקף',
+              helper: 'אחרי שהתוקף עובר, הלקוח ימלא את הטופס מחדש.',
+              enabled: enabled,
+              value: _validity,
+              options: [
+                for (final m in {...validityChoices, _validity}.toList()..sort()) AppOption(m, validityLabel(m)),
+              ],
+              onChanged: (v) => setState(() => _validity = v),
+            ),
           ],
-          onChanged: (v) => setState(() => _validity = v),
         ),
-        AppTextField(
-          label: 'קישור לביקורת בגוגל',
-          hint: 'https://g.page/r/…',
-          helper: 'נשלח ללקוחות אחרי שהקעקוע הסתיים.',
-          controller: _review,
-          enabled: enabled,
-          ltr: true,
-          keyboardType: TextInputType.url,
-          errorText: fieldError('reviewLink'),
-          onChanged: (_) {
-            clearError('reviewLink');
-            setState(() {});
-          },
+        FormSection(
+          title: 'אחרי הטיפול',
+          children: [
+            AppTextField(
+              label: 'קישור לביקורת בגוגל',
+              hint: 'https://g.page/r/…',
+              helper: 'נשלח ללקוחות אחרי שהקעקוע הסתיים.',
+              controller: _review,
+              enabled: enabled,
+              ltr: true,
+              keyboardType: TextInputType.url,
+              errorText: fieldError('reviewLink'),
+              onChanged: (_) {
+                clearError('reviewLink');
+                setState(() {});
+              },
+            ),
+          ],
         ),
-        if (widget.canEdit) SaveButton(dirty: _dirty, busy: busy, onSave: _save),
       ],
     );
   }

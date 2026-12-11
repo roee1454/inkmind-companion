@@ -19,10 +19,10 @@ void main() {
     testWidgets('an admin renames the studio; save is off until something changed', (tester) async {
       final repo = FakeSettingsRepository();
       await pumpSettings(tester, repo, at: SettingsPaths.studio);
-      expect(tester.widget<AppButton>(button('שמירה')).onPressed, isNull);
+      expect(button('שמירה'), findsNothing, reason: 'the save bar waits until something changed');
       await type(tester, 'שם הסטודיו', 'סטודיו חדש');
       await tester.pump();
-      await tester.tap(button('שמירה'));
+      await tapSave(tester);
       await settleSettings(tester);
       expect(repo.calls, contains('rename סטודיו חדש'));
       expect(find.text('שם הסטודיו נשמר'), findsOneWidget);
@@ -33,7 +33,7 @@ void main() {
       await pumpSettings(tester, repo, at: SettingsPaths.studio);
       await type(tester, 'שם הסטודיו', 'א');
       await tester.pump();
-      await tester.tap(button('שמירה'));
+      await tapSave(tester);
       await settleSettings(tester);
       expect(find.text('נא להזין שם סטודיו תקין (לפחות 2 תווים)'), findsOneWidget);
       expect(repo.calls.where((c) => c.startsWith('rename')), isEmpty);
@@ -79,7 +79,7 @@ void main() {
       await tester.tap(find.byType(AppSwitch));
       await tester.pump();
       expect(find.text('גובה המקדמה'), findsOneWidget);
-      await tester.tap(button('שמירה'));
+      await tapSave(tester);
       await settleSettings(tester);
       expect(find.text('נא להזין סכום מקדמה גדול מאפס'), findsOneWidget);
       expect(repo.calls.where((c) => c.startsWith('updatePolicy')), isEmpty);
@@ -91,7 +91,7 @@ void main() {
       // The amount is 300 and the deposit is on: clear the amount through the field so the server rule triggers.
       await tester.enterText(amountInput, '');
       await tester.pump();
-      await tester.tap(button('שמירה'));
+      await tapSave(tester);
       await settleSettings(tester);
       expect(find.text('נא להזין סכום מקדמה גדול מאפס'), findsOneWidget);
     });
@@ -101,7 +101,7 @@ void main() {
       await pumpSettings(tester, repo, at: SettingsPaths.payments);
       await tester.enterText(areaInput, '');
       await tester.pump();
-      await tester.tap(button('שמירה'));
+      await tapSave(tester);
       await settleSettings(tester);
       expect(repo.calls.last, contains('payment= '));
       expect(repo.policyData.paymentInstructions, isNull);
@@ -115,7 +115,7 @@ void main() {
       await pumpSettings(tester, repo, at: SettingsPaths.policy);
       await type(tester, 'קישור לטופס הצהרת בריאות', 'https://forms.test/health');
       await tester.pump();
-      await tester.tap(button('שמירה'));
+      await tapSave(tester);
       await settleSettings(tester);
       expect(repo.calls.last, contains('form=https://forms.test/health'));
       expect(repo.calls.last, contains('cancel=null'));
@@ -126,7 +126,7 @@ void main() {
       await pumpSettings(tester, repo, at: SettingsPaths.policy);
       await type(tester, 'קישור לטופס הצהרת בריאות', 'not a link');
       await tester.pump();
-      await tester.tap(button('שמירה'));
+      await tapSave(tester);
       await settleSettings(tester);
       expect(repo.calls.where((c) => c.startsWith('updatePolicy')), isEmpty);
     });
@@ -146,7 +146,7 @@ void main() {
       await pumpSettings(tester, repo, at: SettingsPaths.bot);
       await tester.tap(find.byType(AppSwitch).first);
       await tester.pump();
-      await tester.tap(button('שמירה'));
+      await tapSave(tester);
       await settleSettings(tester);
       expect(repo.botData.enabled, isFalse);
       expect(repo.calls.last, contains('aiEnabled: false'));
@@ -155,9 +155,11 @@ void main() {
     testWidgets('a temperature outside 0 to 2 is refused', (tester) async {
       final repo = FakeSettingsRepository();
       await pumpSettings(tester, repo, at: SettingsPaths.bot);
+      await tester.tap(find.text('הגדרות מתקדמות'));
+      await tester.pumpAndSettle();
       await type(tester, 'יצירתיות', '3');
       await tester.pump();
-      await tester.tap(button('שמירה'));
+      await tapSave(tester);
       await settleSettings(tester);
       expect(find.text('נא להזין מספר בין 0 ל-2'), findsOneWidget);
       expect(repo.calls.where((c) => c.startsWith('updateBot')), isEmpty);
@@ -254,7 +256,6 @@ void main() {
       expect(find.text('קרובים · 2'), findsOneWidget, reason: 'the two days of the holiday are one row');
       expect(find.textContaining('2 ימים'), findsOneWidget);
       expect(find.text('בעבר · 1'), findsOneWidget);
-      expect(find.text('חג שנתי'), findsOneWidget);
 
       await pumpSettings(tester, FakeSettingsRepository(closures: []), at: '/closures');
       expect(find.text('לא הוגדרו ימי סגירה'), findsOneWidget);

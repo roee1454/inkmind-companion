@@ -27,7 +27,7 @@ void main() {
       expect(find.text('הגדרות'), findsWidgets);
       await scrollTo(tester, find.text('העוזר החכם'));
       for (final t in ['וואטסאפ', 'יומן גוגל', 'תשלום ומקדמה', 'ביטולים והצהרת בריאות', 'מדיניות פרויקטים', 'העוזר החכם']) {
-        expect(find.text(t), findsOneWidget, reason: t);
+        expect(row(t), findsOneWidget, reason: t);
       }
       expect(find.text('מחובר'), findsOneWidget, reason: 'WhatsApp is connected');
       expect(find.text('פעיל'), findsOneWidget, reason: 'the assistant is on');
@@ -149,7 +149,7 @@ void main() {
 
     testWidgets('a sub-page reached by address goes back to the list, not out of the app', (tester) async {
       final h = await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.payments);
-      await tester.tap(find.bySemanticsLabel('חזרה להגדרות'));
+      await tester.tap(find.bySemanticsLabel('חזרה'));
       await settleSettings(tester);
       expect(h.location, '/settings');
     });

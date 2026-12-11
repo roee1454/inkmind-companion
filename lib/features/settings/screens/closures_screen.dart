@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
@@ -21,9 +20,8 @@ class ClosuresScreen extends ConsumerWidget {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
     return SettingsPageFrame(
       title: 'ימי סגירה',
-      // Reached from the settings list it goes back there; from the navigation it is a page of its own.
-      showBack: context.canPop(),
-      notice: admin ? null : const ReadOnlyNotice(),
+      // A page of the navigation, like the others: no back button; the system back goes to the landing page.
+      showBack: false,
       actions: [
         if (admin) ...[
           AppIconButton(icon: AppIcons.calendar, semanticLabel: 'הוספת חגים', onPressed: () => showHolidaysSheet(context)),
@@ -116,14 +114,11 @@ class ClosuresList extends StatelessWidget {
         if (parts.past.isNotEmpty) ...[
           _Heading('בעבר · ${parts.past.length}'),
           for (var i = 0; i < parts.past.length; i++)
-            Opacity(
-              opacity: 0.65,
-              child: ClosureRow(
-                closure: parts.past[i],
-                next: parts.past[i].day,
-                showDivider: i < parts.past.length - 1,
-                onTap: canEdit && onOpen != null ? () => onOpen!(parts.past[i]) : null,
-              ),
+            ClosureRow(
+              closure: parts.past[i],
+              next: parts.past[i].day,
+              showDivider: i < parts.past.length - 1,
+              onTap: canEdit && onOpen != null ? () => onOpen!(parts.past[i]) : null,
             ),
         ],
       ],
@@ -161,6 +156,7 @@ class ClosureRow extends StatelessWidget {
     final reason = (closure.reason ?? '').trim();
     return AppListRow(
       title: reason.isEmpty ? 'סגור' : reason,
+      // What kind of closure it is goes in words under the name, once, instead of a pill on every row.
       subtitle: closure.isRecurring ? '${closureDateLabel(next)} · חוזר מדי שנה' : closureDateLabel(next),
       showDivider: showDivider,
       onTap: onTap,
@@ -172,11 +168,7 @@ class ClosureRow extends StatelessWidget {
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [
-          if (closure.fromHolidays) const StatusBadge(label: 'חג', tone: StatusTone.info, dot: false),
-          if (closure.isRecurring && !closure.fromHolidays) const StatusBadge(label: 'שנתי', dot: false),
-          if (onTap != null) ...[const SizedBox(width: Space.sm), Icon(AppIcons.chevronRight, color: c.iconSecondary)],
-        ],
+        children: [if (onTap != null) Icon(AppIcons.chevronRight, color: c.iconSecondary)],
       ),
     );
   }
@@ -206,10 +198,7 @@ class HolidayClosureRow extends StatelessWidget {
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [
-          const StatusBadge(label: 'חג שנתי', tone: StatusTone.info, dot: false),
-          if (onTap != null) ...[const SizedBox(width: Space.sm), Icon(AppIcons.chevronRight, color: c.iconSecondary)],
-        ],
+        children: [if (onTap != null) Icon(AppIcons.chevronRight, color: c.iconSecondary)],
       ),
     );
   }

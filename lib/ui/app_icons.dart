@@ -28,6 +28,7 @@ abstract final class AppIcons {
   static const IconData home = Icons.home_outlined;
   static const IconData info = Icons.info_outline_rounded;
   static const IconData link = Icons.link_rounded;
+  static const IconData logout = Icons.logout_rounded;
   static const IconData mail = Icons.mail_outline_rounded;
   static const IconData more = Icons.more_horiz_rounded;
   static const IconData settings = Icons.settings_outlined;

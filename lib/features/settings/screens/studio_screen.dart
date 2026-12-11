@@ -19,7 +19,6 @@ class StudioScreen extends ConsumerWidget {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
     return SettingsPageFrame(
       title: 'פרטי הסטודיו',
-      notice: admin ? null : const ReadOnlyNotice(),
       body: SectionView<StudioInfo>(
         value: ref.watch(studioProvider),
         onRetry: ref.read(studioProvider.notifier).retry,
@@ -78,6 +77,10 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
     final c = context.colors;
     final studio = widget.studio;
     return SettingsForm(
+      readOnly: !widget.canEdit,
+      dirty: _dirty,
+      busy: busy,
+      onSave: widget.canEdit ? _save : null,
       children: [
         ?errorBanner,
         Row(
@@ -109,17 +112,15 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
           },
           onSubmitted: (_) => _dirty ? _save() : null,
         ),
-        Column(
+        SettingsGroup(
+          margin: EdgeInsets.zero,
+          inset: true,
+          footer: 'אזור הזמן והמטבע נקבעים בהקמת השרת ואי אפשר לשנות אותם מכאן.',
           children: [
             KeyValueRow(label: 'אזור זמן', valueWidget: LtrText(studio.timezone)),
             KeyValueRow(label: 'מטבע', value: _currency(studio.currency)),
-            Padding(
-              padding: const EdgeInsets.only(top: Space.xs),
-              child: Text('אזור הזמן והמטבע נקבעים בהקמת השרת ואי אפשר לשנות אותם מכאן.', style: AppText.bodySmall.copyWith(color: c.textTertiary)),
-            ),
           ],
         ),
-        if (widget.canEdit) SaveButton(dirty: _dirty, busy: busy, onSave: _save),
       ],
     );
   }

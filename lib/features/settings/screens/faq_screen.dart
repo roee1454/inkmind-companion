@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
@@ -18,8 +17,7 @@ class FaqScreen extends ConsumerWidget {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
     return SettingsPageFrame(
       title: 'שאלות נפוצות',
-      showBack: context.canPop(),
-      notice: admin ? null : const ReadOnlyNotice(),
+      showBack: false,
       actions: [if (admin) AppIconButton(icon: AppIcons.plus, semanticLabel: 'הוספת שאלה', onPressed: () => showFaqSheet(context))],
       body: SectionView<List<FaqEntry>>(
         value: ref.watch(faqProvider),
