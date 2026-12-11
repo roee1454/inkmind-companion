@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../state/login_form.dart';
 import '../widgets/auth_scaffold.dart';
+import '../widgets/mock_preset_picker.dart';
 import '../widgets/resend_code_button.dart';
 
 /// Two steps on one screen: the email, then the code that was mailed to it.
@@ -95,6 +96,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         ],
         actions: [
           AppButton(label: busy ? 'מתחברים…' : 'התחברות', expand: true, loading: busy, onPressed: busy ? null : _verify),
+          const MockPresetPicker(),
         ],
       );
     }
@@ -123,6 +125,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ],
       actions: [
         AppButton(label: busy ? 'שולחים…' : 'שליחת קוד', expand: true, loading: busy, onPressed: busy ? null : _sendCode),
+        const MockPresetPicker(),
       ],
     );
   }

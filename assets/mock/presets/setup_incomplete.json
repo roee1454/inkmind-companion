@@ -1,0 +1,24 @@
+{
+  "label": "הגדרה לא גמורה",
+  "description": "יש קצת נתונים, אבל וואטסאפ מחובר ושאר הצ'קליסט פתוח (הוראות מקדמה, שאלות נפוצות, ימי סגירה, יומן). פריט אחד נדחה.",
+  "dataset": {
+    "seed": 3,
+    "team": 0,
+    "customers": 5,
+    "projects": [
+      1,
+      2
+    ],
+    "chats": 3,
+    "calendarConnected": "none"
+  },
+  "setup": {
+    "whatsappConfigured": true,
+    "paymentInstructions": null,
+    "faq": 0,
+    "closures": 0,
+    "dismissed": [
+      "closures"
+    ]
+  }
+}

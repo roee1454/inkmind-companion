@@ -1,0 +1,5 @@
+{
+  "label": "נכנסים כמנהל (admin)",
+  "description": "כל אימייל שלא ברשימת הצוות מתחבר כמנהל ולא כבעלים. אפשר גם yuval@inkmindtattoos.com.",
+  "defaultRole": "admin"
+}
