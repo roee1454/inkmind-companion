@@ -9,10 +9,10 @@ String money(int amount) => '₪${formatAmount(amount)}';
 /// One line under a debtor's name: the piece and where it stands, `קעקוע שרוול · בעבודה`.
 String debtSubtitle(DebtRow d) => [d.title, stageLabel(d.stage)].where((s) => s.trim().isNotEmpty).join(' · ');
 
-/// When the debt was last touched: the last session, else the next appointment.
+/// When the debt was last touched, short enough for a corner of the row: the last session, else the next appointment.
 String? debtWhen(DebtRow d, {DateTime? now}) {
-  if (d.lastSessionAt != null) return 'מפגש אחרון ${agoText(d.lastSessionAt!, now: now)}';
-  if (d.nextAppointmentAt != null) return 'תור הבא ${dayMonth(d.nextAppointmentAt!)}';
+  if (d.lastSessionAt != null) return agoText(d.lastSessionAt!, now: now);
+  if (d.nextAppointmentAt != null) return 'תור ${dayMonth(d.nextAppointmentAt!)}';
   return null;
 }
 

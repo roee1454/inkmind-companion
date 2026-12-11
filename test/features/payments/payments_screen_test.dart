@@ -10,24 +10,23 @@ import 'package:material_ui/material_ui.dart';
 
 import 'payments_support.dart';
 
-Finder inTabs(String text) => find.descendant(of: find.byType(AppTabs), matching: find.text(text));
-
+/// The two totals are the switch between the lists.
 Future<void> tapTab(WidgetTester tester, String label) async {
-  await tester.tap(inTabs(label));
+  await tester.tap(find.text(label == 'מקדמות' ? 'מקדמות שחסרות' : 'חוב פתוח'));
   await settlePayments(tester);
 }
 
 void main() {
   group('the page', () {
-    testWidgets('shows the two totals, the tabs with their counts and the largest debt first', (tester) async {
+    testWidgets('shows the two totals with their counts and the largest debt first', (tester) async {
       await pumpPayments(tester, mockPaymentsRepository());
       expect(find.text('תשלומים'), findsWidgets);
       expect(find.text('חוב פתוח'), findsOneWidget);
       expect(find.text('מקדמות שחסרות'), findsOneWidget);
       expect(find.text('3 פרויקטים'), findsOneWidget);
       expect(find.text('2 תורים'), findsOneWidget);
-      expect(inTabs('3'), findsOneWidget);
-      expect(inTabs('2'), findsOneWidget);
+      expect(find.text('₪3,900'), findsNothing, reason: 'the total is a big number with a small symbol, not one string');
+      expect(find.text('3,900'), findsOneWidget);
       final debts = find.byType(DebtTile);
       expect(debts, findsNWidgets(3));
       expect(find.descendant(of: debts.first, matching: find.text('₪2,500')), findsOneWidget, reason: 'largest first');

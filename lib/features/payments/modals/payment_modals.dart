@@ -120,7 +120,7 @@ class _DepositSheetState extends ConsumerState<DepositSheet> {
             const SizedBox(height: Space.lg),
             AppButton(
               label: 'פתיחת השיחה עם הלקוח',
-              style: AppButtonStyle.secondary,
+              style: AppButtonStyle.tertiary,
               expand: true,
               onPressed: _saving
                   ? null
