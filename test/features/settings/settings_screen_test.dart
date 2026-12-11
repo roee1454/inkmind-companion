@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:companion/core/auth/session.dart';
 import 'package:companion/core/errors/app_error.dart';
-import 'package:companion/features/settings/screens/settings_screen.dart';
 import 'package:companion/features/settings/data/settings_models.dart';
 import 'package:companion/features/settings/settings_paths.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:flutter/widgets.dart' show Directionality, Scrollable, TextDirection;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show RefreshIndicator;
 
 import '../../support/finders.dart';
 import 'settings_support.dart';
@@ -17,7 +17,7 @@ Finder row(String title) => find.ancestor(of: find.text(title), matching: find.b
 Future<void> scrollTo(WidgetTester tester, Finder target) => tester.scrollUntilVisible(
   target,
   300,
-  scrollable: find.descendant(of: find.byType(SettingsScreen), matching: find.byType(Scrollable)).first,
+  scrollable: find.descendant(of: find.byType(RefreshIndicator), matching: find.byType(Scrollable)).first,
 );
 
 void main() {

@@ -76,17 +76,18 @@ void main() {
     expect(ApptStatus.cancelled.manualTargets, [ApptStatus.pending, ApptStatus.confirmed]);
   });
 
-  testWidgets('renders the header, views and a day of appointments', (tester) async {
+  testWidgets('renders the top bar (views and actions, no title), and a day of appointments', (tester) async {
     final c = container();
     await pumpCalendar(tester, c);
-    expect(find.text('יומן'), findsWidgets);
-    expect(find.text('חסימת זמן'), findsOneWidget);
-    expect(find.text('תור חדש'), findsOneWidget);
+    for (final v in ['חודש', 'שבוע', 'יום']) {
+      expect(find.text(v), findsWidgets, reason: v);
+    }
+    expect(find.bySemanticsLabel('חסימת זמן'), findsOneWidget);
+    expect(find.bySemanticsLabel('תור חדש'), findsOneWidget);
     expect(find.text('כל האמנים'), findsOneWidget);
-    expect(Directionality.of(tester.element(find.text('יומן').first)), TextDirection.rtl);
-    final title = tester.getCenter(find.text('חסימת זמן'));
-    final newBtn = tester.getCenter(find.text('תור חדש'));
-    expect(title.dx, lessThan(newBtn.dx + 200));
+    expect(Directionality.of(tester.element(find.text('חודש').first)), TextDirection.rtl);
+    // The views are at the start (right) and the actions at the end (left).
+    expect(tester.getCenter(find.text('חודש').first).dx, greaterThan(tester.getCenter(find.bySemanticsLabel('תור חדש')).dx));
   });
 
   testWidgets('previous is on the right and points right, next is on the left and points left, in every view', (tester) async {

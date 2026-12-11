@@ -21,7 +21,7 @@ class SettingsPageFrame extends StatelessWidget {
   /// Settings sub-pages go back to the list; a page opened from the navigation (closures, FAQ) has nothing to go back to.
   final bool showBack;
 
-  /// A strip under the header (offline, read-only).
+  /// A strip above the header row (offline, read-only).
   final Widget? notice;
 
   @override
@@ -29,44 +29,27 @@ class SettingsPageFrame extends StatelessWidget {
     final c = context.colors;
     return Scaffold(
       backgroundColor: c.bgCanvas,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
-              children: [
-                SizedBox(
-                  height: 72,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-                    child: Row(
-                      children: [
-                        if (showBack)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(end: Space.sm),
-                            // chevron_left mirrors itself in right-to-left, so it points to the start of the line: back.
-                            child: AppIconButton(icon: AppIcons.chevronLeft, semanticLabel: 'חזרה להגדרות', onPressed: () => goBackToSettings(context)),
-                          ),
-                        Expanded(
-                          child: Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.titleLarge.copyWith(color: c.textPrimary),
-                          ),
-                        ),
-                        ...actions,
-                      ],
-                    ),
-                  ),
-                ),
-                ?notice,
-                Expanded(child: body),
-              ],
+      body: Column(
+        children: [
+          AppTopBar(
+            maxWidth: 720,
+            notice: notice,
+            leading: showBack
+                // chevron_left mirrors itself in right-to-left, so it points to the start of the line: back.
+                ? AppIconButton(icon: AppIcons.chevronLeft, semanticLabel: 'חזרה להגדרות', onPressed: () => goBackToSettings(context))
+                : null,
+            tabs: [AppTabData(title)],
+            index: 0,
+            onChanged: (_) {},
+            actions: actions,
+          ),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: body),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

@@ -1,10 +1,10 @@
 import 'package:companion/core/platform/notification_permission.dart';
 import 'package:companion/features/settings/settings_paths.dart';
 import 'package:companion/features/settings/screens/notifications_settings_screen.dart';
-import 'package:companion/features/settings/screens/settings_screen.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show RefreshIndicator;
 
 import '../notifications/notification_permission_fake.dart';
 import 'settings_support.dart';
@@ -22,7 +22,7 @@ void main() {
   testWidgets('the settings list has a notifications row with the state, and it opens the page', (tester) async {
     final permission = FakePermission(NotificationPermission.undecided);
     final h = await pumpSettings(tester, FakeSettingsRepository(), notifications: permission);
-    await tester.scrollUntilVisible(find.text(subtitle), 300, scrollable: find.descendant(of: find.byType(SettingsScreen), matching: find.byType(Scrollable)).first);
+    await tester.scrollUntilVisible(find.text(subtitle), 300, scrollable: find.descendant(of: find.byType(RefreshIndicator), matching: find.byType(Scrollable)).first);
     expect(find.text('כבויות'), findsOneWidget);
     await tester.tap(row());
     await settleSettings(tester);

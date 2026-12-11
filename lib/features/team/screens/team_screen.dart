@@ -92,15 +92,12 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
 
     return Scaffold(
       backgroundColor: c.bgCanvas,
-      body: SafeArea(
-        bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 720),
-            child: Column(
-              children: [
-                if (snapshot?.offline ?? false)
-                  Container(
+      body: Column(
+        children: [
+          AppTopBar(
+            maxWidth: 720,
+            notice: (snapshot?.offline ?? false)
+                ? Container(
                     width: double.infinity,
                     color: c.bgWarningSubtle,
                     padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
@@ -111,42 +108,21 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
                         Expanded(child: Text('אין חיבור. מציגים את הצוות השמור.', style: AppText.labelMedium.copyWith(color: c.textWarning))),
                       ],
                     ),
-                  ),
-                SizedBox(
-                  height: 72,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-                    child: Row(
-                      children: [
-                        Text('צוות', style: AppText.titleLarge.copyWith(color: c.textPrimary)),
-                        const Spacer(),
-                        if (total > 0)
-                          Padding(
-                            padding: const EdgeInsetsDirectional.only(end: Space.sm),
-                            child: Text(total == 1 ? 'חבר אחד' : '$total חברים', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-                          ),
-                        if (viewer.isAdmin) AppIconButton(icon: AppIcons.plus, onPressed: () => showInviteSheet(context), semanticLabel: 'הזמנת איש צוות'),
-                      ],
-                    ),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-                  child: AppSearchField(hint: 'חיפוש בצוות', controller: _search, onChanged: ref.read(teamQueryProvider.notifier).set),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.md),
-                  child: AppSegmentedControl(
-                    options: [for (final f in TeamFilter.values) f.label],
-                    selectedIndex: TeamFilter.values.indexOf(filter),
-                    onChanged: (i) => ref.read(teamFilterProvider.notifier).set(TeamFilter.values[i]),
-                  ),
-                ),
-                Expanded(child: body),
-              ],
+                  )
+                : null,
+            index: filter.index,
+            onChanged: (i) => ref.read(teamFilterProvider.notifier).set(TeamFilter.values[i]),
+            tabs: [for (final f in TeamFilter.values) AppTabData(f.label)],
+            search: TopBarSearch(hint: 'חיפוש בצוות', controller: _search, onChanged: ref.read(teamQueryProvider.notifier).set),
+            actions: [if (viewer.isAdmin) AppIconButton(icon: AppIcons.plus, onPressed: () => showInviteSheet(context), semanticLabel: 'הזמנת איש צוות')],
+          ),
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: body),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

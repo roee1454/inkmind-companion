@@ -62,10 +62,10 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
     final pane = _ListPane(search: _search, onClearSearch: _clearSearch, onDebt: _openDebt, onDeposit: _openDeposit, selectedId: _wide ? selectedId : null);
     return Scaffold(
       backgroundColor: c.bgCanvas,
-      body: SafeArea(
-        bottom: false,
-        child: _wide
-            ? Row(
+      body: _wide
+          ? SafeArea(
+              bottom: false,
+              child: Row(
                 children: [
                   SizedBox(width: 440, child: pane),
                   Container(width: 1, color: c.borderDefault),
@@ -75,9 +75,9 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
                         : DebtDetail(key: ValueKey(selected.projectId), debt: selected, onClose: () => ref.read(selectedDebtProvider.notifier).set(null)),
                   ),
                 ],
-              )
-            : pane,
-      ),
+              ),
+            )
+          : pane,
     );
   }
 }
@@ -142,7 +142,7 @@ class _ListPane extends ConsumerWidget {
       }
       body = Column(
         children: [
-          PaymentsSummary(overview: overview, tab: tab, onTab: (i) => ref.read(paymentsTabProvider.notifier).set(i)),
+          PaymentsSummary(overview: overview, tab: tab),
           Expanded(
             child: RefreshIndicator(
               onRefresh: controller.refresh,
@@ -154,36 +154,18 @@ class _ListPane extends ConsumerWidget {
       );
     }
 
-    final overview = state?.overview;
-    final c = context.colors;
     return Column(
       children: [
-        if (state?.offline ?? false) const PaymentsOfflineBanner(),
-        SizedBox(
-          height: 72,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('תשלומים', style: AppText.titleLarge.copyWith(color: c.textPrimary)),
-                      if (overview != null) Text(overview.isEmpty ? 'אין חובות ואין מקדמות פתוחות' : 'מה שעוד צריך להיכנס לקופה', style: AppText.caption.copyWith(color: c.textSecondary)),
-                    ],
-                  ),
-                ),
-                const SetupChip(),
-                AppIconButton(icon: AppIcons.sliders, onPressed: () => showMinAmountSheet(context), semanticLabel: 'סינון לפי סכום', badge: min != null),
-              ],
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
-          child: AppSearchField(hint: 'חיפוש לפי לקוח, פרויקט או אמן', controller: search, onChanged: (v) => ref.read(paymentsQueryProvider.notifier).set(v)),
+        AppTopBar(
+          notice: (state?.offline ?? false) ? const PaymentsOfflineBanner() : null,
+          index: tab,
+          onChanged: (i) => ref.read(paymentsTabProvider.notifier).set(i),
+          tabs: [AppTabData('חובות', count: state?.overview.debts.length), AppTabData('מקדמות', count: state?.overview.deposits.length)],
+          search: TopBarSearch(hint: 'חיפוש לפי לקוח, פרויקט או אמן', controller: search, onChanged: (v) => ref.read(paymentsQueryProvider.notifier).set(v)),
+          actions: [
+            const SetupChip(),
+            AppIconButton(icon: AppIcons.sliders, onPressed: () => showMinAmountSheet(context), semanticLabel: 'סינון לפי סכום', badge: min != null),
+          ],
         ),
         Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: body)),
       ],

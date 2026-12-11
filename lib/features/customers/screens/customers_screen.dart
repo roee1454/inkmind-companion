@@ -70,10 +70,10 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     final pane = _ListPane(search: _search, onSearch: _onSearch, onClearSearch: _clearSearch, onOpen: _open, onAdd: _add, selectedId: _wide ? selected : null);
     return Scaffold(
       backgroundColor: c.bgCanvas,
-      body: SafeArea(
-        bottom: false,
-        child: _wide
-            ? Row(
+      body: _wide
+          ? SafeArea(
+              bottom: false,
+              child: Row(
                 children: [
                   SizedBox(width: 420, child: pane),
                   Container(width: 1, color: c.borderDefault),
@@ -83,9 +83,9 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                         : CustomerCard(key: ValueKey(selected), customerId: selected),
                   ),
                 ],
-              )
-            : pane,
-      ),
+              ),
+            )
+          : pane,
     );
   }
 }
@@ -183,68 +183,32 @@ class _ListPane extends ConsumerWidget {
       );
     }
 
-    final count = state == null
-        ? null
-        : filter == CustomerFilter.all
-        ? '${state.items.length}${state.hasMore ? '+' : ''} לקוחות'
-        : '${visible?.length ?? 0} מתוך ${state.items.length}${state.hasMore ? '+' : ''}';
-
     return Column(
       children: [
-        if (offline)
-          Container(
-            width: double.infinity,
-            color: c.bgWarningSubtle,
-            padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
-            child: Row(
-              children: [
-                Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
-                const SizedBox(width: Space.md),
-                Text('אין חיבור. מציגים לקוחות שמורים.', style: AppText.labelMedium.copyWith(color: c.textWarning)),
-              ],
-            ),
-          ),
-        SizedBox(
-          height: 72,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+        AppTopBar(
+          notice: offline
+              ? Container(
+                  width: double.infinity,
+                  color: c.bgWarningSubtle,
+                  padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
+                  child: Row(
                     children: [
-                      Text('לקוחות', style: AppText.titleLarge.copyWith(color: c.textPrimary)),
-                      if (count != null) Text(count, style: AppText.caption.copyWith(color: c.textSecondary)),
+                      Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
+                      const SizedBox(width: Space.md),
+                      Text('אין חיבור. מציגים לקוחות שמורים.', style: AppText.labelMedium.copyWith(color: c.textWarning)),
                     ],
                   ),
-                ),
-                const SetupChip(),
-                AppIconButton(icon: Icons.swap_vert_rounded, onPressed: () => showCustomerSortSheet(context, ref), semanticLabel: 'מיון', badge: sort != CustomerSort.recent),
-                const SizedBox(width: Space.sm),
-                AppIconButton(icon: AppIcons.plus, onPressed: onAdd, semanticLabel: 'לקוח חדש'),
-              ],
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-          child: AppSearchField(hint: 'חיפוש לפי שם, טלפון או אימייל', controller: search, onChanged: onSearch),
-        ),
-        SizedBox(
-          height: 56,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-            children: [
-              for (final f in CustomerFilter.values)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: Space.sm),
-                  child: Center(child: AppChip(label: f.label, selected: f == filter, onSelected: (_) => ref.read(customerFilterProvider.notifier).set(f))),
-                ),
-            ],
-          ),
+                )
+              : null,
+          index: filter.index,
+          onChanged: (i) => ref.read(customerFilterProvider.notifier).set(CustomerFilter.values[i]),
+          tabs: [for (final f in CustomerFilter.values) AppTabData(f.label)],
+          search: TopBarSearch(hint: 'חיפוש לפי שם, טלפון או אימייל', controller: search, onChanged: onSearch),
+          actions: [
+            const SetupChip(),
+            AppIconButton(icon: Icons.swap_vert_rounded, onPressed: () => showCustomerSortSheet(context, ref), semanticLabel: 'מיון', badge: sort != CustomerSort.recent),
+            AppIconButton(icon: AppIcons.plus, onPressed: onAdd, semanticLabel: 'לקוח חדש'),
+          ],
         ),
         Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: body)),
       ],

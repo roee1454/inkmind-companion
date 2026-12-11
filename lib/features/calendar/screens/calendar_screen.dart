@@ -28,8 +28,14 @@ class CalendarScreen extends ConsumerWidget {
     final data = async.value;
     final today = dateOnly(ref.read(calendarClockProvider)());
 
-    void newAppt() => showCalSheet<void>(context, NewAppointmentSheet(day: focus.day, staffId: focus.staffId));
-    void newBlock() => showCalSheet<void>(context, TimeBlockSheet(day: focus.day, staffId: focus.staffId));
+    void newAppt() => showCalSheet<void>(
+      context,
+      NewAppointmentSheet(day: focus.day, staffId: focus.staffId),
+    );
+    void newBlock() => showCalSheet<void>(
+      context,
+      TimeBlockSheet(day: focus.day, staffId: focus.staffId),
+    );
 
     final showToday = switch (focus.view) {
       CalendarView.day => !sameDay(focus.day, today),
@@ -44,20 +50,59 @@ class CalendarScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: c.bgCanvas,
-      body: SafeArea(
-        bottom: false,
-        child: Column(children: [
-          if (data?.offline ?? false)
-            Container(
-              width: double.infinity,
-              color: c.bgWarningSubtle,
-              padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
-              child: Row(children: [
-                Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
-                const SizedBox(width: Space.md),
-                Expanded(child: Text('אין חיבור. מציגים את היומן השמור.', style: AppText.labelMedium.copyWith(color: c.textWarning))),
-              ]),
-            ),
+      body: Column(
+        children: [
+          AppTopBar(
+            maxWidth: 720,
+            notice: (data?.offline ?? false)
+                ? Container(
+                    width: double.infinity,
+                    color: c.bgWarningSubtle,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.lg,
+                      vertical: 10,
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          AppIcons.alertCircle,
+                          size: 18,
+                          color: c.textWarning,
+                        ),
+                        const SizedBox(width: Space.md),
+                        Expanded(
+                          child: Text(
+                            'אין חיבור. מציגים את היומן השמור.',
+                            style: AppText.labelMedium.copyWith(
+                              color: c.textWarning,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : null,
+            index: focus.view.index,
+            onChanged: (i) => focusCtl.setView(CalendarView.values[i]),
+            tabs: const [
+              AppTabData('חודש'),
+              AppTabData('שבוע'),
+              AppTabData('יום'),
+            ],
+            actions: [
+              const SetupChip(),
+              AppIconButton(
+                icon: AppIcons.clock,
+                onPressed: data == null ? null : newBlock,
+                semanticLabel: 'חסימת זמן',
+              ),
+              AppIconButton(
+                icon: AppIcons.plus,
+                onPressed: data == null ? null : newAppt,
+                semanticLabel: 'תור חדש',
+              ),
+            ],
+          ),
           Expanded(
             child: Center(
               child: ConstrainedBox(
@@ -66,46 +111,71 @@ class CalendarScreen extends ConsumerWidget {
                   onRefresh: ref.read(calendarDataProvider.notifier).refresh,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.xl),
+                    padding: const EdgeInsets.fromLTRB(
+                      Space.lg,
+                      Space.md,
+                      Space.lg,
+                      Space.xl,
+                    ),
                     children: [
-                      SizedBox(
-                        height: 72,
-                        child: Row(children: [
-                          Expanded(child: Text('יומן', style: AppText.titleLarge.copyWith(color: c.textPrimary))),
-                          const SetupChip(),
-                          AppButton(label: 'חסימת זמן', size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: data == null ? null : newBlock),
-                          const SizedBox(width: Space.sm),
-                          AppButton(label: 'תור חדש', icon: AppIcons.plus, size: AppButtonSize.small, onPressed: data == null ? null : newAppt),
-                        ]),
-                      ),
-                      AppSegmentedControl(
-                        options: const ['חודש', 'שבוע', 'יום'],
-                        selectedIndex: focus.view.index,
-                        onChanged: (i) => focusCtl.setView(CalendarView.values[i]),
-                      ),
-                      const SizedBox(height: Space.lg),
-                      Row(children: [
-                        // In right-to-left "previous" is on the right. The chevrons flip with the text direction, so the
-                        // left one is the one that points right here, and the right one points left.
-                        CalNavButton(icon: AppIcons.chevronLeft, label: 'הקודם', onTap: () => focusCtl.step(-1)),
-                        Expanded(
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: showToday ? focusCtl.today : null,
-                            child: Column(children: [
-                              Text(title, textAlign: TextAlign.center, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
-                              if (showToday) Text('חזרה להיום', style: AppText.caption.copyWith(color: c.textLink)),
-                            ]),
+                      Row(
+                        children: [
+                          // In right-to-left "previous" is on the right. The chevrons flip with the text direction, so the
+                          // left one is the one that points right here, and the right one points left.
+                          CalNavButton(
+                            icon: AppIcons.chevronLeft,
+                            label: 'הקודם',
+                            onTap: () => focusCtl.step(-1),
                           ),
-                        ),
-                        CalNavButton(icon: AppIcons.chevronRight, label: 'הבא', onTap: () => focusCtl.step(1)),
-                      ]),
+                          Expanded(
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: showToday ? focusCtl.today : null,
+                              child: Column(
+                                children: [
+                                  Text(
+                                    title,
+                                    textAlign: TextAlign.center,
+                                    style: AppText.titleSmall.copyWith(
+                                      color: c.textPrimary,
+                                    ),
+                                  ),
+                                  if (showToday)
+                                    Text(
+                                      'חזרה להיום',
+                                      style: AppText.caption.copyWith(
+                                        color: c.textLink,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          CalNavButton(
+                            icon: AppIcons.chevronRight,
+                            label: 'הבא',
+                            onTap: () => focusCtl.step(1),
+                          ),
+                        ],
+                      ),
                       const SizedBox(height: Space.md),
                       if (data != null && focus.view != CalendarView.month) ...[
-                        CalDayStrip(data: data, weekOf: focus.day, selected: focus.day, today: today, staffId: focus.staffId, onSelect: focusCtl.pick),
+                        CalDayStrip(
+                          data: data,
+                          weekOf: focus.day,
+                          selected: focus.day,
+                          today: today,
+                          staffId: focus.staffId,
+                          onSelect: focusCtl.pick,
+                        ),
                         const SizedBox(height: Space.md),
                       ],
-                      if (data != null) CalArtistChips(staff: data.staff, selected: focus.staffId, onSelect: focusCtl.setArtist),
+                      if (data != null)
+                        CalArtistChips(
+                          staff: data.staff,
+                          selected: focus.staffId,
+                          onSelect: focusCtl.setArtist,
+                        ),
                       ..._banners(context, ref, data),
                       const SizedBox(height: Space.sm),
                       ..._body(context, ref, async, focus, today),
@@ -115,14 +185,20 @@ class CalendarScreen extends ConsumerWidget {
               ),
             ),
           ),
-        ]),
+        ],
       ),
     );
   }
 
-  List<Widget> _banners(BuildContext context, WidgetRef ref, CalendarData? data) {
+  List<Widget> _banners(
+    BuildContext context,
+    WidgetRef ref,
+    CalendarData? data,
+  ) {
     if (data == null) return const [];
-    final failed = data.appointments.where((a) => a.sync == GoogleSync.pushFailed && a.isOpen).length;
+    final failed = data.appointments
+        .where((a) => a.sync == GoogleSync.pushFailed && a.isOpen)
+        .length;
     return [
       if (data.googleConnected == false) ...[
         const SizedBox(height: Space.md),
@@ -136,7 +212,12 @@ class CalendarScreen extends ConsumerWidget {
       ],
       if (failed > 0) ...[
         const SizedBox(height: Space.md),
-        AppBanner(message: failed == 1 ? 'תור אחד לא עודכן ביומן גוגל. הוא נשמר כאן ואפשר לנסות שוב.' : '$failed תורים לא עודכנו ביומן גוגל. הם נשמרו כאן ואפשר לנסות שוב.', tone: FeedbackTone.danger),
+        AppBanner(
+          message: failed == 1
+              ? 'תור אחד לא עודכן ביומן גוגל. הוא נשמר כאן ואפשר לנסות שוב.'
+              : '$failed תורים לא עודכנו ביומן גוגל. הם נשמרו כאן ואפשר לנסות שוב.',
+          tone: FeedbackTone.danger,
+        ),
         const SizedBox(height: Space.sm),
         AppButton(
           label: 'ניסיון חוזר לסנכרון',
@@ -146,10 +227,17 @@ class CalendarScreen extends ConsumerWidget {
           expand: true,
           onPressed: () async {
             try {
-              await ref.read(calendarDataProvider.notifier).retryAllFailedSyncs();
+              await ref
+                  .read(calendarDataProvider.notifier)
+                  .retryAllFailedSyncs();
               if (context.mounted) AppToast.show(context, 'הסנכרון נשלח שוב');
             } catch (e) {
-              if (context.mounted) AppToast.show(context, e is AppError ? e.message : AppError.unexpected.message, tone: FeedbackTone.danger);
+              if (context.mounted)
+                AppToast.show(
+                  context,
+                  e is AppError ? e.message : AppError.unexpected.message,
+                  tone: FeedbackTone.danger,
+                );
             }
           },
         ),
@@ -157,24 +245,40 @@ class CalendarScreen extends ConsumerWidget {
     ];
   }
 
-  List<Widget> _body(BuildContext context, WidgetRef ref, AsyncValue<CalendarData> async, CalendarFocus focus, DateTime today) {
+  List<Widget> _body(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<CalendarData> async,
+    CalendarFocus focus,
+    DateTime today,
+  ) {
     final data = async.value;
     if (data == null) {
       if (async.hasError) {
-        final network = async.error is AppError && (async.error as AppError).code == AppError.network.code;
+        final network =
+            async.error is AppError &&
+            (async.error as AppError).code == AppError.network.code;
         return [
           Center(
             child: AppEmptyState(
               icon: AppIcons.alertCircle,
               title: 'לא הצלחנו לטעון את היומן',
-              description: network ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.' : 'יש בעיה בחיבור לשרת. נסו שוב.',
+              description: network
+                  ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.'
+                  : 'יש בעיה בחיבור לשרת. נסו שוב.',
               actionLabel: 'ניסיון חוזר',
               onAction: ref.read(calendarDataProvider.notifier).retry,
             ),
           ),
         ];
       }
-      return [for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: Space.sm), child: AppSkeleton.block(height: 112))];
+      return [
+        for (var i = 0; i < 4; i++)
+          const Padding(
+            padding: EdgeInsets.only(bottom: Space.sm),
+            child: AppSkeleton.block(height: 112),
+          ),
+      ];
     }
     return switch (focus.view) {
       CalendarView.day => _day(context, ref, data, focus),
@@ -183,25 +287,48 @@ class CalendarScreen extends ConsumerWidget {
     };
   }
 
-  void _openAppt(BuildContext context, Appointment a) => showAppointmentDetails(context, a.id);
+  void _openAppt(BuildContext context, Appointment a) =>
+      showAppointmentDetails(context, a.id);
 
-  void _openBlock(BuildContext context, TimeBlock b) => showCalSheet<void>(context, TimeBlockSheet(day: b.day, existing: b));
+  void _openBlock(BuildContext context, TimeBlock b) =>
+      showCalSheet<void>(context, TimeBlockSheet(day: b.day, existing: b));
 
   // ── day ──
 
-  List<Widget> _day(BuildContext context, WidgetRef ref, CalendarData data, CalendarFocus focus) {
+  List<Widget> _day(
+    BuildContext context,
+    WidgetRef ref,
+    CalendarData data,
+    CalendarFocus focus,
+  ) {
     final c = context.colors;
     final day = focus.day;
     final closure = data.closureOn(day);
-    void newAppt() => showCalSheet<void>(context, NewAppointmentSheet(day: day, staffId: focus.staffId));
+    void newAppt() => showCalSheet<void>(
+      context,
+      NewAppointmentSheet(day: day, staffId: focus.staffId),
+    );
     if (closure != null) {
       return [
-        AppEmptyState(icon: AppIcons.closures, title: 'הסטודיו סגור ביום הזה', description: closure.reason),
-        const AppBanner(message: 'אפשר לקבוע תור ביום סגור רק באישור חריגה.', tone: FeedbackTone.info),
+        AppEmptyState(
+          icon: AppIcons.closures,
+          title: 'הסטודיו סגור ביום הזה',
+          description: closure.reason,
+        ),
+        const AppBanner(
+          message: 'אפשר לקבוע תור ביום סגור רק באישור חריגה.',
+          tone: FeedbackTone.info,
+        ),
       ];
     }
     if (isSaturday(day)) {
-      return const [AppEmptyState(icon: AppIcons.closures, title: 'הסטודיו סגור בשבת', description: 'ימי העבודה והשעות מוגדרים לכל אמן בהגדרות הצוות.')];
+      return const [
+        AppEmptyState(
+          icon: AppIcons.closures,
+          title: 'הסטודיו סגור בשבת',
+          description: 'ימי העבודה והשעות מוגדרים לכל אמן בהגדרות הצוות.',
+        ),
+      ];
     }
     final entries = data.agendaOn(day, staffId: focus.staffId);
     if (entries.isEmpty) {
@@ -210,32 +337,60 @@ class CalendarScreen extends ConsumerWidget {
         AppEmptyState(
           icon: AppIcons.calendar,
           title: 'אין תורים ביום הזה',
-          description: name == null ? 'היום פנוי. אפשר לקבוע תור חדש.' : 'ל$name אין תורים ביום הזה.',
+          description: name == null
+              ? 'היום פנוי. אפשר לקבוע תור חדש.'
+              : 'ל$name אין תורים ביום הזה.',
           actionLabel: 'קביעת תור',
           onAction: newAppt,
         ),
       ];
     }
-    final appts = [for (final e in entries) if (e.appt != null) e.appt!];
+    final appts = [
+      for (final e in entries)
+        if (e.appt != null) e.appt!,
+    ];
     final open = appts.where((a) => a.isOpen).length;
     final pending = appts.where((a) => a.status == ApptStatus.pending).length;
     final blocks = entries.length - appts.length;
     final out = <Widget>[
-      Wrap(spacing: Space.sm, runSpacing: Space.xs, children: [
-        StatusBadge(label: '$open תורים פעילים', tone: StatusTone.info, dot: false),
-        if (pending > 0) StatusBadge(label: '$pending ממתינים לאישור', tone: StatusTone.warning, dot: false),
-        if (blocks > 0) StatusBadge(label: '$blocks חסימות זמן', dot: false),
-      ]),
+      Wrap(
+        spacing: Space.sm,
+        runSpacing: Space.xs,
+        children: [
+          StatusBadge(
+            label: '$open תורים פעילים',
+            tone: StatusTone.info,
+            dot: false,
+          ),
+          if (pending > 0)
+            StatusBadge(
+              label: '$pending ממתינים לאישור',
+              tone: StatusTone.warning,
+              dot: false,
+            ),
+          if (blocks > 0) StatusBadge(label: '$blocks חסימות זמן', dot: false),
+        ],
+      ),
       const SizedBox(height: Space.md),
     ];
     int? lastEnd;
     for (final e in entries) {
-      if (lastEnd != null && e.startMinutes - lastEnd >= 60) out.add(CalGapLabel(lastEnd, e.startMinutes));
-      out.add(Padding(
-        padding: const EdgeInsets.only(bottom: Space.sm),
-        child: e.appt != null ? CalApptTile(e.appt!, onTap: () => _openAppt(context, e.appt!)) : CalBlockTile(e.block!, onTap: () => _openBlock(context, e.block!)),
-      ));
-      lastEnd = lastEnd == null || e.endMinutes > lastEnd ? e.endMinutes : lastEnd;
+      if (lastEnd != null && e.startMinutes - lastEnd >= 60)
+        out.add(CalGapLabel(lastEnd, e.startMinutes));
+      out.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: Space.sm),
+          child: e.appt != null
+              ? CalApptTile(e.appt!, onTap: () => _openAppt(context, e.appt!))
+              : CalBlockTile(
+                  e.block!,
+                  onTap: () => _openBlock(context, e.block!),
+                ),
+        ),
+      );
+      lastEnd = lastEnd == null || e.endMinutes > lastEnd
+          ? e.endMinutes
+          : lastEnd;
     }
     final staffId = focus.staffId;
     if (staffId != null) {
@@ -244,11 +399,23 @@ class CalendarScreen extends ConsumerWidget {
       if (slots.isNotEmpty) {
         out.addAll([
           const SizedBox(height: Space.md),
-          SectionHeader(title: 'שעות פנויות', actionLabel: 'תור חדש', onAction: newAppt),
+          SectionHeader(
+            title: 'שעות פנויות',
+            actionLabel: 'תור חדש',
+            onAction: newAppt,
+          ),
           const SizedBox(height: Space.sm),
-          AppSlotGrid(slots: [for (final s in slots) AppSlot(s.text, taken: s.taken)], selected: null, columns: 4, onSelected: (_) => newAppt()),
+          AppSlotGrid(
+            slots: [for (final s in slots) AppSlot(s.text, taken: s.taken)],
+            selected: null,
+            columns: 4,
+            onSelected: (_) => newAppt(),
+          ),
           const SizedBox(height: Space.sm),
-          Text('שעות עם קו אינן פנויות', style: AppText.caption.copyWith(color: c.textTertiary)),
+          Text(
+            'שעות עם קו אינן פנויות',
+            style: AppText.caption.copyWith(color: c.textTertiary),
+          ),
         ]);
       }
     }
@@ -257,7 +424,12 @@ class CalendarScreen extends ConsumerWidget {
 
   // ── week ──
 
-  List<Widget> _week(BuildContext context, WidgetRef ref, CalendarData data, CalendarFocus focus) {
+  List<Widget> _week(
+    BuildContext context,
+    WidgetRef ref,
+    CalendarData data,
+    CalendarFocus focus,
+  ) {
     final c = context.colors;
     final start = weekStart(focus.day);
     final out = <Widget>[];
@@ -267,20 +439,44 @@ class CalendarScreen extends ConsumerWidget {
       final entries = data.agendaOn(d, staffId: focus.staffId);
       final count = entries.where((e) => e.appt?.isOpen ?? false).length;
       final closed = closure != null || isSaturday(d);
-      out.add(SectionHeader(
-        title: '${weekdayName(d)} · ${d.day}.${d.month}',
-        actionLabel: closed || count == 0 ? null : '$count תורים',
-        onAction: () => ref.read(calendarFocusProvider.notifier).openDay(d),
-      ));
+      out.add(
+        SectionHeader(
+          title: '${weekdayName(d)} · ${d.day}.${d.month}',
+          actionLabel: closed || count == 0 ? null : '$count תורים',
+          onAction: () => ref.read(calendarFocusProvider.notifier).openDay(d),
+        ),
+      );
       if (closure != null) {
-        out.add(EventBlock(status: EventStatus.closure, title: closure.reason, time: 'כל היום', subtitle: 'הסטודיו סגור'));
+        out.add(
+          EventBlock(
+            status: EventStatus.closure,
+            title: closure.reason,
+            time: 'כל היום',
+            subtitle: 'הסטודיו סגור',
+          ),
+        );
       } else if (isSaturday(d)) {
-        out.add(Text('הסטודיו סגור', style: AppText.bodySmall.copyWith(color: c.textTertiary)));
+        out.add(
+          Text(
+            'הסטודיו סגור',
+            style: AppText.bodySmall.copyWith(color: c.textTertiary),
+          ),
+        );
       } else if (entries.isEmpty) {
-        out.add(Text('אין תורים', style: AppText.bodySmall.copyWith(color: c.textTertiary)));
+        out.add(
+          Text(
+            'אין תורים',
+            style: AppText.bodySmall.copyWith(color: c.textTertiary),
+          ),
+        );
       } else {
         for (final e in entries) {
-          out.add(Padding(padding: const EdgeInsets.only(bottom: Space.xs), child: _compact(context, e)));
+          out.add(
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.xs),
+              child: _compact(context, e),
+            ),
+          );
         }
       }
       out.add(const SizedBox(height: Space.md));
@@ -290,28 +486,67 @@ class CalendarScreen extends ConsumerWidget {
 
   Widget _compact(BuildContext context, AgendaEntry e) => e.appt != null
       ? CalCompactTile(e.appt!, onTap: () => _openAppt(context, e.appt!))
-      : EventBlock(status: EventStatus.closure, title: e.block!.reason, time: hhmm(e.block!.start), compact: true, onTap: () => _openBlock(context, e.block!));
+      : EventBlock(
+          status: EventStatus.closure,
+          title: e.block!.reason,
+          time: hhmm(e.block!.start),
+          compact: true,
+          onTap: () => _openBlock(context, e.block!),
+        );
 
   // ── month ──
 
-  List<Widget> _month(BuildContext context, WidgetRef ref, CalendarData data, CalendarFocus focus, DateTime today) {
+  List<Widget> _month(
+    BuildContext context,
+    WidgetRef ref,
+    CalendarData data,
+    CalendarFocus focus,
+    DateTime today,
+  ) {
     final c = context.colors;
     final entries = data.agendaOn(focus.day, staffId: focus.staffId);
     final closure = data.closureOn(focus.day);
     return [
-      CalMonthGrid(data: data, month: focus.month, selected: focus.day, today: today, staffId: focus.staffId, onSelect: ref.read(calendarFocusProvider.notifier).pick),
+      CalMonthGrid(
+        data: data,
+        month: focus.month,
+        selected: focus.day,
+        today: today,
+        staffId: focus.staffId,
+        onSelect: ref.read(calendarFocusProvider.notifier).pick,
+      ),
       const SizedBox(height: Space.md),
       const CalLegend(),
       const SizedBox(height: Space.lg),
-      SectionHeader(title: longDate(focus.day), actionLabel: 'פתיחת היום', onAction: () => ref.read(calendarFocusProvider.notifier).openDay(focus.day)),
+      SectionHeader(
+        title: longDate(focus.day),
+        actionLabel: 'פתיחת היום',
+        onAction: () =>
+            ref.read(calendarFocusProvider.notifier).openDay(focus.day),
+      ),
       if (closure != null)
-        EventBlock(status: EventStatus.closure, title: closure.reason, time: 'כל היום', subtitle: 'הסטודיו סגור')
+        EventBlock(
+          status: EventStatus.closure,
+          title: closure.reason,
+          time: 'כל היום',
+          subtitle: 'הסטודיו סגור',
+        )
       else if (isSaturday(focus.day))
-        Text('הסטודיו סגור בשבת', style: AppText.bodySmall.copyWith(color: c.textTertiary))
+        Text(
+          'הסטודיו סגור בשבת',
+          style: AppText.bodySmall.copyWith(color: c.textTertiary),
+        )
       else if (entries.isEmpty)
-        Text('אין תורים ביום הזה', style: AppText.bodySmall.copyWith(color: c.textTertiary))
+        Text(
+          'אין תורים ביום הזה',
+          style: AppText.bodySmall.copyWith(color: c.textTertiary),
+        )
       else
-        for (final e in entries) Padding(padding: const EdgeInsets.only(bottom: Space.xs), child: _compact(context, e)),
+        for (final e in entries)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.xs),
+            child: _compact(context, e),
+          ),
     ];
   }
 }

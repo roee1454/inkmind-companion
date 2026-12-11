@@ -15,3 +15,17 @@ Finder button(String label) => find.widgetWithText(AppButton, label);
 /// Types into the one-time code field; the sixth digit submits, as for a user.
 Future<void> typeCode(WidgetTester tester, String value) =>
     tester.enterText(find.descendant(of: find.byType(AppCodeField).last, matching: find.byType(EditableText)), value);
+
+/// The search of a top bar is behind its icon; this opens it.
+Future<void> openTopBarSearch(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel('חיפוש'));
+  await tester.pumpAndSettle();
+}
+
+/// A tab of a top bar; it is scrolled into view first, because on a narrow screen the tabs scroll.
+Future<void> tapTopTab(WidgetTester tester, String label) async {
+  final tab = find.descendant(of: find.byType(AppTopBar), matching: find.text(label));
+  await tester.ensureVisible(tab);
+  await tester.pumpAndSettle();
+  await tester.tap(tab);
+}

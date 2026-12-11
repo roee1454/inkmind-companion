@@ -10,65 +10,50 @@ import '../logic/payment_format.dart';
 
 /// The two totals at the top: what customers owe and what deposits are missing. Each one opens its list.
 class PaymentsSummary extends StatelessWidget {
-  const PaymentsSummary({super.key, required this.overview, required this.tab, required this.onTab});
+  const PaymentsSummary({super.key, required this.overview, required this.tab});
 
   final PaymentsOverview overview;
+
+  /// 0 for debts, 1 for missing deposits: the total of the open tab, which the top bar switches.
   final int tab;
-  final ValueChanged<int> onTab;
 
   @override
   Widget build(BuildContext context) {
+    final debts = tab == 0;
+    final count = debts ? overview.debts.length : overview.deposits.length;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
-      child: Row(
-        children: [
-          Expanded(
-            child: SummaryTile(
-              label: 'חוב פתוח',
-              amount: overview.totalDue,
-              caption: overview.debts.isEmpty ? 'אין חובות' : '${overview.debts.length} ${overview.debts.length == 1 ? 'פרויקט' : 'פרויקטים'}',
-              selected: tab == 0,
-              onTap: () => onTab(0),
-            ),
-          ),
-          const SizedBox(width: Space.md),
-          Expanded(
-            child: SummaryTile(
-              label: 'מקדמות שחסרות',
-              amount: overview.totalDeposits,
-              caption: overview.deposits.isEmpty ? 'הכל שולם' : '${overview.deposits.length} ${overview.deposits.length == 1 ? 'תור' : 'תורים'}',
-              selected: tab == 1,
-              onTap: () => onTab(1),
-            ),
-          ),
-        ],
+      padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.md),
+      child: SummaryTile(
+        label: debts ? 'חוב פתוח' : 'מקדמות שחסרות',
+        amount: debts ? overview.totalDue : overview.totalDeposits,
+        caption: count == 0
+            ? (debts ? 'אין חובות' : 'הכל שולם')
+            : debts
+            ? '$count ${count == 1 ? 'פרויקט' : 'פרויקטים'}'
+            : '$count ${count == 1 ? 'תור' : 'תורים'}',
       ),
     );
   }
 }
 
 class SummaryTile extends StatelessWidget {
-  const SummaryTile({super.key, required this.label, required this.amount, required this.caption, required this.selected, required this.onTap});
+  const SummaryTile({super.key, required this.label, required this.amount, required this.caption});
 
   final String label;
   final int amount;
   final String caption;
-  final bool selected;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Pressable(
-      onTap: onTap,
-      borderRadius: Radii.lg,
-      semanticLabel: '$label ${money(amount)}',
-      builder: (_, _) => AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
+    return Semantics(
+      label: '$label ${money(amount)}',
+      child: Container(
+        width: double.infinity,
         padding: const EdgeInsets.all(Space.md),
         decoration: BoxDecoration(
-          color: selected ? c.bgAccentSubtle : c.bgSurface,
-          border: Border.all(color: selected ? c.borderFocus : c.borderDefault),
+          color: c.bgSurface,
+          border: Border.all(color: c.borderDefault),
           borderRadius: Radii.circular(Radii.lg),
         ),
         child: Column(

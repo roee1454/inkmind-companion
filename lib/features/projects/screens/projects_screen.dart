@@ -20,7 +20,6 @@ class ProjectsScreen extends ConsumerStatefulWidget {
 
 class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   final _search = TextEditingController();
-  bool _searchOpen = false;
 
   @override
   void dispose() {
@@ -43,17 +42,11 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
     ref.read(projectQueryProvider.notifier).set('');
   }
 
-  /// The search icon opens the field under the bar; closing it clears what was typed.
-  void _toggleSearch() {
-    if (_searchOpen) _clearSearch();
-    setState(() => _searchOpen = !_searchOpen);
-  }
-
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final selected = ref.watch(selectedProjectProvider);
-    final pane = _ListPane(search: _search, searchOpen: _searchOpen, onToggleSearch: _toggleSearch, onClearSearch: _clearSearch, onOpen: _open, selectedId: _wide ? selected : null);
+    final pane = _ListPane(search: _search, onClearSearch: _clearSearch, onOpen: _open, selectedId: _wide ? selected : null);
     return Scaffold(
       backgroundColor: c.bgCanvas,
       body: _wide
@@ -77,10 +70,8 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
 }
 
 class _ListPane extends ConsumerWidget {
-  const _ListPane({required this.search, required this.searchOpen, required this.onToggleSearch, required this.onClearSearch, required this.onOpen, required this.selectedId});
+  const _ListPane({required this.search, required this.onClearSearch, required this.onOpen, required this.selectedId});
   final TextEditingController search;
-  final bool searchOpen;
-  final VoidCallback onToggleSearch;
   final VoidCallback onClearSearch;
   final ValueChanged<String> onOpen;
   final String? selectedId;
@@ -205,25 +196,8 @@ class _ListPane extends ConsumerWidget {
           index: tab,
           onChanged: (i) => ref.read(projectsTabProvider.notifier).set(i),
           tabs: [AppTabData('פרויקטים', count: state?.board.projects.length), AppTabData('ללא פרויקט', count: state?.board.leads.length)],
-          actions: [
-            if (showTools)
-              AppIconButton(
-                icon: searchOpen ? AppIcons.close : AppIcons.search,
-                onPressed: onToggleSearch,
-                semanticLabel: searchOpen ? 'סגירת החיפוש' : 'חיפוש',
-                badge: !searchOpen && query.isNotEmpty,
-              ),
-          ],
-          below: showTools && searchOpen
-              ? Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.md),
-                  child: AppSearchField(
-                    autofocus: true,
-                    hint: tab == 0 ? 'חיפוש לפי פרויקט, לקוח או מקעקע' : 'חיפוש לפי שם או טלפון',
-                    controller: search,
-                    onChanged: (t) => ref.read(projectQueryProvider.notifier).set(t),
-                  ),
-                )
+          search: showTools
+              ? TopBarSearch(hint: tab == 0 ? 'חיפוש לפי פרויקט, לקוח או מקעקע' : 'חיפוש לפי שם או טלפון', controller: search, onChanged: (t) => ref.read(projectQueryProvider.notifier).set(t))
               : null,
         ),
         Expanded(child: body),

@@ -82,59 +82,34 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
     return Scaffold(
       backgroundColor: c.bgCanvas,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            if (offline)
-              Container(
-                width: double.infinity,
-                color: c.bgWarningSubtle,
-                padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
-                child: Row(
-                  children: [
-                    Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
-                    const SizedBox(width: Space.md),
-                    Text('אין חיבור. מציגים שיחות שמורות.', style: AppText.labelMedium.copyWith(color: c.textWarning)),
-                  ],
-                ),
-              ),
-            SizedBox(
-              height: 72,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-                child: Row(
-                  children: [
-                    Text('שיחות', style: AppText.titleLarge.copyWith(color: c.textPrimary)),
-                    const Spacer(),
-                    if (waiting > 0) Padding(padding: const EdgeInsetsDirectional.only(end: Space.sm), child: Text('$waiting ממתינות', style: AppText.bodySmall.copyWith(color: c.textSecondary))),
-                    const SetupChip(),
-                    AppIconButton(icon: AppIcons.plus, onPressed: _newConversation, semanticLabel: 'שיחה חדשה'),
-                  ],
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-              child: AppSearchField(hint: 'חיפוש לקוחות', controller: _search, onChanged: ref.read(chatQueryProvider.notifier).set),
-            ),
-            SizedBox(
-              height: 56,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-                children: [
-                  for (final f in ChatFilter.values)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: Space.sm),
-                      child: Center(child: AppChip(label: f.label, selected: f == filter, onSelected: (_) => ref.read(chatFilterProvider.notifier).set(f))),
+      body: Column(
+        children: [
+          AppTopBar(
+            notice: offline
+                ? Container(
+                    width: double.infinity,
+                    color: c.bgWarningSubtle,
+                    padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
+                    child: Row(
+                      children: [
+                        Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
+                        const SizedBox(width: Space.md),
+                        Text('אין חיבור. מציגים שיחות שמורות.', style: AppText.labelMedium.copyWith(color: c.textWarning)),
+                      ],
                     ),
-                ],
-              ),
-            ),
-            Expanded(child: body),
-          ],
-        ),
+                  )
+                : null,
+            index: filter.index,
+            onChanged: (i) => ref.read(chatFilterProvider.notifier).set(ChatFilter.values[i]),
+            tabs: [for (final f in ChatFilter.values) AppTabData(f.label, count: f == ChatFilter.waiting && waiting > 0 ? waiting : null)],
+            search: TopBarSearch(hint: 'חיפוש לקוחות', controller: _search, onChanged: ref.read(chatQueryProvider.notifier).set),
+            actions: [
+              const SetupChip(),
+              AppIconButton(icon: AppIcons.plus, onPressed: _newConversation, semanticLabel: 'שיחה חדשה'),
+            ],
+          ),
+          Expanded(child: body),
+        ],
       ),
     );
   }

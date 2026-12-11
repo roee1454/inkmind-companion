@@ -8,11 +8,12 @@ import 'package:companion/ui/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/finders.dart';
 import 'payments_support.dart';
 
 /// The two totals are the switch between the lists.
 Future<void> tapTab(WidgetTester tester, String label) async {
-  await tester.tap(find.text(label == 'מקדמות' ? 'מקדמות שחסרות' : 'חוב פתוח'));
+  await tester.tap(find.descendant(of: find.byType(AppTopBar), matching: find.text(label == 'מקדמות' ? 'מקדמות' : 'חובות')));
   await settlePayments(tester);
 }
 
@@ -20,11 +21,10 @@ void main() {
   group('the page', () {
     testWidgets('shows the two totals with their counts and the largest debt first', (tester) async {
       await pumpPayments(tester, mockPaymentsRepository());
-      expect(find.text('תשלומים'), findsWidgets);
+      expect(find.text('חובות'), findsOneWidget);
+      expect(find.text('מקדמות'), findsOneWidget);
       expect(find.text('חוב פתוח'), findsOneWidget);
-      expect(find.text('מקדמות שחסרות'), findsOneWidget);
       expect(find.text('3 פרויקטים'), findsOneWidget);
-      expect(find.text('2 תורים'), findsOneWidget);
       expect(find.text('₪3,900'), findsNothing, reason: 'the total is a big number with a small symbol, not one string');
       expect(find.text('3,900'), findsOneWidget);
       final debts = find.byType(DebtTile);
@@ -41,16 +41,17 @@ void main() {
 
     testWidgets('tapping a summary tile opens its list', (tester) async {
       await pumpPayments(tester, mockPaymentsRepository());
-      await tester.tap(find.text('מקדמות שחסרות'));
+      await tester.tap(find.descendant(of: find.byType(AppTopBar), matching: find.text('מקדמות')));
       await settlePayments(tester);
       expect(find.byType(DepositTile), findsWidgets);
-      await tester.tap(find.text('חוב פתוח'));
+      await tester.tap(find.descendant(of: find.byType(AppTopBar), matching: find.text('חובות')));
       await settlePayments(tester);
       expect(find.byType(DebtTile), findsWidgets);
     });
 
     testWidgets('searching narrows the list, and a search without hits offers to clear it', (tester) async {
       await pumpPayments(tester, mockPaymentsRepository());
+      await openTopBarSearch(tester);
       await tester.enterText(find.byType(TextField).first, 'zzzz');
       await settlePayments(tester);
       expect(find.byType(DebtTile), findsNothing);
@@ -157,8 +158,7 @@ void main() {
       final repo = FlakyPaymentsRepository(mockPaymentsRepository())..answer = PaymentsOverview.empty;
       await pumpPayments(tester, repo);
       expect(find.text('אין חובות פתוחים'), findsOneWidget);
-      expect(find.text('אין חובות ואין מקדמות פתוחות'), findsOneWidget);
-      await tester.tap(find.text('מקדמות שחסרות'));
+      await tester.tap(find.descendant(of: find.byType(AppTopBar), matching: find.text('מקדמות')));
       await settlePayments(tester);
       expect(find.text('כל המקדמות שולמו'), findsOneWidget);
     });

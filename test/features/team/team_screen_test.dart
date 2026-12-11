@@ -23,8 +23,6 @@ void main() {
   group('the list', () {
     testWidgets('shows every member by name with the count', (tester) async {
       await pumpTeam(tester, FakeTeamRepository());
-      expect(find.text('צוות'), findsWidgets);
-      expect(find.text('5 חברים'), findsOneWidget);
       for (final n in ['רואי חיילי (אני)', 'יובל אברהם', 'מיכל לוי', 'נועם דור', 'ליאור כהן']) {
         expect(find.text(n), findsOneWidget, reason: n);
       }
@@ -36,10 +34,10 @@ void main() {
 
     testWidgets('is right to left: title at the start (right), actions at the end (left), avatar before the text', (tester) async {
       await pumpTeam(tester, FakeTeamRepository());
-      expect(Directionality.of(tester.element(find.byType(AppSearchField))), TextDirection.rtl);
-      final title = tester.getCenter(find.text('צוות').first);
+      expect(Directionality.of(tester.element(find.byType(AppTopBar))), TextDirection.rtl);
+      final firstTab = tester.getCenter(find.descendant(of: find.byType(AppTopBar), matching: find.text('הכל')));
       final invite = tester.getCenter(find.bySemanticsLabel('הזמנת איש צוות'));
-      expect(title.dx, greaterThan(invite.dx), reason: 'the title sits on the right, the invite button on the left');
+      expect(firstTab.dx, greaterThan(invite.dx), reason: 'the tabs sit on the right, the invite button on the left');
 
       final r = row('יובל אברהם');
       final avatar = tester.getCenter(find.descendant(of: r, matching: find.byType(AppAvatar)));
@@ -55,21 +53,22 @@ void main() {
 
     testWidgets('the filter control narrows the list', (tester) async {
       await pumpTeam(tester, FakeTeamRepository());
-      await tester.tap(find.text('מושבתים'));
+      await tapTopTab(tester, 'מושבתים');
       await settleTeam(tester);
       expect(find.text('נועם דור'), findsOneWidget);
       expect(find.text('מיכל לוי'), findsNothing);
-      await tester.tap(find.text('הוזמנו'));
+      await tapTopTab(tester, 'הוזמנו');
       await settleTeam(tester);
       expect(find.text('ליאור כהן'), findsOneWidget);
       expect(find.text('נועם דור'), findsNothing);
-      await tester.tap(find.text('פעילים'));
+      await tapTopTab(tester, 'פעילים');
       await settleTeam(tester);
       expect(find.byType(MemberRow), findsNWidgets(3));
     });
 
     testWidgets('search matches name, e-mail and phone, and says when nothing matches', (tester) async {
       await pumpTeam(tester, FakeTeamRepository());
+      await openTopBarSearch(tester);
       await tester.enterText(find.descendant(of: find.byType(AppSearchField), matching: find.byType(EditableText)), 'מיכל');
       await settleTeam(tester);
       expect(find.byType(MemberRow), findsOneWidget);
@@ -84,12 +83,11 @@ void main() {
 
     testWidgets('an empty filter offers to show everyone', (tester) async {
       await pumpTeam(tester, FakeTeamRepository(members: [member('owner', 'רואי חיילי', role: StaffRole.owner)]));
-      await tester.tap(find.text('מושבתים'));
+      await tapTopTab(tester, 'מושבתים');
       await settleTeam(tester);
       expect(find.text('אין אנשי צוות במסנן הזה'), findsOneWidget);
       await tester.tap(button('הצגת הכל'));
       await settleTeam(tester);
-      expect(find.text('חבר אחד'), findsOneWidget);
       expect(find.byType(MemberRow), findsOneWidget);
     });
 
@@ -253,7 +251,7 @@ void main() {
       await settleTeam(tester);
       expect(repo.calls, contains('remove noam'));
       expect(find.text('נועם דור'), findsNothing);
-      expect(find.text('4 חברים'), findsOneWidget);
+      expect(find.byType(MemberRow), findsNWidgets(4));
     });
 
     testWidgets('editing saves only what changed', (tester) async {
@@ -317,7 +315,7 @@ void main() {
 
       await tester.tap(button('סיום'));
       await settleTeam(tester);
-      expect(find.text('6 חברים'), findsOneWidget);
+      expect(find.byType(MemberRow), findsNWidgets(6));
       expect(find.text('דנה פרידמן'), findsOneWidget);
     });
 
