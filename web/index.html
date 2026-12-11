@@ -72,6 +72,46 @@
   </script>
 
   <script>
+    // iOS standalone PWA: the Flutter engine sizes its canvas from documentElement.clientHeight / visualViewport.height
+    // (iOS branch of FullPageDimensionsProvider), but the <body> it pins with position:fixed; inset:0 is laid out against
+    // the layout viewport that really reaches the bottom of the screen. In a standalone window WebKit reports the first two
+    // shorter than that (about the status-bar height: 812 vs 874 on an iPhone 16 Pro), so the canvas - and the bottom nav
+    // at its foot - stops ~62pt above the bottom edge and the page background shows below it.
+    // Fix: in iOS standalone, report both heights grown by the measured difference. When the heights already agree (every
+    // other browser, normal Safari tabs, a future WebKit fix) the difference is 0 and this does nothing.
+    (function () {
+      var ua = navigator.userAgent || '';
+      var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+      if (!ios || !standalone) return;
+      var root = document.documentElement, probe = null;
+      function layoutHeight() {
+        if (!probe) {
+          probe = document.createElement('div');
+          probe.setAttribute('aria-hidden', 'true');
+          probe.style.cssText = 'position:fixed;top:0;left:0;width:1px;bottom:0;visibility:hidden;pointer-events:none;';
+          root.appendChild(probe);
+        }
+        return probe.getBoundingClientRect().height;
+      }
+      var clientGet = Object.getOwnPropertyDescriptor(Element.prototype, 'clientHeight').get;
+      function realClient() { return clientGet.call(root); }
+      function delta() {
+        var d = layoutHeight() - realClient();
+        return d >= 1 && d <= 120 ? d : 0;
+      }
+      var vv = window.visualViewport;
+      var vvGet = vv && Object.getOwnPropertyDescriptor(Object.getPrototypeOf(vv), 'height');
+      // Only grow visualViewport.height if it shares the shortfall (measured now, before any keyboard can be open).
+      var vvShort = !!(vvGet && vvGet.get && vvGet.get.call(vv) <= realClient() + 1);
+      Object.defineProperty(root, 'clientHeight', { configurable: true, get: function () { return realClient() + delta(); } });
+      if (vvShort) {
+        Object.defineProperty(vv, 'height', { configurable: true, get: function () { return vvGet.get.call(vv) + delta(); } });
+      }
+    })();
+  </script>
+
+  <script>
     // Chrome announces the install prompt once, early: keep it so the app can open it from its own button.
     window.__pwaPrompt = null;
     window.addEventListener('beforeinstallprompt', function (e) {
