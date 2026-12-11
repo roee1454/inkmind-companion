@@ -140,9 +140,10 @@ const double kSheetMaxHeightFactor = 0.85;
 BoxConstraints sheetConstraints(BuildContext context) =>
     BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor);
 
+/// [title] may be null for a sheet that needs no header (just the drag handle and the body).
 Future<T?> showAppSheet<T>(
   BuildContext context, {
-  required String title,
+  String? title,
   String? subtitle,
   required Widget body,
   Widget? footer,
@@ -158,14 +159,16 @@ Future<T?> showAppSheet<T>(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
-            child: SheetHeader(title: title, subtitle: subtitle),
-          ),
-          Container(height: 1, color: c.borderDefault),
+          if (title != null) ...[
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
+              child: SheetHeader(title: title, subtitle: subtitle),
+            ),
+            Container(height: 1, color: c.borderDefault),
+          ],
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(Space.lg),
+              padding: EdgeInsets.fromLTRB(Space.lg, title == null ? Space.xs : Space.lg, Space.lg, Space.lg),
               child: body,
             ),
           ),
@@ -249,7 +252,7 @@ class AppOption<T> {
 /// Sheet with a single choice; the chosen option shows a check.
 Future<T?> showAppOptionsSheet<T>(
   BuildContext context, {
-  required String title,
+  String? title,
   required List<AppOption<T>> options,
   T? selected,
 }) {

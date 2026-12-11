@@ -78,7 +78,6 @@ class AppShell extends ConsumerWidget {
   Future<void> _openMore(BuildContext context) async {
     final picked = await showAppOptionsSheet<Destination>(
       context,
-      title: 'עוד',
       selected: destinationFor(location),
       options: [for (final d in moreDestinations) AppOption(d, d.label, icon: d.icon)],
     );
