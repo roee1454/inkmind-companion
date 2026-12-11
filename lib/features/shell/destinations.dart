@@ -23,7 +23,6 @@ const destinations = [
   Destination(path: Paths.customers, label: 'לקוחות', icon: AppIcons.users, tab: true),
   Destination(path: Paths.projects, label: 'פרויקטים', icon: AppIcons.folder),
   Destination(path: Paths.payments, label: 'תשלומים', icon: AppIcons.wallet),
-  Destination(path: Paths.assistant, label: 'עוזר', icon: AppIcons.bot),
   Destination(path: Paths.notifications, label: 'התראות', icon: AppIcons.bell, tab: true),
   Destination(path: Paths.team, label: 'צוות', icon: AppIcons.team),
   Destination(path: Paths.closures, label: 'סגירות', icon: AppIcons.closures),
