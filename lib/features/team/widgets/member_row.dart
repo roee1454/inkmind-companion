@@ -1,0 +1,70 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../../theme/app_theme.dart';
+import '../../../ui/ui.dart';
+import '../data/team_models.dart';
+import '../logic/team_format.dart';
+
+/// One member in the list: avatar, name and e-mail, and on the trailing side the role with the state beneath when it is not "active".
+class MemberRow extends StatelessWidget {
+  const MemberRow({super.key, required this.member, this.onTap, this.isMe = false, this.showDivider = true});
+
+  final TeamMember member;
+  final VoidCallback? onTap;
+
+  /// The signed-in member's own row says so.
+  final bool isMe;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final inactive = member.status == MemberStatus.inactive;
+    final row = AppListRow(
+      title: isMe ? '${member.name} (אני)' : member.name,
+      subtitle: member.email,
+      leading: MemberAvatar(member: member),
+      onTap: onTap,
+      showDivider: showDivider,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              StatusBadge(label: roleLabel(member.role), tone: roleTone(member.role), dot: false),
+              if (member.status != MemberStatus.active) ...[
+                const SizedBox(height: Space.xs),
+                Text(
+                  statusLabel(member.status),
+                  style: AppText.caption.copyWith(color: member.status == MemberStatus.invited ? c.textWarning : c.textTertiary),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(width: Space.sm),
+          // chevron_right flips itself in right-to-left, so it points toward the end of the row (left in Hebrew).
+          // AppListRow's own chevron uses the left glyph, which ends up pointing the wrong way there.
+          Icon(AppIcons.chevronRight, color: c.iconSecondary),
+        ],
+      ),
+    );
+    return inactive ? Opacity(opacity: 0.65, child: row) : row;
+  }
+}
+
+/// The member's picture, or their initials while they have none (or it does not load).
+class MemberAvatar extends StatelessWidget {
+  const MemberAvatar({super.key, required this.member, this.size = AvatarSize.medium});
+
+  final TeamMember member;
+  final AvatarSize size;
+
+  @override
+  Widget build(BuildContext context) => AppAvatar(
+    size: size,
+    initials: initialsOf(member.name),
+    image: member.avatarUrl == null ? null : NetworkImage(member.avatarUrl!),
+  );
+}
