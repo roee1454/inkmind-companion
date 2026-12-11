@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:companion/core/auth/session.dart';
 import 'package:companion/core/errors/app_error.dart';
+import 'package:companion/core/platform/notification_permission.dart';
 import 'package:companion/core/platform/url_opener.dart';
 import 'package:companion/features/settings/data/settings_models.dart';
 import 'package:companion/features/settings/data/settings_repository.dart';
@@ -354,6 +355,7 @@ Future<SettingsHarness> pumpSettings(
   StaffRole role = StaffRole.owner,
   Size size = const Size(390, 844),
   bool settle = true,
+  NotificationPermissionService? notifications,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -364,6 +366,7 @@ Future<SettingsHarness> pumpSettings(
       settingsRepositoryProvider.overrideWithValue(repo),
       settingsViewerProvider.overrideWithValue(viewerOf(role: role)),
       urlOpenerProvider.overrideWithValue(opener),
+      if (notifications != null) notificationPermissionServiceProvider.overrideWithValue(notifications),
     ],
   );
   addTearDown(container.dispose);

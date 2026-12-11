@@ -6,11 +6,13 @@ import '../../../app/theme_mode.dart';
 import '../../../core/auth/session_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../notifications/permission/notification_permission_state.dart';
 import '../../team/logic/team_format.dart' show initialsOf, roleLabel, roleTone;
 import '../data/settings_models.dart';
 import '../logic/settings_format.dart';
 import '../settings_paths.dart';
 import '../state/settings_state.dart';
+import 'notifications_settings_screen.dart' show notificationStatusBadge;
 import '../widgets/settings_frame.dart';
 
 /// The settings list: who is signed in, then every part of the studio's setup with the state it is in. Each row opens its
@@ -26,6 +28,7 @@ class SettingsScreen extends ConsumerWidget {
     final policy = ref.watch(policyProvider);
     final projectPolicy = ref.watch(projectPolicyProvider);
     final bot = ref.watch(botProvider);
+    final notificationBadge = notificationStatusBadge(ref.watch(notificationPermissionProvider).value);
 
     final failed = [
       (whatsapp, ref.read(whatsappProvider.notifier).retry),
@@ -131,6 +134,15 @@ class SettingsScreen extends ConsumerWidget {
                   ? (bot.isLoading ? const StatusSkeleton() : null)
                   : StatusBadge(label: bot.value!.enabled ? 'פעיל' : 'כבוי', tone: bot.value!.enabled ? StatusTone.success : StatusTone.neutral, dot: false),
               onTap: () => context.go(SettingsPaths.bot),
+              showDivider: false,
+            ),
+            const _Group('התראות'),
+            SettingsNavRow(
+              icon: AppIcons.bell,
+              title: 'התראות',
+              subtitle: 'הרשאת התראות במכשיר הזה',
+              status: notificationBadge == null ? null : StatusBadge(label: notificationBadge.label, tone: notificationBadge.tone, dot: false),
+              onTap: () => context.go(SettingsPaths.notifications),
               showDivider: false,
             ),
             const _Group('מראה'),

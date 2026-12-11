@@ -10,6 +10,7 @@ import '../../onboarding/widgets/setup_banner.dart';
 import '../data/notification_models.dart';
 import '../logic/notification_format.dart';
 import '../modals/notification_modals.dart';
+import '../permission/notification_permission_banner.dart';
 import '../state/notifications_state.dart';
 import '../widgets/notification_widgets.dart';
 
@@ -263,6 +264,7 @@ class NotificationsScreen extends ConsumerWidget {
                       ),
                   ],
                 ),
+                const NotificationPermissionBanner(),
                 Expanded(
                   child: Opacity(opacity: reloading ? 0.5 : 1, child: body),
                 ),
