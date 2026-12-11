@@ -1,0 +1,37 @@
+{
+  "messages": [
+    {
+      "id": "m4-646086",
+      "direction": "outbound",
+      "senderType": "ai_bot",
+      "type": "text",
+      "body": "התור נקבע ליום חמישי ב-12:00. נתראה!",
+      "mediaUrl": null,
+      "status": "read",
+      "timestamp": "@now-1d3h",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c4-0",
+      "appointmentId": null
+    },
+    {
+      "id": "m4-464574",
+      "direction": "inbound",
+      "senderType": "customer",
+      "type": "image",
+      "body": "",
+      "mediaUrl": "photo.jpg",
+      "status": null,
+      "timestamp": "@now-1d2h",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c4-1",
+      "appointmentId": null
+    }
+  ],
+  "hasMore": false
+}

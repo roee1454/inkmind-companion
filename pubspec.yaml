@@ -30,7 +30,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  material_ui: ^1.1.0
+  material_ui: ^1.11.0
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -74,6 +74,21 @@ flutter:
     - family: PlaypenSansHebrew
       fonts:
         - asset: assets/fonts/PlaypenSansHebrew.ttf
+
+  assets:
+    - assets/mock/
+    - assets/mock/auth/
+    - assets/mock/onboarding/
+    - assets/mock/staff/
+    - assets/mock/settings/
+    - assets/mock/google_calendar/
+    - assets/mock/errors/
+    - assets/mock/conversations/
+    - assets/mock/conversations/messages/
+    - assets/mock/conversations/appointments/
+    - assets/mock/whatsapp/
+    - assets/mock/customers/
+    - assets/mock/appointments/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

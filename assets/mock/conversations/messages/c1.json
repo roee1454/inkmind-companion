@@ -1,0 +1,69 @@
+{
+  "messages": [
+    {
+      "id": "m1-388556",
+      "direction": "inbound",
+      "senderType": "customer",
+      "type": "text",
+      "body": "היי, מתעניינת בקעקוע קטן",
+      "mediaUrl": null,
+      "status": null,
+      "timestamp": "@now-20m",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c1-0",
+      "appointmentId": null
+    },
+    {
+      "id": "m1-945816",
+      "direction": "outbound",
+      "senderType": "ai_bot",
+      "type": "text",
+      "body": "שלום דנה! אשמח לעזור. מה הרעיון שיש לך בראש?",
+      "mediaUrl": null,
+      "status": "read",
+      "timestamp": "@now-19m",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c1-1",
+      "appointmentId": null
+    },
+    {
+      "id": "m1-545411",
+      "direction": "inbound",
+      "senderType": "customer",
+      "type": "text",
+      "body": "ציפור קטנה על פרק כף היד",
+      "mediaUrl": null,
+      "status": null,
+      "timestamp": "@now-15m",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c1-2",
+      "appointmentId": null
+    },
+    {
+      "id": "m1-58694",
+      "direction": "outbound",
+      "senderType": "ai_bot",
+      "type": "text",
+      "body": "העברתי את הפרטים לצוות. נחזור אליך עם הצעת מחיר",
+      "mediaUrl": null,
+      "status": "read",
+      "timestamp": "@now-8m",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c1-3",
+      "appointmentId": null
+    }
+  ],
+  "hasMore": false
+}

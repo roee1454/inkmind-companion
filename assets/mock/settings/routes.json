@@ -1,0 +1,27 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/settings/studio",
+    "handler": "settings.studio"
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/settings/studio",
+    "handler": "settings.studio"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/settings/policy",
+    "file": "policy.json"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/faq",
+    "file": "faq.json"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/closures",
+    "file": "closures.json"
+  }
+]

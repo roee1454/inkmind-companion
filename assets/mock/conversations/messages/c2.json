@@ -1,0 +1,53 @@
+{
+  "messages": [
+    {
+      "id": "m2-493002",
+      "direction": "outbound",
+      "senderType": "ai_bot",
+      "type": "text",
+      "body": "המקדמה היא ₪300. אפשר לשלוח קבלה כאן",
+      "mediaUrl": null,
+      "status": "read",
+      "timestamp": "@now-1h",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c2-0",
+      "appointmentId": null
+    },
+    {
+      "id": "m2-525674",
+      "direction": "inbound",
+      "senderType": "customer",
+      "type": "text",
+      "body": "שילמתי, הנה הקבלה",
+      "mediaUrl": null,
+      "status": null,
+      "timestamp": "@now-25m",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c2-1",
+      "appointmentId": null
+    },
+    {
+      "id": "m2-37250",
+      "direction": "inbound",
+      "senderType": "customer",
+      "type": "image",
+      "body": "",
+      "mediaUrl": "receipt.jpg",
+      "status": null,
+      "timestamp": "@now-25m",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": "verification",
+      "whatsappMessageId": "wamid.c2-2",
+      "appointmentId": null
+    }
+  ],
+  "hasMore": false
+}

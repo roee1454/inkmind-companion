@@ -97,7 +97,10 @@ final visibleMembersProvider = Provider<List<TeamMember>?>((ref) {
   if (snapshot == null) return null;
   final filter = ref.watch(teamFilterProvider);
   final query = ref.watch(teamQueryProvider);
-  return [for (final m in snapshot.members) if (filter.matches(m) && matchesQuery(m, query)) m];
+  final me = ref.watch(teamViewerProvider).id;
+  final shown = [for (final m in snapshot.members) if (filter.matches(m) && matchesQuery(m, query)) m];
+  // The signed-in member comes first; everyone else keeps the alphabetical order of the loaded list.
+  return [...shown.where((m) => m.id == me), ...shown.where((m) => m.id != me)];
 });
 
 /// One member from the loaded list (the details sheet watches it so it follows an edit).

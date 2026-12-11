@@ -1,0 +1,517 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/services.dart' show AssetBundle, rootBundle;
+
+import 'customers_mock.dart';
+
+/// Offline mode: answers the app's HTTP calls from JSON files in `assets/mock/` instead of reaching the server.
+///
+/// It plugs in as Dio's [HttpClientAdapter], so the generated client, the auth interceptor and every repository run
+/// unchanged. The responses are plain files grouped by app area (`assets/mock/<category>/…`, see its README); a
+/// route that depends on state (sign in, edits) names a Dart handler below that fills the file in. State lives for the
+/// life of the app. Turn it on with `--dart-define=MOCK_API=true`. Demo sign-in: any email, code [demoCode].
+class MockApiAdapter implements HttpClientAdapter {
+  MockApiAdapter({this.latency = const Duration(milliseconds: 250), AssetBundle? bundle, this.needsBootstrap = false})
+    : _bundle = bundle ?? rootBundle;
+
+  static const demoCode = '123456';
+  static const _root = 'assets/mock';
+
+  final Duration latency;
+  final AssetBundle _bundle;
+  bool needsBootstrap;
+
+  Future<void>? _loading;
+  final List<_Route> _routes = [];
+  final Map<String, Object?> _files = {};
+  var _seq = 0;
+  var _cookieSession = false;
+  late Map<String, dynamic> _studio;
+  final Map<String, Map<String, dynamic>> _staff = {};
+  final Map<String, String> _invites = {};
+  final Set<String> _calendar = {};
+  final Set<String> _dismissedChecklistItems = {};
+  var _checklistCardDismissed = false;
+  String? _ownerId;
+  final Map<String, Map<String, dynamic>> _chats = {};
+  final Map<String, List<Map<String, dynamic>>> _messages = {};
+  final Map<String, Map<String, dynamic>?> _appointments = {};
+  var _chatsLoaded = false;
+  late final _customersMock = CustomersMock(_fresh);
+
+  Future<void> _load() => _loading ??= () async {
+    final manifest = jsonDecode(await _bundle.loadString('$_root/manifest.json')) as Map<String, dynamic>;
+    for (final category in (manifest['categories'] as List).cast<String>()) {
+      final routes = jsonDecode(await _bundle.loadString('$_root/$category/routes.json')) as List;
+      for (final r in routes.cast<Map<String, dynamic>>()) {
+        final file = r['file'] as String?;
+        _routes.add(_Route(
+          method: r['method'] as String,
+          pattern: RegExp('^${RegExp.escape(r['path'] as String).replaceAllMapped(RegExp(r'\\\{(\w+)\\\}'), (m) => '(?<${m[1]}>[^/]+)')}\$'),
+          status: (r['status'] as int?) ?? 200,
+          category: category,
+          file: file,
+          handler: r['handler'] as String?,
+        ));
+      }
+    }
+    _studio = Map<String, dynamic>.from(await _file('settings/studio.json') as Map);
+    if (!needsBootstrap) {
+      final owner = Map<String, dynamic>.from(await _file('staff/owner.json') as Map);
+      _staff[owner['id'] as String] = owner;
+      _ownerId = owner['id'] as String;
+      for (final m in (await _file('staff/team.json') as List).cast<Map<String, dynamic>>()) {
+        _staff[m['id'] as String] = Map<String, dynamic>.from(m);
+      }
+      for (final c in (await _file('google_calendar/connected.json') as List).cast<Map<String, dynamic>>()) {
+        _calendar.add(c['staffId'] as String);
+      }
+    }
+  }();
+
+  Future<Object?> _file(String relative) async =>
+      _files[relative] ??= jsonDecode(await _bundle.loadString('$_root/$relative'));
+
+  Future<Map<String, dynamic>> _error(String name, [Map<String, String> vars = const {}]) async {
+    var text = jsonEncode(await _file('errors/$name.json'));
+    vars.forEach((k, v) => text = text.replaceAll('{$k}', v));
+    return jsonDecode(text) as Map<String, dynamic>;
+  }
+
+  Map<String, dynamic> _checklistJson() => {
+    'items': {for (final id in _dismissedChecklistItems) id: {'dismissed': true}},
+    'cardDismissed': _checklistCardDismissed,
+  };
+
+  Map<String, dynamic>? get _owner => _ownerId == null ? null : _staff[_ownerId];
+
+  Map<String, dynamic> _staffSummary(Map<String, dynamic> s) => {
+    'id': s['id'],
+    'name': s['name'],
+    'email': s['email'],
+    'phone': s['phone'],
+    'role': s['role'],
+    'isAdmin': s['role'] != 'staff',
+  };
+
+  Future<Map<String, dynamic>> _session(Map<String, dynamic> s) async {
+    final base = Map<String, dynamic>.from(await _file('auth/session.json') as Map);
+    final n = ++_seq;
+    return {...base, 'accessToken': '${base['accessToken']}-$n', 'refreshToken': '${base['refreshToken']}-$n', 'staff': _staffSummary(s)};
+  }
+
+  @override
+  Future<ResponseBody> fetch(RequestOptions options, Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
+    await _load();
+    await Future<void>.delayed(latency);
+    final path = options.path.startsWith('http') ? Uri.parse(options.path).path : options.path;
+    final method = options.method.toUpperCase();
+    final raw = options.data is String && (options.data as String).isNotEmpty ? jsonDecode(options.data as String) : options.data;
+    final body = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+    try {
+      for (final r in _routes) {
+        if (r.method != method) continue;
+        final match = r.pattern.firstMatch(path);
+        if (match == null) continue;
+        final params = {
+          for (final n in match.groupNames) n: match.namedGroup(n)!,
+          for (final e in options.queryParameters.entries) 'q.${e.key}': '${e.value}',
+        };
+        return await _respond(r, body, params);
+      }
+      return _problem(await _error('not_implemented', {'method': method, 'path': path}));
+    } on _Problem catch (p) {
+      return _problem(await _error(p.file));
+    }
+  }
+
+  Future<ResponseBody> _respond(_Route r, Map<String, dynamic> b, Map<String, String> params) async {
+    final template = r.file == null ? null : await _file('${r.category}/${r.file}');
+    final out = r.handler == null ? template : await _handle(r.handler!, template, b, params);
+    return out == null ? ResponseBody.fromString('', r.status) : _json(r.status, out);
+  }
+
+  Future<Object?> _handle(String name, Object? template, Map<String, dynamic> b, Map<String, String> params) async {
+    if (name.startsWith('customers.')) {
+      try {
+        return await _customersMock.handle(name, b, params);
+      } on CustomersMockProblem catch (p) {
+        throw _Problem(p.file);
+      }
+    }
+    final chatId = params['id'];
+    if (name.startsWith('chats.') && chatId != null) {
+      await _loadChats();
+      await _chatMessages(chatId);
+      await _appointment(chatId);
+    }
+    if (name.startsWith('appointments.')) {
+      await _loadChats();
+      for (final id in _chats.keys.toList()) {
+        await _appointment(id);
+      }
+    }
+    switch (name) {
+      case 'auth.verifyCode':
+        if (b['code'] != demoCode) throw _Problem('invalid_code');
+        final email = (b['email'] as String?)?.trim().toLowerCase();
+        final s = _staff.values.where((e) => e['email'] == email).firstOrNull ?? _owner;
+        if (s == null) throw _Problem('invalid_code');
+        _cookieSession = true;
+        return _session(s);
+      case 'auth.bootstrap':
+        if (!needsBootstrap) throw _Problem('already_bootstrapped');
+        if (b['code'] != demoCode) throw _Problem('invalid_code');
+        final owner = Map<String, dynamic>.from(await _file('staff/owner.json') as Map)
+          ..['id'] = 'mock-staff-${++_seq}'
+          ..['name'] = b['name']
+          ..['email'] = (b['email'] as String).toLowerCase()
+          ..['phone'] = b['phone'];
+        _staff[owner['id'] as String] = owner;
+        _ownerId = owner['id'] as String;
+        needsBootstrap = false;
+        _cookieSession = true;
+        return _session(owner);
+      case 'auth.refresh':
+        final owner = _owner;
+        if (owner == null || !(b['refreshToken'] != null || _cookieSession)) throw _Problem('invalid_token');
+        return _session(owner);
+      case 'auth.me':
+        final owner = _owner;
+        if (owner == null) throw _Problem('unauthorized');
+        return _staffSummary(owner);
+      case 'auth.inviteVerify':
+        final s = _staff[_invites[b['token']]];
+        if (s == null) return _file('auth/invite_not_found.json');
+        if (s['invitePending'] != true) return _file('auth/invite_already_accepted.json');
+        final valid = Map<String, dynamic>.from(await _file('auth/invite_valid.json') as Map);
+        return {...valid, 'staff': {'name': s['name'], 'email': s['email'], 'role': s['role']}};
+      case 'auth.inviteAccept':
+        final s = _staff[_invites[b['token']]];
+        if (s == null) throw _Problem('invite_not_found');
+        s['invitePending'] = false;
+        s['phone'] = b['phone'];
+        _cookieSession = true;
+        return _session(s);
+      case 'onboarding.gaps':
+        final gaps = template! as Map<String, dynamic>;
+        final s = _owner;
+        return [
+          if ((_studio['studioName'] ?? '') == '') gaps['studioName'],
+          if ((s?['phone'] ?? '') == '') gaps['phone'],
+          if ((s?['portfolioUrl'] ?? '') == '') gaps['portfolio'],
+          if (((s?['workHours'] as List?) ?? const []).isEmpty) gaps['hours'],
+        ];
+      case 'onboarding.checklist':
+        return _checklistJson();
+      case 'onboarding.dismissItem':
+        _dismissedChecklistItems.add(params['itemId']!);
+        return _checklistJson();
+      case 'onboarding.dismissCard':
+        _checklistCardDismissed = true;
+        return _checklistJson();
+      case 'onboarding.complete':
+        _studio['onboardingCompleted'] = true;
+        return null;
+      case 'settings.studio':
+        if (b['studioName'] is String) _studio['studioName'] = b['studioName'];
+        return _studio;
+      case 'staff.create':
+        if (_staff.values.any((e) => e['email'] == (b['email'] as String).toLowerCase())) throw _Problem('email_taken');
+        final token = 'mock-invite-${++_seq}';
+        final base = Map<String, dynamic>.from(await _file('staff/new_member.json') as Map);
+        final s = {
+          ...base,
+          'id': 'mock-invited-${++_seq}',
+          'name': b['name'],
+          'email': (b['email'] as String).toLowerCase(),
+          'role': b['role'] ?? 'staff',
+        };
+        _staff[s['id'] as String] = s;
+        _invites[token] = s['id'] as String;
+        final result = jsonDecode(jsonEncode(template).replaceAll('{token}', token)) as Map<String, dynamic>;
+        return {...result, 'staff': s};
+      case 'staff.list':
+        return _staff.values.toList();
+      case 'staff.get':
+      case 'staff.update':
+        final s = _staff[params['id']] ?? (throw _Problem('not_found'));
+        if (name == 'staff.update') {
+          final leavesOwnership = s['role'] == 'owner' && s['active'] == true && ((b['role'] ?? s['role']) != 'owner' || (b['active'] ?? true) == false);
+          if (leavesOwnership && !_staff.values.any((o) => o['id'] != s['id'] && o['role'] == 'owner' && o['active'] == true)) throw _Problem('last_owner');
+          for (final k in ['name', 'phone', 'portfolioUrl', 'bio', 'workHours', 'role', 'active']) {
+            if (b.containsKey(k)) s[k] = b[k];
+          }
+        }
+        return s;
+      case 'staff.remove':
+        final gone = _staff[params['id']] ?? (throw _Problem('not_found'));
+        if (gone['role'] == 'owner' && gone['active'] == true && !_staff.values.any((o) => o['id'] != gone['id'] && o['role'] == 'owner' && o['active'] == true)) throw _Problem('last_owner');
+        _staff.remove(gone['id']);
+        return null;
+      case 'staff.resendInvite':
+        final pending = _staff[params['id']] ?? (throw _Problem('not_found'));
+        if (pending['invitePending'] != true) throw _Problem('invite_not_pending');
+        final fresh = 'mock-invite-${++_seq}';
+        _invites[fresh] = pending['id'] as String;
+        return jsonDecode(jsonEncode(template).replaceAll('{token}', fresh));
+      case 'calendar.connections':
+        return [
+          for (final id in _calendar)
+            {
+              'staffId': id,
+              'staffName': _staff[id]?['name'],
+              'email': _staff[id]?['email'],
+              'picture': null,
+              'connectedAt': DateTime.now().toUtc().toIso8601String(),
+            },
+        ];
+      case 'calendar.connect':
+        // No Google here: approval is instant, so the next status check reports connected.
+        _calendar.add(params['staffId']!);
+        return template;
+      case 'calendar.disconnect':
+        _calendar.remove(params['staffId']);
+        return null;
+
+      // ── conversations ──
+      case 'chats.list':
+        await _loadChats();
+        return _chats.values.toList();
+      case 'chats.unseenCount':
+        await _loadChats();
+        return {'count': _chats.values.fold<int>(0, (n, c) => n + (c['unreadCount'] as int))};
+      case 'chats.messages':
+        await _loadChats();
+        final all = await _chatMessages(params['id']!);
+        final before = DateTime.tryParse(params['q.before'] ?? '');
+        final limit = int.tryParse(params['q.limit'] ?? '') ?? 50;
+        final older = [for (final m in all) if (before == null || DateTime.parse(m['timestamp'] as String).isBefore(before)) m];
+        final page = older.length > limit ? older.sublist(older.length - limit) : older;
+        return {'messages': page.reversed.toList(), 'hasMore': older.length > limit};
+      case 'chats.send':
+      case 'chats.template':
+        await _loadChats();
+        final body = name == 'chats.template' ? (b['renderedBody'] ?? '') : (b['body'] ?? '');
+        return _appendStaff(params['id']!, '$body', template: name == 'chats.template');
+      case 'chats.seen':
+        await _loadChats();
+        final c = _chats[params['id']] ?? (throw _Problem('not_found'));
+        final n = c['unreadCount'] as int;
+        c['unreadCount'] = 0;
+        return {'readNotifications': n};
+      case 'chats.activeAppointment':
+        await _loadChats();
+        final a = await _appointment(params['id']!);
+        return {'summary': a};
+      case 'chats.takeOver':
+        await _loadChats();
+        _setChat(params['id']!, status: 'staff_handling', reason: null);
+        return template;
+      case 'chats.resume':
+        await _loadChats();
+        _setChat(params['id']!, status: 'bot_active', reason: null);
+        if (b['triggerTurn'] == true) {
+          _appendMessage(params['id']!, 'ai_bot', 'מעולה, אני ממשיך מכאן. אפשר לכתוב לי כל דבר.');
+        }
+        return template;
+      case 'chats.reset':
+      case 'chats.cancelTurn':
+      case 'chats.confirmHealth':
+      case 'chats.mediaCategory':
+        await _loadChats();
+        return template;
+      case 'chats.resendHealth':
+        await _loadChats();
+        _appendMessage(params['id']!, 'ai_bot', 'שלחתי לך שוב את הקישור להצהרת הבריאות.');
+        return template;
+      case 'chats.confirmDeposit':
+        await _loadChats();
+        final a = await _appointment(params['id']!);
+        if (a != null) a['depositPaid'] = true;
+        _setChat(params['id']!, state: 'AWAIT_FINAL_CONFIRMATION');
+        _appendMessage(params['id']!, 'ai_bot', 'המקדמה אושרה. הנה סיכום התור, לאשר?');
+        return template;
+      case 'chats.rejectReceipt':
+        await _loadChats();
+        _appendMessage(params['id']!, 'ai_bot', 'לא הצלחתי לראות את הקבלה בבירור. אפשר לשלוח צילום ברור יותר?');
+        return template;
+      case 'chats.confirmCancellation':
+        await _loadChats();
+        final a = await _appointment(params['id']!);
+        if (a != null) a['status'] = 'cancelled';
+        _setChat(params['id']!, status: 'bot_active', reason: null, state: 'NEW');
+        _appendMessage(params['id']!, 'ai_bot', 'התור בוטל. נשמח לקבוע לך תור חדש בכל עת.');
+        return template;
+      case 'chats.confirmBooking':
+        await _loadChats();
+        _setChat(params['id']!, status: 'bot_active', reason: null, state: 'AWAITING_APPOINTMENT');
+        return template;
+      case 'chats.startWithTemplate':
+        await _loadChats();
+        final existing = _chats.values.where((c) => c['customerId'] == b['customerId']).firstOrNull;
+        final id = existing?['id'] as String? ?? 'c${100 + ++_seq}';
+        if (existing == null) {
+          _chats[id] = {
+            'id': id,
+            'customerId': b['customerId'] ?? 'cust-new-$_seq',
+            'customerName': b['customerName'] ?? 'לקוח חדש',
+            'customerPhone': b['phone'] ?? '',
+            'customerSource': 'whatsapp',
+            'status': 'staff_handling',
+            'state': 'NEW',
+            'staffCallReason': null,
+            'lastMessageAt': DateTime.now().toUtc().toIso8601String(),
+            'lastMessagePreview': '',
+            'lastMessageSender': null,
+            'windowExpiresAt': DateTime.now().add(const Duration(hours: 24)).toUtc().toIso8601String(),
+            'unreadCount': 0,
+            'botTurnPhase': null,
+          };
+          _messages[id] = [];
+        }
+        final msg = _appendStaff(id, '${b['renderedBody'] ?? ''}', template: true);
+        return {'conversationId': id, 'message': msg};
+      case 'appointments.priceQuote':
+        final id = _chats.values.where((c) => _appointments[c['id']]?['id'] == params['id']).firstOrNull?['id'] as String?;
+        if (id != null) {
+          final a = _appointments[id]!;
+          a['priceMinIls'] = b['priceMinIls'];
+          a['priceMaxIls'] = b['priceMaxIls'];
+          a['depositAmount'] = b['depositAmount'];
+          _setChat(id, state: 'AWAIT_PAYMENT');
+          _appendStaff(id, 'הצעת מחיר: ₪${b['priceMinIls']}–${b['priceMaxIls']} למפגש, מקדמה ₪${b['depositAmount']}.');
+        }
+        return template;
+      case 'appointments.confirmSlot':
+        final id = _chats.values.where((c) => _appointments[c['id']]?['id'] == params['id']).firstOrNull?['id'] as String?;
+        if (id != null) _setChat(id, status: 'staff_handling', reason: null);
+        return template;
+    }
+    throw StateError('Unknown mock handler: $name');
+  }
+
+
+  // ── conversations state ──
+
+  /// Replaces `"@now-45m"` / `"@now+20h"` / `"@now-1d2h"` in the data files with real times.
+  Object? _resolveTimes(Object? v) {
+    if (v is String && v.startsWith('@now')) {
+      final sign = v.length > 4 && v[4] == '+' ? 1 : -1;
+      var d = Duration.zero;
+      for (final m in RegExp(r'(\d+)([dhm])').allMatches(v)) {
+        final n = int.parse(m[1]!);
+        d += switch (m[2]) { 'd' => Duration(days: n), 'h' => Duration(hours: n), _ => Duration(minutes: n) };
+      }
+      return DateTime.now().add(d * sign).toUtc().toIso8601String();
+    }
+    if (v is List) return <dynamic>[for (final e in v) _resolveTimes(e)];
+    if (v is Map) return <String, dynamic>{for (final e in v.entries) e.key as String: _resolveTimes(e.value)};
+    return v;
+  }
+
+  Future<Object?> _fresh(String relative) async => _resolveTimes(jsonDecode(jsonEncode(await _file(relative))));
+
+  Future<void> _loadChats() async {
+    if (_chatsLoaded) return;
+    _chatsLoaded = true;
+    for (final c in (await _fresh('conversations/list.json') as List).cast<Map<String, dynamic>>()) {
+      _chats[c['id'] as String] = c;
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> _chatMessages(String id) async {
+    if (_messages[id] != null) return _messages[id]!;
+    List<Map<String, dynamic>> list = [];
+    try {
+      final page = await _fresh('conversations/messages/$id.json') as Map<String, dynamic>;
+      list = (page['messages'] as List).cast<Map<String, dynamic>>();
+    } catch (_) {
+      // A conversation without a messages file starts empty.
+    }
+    list.sort((a, b) => (a['timestamp'] as String).compareTo(b['timestamp'] as String));
+    return _messages[id] = list;
+  }
+
+  Future<Map<String, dynamic>?> _appointment(String chatId) async {
+    if (_appointments.containsKey(chatId)) return _appointments[chatId];
+    Map<String, dynamic>? a;
+    try {
+      a = ((await _fresh('conversations/appointments/$chatId.json')) as Map<String, dynamic>)['summary'] as Map<String, dynamic>?;
+    } catch (_) {
+      a = null;
+    }
+    return _appointments[chatId] = a;
+  }
+
+  void _setChat(String id, {String? status, Object? reason = _keep, String? state}) {
+    final c = _chats[id] ?? (throw _Problem('not_found'));
+    if (status != null) c['status'] = status;
+    if (!identical(reason, _keep)) c['staffCallReason'] = reason;
+    if (state != null) c['state'] = state;
+  }
+
+  static const Object _keep = Object();
+
+  Map<String, dynamic> _appendMessage(String id, String sender, String body, {String type = 'text'}) {
+    final now = DateTime.now().toUtc().toIso8601String();
+    final m = {
+      'id': 'local-${++_seq}',
+      'direction': sender == 'customer' ? 'inbound' : 'outbound',
+      'senderType': sender,
+      'type': type,
+      'body': body,
+      'mediaUrl': null,
+      'status': sender == 'customer' ? null : 'sent',
+      'timestamp': now,
+      'replyToWamid': null,
+      'errorDetail': null,
+      'seen': true,
+      'mediaCategory': null,
+      'whatsappMessageId': 'wamid.local-$_seq',
+      'appointmentId': null,
+    };
+    (_messages[id] ??= []).add(m);
+    final c = _chats[id];
+    if (c != null) {
+      c['lastMessageAt'] = now;
+      c['lastMessagePreview'] = body;
+      c['lastMessageSender'] = sender;
+    }
+    return m;
+  }
+
+  Map<String, dynamic> _appendStaff(String id, String body, {bool template = false}) {
+    if (!_messages.containsKey(id)) _messages[id] = [];
+    return _appendMessage(id, 'staff', body, type: template ? 'template' : 'text');
+  }
+
+  ResponseBody _json(int status, Object? body) =>
+      ResponseBody.fromString(jsonEncode(body), status, headers: {Headers.contentTypeHeader: ['application/json']});
+
+  ResponseBody _problem(Map<String, dynamic> body) => ResponseBody.fromString(
+    jsonEncode(body),
+    (body['status'] as int?) ?? 500,
+    headers: {Headers.contentTypeHeader: ['application/problem+json']},
+  );
+
+  @override
+  void close({bool force = false}) {}
+}
+
+class _Route {
+  _Route({required this.method, required this.pattern, required this.status, required this.category, this.file, this.handler});
+  final String method;
+  final RegExp pattern;
+  final int status;
+  final String category;
+  final String? file;
+  final String? handler;
+}
+
+class _Problem implements Exception {
+  _Problem(this.file);
+  final String file;
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/whatsapp/templates",
+    "file": "templates.json"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/whatsapp/connection-status",
+    "file": "connection-status.json"
+  }
+]

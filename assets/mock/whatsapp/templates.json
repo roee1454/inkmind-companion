@@ -1,0 +1,72 @@
+{
+  "templates": [
+    {
+      "id": "t1",
+      "name": "appointment_reminder",
+      "displayName": "תזכורת לתור",
+      "description": "תזכורת לפני תור",
+      "language": "he",
+      "category": "UTILITY",
+      "status": "APPROVED",
+      "bodyText": "שלום {{1}}, תזכורת לתור שלך ב-{{2}}. נתראה!",
+      "params": [
+        {
+          "index": 1,
+          "label": "שם הלקוח",
+          "placeholder": "{{1}}"
+        },
+        {
+          "index": 2,
+          "label": "מועד",
+          "placeholder": "{{2}}"
+        }
+      ]
+    },
+    {
+      "id": "t2",
+      "name": "follow_up",
+      "displayName": "חזרה ללקוח",
+      "description": "חזרה אחרי שיחה",
+      "language": "he",
+      "category": "UTILITY",
+      "status": "APPROVED",
+      "bodyText": "היי {{1}}, רצינו לבדוק אם עדיין רלוונטי לקבוע תור. אפשר לענות כאן.",
+      "params": [
+        {
+          "index": 1,
+          "label": "שם הלקוח",
+          "placeholder": "{{1}}"
+        }
+      ]
+    },
+    {
+      "id": "t3",
+      "name": "first_contact",
+      "displayName": "היכרות ראשונית",
+      "description": "פנייה ראשונה",
+      "language": "he",
+      "category": "MARKETING",
+      "status": "APPROVED",
+      "bodyText": "שלום {{1}}, כאן הסטודיו. אשמח לעזור לך עם הקעקוע. מה הרעיון שיש לך?",
+      "params": [
+        {
+          "index": 1,
+          "label": "שם הלקוח",
+          "placeholder": "{{1}}"
+        }
+      ]
+    },
+    {
+      "id": "t4",
+      "name": "old_promo",
+      "displayName": "מבצע ישן",
+      "description": "",
+      "language": "he",
+      "category": "MARKETING",
+      "status": "REJECTED",
+      "bodyText": "מבצע",
+      "params": []
+    }
+  ],
+  "hasApprovedTemplates": true
+}

@@ -1,0 +1,6 @@
+{
+  "studioName": { "step": 1, "message": "חסר שם סטודיו" },
+  "phone":      { "step": 2, "message": "חסר מספר טלפון" },
+  "portfolio":  { "step": 3, "message": "חסר קישור לתיק עבודות או לאינסטגרם" },
+  "hours":      { "step": 4, "message": "חובה להגדיר לפחות יום עבודה אחד פעיל" }
+}

@@ -1,0 +1,53 @@
+{
+  "messages": [
+    {
+      "id": "m10-716858",
+      "direction": "outbound",
+      "senderType": "ai_bot",
+      "type": "text",
+      "body": "איך היה הביקור? דרגו מ-1 עד 10",
+      "mediaUrl": null,
+      "status": "read",
+      "timestamp": "@now-5d",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c10-0",
+      "appointmentId": null
+    },
+    {
+      "id": "m10-743059",
+      "direction": "inbound",
+      "senderType": "customer",
+      "type": "text",
+      "body": "10!",
+      "mediaUrl": null,
+      "status": null,
+      "timestamp": "@now-5d",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c10-1",
+      "appointmentId": null
+    },
+    {
+      "id": "m10-483112",
+      "direction": "outbound",
+      "senderType": "ai_bot",
+      "type": "text",
+      "body": "תודה רבה, נשמח לראות אותך שוב",
+      "mediaUrl": null,
+      "status": "read",
+      "timestamp": "@now-5d",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c10-2",
+      "appointmentId": null
+    }
+  ],
+  "hasMore": false
+}

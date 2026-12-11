@@ -1,0 +1,14 @@
+[
+  {
+    "method": "POST",
+    "path": "/v1/appointments/{id}/price-quote",
+    "handler": "appointments.priceQuote",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/appointments/{id}/confirm-slot",
+    "handler": "appointments.confirmSlot",
+    "file": "ok.json"
+  }
+]

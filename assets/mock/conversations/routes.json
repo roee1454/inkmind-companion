@@ -1,0 +1,111 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/conversations",
+    "handler": "chats.list"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/conversations/unseen-count",
+    "handler": "chats.unseenCount"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/conversations/{id}/messages",
+    "handler": "chats.messages"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/messages",
+    "status": 201,
+    "handler": "chats.send"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/seen",
+    "handler": "chats.seen"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/conversations/{id}/active-appointment",
+    "handler": "chats.activeAppointment"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/take-over",
+    "handler": "chats.takeOver",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/resume-bot",
+    "handler": "chats.resume",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/reset-bot",
+    "handler": "chats.reset",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/cancel-bot-turn",
+    "handler": "chats.cancelTurn",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/deposit/confirm",
+    "handler": "chats.confirmDeposit",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/receipt/reject",
+    "handler": "chats.rejectReceipt",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/cancellation/confirm",
+    "handler": "chats.confirmCancellation",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/booking/confirm",
+    "handler": "chats.confirmBooking",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/health-declaration/resend",
+    "handler": "chats.resendHealth",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/health-declaration/confirm",
+    "handler": "chats.confirmHealth",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/template",
+    "status": 201,
+    "handler": "chats.template"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/start-with-template",
+    "status": 201,
+    "handler": "chats.startWithTemplate"
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/conversations/messages/{messageId}/media-category",
+    "handler": "chats.mediaCategory",
+    "file": "ok.json"
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "paymentInstructions": null,
+  "reviewLink": null,
+  "cancellationCutoffHours": 24,
+  "healthDeclarationFormUrl": null,
+  "healthDeclarationValidityMonths": 12,
+  "depositRequired": false,
+  "depositAmount": null
+}

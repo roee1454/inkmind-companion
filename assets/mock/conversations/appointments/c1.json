@@ -1,0 +1,26 @@
+{
+  "summary": {
+    "id": "a1",
+    "status": "pending",
+    "type": "tattoo",
+    "tattooDescription": "ציפור קטנה בפרק כף היד",
+    "staffName": "מרב",
+    "date": "ה׳ 2.10",
+    "timeSlot": "12:00",
+    "durationMinutes": 120,
+    "priceMinIls": null,
+    "priceMaxIls": null,
+    "depositAmount": null,
+    "depositPaid": false,
+    "slotConfirmed": false,
+    "healthDeclarationSigned": false,
+    "healthDeclarationDate": null,
+    "healthDeclarationFileUrl": null,
+    "medicalNotes": null,
+    "healthDeclarationAnswers": null,
+    "allergies": null,
+    "paymentReceiptUrl": null,
+    "referenceImages": [],
+    "createdAt": "2026-12-01T09:00:00.000Z"
+  }
+}

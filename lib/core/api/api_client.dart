@@ -4,6 +4,7 @@ import 'package:inkmind_api/inkmind_api.dart';
 
 import '../config/app_config.dart';
 import 'auth_interceptor.dart';
+import 'mock/mock_api_adapter.dart';
 import 'session_tokens.dart';
 
 /// The one place that builds the HTTP stack. Repositories take [api]; nothing else touches Dio.
@@ -20,7 +21,12 @@ class ApiClient {
         extra: {if (kIsWeb) 'withCredentials': true},
       ),
     );
-    if (adapter != null) dio.httpClientAdapter = adapter;
+    // An explicit adapter (tests) wins; otherwise offline mode swaps the network for the in-memory mock.
+    if (adapter != null) {
+      dio.httpClientAdapter = adapter;
+    } else if (config.useMockApi) {
+      dio.httpClientAdapter = MockApiAdapter();
+    }
     dio.interceptors.add(AuthInterceptor(dio: dio, session: session));
     api = InkmindApi(dio: dio, interceptors: const []);
   }
