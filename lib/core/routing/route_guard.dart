@@ -14,7 +14,6 @@ abstract final class Paths {
   static const customers = '/customers';
   static const projects = '/projects';
   static const payments = '/payments';
-  static const assistant = '/assistant';
   static const notifications = '/notifications';
   static const team = '/team';
   static const closures = '/closures';
