@@ -45,7 +45,7 @@ void main() {
       lastSessionAt: DateTime(2026, 12, 9),
     );
     expect(debtSubtitle(d), 'פרח על הכתף · בעבודה');
-    expect(debtWhen(d, now: now), 'מפגש אחרון לפני 2 ימים');
+    expect(debtWhen(d, now: now), 'לפני 2 ימים');
     expect(d.displayName, '050-123-4567', reason: 'a customer without a name is shown by phone');
   });
 

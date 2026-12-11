@@ -104,8 +104,15 @@ class DebtTile extends StatelessWidget {
       child: AppListRow(
         leading: AppAvatar(initials: initialsOf(debt.displayName)),
         title: debt.displayName,
-        subtitle: [debtSubtitle(debt), ?when].join(' · '),
-        trailing: StatusBadge(label: money(debt.due), tone: StatusTone.danger, dot: false),
+        subtitle: debtSubtitle(debt),
+        trailing: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            StatusBadge(label: money(debt.due), tone: StatusTone.danger, dot: false),
+            if (when != null) ...[const SizedBox(height: Space.xxs), Text(when, style: AppText.caption.copyWith(color: c.textSecondary))],
+          ],
+        ),
         onTap: onTap,
       ),
     );

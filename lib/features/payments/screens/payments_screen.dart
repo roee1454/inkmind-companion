@@ -11,8 +11,8 @@ import '../state/payments_state.dart';
 import '../widgets/payment_widgets.dart';
 import 'debt_detail.dart';
 
-/// The payments page: what customers owe and which deposits are still missing, with loading, empty, error and offline
-/// states. A debt opens the project's money (a sheet on a phone, a pane beside the list from 1024 px wide); a missing
+/// The payments page: what customers owe and which deposits are still missing (the two totals are also the switch between
+/// the two lists), with loading, empty, error and offline states. A debt opens the project's money (a sheet on a phone, a pane beside the list from 1024 px wide); a missing
 /// deposit opens a sheet to record it as received.
 class PaymentsScreen extends ConsumerStatefulWidget {
   const PaymentsScreen({super.key});
@@ -185,25 +185,10 @@ class _ListPane extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
           child: AppSearchField(hint: 'חיפוש לפי לקוח, פרויקט או אמן', controller: search, onChanged: (v) => ref.read(paymentsQueryProvider.notifier).set(v)),
         ),
-        if (overview != null) _TabsBar(overview: overview, tab: tab, onTab: (i) => ref.read(paymentsTabProvider.notifier).set(i)),
         Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: body)),
       ],
     );
   }
-}
-
-class _TabsBar extends StatelessWidget {
-  const _TabsBar({required this.overview, required this.tab, required this.onTab});
-  final PaymentsOverview overview;
-  final int tab;
-  final ValueChanged<int> onTab;
-
-  @override
-  Widget build(BuildContext context) => AppTabs(
-    tabs: [AppTabData('חובות', count: overview.debts.length), AppTabData('מקדמות', count: overview.deposits.length)],
-    index: tab,
-    onChanged: onTab,
-  );
 }
 
 class _EmptyList extends StatelessWidget {
