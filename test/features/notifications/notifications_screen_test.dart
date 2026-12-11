@@ -59,6 +59,14 @@ void main() {
       },
     );
 
+    testWidgets('rows are compact: none is taller than a title and two message lines, and a short one is under 64', (tester) async {
+      await pumpNotifications(tester, mockNotificationsRepository());
+      final heights = [for (final e in find.byType(NotificationRow).evaluate()) tester.getSize(find.byWidget(e.widget)).height];
+      expect(heights, isNotEmpty);
+      expect(heights.reduce((a, b) => a < b ? a : b), lessThanOrEqualTo(64));
+      expect(heights.reduce((a, b) => a > b ? a : b), lessThanOrEqualTo(96));
+    });
+
     testWidgets(
       'the WhatsApp tab keeps only customers\' messages and the system tab only the rest',
       (tester) async {
