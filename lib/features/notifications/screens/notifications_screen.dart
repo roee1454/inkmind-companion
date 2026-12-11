@@ -180,20 +180,19 @@ class NotificationsScreen extends ConsumerWidget {
       backgroundColor: c.bgCanvas,
       body: Column(
         children: [
-          AppScreenTop(
+          AppTopBar(
             maxWidth: 760,
-            title: 'התראות',
-            summary: state == null ? null : unreadSummary(counts.total),
             notice: (state?.offline ?? false) ? OfflineBar(onRetry: controller.refresh) : null,
+            index: tab.index,
+            onChanged: (i) => ref.read(notificationTabProvider.notifier).set(NotificationTab.values[i]),
+            tabs: [for (final t in NotificationTab.values) AppTabData(t.label, count: t.unread(counts) > 0 ? t.unread(counts) : null)],
             actions: [
               const SetupChip(),
-              if (unread > 0)
-                AppButton(
-                  label: 'סימון הכל כנקרא',
-                  size: AppButtonSize.small,
-                  style: AppButtonStyle.tertiary,
-                  onPressed: () => _run(context, controller.markAllRead, done: 'הכל סומן כנקרא'),
-                ),
+              AppIconButton(
+                icon: AppIcons.checkDouble,
+                onPressed: unread > 0 ? () => _run(context, controller.markAllRead, done: 'הכל סומן כנקרא') : null,
+                semanticLabel: 'סימון הכל כנקרא',
+              ),
               AppMenuButton(
                 entries: [
                   AppMenuEntry(
@@ -207,11 +206,6 @@ class NotificationsScreen extends ConsumerWidget {
                 builder: (_, toggle) => AppIconButton(icon: AppIcons.more, onPressed: toggle, semanticLabel: 'עוד פעולות'),
               ),
             ],
-            tabs: AppTabs(
-              index: tab.index,
-              onChanged: (i) => ref.read(notificationTabProvider.notifier).set(NotificationTab.values[i]),
-              tabs: [for (final t in NotificationTab.values) AppTabData(t.label, count: t.unread(counts) > 0 ? t.unread(counts) : null)],
-            ),
           ),
           Expanded(
             child: Align(

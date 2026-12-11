@@ -15,7 +15,7 @@ Finder row(String title) =>
 
 Future<void> tapTab(WidgetTester tester, String label) async {
   await tester.tap(
-    find.descendant(of: find.byType(AppTabs), matching: find.text(label)),
+    find.descendant(of: find.byType(AppTopBar), matching: find.text(label)),
   );
   await settleNotifications(tester);
 }
@@ -33,22 +33,20 @@ Future<void> openRowMenu(WidgetTester tester, String title) async {
 void main() {
   group('the list', () {
     testWidgets(
-      'shows the unread summary, the tabs with their unread counts and the newest notification first',
+      'shows the tabs with their unread counts and the newest notification first',
       (tester) async {
         await pumpNotifications(tester, mockNotificationsRepository());
-        expect(find.text('התראות'), findsWidgets);
-        expect(find.text('8 שלא נקראו'), findsOneWidget);
         expect(
-          find.descendant(of: find.byType(AppTabs), matching: find.text('8')),
+          find.descendant(of: find.byType(AppTopBar), matching: find.text('8')),
           findsOneWidget,
         );
         expect(
-          find.descendant(of: find.byType(AppTabs), matching: find.text('5')),
+          find.descendant(of: find.byType(AppTopBar), matching: find.text('5')),
           findsOneWidget,
           reason: 'whatsapp tab',
         );
         expect(
-          find.descendant(of: find.byType(AppTabs), matching: find.text('3')),
+          find.descendant(of: find.byType(AppTopBar), matching: find.text('3')),
           findsOneWidget,
           reason: 'system tab',
         );
@@ -120,7 +118,7 @@ void main() {
       );
       p.router.go('/');
       await settleNotifications(tester);
-      expect(find.text('7 שלא נקראו'), findsOneWidget);
+      expect(find.descendant(of: find.byType(AppTopBar), matching: find.text('7')), findsOneWidget, reason: 'the all tab counts one fewer');
     });
 
     testWidgets('a link to a page the app has opens it', (tester) async {
@@ -147,7 +145,7 @@ void main() {
       expect(find.text('פתיחת השיחה'), findsOneWidget);
       await tester.tap(find.text('סימון כנקראה'));
       await settleNotifications(tester);
-      expect(find.text('7 שלא נקראו'), findsOneWidget);
+      expect(find.descendant(of: find.byType(AppTopBar), matching: find.text('7')), findsOneWidget, reason: 'the all tab counts one fewer');
       expect(p.location, '/');
     });
 
@@ -177,13 +175,14 @@ void main() {
       (tester) async {
         await pumpNotifications(tester, mockNotificationsRepository());
         await tapTab(tester, 'וואטסאפ');
-        await tester.tap(find.widgetWithText(AppButton, 'סימון הכל כנקרא'));
+        await tester.tap(find.bySemanticsLabel('סימון הכל כנקרא'));
         await settleNotifications(tester);
         expect(find.text('הכל סומן כנקרא'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 5)); // the toast covers the tabs until it leaves
         await tapTab(tester, 'הכל');
         expect(
-          find.text('3 שלא נקראו'),
-          findsOneWidget,
+          find.descendant(of: find.byType(AppTopBar), matching: find.text('3')),
+          findsNWidgets(2),
           reason: 'the 3 system ones are still unread',
         );
       },
@@ -215,7 +214,7 @@ void main() {
         await tester.tap(find.widgetWithText(AppButton, 'מחיקה'));
         await settleNotifications(tester);
         expect(find.text('אין התראות'), findsOneWidget);
-        expect(find.text('הכל נקרא'), findsOneWidget);
+        expect(find.byType(CountBadge), findsNothing, reason: 'nothing unread, no counts');
       },
     );
 
@@ -254,7 +253,7 @@ void main() {
           mockNotificationsRepository(preset: 'empty_studio'),
         );
         expect(find.text('אין התראות'), findsOneWidget);
-        expect(find.text('הכל נקרא'), findsOneWidget);
+        expect(find.byType(CountBadge), findsNothing, reason: 'nothing unread, no counts');
         await tapTab(tester, 'וואטסאפ');
         expect(find.text('אין הודעות וואטסאפ חדשות'), findsOneWidget);
       },

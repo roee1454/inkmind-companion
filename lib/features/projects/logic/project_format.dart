@@ -114,11 +114,3 @@ String depositApplicationLabel(String v) => switch (v) {
   'last_session' => 'המקדמה מנוכה מהסשן האחרון',
   _ => 'המקדמה מנוכה מהחשבון',
 };
-
-/// The line under the page title: how many projects are still open, of all of them.
-String openSummary(int open, int total) {
-  if (total == 0) return '';
-  if (open == 0) return 'אין פרויקטים פתוחים';
-  if (open == total) return open == 1 ? 'פרויקט אחד פתוח' : '$open פתוחים';
-  return open == 1 ? 'אחד פתוח מתוך $total' : '$open פתוחים מתוך $total';
-}

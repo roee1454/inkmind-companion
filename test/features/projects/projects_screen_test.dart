@@ -15,12 +15,21 @@ Finder card(String title) => find.ancestor(of: find.text(title), matching: find.
 /// Taps a stage chip, scrolling the chip row to it first (the test font is wide, so the last chips start off screen).
 Future<void> tapChip(WidgetTester tester, String label) async {
   final chip = find.widgetWithText(AppChip, label);
-  final row = find.descendant(of: find.byWidgetPredicate((w) => w is ListView && w.scrollDirection == Axis.horizontal), matching: find.byType(Scrollable));
+  final row = find.descendant(
+    of: find.descendant(of: find.byType(CustomScrollView), matching: find.byWidgetPredicate((w) => w is ListView && w.scrollDirection == Axis.horizontal)),
+    matching: find.byType(Scrollable),
+  );
   // Build the chip (the row is lazy), then bring it on screen.
   if (chip.evaluate().isEmpty) await tester.scrollUntilVisible(chip, 120, scrollable: row);
   await tester.ensureVisible(chip);
   await tester.pump();
   await tester.tap(chip);
+  await settleProjects(tester);
+}
+
+/// Opens the search field under the top bar with its icon.
+Future<void> openSearch(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel('חיפוש'));
   await settleProjects(tester);
 }
 
@@ -40,10 +49,9 @@ const wide = Size(1280, 2600);
 
 void main() {
   group('the list', () {
-    testWidgets('shows the open count, the tabs with their counts and the newest project first', (tester) async {
+    testWidgets('shows the tabs with their counts and the newest project first', (tester) async {
       await pumpProjects(tester, mockProjectsRepository());
       expect(find.text('פרויקטים'), findsWidgets);
-      expect(find.text('9 פתוחים מתוך 16'), findsOneWidget, reason: 'the line under the title says how many are open, of all');
       expect(find.text('16'), findsOneWidget, reason: 'projects tab count');
       expect(find.text('2'), findsOneWidget, reason: 'leads tab count');
       expect(find.text('ללא פרויקט'), findsOneWidget);
@@ -88,9 +96,6 @@ void main() {
       expect(tester.getCenter(title).dx, greaterThan(owed.dx));
       expect(tester.getTopRight(stage).dx, closeTo(tester.getTopRight(title).dx - 14, 1), reason: 'the stage starts where the title starts, after its 8 pt dot and a 6 pt gap');
       expect(tester.getCenter(title).dy, lessThan(tester.getCenter(stage).dy));
-      final heading = tester.getTopRight(find.text('פרויקטים').first);
-      final summary = tester.getTopRight(find.text('9 פתוחים מתוך 16'));
-      expect(heading.dx, closeTo(summary.dx, 1), reason: 'the heading and the count under it start on the right');
     });
 
     testWidgets('the lost chip shows only lost projects, with the reason', (tester) async {
@@ -110,6 +115,8 @@ void main() {
 
     testWidgets('search finds by project, customer, artist or phone, and says when nothing matches', (tester) async {
       await pumpProjects(tester, mockProjectsRepository());
+      expect(find.byType(EditableText), findsNothing, reason: 'the field stays shut until the search icon is tapped');
+      await openSearch(tester);
       await tester.enterText(find.byType(EditableText).first, 'דנה');
       await settleProjects(tester);
       expect(find.byType(ProjectCard), findsNWidgets(2));
@@ -298,9 +305,7 @@ void main() {
       expect(find.text('הפרויקט סומן כאבוד'), findsOneWidget);
       expect(find.textContaining('סומן כאבוד · הלקוח הפסיק להגיב'), findsOneWidget);
       expect(find.textContaining('ניסינו שלוש פעמים'), findsWidgets);
-      expect(find.text('9 פתוחים מתוך 16'), findsNothing);
-      expect(find.text('8 פתוחים מתוך 16'), findsOneWidget, reason: 'one open project fewer');
-    });
+          });
 
     testWidgets('editing validates the name and the price range before asking the server', (tester) async {
       await openProject(tester, 'p-3');

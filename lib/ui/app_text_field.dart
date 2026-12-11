@@ -273,12 +273,16 @@ class AppSearchField extends StatefulWidget {
     this.controller,
     this.onChanged,
     this.enabled = true,
+    this.autofocus = false,
   });
 
   final String hint;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
   final bool enabled;
+
+  /// Take the keyboard on first build, for a field that opens on demand.
+  final bool autofocus;
 
   @override
   State<AppSearchField> createState() => _AppSearchFieldState();
@@ -310,6 +314,7 @@ class _AppSearchFieldState extends State<AppSearchField> with _FocusTracking {
               controller: _controller,
               focusNode: focusNode,
               enabled: widget.enabled,
+              autofocus: widget.autofocus,
               textInputAction: TextInputAction.search,
               onChanged: (v) {
                 setState(() {});

@@ -6,7 +6,6 @@ import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../customers/logic/customer_format.dart' show sourceLabel;
-import '../logic/project_format.dart' show openSummary;
 import '../state/projects_state.dart';
 import '../widgets/project_widgets.dart';
 import 'project_panel.dart';
@@ -21,6 +20,7 @@ class ProjectsScreen extends ConsumerStatefulWidget {
 
 class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   final _search = TextEditingController();
+  bool _searchOpen = false;
 
   @override
   void dispose() {
@@ -43,11 +43,17 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
     ref.read(projectQueryProvider.notifier).set('');
   }
 
+  /// The search icon opens the field under the bar; closing it clears what was typed.
+  void _toggleSearch() {
+    if (_searchOpen) _clearSearch();
+    setState(() => _searchOpen = !_searchOpen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final selected = ref.watch(selectedProjectProvider);
-    final pane = _ListPane(search: _search, onClearSearch: _clearSearch, onOpen: _open, selectedId: _wide ? selected : null);
+    final pane = _ListPane(search: _search, searchOpen: _searchOpen, onToggleSearch: _toggleSearch, onClearSearch: _clearSearch, onOpen: _open, selectedId: _wide ? selected : null);
     return Scaffold(
       backgroundColor: c.bgCanvas,
       body: _wide
@@ -71,8 +77,10 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
 }
 
 class _ListPane extends ConsumerWidget {
-  const _ListPane({required this.search, required this.onClearSearch, required this.onOpen, required this.selectedId});
+  const _ListPane({required this.search, required this.searchOpen, required this.onToggleSearch, required this.onClearSearch, required this.onOpen, required this.selectedId});
   final TextEditingController search;
+  final bool searchOpen;
+  final VoidCallback onToggleSearch;
   final VoidCallback onClearSearch;
   final ValueChanged<String> onOpen;
   final String? selectedId;
@@ -91,7 +99,6 @@ class _ListPane extends ConsumerWidget {
     final loading = board.isLoading && state == null;
     final failed = board.hasError && state == null;
     final noData = state != null && state.board.projects.isEmpty && state.board.leads.isEmpty;
-    final openCount = state?.board.projects.where((p) => !p.closed).length;
 
     // The states with nothing to show under the search field and the stage chips: they stay on screen, so the way out of
     // an empty search is always one tap away.
@@ -155,22 +162,12 @@ class _ListPane extends ConsumerWidget {
           ),
         );
       }
-      // One scroll: the search field is its first row and leaves with the list; the stage chips stay under the tabs.
+      // One scroll under the bar; the stage chips stay pinned.
       body = RefreshIndicator(
         onRefresh: ref.read(projectBoardProvider.notifier).refresh,
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.sm),
-                child: AppSearchField(
-                  hint: tab == 0 ? 'חיפוש לפי פרויקט, לקוח או מקעקע' : 'חיפוש לפי שם או טלפון',
-                  controller: search,
-                  onChanged: (t) => ref.read(projectQueryProvider.notifier).set(t),
-                ),
-              ),
-            ),
             if (tab == 0)
               SliverPersistentHeader(
                 pinned: true,
@@ -190,9 +187,7 @@ class _ListPane extends ConsumerWidget {
     final showTools = state != null && !noData;
     return Column(
       children: [
-        AppScreenTop(
-          title: 'פרויקטים',
-          summary: state == null || noData ? null : openSummary(openCount ?? 0, state.board.projects.length),
+        AppTopBar(
           notice: offline
               ? Container(
                   width: double.infinity,
@@ -207,11 +202,27 @@ class _ListPane extends ConsumerWidget {
                   ),
                 )
               : null,
-          tabs: showTools
-              ? AppTabs(
-                  tabs: [AppTabData('פרויקטים', count: state.board.projects.length), AppTabData('ללא פרויקט', count: state.board.leads.length)],
-                  index: tab,
-                  onChanged: (i) => ref.read(projectsTabProvider.notifier).set(i),
+          index: tab,
+          onChanged: (i) => ref.read(projectsTabProvider.notifier).set(i),
+          tabs: [AppTabData('פרויקטים', count: state?.board.projects.length), AppTabData('ללא פרויקט', count: state?.board.leads.length)],
+          actions: [
+            if (showTools)
+              AppIconButton(
+                icon: searchOpen ? AppIcons.close : AppIcons.search,
+                onPressed: onToggleSearch,
+                semanticLabel: searchOpen ? 'סגירת החיפוש' : 'חיפוש',
+                badge: !searchOpen && query.isNotEmpty,
+              ),
+          ],
+          below: showTools && searchOpen
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.md),
+                  child: AppSearchField(
+                    autofocus: true,
+                    hint: tab == 0 ? 'חיפוש לפי פרויקט, לקוח או מקעקע' : 'חיפוש לפי שם או טלפון',
+                    controller: search,
+                    onChanged: (t) => ref.read(projectQueryProvider.notifier).set(t),
+                  ),
                 )
               : null,
         ),
