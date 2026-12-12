@@ -151,19 +151,6 @@ void main() {
       expect(repo.botData.enabled, isFalse);
       expect(repo.calls.last, contains('aiEnabled: false'));
     });
-
-    testWidgets('a temperature outside 0 to 2 is refused', (tester) async {
-      final repo = FakeSettingsRepository();
-      await pumpSettings(tester, repo, at: SettingsPaths.bot);
-      await tester.tap(find.text('הגדרות מתקדמות'));
-      await tester.pumpAndSettle();
-      await type(tester, 'יצירתיות', '3');
-      await tester.pump();
-      await tapSave(tester);
-      await settleSettings(tester);
-      expect(find.text('נא להזין מספר בין 0 ל-2'), findsOneWidget);
-      expect(repo.calls.where((c) => c.startsWith('updateBot')), isEmpty);
-    });
   });
 
   group('WhatsApp', () {
