@@ -254,6 +254,50 @@ void main() {
       expect(find.byType(MemberRow), findsNWidgets(4));
     });
 
+    testWidgets('hours: the member edits their own week and saves it whole', (tester) async {
+      final repo = FakeTeamRepository();
+      await pumpTeam(tester, repo);
+      await openMember(tester, 'רואי חיילי (אני)');
+      await tester.tap(find.text('עריכה'));
+      await settleTeam(tester);
+      expect(find.text('שעות עבודה'), findsWidgets);
+      await tester.tap(find.byType(AppSwitch).at(1)); // Monday off
+      await tester.pump();
+      await tester.tap(button('שמירה'));
+      await settleTeam(tester);
+      expect(repo.calls.last, startsWith('update owner '));
+      expect(repo.calls.last, endsWith('hours=0:10:00-19:00'));
+      expect(find.text('שעות העבודה נשמרו'), findsOneWidget);
+    });
+
+    testWidgets('hours: an admin may edit another member, a plain member may not', (tester) async {
+      await pumpTeam(tester, FakeTeamRepository());
+      await openMember(tester, 'מיכל לוי');
+      expect(find.text('עריכה'), findsOneWidget);
+    });
+
+    testWidgets('hours: a member without admin rights has no edit link on someone else', (tester) async {
+      await pumpTeam(tester, FakeTeamRepository(), viewerId: 'michal', admin: false);
+      await openMember(tester, 'יובל אברהם');
+      expect(find.text('עריכה'), findsNothing);
+    });
+
+    testWidgets('hours: turning every day off is refused before the server is asked', (tester) async {
+      final repo = FakeTeamRepository();
+      await pumpTeam(tester, repo);
+      await openMember(tester, 'רואי חיילי (אני)');
+      await tester.tap(find.text('עריכה'));
+      await settleTeam(tester);
+      for (final i in [0, 1]) {
+        await tester.tap(find.byType(AppSwitch).at(i));
+        await tester.pump();
+      }
+      await tester.tap(button('שמירה'));
+      await settleTeam(tester);
+      expect(find.text('חובה להגדיר לפחות יום עבודה אחד פעיל'), findsOneWidget);
+      expect(repo.calls.where((c) => c.startsWith('update')), isEmpty);
+    });
+
     testWidgets('editing saves only what changed', (tester) async {
       final repo = FakeTeamRepository();
       await pumpTeam(tester, repo);

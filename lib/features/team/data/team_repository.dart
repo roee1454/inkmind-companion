@@ -30,6 +30,7 @@ class TeamRepository {
     String? bio,
     StaffRole? role,
     bool? active,
+    List<WorkWindow>? workHours,
   }) => guard(
     () async => _member(
       (await _staff.staffControllerUpdate(
@@ -41,6 +42,12 @@ class TeamRepository {
           bio: bio,
           role: role == null ? null : UpdateStaffDtoRoleEnum.values.firstWhere((e) => e.value == role.name),
           active: active,
+          workHours: workHours == null
+              ? null
+              : [
+                  for (final w in workHours)
+                    UpdateStaffDtoWorkHoursInner(dayOfWeek: w.dayOfWeek, startTime: WorkWindow.format(w.start), endTime: WorkWindow.format(w.end)),
+                ],
         ),
       )).data!,
       false,

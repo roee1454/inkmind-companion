@@ -77,8 +77,8 @@ class FakeTeamRepository implements TeamRepository {
   Future<TeamMember> get(String id) async => members.firstWhere((m) => m.id == id);
 
   @override
-  Future<TeamMember> update(String id, {String? name, String? phone, String? portfolioUrl, String? bio, StaffRole? role, bool? active}) async {
-    calls.add('update $id name=$name phone=$phone portfolio=$portfolioUrl bio=$bio role=${role?.name} active=$active');
+  Future<TeamMember> update(String id, {String? name, String? phone, String? portfolioUrl, String? bio, StaffRole? role, bool? active, List<WorkWindow>? workHours}) async {
+    calls.add('update $id name=$name phone=$phone portfolio=$portfolioUrl bio=$bio role=${role?.name} active=$active${workHours == null ? '' : ' hours=${workHours.map((w) => '${w.dayOfWeek}:${WorkWindow.format(w.start)}-${WorkWindow.format(w.end)}').join(',')}'}');
     final m = members.firstWhere((m) => m.id == id);
     final leaves = m.role == StaffRole.owner && m.active && ((role ?? m.role) != StaffRole.owner || active == false);
     if (leaves && !members.any((o) => o.id != id && o.role == StaffRole.owner && o.active)) {
@@ -94,7 +94,7 @@ class FakeTeamRepository implements TeamRepository {
       portfolioUrl: portfolioUrl ?? m.portfolioUrl,
       bio: bio ?? m.bio,
       avatarUrl: m.avatarUrl,
-      workHours: m.workHours,
+      workHours: workHours ?? m.workHours,
       invitePending: m.invitePending,
       inviteExpiresAt: m.inviteExpiresAt,
       createdAt: m.createdAt,

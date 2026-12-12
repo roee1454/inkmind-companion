@@ -9,6 +9,7 @@ import '../logic/team_format.dart';
 import '../state/team_state.dart';
 import '../widgets/member_row.dart';
 import '../widgets/team_sheet.dart';
+import 'edit_hours_sheet.dart';
 import 'edit_member_sheet.dart';
 import 'invite_sheets.dart';
 
@@ -98,6 +99,8 @@ class _MemberSheetState extends ConsumerState<MemberSheet> {
 
   Future<void> _edit(TeamMember m) => showEditMemberSheet(context, m);
 
+  Future<void> _editHours(TeamMember m) => showEditHoursSheet(context, m);
+
   @override
   Widget build(BuildContext context) {
     final member = ref.watch(memberProvider(widget.memberId));
@@ -125,6 +128,7 @@ class _MemberSheetState extends ConsumerState<MemberSheet> {
                 onDelete: () => _delete(member),
               )
             : null,
+        onEditHours: canEdit ? () => _editHours(member) : null,
         onResend: viewer.isAdmin && member.status == MemberStatus.invited ? () => _resend(member) : null,
       ),
       footer: canEdit
@@ -146,7 +150,7 @@ class MemberManagement {
 
 /// The body of the details sheet, without any state of its own (the same widget fills the Widgetbook and the tests).
 class MemberDetails extends StatelessWidget {
-  const MemberDetails({super.key, required this.member, this.isMe = false, this.manage, this.onResend});
+  const MemberDetails({super.key, required this.member, this.isMe = false, this.manage, this.onResend, this.onEditHours});
 
   final TeamMember member;
   final bool isMe;
@@ -156,6 +160,9 @@ class MemberDetails extends StatelessWidget {
 
   /// Offered for a member whose invite is still open.
   final VoidCallback? onResend;
+
+  /// Opens the working-hours editor: the member themselves and admins.
+  final VoidCallback? onEditHours;
 
   @override
   Widget build(BuildContext context) {
@@ -212,7 +219,7 @@ class MemberDetails extends StatelessWidget {
           Text(bio, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
         ],
         const SizedBox(height: Space.md),
-        const SectionHeader(title: 'שעות עבודה'),
+        SectionHeader(title: 'שעות עבודה', actionLabel: onEditHours == null ? null : 'עריכה', onAction: onEditHours),
         if (hours.isEmpty)
           Padding(padding: const EdgeInsets.symmetric(vertical: Space.sm), child: Text('לא הוגדרו שעות עבודה.', style: AppText.bodyMedium.copyWith(color: c.textTertiary)))
         else
