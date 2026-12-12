@@ -25,7 +25,12 @@ class AppMenuEntry {
 
 /// A row with an optional icon and a label.
 class AppMenuItem extends StatelessWidget {
-  const AppMenuItem({super.key, required this.entry, this.height = 48, this.onTap});
+  const AppMenuItem({
+    super.key,
+    required this.entry,
+    this.height = 48,
+    this.onTap,
+  });
 
   final AppMenuEntry entry;
   final double height;
@@ -59,7 +64,10 @@ class AppMenuItem extends StatelessWidget {
               const SizedBox(width: Space.md),
             ],
             Expanded(
-              child: Text(entry.label, style: AppText.bodyMedium.copyWith(color: color)),
+              child: Text(
+                entry.label,
+                style: AppText.bodyMedium.copyWith(color: color),
+              ),
             ),
           ],
         ),
@@ -70,7 +78,11 @@ class AppMenuItem extends StatelessWidget {
 
 /// Button that opens a popup menu anchored to it. [builder] draws the trigger.
 class AppMenuButton extends StatefulWidget {
-  const AppMenuButton({super.key, required this.entries, required this.builder});
+  const AppMenuButton({
+    super.key,
+    required this.entries,
+    required this.builder,
+  });
 
   final List<AppMenuEntry> entries;
   final Widget Function(BuildContext context, VoidCallback toggle) builder;
@@ -82,19 +94,44 @@ class AppMenuButton extends StatefulWidget {
 class _AppMenuButtonState extends State<AppMenuButton> {
   final MenuController _controller = MenuController();
 
+  /// A menu hangs from one edge of its trigger and grows away from it, so it must hang from the edge nearer the side of the
+  /// screen, or it does not fit and is pushed sideways until it no longer lines up with the trigger. In right-to-left that is
+  /// the right edge for a trigger on the right half; for one on the left half the menu is put by hand with its left edge on the
+  /// trigger's, and grows inward.
+  void _toggle() {
+    if (_controller.isOpen) return _controller.close();
+    final box = context.findRenderObject();
+    if (box is RenderBox && box.hasSize) {
+      final onLeftHalf =
+          box.localToGlobal(box.size.center(Offset.zero)).dx <
+          MediaQuery.sizeOf(context).width / 2;
+      final rtl = Directionality.of(context) == TextDirection.rtl;
+      if (onLeftHalf == rtl) {
+        return _controller.open(position: Offset(0, box.size.height + _gap));
+      }
+    }
+    _controller.open();
+  }
+
+  static const double _gap = Space.xs;
+  static const double _minItemWidth = 208;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return MenuAnchor(
       controller: _controller,
-      alignmentOffset: const Offset(0, Space.xs),
+      alignmentOffset: const Offset(0, _gap),
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(c.bgSurface),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
         elevation: const WidgetStatePropertyAll(8),
-        shadowColor: WidgetStatePropertyAll(const Color(0xFF0A1F4D).withValues(alpha: 0.18)),
+        shadowColor: WidgetStatePropertyAll(
+          const Color(0xFF0A1F4D).withValues(alpha: 0.18),
+        ),
         padding: const WidgetStatePropertyAll(EdgeInsets.all(Space.sm)),
-        minimumSize: const WidgetStatePropertyAll(Size(256, 0)),
+        // Under the trigger, hanging from its start edge (not beside it).
+        alignment: AlignmentDirectional.bottomStart,
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
             borderRadius: Radii.circular(Radii.md),
@@ -109,17 +146,21 @@ class _AppMenuButtonState extends State<AppMenuButton> {
               padding: const EdgeInsets.symmetric(vertical: Space.xs),
               child: Container(height: 1, color: c.borderDefault),
             ),
-          AppMenuItem(
-            entry: widget.entries[i],
-            onTap: () {
-              _controller.close();
-              widget.entries[i].onSelected();
-            },
+          // The panel is as wide as its widest entry; this is the least width it gets. (`MenuStyle.minimumSize` does not size the
+          // panel itself, it leaves a gap on one side that throws off its alignment with the trigger.)
+          ConstrainedBox(
+            constraints: const BoxConstraints(minWidth: _minItemWidth),
+            child: AppMenuItem(
+              entry: widget.entries[i],
+              onTap: () {
+                _controller.close();
+                widget.entries[i].onSelected();
+              },
+            ),
           ),
         ],
       ],
-      builder: (context, controller, _) =>
-          widget.builder(context, () => controller.isOpen ? controller.close() : controller.open()),
+      builder: (context, controller, _) => widget.builder(context, _toggle),
     );
   }
 }
@@ -146,7 +187,12 @@ Future<void> showAppActionSheet(
               },
             ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.lg),
+            padding: const EdgeInsets.fromLTRB(
+              Space.lg,
+              Space.sm,
+              Space.lg,
+              Space.lg,
+            ),
             child: AppButton(
               label: closeLabel,
               style: AppButtonStyle.secondary,
