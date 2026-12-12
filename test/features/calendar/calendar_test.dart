@@ -85,12 +85,18 @@ void main() {
     for (final v in ['חודש', 'שבוע', 'יום']) {
       expect(find.text(v), findsWidgets, reason: v);
     }
-    expect(find.bySemanticsLabel('חסימת זמן'), findsOneWidget);
-    expect(find.bySemanticsLabel('תור חדש'), findsOneWidget);
+    expect(find.bySemanticsLabel('הוספה'), findsOneWidget);
+    // One plus opens a menu with both actions, each labeled.
+    await tester.tap(find.bySemanticsLabel('הוספה'));
+    await tester.pumpAndSettle();
+    expect(find.text('תור חדש'), findsOneWidget);
+    expect(find.text('חסימת זמן'), findsOneWidget);
+    await tester.tapAt(const Offset(200, 500));
+    await tester.pumpAndSettle();
     expect(find.text('כל האמנים'), findsOneWidget);
     expect(Directionality.of(tester.element(find.text('חודש').first)), TextDirection.rtl);
     // The views are at the start (right) and the actions at the end (left).
-    expect(tester.getCenter(find.text('חודש').first).dx, greaterThan(tester.getCenter(find.bySemanticsLabel('תור חדש')).dx));
+    expect(tester.getCenter(find.text('חודש').first).dx, greaterThan(tester.getCenter(find.bySemanticsLabel('הוספה')).dx));
   });
 
   testWidgets('previous is on the right and points right, next is on the left and points left, in every view', (tester) async {

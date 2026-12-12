@@ -91,15 +91,24 @@ class CalendarScreen extends ConsumerWidget {
             ],
             actions: [
               const SetupChip(),
-              AppIconButton(
-                icon: AppIcons.clock,
-                onPressed: data == null ? null : newBlock,
-                semanticLabel: 'חסימת זמן',
-              ),
-              AppIconButton(
-                icon: AppIcons.plus,
-                onPressed: data == null ? null : newAppt,
-                semanticLabel: 'תור חדש',
+              AppMenuButton(
+                entries: [
+                  AppMenuEntry(
+                    label: 'תור חדש',
+                    icon: AppIcons.calendar,
+                    onSelected: newAppt,
+                  ),
+                  AppMenuEntry(
+                    label: 'חסימת זמן',
+                    icon: AppIcons.clock,
+                    onSelected: newBlock,
+                  ),
+                ],
+                builder: (context, toggle) => AppIconButton(
+                  icon: AppIcons.plus,
+                  onPressed: data == null ? null : toggle,
+                  semanticLabel: 'הוספה',
+                ),
               ),
             ],
           ),
