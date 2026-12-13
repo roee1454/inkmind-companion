@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_router.dart';
+import 'push_bridge.dart';
 import 'theme_mode.dart';
 
 class InkmindApp extends ConsumerWidget {
@@ -29,6 +30,7 @@ class InkmindApp extends ConsumerWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         routerConfig: ref.watch(routerProvider),
+        builder: (context, child) => PushBridge(child: child ?? const SizedBox.shrink()),
       ),
     );
   }
