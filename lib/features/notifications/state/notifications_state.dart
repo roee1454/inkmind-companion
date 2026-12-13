@@ -80,7 +80,7 @@ class NotificationListState {
 }
 
 /// How often the open page asks again. The server also pushes events, but this app polls like the inbox does.
-const notificationsPollInterval = Duration(seconds: 30);
+const notificationsPollInterval = Duration(seconds: 60);
 
 final notificationListProvider =
     AsyncNotifierProvider<NotificationListController, NotificationListState>(

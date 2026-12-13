@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_router.dart';
+import 'live_sync.dart';
 import 'push_bridge.dart';
 import 'theme_mode.dart';
 
@@ -13,6 +14,7 @@ class InkmindApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    ref.watch(liveSyncProvider);
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: ref.watch(themeModeProvider),
       builder: (context, mode, _) => MaterialApp.router(
