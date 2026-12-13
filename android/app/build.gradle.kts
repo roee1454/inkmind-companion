@@ -7,7 +7,9 @@ plugins {
 android {
     namespace = "com.inkmind.companion.companion"
     // permission_handler (notification permission) compiles against Android 37; this does not change targetSdk.
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 0 }
+    }
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
