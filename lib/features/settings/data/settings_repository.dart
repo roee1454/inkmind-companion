@@ -233,6 +233,25 @@ class SettingsRepository {
 
   Future<void> removeFaq(String id) => guard(() async => _api.getFaqApi().faqControllerRemove(id: id));
 
+  // ── AI access tokens ──
+  // Plain calls: the generated client is not regenerated for every route, and these three are small.
+
+  Future<List<AccessToken>> accessTokens() => guard(() async {
+    final r = await _client.dio.get<Object?>('/v1/access-tokens');
+    return [for (final j in r.data! as List) AccessToken.fromJson(Map<String, dynamic>.from(j as Map))];
+  });
+
+  /// Makes a token named [name]. It stops working after [expiresInDays] days; without it, never.
+  Future<CreatedAccessToken> createAccessToken({required String name, int? expiresInDays}) => guard(() async {
+    final r = await _client.dio.post<Object?>('/v1/access-tokens', data: {'name': name, 'expiresInDays': ?expiresInDays});
+    final j = Map<String, dynamic>.from(r.data! as Map);
+    return CreatedAccessToken(token: AccessToken.fromJson(j), secret: j['token'] as String);
+  });
+
+  Future<void> revokeAccessToken(String id) => guard(() async {
+    await _client.dio.delete<Object?>('/v1/access-tokens/$id');
+  });
+
   static FaqEntry _faq(FaqDtoOutput f) => FaqEntry(id: f.id, question: f.question, answer: f.answer);
 }
 

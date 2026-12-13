@@ -251,3 +251,42 @@ class FaqEntry {
   final String question;
   final String answer;
 }
+
+/// A personal access token of the signed-in member, for an AI assistant that reads and acts on the studio's data as them.
+/// The secret itself is never listed: only its first characters ([prefix]) tell tokens apart.
+class AccessToken {
+  const AccessToken({required this.id, required this.name, required this.prefix, required this.createdAt, this.lastUsedAt, this.expiresAt, this.revokedAt});
+
+  final String id;
+  final String name;
+  final String prefix;
+  final DateTime createdAt;
+  final DateTime? lastUsedAt;
+  final DateTime? expiresAt;
+  final DateTime? revokedAt;
+
+  bool isExpired([DateTime? now]) => expiresAt != null && !expiresAt!.isAfter(now ?? DateTime.now());
+
+  /// Works today: not revoked and not past its expiry.
+  bool isActive([DateTime? now]) => revokedAt == null && !isExpired(now);
+
+  static AccessToken fromJson(Map<String, dynamic> j) => AccessToken(
+    id: j['id'] as String,
+    name: j['name'] as String,
+    prefix: j['prefix'] as String,
+    createdAt: DateTime.parse(j['createdAt'] as String),
+    lastUsedAt: _date(j['lastUsedAt']),
+    expiresAt: _date(j['expiresAt']),
+    revokedAt: _date(j['revokedAt']),
+  );
+
+  static DateTime? _date(Object? v) => v == null ? null : DateTime.parse(v as String);
+}
+
+/// A token just made: [secret] is on screen once and cannot be read again.
+class CreatedAccessToken {
+  const CreatedAccessToken({required this.token, required this.secret});
+
+  final AccessToken token;
+  final String secret;
+}

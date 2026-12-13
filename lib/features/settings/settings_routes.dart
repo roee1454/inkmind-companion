@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 
 import '../../core/routing/route_guard.dart';
+import 'screens/ai_connections_screen.dart';
 import 'screens/bot_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/closures_screen.dart';
@@ -27,6 +28,7 @@ GoRoute settingsRoute() => GoRoute(
     GoRoute(path: 'projects', builder: (_, _) => const ProjectPolicyScreen()),
     GoRoute(path: 'bot', builder: (_, _) => const BotScreen()),
     GoRoute(path: 'notifications', builder: (_, _) => const NotificationsSettingsScreen()),
+    GoRoute(path: 'ai', builder: (_, _) => const AiConnectionsScreen()),
   ],
 );
 
