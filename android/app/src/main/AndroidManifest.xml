@@ -3,10 +3,20 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Android 13+ asks before an app may show notifications (the app opens the dialog from its own offer). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- A permanent connection to the server (a foreground service) so notifications arrive with the app in the background or closed. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING"/>
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
         android:label="INKMIND Companion"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <service
+            android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
+            android:foregroundServiceType="remoteMessaging"
+            android:stopWithTask="false"
+            android:exported="false"/>
         <activity
             android:name=".MainActivity"
             android:label="INKMIND"

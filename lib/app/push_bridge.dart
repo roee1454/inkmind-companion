@@ -6,18 +6,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api/api_providers.dart';
 import '../core/auth/session.dart';
 import '../core/auth/session_controller.dart';
-import '../core/live/live_events.dart';
 import '../core/platform/notification_permission.dart';
+import '../core/push/background_service.dart';
 import '../core/push/devices_repository.dart';
 import '../core/push/local_notifier.dart';
 import '../core/push/push_links.dart';
 import '../core/push/push_platform.dart';
 import '../core/routing/route_guard.dart';
-import '../features/notifications/data/notification_models.dart';
-import '../features/notifications/data/notifications_repository.dart';
 import '../features/notifications/logic/notification_format.dart';
 import '../features/notifications/permission/notification_permission_state.dart';
 import 'app_router.dart';
+import 'theme_mode.dart' show themePrefsProvider;
 
 /// Makes notifications reach the person, once they are signed in and have allowed them:
 /// - web: subscribes the browser to Web Push and tells the server (the service worker shows the pushes);
@@ -32,14 +31,13 @@ class PushBridge extends ConsumerStatefulWidget {
   ConsumerState<PushBridge> createState() => _PushBridgeState();
 }
 
-class _PushBridgeState extends ConsumerState<PushBridge> {
+class _PushBridgeState extends ConsumerState<PushBridge> with WidgetsBindingObserver {
   StreamSubscription<String>? _opened;
-  StreamSubscription<LiveEvent>? _live;
+  Timer? _beat;
   bool _wasSignedIn = false;
   bool _registered = false;
   bool _syncing = false;
   bool _notifierReady = false;
-  final _shown = <String>{};
 
   @override
   void initState() {
@@ -47,13 +45,18 @@ class _PushBridgeState extends ConsumerState<PushBridge> {
     final launch = ref.read(pushPlatformProvider).launchLink;
     if (launch != null) ref.read(pendingPushLinkProvider.notifier).open(launch);
     _opened = ref.read(pushPlatformProvider).openedLinks.listen(ref.read(pendingPushLinkProvider.notifier).open);
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) => _sendBeat();
+
+  @override
   void dispose() {
     unawaited(_opened?.cancel());
-    unawaited(_live?.cancel());
+    _beat?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 
@@ -86,8 +89,9 @@ class _PushBridgeState extends ConsumerState<PushBridge> {
 
   Future<void> _signedOut() async {
     _registered = false;
-    unawaited(_live?.cancel());
-    _live = null;
+    _beat?.cancel();
+    _beat = null;
+    await ref.read(backgroundServiceProvider).stop();
     // The next person to sign in on this browser must not receive this one's pushes.
     await ref.read(pushPlatformProvider).unsubscribe();
   }
@@ -113,29 +117,39 @@ class _PushBridgeState extends ConsumerState<PushBridge> {
       final launch = await notifier.launchPayload();
       if (launch != null) ref.read(pendingPushLinkProvider.notifier).open(launch);
     }
-    // Listening keeps the stream open for the whole signed-in session, not only while a screen shows it.
-    _live ??= ref.read(liveEventsProvider).stream.where((e) => e.type == 'notification.created').listen(_onCreated);
+    final service = ref.read(backgroundServiceProvider);
+    if (!service.available) return;
+    // The service keeps the connection to the server open while the app is in the background or closed, and shows the
+    // notifications; the app hands it its token and answers when it needs a fresh one.
+    service.onTokenRequested(() => unawaited(_refreshForService()));
+    await service.start(apiBaseUrl: ref.read(appConfigProvider).apiBaseUrl);
+    _sendToken();
+    _sendBeat();
+    _beat ??= Timer.periodic(const Duration(seconds: 20), (_) => _sendBeat());
+    await _askBatteryOnce(service);
   }
 
-  Future<void> _onCreated(LiveEvent event) async {
-    final id = event.data['notificationId'] as String?;
-    if (id == null || !_shown.add(id)) return;
-    // The person is looking at the app: its own badges and lists already change.
-    if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) return;
-    try {
-      final page = await ref.read(notificationsRepositoryProvider).list(limit: 10);
-      for (final n in page.items) {
-        if (n.id != id || n.read) continue;
-        await ref.read(localNotifierProvider).show(
-          id: id.hashCode & 0x7fffffff,
-          title: n.kind == NotificationKind.whatsapp ? 'הודעה חדשה: ${n.title}' : n.title,
-          body: n.message,
-          payload: n.link ?? Paths.notifications,
-        );
-      }
-    } on Object catch (error) {
-      debugPrint('local notification failed: $error');
-    }
+  void _sendToken() {
+    final token = ref.read(sessionTokensProvider).accessToken;
+    if (token != null) ref.read(backgroundServiceProvider).sendAccessToken(token);
+  }
+
+  void _sendBeat() {
+    if (_beat == null) return;
+    ref.read(backgroundServiceProvider).beat(onScreen: WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed);
+  }
+
+  Future<void> _refreshForService() async {
+    await ref.read(sessionProvider.notifier).refresh();
+    _sendToken();
+  }
+
+  /// Once: the system's own dialog to let the connection run without battery limits (without it some phones stop it).
+  Future<void> _askBatteryOnce(BackgroundService service) async {
+    final prefs = ref.read(themePrefsProvider);
+    if (prefs == null || prefs.getBool('battery_exemption_asked') == true) return;
+    await prefs.setBool('battery_exemption_asked', true);
+    await service.requestUnrestrictedBattery();
   }
 
   void _openPending() {
@@ -148,7 +162,10 @@ class _PushBridgeState extends ConsumerState<PushBridge> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(sessionProvider, (_, _) => _sync());
+    ref.listen(sessionProvider, (_, next) {
+      if (next is SignedIn) _sendToken();
+      _sync();
+    });
     ref.listen(notificationPermissionProvider, (_, _) => _sync());
     ref.listen(pendingPushLinkProvider, (_, link) {
       if (link != null) _sync();
