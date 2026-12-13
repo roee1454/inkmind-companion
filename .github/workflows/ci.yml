@@ -61,15 +61,6 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      - name: Install the Android platform the app compiles against
-        run: |
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager --list_installed | grep -E "platforms;|build-tools;" || true
-          sdkmanager "platforms;android-37.0" || sdkmanager "platforms;android-37"
-          ls "$ANDROID_HOME/platforms"
-          for d in "$ANDROID_HOME"/platforms/android-3[67]*; do echo "$d: $(unzip -p "$d/android.jar" resources.arsc 2>/dev/null | grep -c enableOnBackInvoked) / $(cat "$d/source.properties" | grep -E 'Pkg.Revision|AndroidVersion' | tr '\n' ' ')"; done
-          grep -rn "agp\|com.android.application" android/settings.gradle.kts
       - name: Restore the release keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -83,11 +74,6 @@ jobs:
           else
             echo "::warning::ANDROID_KEYSTORE_BASE64 secret missing: signing the APK with the debug key"
           fi
-      - name: aapt2 link command (temporary)
-        continue-on-error: true
-        run: |
-          flutter build apk --release --config-only || true
-          cd android && ./gradlew :app:processReleaseResources --info 2>&1 | grep -n -B14 -A14 'android-37.2/android.jar' | cut -c1-220 | head -80
       - run: >
           flutter build apk --release
           --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
