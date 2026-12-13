@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:inkmind_api/inkmind_api.dart';
 
@@ -79,13 +80,46 @@ class CustomersRepository {
     ),
   );
 
-  /// The customer card's projects and money.
+  /// The customer card's projects and money. Asks the server's overview; when the server has none (it was parked, so
+  /// the route answers 404) it takes the customer's projects from the board and each project's payments and balance
+  /// from its finance view.
   Future<CustomerOverview> overview(String id) => guard(() async {
-    final o = (await _customers.customersControllerOverview(id: id)).data!;
+    try {
+      return _fromOverviewDto((await _customers.customersControllerOverview(id: id)).data!);
+    } on DioException catch (e) {
+      if (e.response?.statusCode != 404) rethrow;
+    }
+    final board = (await _api.getProjectsApi().projectsControllerBoard()).data!;
+    final mine = board.projects.where((p) => p.customerId == id).toList();
+    final finances = await Future.wait([for (final p in mine) _api.getPaymentsApi().paymentsControllerFinance(id: p.projectId).then((r) => r.data!)]);
+    var paid = 0, due = 0, credit = 0, awaiting = 0;
+    final payments = <CustomerPayment>[];
+    for (var i = 0; i < mine.length; i++) {
+      final f = finances[i];
+      paid += f.balance.paid;
+      due += f.balance.due;
+      credit += f.balance.credit;
+      for (final x in f.payments) {
+        if (x.status.value == 'pending_verification') awaiting += x.amount;
+        payments.add(
+          CustomerPayment(
+            id: x.id,
+            kind: x.kind.value,
+            method: x.method.value,
+            amount: x.amount,
+            status: x.status.value,
+            receivedAt: x.receivedAt,
+            createdAt: x.receivedAt ?? DateTime.fromMillisecondsSinceEpoch(0),
+            projectTitle: mine[i].title,
+          ),
+        );
+      }
+    }
+    payments.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return CustomerOverview(
-      conversationId: o.conversationId,
+      conversationId: mine.map((p) => p.conversationId).whereType<String>().firstOrNull,
       projects: [
-        for (final p in o.projects)
+        for (final p in mine)
           CustomerProject(
             id: p.projectId,
             title: p.title,
@@ -101,23 +135,46 @@ class CustomersRepository {
             credit: p.credit,
           ),
       ],
-      payments: [
-        for (final p in o.payments)
-          CustomerPayment(
-            id: p.id,
-            kind: p.kind.value,
-            method: p.method.value,
-            amount: p.amount,
-            status: p.status.value,
-            receivedAt: p.receivedAt,
-            createdAt: p.createdAt,
-            projectTitle: p.projectTitle,
-          ),
-      ],
-      totals: MoneyTotals(paid: o.totals.paid, due: o.totals.due, credit: o.totals.credit, awaitingVerification: o.totals.awaitingVerification),
+      payments: payments,
+      totals: MoneyTotals(paid: paid, due: due, credit: credit, awaitingVerification: awaiting),
     );
   });
 }
+
+CustomerOverview _fromOverviewDto(dynamic o) => CustomerOverview(
+  conversationId: o.conversationId as String?,
+  projects: [
+    for (final p in o.projects)
+      CustomerProject(
+        id: p.projectId,
+        title: p.title,
+        stage: p.stage.value,
+        sessionsDone: p.sessionsDone,
+        estimatedSessions: p.estimatedSessions,
+        quoteMin: p.quoteMin,
+        quoteMax: p.quoteMax,
+        nextAppointmentAt: p.nextAppointmentAt,
+        lastSessionAt: p.lastSessionAt,
+        lostReason: p.lostReason?.value,
+        due: p.due,
+        credit: p.credit,
+      ),
+  ],
+  payments: [
+    for (final p in o.payments)
+      CustomerPayment(
+        id: p.id,
+        kind: p.kind.value,
+        method: p.method.value,
+        amount: p.amount,
+        status: p.status.value,
+        receivedAt: p.receivedAt,
+        createdAt: p.createdAt,
+        projectTitle: p.projectTitle,
+      ),
+  ],
+  totals: MoneyTotals(paid: o.totals.paid, due: o.totals.due, credit: o.totals.credit, awaitingVerification: o.totals.awaitingVerification),
+);
 
 String? _blankToNull(String s) => s.trim().isEmpty ? null : s.trim();
 

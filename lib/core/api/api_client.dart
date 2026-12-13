@@ -4,6 +4,7 @@ import 'package:inkmind_api/inkmind_api.dart';
 
 import '../config/app_config.dart';
 import 'auth_interceptor.dart';
+import 'query_datetime_interceptor.dart';
 import 'mock/mock_api_adapter.dart';
 import 'mock/mock_presets.dart';
 import 'session_tokens.dart';
@@ -28,6 +29,7 @@ class ApiClient {
     } else if (config.useMockApi) {
       dio.httpClientAdapter = MockApiAdapter(presetId: mockPreset);
     }
+    dio.interceptors.add(QueryDateTimeInterceptor());
     dio.interceptors.add(AuthInterceptor(dio: dio, session: session));
     api = InkmindApi(dio: dio, interceptors: const []);
   }
