@@ -10,6 +10,15 @@ class _NoPwaInstall implements PwaInstall {
   InstallOffer get offer => InstallOffer.none;
 
   @override
+  InstallPlatform get platform => InstallPlatform.desktop;
+
+  @override
+  InstallBrowser get browser => InstallBrowser.other;
+
+  @override
+  bool get canPromptNative => false;
+
+  @override
   Stream<void> get changes => const Stream.empty();
 
   @override

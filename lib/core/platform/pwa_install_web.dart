@@ -35,14 +35,11 @@ class _WebPwaInstall implements PwaInstall {
     return standalone.dartify() == true;
   }
 
-  String get _ua => web.window.navigator.userAgent;
-
-  bool get _ios =>
-      RegExp(r'iPhone|iPad|iPod').hasMatch(_ua) ||
-      // iPadOS reports itself as a Mac.
-      (_ua.contains('Macintosh') && web.window.navigator.maxTouchPoints > 1);
-
-  bool get _androidPhone => _ua.contains('Android') && _ua.contains('Mobile');
+  InstallEnvironment get _env => classifyInstallEnvironment(
+    userAgent: web.window.navigator.userAgent,
+    maxTouchPoints: web.window.navigator.maxTouchPoints,
+    hasPrompt: _prompt != null,
+  );
 
   bool get _snoozed {
     final until = int.tryParse(web.window.localStorage.getItem(_snoozeKey) ?? '');
@@ -50,13 +47,16 @@ class _WebPwaInstall implements PwaInstall {
   }
 
   @override
-  InstallOffer get offer {
-    if (_installed || _snoozed) return InstallOffer.none;
-    if (_prompt != null && _androidPhone) return InstallOffer.native;
-    // Other iOS browsers (Chrome, Firefox) cannot add to the home screen the same way, and in-app browsers cannot at all.
-    if (_ios && !RegExp(r'CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram').hasMatch(_ua)) return InstallOffer.iosSteps;
-    return InstallOffer.none;
-  }
+  InstallOffer get offer => _installed || _snoozed ? InstallOffer.none : _env.offer;
+
+  @override
+  InstallPlatform get platform => _env.platform;
+
+  @override
+  InstallBrowser get browser => _env.browser;
+
+  @override
+  bool get canPromptNative => _prompt != null;
 
   @override
   Future<bool> install() async {
