@@ -1,5 +1,7 @@
 import 'package:companion/app/app_router.dart';
 import 'package:companion/theme/app_motion.dart';
+import 'package:companion/ui/ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -61,6 +63,17 @@ void main() {
     final fades = tester.widgetList<AnimatedOpacity>(find.byType(AnimatedOpacity)).where((o) => o.duration == AppMotion.tab);
     expect(fades.where((o) => o.opacity == 1), hasLength(1), reason: 'one tab is in front');
     expect(fades.where((o) => o.opacity == 0), hasLength(4), reason: 'the other three tabs and More wait behind it');
+  });
+
+  testWidgets('tapping a tab shows its page and hides the one it replaces', (tester) async {
+    await signedIn(tester);
+    for (final label in ['יומן', 'לקוחות', 'התראות', 'שיחות']) {
+      await tester.tap(find.descendant(of: find.byType(AppBottomNav), matching: find.text(label)).first);
+      await next(tester);
+      // The fade-out of the page that left must finish: a frozen one would stay painted over the new page.
+      final painted = tester.renderObjectList<RenderAnimatedOpacity>(find.byType(AnimatedOpacity)).where((r) => r.opacity.value > 0);
+      expect(painted, hasLength(1), reason: 'only $label is painted after it opens');
+    }
   });
 
   testWidgets('the page transition is one builder on every platform', (tester) async {

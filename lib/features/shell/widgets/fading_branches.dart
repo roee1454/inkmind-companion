@@ -30,18 +30,16 @@ class _Branch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // The fade itself must keep ticking while the page leaves; only the page under it is paused once it is hidden.
     return IgnorePointer(
       ignoring: !active,
-      child: TickerMode(
-        enabled: active,
-        child: ExcludeSemantics(
-          excluding: !active,
-          child: AnimatedOpacity(
-            opacity: active ? 1 : 0,
-            duration: AppMotion.tab,
-            curve: AppMotion.curve,
-            child: child,
-          ),
+      child: ExcludeSemantics(
+        excluding: !active,
+        child: AnimatedOpacity(
+          opacity: active ? 1 : 0,
+          duration: AppMotion.tab,
+          curve: AppMotion.curve,
+          child: TickerMode(enabled: active, child: child),
         ),
       ),
     );
