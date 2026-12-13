@@ -62,6 +62,34 @@ class AppCheckbox extends StatelessWidget {
   }
 }
 
+/// A round single-choice mark. It only draws; the row around it owns the tap and the selection.
+class AppRadio extends StatelessWidget {
+  const AppRadio({super.key, required this.selected});
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 120),
+      width: 24,
+      height: 24,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: c.bgSurface,
+        border: Border.all(color: selected ? c.actionPrimary : c.borderStrong, width: Strokes.thick),
+      ),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 120),
+        width: selected ? 12 : 0,
+        height: selected ? 12 : 0,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: c.actionPrimary),
+      ),
+    );
+  }
+}
+
 class AppSwitch extends StatelessWidget {
   const AppSwitch({super.key, required this.value, required this.onChanged, this.semanticLabel});
 

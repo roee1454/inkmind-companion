@@ -203,13 +203,21 @@ class CalendarMock {
       case 'cal.create':
         final id = 'ap-new-${++_seq}';
         final status = (body['status'] as String?) ?? 'pending';
+        final kind = (body['kind'] as String?) ?? 'session';
+        final start = DateTime.parse(body['startTime'] as String).toLocal();
+        // Filed under the project it continues (the server's `projectId`): the project's stage and sessions follow.
+        final projectId = body['projectId'] as String?;
+        final position = projectId == null ? null : _projects.addCalendarAppointment(projectId, id: id, kind: kind, status: status, start: start);
         _appointments[id] = _dto(
           id: id,
+          projectId: projectId,
+          sessionNumber: position?.number,
+          sessionCount: position?.count,
           customerId: body['customerId'] as String,
           staffId: body['staffId'] as String?,
-          start: DateTime.parse(body['startTime'] as String).toLocal(),
+          start: start,
           minutes: (body['durationMinutes'] as int?) ?? 60,
-          kind: (body['kind'] as String?) ?? 'session',
+          kind: kind,
           status: status,
           style: body['tattooDescription'] as String?,
           priceMin: body['priceMin'] as int?,

@@ -10,9 +10,12 @@ import '../../chats/modals/sheet_frame.dart' show showSheet;
 import '../../customers/logic/customer_format.dart'
     show lostReasonLabel, paymentKindLabel, paymentMethodLabel, paymentStatusLabel, paymentStatusTone, quoteText, sourceLabel, phoneDisplay, stageLabel, stageTone;
 import '../data/project_models.dart';
+import '../logic/booking_logic.dart';
 import '../logic/project_format.dart';
+import '../modals/project_booking_sheet.dart';
 import '../modals/project_modals.dart';
 import '../state/projects_state.dart';
+import '../widgets/booking_widgets.dart';
 import '../widgets/project_widgets.dart';
 
 /// One project's panel: where it stands, what was agreed, what is owed, the appointments and the actions the server allows.
@@ -34,6 +37,8 @@ class ProjectPanel extends ConsumerWidget {
     // The oldest started session nobody closed (the timeline runs newest first).
     final waitingList = value == null || !value.canManage ? const <ProjectAppt>[] : [for (final a in value.timeline) if (a.awaitingClose()) a];
     final waiting = waitingList.isEmpty ? null : waitingList.last;
+    // Nothing planned and nothing to close: the next thing to do is to book a session.
+    final nextStep = value == null ? null : nextStepOf(value);
 
     return Column(
       children: [
@@ -104,6 +109,15 @@ class ProjectPanel extends ConsumerWidget {
                           Expanded(child: AppButton(label: 'עריכת פרטים', icon: AppIcons.edit, style: AppButtonStyle.tertiary, expand: true, onPressed: () => run(ProjectAction.edit))),
                         ],
                       )
+                    : nextStep != null
+                    // Booking the session is the one thing to do. "Mark completed" stays in the ⋮ menu.
+                    ? Row(
+                        children: [
+                          Expanded(flex: 3, child: AppButton(label: bookSessionLabel(nextStep.number), icon: AppIcons.calendar, expand: true, onPressed: () => showProjectBooking(context, value))),
+                          const SizedBox(width: Space.sm),
+                          Expanded(flex: 2, child: AppButton(label: 'עריכה', icon: AppIcons.edit, style: AppButtonStyle.tertiary, expand: true, onPressed: () => run(ProjectAction.edit))),
+                        ],
+                      )
                     : Row(
                         children: [
                           Expanded(child: AppButton(label: 'עריכת פרטים', icon: AppIcons.edit, expand: true, onPressed: () => run(ProjectAction.edit))),
@@ -151,6 +165,7 @@ class _PanelBody extends ConsumerWidget {
     final upcoming = d.timeline.where((a) => (a.status == 'pending' || a.status == 'confirmed') && a.start.isAfter(now)).toList();
     final next = upcoming.isEmpty ? null : upcoming.first;
     final estimate = d.estimatedSessions;
+    final nextStep = nextStepOf(d, now: now);
     final progress = estimate == null || estimate <= 0 ? null : (done / estimate).clamp(0.0, 1.0);
     final attachCount = d.attachable.length;
     final currentIndex = completed ? projectFunnel.length : projectFunnel.indexOf(d.stage);
@@ -169,6 +184,21 @@ class _PanelBody extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xl),
         children: [
           if (!d.canManage) ...[const AppBanner(message: 'הפרויקט של מקעקע אחר. אפשר לצפות בו אבל לא לערוך.', tone: FeedbackTone.neutral), gap],
+          if (nextStep != null) ...[
+            NextStepCard(
+              warning: nextStep.kind == NextStepKind.between,
+              title: nextStep.kind == NextStepKind.first
+                  ? 'הצעד הבא: ${nextStep.number == 1 ? 'לקבוע את הסשן הראשון' : 'לקבוע את סשן ${nextStep.number}'}'
+                  : 'אין סשן הבא${nextStep.weeks == null || nextStep.weeks! < 1 ? '' : ' · ${weeksPassedText(nextStep.weeks!)}'}',
+              description: nextStep.kind == NextStepKind.first
+                  ? (quote == null
+                        ? 'הייעוץ הסתיים. אפשר לקבוע עכשיו את הסשן.'
+                        : 'הצעת המחיר $quote${estimate == null ? '' : ' · מוערך ב־$estimate סשנים'}. כשהלקוח מוכן, קובעים את הסשן.')
+                  : '$done${estimate == null ? ' סשנים הושלמו' : ' מתוך ~$estimate סשנים הושלמו'}. כדאי לקבוע את ${nextStep.number == 1 ? 'הסשן הראשון' : 'סשן ${nextStep.number}'} לפני שהלקוח מתקרר.',
+              onTap: () => showProjectBooking(context, d),
+            ),
+            gap,
+          ],
           if (lost) ...[
             AppBanner(
               message: 'סומן כאבוד · ${lostReasonLabel(d.lostReason)}${d.lostNote == null || d.lostNote!.trim().isEmpty ? '' : '\n${d.lostNote}'}',

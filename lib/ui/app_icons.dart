@@ -41,6 +41,7 @@ abstract final class AppIcons {
   static const IconData refresh = Icons.refresh_rounded;
   static const IconData search = Icons.search_rounded;
   static const IconData send = Icons.send_rounded;
+  static const IconData sparkle = Icons.auto_awesome_outlined;
   static const IconData sliders = Icons.tune_rounded;
   static const IconData trash = Icons.delete_outline_rounded;
   static const IconData user = Icons.person_outline_rounded;

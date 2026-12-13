@@ -52,7 +52,7 @@ void main() {
     testWidgets('shows the tabs with their counts and the newest project first', (tester) async {
       await pumpProjects(tester, mockProjectsRepository());
       expect(find.text('פרויקטים'), findsWidgets);
-      expect(find.text('16'), findsOneWidget, reason: 'projects tab count');
+      expect(find.text('18'), findsOneWidget, reason: 'projects tab count');
       expect(find.text('2'), findsOneWidget, reason: 'leads tab count');
       expect(find.text('ללא פרויקט'), findsOneWidget);
       expect(card('ורד קטן · צוואר'), findsOneWidget);
@@ -249,10 +249,10 @@ void main() {
       expect(find.descendant(of: c, matching: find.text('ממתין לסגירה')), findsOneWidget);
       expect(find.descendant(of: c, matching: find.widgetWithText(AppButton, 'סגירת סשן')), findsOneWidget);
       expect(find.descendant(of: card('ורד קטן · צוואר'), matching: find.text('ממתין לסגירה')), findsNothing, reason: 'only a started session asks for it');
-      expect(find.text('ממתינים לסגירה (2)'), findsOneWidget, reason: 'p-1 and p-4 each wait on one');
-      expect(container.read(awaitingCloseCountProvider), 2);
-      await tapChip(tester, 'ממתינים לסגירה (2)');
-      expect(find.byType(ProjectCard), findsNWidgets(2));
+      expect(find.text('ממתינים לסגירה (3)'), findsOneWidget, reason: 'p-1, p-4 and p-18 each wait on one');
+      expect(container.read(awaitingCloseCountProvider), 3);
+      await tapChip(tester, 'ממתינים לסגירה (3)');
+      expect(find.byType(ProjectCard), findsNWidgets(3));
     });
   });
 
@@ -326,7 +326,7 @@ void main() {
 
     testWidgets('editing validates the name and the price range before asking the server', (tester) async {
       await openProject(tester, 'p-3');
-      await tester.tap(find.text('עריכת פרטים'));
+      await tester.tap(find.widgetWithText(AppButton, 'עריכה'));
       await settleProjects(tester);
       expect(find.text('עריכת פרויקט'), findsOneWidget);
       await tester.enterText(inputLabelled('שם הפרויקט'), '');
@@ -343,7 +343,7 @@ void main() {
 
     testWidgets('a saved edit shows in the panel and in the list', (tester) async {
       await openProject(tester, 'p-3');
-      await tester.tap(find.text('עריכת פרטים'));
+      await tester.tap(find.widgetWithText(AppButton, 'עריכה'));
       await settleProjects(tester);
       await tester.enterText(inputLabelled('שם הפרויקט'), 'ציור גדול על הצלע');
       await tester.enterText(sheetField(1), '700');

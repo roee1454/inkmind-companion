@@ -5,8 +5,11 @@ import '../../../ui/ui.dart';
 
 /// The layout of `showAppSheet` for sheets that keep their own state (a form whose footer button depends on it).
 class CalSheetFrame extends StatelessWidget {
-  const CalSheetFrame({super.key, required this.title, this.subtitle, required this.body, this.footer});
+  const CalSheetFrame({super.key, required this.title, this.subtitle, required this.body, this.footer, this.header});
   final String title;
+
+  /// Replaces the title and subtitle when a sheet needs its own top.
+  final Widget? header;
   final String? subtitle;
   final Widget body;
   final Widget? footer;
@@ -18,7 +21,7 @@ class CalSheetFrame extends StatelessWidget {
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
       child: KeyboardAnchored(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg), child: SheetHeader(title: title, subtitle: subtitle)),
+          Padding(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg), child: header ?? SheetHeader(title: title, subtitle: subtitle)),
           Container(height: 1, color: c.borderDefault),
           Flexible(child: SingleChildScrollView(padding: const EdgeInsets.all(Space.lg), child: body)),
           if (footer != null) ...[

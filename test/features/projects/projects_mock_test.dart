@@ -30,7 +30,7 @@ void main() {
       expect(p1.awaitingClose, isNotNull);
       expect(p1.awaitingClose!.kind, 'session');
       expect(p1.awaitingClose!.sessionNumber, 3);
-      expect(board.projects.where((p) => p.awaitingClose != null).map((p) => p.projectId), unorderedEquals(['p-1', 'p-4']));
+      expect(board.projects.where((p) => p.awaitingClose != null).map((p) => p.projectId), unorderedEquals(['p-1', 'p-4', 'p-18']));
 
       // The same appointment is in the calendar, under its project.
       final a = await calendar.appointment(p1.awaitingClose!.appointmentId);
@@ -74,7 +74,7 @@ void main() {
   group('the board', () {
     test('lists every project, newest stage change first, with the stage the server derives', () async {
       final b = await mockProjectsRepository().board();
-      expect(b.projects.length, 16);
+      expect(b.projects.length, 18);
       expect(b.projects.first.projectId, 'p-14', reason: 'the project that moved an hour ago comes first');
       final byStage = <String, int>{};
       for (final p in b.projects) {
@@ -87,11 +87,11 @@ void main() {
         'consultation_done': 1,
         'quoted': 2,
         'booked': 1,
-        'in_progress': 3,
+        'in_progress': 5,
         'completed': 4,
         'lost': 3,
       });
-      expect(b.projects.where((p) => !p.closed).length, 9);
+      expect(b.projects.where((p) => !p.closed).length, 11);
     });
 
     test('a row carries the customer, the artist, progress, the next appointment and the balance', () async {

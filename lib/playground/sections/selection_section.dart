@@ -36,6 +36,10 @@ class _SelectionSectionState extends State<SelectionSection> {
             ],
           ),
         ),
+        const PlayDemo(
+          label: 'כפתור רדיו',
+          child: Row(spacing: 16, children: [AppRadio(selected: true), AppRadio(selected: false)]),
+        ),
         PlayDemo(
           label: 'מתג',
           child: Column(

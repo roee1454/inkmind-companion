@@ -9,7 +9,9 @@ import '../data/calendar_models.dart';
 import '../data/calendar_repository.dart';
 import '../logic/calendar_format.dart';
 import '../logic/calendar_slots.dart';
-import '../../projects/state/projects_state.dart' show projectActionsProvider, projectTitlesProvider;
+import '../../projects/logic/booking_logic.dart' show nextStepOf, sessionsDone;
+import '../../projects/modals/project_booking_sheet.dart' show LastSessionClosedOffer, SessionClosedFollowUp;
+import '../../projects/state/projects_state.dart' show projectActionsProvider, projectDetailProvider, projectTitlesProvider;
 import '../state/calendar_state.dart';
 import '../widgets/calendar_widgets.dart';
 import 'calendar_sheet_frame.dart';
@@ -334,10 +336,35 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
   bool _noCharge = false;
   PayMethod? _method;
   bool _busy = false, _submitted = false;
+
+  /// "This was the project's last session": offer to complete it instead of booking the next.
+  bool _last = false;
+
+  /// What replaces the form once the session is closed: the offer to book the next one, or to complete the project.
+  Widget? _after;
   String? _problem;
   late final TextEditingController _unused = TextEditingController();
 
   bool _seeded = false;
+
+  /// What to show once [a] is closed: the offer to complete the project (when this was marked the last session), or to book
+  /// the next one. Null when there is nothing to offer: not a project session, or something is already booked.
+  Future<Widget?> _followUp(Appointment a) async {
+    final projectId = a.projectId;
+    if (a.kind != ApptKind.session || projectId == null) return null;
+    final charged = _noCharge ? null : _price;
+    try {
+      final detail = await ref.read(projectDetailProvider(projectId).future);
+      if (!detail.canManage || detail.closed) return null;
+      final number = a.sessionNumber ?? sessionsDone(detail);
+      if (_last) return LastSessionClosedOffer(projectId: projectId, number: number, price: charged, done: sessionsDone(detail), estimate: detail.estimatedSessions);
+      // Another appointment is already booked, or another session waits to be closed: nothing to ask.
+      if (nextStepOf(detail, now: ref.read(calendarClockProvider)()) == null) return null;
+      return SessionClosedFollowUp(detail: detail, closed: a, price: charged);
+    } catch (_) {
+      return null;
+    }
+  }
 
   @override
   void dispose() {
@@ -347,6 +374,7 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
 
   @override
   Widget build(BuildContext context) {
+    if (_after != null) return _after!;
     final loaded = ref.watch(appointmentProvider(widget.id));
     // Opened from the projects screen the appointment may be outside the weeks the calendar has loaded: fetch it.
     final fetched = loaded == null ? ref.watch(fetchedAppointmentProvider(widget.id)) : null;
@@ -386,7 +414,12 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
         await _ctl(ref).closeSession(a, finalPrice: _price, chargeWaived: _noCharge, method: _noCharge || balance == 0 ? null : _method, paidNow: balance);
         // The project's stage, money and "waiting to be closed" all changed.
         if (mounted) ref.read(projectActionsProvider).sessionClosed();
-        if (mounted) {
+        if (!mounted) return;
+        final follow = await _followUp(a);
+        if (!mounted) return;
+        if (follow != null) {
+          setState(() => _after = follow);
+        } else {
           AppToast.show(context, 'הסשן נסגר');
           Navigator.pop(context);
         }
@@ -397,6 +430,7 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
       }
     }
 
+    final isProjectSession = a.kind == ApptKind.session && a.projectId != null;
     return CalSheetFrame(
       title: 'סגירת סשן',
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -424,6 +458,10 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
             for (final m in methods) AppChip(label: m.$1, selected: m.$2 == _method, onSelected: (_) => setState(() => _method = m.$2)),
           ]),
         ],
+        if (isProjectSession) ...[
+          const SizedBox(height: Space.lg),
+          CalSwitchRow(title: 'הסשן האחרון?', subtitle: 'נציע לסמן את הפרויקט כהושלם', value: _last, onChanged: (v) => setState(() => _last = v)),
+        ],
         const SizedBox(height: Space.lg),
         CalKeyValueCard(rows: [
           KeyValueRow(label: 'מחיר סופי', valueWidget: AmountDisplay(price, size: AmountSize.small)),
@@ -441,7 +479,7 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
 
 /// Free times of one artist on one day, plus "another time" for a booking outside them. Reports the chosen minute of the day.
 class SlotPicker extends ConsumerWidget {
-  const SlotPicker({super.key, required this.day, required this.staffId, required this.minutes, required this.selected, required this.onChanged, this.ignoreId});
+  const SlotPicker({super.key, required this.day, required this.staffId, required this.minutes, required this.selected, required this.onChanged, this.ignoreId, this.data});
   final DateTime day;
   final String? staffId;
   final int minutes;
@@ -449,10 +487,13 @@ class SlotPicker extends ConsumerWidget {
   final int? selected;
   final ValueChanged<int> onChanged;
 
+  /// The calendar to look at when it is not the one on the calendar screen (booking far ahead needs more weeks than it holds).
+  final CalendarData? data;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
-    final data = ref.watch(calendarDataProvider).value;
+    final data = this.data ?? ref.watch(calendarDataProvider).value;
     final now = ref.read(calendarClockProvider)();
     final slots = data == null ? const <SlotOption>[] : slotsFor(data, day, staffId, minutes, ignoreId: ignoreId, now: now);
     final closure = data?.closureOn(day);

@@ -106,6 +106,7 @@ class CalendarRepository {
     required DateTime start,
     required int minutes,
     required ApptKind kind,
+    String? projectId,
     int? priceMin,
     int? priceMax,
     int? deposit,
@@ -116,6 +117,7 @@ class CalendarRepository {
     final d = (await _appointments.appointmentsControllerCreate(
       createAppointmentDto: CreateAppointmentDto(
         customerId: customerId,
+        projectId: projectId,
         staffId: staffId,
         startTime: start.toUtc(),
         durationMinutes: minutes,

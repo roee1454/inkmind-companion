@@ -61,6 +61,20 @@ class ProjectsMock {
     return out;
   }
 
+  /// The calendar booked a new appointment under [projectId]. Returns where it falls among the project's sessions
+  /// (null when the project is unknown to this mock, or the appointment is not a session).
+  ({int number, int count})? addCalendarAppointment(String projectId, {required String id, required String kind, required String status, required DateTime start}) {
+    final p = _projects[projectId];
+    if (p == null) return null;
+    p.appointments
+      ..add(_Appointment({'id': id, 'kind': kind, 'status': status, 'startTime': start.toUtc().toIso8601String(), 'finalPrice': null, 'chargeWaived': false}))
+      ..sort((a, b) => a.start.compareTo(b.start));
+    p.touchStage();
+    final sessions = [for (final a in p.appointments) if (a.kind == 'session' && !a.notHappening) a];
+    final at = sessions.indexWhere((a) => a.id == id);
+    return at == -1 ? null : (number: at + 1, count: sessions.length);
+  }
+
   /// The calendar changed one of this mock's appointments (status, time, or closing it with a price and what was paid).
   void applyCalendarChange(String id, {String? status, DateTime? start, int? finalPrice, bool? chargeWaived, List<Map<String, dynamic>> payments = const []}) {
     for (final p in _projects.values) {

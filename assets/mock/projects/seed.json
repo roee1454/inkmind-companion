@@ -776,6 +776,128 @@
    "customerPhone": "050-606-7070",
    "conversationId": "c12",
    "source": "walk-in"
+  },
+  {
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "quoteSent": true,
+   "conversationId": null,
+   "source": "instagram",
+   "reschedules": [],
+   "id": "p-17",
+   "customerId": "cust-2",
+   "customerName": "יוסי כהן",
+   "customerPhone": "052-765-4321",
+   "title": "פיוני · שכמה",
+   "staffId": "mock-staff-owner",
+   "staffName": "רואי חיילי",
+   "quoteMin": 2800,
+   "quoteMax": 3600,
+   "estimatedSessions": 4,
+   "stageChangedAt": "@now-24d",
+   "appointments": [
+    {
+     "id": "pa-30",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-70d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-31",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-45d",
+     "finalPrice": 1400,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-32",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-24d",
+     "finalPrice": 1500,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "payment",
+     "method": "cash",
+     "amount": 1400,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-45d"
+    },
+    {
+     "kind": "payment",
+     "method": "bit",
+     "amount": 1500,
+     "status": "verified",
+     "appointmentIndex": 2,
+     "receivedAt": "@now-24d"
+    }
+   ]
+  },
+  {
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "quoteSent": true,
+   "conversationId": null,
+   "source": "walk-in",
+   "reschedules": [],
+   "id": "p-18",
+   "customerId": "cust-8",
+   "customerName": "אורן פז",
+   "customerPhone": "054-909-1010",
+   "title": "ענף דובדבן · אמה",
+   "staffId": "mock-staff-owner",
+   "staffName": "רואי חיילי",
+   "quoteMin": 1500,
+   "quoteMax": 1800,
+   "estimatedSessions": 2,
+   "stageChangedAt": "@now-30d",
+   "appointments": [
+    {
+     "id": "pa-33",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-40d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-34",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-30d",
+     "finalPrice": 1600,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-35",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now-2h",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "payment",
+     "method": "cash",
+     "amount": 1600,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-30d"
+    }
+   ]
   }
  ],
  "leadsWithoutProject": [

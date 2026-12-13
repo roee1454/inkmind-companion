@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../calendar/data/calendar_models.dart' show Appointment, ApptKind;
+import '../../calendar/state/calendar_state.dart' show calendarDataProvider;
 import '../data/project_models.dart';
 import '../data/projects_repository.dart';
 
@@ -169,6 +171,30 @@ class ProjectActions {
 
   /// A session was closed (from the calendar or from here): the project's money, stage and "waiting to be closed" changed.
   void sessionClosed() => _changed();
+
+  /// Books a session for the project (`POST /appointments` with the project's id, confirmed): its stage moves to booked, and
+  /// the project, the board and the calendar are loaded again.
+  Future<Appointment> bookSession({
+    required String projectId,
+    required String customerId,
+    required String staffId,
+    required DateTime start,
+    required int minutes,
+    bool allowException = false,
+  }) async {
+    final created = await _ref.read(calendarDataProvider.notifier).create(
+      customerId: customerId,
+      staffId: staffId,
+      start: start,
+      minutes: minutes,
+      kind: ApptKind.session,
+      projectId: projectId,
+      allowException: allowException,
+    );
+    _changed();
+    _ref.invalidate(calendarDataProvider);
+    return created;
+  }
 
   void _changed() {
     _ref.invalidate(projectDetailProvider);
