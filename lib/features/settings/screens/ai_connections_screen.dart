@@ -86,7 +86,7 @@ class AiConnectionsView extends StatelessWidget {
         ),
         SettingsGroup(
           title: 'חיבור עוזר',
-          footer: 'הגישה מוצגת פעם אחת, בדרך לעוזר. ChatGPT ו-Claude באתר ובאפליקציה יתחברו בלחיצה כשנוסיף כניסה עם חשבון.',
+          footer: 'הגישה מוצגת פעם אחת, יחד עם ההוראות לחיבור. החיבור הוא דרך שורת הפקודה של כל עוזר (Claude Code, Codex, Gemini CLI).',
           children: [
             for (final a in AiAgent.values)
               SettingsNavRow(leading: _AgentMark(a), title: a.label, subtitle: a.tool, status: const SettingsStateText('חיבור'), onTap: () => onConnect(a)),

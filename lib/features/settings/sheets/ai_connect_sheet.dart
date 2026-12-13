@@ -104,7 +104,8 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
             message: 'הגישה מופיעה כאן פעם אחת בלבד. אחרי שסוגרים את החלון אי אפשר לראות אותה שוב, רק לבטל וליצור חדשה.',
             tone: FeedbackTone.warning,
           ),
-          Text(agent.howTo, style: AppText.bodyMedium.copyWith(color: context.colors.textPrimary)),
+          Text('מה עושים עכשיו', style: AppText.labelLarge.copyWith(color: context.colors.textPrimary)),
+          for (final (i, step) in agent.steps.indexed) _StepRow(number: i + 1, text: step),
           _CommandBlock(command: command),
         ],
       ),
@@ -141,6 +142,27 @@ class _CommandBlock extends StatelessWidget {
           style: AppText.bodySmall.copyWith(color: c.textPrimary, fontFamily: 'monospace', height: 1.5),
         ),
       ),
+    );
+  }
+}
+
+/// One numbered step of the instructions.
+class _StepRow extends StatelessWidget {
+  const _StepRow({required this.number, required this.text});
+
+  final int number;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Space.sm,
+      children: [
+        SizedBox(width: 20, child: Text('$number.', style: AppText.bodyMedium.copyWith(color: c.textSecondary))),
+        Expanded(child: Text(text, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
+      ],
     );
   }
 }

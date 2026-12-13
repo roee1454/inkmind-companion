@@ -2,12 +2,12 @@
 /// accepts: a bearer header on a streamable-HTTP MCP address. The chat apps (claude.ai, ChatGPT on the web) want a sign-in
 /// flow instead of a pasted token, so they are not here yet.
 enum AiAgent {
-  claude('Claude', 'Claude Code', 'הדביקו את הפקודה בטרמינל, ו-Claude Code מתחבר לסטודיו.'),
-  chatgpt('ChatGPT', 'Codex של OpenAI', 'הדביקו את שתי השורות בטרמינל, ו-Codex מתחבר לסטודיו.'),
-  gemini('Gemini', 'Gemini CLI', 'הדביקו את הפקודה בטרמינל, ו-Gemini מתחבר לסטודיו.'),
-  other('אחר', 'עוזר או כלי אחר (MCP)', 'הדביקו את הכתובת ואת כותרת ה-Authorization בהגדרות ה-MCP של העוזר שלכם.');
+  claude('Claude', 'Claude Code'),
+  chatgpt('ChatGPT', 'Codex של OpenAI'),
+  gemini('Gemini', 'Gemini CLI'),
+  other('אחר', 'עוזר או כלי אחר (MCP)');
 
-  const AiAgent(this.label, this.tool, this.howTo);
+  const AiAgent(this.label, this.tool);
 
   /// The name people know it by.
   final String label;
@@ -15,8 +15,34 @@ enum AiAgent {
   /// The program the command is for.
   final String tool;
 
-  /// One line: what to do with the command.
-  final String howTo;
+  /// The steps from "I have the command" to "the assistant answers about the studio", in order.
+  List<String> get steps => switch (this) {
+    AiAgent.claude => const [
+      'פתחו טרמינל במחשב שבו Claude Code מותקן.',
+      'הדביקו את הפקודה ולחצו Enter. היא מוסיפה את הסטודיו כשרת MCP בשם inkmind.',
+      'הריצו claude mcp list ווודאו ש-inkmind מופיע. בתוך Claude Code אפשר גם להקליד /mcp.',
+      'שאלו, למשל: "אילו תורים יש לי מחר?"',
+    ],
+    AiAgent.chatgpt => const [
+      'פתחו טרמינל במחשב שבו Codex מותקן.',
+      'הדביקו את שתי השורות והריצו אותן באותו חלון. השורה הראשונה שומרת את הגישה במשתנה סביבה, והשנייה מוסיפה את הסטודיו כשרת MCP בשם inkmind.',
+      'הריצו codex mcp list ווודאו ש-inkmind מופיע.',
+      'המשתנה חי רק בחלון הזה. כדי שיישאר, הוסיפו את שורת ה-export לקובץ ההגדרות של הטרמינל (למשל ‎~/.zshrc‎).',
+      'שאלו, למשל: "אילו תורים יש לי מחר?"',
+    ],
+    AiAgent.gemini => const [
+      'פתחו טרמינל במחשב שבו Gemini CLI מותקן.',
+      'הדביקו את הפקודה ולחצו Enter. היא מוסיפה את הסטודיו כשרת MCP בשם inkmind.',
+      'הריצו gemini mcp list ווודאו ש-inkmind מופיע, ואז הפעילו את Gemini CLI מחדש.',
+      'שאלו, למשל: "אילו תורים יש לי מחר?"',
+    ],
+    AiAgent.other => const [
+      'פתחו את הגדרות ה-MCP של העוזר ובחרו להוסיף שרת מרוחק (HTTP, "streamable HTTP").',
+      'הדביקו את הכתובת בשדה ה-URL.',
+      'הוסיפו כותרת בשם Authorization עם הערך Bearer ואחריו הגישה (העתיקו את שתי השורות כמו שהן).',
+      'שמרו ובדקו שהעוזר מציג את הכלים של INKMIND, ואז שאלו אותו על הסטודיו.',
+    ],
+  };
 
   /// What the access is called in the list: who it was made for, and when.
   String tokenName(DateTime now) => '$label · ${now.day}.${now.month}.${now.year % 100}';

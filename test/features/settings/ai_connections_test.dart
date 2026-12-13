@@ -29,6 +29,13 @@ void main() {
       expect(mcpUrl('https://api.example.com//'), url);
     });
 
+    test('every assistant has step by step instructions that mention the MCP server', () {
+      for (final a in AiAgent.values) {
+        expect(a.steps.length, greaterThanOrEqualTo(4), reason: a.label);
+        expect(a.steps.any((t) => t.contains('MCP')), isTrue, reason: a.label);
+      }
+    });
+
     test('an access is named after the assistant and the day', () {
       expect(AiAgent.claude.tokenName(DateTime(2026, 12, 13)), 'Claude · 13.12.26');
     });
@@ -72,6 +79,7 @@ void main() {
       expect(repo.calls.where((c) => c.startsWith('createAccessToken Claude')), hasLength(1));
       expect(find.textContaining('claude mcp add'), findsOneWidget);
       expect(find.textContaining('פעם אחת בלבד'), findsOneWidget);
+      expect(find.textContaining('claude mcp list'), findsOneWidget);
       await tester.tap(button('העתקת הפקודה'));
       await settleSettings(tester);
       expect(copied, startsWith('claude mcp add --transport http inkmind '));
