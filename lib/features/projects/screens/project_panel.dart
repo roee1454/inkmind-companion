@@ -282,7 +282,7 @@ class _CustomerTile extends StatelessWidget {
     final c = context.colors;
     final name = customerLabel(detail.customerName, detail.customerPhone);
     return Pressable(
-      onTap: () => context.go('${Paths.customers}/${detail.customerId}'),
+      onTap: () => context.push('${Paths.customers}/${detail.customerId}'),
       borderRadius: Radii.lg,
       semanticLabel: 'כרטיס לקוח: $name',
       builder: (_, pressed) => Container(

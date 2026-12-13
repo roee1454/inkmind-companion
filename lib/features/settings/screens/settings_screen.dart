@@ -92,21 +92,21 @@ class SettingsScreen extends ConsumerWidget {
                   title: 'וואטסאפ',
                   subtitle: 'הקו שהלקוחות כותבים אליו',
                   status: _state(whatsapp, done: (w) => w.status.configured, doneLabel: 'מחובר', openLabel: 'לא מחובר'),
-                  onTap: () => context.go(SettingsPaths.whatsapp),
+                  onTap: () => context.push(SettingsPaths.whatsapp),
                 ),
                 SettingsNavRow(
                   icon: AppIcons.calendar,
                   title: 'יומן גוגל',
                   subtitle: 'סנכרון התורים ליומן שלך',
                   status: _state(calendar, done: (l) => l.any((c) => c.staffId == viewer.id), doneLabel: 'מחובר', openLabel: 'לא מחובר'),
-                  onTap: () => context.go(SettingsPaths.calendar),
+                  onTap: () => context.push(SettingsPaths.calendar),
                 ),
                 SettingsNavRow(
                   icon: AppIcons.bot,
                   title: 'העוזר החכם',
                   subtitle: 'מי שעונה ללקוחות בוואטסאפ',
                   status: bot.value == null ? (bot.isLoading ? const StatusSkeleton() : null) : SettingsStateText(bot.value!.enabled ? 'פעיל' : 'כבוי'),
-                  onTap: () => context.go(SettingsPaths.bot),
+                  onTap: () => context.push(SettingsPaths.bot),
                 ),
               ],
             ),
@@ -118,13 +118,13 @@ class SettingsScreen extends ConsumerWidget {
                   title: 'תשלום ומקדמה',
                   subtitle: policy.value == null ? 'איך הלקוחות משלמים ומה גובה המקדמה' : depositLabel(policy.value!),
                   status: _state(policy, done: _paymentDone, doneLabel: 'מוגדר'),
-                  onTap: () => context.go(SettingsPaths.payments),
+                  onTap: () => context.push(SettingsPaths.payments),
                 ),
                 SettingsNavRow(
                   icon: AppIcons.fileText,
                   title: 'ביטולים והצהרת בריאות',
                   subtitle: policy.value == null ? 'מדיניות ביטול, טופס ותוקף' : cancellationLabel(policy.value!.cancellationCutoffHours),
-                  onTap: () => context.go(SettingsPaths.policy),
+                  onTap: () => context.push(SettingsPaths.policy),
                 ),
                 SettingsNavRow(
                   icon: AppIcons.folder,
@@ -135,7 +135,7 @@ class SettingsScreen extends ConsumerWidget {
                       : projectPolicy.value!.touchUpDecided
                       ? null
                       : const StatusBadge(label: 'להחלטה', tone: StatusTone.warning, dot: false),
-                  onTap: () => context.go(SettingsPaths.projects),
+                  onTap: () => context.push(SettingsPaths.projects),
                 ),
               ],
             ),
@@ -151,7 +151,7 @@ class SettingsScreen extends ConsumerWidget {
                       : notificationBadge.tone == StatusTone.success
                       ? SettingsStateText(notificationBadge.label)
                       : StatusBadge(label: notificationBadge.label, tone: notificationBadge.tone, dot: false),
-                  onTap: () => context.go(SettingsPaths.notifications),
+                  onTap: () => context.push(SettingsPaths.notifications),
                 ),
                 const _ThemeModeRow(),
               ],
@@ -219,7 +219,7 @@ class _TodoCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
       child: Pressable(
-        onTap: () => context.go(todo.first.path),
+        onTap: () => context.push(todo.first.path),
         borderRadius: Radii.lg,
         builder: (_, pressed) => Container(
           padding: const EdgeInsets.all(Space.lg),

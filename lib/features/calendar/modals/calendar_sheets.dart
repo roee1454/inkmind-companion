@@ -63,7 +63,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
     void openChat() {
       final router = GoRouter.of(context);
       Navigator.pop(context);
-      router.go('/chats/${a.chatId}');
+      router.push('/chats/${a.chatId}');
     }
 
 
@@ -133,7 +133,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
           onTap: () {
             final router = GoRouter.of(context);
             Navigator.pop(context);
-            router.go('/projects/${a.projectId}');
+            router.push('/projects/${a.projectId}');
           },
         ),
       if (a.position != null) KeyValueRow(label: projectTitle == null ? 'פרויקט' : 'מיקום בפרויקט', value: a.position),

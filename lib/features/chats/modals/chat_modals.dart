@@ -778,6 +778,6 @@ Future<void> resolveSlotConflict(BuildContext context, WidgetRef ref, {required 
     final err = await _thread(ref, chatId).run((r) => r.confirmSlot(appointmentId));
     if (context.mounted) AppToast.show(context, err ?? 'המועד אושר', tone: err == null ? FeedbackTone.success : FeedbackTone.danger);
   } else if (anyway == false) {
-    context.go('/calendar');
+    context.push('/calendar');
   }
 }

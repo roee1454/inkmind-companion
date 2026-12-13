@@ -34,7 +34,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
     if (_wide) {
       ref.read(selectedProjectProvider.notifier).set(id);
     } else {
-      context.go('/projects/$id');
+      context.push('/projects/$id');
     }
   }
 
@@ -131,7 +131,7 @@ class _ListPane extends ConsumerWidget {
             itemBuilder: (_, i) => LeadTile(
               lead: leads[i],
               sourceText: sourceLabel(leads[i].source),
-              onTap: () => context.go(leads[i].conversationId == null ? '/customers/${leads[i].customerId}' : '/chats/${leads[i].conversationId}'),
+              onTap: () => context.push(leads[i].conversationId == null ? '/customers/${leads[i].customerId}' : '/chats/${leads[i].conversationId}'),
             ),
           );
         }

@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
+import 'app_motion.dart';
 import 'app_tokens.dart';
 import 'app_typography.dart';
 
 export 'app_colors.dart';
+export 'app_motion.dart';
 export 'app_tokens.dart';
 export 'app_typography.dart';
 export 'palette.dart';
@@ -69,6 +71,7 @@ abstract final class AppTheme {
       canvasColor: c.bgCanvas,
       dividerColor: c.borderDefault,
       splashFactory: NoSplash.splashFactory,
+      pageTransitionsTheme: AppMotion.pageTransitions,
       extensions: [c],
       dividerTheme: DividerThemeData(color: c.borderDefault, thickness: 1, space: 1),
       appBarTheme: AppBarTheme(

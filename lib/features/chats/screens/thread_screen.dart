@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/session.dart';
 import '../../../core/auth/session_controller.dart';
+import '../../../core/routing/back_navigation.dart';
+import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/chat_models.dart';
@@ -42,7 +44,7 @@ class ThreadScreen extends ConsumerWidget {
               loading: () => const Center(child: AppSpinner()),
               error: (e, _) => Column(
                 children: [
-                  Align(alignment: AlignmentDirectional.centerStart, child: Padding(padding: const EdgeInsets.all(Space.sm), child: AppIconButton(icon: AppIcons.forward(context), onPressed: () => context.go('/chats'), semanticLabel: 'חזרה'))),
+                  Align(alignment: AlignmentDirectional.centerStart, child: Padding(padding: const EdgeInsets.all(Space.sm), child: AppIconButton(icon: AppIcons.forward(context), onPressed: () => goBack(context, fallback: Paths.chats), semanticLabel: 'חזרה'))),
                   Expanded(child: Center(child: AppEmptyState(icon: AppIcons.alertCircle, title: 'לא הצלחנו לפתוח את השיחה', description: 'בדקו את החיבור ונסו שוב.', actionLabel: 'ניסיון חוזר', onAction: () => ref.invalidate(threadProvider(chatId))))),
                 ],
               ),
@@ -95,12 +97,12 @@ class _Body extends ConsumerWidget {
       case PanelAction.retryBot:
         await runWith((r) => r.resume(chatId, answerNow: true), 'הבוט מנסה שוב');
       case PanelAction.openSettings:
-        context.go('/settings');
+        context.push('/settings');
       case PanelAction.checkConnection:
         await t.refresh();
         if (context.mounted) toast('החיבור נבדק');
       case PanelAction.scheduleTattoo:
-        context.go('/calendar');
+        context.push('/calendar');
     }
   }
 
@@ -118,7 +120,7 @@ class _Body extends ConsumerWidget {
           chat: state.chat,
           statusLabel: view.statusLabel,
           tone: view.tone,
-          onBack: () => context.go('/chats'),
+          onBack: () => goBack(context, fallback: Paths.chats),
           onMore: () => showThreadOverflow(context, ref, thread: state, admin: admin),
         ),
         if (view.banner != null) Padding(padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0), child: AppBanner(message: view.banner!, tone: view.bannerTone)),

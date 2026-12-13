@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../core/routing/back_navigation.dart';
 import '../../../core/routing/route_guard.dart';
 import '../state/customers_state.dart';
 import 'customer_card.dart';
@@ -20,7 +21,7 @@ class CustomerScreen extends ConsumerStatefulWidget {
 class _CustomerScreenState extends ConsumerState<CustomerScreen> {
   bool _redirected = false;
 
-  void _back() => context.canPop() ? context.pop() : context.go(Paths.customers);
+  void _back() => goBack(context, fallback: Paths.customers);
 
   @override
   Widget build(BuildContext context) {

@@ -1,3 +1,4 @@
+import '../../support/finders.dart';
 import 'dart:async';
 
 import 'package:companion/core/auth/session.dart';
@@ -344,7 +345,7 @@ class SettingsHarness {
   final GoRouter router;
   final FakeUrlOpener opener;
 
-  String get location => router.routeInformationProvider.value.uri.toString();
+  String get location => topLocation(router).toString();
 }
 
 /// Pumps the settings routes on a phone-sized view, in Hebrew, starting at [at]. `/team`, `/closures` and `/faq`

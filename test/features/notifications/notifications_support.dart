@@ -1,3 +1,4 @@
+import '../../support/finders.dart';
 import 'dart:async';
 
 import 'package:companion/core/api/api_client.dart';
@@ -94,7 +95,7 @@ class PumpedNotifications {
   PumpedNotifications(this.container, this.router);
   final ProviderContainer container;
   final GoRouter router;
-  String get location => router.routeInformationProvider.value.uri.path;
+  String get location => topLocation(router).path;
 }
 
 /// Pumps the notifications page in Hebrew on a phone-sized view, inside a router that knows the pages a notification links to.

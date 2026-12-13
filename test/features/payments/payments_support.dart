@@ -1,3 +1,4 @@
+import '../../support/finders.dart';
 import 'dart:async';
 
 import 'package:companion/core/api/api_client.dart';
@@ -78,7 +79,7 @@ class PumpedPayments {
   PumpedPayments(this.container, this.router);
   final ProviderContainer container;
   final GoRouter router;
-  String get location => router.routeInformationProvider.value.uri.path;
+  String get location => topLocation(router).path;
 }
 
 Future<PumpedPayments> pumpPayments(WidgetTester tester, PaymentsRepository repo, {Size size = const Size(560, 1000), bool settle = true}) async {

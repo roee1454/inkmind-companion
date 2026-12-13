@@ -54,7 +54,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     if (_wide) {
       ref.read(selectedCustomerProvider.notifier).set(id);
     } else {
-      context.go('/customers/$id');
+      context.push('/customers/$id');
     }
   }
 

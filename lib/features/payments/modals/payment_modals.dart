@@ -126,7 +126,7 @@ class _DepositSheetState extends ConsumerState<DepositSheet> {
                   ? null
                   : () {
                       Navigator.of(context).pop();
-                      context.go('${Paths.chats}/${d.chatId}');
+                      context.push('${Paths.chats}/${d.chatId}');
                     },
             ),
           ],

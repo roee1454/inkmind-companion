@@ -216,7 +216,7 @@ class CalendarScreen extends ConsumerWidget {
           title: 'יומן גוגל',
           description: 'תורים מסתנכרנים ליומן של כל אמן',
           status: IntegrationStatus.notConnected,
-          onAction: () => context.go(Paths.team),
+          onAction: () => context.push(Paths.team),
         ),
       ],
       if (failed > 0) ...[

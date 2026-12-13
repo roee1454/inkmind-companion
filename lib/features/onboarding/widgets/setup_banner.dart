@@ -56,7 +56,7 @@ class _SetupSheet extends ConsumerWidget {
       done: done,
       onTap: () {
         Navigator.of(context).pop();
-        context.go(path);
+        context.push(path);
       },
       onSkip: skippable ? () => ref.read(setupChecklistProvider.notifier).skip(id) : null,
     );

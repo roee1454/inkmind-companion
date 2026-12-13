@@ -23,7 +23,7 @@ class DebtDetail extends ConsumerWidget {
 
   void _go(BuildContext context, String path) {
     onNavigate?.call();
-    context.go(path);
+    context.push(path);
   }
 
   @override

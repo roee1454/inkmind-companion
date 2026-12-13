@@ -75,7 +75,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
           itemCount: visible.length,
-          itemBuilder: (_, i) => ChatRow(chat: visible[i], now: now, onTap: () => context.go('/chats/${visible[i].id}')),
+          itemBuilder: (_, i) => ChatRow(chat: visible[i], now: now, onTap: () => context.push('/chats/${visible[i].id}')),
         ),
       );
     }

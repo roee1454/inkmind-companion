@@ -44,7 +44,7 @@ class NotificationsScreen extends ConsumerWidget {
         .read(notificationListProvider.notifier)
         .markRead(n)
         .catchError((Object _) {});
-    if (route != null && context.mounted) context.go(route);
+    if (route != null && context.mounted) context.push(route);
     await read;
   }
 

@@ -1,3 +1,4 @@
+import '../../support/finders.dart';
 import 'package:companion/core/platform/notification_permission.dart';
 import 'package:companion/features/settings/settings_paths.dart';
 import 'package:companion/features/settings/screens/notifications_settings_screen.dart';
@@ -33,7 +34,7 @@ void main() {
     await tester.tap(row());
     await settleSettings(tester);
     expect(find.byType(NotificationsSettingsScreen), findsOneWidget);
-    expect(h.router.routeInformationProvider.value.uri.path, SettingsPaths.notifications);
+    expect(topLocation(h.router).path, SettingsPaths.notifications);
   });
 
   testWidgets('off: says so and turns notifications on from its button', (tester) async {

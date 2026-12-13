@@ -19,6 +19,7 @@ import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/setup_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/shell/app_shell.dart';
+import '../features/shell/widgets/fading_branches.dart';
 import '../features/shell/destinations.dart';
 import '../features/settings/settings_routes.dart';
 import '../features/shell/widgets/destination_page.dart';
@@ -61,7 +62,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Paths.login, builder: (_, _) => const LoginScreen()),
       GoRoute(path: Paths.invite, builder: (_, state) => InviteScreen(token: state.uri.queryParameters['token'])),
       GoRoute(path: Paths.onboarding, builder: (_, _) => const OnboardingScreen()),
-      StatefulShellRoute.indexedStack(
+      StatefulShellRoute(
+        navigatorContainerBuilder: (context, shell, children) => FadingBranches(currentIndex: shell.currentIndex, children: children),
         builder: (context, state, shell) => AppShell(navigationShell: shell, location: state.uri.toString()),
         branches: [
           for (final d in tabDestinations) StatefulShellBranch(routes: [_page(d, rootKey)]),

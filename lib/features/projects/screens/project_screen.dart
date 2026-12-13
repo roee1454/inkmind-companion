@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/routing/back_navigation.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../state/projects_state.dart';
@@ -20,7 +21,7 @@ class ProjectScreen extends ConsumerStatefulWidget {
 class _ProjectScreenState extends ConsumerState<ProjectScreen> {
   bool _redirected = false;
 
-  void _back() => context.canPop() ? context.pop() : context.go(Paths.projects);
+  void _back() => goBack(context, fallback: Paths.projects);
 
   @override
   Widget build(BuildContext context) {

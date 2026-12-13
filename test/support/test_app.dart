@@ -1,3 +1,4 @@
+import 'finders.dart';
 import 'package:companion/app/app.dart';
 import 'package:companion/app/app_router.dart';
 import 'package:companion/core/auth/session_controller.dart';
@@ -49,7 +50,7 @@ class TestApp {
   final TokenStore store;
   late final ProviderContainer container;
 
-  String get location => container.read(routerProvider).routeInformationProvider.value.uri.toString();
+  String get location => topLocation(container.read(routerProvider)).toString();
 
   /// Starts the app on a phone-sized view and lets startup finish.
   Future<void> pump(WidgetTester tester, {Size size = const Size(900, 1600)}) async {

@@ -116,6 +116,11 @@ void main() {
         '/chats/c1',
         reason: 'the server\'s /conversations/c1 is the app\'s /chats/c1',
       );
+      // The conversation opens on top of the list: back returns to the notifications, it does not replace them.
+      p.router.pop();
+      await settleNotifications(tester);
+      expect(p.location, '/', reason: 'back from the conversation shows the notifications again');
+      expect(row('דנה לוי'), findsOneWidget);
       p.router.go('/');
       await settleNotifications(tester);
       expect(find.descendant(of: find.byType(AppTopBar), matching: find.text('7')), findsOneWidget, reason: 'the all tab counts one fewer');

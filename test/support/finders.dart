@@ -1,3 +1,5 @@
+import 'package:go_router/src/match.dart' show ImperativeRouteMatch;
+import 'package:go_router/go_router.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,4 +30,11 @@ Future<void> tapTopTab(WidgetTester tester, String label) async {
   await tester.ensureVisible(tab);
   await tester.pumpAndSettle();
   await tester.tap(tab);
+}
+
+/// The page on top, including one opened with `push`, which the router's route information (the web address) lags behind.
+Uri topLocation(GoRouter router) {
+  final config = router.routerDelegate.currentConfiguration;
+  final top = config.last;
+  return top is ImperativeRouteMatch ? top.matches.uri : config.uri;
 }
