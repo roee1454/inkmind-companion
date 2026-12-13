@@ -4,6 +4,8 @@
       "id": "m8-371253",
       "direction": "inbound",
       "senderType": "customer",
+      "senderStaffId": null,
+      "senderStaffName": null,
       "type": "text",
       "body": "אפשר ביום חמישי ב-12:00?",
       "mediaUrl": null,

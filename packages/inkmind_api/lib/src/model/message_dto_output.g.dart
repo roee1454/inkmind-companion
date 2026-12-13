@@ -15,6 +15,8 @@ MessageDtoOutput _$MessageDtoOutputFromJson(
       'id',
       'direction',
       'senderType',
+      'senderStaffId',
+      'senderStaffName',
       'type',
       'body',
       'mediaUrl',
@@ -46,6 +48,8 @@ MessageDtoOutput _$MessageDtoOutputFromJson(
         unknownValue: MessageDtoOutputSenderTypeEnum.unknownDefaultOpenApi,
       ),
     ),
+    senderStaffId: $checkedConvert('senderStaffId', (v) => v as String?),
+    senderStaffName: $checkedConvert('senderStaffName', (v) => v as String?),
     type: $checkedConvert(
       'type',
       (v) => $enumDecode(
@@ -88,6 +92,8 @@ Map<String, dynamic> _$MessageDtoOutputToJson(
   'id': instance.id,
   'direction': _$MessageDtoOutputDirectionEnumEnumMap[instance.direction]!,
   'senderType': _$MessageDtoOutputSenderTypeEnumEnumMap[instance.senderType]!,
+  'senderStaffId': instance.senderStaffId,
+  'senderStaffName': instance.senderStaffName,
   'type': _$MessageDtoOutputTypeEnumEnumMap[instance.type]!,
   'body': instance.body,
   'mediaUrl': instance.mediaUrl,

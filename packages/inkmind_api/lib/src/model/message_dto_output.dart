@@ -24,6 +24,10 @@ class MessageDtoOutput {
 
     required  this.senderType,
 
+    required  this.senderStaffId,
+
+    required  this.senderStaffName,
+
     required  this.type,
 
     required  this.body,
@@ -82,6 +86,30 @@ class MessageDtoOutput {
 
 
   final MessageDtoOutputSenderTypeEnum senderType;
+
+
+
+  @JsonKey(
+    
+    name: r'senderStaffId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? senderStaffId;
+
+
+
+  @JsonKey(
+    
+    name: r'senderStaffName',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? senderStaffName;
 
 
 
@@ -227,6 +255,8 @@ class MessageDtoOutput {
       other.id == id &&
       other.direction == direction &&
       other.senderType == senderType &&
+      other.senderStaffId == senderStaffId &&
+      other.senderStaffName == senderStaffName &&
       other.type == type &&
       other.body == body &&
       other.mediaUrl == mediaUrl &&
@@ -244,6 +274,8 @@ class MessageDtoOutput {
         id.hashCode +
         direction.hashCode +
         senderType.hashCode +
+        (senderStaffId == null ? 0 : senderStaffId.hashCode) +
+        (senderStaffName == null ? 0 : senderStaffName.hashCode) +
         type.hashCode +
         body.hashCode +
         (mediaUrl == null ? 0 : mediaUrl.hashCode) +
