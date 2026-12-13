@@ -35,6 +35,9 @@ class _Unavailable implements BackgroundService {
   void onTokenRequested(void Function() handler) {}
 
   @override
+  void onServiceReady(void Function() handler) {}
+
+  @override
   Future<bool> requestUnrestrictedBattery() async => false;
 }
 
@@ -44,13 +47,16 @@ const _baseUrlKey = 'api_base_url';
 class _AndroidBackgroundService implements BackgroundService {
   bool _initialized = false;
   void Function()? _tokenRequested;
+  void Function()? _ready;
 
   void _init() {
     if (_initialized) return;
     _initialized = true;
     FlutterForegroundTask.initCommunicationPort();
     FlutterForegroundTask.addTaskDataCallback((data) {
-      if (data is Map && data['type'] == 'need-token') _tokenRequested?.call();
+      if (data is! Map) return;
+      if (data['type'] == 'need-token') _tokenRequested?.call();
+      if (data['type'] == 'ready') _ready?.call();
     });
     FlutterForegroundTask.init(
       androidNotificationOptions: AndroidNotificationOptions(
@@ -107,6 +113,12 @@ class _AndroidBackgroundService implements BackgroundService {
   void onTokenRequested(void Function() handler) {
     _init();
     _tokenRequested = handler;
+  }
+
+  @override
+  void onServiceReady(void Function() handler) {
+    _init();
+    _ready = handler;
   }
 
   @override
@@ -201,21 +213,48 @@ class _PushTaskHandler extends TaskHandler {
   final _notifier = createLocalNotifier();
   final _shown = <String>{};
 
+  String? _baseUrl;
+
   @override
   Future<void> onStart(DateTime timestamp, TaskStarter starter) async {
-    final baseUrl = await FlutterForegroundTask.getData<String>(key: _baseUrlKey);
+    final baseUrl = _baseUrl = await FlutterForegroundTask.getData<String>(key: _baseUrlKey);
     if (baseUrl == null) {
       await FlutterForegroundTask.stopService();
       return;
     }
-    final session = _session = _ServiceSession(baseUrl);
-    await _notifier.init(onTap: (_) {});
-    // Started by the app: it sends its token within moments. Started by the system (boot, update, restart): nobody will.
-    await Future<void>.delayed(const Duration(seconds: 4));
-    if (session.accessToken == null && !session.appRunning && !await session._selfRefresh()) return;
-    final live = _live = LiveEvents(baseUrl: baseUrl, session: session);
-    _sub = live.stream.where((e) => e.type == 'notification.created').listen((e) => unawaited(_onCreated(e)));
+    _session = _ServiceSession(baseUrl);
+    try {
+      await _notifier.init(onTap: (_) {});
+    } on Object catch (error, stack) {
+      debugPrint('push service: notifications unavailable: $error\n$stack');
+    }
+    // Tells the app (when it runs) that this isolate listens now: anything it sent earlier was lost.
+    FlutterForegroundTask.sendDataToMain({'type': 'ready'});
+    await _connect();
   }
+
+  /// Opens the stream once there is a token. Started by the app: it answers 'ready' with its token. Started by the system
+  /// (boot, update, restart): nobody will, so the service refreshes with the stored token. Tried again on every tick until
+  /// it works (no network at boot, the app slow to answer).
+  Future<void> _connect() async {
+    final session = _session;
+    final baseUrl = _baseUrl;
+    if (_live != null || _connecting || session == null || baseUrl == null) return;
+    _connecting = true;
+    try {
+      if (session.accessToken == null) {
+        await Future<void>.delayed(const Duration(seconds: 3));
+        if (session.accessToken == null && !session.appRunning && !await session._selfRefresh()) return;
+      }
+      if (session.accessToken == null) return;
+      final live = _live = LiveEvents(baseUrl: baseUrl, session: session);
+      _sub = live.stream.where((e) => e.type == 'notification.created').listen((e) => unawaited(_onCreated(e)));
+    } finally {
+      _connecting = false;
+    }
+  }
+
+  bool _connecting = false;
 
   Future<void> _onCreated(LiveEvent event) async {
     final session = _session;
@@ -229,12 +268,16 @@ class _PushTaskHandler extends TaskHandler {
     for (final raw in items) {
       if (raw is! Map || raw['id'] != id || raw['read'] == true) continue;
       final title = raw['title'] as String? ?? 'INKMIND';
-      await _notifier.show(
-        id: id.hashCode & 0x7fffffff,
-        title: raw['kind'] == 'whatsapp_message' ? 'הודעה חדשה: $title' : title,
-        body: raw['message'] as String? ?? '',
-        payload: (raw['link'] as String?) ?? '/notifications',
-      );
+      try {
+        await _notifier.show(
+          id: id.hashCode & 0x7fffffff,
+          title: raw['kind'] == 'whatsapp_message' ? 'הודעה חדשה: $title' : title,
+          body: raw['message'] as String? ?? '',
+          payload: (raw['link'] as String?) ?? '/notifications',
+        );
+      } on Object catch (error, stack) {
+        debugPrint('push service: showing a notification failed: $error\n$stack');
+      }
     }
   }
 
@@ -251,7 +294,7 @@ class _PushTaskHandler extends TaskHandler {
   }
 
   @override
-  void onRepeatEvent(DateTime timestamp) {}
+  void onRepeatEvent(DateTime timestamp) => unawaited(_connect());
 
   @override
   Future<void> onDestroy(DateTime timestamp, bool isTimeout) async {

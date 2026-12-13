@@ -22,6 +22,10 @@ abstract interface class BackgroundService {
   /// What the service asks the app for: a fresh access token (the app refreshes, then sends it with [sendAccessToken]).
   void onTokenRequested(void Function() handler);
 
+  /// What the service sends when its isolate is up: the app answers with its token and a beat right away (the ones sent
+  /// before the isolate listens are lost).
+  void onServiceReady(void Function() handler);
+
   /// Asks the system, once, to let the service run unrestricted in the background. False when it is already allowed or
   /// the system has no such setting.
   Future<bool> requestUnrestrictedBattery();

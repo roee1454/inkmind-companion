@@ -24,5 +24,8 @@ class _NoBackgroundService implements BackgroundService {
   void onTokenRequested(void Function() handler) {}
 
   @override
+  void onServiceReady(void Function() handler) {}
+
+  @override
   Future<bool> requestUnrestrictedBattery() async => false;
 }

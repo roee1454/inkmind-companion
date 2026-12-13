@@ -9,6 +9,7 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <application
+        android:enableOnBackInvoked="false"
         android:label="INKMIND Companion"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
@@ -22,6 +23,7 @@
             android:label="INKMIND"
             android:exported="true"
             android:launchMode="singleTop"
+            android:enableOnBackInvoked="false"
             android:taskAffinity=""
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"

@@ -122,10 +122,15 @@ class _PushBridgeState extends ConsumerState<PushBridge> with WidgetsBindingObse
     // The service keeps the connection to the server open while the app is in the background or closed, and shows the
     // notifications; the app hands it its token and answers when it needs a fresh one.
     service.onTokenRequested(() => unawaited(_refreshForService()));
+    service.onServiceReady(() {
+      _sendToken();
+      _sendBeat();
+    });
     await service.start(apiBaseUrl: ref.read(appConfigProvider).apiBaseUrl);
+    // The timer first: [_sendBeat] does nothing without it, so the first beat used to be lost.
+    _beat ??= Timer.periodic(const Duration(seconds: 20), (_) => _sendBeat());
     _sendToken();
     _sendBeat();
-    _beat ??= Timer.periodic(const Duration(seconds: 20), (_) => _sendBeat());
     await _askBatteryOnce(service);
   }
 
