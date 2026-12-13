@@ -17,6 +17,12 @@ class FakeInstall implements PwaInstall {
   @override
   InstallOffer offer;
   @override
+  InstallPlatform get platform => InstallPlatform.android;
+  @override
+  InstallBrowser get browser => InstallBrowser.chromium;
+  @override
+  bool get canPromptNative => offer == InstallOffer.native;
+  @override
   Stream<void> get changes => const Stream.empty();
   @override
   Future<bool> install() async => false;
