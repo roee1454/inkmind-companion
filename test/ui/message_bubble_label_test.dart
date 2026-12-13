@@ -1,4 +1,3 @@
-import 'package:companion/features/chats/data/chat_models.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:flutter_test/flutter_test.dart';

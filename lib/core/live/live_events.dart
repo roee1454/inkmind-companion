@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../api/api_providers.dart';
 import '../api/session_tokens.dart';
-import '../config/app_config.dart';
 import 'sse_transport.dart';
 
 /// One change the server announced: its type and the ids it carries (never content; the app refetches).
