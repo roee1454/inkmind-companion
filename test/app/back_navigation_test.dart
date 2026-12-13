@@ -1,7 +1,5 @@
 import 'package:companion/app/app_router.dart';
-import 'package:companion/core/auth/token_store.dart';
 import 'package:companion/theme/app_motion.dart';
-import 'package:companion/ui/ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
