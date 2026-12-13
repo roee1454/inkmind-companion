@@ -1,0 +1,140 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/errors/app_error.dart';
+import '../../../theme/app_theme.dart';
+import '../../../ui/ui.dart';
+import '../data/settings_models.dart';
+import '../logic/ai_agents.dart';
+import '../logic/settings_format.dart';
+import '../sheets/ai_connect_sheet.dart';
+import '../state/settings_state.dart';
+import '../widgets/settings_frame.dart';
+
+/// Hand an AI assistant the studio's data: pick which one, get its access, paste one command. Under that, the accesses
+/// already made, each of which can be cut off with one tap. An access acts as the member who made it, so an artist, who
+/// may not make one, only sees why.
+class AiConnectionsScreen extends ConsumerWidget {
+  const AiConnectionsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final admin = ref.watch(settingsViewerProvider).isAdmin;
+    return SettingsPageFrame(
+      title: 'עוזרי AI',
+      body: admin
+          ? SectionView<List<AccessToken>>(
+              value: ref.watch(accessTokensProvider),
+              onRetry: ref.read(accessTokensProvider.notifier).retry,
+              skeleton: const FormSkeleton(fields: 2),
+              builder: (context, tokens) => RefreshIndicator(
+                onRefresh: ref.read(accessTokensProvider.notifier).refresh,
+                child: AiConnectionsView(tokens: tokens, onConnect: (a) => showAiConnectSheet(context, a), onRevoke: (t) => _revoke(context, ref, t)),
+              ),
+            )
+          : const Padding(padding: EdgeInsets.all(Space.lg), child: ReadOnlyNotice()),
+    );
+  }
+
+  Future<void> _revoke(BuildContext context, WidgetRef ref, AccessToken token) async {
+    final sure = await showAppDialog(
+      context,
+      title: 'ניתוק "${token.name}"',
+      body: 'העוזר שמחובר עם הגישה הזאת יפסיק לראות את נתוני הסטודיו מיד. אפשר ליצור גישה חדשה בכל רגע.',
+      confirmLabel: 'ניתוק',
+      cancelLabel: 'ביטול',
+      destructive: true,
+    );
+    if (sure != true || !context.mounted) return;
+    try {
+      await ref.read(accessTokensProvider.notifier).revoke(token.id);
+      if (context.mounted) AppToast.show(context, 'העוזר נותק');
+    } on AppError catch (e) {
+      if (context.mounted) AppToast.show(context, e.message, tone: FeedbackTone.danger);
+    }
+  }
+}
+
+/// The page without any loading of its own.
+class AiConnectionsView extends StatelessWidget {
+  const AiConnectionsView({super.key, required this.tokens, required this.onConnect, required this.onRevoke, this.now});
+
+  final List<AccessToken> tokens;
+  final void Function(AiAgent agent) onConnect;
+  final void Function(AccessToken token) onRevoke;
+
+  /// For tests; the clock otherwise.
+  final DateTime? now;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final at = now ?? DateTime.now();
+    final live = tokens.where((t) => t.isActive(at)).toList();
+    final past = tokens.where((t) => !t.isActive(at)).toList();
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.only(bottom: Space.xxl),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+          child: Text(
+            'שאלו עוזר AI על הלקוחות, התורים והתשלומים, או בקשו ממנו לבדוק משהו בשבילכם. הוא רואה מה שאתם רואים, ופועל בשמכם.',
+            style: AppText.bodyMedium.copyWith(color: c.textSecondary),
+          ),
+        ),
+        SettingsGroup(
+          title: 'חיבור עוזר',
+          footer: 'הגישה מוצגת פעם אחת, בדרך לעוזר. ChatGPT ו-Claude באתר ובאפליקציה יתחברו בלחיצה כשנוסיף כניסה עם חשבון.',
+          children: [
+            for (final a in AiAgent.values)
+              SettingsNavRow(icon: AppIcons.bot, title: a.label, subtitle: a.tool, status: const SettingsStateText('חיבור'), onTap: () => onConnect(a)),
+          ],
+        ),
+        if (tokens.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
+            child: Text('עוד לא חיברתם עוזר. הגישות שתיצרו יופיעו כאן, ושם אפשר לנתק אותן.', style: AppText.bodySmall.copyWith(color: c.textTertiary)),
+          )
+        else ...[
+          if (live.isNotEmpty)
+            SettingsGroup(
+              title: 'מחוברים · ${live.length}',
+              footer: 'ניתוק חותך את הגישה מיד.',
+              children: [for (final t in live) _TokenRow(token: t, now: at, onTap: () => onRevoke(t))],
+            ),
+          if (past.isNotEmpty)
+            SettingsGroup(
+              title: 'מנותקים',
+              children: [for (final t in past) _TokenRow(token: t, now: at)],
+            ),
+        ],
+      ],
+    );
+  }
+}
+
+class _TokenRow extends StatelessWidget {
+  const _TokenRow({required this.token, required this.now, this.onTap});
+
+  final AccessToken token;
+  final DateTime now;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final used = token.lastUsedAt == null ? 'עוד לא היה בשימוש' : 'שימוש אחרון ${ago(token.lastUsedAt!, now: now)}';
+    return AppListRow(
+      title: token.name,
+      subtitle: used,
+      showChevron: false,
+      showDivider: false,
+      onTap: onTap,
+      trailing: token.revokedAt != null
+          ? const StatusBadge(label: 'נותק', tone: StatusTone.neutral, dot: false)
+          : token.isExpired(now)
+          ? const StatusBadge(label: 'פג תוקף', tone: StatusTone.warning, dot: false)
+          : Icon(AppIcons.trash, color: context.colors.iconSecondary, size: 20, semanticLabel: 'ניתוק'),
+    );
+  }
+}

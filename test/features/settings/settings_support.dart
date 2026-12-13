@@ -8,6 +8,7 @@ import 'package:companion/core/platform/url_opener.dart';
 import 'package:companion/features/settings/data/settings_models.dart';
 import 'package:companion/features/settings/data/settings_repository.dart';
 import 'package:companion/features/settings/settings_routes.dart';
+import 'package:companion/features/settings/state/dev_tools_state.dart';
 import 'package:companion/features/settings/state/settings_state.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
@@ -41,12 +42,14 @@ class FakeSettingsRepository implements SettingsRepository {
     this.whatsappConfigured = true,
     List<Closure>? closures,
     List<FaqEntry>? faq,
+    List<AccessToken>? tokens,
     List<CalendarConnection>? calendars,
     this.errors = const {},
     this.gates = const {},
   }) : closureList = closures ?? [const Closure(id: 'c1', date: '2099-05-01', reason: 'חופשה', isRecurring: false, fromHolidays: false)],
        faqList = faq ?? [const FaqEntry(id: 'f1', question: 'כמה כואב?', answer: 'תלוי במיקום.')],
-       calendarList = calendars ?? [];
+       calendarList = calendars ?? [],
+       tokenList = tokens ?? [];
 
   StudioInfo studioInfo;
   StudioPolicy policyData;
@@ -56,6 +59,7 @@ class FakeSettingsRepository implements SettingsRepository {
   final List<Closure> closureList;
   final List<FaqEntry> faqList;
   final List<CalendarConnection> calendarList;
+  final List<AccessToken> tokenList;
 
   /// Sections that fail, by name (`studio`, `policy`, `projectPolicy`, `bot`, `whatsapp`, `calendar`, `closures`, `faq`, `holidays`, `testWhatsapp`, `calendarAuth`).
   Map<String, AppError> errors;
@@ -72,6 +76,30 @@ class FakeSettingsRepository implements SettingsRepository {
     if (gate != null) await gate.future;
     final error = errors[section];
     if (error != null) throw error;
+  }
+
+  @override
+  Future<List<AccessToken>> accessTokens() async {
+    await _enter('accessTokens');
+    return List.of(tokenList);
+  }
+
+  @override
+  Future<CreatedAccessToken> createAccessToken({required String name, int? expiresInDays}) async {
+    await _enter('createAccessToken');
+    calls.add('createAccessToken $name days=$expiresInDays');
+    final token = AccessToken(id: 't${++_seq}', name: name, prefix: 'ink_Ab12', createdAt: DateTime.now());
+    tokenList.insert(0, token);
+    return CreatedAccessToken(token: token, secret: 'ink_secret${token.id}');
+  }
+
+  @override
+  Future<void> revokeAccessToken(String id) async {
+    await _enter('revokeAccessToken');
+    calls.add('revokeAccessToken $id');
+    final i = tokenList.indexWhere((t) => t.id == id);
+    final t = tokenList[i];
+    tokenList[i] = AccessToken(id: t.id, name: t.name, prefix: t.prefix, createdAt: t.createdAt, lastUsedAt: t.lastUsedAt, revokedAt: DateTime.now());
   }
 
   @override
@@ -337,6 +365,20 @@ class FakeSettingsRepository implements SettingsRepository {
 
 SettingsViewer viewerOf({StaffRole role = StaffRole.owner}) => SettingsViewer(id: 's1', name: 'דנה כהן', email: 'dana@studio.com', role: role);
 
+/// The dev-only reset calls: off unless a test turns them on, and it records what was reset.
+class FakeDevTools implements DevToolsRepository {
+  FakeDevTools({this.isEnabled = false});
+
+  final bool isEnabled;
+  final resets = <DevResetScope>[];
+
+  @override
+  Future<bool> enabled() async => isEnabled;
+
+  @override
+  Future<void> reset(DevResetScope scope) async => resets.add(scope);
+}
+
 /// What the pumped settings area is: where the router currently is, the container and the pushed pages' recorder.
 class SettingsHarness {
   SettingsHarness(this.container, this.router, this.opener);
@@ -358,6 +400,7 @@ Future<SettingsHarness> pumpSettings(
   Size size = const Size(390, 844),
   bool settle = true,
   NotificationPermissionService? notifications,
+  FakeDevTools? devTools,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -367,6 +410,7 @@ Future<SettingsHarness> pumpSettings(
     overrides: [
       settingsRepositoryProvider.overrideWithValue(repo),
       settingsViewerProvider.overrideWithValue(viewerOf(role: role)),
+      devToolsRepositoryProvider.overrideWithValue(devTools ?? FakeDevTools()),
       urlOpenerProvider.overrideWithValue(opener),
       if (notifications != null) notificationPermissionServiceProvider.overrideWithValue(notifications),
     ],

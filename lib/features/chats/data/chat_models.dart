@@ -33,6 +33,7 @@ class ChatSummary {
     required this.lastMessagePreview,
     required this.unreadCount,
     this.staffCallReason,
+    this.staffCallDetails,
     this.lastMessageAt,
     this.lastMessageSender,
     this.windowExpiresAt,
@@ -46,6 +47,9 @@ class ChatSummary {
   final ChatStatus status;
   final ChatState state;
   final String? staffCallReason;
+
+  /// Why the bot called the staff, in the bot's words; null when it gave no explanation.
+  final String? staffCallDetails;
   final DateTime? lastMessageAt;
   final String lastMessagePreview;
   final MessageSender? lastMessageSender;
@@ -70,6 +74,7 @@ class ChatSummary {
     status: status ?? this.status,
     state: state,
     staffCallReason: staffCallReason,
+    staffCallDetails: staffCallDetails,
     lastMessageAt: lastMessageAt ?? this.lastMessageAt,
     lastMessagePreview: lastMessagePreview ?? this.lastMessagePreview,
     lastMessageSender: lastMessageSender ?? this.lastMessageSender,

@@ -125,7 +125,7 @@ class _Body extends ConsumerWidget {
         ),
         if (view.banner != null) Padding(padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0), child: AppBanner(message: view.banner!, tone: view.bannerTone)),
         Expanded(child: _Messages(state: state, now: now, typing: view.typing, onRetry: t.retry, onTop: t.loadOlder)),
-        if (view.panel != null) ActionPanel(panel: view.panel!, danger: state.chat.needsStaff || state.problems.whatsappDown, busy: state.busy, onAction: (a) => _onAction(context, ref, a)),
+        if (view.panel != null) ActionPanel(panel: view.panel!, danger: state.chat.needsStaff || state.problems.whatsappDown, busy: state.busy, onAction: (a) => _onAction(context, ref, a), onShowReason: (r) => showStaffReasonSheet(context, r)),
         switch (view.footer) {
           ThreadFooter.botActive => TakeoverBar.botActive(onTakeover: () async {
             final err = await t.takeOver();

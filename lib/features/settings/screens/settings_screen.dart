@@ -14,6 +14,7 @@ import '../settings_paths.dart';
 import '../state/settings_state.dart';
 import 'notifications_settings_screen.dart' show notificationStatusBadge;
 import '../widgets/settings_frame.dart';
+import 'dev_tools_group.dart';
 
 /// The settings list: who is signed in, what is left to set up, then every part of the studio's setup with the state it is in.
 /// Each row opens its own page. A part that is in order says so in plain text; a part that is not is the only thing with a
@@ -110,6 +111,18 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            if (viewer.isAdmin)
+              SettingsGroup(
+                title: 'עוזרי AI',
+                children: [
+                  SettingsNavRow(
+                    icon: AppIcons.link,
+                    title: 'חיבור עוזרי AI',
+                    subtitle: 'Claude, ChatGPT ו-Gemini עם גישה לנתוני הסטודיו',
+                    onTap: () => context.go(SettingsPaths.ai),
+                  ),
+                ],
+              ),
             SettingsGroup(
               title: 'מדיניות הסטודיו',
               children: [
@@ -156,6 +169,7 @@ class SettingsScreen extends ConsumerWidget {
                 const _ThemeModeRow(),
               ],
             ),
+            const DevToolsGroup(),
             Padding(
               padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
               child: AppButton(

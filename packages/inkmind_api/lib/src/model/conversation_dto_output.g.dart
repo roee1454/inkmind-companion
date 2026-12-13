@@ -51,6 +51,7 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
       ),
     ),
     staffCallReason: $checkedConvert('staffCallReason', (v) => v as String?),
+    staffCallDetails: $checkedConvert('staffCallDetails', (v) => v as String?),
     lastMessageAt: $checkedConvert(
       'lastMessageAt',
       (v) => v == null ? null : DateTime.parse(v as String),
@@ -97,6 +98,7 @@ Map<String, dynamic> _$ConversationDtoOutputToJson(
   'status': _$ConversationDtoOutputStatusEnumEnumMap[instance.status]!,
   'state': _$ConversationDtoOutputStateEnumEnumMap[instance.state]!,
   'staffCallReason': instance.staffCallReason,
+  'staffCallDetails': ?instance.staffCallDetails,
   'lastMessageAt': instance.lastMessageAt?.toIso8601String(),
   'lastMessagePreview': instance.lastMessagePreview,
   'lastMessageSender':

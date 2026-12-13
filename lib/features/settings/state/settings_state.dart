@@ -207,6 +207,25 @@ final botProvider = _section<BotSection, BotSettings>(BotSection.new);
 final whatsappProvider = _section<WhatsAppSection, WhatsAppOverview>(WhatsAppSection.new);
 final calendarConnectionsProvider = _section<CalendarConnectionsSection, List<CalendarConnection>>(CalendarConnectionsSection.new);
 final closuresProvider = _section<ClosuresSection, List<Closure>>(ClosuresSection.new);
+/// The signed-in member's access tokens, newest first.
+class AccessTokensSection extends SettingsSection<List<AccessToken>> {
+  @override
+  Future<List<AccessToken>> load() => repo.accessTokens();
+
+  /// Makes a token and puts it at the top of the list; the caller shows the secret once.
+  Future<CreatedAccessToken> create({required String name, int? expiresInDays}) async {
+    final created = await repo.createAccessToken(name: name, expiresInDays: expiresInDays);
+    put([created.token, ...?state.value]);
+    return created;
+  }
+
+  Future<void> revoke(String id) async {
+    await repo.revokeAccessToken(id);
+    await refresh();
+  }
+}
+
+final accessTokensProvider = _section<AccessTokensSection, List<AccessToken>>(AccessTokensSection.new);
 final faqProvider = _section<FaqSection, List<FaqEntry>>(FaqSection.new);
 
 /// The holiday list is fetched when the sheet opens and dropped when it closes. The flag asks for the minor holidays and fasts too.
