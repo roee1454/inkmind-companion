@@ -36,6 +36,13 @@ void main() {
     expect(app.location, '/onboarding');
   });
 
+  testWidgets('a member who joined a finished studio is still asked for their own hours and portfolio', (tester) async {
+    final app = TestApp(store: MemoryTokenStore(token: 'r'), studio: FakeStudioRepository(completed: true), onboarding: FakeOnboardingRepository());
+    await app.pump(tester);
+    expect(app.location, '/onboarding');
+    expect(find.text('ברוכים הבאים לצוות'), findsOneWidget);
+  });
+
   testWidgets('logging out from settings returns to login', (tester) async {
     final app = TestApp(store: MemoryTokenStore(token: 'r'));
     await app.pump(tester);

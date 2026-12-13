@@ -39,16 +39,20 @@ class WizardController extends Notifier<WizardState> {
       } on AppError {
         // Not needed to finish setup; the calendar step checks again when opened.
       }
+      final studioDone = await ref.read(studioRepositoryProvider).isOnboardingCompleted();
       final needsName = gaps.any((g) => g.step == GapStep.studioName);
       state = state.copyWith(
         loading: false,
+        joining: studioDone,
         numberedSteps: [
           if (needsName) WizardStep.studioName,
-          WizardStep.phone,
+          // A member who accepted an invitation already gave their phone there.
+          if (!studioDone || gaps.any((g) => g.step == GapStep.phone)) WizardStep.phone,
           WizardStep.portfolio,
           WizardStep.hours,
           WizardStep.calendar,
-          WizardStep.invite,
+          // The studio's team is the owner's setup, not the invited member's.
+          if (!studioDone) WizardStep.invite,
         ],
         phone: profile.phone ?? staff.phone ?? '',
         portfolio: profile.portfolioUrl ?? '',

@@ -37,6 +37,7 @@ List<DayHours> defaultHours() => [
 class WizardState {
   const WizardState({
     this.loading = true,
+    this.joining = false,
     this.loadError,
     this.step = WizardStep.welcome,
     this.numberedSteps = const [WizardStep.phone, WizardStep.portfolio, WizardStep.hours, WizardStep.calendar, WizardStep.invite],
@@ -54,6 +55,9 @@ class WizardState {
   });
 
   final bool loading;
+
+  /// The studio is already set up and this member joined it by invitation: only their own details are asked.
+  final bool joining;
   final AppError? loadError;
   final WizardStep step;
 
@@ -87,6 +91,7 @@ class WizardState {
 
   WizardState copyWith({
     bool? loading,
+    bool? joining,
     AppError? loadError,
     bool clearLoadError = false,
     WizardStep? step,
@@ -106,6 +111,7 @@ class WizardState {
     OnboardingGap? missing,
   }) => WizardState(
     loading: loading ?? this.loading,
+    joining: joining ?? this.joining,
     loadError: clearLoadError ? null : (loadError ?? this.loadError),
     step: step ?? this.step,
     numberedSteps: numberedSteps ?? this.numberedSteps,

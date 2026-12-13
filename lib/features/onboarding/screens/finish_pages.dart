@@ -11,6 +11,13 @@ class AllSetPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(wizardProvider.select((w) => w.joining))) {
+      return WizardScaffold(
+        title: 'הכול מוכן',
+        subtitle: 'הפרטים שלכם נשמרו והיומן מוכן לתורים.',
+        actions: [AppButton(label: 'כניסה לאפליקציה', expand: true, onPressed: ref.read(wizardProvider.notifier).enterApp)],
+      );
+    }
     return WizardScaffold(
       title: 'הכול מוכן',
       subtitle: 'ההגדרות החיוניות הושלמו. עוד כמה הגדרות מחכות בלוח הבקרה כדי שהכול יעבוד כמו שצריך.',

@@ -11,6 +11,18 @@ class WelcomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(wizardProvider.select((w) => w.joining))) {
+      return WizardScaffold(
+        title: 'ברוכים הבאים לצוות',
+        subtitle: 'עוד כמה צעדים קצרים והיומן שלכם מוכן. זה ייקח כשתי דקות.',
+        fields: const [
+          InfoRow(icon: AppIcons.link, text: 'קישור לעבודות שלכם'),
+          InfoRow(icon: AppIcons.clock, text: 'שעות העבודה שלכם'),
+          InfoRow(icon: AppIcons.calendar, text: 'חיבור יומן גוגל (אפשר לדלג)'),
+        ],
+        actions: [AppButton(label: 'בואו נתחיל', expand: true, onPressed: ref.read(wizardProvider.notifier).start)],
+      );
+    }
     return WizardScaffold(
       title: 'ברוכים הבאים',
       subtitle: 'כמה צעדים קצרים והסטודיו מוכן לעבודה. זה ייקח כשלוש דקות.',

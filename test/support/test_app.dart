@@ -29,6 +29,8 @@ class TestApp {
        onboarding = onboarding ?? FakeOnboardingRepository(),
        opener = opener ?? FakeUrlOpener(),
        store = store ?? MemoryTokenStore() {
+    // A finished studio with no scripted answer has nothing missing for its member either.
+    if (onboarding == null && this.studio.completed) this.onboarding.gapList = const [];
     container = ProviderContainer(
       overrides: [
         authRepositoryProvider.overrideWithValue(this.auth),
