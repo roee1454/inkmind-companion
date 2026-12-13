@@ -83,6 +83,11 @@ jobs:
           else
             echo "::warning::ANDROID_KEYSTORE_BASE64 secret missing: signing the APK with the debug key"
           fi
+      - name: Diagnose resource linking (temporary)
+        continue-on-error: true
+        run: |
+          flutter build apk --release --config-only || true
+          cd android && ./gradlew :app:processReleaseResources --info 2>&1 | grep -E "android\.jar|aapt2|compileSdk|Using SDK|platforms/" | cut -c1-300 | sort -u | head -30
       - run: >
           flutter build apk --release
           --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
