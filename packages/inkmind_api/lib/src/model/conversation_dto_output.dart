@@ -34,6 +34,8 @@ class ConversationDtoOutput {
 
     required  this.staffCallReason,
 
+     this.staffCallDetails,
+
     required  this.lastMessageAt,
 
     required  this.lastMessagePreview,
@@ -145,6 +147,18 @@ class ConversationDtoOutput {
 
 
 
+  /// Why the bot called staff, for the reason sheet; null when it gave no explanation.
+  @JsonKey(
+    name: r'staffCallDetails',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? staffCallDetails;
+
+
+
   @JsonKey(
     
     name: r'lastMessageAt',
@@ -233,6 +247,7 @@ class ConversationDtoOutput {
       other.status == status &&
       other.state == state &&
       other.staffCallReason == staffCallReason &&
+      other.staffCallDetails == staffCallDetails &&
       other.lastMessageAt == lastMessageAt &&
       other.lastMessagePreview == lastMessagePreview &&
       other.lastMessageSender == lastMessageSender &&
@@ -250,6 +265,7 @@ class ConversationDtoOutput {
         status.hashCode +
         state.hashCode +
         (staffCallReason == null ? 0 : staffCallReason.hashCode) +
+        (staffCallDetails == null ? 0 : staffCallDetails.hashCode) +
         (lastMessageAt == null ? 0 : lastMessageAt.hashCode) +
         lastMessagePreview.hashCode +
         (lastMessageSender == null ? 0 : lastMessageSender.hashCode) +

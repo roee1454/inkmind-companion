@@ -168,6 +168,7 @@ ChatSummary _summary(ConversationDtoOutput d) => ChatSummary(
   },
   state: _stateOf(d.state.value),
   staffCallReason: d.staffCallReason,
+  staffCallDetails: d.staffCallDetails,
   lastMessageAt: d.lastMessageAt,
   lastMessagePreview: d.lastMessagePreview,
   lastMessageSender: _senderOf(d.lastMessageSender?.value),

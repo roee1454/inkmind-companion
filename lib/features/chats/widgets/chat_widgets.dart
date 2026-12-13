@@ -91,10 +91,13 @@ class ThreadHeader extends StatelessWidget {
 
 /// The "what needs you" card above the composer.
 class ActionPanel extends StatelessWidget {
-  const ActionPanel({super.key, required this.panel, required this.danger, required this.onAction, this.busy = false});
+  const ActionPanel({super.key, required this.panel, required this.danger, required this.onAction, this.onShowReason, this.busy = false});
   final ThreadPanel panel;
   final bool danger;
   final ValueChanged<PanelAction> onAction;
+
+  /// Opens the sheet that says why the bot called the staff; the button shows only when the panel has a reason.
+  final ValueChanged<StaffReason>? onShowReason;
   final bool busy;
 
   @override
@@ -133,6 +136,10 @@ class ActionPanel extends StatelessWidget {
                 if (s != null) Expanded(child: AppButton(label: s.label, onPressed: busy ? null : () => onAction(s.action), style: AppButtonStyle.secondary, size: AppButtonSize.small, expand: true)),
               ],
             ),
+          ],
+          if (panel.reason != null && onShowReason != null) ...[
+            const SizedBox(height: Space.sm),
+            AppButton(label: 'למה הבוט פנה אליכם?', onPressed: () => onShowReason!(panel.reason!), style: AppButtonStyle.tertiary, size: AppButtonSize.small, expand: true),
           ],
         ],
       ),

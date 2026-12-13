@@ -781,3 +781,49 @@ Future<void> resolveSlotConflict(BuildContext context, WidgetRef ref, {required 
     context.push('/calendar');
   }
 }
+
+// ───────────── 5. why the bot called the staff ─────────────
+
+Future<void> showStaffReasonSheet(BuildContext context, StaffReason reason) => showSheet<void>(context, (_) => StaffReasonSheet(reason: reason));
+
+/// Says why the bot handed the conversation over: what kind of case it is, what the bot wrote, what the customer said.
+class StaffReasonSheet extends StatelessWidget {
+  const StaffReasonSheet({super.key, required this.reason});
+  final StaffReason reason;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    Widget section(String label, String text, {bool quote = false}) => Padding(
+      padding: const EdgeInsets.only(bottom: Space.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SheetLabel(label),
+          if (quote)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(Space.md),
+              decoration: BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.md), border: Border.all(color: c.borderDefault)),
+              child: Text(text, style: AppText.bodyMedium.copyWith(color: c.textPrimary)),
+            )
+          else
+            Text(text, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+        ],
+      ),
+    );
+
+    return SheetFrame(
+      title: reason.label,
+      footer: SheetActions(primaryLabel: 'סגירה', onPrimary: () => Navigator.of(context).pop()),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          section('מה זה אומר', reason.explanation),
+          section('מה הבוט כתב לצוות', reason.botNote ?? 'הבוט לא הוסיף הסבר.'),
+          if (reason.lastCustomerMessage != null) section('ההודעה האחרונה של הלקוח', reason.lastCustomerMessage!, quote: true),
+        ],
+      ),
+    );
+  }
+}
