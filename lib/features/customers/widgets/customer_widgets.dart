@@ -241,18 +241,49 @@ class HealthCard extends StatelessWidget {
         ),
       );
     }
-    Widget line(String k, String? v) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: Space.xs),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(k, style: AppText.caption.copyWith(color: c.textTertiary)),
-          Text(v == null || v.trim().isEmpty ? 'לא צוינו' : v, style: AppText.bodySmall.copyWith(color: c.textPrimary)),
-        ],
+    return Pressable(
+      onTap: () => showHealthDeclarationSheet(context, customer),
+      semanticLabel: 'הצהרת בריאות, פתח',
+      builder: (context, pressed) => Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
+        decoration: BoxDecoration(color: pressed ? c.bgSubtle : Colors.transparent, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.md)),
+        child: Row(
+          children: [
+            const StatusBadge(label: 'חתומה', tone: StatusTone.success),
+            const SizedBox(width: Space.md),
+            if (customer.healthDate != null) Text(dateText(customer.healthDate!), style: AppText.caption.copyWith(color: c.textTertiary)),
+            const Spacer(),
+            Text('הצג', style: AppText.labelMedium.copyWith(color: c.textSecondary)),
+            const SizedBox(width: Space.xs),
+            Icon(AppIcons.forward(context), size: Sizes.iconMd, color: c.textTertiary),
+          ],
+        ),
       ),
     );
-    return Column(
+  }
+}
+
+/// The full health declaration, in a bottom sheet.
+Future<void> showHealthDeclarationSheet(BuildContext context, Customer customer) {
+  final c = context.colors;
+  Widget line(String k, String? v) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: Space.sm),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(k, style: AppText.caption.copyWith(color: c.textTertiary)),
+        const SizedBox(height: 2),
+        Text(v == null || v.trim().isEmpty ? 'לא צוינו' : v, style: AppText.bodySmall.copyWith(color: c.textPrimary)),
+      ],
+    ),
+  );
+  return showAppSheet<void>(
+    context,
+    title: 'הצהרת בריאות',
+    body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
         Row(
           children: [
@@ -265,8 +296,8 @@ class HealthCard extends StatelessWidget {
         line('אלרגיות', customer.allergies),
         line('הערות רפואיות', customer.medicalNotes),
       ],
-    );
-  }
+    ),
+  );
 }
 
 /// Four money totals: paid, still due, credit, waiting for verification.
