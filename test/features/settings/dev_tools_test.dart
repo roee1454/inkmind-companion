@@ -1,0 +1,46 @@
+import 'package:companion/features/settings/state/dev_tools_state.dart';
+import 'package:companion/core/auth/session.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show RefreshIndicator, Scrollable;
+
+import 'settings_support.dart';
+
+Future<void> scrollToBottom(WidgetTester tester) async {
+  await tester.drag(find.descendant(of: find.byType(RefreshIndicator), matching: find.byType(Scrollable)).first, const Offset(0, -3000));
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
+void main() {
+  group('dev tools', () {
+    testWidgets('are hidden when the server says it is not a development deployment', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository());
+      await scrollToBottom(tester);
+      expect(find.text('כלי פיתוח'), findsNothing);
+    });
+
+    testWidgets('are hidden from a staff member even in development', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(), role: StaffRole.staff, devTools: FakeDevTools(isEnabled: true));
+      await scrollToBottom(tester);
+      expect(find.text('כלי פיתוח'), findsNothing);
+    });
+
+    testWidgets('reset only after the confirmation, and not when it is cancelled', (tester) async {
+      final tools = FakeDevTools(isEnabled: true);
+      await pumpSettings(tester, FakeSettingsRepository(), devTools: tools);
+      await scrollToBottom(tester);
+      expect(find.text('איפוס ${DevResetScope.payments.label}'), findsOneWidget);
+
+      await tester.tap(find.text('איפוס ${DevResetScope.payments.label}'));
+      await settleSettings(tester);
+      await tester.tap(find.text('ביטול'));
+      await settleSettings(tester);
+      expect(tools.resets, isEmpty);
+
+      await tester.tap(find.text('איפוס ${DevResetScope.payments.label}'));
+      await settleSettings(tester);
+      await tester.tap(find.text('מחיקה'));
+      await settleSettings(tester);
+      expect(tools.resets, [DevResetScope.payments]);
+    });
+  });
+}

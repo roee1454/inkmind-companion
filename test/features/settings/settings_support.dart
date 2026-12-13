@@ -8,6 +8,7 @@ import 'package:companion/core/platform/url_opener.dart';
 import 'package:companion/features/settings/data/settings_models.dart';
 import 'package:companion/features/settings/data/settings_repository.dart';
 import 'package:companion/features/settings/settings_routes.dart';
+import 'package:companion/features/settings/state/dev_tools_state.dart';
 import 'package:companion/features/settings/state/settings_state.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
@@ -364,6 +365,20 @@ class FakeSettingsRepository implements SettingsRepository {
 
 SettingsViewer viewerOf({StaffRole role = StaffRole.owner}) => SettingsViewer(id: 's1', name: 'דנה כהן', email: 'dana@studio.com', role: role);
 
+/// The dev-only reset calls: off unless a test turns them on, and it records what was reset.
+class FakeDevTools implements DevToolsRepository {
+  FakeDevTools({this.isEnabled = false});
+
+  final bool isEnabled;
+  final resets = <DevResetScope>[];
+
+  @override
+  Future<bool> enabled() async => isEnabled;
+
+  @override
+  Future<void> reset(DevResetScope scope) async => resets.add(scope);
+}
+
 /// What the pumped settings area is: where the router currently is, the container and the pushed pages' recorder.
 class SettingsHarness {
   SettingsHarness(this.container, this.router, this.opener);
@@ -385,6 +400,7 @@ Future<SettingsHarness> pumpSettings(
   Size size = const Size(390, 844),
   bool settle = true,
   NotificationPermissionService? notifications,
+  FakeDevTools? devTools,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -394,6 +410,7 @@ Future<SettingsHarness> pumpSettings(
     overrides: [
       settingsRepositoryProvider.overrideWithValue(repo),
       settingsViewerProvider.overrideWithValue(viewerOf(role: role)),
+      devToolsRepositoryProvider.overrideWithValue(devTools ?? FakeDevTools()),
       urlOpenerProvider.overrideWithValue(opener),
       if (notifications != null) notificationPermissionServiceProvider.overrideWithValue(notifications),
     ],
