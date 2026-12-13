@@ -167,7 +167,7 @@ class _Messages extends StatelessWidget {
       }
       entries.add(Padding(padding: const EdgeInsets.only(top: Space.sm), child: ChatBubble(message: m, onRetry: () => onRetry(m))));
     }
-    if (typing != null) entries.add(const Padding(padding: EdgeInsets.only(top: Space.sm), child: TypingIndicator()));
+    if (typing != null) entries.add(Padding(padding: const EdgeInsets.only(top: Space.sm), child: TypingIndicator(sender: typing!)));
     if (state.loadingOlder) entries.add(const Padding(padding: EdgeInsets.all(Space.md), child: Center(child: AppSpinner(size: SpinnerSize.small))));
 
     return NotificationListener<ScrollNotification>(

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/live/live_events.dart';
 import '../../../ui/ui.dart';
 import '../data/chat_models.dart';
 import '../data/chats_repository.dart';
@@ -61,7 +62,12 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     final page = await _repo.messages(id);
     final appointment = await _appointment();
     unawaited(_markSeen());
-    _timer = Timer.periodic(const Duration(seconds: 8), (_) => refresh());
+    _timer = Timer.periodic(const Duration(seconds: 30), (_) => refresh());
+    ref.onDispose(listenToLiveEvents(
+      ref.read(liveEventsProvider),
+      matches: (e) => e.type == LiveEvent.reconnected || (const {'message.created', 'message.updated', 'conversation.updated'}.contains(e.type) && e.conversationId == id),
+      onChange: refresh,
+    ));
     return ThreadState(chat: chat, messages: page.messages, hasMore: page.hasMore, appointment: appointment);
   }
 

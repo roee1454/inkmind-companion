@@ -416,6 +416,8 @@ class MockDataset {
           'id': 'm-$chatId-$m',
           'direction': lines[m].$1 == 'customer' ? 'inbound' : 'outbound',
           'senderType': lines[m].$1,
+          'senderStaffId': lines[m].$1 == 'staff' ? 'st-mock' : null,
+          'senderStaffName': lines[m].$1 == 'staff' ? 'נועה' : null,
           'type': 'text',
           'body': lines[m].$2,
           'mediaUrl': null,

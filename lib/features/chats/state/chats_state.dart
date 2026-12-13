@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/live/live_events.dart';
 import '../data/chat_models.dart';
 import '../data/chats_repository.dart';
 
@@ -42,7 +43,13 @@ class ChatListController extends AsyncNotifier<ChatListState> {
   Future<ChatListState> build() async {
     ref.onDispose(() => _timer?.cancel());
     final first = await ref.read(chatsRepositoryProvider).list();
-    _timer = Timer.periodic(const Duration(seconds: 20), (_) => refresh());
+    // The stream makes the list live; the slow timer is only the net under it.
+    _timer = Timer.periodic(const Duration(seconds: 60), (_) => refresh());
+    ref.onDispose(listenToLiveEvents(
+      ref.read(liveEventsProvider),
+      matches: (e) => const {'message.created', 'message.updated', 'conversation.updated', LiveEvent.reconnected}.contains(e.type),
+      onChange: refresh,
+    ));
     return ChatListState(chats: _sorted(first));
   }
 

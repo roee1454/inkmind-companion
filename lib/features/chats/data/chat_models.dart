@@ -100,10 +100,14 @@ class ChatMessage {
     this.status,
     this.errorDetail,
     this.mediaCategory,
+    this.senderName,
   });
 
   final String id;
   final MessageSender sender;
+
+  /// The staff member who sent it; null for the customer, the bot, and staff the server does not name.
+  final String? senderName;
   final String body;
   final DateTime timestamp;
   final String type;

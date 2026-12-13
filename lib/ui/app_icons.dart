@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 abstract final class AppIcons {
   static const IconData alertCircle = Icons.error_outline_rounded;
   static const IconData bell = Icons.notifications_none_rounded;
+  static const IconData plug = Icons.extension_outlined;
   static const IconData bot = Icons.smart_toy_outlined;
   static const IconData calendar = Icons.calendar_today_outlined;
   static const IconData chat = Icons.chat_bubble_outline_rounded;

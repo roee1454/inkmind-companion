@@ -19,9 +19,13 @@ class MessageBubble extends StatelessWidget {
     required this.sender,
     required this.time,
     this.delivered = false,
+    this.senderLabel,
   });
 
   final String text;
+
+  /// Who wrote it, above the text: "הבוט" or a staff member's name. Null for the customer.
+  final String? senderLabel;
   final MessageSender sender;
   final String time;
 
@@ -51,6 +55,10 @@ class MessageBubble extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (senderLabel != null) ...[
+                Text(senderLabel!, style: AppText.caption.copyWith(color: meta, fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+              ],
               Text(text, style: AppText.bodyMedium.copyWith(color: fg)),
               const SizedBox(height: Space.xs),
               Row(
@@ -73,7 +81,10 @@ class MessageBubble extends StatelessWidget {
 
 /// "The customer is typing" bubble with three pulsing dots.
 class TypingIndicator extends StatefulWidget {
-  const TypingIndicator({super.key});
+  const TypingIndicator({super.key, this.sender = MessageSender.client});
+
+  /// Who is typing: the customer's bubble starts on the reading side, the bot's ends on the studio's side.
+  final MessageSender sender;
 
   @override
   State<TypingIndicator> createState() => _TypingIndicatorState();
@@ -94,34 +105,44 @@ class _TypingIndicatorState extends State<TypingIndicator> with SingleTickerProv
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final studio = widget.sender != MessageSender.client;
     return Align(
-      alignment: AlignmentDirectional.centerStart,
+      alignment: studio ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
       child: Container(
-        width: 56,
-        height: 36,
+        width: studio ? 104 : 56,
+        height: studio ? 48 : 36,
         decoration: BoxDecoration(
-          color: c.bgSurface,
+          color: studio ? c.bgAccentSubtle : c.bgSurface,
           borderRadius: Radii.circular(Radii.lg),
-          border: Border.all(color: c.borderDefault),
+          border: studio ? null : Border.all(color: c.borderDefault),
         ),
-        child: AnimatedBuilder(
-          animation: _anim,
-          builder: (_, _) => Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < 3; i++) ...[
-                if (i > 0) const SizedBox(width: Space.xs),
-                Opacity(
-                  opacity: 0.35 + 0.65 * _pulse((_anim.value - i * 0.18) % 1),
-                  child: Container(
-                    width: 7,
-                    height: 7,
-                    decoration: BoxDecoration(color: c.textTertiary, shape: BoxShape.circle),
-                  ),
-                ),
-              ],
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            if (studio) ...[
+              Text('הבוט מקליד…', style: AppText.caption.copyWith(color: c.textSecondary)),
+              const SizedBox(height: 2),
             ],
-          ),
+            AnimatedBuilder(
+              animation: _anim,
+              builder: (_, _) => Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < 3; i++) ...[
+                    if (i > 0) const SizedBox(width: Space.xs),
+                    Opacity(
+                      opacity: 0.35 + 0.65 * _pulse((_anim.value - i * 0.18) % 1),
+                      child: Container(
+                        width: 7,
+                        height: 7,
+                        decoration: BoxDecoration(color: c.textTertiary, shape: BoxShape.circle),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

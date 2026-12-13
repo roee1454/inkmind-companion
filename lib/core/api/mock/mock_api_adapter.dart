@@ -518,6 +518,8 @@ class MockApiAdapter implements HttpClientAdapter {
       'id': 'local-${++_seq}',
       'direction': sender == 'customer' ? 'inbound' : 'outbound',
       'senderType': sender,
+      'senderStaffId': sender == 'staff' ? 'st-mock' : null,
+      'senderStaffName': sender == 'staff' ? 'נועה' : null,
       'type': type,
       'body': body,
       'mediaUrl': null,

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
@@ -88,7 +89,7 @@ class AiConnectionsView extends StatelessWidget {
           footer: 'הגישה מוצגת פעם אחת, בדרך לעוזר. ChatGPT ו-Claude באתר ובאפליקציה יתחברו בלחיצה כשנוסיף כניסה עם חשבון.',
           children: [
             for (final a in AiAgent.values)
-              SettingsNavRow(icon: AppIcons.bot, title: a.label, subtitle: a.tool, status: const SettingsStateText('חיבור'), onTap: () => onConnect(a)),
+              SettingsNavRow(leading: _AgentMark(a), title: a.label, subtitle: a.tool, status: const SettingsStateText('חיבור'), onTap: () => onConnect(a)),
           ],
         ),
         if (tokens.isEmpty)
@@ -110,6 +111,26 @@ class AiConnectionsView extends StatelessWidget {
             ),
         ],
       ],
+    );
+  }
+}
+
+/// The platform's logo in the round leading slot of its row, tinted with the neutral icon color so it follows light and
+/// dark. The marks are trademarks of their owners and are used only to identify the platform they belong to.
+class _AgentMark extends StatelessWidget {
+  const _AgentMark(this.agent);
+
+  final AiAgent agent;
+
+  static const _assets = {AiAgent.claude: 'assets/brands/claude.svg', AiAgent.chatgpt: 'assets/brands/openai.svg', AiAgent.gemini: 'assets/brands/gemini.svg'};
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final asset = _assets[agent];
+    if (asset == null) return Icon(AppIcons.plug, size: 20, color: c.iconSecondary);
+    return Center(
+      child: SvgPicture.asset(asset, width: 20, height: 20, colorFilter: ColorFilter.mode(c.iconSecondary, BlendMode.srcIn), semanticsLabel: agent.label),
     );
   }
 }

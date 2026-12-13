@@ -294,9 +294,12 @@ class SettingsGroup extends StatelessWidget {
 
 /// A row of the settings list: an icon, the name, a line under it and, on the far side, the state of that setting.
 class SettingsNavRow extends StatelessWidget {
-  const SettingsNavRow({super.key, required this.icon, required this.title, this.subtitle, this.status, this.onTap});
+  const SettingsNavRow({super.key, this.icon, this.leading, required this.title, this.subtitle, this.status, this.onTap});
 
-  final IconData icon;
+  final IconData? icon;
+
+  /// Shown inside the round leading container instead of [icon], e.g. a brand mark. One of the two is required.
+  final Widget? leading;
   final String title;
   final String? subtitle;
 
@@ -306,6 +309,7 @@ class SettingsNavRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    assert(icon != null || leading != null, 'SettingsNavRow needs an icon or a leading widget');
     final c = context.colors;
     return AppListRow(
       title: title,
@@ -316,7 +320,7 @@ class SettingsNavRow extends StatelessWidget {
         width: Sizes.controlSm,
         height: Sizes.controlSm,
         decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-        child: Icon(icon, size: 20, color: c.iconSecondary),
+        child: leading ?? Icon(icon, size: 20, color: c.iconSecondary),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,

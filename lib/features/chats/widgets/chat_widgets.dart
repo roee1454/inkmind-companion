@@ -165,6 +165,11 @@ class ChatBubble extends StatelessWidget {
             sender: message.sender,
             time: clock(message.timestamp.toLocal()),
             delivered: message.status == DeliveryStatus.delivered || message.status == DeliveryStatus.read,
+            senderLabel: switch (message.sender) {
+              MessageSender.bot => 'הבוט',
+              MessageSender.staff => message.senderName ?? 'צוות',
+              MessageSender.client => null,
+            },
           );
     if (!message.failed) return bubble;
     return Column(

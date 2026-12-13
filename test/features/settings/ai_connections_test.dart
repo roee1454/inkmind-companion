@@ -19,6 +19,11 @@ void main() {
       expect(connectCommand(AiAgent.chatgpt, url: url, token: 'ink_x'), startsWith('export INKMIND_TOKEN=ink_x\n'));
     });
 
+    test('the generic option is the plain address and header, to paste into any MCP client', () {
+      expect(connectCommand(AiAgent.other, url: url, token: 'ink_x'), 'URL: $url\nAuthorization: Bearer ink_x');
+      expect(AiAgent.other.label, 'אחר');
+    });
+
     test('the address is the server base plus /v1/mcp, whatever trailing slash it has', () {
       expect(mcpUrl('https://api.example.com'), url);
       expect(mcpUrl('https://api.example.com//'), url);
@@ -42,11 +47,12 @@ void main() {
   });
 
   group('AI connections page', () {
-    testWidgets('an admin sees the three assistants and the empty state', (tester) async {
+    testWidgets('an admin sees the four assistants and the empty state', (tester) async {
       await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.ai);
       expect(find.text('Claude'), findsOneWidget);
       expect(find.text('ChatGPT'), findsOneWidget);
       expect(find.text('Gemini'), findsOneWidget);
+      expect(find.text('אחר'), findsOneWidget);
       expect(find.textContaining('עוד לא חיברתם עוזר'), findsOneWidget);
     });
 

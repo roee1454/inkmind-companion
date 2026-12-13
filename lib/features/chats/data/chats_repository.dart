@@ -213,6 +213,7 @@ ChatMessage _message(MessagesPageDtoOutputMessagesInner m) => ChatMessage(
   status: _deliveryOf(m.status?.value),
   errorDetail: m.errorDetail,
   mediaCategory: _categoryOf(m.mediaCategory?.value),
+  senderName: m.senderStaffName,
 );
 
 ChatMessage _messageOf(MessageDtoOutput m) => ChatMessage(
@@ -225,6 +226,7 @@ ChatMessage _messageOf(MessageDtoOutput m) => ChatMessage(
   status: _deliveryOf(m.status?.value),
   errorDetail: m.errorDetail,
   mediaCategory: _categoryOf(m.mediaCategory?.value),
+  senderName: m.senderStaffName,
 );
 
 DeliveryStatus? _deliveryOf(String? s) => switch (s) {

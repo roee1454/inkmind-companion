@@ -4,7 +4,8 @@
 enum AiAgent {
   claude('Claude', 'Claude Code', 'הדביקו את הפקודה בטרמינל, ו-Claude Code מתחבר לסטודיו.'),
   chatgpt('ChatGPT', 'Codex של OpenAI', 'הדביקו את שתי השורות בטרמינל, ו-Codex מתחבר לסטודיו.'),
-  gemini('Gemini', 'Gemini CLI', 'הדביקו את הפקודה בטרמינל, ו-Gemini מתחבר לסטודיו.');
+  gemini('Gemini', 'Gemini CLI', 'הדביקו את הפקודה בטרמינל, ו-Gemini מתחבר לסטודיו.'),
+  other('אחר', 'עוזר או כלי אחר (MCP)', 'הדביקו את הכתובת ואת כותרת ה-Authorization בהגדרות ה-MCP של העוזר שלכם.');
 
   const AiAgent(this.label, this.tool, this.howTo);
 
@@ -29,6 +30,7 @@ String connectCommand(AiAgent agent, {required String url, required String token
   AiAgent.claude => 'claude mcp add --transport http inkmind $url --header "Authorization: Bearer $token"',
   AiAgent.chatgpt => 'export INKMIND_TOKEN=$token\ncodex mcp add inkmind --url $url --bearer-token-env-var INKMIND_TOKEN',
   AiAgent.gemini => 'gemini mcp add --transport http --header "Authorization: Bearer $token" inkmind $url',
+  AiAgent.other => 'URL: $url\nAuthorization: Bearer $token',
 };
 
 /// How long a new access lasts, as the choices on the connect sheet.
