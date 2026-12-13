@@ -85,6 +85,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       body: Column(
         children: [
           AppTopBar(
+            title: 'שיחות',
             notice: offline
                 ? Container(
                     width: double.infinity,
@@ -108,7 +109,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               AppIconButton(icon: AppIcons.plus, onPressed: _newConversation, semanticLabel: 'שיחה חדשה'),
             ],
           ),
-          Expanded(child: body),
+          Expanded(child: UnderTopBar(child: body)),
         ],
       ),
     );

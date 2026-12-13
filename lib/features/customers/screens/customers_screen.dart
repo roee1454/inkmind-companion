@@ -186,6 +186,7 @@ class _ListPane extends ConsumerWidget {
     return Column(
       children: [
         AppTopBar(
+            title: 'לקוחות',
           notice: offline
               ? Container(
                   width: double.infinity,
@@ -210,7 +211,7 @@ class _ListPane extends ConsumerWidget {
             AppIconButton(icon: AppIcons.plus, onPressed: onAdd, semanticLabel: 'לקוח חדש'),
           ],
         ),
-        Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: body)),
+        Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: UnderTopBar(child: body))),
       ],
     );
   }

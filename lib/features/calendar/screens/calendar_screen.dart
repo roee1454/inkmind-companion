@@ -53,6 +53,7 @@ class CalendarScreen extends ConsumerWidget {
       body: Column(
         children: [
           AppTopBar(
+            title: 'יומן',
             maxWidth: 720,
             notice: (data?.offline ?? false)
                 ? Container(
@@ -113,7 +114,7 @@ class CalendarScreen extends ConsumerWidget {
             ],
           ),
           Expanded(
-            child: Center(
+            child: UnderTopBar(child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),
                 child: RefreshIndicator(
@@ -192,7 +193,7 @@ class CalendarScreen extends ConsumerWidget {
                   ),
                 ),
               ),
-            ),
+            )),
           ),
         ],
       ),

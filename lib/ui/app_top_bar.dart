@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import 'app_badge.dart';
 import 'app_button.dart' show AppIconButton;
 import 'app_icons.dart';
+import 'app_menu.dart';
 import 'app_tabs.dart' show AppTabData;
 import 'app_text_field.dart' show AppSearchField;
 import 'pressable.dart';
@@ -16,17 +17,20 @@ class TopBarSearch {
   final ValueChanged<String> onChanged;
 }
 
-/// The top of a list screen: no title (the bottom bar already says where you are), one row with the tabs at the start
-/// and the screen's icon actions at the end, on one surface that runs up under the status bar.
+/// The top of a list screen: a row with the screen's name at the start and its icon actions at the end, and under it the
+/// filters (the [tabs]) sharing the width equally, on one surface that runs up under the status bar. A page with a single
+/// tab has just the row, its name being that tab's label. Nothing scrolls: with more than [maxTabs] filters they become
+/// one button next to the name that opens a menu.
 ///
-/// It is built to grow: the tabs hug their text and scroll sideways when there are more than fit, any number of [actions]
-/// can follow them, [search] adds the search icon and its field under the row, and [below] opens any other region there.
+/// It is built to grow: any number of [actions] can follow the name, [search] adds the search icon and its field under the
+/// row, and [below] opens any other region there.
 /// The notice bar for a state of the whole screen (offline) sits above the row.
 class AppTopBar extends StatefulWidget {
   const AppTopBar({
     super.key,
     required this.tabs,
     required this.index,
+    this.title,
     required this.onChanged,
     this.actions = const [],
     this.search,
@@ -38,6 +42,13 @@ class AppTopBar extends StatefulWidget {
 
   final List<AppTabData> tabs;
   final int index;
+
+  /// The screen's name, in the first row. With it, [tabs] are a filter row under it, sharing the width equally; a bar with
+  /// more tabs than fit (over [maxTabs]) turns them into one button that opens a menu instead, so nothing ever scrolls.
+  /// Without it (or with a single tab) the first tab's label is the title.
+  final String? title;
+
+  static const int maxTabs = 5;
   final ValueChanged<int> onChanged;
 
   /// Icon buttons at the end of the row, after the search icon.
@@ -84,6 +95,11 @@ class _AppTopBarState extends State<AppTopBar> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final search = widget.search;
+    final multi = widget.tabs.length > 1;
+    final titled = multi && widget.title != null;
+    final useMenu = titled && widget.tabs.length > AppTopBar.maxTabs;
+    final heading = titled ? widget.title! : widget.tabs.first.label;
+    final showTabs = multi && !useMenu;
     Widget bar = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -99,10 +115,18 @@ class _AppTopBarState extends State<AppTopBar> {
                   child: AppIconButton(icon: AppIcons.chevronLeft, onPressed: widget.onBack, semanticLabel: 'חזרה'),
                 ),
               Expanded(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsetsDirectional.only(start: Space.sm),
-                  child: Row(children: [for (var i = 0; i < widget.tabs.length; i++) _Tab(widget.tabs[i], selected: i == widget.index, onTap: () => widget.onChanged(i))]),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.only(start: Space.lg),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(child: Text(heading, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.titleMedium.copyWith(color: c.textPrimary))),
+                        if (useMenu) ...[const SizedBox(width: Space.md), Flexible(child: _FilterMenu(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged))],
+                      ],
+                    ),
+                  ),
                 ),
               ),
               if (search != null)
@@ -117,6 +141,12 @@ class _AppTopBarState extends State<AppTopBar> {
             ],
           ),
         ),
+        if (showTabs)
+          Row(
+            children: [
+              for (var i = 0; i < widget.tabs.length; i++) Expanded(child: _Tab(widget.tabs[i], selected: i == widget.index, onTap: () => widget.onChanged(i))),
+            ],
+          ),
         AnimatedSize(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
@@ -166,63 +196,84 @@ class _AppTopBarState extends State<AppTopBar> {
   }
 }
 
-class _Tab extends StatefulWidget {
+/// One filter of the row under the title: the label centred in its share of the width, an underline under the chosen one.
+class _Tab extends StatelessWidget {
   const _Tab(this.data, {required this.selected, required this.onTap});
   final AppTabData data;
   final bool selected;
   final VoidCallback onTap;
 
   @override
-  State<_Tab> createState() => _TabState();
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Pressable(
+      onTap: onTap,
+      borderRadius: Radii.none,
+      semanticLabel: data.label,
+      builder: (_, _) => Container(
+        height: 44,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          border: Border(bottom: BorderSide(color: selected ? c.actionPrimary : Colors.transparent, width: 3)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: Text(data.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: selected ? c.textBrand : c.textSecondary))),
+            if (data.count != null) ...[const SizedBox(width: 4), CountBadge(data.count!)],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
-class _TabState extends State<_Tab> {
-  AppTabData get data => widget.data;
-  bool get selected => widget.selected;
+/// For a bar with too many filters to share the width: the chosen one as a button that opens the list.
+class _FilterMenu extends StatelessWidget {
+  const _FilterMenu({required this.tabs, required this.index, required this.onChanged});
+  final List<AppTabData> tabs;
+  final int index;
+  final ValueChanged<int> onChanged;
 
-  @override
-  void initState() {
-    super.initState();
-    if (selected) _reveal();
-  }
-
-  @override
-  void didUpdateWidget(_Tab old) {
-    super.didUpdateWidget(old);
-    if (selected && !old.selected) _reveal();
-  }
-
-  /// The tab that opens is brought into view, so a row of tabs wider than the bar never hides the one you are on.
-  void _reveal() => WidgetsBinding.instance.addPostFrameCallback((_) {
-    if (!mounted) return;
-    final box = context.findRenderObject();
-    if (box is! RenderBox || !box.attached || !box.hasSize) return;
-    Scrollable.ensureVisible(context, duration: const Duration(milliseconds: 180), curve: Curves.easeOutCubic, alignment: 0.5);
-  });
+  static String _text(AppTabData t) => t.count == null ? t.label : '${t.label} · ${t.count}';
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Pressable(
-      onTap: widget.onTap,
-      borderRadius: Radii.none,
-      semanticLabel: data.label,
-      builder: (_, _) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 140),
-          padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: selected ? c.actionPrimary : Colors.transparent, width: 3)),
-          ),
+    final current = tabs[index];
+    return AppMenuButton(
+      entries: [
+        for (var i = 0; i < tabs.length; i++) AppMenuEntry(label: _text(tabs[i]), onSelected: () => onChanged(i), icon: i == index ? AppIcons.check : null),
+      ],
+      builder: (context, toggle) => Pressable(
+        onTap: toggle,
+        borderRadius: Radii.full,
+        semanticLabel: 'סינון: ${current.label}',
+        builder: (_, _) => Container(
+          height: 34,
+          padding: const EdgeInsetsDirectional.only(start: Space.md, end: Space.sm),
+          decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.full)),
           child: Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(data.label, style: AppText.labelLarge.copyWith(color: selected ? c.textBrand : c.textSecondary)),
-              if (data.count != null) ...[const SizedBox(width: 6), CountBadge(data.count!)],
+              Flexible(child: Text(_text(current), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textBrand))),
+              const SizedBox(width: 2),
+              Icon(AppIcons.chevronDown, size: 18, color: c.textBrand),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// What sits under an [AppTopBar]. The bar takes the status bar's height itself, but the page around it still reports that
+/// height as its top padding, and a list with no padding of its own would leave an empty band of that height under the bar
+/// (on a phone with a notch; nowhere else). Wrap the part of the page below the bar in this.
+class UnderTopBar extends StatelessWidget {
+  const UnderTopBar({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.removePadding(context: context, removeTop: true, child: child);
 }

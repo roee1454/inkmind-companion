@@ -95,6 +95,7 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
       body: Column(
         children: [
           AppTopBar(
+            title: 'צוות',
             maxWidth: 720,
             notice: (snapshot?.offline ?? false)
                 ? Container(
@@ -119,7 +120,7 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
           Expanded(
             child: Align(
               alignment: Alignment.topCenter,
-              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: body),
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: UnderTopBar(child: body)),
             ),
           ),
         ],

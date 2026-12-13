@@ -198,6 +198,7 @@ class _ListPane extends ConsumerWidget {
     return Column(
       children: [
         AppTopBar(
+            title: 'פרויקטים',
           notice: offline
               ? Container(
                   width: double.infinity,
@@ -219,7 +220,7 @@ class _ListPane extends ConsumerWidget {
               ? TopBarSearch(hint: tab == 0 ? 'חיפוש לפי פרויקט, לקוח או מקעקע' : 'חיפוש לפי שם או טלפון', controller: search, onChanged: (t) => ref.read(projectQueryProvider.notifier).set(t))
               : null,
         ),
-        Expanded(child: body),
+        Expanded(child: UnderTopBar(child: body)),
       ],
     );
   }

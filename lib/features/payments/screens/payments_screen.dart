@@ -157,6 +157,7 @@ class _ListPane extends ConsumerWidget {
     return Column(
       children: [
         AppTopBar(
+            title: 'תשלומים',
           notice: (state?.offline ?? false) ? const PaymentsOfflineBanner() : null,
           index: tab,
           onChanged: (i) => ref.read(paymentsTabProvider.notifier).set(i),
@@ -167,7 +168,7 @@ class _ListPane extends ConsumerWidget {
             AppIconButton(icon: AppIcons.sliders, onPressed: () => showMinAmountSheet(context), semanticLabel: 'סינון לפי סכום', badge: min != null),
           ],
         ),
-        Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: body)),
+        Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: UnderTopBar(child: body))),
       ],
     );
   }

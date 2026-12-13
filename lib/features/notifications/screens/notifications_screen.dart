@@ -181,6 +181,7 @@ class NotificationsScreen extends ConsumerWidget {
       body: Column(
         children: [
           AppTopBar(
+            title: 'התראות',
             maxWidth: 760,
             notice: (state?.offline ?? false) ? OfflineBar(onRetry: controller.refresh) : null,
             index: tab.index,
@@ -216,7 +217,7 @@ class NotificationsScreen extends ConsumerWidget {
                   children: [
                     // In the list states that scroll, the banner is the list's first row; otherwise it sits here.
                     if (!listed) const NotificationPermissionBanner(),
-                    Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: body)),
+                    Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: UnderTopBar(child: body))),
                   ],
                 ),
               ),

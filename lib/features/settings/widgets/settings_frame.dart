@@ -47,7 +47,7 @@ class SettingsPageFrame extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: Alignment.topCenter,
-              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: body),
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: UnderTopBar(child: body)),
             ),
           ),
         ],
