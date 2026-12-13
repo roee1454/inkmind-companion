@@ -67,7 +67,9 @@ jobs:
           yes | sdkmanager --licenses >/dev/null || true
           sdkmanager --list_installed | grep -E "platforms;|build-tools;" || true
           sdkmanager "platforms;android-37.0" || sdkmanager "platforms;android-37"
-          sdkmanager --list_installed | grep -E "platforms;" || true
+          ls "$ANDROID_HOME/platforms"
+          for d in "$ANDROID_HOME"/platforms/android-3[67]*; do echo "$d: $(unzip -p "$d/android.jar" resources.arsc 2>/dev/null | grep -c enableOnBackInvoked) / $(cat "$d/source.properties" | grep -E 'Pkg.Revision|AndroidVersion' | tr '\n' ' ')"; done
+          grep -rn "agp\|com.android.application" android/settings.gradle.kts
       - name: Restore the release keystore
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -94,7 +96,8 @@ jobs:
 
   publish:
     needs: [web, apk]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    # The web app deploys even when the APK build fails; the APK is added when it built.
+    if: always() && needs.web.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -104,10 +107,12 @@ jobs:
           name: web
           path: site
       - uses: actions/download-artifact@v4
+        if: needs.apk.result == 'success'
         with:
           name: apk
           path: apk
       - name: Put the APK on the web app so it has a public, stable URL
+        if: needs.apk.result == 'success'
         run: mkdir -p site/download && cp apk/companion-dev.apk site/download/companion-dev.apk
       - name: Publish the site to the web-dev branch (Dokploy serves it)
         working-directory: site
@@ -119,6 +124,7 @@ jobs:
           git commit -q -m "build: Companion web + APK from main ${GITHUB_SHA::7}, API ${API_BASE_URL}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" web-dev
       - name: Move the dev-latest release to this build
+        if: needs.apk.result == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
