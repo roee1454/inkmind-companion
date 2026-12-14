@@ -84,6 +84,15 @@ class ChatSummary {
   );
 }
 
+/// A reply the new bot engine wrote at the supervised level and kept for staff: send it, edit it first, or drop it.
+class BotDraft {
+  const BotDraft({required this.turnId, required this.text, required this.createdAt});
+
+  final String turnId;
+  final String text;
+  final DateTime createdAt;
+}
+
 enum DeliveryStatus { sent, delivered, read, failed }
 
 enum MediaCategory { inspiration, verification }

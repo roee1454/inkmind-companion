@@ -13,5 +13,15 @@
     "method": "DELETE",
     "path": "/v1/settings/studio/logo",
     "handler": "settings.logoRemove"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/settings/customer-bot",
+    "file": "customer_bot.json"
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/settings/customer-bot",
+    "file": "customer_bot.json"
   }
 ]

@@ -420,6 +420,7 @@ class MockApiAdapter implements HttpClientAdapter {
             'status': 'staff_handling',
             'state': 'NEW',
             'staffCallReason': null,
+            'staffCallDetails': null,
             'lastMessageAt': DateTime.now().toUtc().toIso8601String(),
             'lastMessagePreview': '',
             'lastMessageSender': null,

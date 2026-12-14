@@ -16,6 +16,7 @@ import '../features/payments/screens/payments_screen.dart';
 import '../features/projects/screens/project_screen.dart';
 import '../features/projects/screens/projects_screen.dart';
 import '../features/auth/screens/login_screen.dart';
+import '../features/bot_cards/screens/bot_cards_screen.dart';
 import '../features/auth/screens/setup_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/shell/app_shell.dart';
@@ -109,6 +110,8 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
       ? (_, _) => const PaymentsScreen()
       : d.path == Paths.team
       ? (_, _) => const TeamScreen()
+      : d.path == Paths.botCards
+      ? (_, _) => const BotCardsScreen()
       : (_, _) => DestinationPage(destination: d),
 );
 

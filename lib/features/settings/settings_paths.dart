@@ -12,9 +12,10 @@ abstract final class SettingsPaths {
   static const policy = '${Paths.settings}/policy';
   static const projects = '${Paths.settings}/projects';
   static const bot = '${Paths.settings}/bot';
+  static const customerBot = '${Paths.settings}/customer-bot';
   static const notifications = '${Paths.settings}/notifications';
   static const ai = '${Paths.settings}/ai';
 
   /// Every page that answers to a settings address.
-  static const subPages = [studio, whatsapp, calendar, payments, policy, projects, bot, notifications, ai];
+  static const subPages = [studio, whatsapp, calendar, payments, policy, projects, bot, customerBot, notifications, ai];
 }

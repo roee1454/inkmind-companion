@@ -16,6 +16,8 @@ abstract final class Paths {
   static const payments = '/payments';
   static const notifications = '/notifications';
   static const team = '/team';
+  /// What the new bot engine waits for the team to decide. Notifications link here.
+  static const botCards = '/bot-cards';
   static const closures = '/closures';
   static const faq = '/faq';
   static const settings = '/settings';

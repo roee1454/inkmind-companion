@@ -6,8 +6,11 @@ import 'package:material_ui/material_ui.dart' show RefreshIndicator, Scrollable;
 import 'settings_support.dart';
 
 Future<void> scrollToBottom(WidgetTester tester) async {
-  await tester.drag(find.descendant(of: find.byType(RefreshIndicator), matching: find.byType(Scrollable)).first, const Offset(0, -3000));
-  await tester.pump(const Duration(milliseconds: 300));
+  // The list is long and builds its rows as they scroll in: a second drag reaches the end once the first has laid them out.
+  for (var i = 0; i < 2; i++) {
+    await tester.drag(find.descendant(of: find.byType(RefreshIndicator), matching: find.byType(Scrollable)).first, const Offset(0, -3000));
+    await tester.pump(const Duration(milliseconds: 300));
+  }
 }
 
 void main() {
@@ -36,6 +39,7 @@ void main() {
       await settleSettings(tester);
       expect(tools.resets, isEmpty);
 
+      await scrollToBottom(tester);
       await tester.tap(find.text('איפוס ${DevResetScope.payments.label}'));
       await settleSettings(tester);
       await tester.tap(find.text('מחיקה'));

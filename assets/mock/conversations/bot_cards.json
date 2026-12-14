@@ -1,0 +1,89 @@
+{
+  "cards": [
+    {
+      "kind": "estimate",
+      "entityId": "req_1",
+      "customerId": "cus_1",
+      "customerName": "נועה לוי",
+      "since": "2026-12-14T08:10:00.000Z",
+      "actions": [
+        "estimate",
+        "needs_consultation",
+        "decline"
+      ],
+      "appointmentKind": "session",
+      "artistName": null,
+      "start": null,
+      "details": {
+        "description": "פרח לוטוס עדין עם קווים דקים",
+        "placement": "שורש כף היד",
+        "size": 6,
+        "references": [
+          "a",
+          "b"
+        ],
+        "followUpAsked": false
+      },
+      "amount": null,
+      "receiptUrl": null,
+      "flagged": null
+    },
+    {
+      "kind": "approval",
+      "entityId": "req_2",
+      "customerId": "cus_2",
+      "customerName": "דן כהן",
+      "since": "2026-12-14T09:30:00.000Z",
+      "actions": [
+        "approve",
+        "propose_slot",
+        "reject"
+      ],
+      "appointmentKind": "consultation",
+      "artistName": "מאיה",
+      "start": "2026-12-21T09:00:00.000Z",
+      "details": null,
+      "amount": null,
+      "receiptUrl": null,
+      "flagged": null
+    },
+    {
+      "kind": "proof",
+      "entityId": "dep_1",
+      "customerId": "cus_3",
+      "customerName": "שירה בר",
+      "since": "2026-12-14T10:05:00.000Z",
+      "actions": [
+        "verify",
+        "reject",
+        "unrelated"
+      ],
+      "appointmentKind": "session",
+      "artistName": "מאיה",
+      "start": "2026-12-24T11:00:00.000Z",
+      "details": null,
+      "amount": 300,
+      "receiptUrl": null,
+      "flagged": null
+    },
+    {
+      "kind": "health_form",
+      "entityId": "hf_1",
+      "customerId": "cus_4",
+      "customerName": "יובל מזרחי",
+      "since": "2026-12-14T10:40:00.000Z",
+      "actions": [
+        "approve",
+        "reject",
+        "will_talk"
+      ],
+      "appointmentKind": null,
+      "artistName": null,
+      "start": null,
+      "details": null,
+      "amount": null,
+      "receiptUrl": null,
+      "flagged": true
+    }
+  ]
+}

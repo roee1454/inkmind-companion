@@ -1,0 +1,104 @@
+/// What a decision card is waiting for. Matches the server's `kind`.
+enum BotCardKind {
+  estimate('estimate'),
+  approval('approval'),
+  proof('proof'),
+  healthForm('health_form');
+
+  const BotCardKind(this.wire);
+  final String wire;
+}
+
+/// What staff can do with a card. Matches the server's `action`.
+enum BotCardAction {
+  estimate('estimate'),
+  needsConsultation('needs_consultation'),
+  decline('decline'),
+  approve('approve'),
+  proposeSlot('propose_slot'),
+  reject('reject'),
+  verify('verify'),
+  unrelated('unrelated'),
+  willTalk('will_talk');
+
+  const BotCardAction(this.wire);
+  final String wire;
+
+  static BotCardAction? fromWire(String raw) {
+    for (final a in values) {
+      if (a.wire == raw) return a;
+    }
+    return null;
+  }
+}
+
+/// The three fixed reasons for turning a slot down, and "other" (free text, sent to the customer as written).
+enum BotRejectReason {
+  artistUnavailable('artist_unavailable'),
+  slotReserved('slot_reserved'),
+  needsMoreTime('needs_more_time'),
+  other('other');
+
+  const BotRejectReason(this.wire);
+  final String wire;
+}
+
+/// What the customer told the bot about the piece, on an estimate card.
+class BotCardDetails {
+  const BotCardDetails({this.description, this.placement, this.size, this.references = const [], this.followUpAsked = false});
+
+  final String? description;
+  final String? placement;
+
+  /// Centimetres as a number, or `small`, `medium`, `large`. Null when not asked yet.
+  final Object? size;
+  final List<String> references;
+  final bool followUpAsked;
+}
+
+/// One thing the new bot engine waits for staff to decide. A card is not stored on the server: it is a request, a
+/// deposit proof or a health form in a waiting state, so it disappears once somebody decides.
+class BotCard {
+  const BotCard({
+    required this.kind,
+    required this.entityId,
+    required this.customerId,
+    required this.customerName,
+    required this.since,
+    required this.actions,
+    this.appointmentKind,
+    this.artistName,
+    this.start,
+    this.details,
+    this.amount,
+    this.receiptUrl,
+    this.flagged,
+  });
+
+  final BotCardKind kind;
+
+  /// The request, deposit or health form the decision is about.
+  final String entityId;
+  final String customerId;
+  final String? customerName;
+  final DateTime since;
+
+  /// The actions the server offers for this card, in its order. An action the app does not know is left out.
+  final List<BotCardAction> actions;
+
+  /// `consultation`, `session` or `touch_up`.
+  final String? appointmentKind;
+  final String? artistName;
+  final DateTime? start;
+  final BotCardDetails? details;
+
+  /// A deposit proof: what the customer says they paid, in shekels.
+  final int? amount;
+  final String? receiptUrl;
+
+  /// A health form that needs a look (the customer answered yes to something).
+  final bool? flagged;
+
+  /// The key of a card in the list: the same entity can wait for two different decisions over time.
+  String get id => '${kind.wire}/$entityId';
+}

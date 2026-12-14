@@ -7,7 +7,9 @@ import '../../../core/platform/url_opener.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/chat_models.dart';
+import '../../settings/data/customer_bot_models.dart' show BotLevel;
 import '../data/chats_repository.dart';
+import '../state/bot_draft_state.dart';
 import '../logic/chat_format.dart';
 import '../logic/thread_view.dart';
 import '../state/chats_state.dart';
@@ -655,6 +657,7 @@ Future<void> showThreadOverflow(BuildContext context, WidgetRef ref, {required T
         icon: AppIcons.link,
         onSelected: () => ref.read(urlOpenerProvider).open(Uri.parse('https://wa.me/${chat.customerPhone.replaceAll(RegExp(r'[^0-9]'), '').replaceFirst(RegExp(r'^0'), '972')}')),
       ),
+      AppMenuEntry(label: 'רמת הבוט בשיחה', icon: AppIcons.bot, onSelected: () => showBotLevelSheet(context, ref, chatId: chat.id)),
       if (admin)
         AppMenuEntry(
           label: 'איפוס שיחת הבוט',
@@ -667,6 +670,37 @@ Future<void> showThreadOverflow(BuildContext context, WidgetRef ref, {required T
           },
         ),
     ],
+  );
+}
+
+// ───────────── 7b. the bot's level in this conversation ─────────────
+
+const _levelFollowStudio = 'studio';
+
+/// How free the new bot engine is in this one conversation: as the studio set it, or off, supervised, free. The server
+/// does not say what the conversation has now, so the sheet marks a choice only after it was made in this session.
+Future<void> showBotLevelSheet(BuildContext context, WidgetRef ref, {required String chatId}) async {
+  final known = ref.read(botLevelChoiceProvider);
+  final selected = known.containsKey(chatId) ? (known[chatId]?.wire ?? _levelFollowStudio) : null;
+  final picked = await showAppOptionsSheet<String>(
+    context,
+    title: 'רמת הבוט בשיחה הזאת',
+    selected: selected,
+    options: const [
+      AppOption(_levelFollowStudio, 'לפי הגדרת הסטודיו'),
+      AppOption('off', 'כבוי · הצוות עונה'),
+      AppOption('supervised', 'בפיקוח · הבוט מכין טיוטה והצוות שולח'),
+      AppOption('free', 'חופשי · הבוט שולח בעצמו'),
+    ],
+  );
+  if (picked == null || !context.mounted) return;
+  final level = picked == _levelFollowStudio ? null : BotLevel.values.firstWhere((l) => l.wire == picked);
+  final err = await ref.read(botLevelChoiceProvider.notifier).set(chatId, level);
+  if (!context.mounted) return;
+  AppToast.show(
+    context,
+    err ?? (level == null ? 'השיחה חזרה לרמה של הסטודיו' : 'רמת הבוט בשיחה עודכנה'),
+    tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
   );
 }
 

@@ -12,7 +12,9 @@ import '../data/chat_models.dart';
 import '../logic/chat_format.dart';
 import '../logic/thread_view.dart';
 import '../modals/chat_modals.dart';
+import '../state/bot_draft_state.dart';
 import '../state/thread_state.dart';
+import '../widgets/bot_draft_bar.dart';
 import '../widgets/chat_widgets.dart';
 
 /// One conversation: header, messages, the "what needs you" card and the composer.
@@ -113,6 +115,7 @@ class _Body extends ConsumerWidget {
     final admin = session is SignedIn && session.staff.isAdmin;
     final view = deriveThreadView(chat: state.chat, appointment: state.appointment, messages: state.messages, now: now, problems: state.problems);
     final t = ref.read(threadProvider(chatId).notifier);
+    final draft = ref.watch(botDraftProvider(chatId)).value;
 
     return Column(
       children: [
@@ -125,6 +128,7 @@ class _Body extends ConsumerWidget {
         ),
         if (view.banner != null) Padding(padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0), child: AppBanner(message: view.banner!, tone: view.bannerTone)),
         Expanded(child: _Messages(state: state, now: now, typing: view.typing, onRetry: t.retry, onTop: t.loadOlder)),
+        if (draft != null) BotDraftBar(key: ValueKey(draft.turnId), chatId: chatId, draft: draft, notify: (m, tone) => AppToast.show(context, m, tone: tone)),
         if (view.panel != null) ActionPanel(panel: view.panel!, danger: state.chat.needsStaff || state.problems.whatsappDown, busy: state.busy, onAction: (a) => _onAction(context, ref, a), onShowReason: (r) => showStaffReasonSheet(context, r)),
         switch (view.footer) {
           ThreadFooter.botActive => TakeoverBar.botActive(onTakeover: () async {

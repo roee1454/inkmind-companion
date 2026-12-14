@@ -30,6 +30,7 @@ class SettingsScreen extends ConsumerWidget {
     final policy = ref.watch(policyProvider);
     final projectPolicy = ref.watch(projectPolicyProvider);
     final bot = ref.watch(botProvider);
+    final customerBot = ref.watch(customerBotProvider);
     final notificationBadge = notificationStatusBadge(ref.watch(notificationPermissionProvider).value);
 
     final failed = [
@@ -108,6 +109,15 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: 'מי שעונה ללקוחות בוואטסאפ',
                   status: bot.value == null ? (bot.isLoading ? const StatusSkeleton() : null) : SettingsStateText(bot.value!.enabled ? 'פעיל' : 'כבוי'),
                   onTap: () => context.push(SettingsPaths.bot),
+                ),
+                SettingsNavRow(
+                  icon: AppIcons.sparkle,
+                  title: 'בוט לקוחות',
+                  subtitle: 'המנוע החדש: רמה, שעות, זמנים, מקדמות וטקסטים',
+                  status: customerBot.value == null
+                      ? (customerBot.isLoading ? const StatusSkeleton() : null)
+                      : SettingsStateText(customerBot.value!.isNew ? 'פעיל' : 'לא פעיל'),
+                  onTap: () => context.push(SettingsPaths.customerBot),
                 ),
               ],
             ),

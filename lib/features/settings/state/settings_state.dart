@@ -4,6 +4,7 @@ import '../../../core/auth/session.dart';
 import '../../../core/auth/session_controller.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../core/platform/url_opener.dart';
+import '../data/customer_bot_models.dart';
 import '../data/settings_models.dart';
 import '../data/settings_repository.dart';
 
@@ -111,6 +112,14 @@ class BotSection extends SettingsSection<BotSettings> {
   Future<void> save(Map<String, Object?> changes) async => put(await repo.updateBot(changes));
 }
 
+/// The new bot engine's settings (the "בוט לקוחות" page).
+class CustomerBotSection extends SettingsSection<CustomerBotSettings> {
+  @override
+  Future<CustomerBotSettings> load() => repo.customerBot();
+
+  Future<void> save(Map<String, Object?> changes) async => put(await repo.updateCustomerBot(changes));
+}
+
 class WhatsAppSection extends SettingsSection<WhatsAppOverview> {
   @override
   Future<WhatsAppOverview> load() => repo.whatsapp(admin: ref.read(settingsViewerProvider).isAdmin);
@@ -204,6 +213,7 @@ final studioProvider = _section<StudioSection, StudioInfo>(StudioSection.new);
 final policyProvider = _section<PolicySection, StudioPolicy>(PolicySection.new);
 final projectPolicyProvider = _section<ProjectPolicySection, ProjectPolicy>(ProjectPolicySection.new);
 final botProvider = _section<BotSection, BotSettings>(BotSection.new);
+final customerBotProvider = _section<CustomerBotSection, CustomerBotSettings>(CustomerBotSection.new);
 final whatsappProvider = _section<WhatsAppSection, WhatsAppOverview>(WhatsAppSection.new);
 final calendarConnectionsProvider = _section<CalendarConnectionsSection, List<CalendarConnection>>(CalendarConnectionsSection.new);
 final closuresProvider = _section<ClosuresSection, List<Closure>>(ClosuresSection.new);

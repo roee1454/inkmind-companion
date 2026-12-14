@@ -5,6 +5,7 @@ import 'package:companion/core/routing/route_guard.dart';
 import 'package:companion/features/settings/screens/closures_screen.dart';
 import 'package:companion/features/settings/screens/faq_screen.dart';
 import 'package:companion/features/settings/screens/settings_screen.dart';
+import 'package:companion/features/bot_cards/screens/bot_cards_screen.dart';
 import 'package:companion/features/shell/destinations.dart';
 import 'package:companion/features/shell/widgets/destination_page.dart';
 import 'package:companion/ui/ui.dart';
@@ -39,6 +40,7 @@ Finder page(Destination d) => switch (d.path) {
   Paths.settings => find.byType(SettingsScreen),
   Paths.closures => find.byType(ClosuresScreen),
   Paths.faq => find.byType(FaqScreen),
+  Paths.botCards => find.byType(BotCardsScreen),
   '/chats' => find.byType(InboxScreen),
   '/team' => find.byType(TeamScreen),
   '/customers' => find.byType(CustomersScreen),

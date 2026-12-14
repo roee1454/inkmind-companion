@@ -5,6 +5,7 @@ import 'package:companion/core/auth/session.dart';
 import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/core/platform/notification_permission.dart';
 import 'package:companion/core/platform/url_opener.dart';
+import 'package:companion/features/settings/data/customer_bot_models.dart';
 import 'package:companion/features/settings/data/settings_models.dart';
 import 'package:companion/features/settings/data/settings_repository.dart';
 import 'package:companion/features/settings/settings_routes.dart';
@@ -40,6 +41,7 @@ class FakeSettingsRepository implements SettingsRepository {
     this.projectPolicyData = const ProjectPolicy(touchUpPolicy: TouchUpPolicy.freeWithinDays, touchUpFreeDays: 30),
     this.botData = const BotSettings(enabled: true, temperature: 0.7, maxTokens: null, instructions: 'תמיד בלשון רבים.'),
     this.whatsappConfigured = true,
+    CustomerBotSettings? customerBot,
     List<Closure>? closures,
     List<FaqEntry>? faq,
     List<AccessToken>? tokens,
@@ -47,6 +49,7 @@ class FakeSettingsRepository implements SettingsRepository {
     this.errors = const {},
     this.gates = const {},
   }) : closureList = closures ?? [const Closure(id: 'c1', date: '2099-05-01', reason: 'חופשה', isRecurring: false, fromHolidays: false)],
+       customerBotData = customerBot ?? defaultCustomerBot,
        faqList = faq ?? [const FaqEntry(id: 'f1', question: 'כמה כואב?', answer: 'תלוי במיקום.')],
        calendarList = calendars ?? [],
        tokenList = tokens ?? [];
@@ -56,6 +59,7 @@ class FakeSettingsRepository implements SettingsRepository {
   ProjectPolicy projectPolicyData;
   BotSettings botData;
   bool whatsappConfigured;
+  CustomerBotSettings customerBotData;
   final List<Closure> closureList;
   final List<FaqEntry> faqList;
   final List<CalendarConnection> calendarList;
@@ -204,6 +208,41 @@ class FakeSettingsRepository implements SettingsRepository {
       temperature: (changes['temperature'] as num?)?.toDouble() ?? b.temperature,
       maxTokens: changes.containsKey('maxTokens') ? changes['maxTokens'] as int? : b.maxTokens,
       instructions: changes.containsKey('systemInstructions') ? changes['systemInstructions'] as String? : b.instructions,
+    );
+  }
+
+  @override
+  Future<CustomerBotSettings> customerBot() async {
+    await _enter('customerBot');
+    return customerBotData;
+  }
+
+  @override
+  Future<CustomerBotSettings> updateCustomerBot(Map<String, Object?> changes) async {
+    calls.add('updateCustomerBot $changes');
+    final b = customerBotData;
+    int? deposit(String key, int? old) => changes.containsKey(key) ? changes[key] as int? : old;
+    return customerBotData = CustomerBotSettings(
+      engine: changes.containsKey('botEngine') ? BotEngine.values.firstWhere((e) => e.wire == changes['botEngine']) : b.engine,
+      level: changes.containsKey('botLevel') ? BotLevel.values.firstWhere((e) => e.wire == changes['botLevel']) : b.level,
+      scheduleMode: changes.containsKey('botScheduleMode') ? BotScheduleMode.values.firstWhere((e) => e.wire == changes['botScheduleMode']) : b.scheduleMode,
+      activeHours: changes.containsKey('botActiveHours')
+          ? [for (final w in changes['botActiveHours']! as List) BotWindow(day: (w as Map)['day'] as int, start: w['start'] as String, end: w['end'] as String)]
+          : b.activeHours,
+      staffApprovalBeforeHold: changes['staffApprovalBeforeHold'] as bool? ?? b.staffApprovalBeforeHold,
+      bookingHorizonDays: changes['bookingHorizonDays'] as int? ?? b.bookingHorizonDays,
+      holdHours: changes['holdHours'] as int? ?? b.holdHours,
+      holdReminderHours: changes.containsKey('holdReminderHours') ? (changes['holdReminderHours']! as List).cast<int>() : b.holdReminderHours,
+      requestNudgeHours: changes['requestNudgeHours'] as int? ?? b.requestNudgeHours,
+      requestAbandonHours: changes['requestAbandonHours'] as int? ?? b.requestAbandonHours,
+      waitlistOfferMinutes: changes['waitlistOfferMinutes'] as int? ?? b.waitlistOfferMinutes,
+      waitlistExpiryDays: changes['waitlistExpiryDays'] as int? ?? b.waitlistExpiryDays,
+      staffIdleReminderHours: changes['staffIdleReminderHours'] as int? ?? b.staffIdleReminderHours,
+      proofReviewReminderHours: changes['proofReviewReminderHours'] as int? ?? b.proofReviewReminderHours,
+      depositConsultation: deposit('depositConsultation', b.depositConsultation),
+      depositSession: deposit('depositSession', b.depositSession),
+      depositTouchUp: deposit('depositTouchUp', b.depositTouchUp),
+      texts: {...b.texts, ...?(changes['botTexts'] as Map?)?.cast<String, String>()},
     );
   }
 
@@ -362,6 +401,37 @@ class FakeSettingsRepository implements SettingsRepository {
     faqList.removeWhere((f) => f.id == id);
   }
 }
+
+/// The new bot's settings as a studio that has just opened them: the old engine answers, supervised, always on.
+const defaultCustomerBot = CustomerBotSettings(
+  engine: BotEngine.legacy,
+  level: BotLevel.supervised,
+  scheduleMode: BotScheduleMode.alwaysOn,
+  activeHours: [],
+  staffApprovalBeforeHold: true,
+  bookingHorizonDays: 90,
+  holdHours: 48,
+  holdReminderHours: [12, 24],
+  requestNudgeHours: 24,
+  requestAbandonHours: 168,
+  waitlistOfferMinutes: 120,
+  waitlistExpiryDays: 60,
+  staffIdleReminderHours: 4,
+  proofReviewReminderHours: 4,
+  depositConsultation: null,
+  depositSession: 300,
+  depositTouchUp: null,
+  texts: {
+    'slotConfirmation': 'רק מוודא: {kind} עם {artist}, יום {weekday} {date} בשעה {time}. מאשר/ת?',
+    'depositNotice': 'תתבקש מקדמה של {deposit}.',
+    'healthFormRequest': 'שריינתי לך את המועד. הצהרת בריאות: {link}',
+    'paymentDetails': 'המקדמה היא {deposit}. אפשר לשלם כך: {paymentInstructions}.',
+    'bookingConfirmed': 'התור נקבע! {kind} עם {artist}, יום {weekday} {date} בשעה {time}.',
+    'holdReminder': 'המועד ביום {weekday} {date} ישתחרר בעוד {hoursLeft} שעות.',
+    'holdExpired': 'המועד ביום {weekday} {date} שוחרר.',
+    'appointmentReminder': 'נתראה ביום {weekday} {date} בשעה {time} עם {artist}.',
+  },
+);
 
 SettingsViewer viewerOf({StaffRole role = StaffRole.owner}) => SettingsViewer(id: 's1', name: 'דנה כהן', email: 'dana@studio.com', role: role);
 

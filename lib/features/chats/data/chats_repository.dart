@@ -4,6 +4,8 @@ import 'package:inkmind_api/inkmind_api.dart';
 import '../../../core/api/api_providers.dart';
 import '../../../core/api/problem_mapper.dart';
 import '../../../ui/ui.dart';
+import '../../settings/data/customer_bot_models.dart' show BotLevel;
+import '../../settings/data/settings_models.dart' show fromWire;
 import 'chat_models.dart';
 
 /// Everything the conversations feature asks the server. Screens never see the generated DTOs.
@@ -46,6 +48,30 @@ class ChatsRepository {
   Future<void> resetBot(String id) => guard(() async => _actions.conversationActionsControllerReset(id: id));
 
   Future<void> cancelBotTurn(String id) => guard(() async => _actions.conversationActionsControllerCancelBotTurn(id: id));
+
+  // ── the new bot engine: drafts and the level of one conversation ──
+
+  /// The reply waiting for staff at the supervised level, or null.
+  Future<BotDraft?> botDraft(String id) => guard(() async {
+    final d = (await _actions.botDraftControllerPending(id: id)).data!.draft;
+    return d == null ? null : BotDraft(turnId: d.turnId, text: d.text, createdAt: d.createdAt);
+  });
+
+  /// Sends the draft as written, or as [text] when staff edited it. Fails with `bot_draft_not_pending` (409) when it was
+  /// already sent or dropped.
+  Future<ChatMessage> sendBotDraft(String id, String turnId, {String? text}) => guard(
+    () async => _messageOf((await _actions.botDraftControllerSend(id: id, turnId: turnId, sendBotDraftDto: SendBotDraftDto(text: text))).data!),
+  );
+
+  Future<void> discardBotDraft(String id, String turnId) => guard(() async => _actions.botDraftControllerDiscard(id: id, turnId: turnId));
+
+  /// Sets how free the bot is in one conversation; null follows the studio. A plain call: the generated client leaves out
+  /// a null, and null is the value that clears the choice.
+  Future<BotLevel?> setBotLevel(String id, BotLevel? level) => guard(() async {
+    final r = await _api.dio.put<Object?>('/v1/conversations/$id/bot-level', data: {'level': level?.wire});
+    final raw = (r.data as Map?)?['level'] as String?;
+    return fromWire(BotLevel.values, raw);
+  });
 
   /// The appointment this conversation is about, or null when there is none open.
   Future<AppointmentBrief?> activeAppointment(String id) => guard(() async {

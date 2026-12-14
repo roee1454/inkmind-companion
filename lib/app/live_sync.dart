@@ -5,7 +5,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import '../core/live/live_events.dart';
+import '../features/bot_cards/state/bot_cards_state.dart';
 import '../features/calendar/state/calendar_state.dart';
+import '../features/chats/state/bot_draft_state.dart';
 import '../features/customers/state/customers_state.dart';
 import '../features/notifications/state/notifications_state.dart';
 import '../features/onboarding/state/setup_checklist_state.dart';
@@ -23,13 +25,17 @@ final Map<String, List<ProviderOrFamily>> _byTable = {
   'payments': [paymentsProvider, projectFinanceProvider, projectDetailProvider, projectBoardProvider, customerOverviewProvider],
   'notifications': [notificationListProvider, unreadCountsProvider],
   'staff': [teamListProvider, calendarConnectionsProvider, setupChecklistProvider],
-  'settings': [studioProvider, policyProvider, projectPolicyProvider, botProvider, whatsappProvider, setupChecklistProvider],
+  'settings': [studioProvider, policyProvider, projectPolicyProvider, botProvider, customerBotProvider, whatsappProvider, setupChecklistProvider],
   'studio_closures': [closuresProvider, calendarDataProvider, holidaysProvider, setupChecklistProvider],
   'time_blocks': [calendarDataProvider],
   'faq': [faqProvider, setupChecklistProvider],
   'google_credentials': [calendarConnectionsProvider, calendarDataProvider, setupChecklistProvider],
   'waitlist_entries': [calendarDataProvider, projectBoardProvider],
   'conversations': [setupChecklistProvider],
+  'bot_turns': [botDraftProvider],
+  'booking_requests': [botCardsProvider],
+  'deposits': [botCardsProvider],
+  'health_forms': [botCardsProvider],
 };
 
 /// Everything a screen can show, for after a reconnect or when the app comes back to the front.

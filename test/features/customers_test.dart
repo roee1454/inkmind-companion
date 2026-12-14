@@ -87,11 +87,11 @@ void main() {
       final o = await repo().overview('cust-1');
       expect(o.projects.length, 2);
       expect(o.projects.first.stage, 'in_progress');
-      expect(o.payments.length, 4);
-      expect(o.totals.paid, 1250);
+      expect(o.payments.length, 5, reason: 'the project finance views, since the server has no overview route');
+      expect(o.totals.paid, 2250);
       expect(o.totals.due, 1100);
       expect(o.totals.awaitingVerification, 350);
-      final none = await repo().overview('cust-4');
+      final none = await repo().overview('cust-99');
       expect(none.projects, isEmpty);
       expect(none.totals.paid, 0);
     });

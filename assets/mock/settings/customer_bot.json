@@ -1,0 +1,63 @@
+{
+  "botEngine": "machines",
+  "botLevel": "supervised",
+  "botScheduleMode": "custom_hours",
+  "botActiveHours": [
+    {
+      "day": 0,
+      "start": "09:00",
+      "end": "20:00"
+    },
+    {
+      "day": 1,
+      "start": "09:00",
+      "end": "20:00"
+    },
+    {
+      "day": 2,
+      "start": "09:00",
+      "end": "20:00"
+    },
+    {
+      "day": 3,
+      "start": "09:00",
+      "end": "20:00"
+    },
+    {
+      "day": 4,
+      "start": "09:00",
+      "end": "20:00"
+    },
+    {
+      "day": 5,
+      "start": "09:00",
+      "end": "14:00"
+    }
+  ],
+  "staffApprovalBeforeHold": true,
+  "bookingHorizonDays": 90,
+  "holdHours": 48,
+  "holdReminderHours": [
+    12,
+    24
+  ],
+  "requestNudgeHours": 24,
+  "requestAbandonHours": 168,
+  "waitlistOfferMinutes": 120,
+  "waitlistExpiryDays": 60,
+  "staffIdleReminderHours": 4,
+  "proofReviewReminderHours": 4,
+  "depositConsultation": null,
+  "depositSession": 300,
+  "depositTouchUp": null,
+  "botTexts": {
+    "slotConfirmation": "רק מוודא שהבנתי נכון: {kind} עם {artist}, יום {weekday} {date} בשעה {time}. מאשר/ת?",
+    "depositNotice": "אחרי שנאשר את המועד תתבקש מקדמה של {deposit}.",
+    "healthFormRequest": "שריינתי לך את המועד. כדי לאשר אותו צריך למלא הצהרת בריאות קצרה: {link}",
+    "paymentDetails": "המקדמה היא {deposit}. אפשר לשלם כך: {paymentInstructions}. אחרי התשלום שלח/י כאן צילום של האישור.",
+    "bookingConfirmed": "התור נקבע! {kind} עם {artist}, יום {weekday} {date} בשעה {time}. נתראה!",
+    "holdReminder": "תזכורת: המועד שלך ביום {weekday} {date} עדיין משוריין, והוא ישתחרר בעוד {hoursLeft} שעות אם לא נשלים את מה שחסר.",
+    "holdExpired": "המועד שהיה משוריין לך ביום {weekday} {date} שוחרר, כי מה שחסר לא הושלם בזמן. אם תרצה/י, נמצא מועד חדש.",
+    "appointmentReminder": "תזכורת: נתראה ביום {weekday} {date} בשעה {time} עם {artist}."
+  }
+}

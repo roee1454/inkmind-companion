@@ -4,6 +4,7 @@ import 'package:inkmind_api/inkmind_api.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_providers.dart';
 import '../../../core/api/problem_mapper.dart';
+import 'customer_bot_models.dart';
 import 'settings_models.dart';
 
 /// Everything the settings pages ask the server. The pages never see the generated DTOs.
@@ -105,6 +106,47 @@ class SettingsRepository {
 
   static BotSettings _bot(AiSettingsDtoOutput s) =>
       BotSettings(enabled: s.aiEnabled, temperature: s.temperature.toDouble(), maxTokens: s.maxTokens, instructions: s.systemInstructions);
+
+  // ── customer bot (the new engine) ──
+
+  Future<CustomerBotSettings> customerBot() => guard(() async => _customerBot((await _settings.customerBotSettingsControllerGet()).data!));
+
+  /// [changes] holds only what changed, by the server's keys. A plain map: the generated client leaves out a null, and a
+  /// deposit is cleared by sending null. `botTexts` carries only the texts that changed.
+  Future<CustomerBotSettings> updateCustomerBot(Map<String, Object?> changes) => guard(() async {
+    final response = await _client.dio.patch<Object?>('/v1/settings/customer-bot', data: changes);
+    return _customerBot(CustomerBotSettingsDtoOutput.fromJson(Map<String, dynamic>.from(response.data! as Map)));
+  });
+
+  static CustomerBotSettings _customerBot(CustomerBotSettingsDtoOutput s) => CustomerBotSettings(
+    engine: fromWire(BotEngine.values, s.botEngine.value) ?? BotEngine.legacy,
+    level: fromWire(BotLevel.values, s.botLevel.value) ?? BotLevel.off,
+    scheduleMode: fromWire(BotScheduleMode.values, s.botScheduleMode.value) ?? BotScheduleMode.alwaysOn,
+    activeHours: [for (final w in s.botActiveHours) BotWindow(day: w.day, start: w.start, end: w.end)],
+    staffApprovalBeforeHold: s.staffApprovalBeforeHold,
+    bookingHorizonDays: s.bookingHorizonDays,
+    holdHours: s.holdHours,
+    holdReminderHours: s.holdReminderHours.toList(),
+    requestNudgeHours: s.requestNudgeHours,
+    requestAbandonHours: s.requestAbandonHours,
+    waitlistOfferMinutes: s.waitlistOfferMinutes,
+    waitlistExpiryDays: s.waitlistExpiryDays,
+    staffIdleReminderHours: s.staffIdleReminderHours,
+    proofReviewReminderHours: s.proofReviewReminderHours,
+    depositConsultation: s.depositConsultation,
+    depositSession: s.depositSession,
+    depositTouchUp: s.depositTouchUp,
+    texts: {
+      'slotConfirmation': s.botTexts.slotConfirmation,
+      'depositNotice': s.botTexts.depositNotice,
+      'healthFormRequest': s.botTexts.healthFormRequest,
+      'paymentDetails': s.botTexts.paymentDetails,
+      'bookingConfirmed': s.botTexts.bookingConfirmed,
+      'holdReminder': s.botTexts.holdReminder,
+      'holdExpired': s.botTexts.holdExpired,
+      'appointmentReminder': s.botTexts.appointmentReminder,
+    },
+  );
 
   // ── WhatsApp ──
 

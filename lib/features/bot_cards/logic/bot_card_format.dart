@@ -1,0 +1,79 @@
+import '../data/bot_card_models.dart';
+
+String botCardKindLabel(BotCardKind k) => switch (k) {
+  BotCardKind.estimate => 'הערכת מחיר',
+  BotCardKind.approval => 'אישור מועד',
+  BotCardKind.proof => 'אישור תשלום',
+  BotCardKind.healthForm => 'הצהרת בריאות',
+};
+
+/// What the card asks, in a line under its title.
+String botCardQuestion(BotCardKind k) => switch (k) {
+  BotCardKind.estimate => 'הלקוח מחכה להערכת מחיר וזמן.',
+  BotCardKind.approval => 'הלקוח בחר מועד. לאשר אותו?',
+  BotCardKind.proof => 'הלקוח שלח אישור תשלום מקדמה.',
+  BotCardKind.healthForm => 'הלקוח מילא הצהרת בריאות ויש בה משהו לבדוק.',
+};
+
+String botAppointmentKindLabel(String? kind) => switch (kind) {
+  'consultation' => 'פגישת ייעוץ',
+  'session' => 'קעקוע',
+  'touch_up' => 'טאצ׳אפ',
+  _ => 'פגישה',
+};
+
+String botCardActionLabel(BotCardAction a, BotCardKind k) => switch (a) {
+  BotCardAction.estimate => 'לשלוח הערכה',
+  BotCardAction.needsConsultation => 'צריך ייעוץ קודם',
+  BotCardAction.decline => 'לא לקחת את העבודה',
+  BotCardAction.approve => k == BotCardKind.healthForm ? 'לאשר את ההצהרה' : 'לאשר',
+  BotCardAction.proposeSlot => 'להציע מועד אחר',
+  BotCardAction.reject => switch (k) {
+    BotCardKind.approval => 'לדחות את המועד',
+    BotCardKind.proof => 'התשלום לא תקין',
+    _ => 'לדחות את ההצהרה',
+  },
+  BotCardAction.verify => 'לאשר תשלום',
+  BotCardAction.unrelated => 'לא קשור לתשלום',
+  BotCardAction.willTalk => 'אדבר איתו/ה',
+};
+
+String botRejectReasonLabel(BotRejectReason r) => switch (r) {
+  BotRejectReason.artistUnavailable => 'האמן/ית לא זמין/ה במועד הזה',
+  BotRejectReason.slotReserved => 'המועד כבר שמור',
+  BotRejectReason.needsMoreTime => 'העבודה צריכה יותר זמן מהמועד הזה',
+  BotRejectReason.other => 'סיבה אחרת (אכתוב ללקוח)',
+};
+
+/// "הרגע", "לפני 5 דקות", "לפני 3 שעות", "לפני יומיים".
+String botCardSince(DateTime since, DateTime now) {
+  final d = now.difference(since);
+  if (d.inMinutes < 1) return 'הרגע';
+  if (d.inMinutes < 60) return d.inMinutes == 1 ? 'לפני דקה' : 'לפני ${d.inMinutes} דקות';
+  if (d.inHours < 24) return d.inHours == 1 ? 'לפני שעה' : 'לפני ${d.inHours} שעות';
+  final days = d.inDays;
+  return days == 1 ? 'לפני יום' : days == 2 ? 'לפני יומיים' : 'לפני $days ימים';
+}
+
+String botSizeLabel(Object? size) => switch (size) {
+  'small' => 'קטן',
+  'medium' => 'בינוני',
+  'large' => 'גדול',
+  num n => '${n % 1 == 0 ? n.toInt() : n} ס״מ',
+  _ => '',
+};
+
+const _weekdays = ['שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת', 'ראשון'];
+
+/// "יום שני · 15.12", in the device's time.
+String botDayLabel(DateTime when) {
+  final l = when.toLocal();
+  return 'יום ${_weekdays[l.weekday - 1]} · ${l.day}.${l.month}';
+}
+
+/// "יום שני · 15.12 · 10:00" for a slot, in the device's time.
+String botSlotLabel(DateTime when) {
+  final l = when.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${botDayLabel(l)} · ${two(l.hour)}:${two(l.minute)}';
+}
