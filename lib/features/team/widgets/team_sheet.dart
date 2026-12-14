@@ -45,4 +45,4 @@ class TeamSheetFrame extends StatelessWidget {
 }
 
 Future<T?> showTeamSheet<T>(BuildContext context, WidgetBuilder builder) =>
-    showModalBottomSheet<T>(context: context, isScrollControlled: true, useSafeArea: true, constraints: sheetConstraints(context), builder: builder);
+    showModalBottomSheet<T>(context: context, useRootNavigator: true, isScrollControlled: true, useSafeArea: true, constraints: sheetConstraints(context), builder: builder);

@@ -151,6 +151,7 @@ Future<T?> showAppSheet<T>(
   final c = context.colors;
   return showModalBottomSheet<T>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     constraints: sheetConstraints(context),
@@ -265,7 +266,7 @@ Future<T?> showAppOptionsSheet<T>(
       children: [
         for (final o in options)
           Pressable(
-            onTap: () => Navigator.of(context).pop(o.value),
+            onTap: () => Navigator.of(context, rootNavigator: true).pop(o.value),
             borderRadius: Radii.md,
             semanticLabel: o.label,
             builder: (_, pressed) => Container(

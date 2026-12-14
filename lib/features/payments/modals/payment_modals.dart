@@ -15,6 +15,7 @@ import '../state/payments_state.dart';
 /// A project's money in a bottom sheet (phone).
 Future<void> showDebtSheet(BuildContext context, DebtRow debt) => showModalBottomSheet<void>(
   context: context,
+  useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   constraints: sheetConstraints(context),

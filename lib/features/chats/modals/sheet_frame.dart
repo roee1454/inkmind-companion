@@ -37,7 +37,7 @@ class SheetFrame extends StatelessWidget {
 }
 
 Future<T?> showSheet<T>(BuildContext context, Widget Function(BuildContext) builder) =>
-    showModalBottomSheet<T>(context: context, isScrollControlled: true, useSafeArea: true, constraints: sheetConstraints(context), builder: builder);
+    showModalBottomSheet<T>(context: context, useRootNavigator: true, isScrollControlled: true, useSafeArea: true, constraints: sheetConstraints(context), builder: builder);
 
 /// A label above a group of controls inside a sheet.
 class SheetLabel extends StatelessWidget {

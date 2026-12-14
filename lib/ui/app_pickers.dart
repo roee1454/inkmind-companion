@@ -325,6 +325,7 @@ Future<T?> showAppPickerSheet<T>(
 }) {
   return showModalBottomSheet<T>(
     context: context,
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     constraints: sheetConstraints(context),
