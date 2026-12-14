@@ -12,7 +12,8 @@ import '../logic/settings_format.dart';
 import '../state/settings_state.dart';
 import '../widgets/settings_frame.dart';
 
-Future<void> showClosureSheet(BuildContext context, {Closure? closure}) => showTeamSheet<void>(context, (_) => ClosureSheet(closure: closure));
+Future<void> showClosureSheet(BuildContext context, {Closure? closure}) =>
+    showTeamSheet<void>(context, (_) => ClosureSheet(closure: closure));
 
 /// Add a closed day, or change one: its date and the reason shown to clients. Whether it repeats every year is chosen when
 /// it is added, because the server does not let an existing closure change that.
@@ -28,7 +29,9 @@ class ClosureSheet extends ConsumerStatefulWidget {
 class _ClosureSheetState extends ConsumerState<ClosureSheet> {
   late DateTime? _date = widget.closure?.day;
   late bool _recurring = widget.closure?.isRecurring ?? false;
-  late final _reason = TextEditingController(text: widget.closure?.reason ?? '');
+  late final _reason = TextEditingController(
+    text: widget.closure?.reason ?? '',
+  );
   SubmitState _submit = const SubmitState();
 
   bool get _editing => widget.closure != null;
@@ -41,22 +44,42 @@ class _ClosureSheetState extends ConsumerState<ClosureSheet> {
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
-    final picked = await showAppDatePicker(context, initial: _date ?? now, firstYear: now.year, lastYear: now.year + 5, title: 'תאריך הסגירה');
-    if (picked != null) setState(() => _date = DateTime(picked.year, picked.month, picked.day));
+    final picked = await showAppDatePicker(
+      context,
+      initial: _date ?? now,
+      firstYear: now.year,
+      lastYear: now.year + 5,
+      title: 'תאריך הסגירה',
+    );
+    if (picked != null)
+      setState(() => _date = DateTime(picked.year, picked.month, picked.day));
   }
 
   Future<void> _save() async {
     final date = _date;
-    if (date == null) return setState(() => _submit = const SubmitState(fieldErrors: {'date': 'נא לבחור תאריך'}));
+    if (date == null)
+      return setState(
+        () => _submit = const SubmitState(
+          fieldErrors: {'date': 'נא לבחור תאריך'},
+        ),
+      );
     setState(() => _submit = const SubmitState(submitting: true));
     final section = ref.read(closuresProvider.notifier);
     final reason = _reason.text.trim();
     try {
       if (_editing) {
         final c = widget.closure!;
-        await section.edit(c.id, date: isoDate(date) == c.date ? null : isoDate(date), reason: reason == (c.reason ?? '') ? null : reason);
+        await section.edit(
+          c.id,
+          date: isoDate(date) == c.date ? null : isoDate(date),
+          reason: reason == (c.reason ?? '') ? null : reason,
+        );
       } else {
-        await section.add(date: isoDate(date), reason: reason.isEmpty ? null : reason, recurring: _recurring);
+        await section.add(
+          date: isoDate(date),
+          reason: reason.isEmpty ? null : reason,
+          recurring: _recurring,
+        );
       }
       if (!mounted) return;
       Navigator.of(context).pop();
@@ -71,7 +94,8 @@ class _ClosureSheetState extends ConsumerState<ClosureSheet> {
     final sure = await showAppDialog(
       context,
       title: 'מחיקת יום סגירה',
-      body: 'הסטודיו ייפתח שוב לתורים ב${c.isRecurring ? '-${dayMonth(c.day)} בכל שנה' : '־${closureDateLabel(c.day)}'}.',
+      body:
+          'הסטודיו ייפתח שוב לתורים ב${c.isRecurring ? '-${dayMonth(c.day)} בכל שנה' : '־${closureDateLabel(c.day)}'}.',
       confirmLabel: 'מחיקה',
       cancelLabel: 'ביטול',
       destructive: true,
@@ -98,7 +122,11 @@ class _ClosureSheetState extends ConsumerState<ClosureSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.lg,
         children: [
-          if (_submit.error != null) AppBanner(message: _submit.error!.message, tone: FeedbackTone.danger),
+          if (_submit.error != null)
+            AppBanner(
+              message: _submit.error!.message,
+              tone: FeedbackTone.danger,
+            ),
           AppSelectField(
             label: 'תאריך',
             hint: 'בחירת תאריך',
@@ -120,7 +148,8 @@ class _ClosureSheetState extends ConsumerState<ClosureSheet> {
           if (!_editing)
             SwitchRow(
               title: 'חוזר מדי שנה',
-              description: 'סגור באותו יום ובאותו חודש בכל שנה (למשל ראש השנה האזרחית).',
+              description:
+                  'סגור באותו יום ובאותו חודש בכל שנה (למשל ראש השנה האזרחית).',
               value: _recurring,
               onChanged: busy ? null : (v) => setState(() => _recurring = v),
             )
@@ -150,7 +179,8 @@ class _ClosureSheetState extends ConsumerState<ClosureSheet> {
   }
 }
 
-Future<void> showHolidaysSheet(BuildContext context) => showTeamSheet<void>(context, (_) => const HolidaysSheet());
+Future<void> showHolidaysSheet(BuildContext context) =>
+    showTeamSheet<void>(context, (_) => const HolidaysSheet());
 
 /// The Jewish holidays, each once whatever the year. Switching one on closes the studio on every day of it, in every year;
 /// switching it off opens the studio again. The change is made as the switch is flipped.
@@ -179,7 +209,12 @@ class _HolidaysSheetState extends ConsumerState<HolidaysSheet> {
       }
       if (!mounted) return;
       setState(() => _closed[h.key] = close);
-      AppToast.show(context, close ? 'הסטודיו יהיה סגור ב${h.hebrew} בכל שנה' : 'הסטודיו ייפתח שוב ב${h.hebrew}');
+      AppToast.show(
+        context,
+        close
+            ? 'הסטודיו יהיה סגור ב${h.hebrew} בכל שנה'
+            : 'הסטודיו ייפתח שוב ב${h.hebrew}',
+      );
     } on AppError catch (e) {
       if (mounted) AppToast.show(context, e.message, tone: FeedbackTone.danger);
     } finally {
@@ -199,14 +234,19 @@ class _HolidaysSheetState extends ConsumerState<HolidaysSheet> {
           ? AppEmptyState(
               icon: AppIcons.alertCircle,
               title: 'לא הצלחנו לטעון את החגים',
-              description: holidays.error is AppError ? (holidays.error! as AppError).message : 'נסו שוב בעוד רגע.',
+              description: holidays.error is AppError
+                  ? (holidays.error! as AppError).message
+                  : 'נסו שוב בעוד רגע.',
               actionLabel: 'ניסיון חוזר',
               onAction: () => ref.invalidate(holidaysProvider(_minor)),
             )
           : !holidays.hasValue
           ? Column(
               spacing: Space.md,
-              children: [for (var i = 0; i < 5; i++) const AppSkeleton(height: 44, radius: Radii.md)],
+              children: [
+                for (var i = 0; i < 5; i++)
+                  const AppSkeleton(height: 44, radius: Radii.md),
+              ],
             )
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -215,9 +255,12 @@ class _HolidaysSheetState extends ConsumerState<HolidaysSheet> {
                 for (final h in holidays.requireValue)
                   SwitchRow(
                     title: h.hebrew,
-                    description: '${closureDateLabel(h.day)}${h.days > 1 ? ' · ${h.days} ימים' : ''}',
+                    description:
+                        '${closureDateLabel(h.day)}${h.days > 1 ? ' · ${h.days} ימים' : ''}',
                     value: _closed[h.key] ?? h.closed,
-                    onChanged: _busy.contains(h.key) ? null : (v) => _toggle(h, v),
+                    onChanged: _busy.contains(h.key)
+                        ? null
+                        : (v) => _toggle(h, v),
                   ),
                 SwitchRow(
                   title: 'הצגת חגים קטנים וצומות',
@@ -225,16 +268,24 @@ class _HolidaysSheetState extends ConsumerState<HolidaysSheet> {
                   value: _minor,
                   onChanged: (v) => setState(() => _minor = v),
                 ),
-                Text('מקור רשימת החגים: Hebcal.com (CC BY).', style: AppText.caption.copyWith(color: c.textTertiary)),
+                Text(
+                  'מקור רשימת החגים: Hebcal.com (CC BY).',
+                  style: AppText.caption.copyWith(color: c.textTertiary),
+                ),
               ],
             ),
-      footer: SheetActions(primaryLabel: 'סיום', onPrimary: () => Navigator.of(context).pop()),
+      footer: SheetActions(
+        primaryLabel: 'סיום',
+        onPrimary: () => Navigator.of(context).pop(),
+      ),
     );
   }
 }
 
-Future<void> showHolidayClosureSheet(BuildContext context, HolidayClosure holiday) =>
-    showTeamSheet<void>(context, (_) => HolidayClosureSheet(holiday: holiday));
+Future<void> showHolidayClosureSheet(
+  BuildContext context,
+  HolidayClosure holiday,
+) => showTeamSheet<void>(context, (_) => HolidayClosureSheet(holiday: holiday));
 
 /// A holiday the studio is closed for every year: when it is next, and how to stop closing for it.
 class HolidayClosureSheet extends ConsumerStatefulWidget {
@@ -243,7 +294,8 @@ class HolidayClosureSheet extends ConsumerStatefulWidget {
   final HolidayClosure holiday;
 
   @override
-  ConsumerState<HolidayClosureSheet> createState() => _HolidayClosureSheetState();
+  ConsumerState<HolidayClosureSheet> createState() =>
+      _HolidayClosureSheetState();
 }
 
 class _HolidayClosureSheetState extends ConsumerState<HolidayClosureSheet> {
@@ -297,7 +349,10 @@ class _HolidayClosureSheetState extends ConsumerState<HolidayClosureSheet> {
           ),
         ],
       ),
-      footer: SheetActions(primaryLabel: 'סגירה', onPrimary: () => Navigator.of(context).pop()),
+      footer: SheetActions(
+        primaryLabel: 'סגירה',
+        onPrimary: () => Navigator.of(context).pop(),
+      ),
     );
   }
 }

@@ -23,7 +23,8 @@ class ProjectPolicyScreen extends ConsumerWidget {
         value: ref.watch(projectPolicyProvider),
         onRetry: ref.read(projectPolicyProvider.notifier).retry,
         skeleton: const FormSkeleton(fields: 5),
-        builder: (context, policy) => ProjectPolicyForm(policy: policy, canEdit: admin),
+        builder: (context, policy) =>
+            ProjectPolicyForm(policy: policy, canEdit: admin),
       ),
     );
   }
@@ -31,7 +32,15 @@ class ProjectPolicyScreen extends ConsumerWidget {
 
 /// A number the studio may leave open.
 class _Count {
-  const _Count(this.key, this.label, this.helper, this.unit, this.fallback, this.max, this.read);
+  const _Count(
+    this.key,
+    this.label,
+    this.helper,
+    this.unit,
+    this.fallback,
+    this.max,
+    this.read,
+  );
 
   final String key;
   final String label;
@@ -43,7 +52,15 @@ class _Count {
 }
 
 final _counts = [
-  _Count('healingPeriodDays', 'תקופת החלמה', 'כמה זמן לוקח לקעקוע להחלים, לפני שבודקים מה שלום הלקוח.', 'ימים', 21, 365, (p) => p.healingPeriodDays),
+  _Count(
+    'healingPeriodDays',
+    'תקופת החלמה',
+    'כמה זמן לוקח לקעקוע להחלים, לפני שבודקים מה שלום הלקוח.',
+    'ימים',
+    21,
+    365,
+    (p) => p.healingPeriodDays,
+  ),
   _Count(
     'consultationFollowupDays',
     'מעקב אחרי ייעוץ',
@@ -62,14 +79,34 @@ final _counts = [
     365,
     (p) => p.consultationLostAfterDays,
   ),
-  _Count('inquiryLostAfterDays', 'פנייה שנעלמה', 'אחרי כמה ימים בלי תשובה, פנייה חדשה נחשבת אבודה.', 'ימים', 7, 365, (p) => p.inquiryLostAfterDays),
-  _Count('dormantAfterMonths', 'לקוח רדום', 'אחרי כמה חודשים בלי פרויקט חדש, לקוח נחשב רדום.', 'חודשים', 12, 120, (p) => p.dormantAfterMonths),
+  _Count(
+    'inquiryLostAfterDays',
+    'פנייה שנעלמה',
+    'אחרי כמה ימים בלי תשובה, פנייה חדשה נחשבת אבודה.',
+    'ימים',
+    7,
+    365,
+    (p) => p.inquiryLostAfterDays,
+  ),
+  _Count(
+    'dormantAfterMonths',
+    'לקוח רדום',
+    'אחרי כמה חודשים בלי פרויקט חדש, לקוח נחשב רדום.',
+    'חודשים',
+    12,
+    120,
+    (p) => p.dormantAfterMonths,
+  ),
 ];
 
 const _undecided = Object();
 
 class ProjectPolicyForm extends ConsumerStatefulWidget {
-  const ProjectPolicyForm({super.key, required this.policy, required this.canEdit});
+  const ProjectPolicyForm({
+    super.key,
+    required this.policy,
+    required this.canEdit,
+  });
 
   final ProjectPolicy policy;
   final bool canEdit;
@@ -78,15 +115,23 @@ class ProjectPolicyForm extends ConsumerStatefulWidget {
   ConsumerState<ProjectPolicyForm> createState() => _ProjectPolicyFormState();
 }
 
-class _ProjectPolicyFormState extends ConsumerState<ProjectPolicyForm> with SubmitMixin {
+class _ProjectPolicyFormState extends ConsumerState<ProjectPolicyForm>
+    with SubmitMixin {
   late TouchUpPolicy? _touchUp = widget.policy.touchUpPolicy;
   late DepositApplication? _application = widget.policy.depositApplication;
   late DepositPerSession? _perSession = widget.policy.depositPerSession;
   late PostProjectFeedback? _feedback = widget.policy.postProjectFeedback;
-  late final _touchUpDays = TextEditingController(text: widget.policy.touchUpFreeDays?.toString() ?? '');
-  late final _easyLink = TextEditingController(text: widget.policy.easyReviewLink ?? '');
+  late final _touchUpDays = TextEditingController(
+    text: widget.policy.touchUpFreeDays?.toString() ?? '',
+  );
+  late final _easyLink = TextEditingController(
+    text: widget.policy.easyReviewLink ?? '',
+  );
   late final Map<String, TextEditingController> _numbers = {
-    for (final n in _counts) n.key: TextEditingController(text: n.read(widget.policy)?.toString() ?? ''),
+    for (final n in _counts)
+      n.key: TextEditingController(
+        text: n.read(widget.policy)?.toString() ?? '',
+      ),
   };
 
   @override
@@ -106,27 +151,40 @@ class _ProjectPolicyFormState extends ConsumerState<ProjectPolicyForm> with Subm
   /// What differs from what the server holds; a cleared field is a null (back to the default).
   Map<String, Object?> get _changes => {
     if (_touchUp != _saved.touchUpPolicy) 'touchUpPolicy': _touchUp?.wire,
-    if (_touchUp == TouchUpPolicy.freeWithinDays && _int(_touchUpDays) != _saved.touchUpFreeDays) 'touchUpFreeDays': _int(_touchUpDays),
-    if (_application != _saved.depositApplication) 'depositApplication': _application?.wire,
-    if (_perSession != _saved.depositPerSession) 'depositPerSession': _perSession?.wire,
+    if (_touchUp == TouchUpPolicy.freeWithinDays &&
+        _int(_touchUpDays) != _saved.touchUpFreeDays)
+      'touchUpFreeDays': _int(_touchUpDays),
+    if (_application != _saved.depositApplication)
+      'depositApplication': _application?.wire,
+    if (_perSession != _saved.depositPerSession)
+      'depositPerSession': _perSession?.wire,
     for (final n in _counts)
-      if (_int(_numbers[n.key]!) != n.read(_saved)) n.key: _int(_numbers[n.key]!),
-    if (_feedback != _saved.postProjectFeedback) 'postProjectFeedback': _feedback?.wire,
-    if ((_easyLink.text.trim().isEmpty ? null : _easyLink.text.trim()) != _saved.easyReviewLink)
-      'easyReviewLink': _easyLink.text.trim().isEmpty ? null : _easyLink.text.trim(),
+      if (_int(_numbers[n.key]!) != n.read(_saved))
+        n.key: _int(_numbers[n.key]!),
+    if (_feedback != _saved.postProjectFeedback)
+      'postProjectFeedback': _feedback?.wire,
+    if ((_easyLink.text.trim().isEmpty ? null : _easyLink.text.trim()) !=
+        _saved.easyReviewLink)
+      'easyReviewLink': _easyLink.text.trim().isEmpty
+          ? null
+          : _easyLink.text.trim(),
   };
 
   String? _checkNumber(TextEditingController c, int max) {
     final text = c.text.trim();
     if (text.isEmpty) return null;
     final n = int.tryParse(text);
-    return n == null || n < 1 || n > max ? 'נא להזין מספר בין 1 ל-$max, או להשאיר ריק' : null;
+    return n == null || n < 1 || n > max
+        ? 'נא להזין מספר בין 1 ל-$max, או להשאיר ריק'
+        : null;
   }
 
   Future<void> _save() => send(
     {
       if (_touchUp == TouchUpPolicy.freeWithinDays)
-        'touchUpFreeDays': _touchUpDays.text.trim().isEmpty ? 'נא להזין עד כמה ימים התיקון חינם' : _checkNumber(_touchUpDays, 365),
+        'touchUpFreeDays': _touchUpDays.text.trim().isEmpty
+            ? 'נא להזין עד כמה ימים התיקון חינם'
+            : _checkNumber(_touchUpDays, 365),
       for (final n in _counts) n.key: _checkNumber(_numbers[n.key]!, n.max),
       'easyReviewLink': linkCheck(_easyLink.text),
     },
@@ -151,8 +209,12 @@ class _ProjectPolicyFormState extends ConsumerState<ProjectPolicyForm> with Subm
     helper: helper,
     enabled: widget.canEdit && !busy,
     value: value ?? _undecided,
-    options: [AppOption<Object>(_undecided, undecidedLabel), for (final v in values) AppOption<Object>(v, labelOf(v))],
-    onChanged: (v) => setState(() => onChanged(identical(v, _undecided) ? null : v as T)),
+    options: [
+      AppOption<Object>(_undecided, undecidedLabel),
+      for (final v in values) AppOption<Object>(v, labelOf(v)),
+    ],
+    onChanged: (v) =>
+        setState(() => onChanged(identical(v, _undecided) ? null : v as T)),
   );
 
   Widget _number(_Count n, bool enabled) => AppTextField(
@@ -163,7 +225,10 @@ class _ProjectPolicyFormState extends ConsumerState<ProjectPolicyForm> with Subm
     enabled: enabled,
     ltr: true,
     keyboardType: TextInputType.number,
-    trailing: Text(n.unit, style: AppText.bodyMedium.copyWith(color: context.colors.textSecondary)),
+    trailing: Text(
+      n.unit,
+      style: AppText.bodyMedium.copyWith(color: context.colors.textSecondary),
+    ),
     errorText: fieldError(n.key),
     onChanged: (_) {
       clearError(n.key);
@@ -204,7 +269,12 @@ class _ProjectPolicyFormState extends ConsumerState<ProjectPolicyForm> with Subm
                 enabled: enabled,
                 ltr: true,
                 keyboardType: TextInputType.number,
-                trailing: Text('ימים', style: AppText.bodyMedium.copyWith(color: context.colors.textSecondary)),
+                trailing: Text(
+                  'ימים',
+                  style: AppText.bodyMedium.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
+                ),
                 errorText: fieldError('touchUpFreeDays'),
                 onChanged: (_) {
                   clearError('touchUpFreeDays');
@@ -221,7 +291,9 @@ class _ProjectPolicyFormState extends ConsumerState<ProjectPolicyForm> with Subm
               title: 'המקדמה יורדת מ…',
               undecidedLabel: 'ברירת מחדל (מהמפגש הראשון)',
               values: DepositApplication.values,
-              labelOf: (v) => v == DepositApplication.firstSession ? 'מהמפגש הראשון' : 'מהמפגש האחרון',
+              labelOf: (v) => v == DepositApplication.firstSession
+                  ? 'מהמפגש הראשון'
+                  : 'מהמפגש האחרון',
               value: _application,
               onChanged: (v) => _application = v,
             ),
@@ -230,13 +302,18 @@ class _ProjectPolicyFormState extends ConsumerState<ProjectPolicyForm> with Subm
               title: 'מקדמה בכל מפגש',
               undecidedLabel: 'ברירת מחדל (נדרשת בכל מפגש)',
               values: DepositPerSession.values,
-              labelOf: (v) => v == DepositPerSession.required ? 'נדרשת בכל מפגש' : 'לא נדרשת בכל מפגש',
+              labelOf: (v) => v == DepositPerSession.required
+                  ? 'נדרשת בכל מפגש'
+                  : 'לא נדרשת בכל מפגש',
               value: _perSession,
               onChanged: (v) => _perSession = v,
             ),
           ],
         ),
-        FormSection(title: 'החלמה ומעקב', children: [for (final n in _counts) _number(n, enabled)]),
+        FormSection(
+          title: 'החלמה ומעקב',
+          children: [for (final n in _counts) _number(n, enabled)],
+        ),
         FormSection(
           title: 'אחרי הפרויקט',
           children: [
@@ -245,7 +322,9 @@ class _ProjectPolicyFormState extends ConsumerState<ProjectPolicyForm> with Subm
               title: 'איך מבקשים משוב',
               undecidedLabel: 'ברירת מחדל (קישורי ביקורת)',
               values: PostProjectFeedback.values,
-              labelOf: (v) => v == PostProjectFeedback.reviewLinks ? 'שולחים קישורי ביקורת' : 'קודם דירוג, ואז ביקורת',
+              labelOf: (v) => v == PostProjectFeedback.reviewLinks
+                  ? 'שולחים קישורי ביקורת'
+                  : 'קודם דירוג, ואז ביקורת',
               value: _feedback,
               onChanged: (v) => _feedback = v,
             ),

@@ -14,7 +14,14 @@ import '../settings_paths.dart';
 /// from, or go to the settings list when it was opened by address. A page that is a destination of the navigation
 /// (closures, FAQ) passes `showBack: false`, like every other page of the navigation.
 class SettingsPageFrame extends StatelessWidget {
-  const SettingsPageFrame({super.key, required this.title, required this.body, this.actions = const [], this.showBack = true, this.notice});
+  const SettingsPageFrame({
+    super.key,
+    required this.title,
+    required this.body,
+    this.actions = const [],
+    this.showBack = true,
+    this.notice,
+  });
 
   final String title;
   final Widget body;
@@ -38,7 +45,9 @@ class SettingsPageFrame extends StatelessWidget {
           AppTopBar(
             maxWidth: 720,
             notice: notice,
-            onBack: showBack ? () => goBack(context, fallback: SettingsPaths.home) : null,
+            onBack: showBack
+                ? () => goBack(context, fallback: SettingsPaths.home)
+                : null,
             tabs: [AppTabData(title)],
             index: 0,
             onChanged: (_) {},
@@ -47,7 +56,10 @@ class SettingsPageFrame extends StatelessWidget {
           Expanded(
             child: Align(
               alignment: Alignment.topCenter,
-              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: UnderTopBar(child: body)),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: UnderTopBar(child: body),
+              ),
             ),
           ),
         ],
@@ -60,7 +72,14 @@ class SettingsPageFrame extends StatelessWidget {
 /// saves), so a long form never makes you scroll to the bottom to find "save", and a page nobody has touched carries no dead
 /// button. Without [onSave] (a page the viewer may only read) there is no bar, and the page says why at its top.
 class SettingsForm extends StatelessWidget {
-  const SettingsForm({super.key, required this.children, this.onSave, this.dirty = false, this.busy = false, this.readOnly = false});
+  const SettingsForm({
+    super.key,
+    required this.children,
+    this.onSave,
+    this.dirty = false,
+    this.busy = false,
+    this.readOnly = false,
+  });
 
   final List<Widget> children;
   final VoidCallback? onSave;
@@ -79,8 +98,17 @@ class SettingsForm extends StatelessWidget {
         Expanded(
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xxl),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.lg, children: [if (readOnly) const ReadOnlyNotice(), ...children]),
+            padding: EdgeInsets.fromLTRB(
+              Space.lg,
+              Space.lg,
+              Space.lg,
+              Space.xxl,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.lg,
+              children: [if (readOnly) const ReadOnlyNotice(), ...children],
+            ),
           ),
         ),
         AnimatedSize(
@@ -97,7 +125,11 @@ class SettingsForm extends StatelessWidget {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(Space.md),
-                      child: SaveButton(dirty: dirty, busy: busy, onSave: onSave!),
+                      child: SaveButton(
+                        dirty: dirty,
+                        busy: busy,
+                        onSave: onSave!,
+                      ),
                     ),
                   )
                 : null,
@@ -159,7 +191,9 @@ class SectionView<T> extends StatelessWidget {
           child: AppEmptyState(
             icon: AppIcons.alertCircle,
             title: errorTitle,
-            description: network ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.' : 'יש בעיה בחיבור לשרת. נסו שוב.',
+            description: network
+                ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.'
+                : 'יש בעיה בחיבור לשרת. נסו שוב.',
             actionLabel: 'ניסיון חוזר',
             onAction: onRetry,
           ),
@@ -203,7 +237,10 @@ class ReadOnlyNotice extends StatelessWidget {
   const ReadOnlyNotice({super.key});
 
   @override
-  Widget build(BuildContext context) => const AppBanner(message: 'רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.', tone: FeedbackTone.neutral);
+  Widget build(BuildContext context) => const AppBanner(
+    message: 'רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.',
+    tone: FeedbackTone.neutral,
+  );
 }
 
 /// The surface everything on a settings page sits on: a rounded, outlined panel.
@@ -218,13 +255,21 @@ BoxDecoration settingsPanel(BuildContext context) {
 
 /// One panel with its content padded: the status of a thing, a fact, a switch.
 class SettingsCard extends StatelessWidget {
-  const SettingsCard({super.key, required this.child, this.padding = const EdgeInsets.all(Space.lg)});
+  const SettingsCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(Space.lg),
+  });
 
   final Widget child;
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(BuildContext context) => Container(padding: padding, decoration: settingsPanel(context), child: child);
+  Widget build(BuildContext context) => Container(
+    padding: padding,
+    decoration: settingsPanel(context),
+    child: child,
+  );
 }
 
 /// Rows grouped under a small heading in one inset panel, with a hairline between them. [inset] pads rows that are not list
@@ -272,7 +317,9 @@ class SettingsGroup extends StatelessWidget {
                     if (i > 0) Container(height: 1, color: c.borderDefault),
                     inset
                         ? Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Space.lg,
+                            ),
                             child: children[i],
                           )
                         : children[i],
@@ -283,8 +330,16 @@ class SettingsGroup extends StatelessWidget {
           ),
           if (footer != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.xs, 0),
-              child: Text(footer!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+              padding: const EdgeInsets.fromLTRB(
+                Space.xs,
+                Space.sm,
+                Space.xs,
+                0,
+              ),
+              child: Text(
+                footer!,
+                style: AppText.bodySmall.copyWith(color: c.textSecondary),
+              ),
             ),
         ],
       ),
@@ -294,7 +349,15 @@ class SettingsGroup extends StatelessWidget {
 
 /// A row of the settings list: an icon, the name, a line under it and, on the far side, the state of that setting.
 class SettingsNavRow extends StatelessWidget {
-  const SettingsNavRow({super.key, this.icon, this.leading, required this.title, this.subtitle, this.status, this.onTap});
+  const SettingsNavRow({
+    super.key,
+    this.icon,
+    this.leading,
+    required this.title,
+    this.subtitle,
+    this.status,
+    this.onTap,
+  });
 
   final IconData? icon;
 
@@ -309,7 +372,10 @@ class SettingsNavRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    assert(icon != null || leading != null, 'SettingsNavRow needs an icon or a leading widget');
+    assert(
+      icon != null || leading != null,
+      'SettingsNavRow needs an icon or a leading widget',
+    );
     final c = context.colors;
     return AppListRow(
       title: title,
@@ -344,7 +410,10 @@ class SettingsStateText extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Text(label, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary));
+  Widget build(BuildContext context) => Text(
+    label,
+    style: AppText.bodySmall.copyWith(color: context.colors.textSecondary),
+  );
 }
 
 /// A grey placeholder where a row's badge will be.
@@ -352,7 +421,8 @@ class StatusSkeleton extends StatelessWidget {
   const StatusSkeleton({super.key});
 
   @override
-  Widget build(BuildContext context) => const AppSkeleton(width: 56, height: 24, radius: Radii.full);
+  Widget build(BuildContext context) =>
+      const AppSkeleton(width: 56, height: 24, radius: Radii.full);
 }
 
 /// Latin text (links, ids, phone numbers) inside a right-to-left page: it reads left to right and stays on one line.
@@ -369,7 +439,9 @@ class LtrText extends StatelessWidget {
       text,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: style ?? AppText.labelLarge.copyWith(color: context.colors.textPrimary),
+      style:
+          style ??
+          AppText.labelLarge.copyWith(color: context.colors.textPrimary),
     ),
   );
 }
@@ -414,7 +486,12 @@ class ChoiceField<T> extends StatelessWidget {
       onTap: !enabled
           ? null
           : () async {
-              final picked = await showAppOptionsSheet<T>(context, title: title, options: options, selected: value);
+              final picked = await showAppOptionsSheet<T>(
+                context,
+                title: title,
+                options: options,
+                selected: value,
+              );
               if (picked != null && picked != value) onChanged(picked);
             },
     );
@@ -423,7 +500,13 @@ class ChoiceField<T> extends StatelessWidget {
 
 /// "Switch + what it does": one panel, the switch at its end.
 class SwitchRow extends StatelessWidget {
-  const SwitchRow({super.key, required this.title, required this.description, required this.value, required this.onChanged});
+  const SwitchRow({
+    super.key,
+    required this.title,
+    required this.description,
+    required this.value,
+    required this.onChanged,
+  });
 
   final String title;
   final String description;
@@ -434,15 +517,24 @@ class SwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return SettingsCard(
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.lg,
+        vertical: Space.md,
+      ),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                Text(description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                Text(
+                  title,
+                  style: AppText.labelLarge.copyWith(color: c.textPrimary),
+                ),
+                Text(
+                  description,
+                  style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                ),
               ],
             ),
           ),
@@ -456,7 +548,13 @@ class SwitchRow extends StatelessWidget {
 
 /// The save button of a form page, in the bar under the fields.
 class SaveButton extends StatelessWidget {
-  const SaveButton({super.key, required this.dirty, required this.busy, required this.onSave, this.label = 'שמירה'});
+  const SaveButton({
+    super.key,
+    required this.dirty,
+    required this.busy,
+    required this.onSave,
+    this.label = 'שמירה',
+  });
 
   final bool dirty;
   final bool busy;
@@ -464,5 +562,10 @@ class SaveButton extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => AppButton(label: busy ? 'שומרים…' : label, expand: true, loading: busy, onPressed: dirty && !busy ? onSave : null);
+  Widget build(BuildContext context) => AppButton(
+    label: busy ? 'שומרים…' : label,
+    expand: true,
+    loading: busy,
+    onPressed: dirty && !busy ? onSave : null,
+  );
 }

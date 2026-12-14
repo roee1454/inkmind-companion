@@ -10,7 +10,12 @@ import '../data/settings_repository.dart';
 
 /// Who is looking: admins (owners and admins) may change settings, an artist may only read them.
 class SettingsViewer {
-  const SettingsViewer({required this.id, required this.name, required this.email, required this.role});
+  const SettingsViewer({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.role,
+  });
 
   final String? id;
   final String? name;
@@ -23,7 +28,8 @@ class SettingsViewer {
 
 final settingsViewerProvider = Provider<SettingsViewer>((ref) {
   final session = ref.watch(sessionProvider);
-  if (session is! SignedIn) return const SettingsViewer(id: null, name: null, email: null, role: null);
+  if (session is! SignedIn)
+    return const SettingsViewer(id: null, name: null, email: null, role: null);
   final s = session.staff;
   return SettingsViewer(id: s.id, name: s.name, email: s.email, role: s.role);
 });
@@ -62,7 +68,9 @@ abstract class SettingsSection<T> extends AsyncNotifier<T> {
 }
 
 // A failed first load shows its own retry button, so Riverpod must not keep retrying behind it.
-AsyncNotifierProvider<N, T> _section<N extends SettingsSection<T>, T>(N Function() create) => AsyncNotifierProvider<N, T>(create, retry: (_, _) => null);
+AsyncNotifierProvider<N, T> _section<N extends SettingsSection<T>, T>(
+  N Function() create,
+) => AsyncNotifierProvider<N, T>(create, retry: (_, _) => null);
 
 class StudioSection extends SettingsSection<StudioInfo> {
   @override
@@ -102,14 +110,16 @@ class ProjectPolicySection extends SettingsSection<ProjectPolicy> {
   @override
   Future<ProjectPolicy> load() => repo.projectPolicy();
 
-  Future<void> save(Map<String, Object?> changes) async => put(await repo.updateProjectPolicy(changes));
+  Future<void> save(Map<String, Object?> changes) async =>
+      put(await repo.updateProjectPolicy(changes));
 }
 
 class BotSection extends SettingsSection<BotSettings> {
   @override
   Future<BotSettings> load() => repo.bot();
 
-  Future<void> save(Map<String, Object?> changes) async => put(await repo.updateBot(changes));
+  Future<void> save(Map<String, Object?> changes) async =>
+      put(await repo.updateBot(changes));
 }
 
 /// The new bot engine's settings (the "בוט לקוחות" page).
@@ -117,15 +127,18 @@ class CustomerBotSection extends SettingsSection<CustomerBotSettings> {
   @override
   Future<CustomerBotSettings> load() => repo.customerBot();
 
-  Future<void> save(Map<String, Object?> changes) async => put(await repo.updateCustomerBot(changes));
+  Future<void> save(Map<String, Object?> changes) async =>
+      put(await repo.updateCustomerBot(changes));
 }
 
 class WhatsAppSection extends SettingsSection<WhatsAppOverview> {
   @override
-  Future<WhatsAppOverview> load() => repo.whatsapp(admin: ref.read(settingsViewerProvider).isAdmin);
+  Future<WhatsAppOverview> load() =>
+      repo.whatsapp(admin: ref.read(settingsViewerProvider).isAdmin);
 }
 
-class CalendarConnectionsSection extends SettingsSection<List<CalendarConnection>> {
+class CalendarConnectionsSection
+    extends SettingsSection<List<CalendarConnection>> {
   @override
   Future<List<CalendarConnection>> load() => repo.calendarConnections();
 }
@@ -134,15 +147,24 @@ class ClosuresSection extends SettingsSection<List<Closure>> {
   @override
   Future<List<Closure>> load() async => _byDate(await repo.closures());
 
-  static List<Closure> _byDate(List<Closure> l) => [...l]..sort((a, b) => a.date.compareTo(b.date));
+  static List<Closure> _byDate(List<Closure> l) =>
+      [...l]..sort((a, b) => a.date.compareTo(b.date));
 
   void _change(List<Closure> Function(List<Closure>) f) {
     final now = state.value;
     if (now != null) state = AsyncData(_byDate(f(now)));
   }
 
-  Future<void> add({required String date, String? reason, required bool recurring}) async {
-    final created = await repo.addClosure(date: date, reason: reason, recurring: recurring);
+  Future<void> add({
+    required String date,
+    String? reason,
+    required bool recurring,
+  }) async {
+    final created = await repo.addClosure(
+      date: date,
+      reason: reason,
+      recurring: recurring,
+    );
     _change((l) => [...l, created]);
   }
 
@@ -193,7 +215,11 @@ class FaqSection extends SettingsSection<List<FaqEntry>> {
     _change((l) => [...l, created]);
   }
 
-  Future<void> edit(String id, {required String question, required String answer}) async {
+  Future<void> edit(
+    String id, {
+    required String question,
+    required String answer,
+  }) async {
     final saved = await repo.updateFaq(id, question: question, answer: answer);
     _change((l) => [for (final f in l) f.id == id ? saved : f]);
   }
@@ -211,20 +237,38 @@ class FaqSection extends SettingsSection<List<FaqEntry>> {
 
 final studioProvider = _section<StudioSection, StudioInfo>(StudioSection.new);
 final policyProvider = _section<PolicySection, StudioPolicy>(PolicySection.new);
-final projectPolicyProvider = _section<ProjectPolicySection, ProjectPolicy>(ProjectPolicySection.new);
+final projectPolicyProvider = _section<ProjectPolicySection, ProjectPolicy>(
+  ProjectPolicySection.new,
+);
 final botProvider = _section<BotSection, BotSettings>(BotSection.new);
-final customerBotProvider = _section<CustomerBotSection, CustomerBotSettings>(CustomerBotSection.new);
-final whatsappProvider = _section<WhatsAppSection, WhatsAppOverview>(WhatsAppSection.new);
-final calendarConnectionsProvider = _section<CalendarConnectionsSection, List<CalendarConnection>>(CalendarConnectionsSection.new);
-final closuresProvider = _section<ClosuresSection, List<Closure>>(ClosuresSection.new);
+final customerBotProvider = _section<CustomerBotSection, CustomerBotSettings>(
+  CustomerBotSection.new,
+);
+final whatsappProvider = _section<WhatsAppSection, WhatsAppOverview>(
+  WhatsAppSection.new,
+);
+final calendarConnectionsProvider =
+    _section<CalendarConnectionsSection, List<CalendarConnection>>(
+      CalendarConnectionsSection.new,
+    );
+final closuresProvider = _section<ClosuresSection, List<Closure>>(
+  ClosuresSection.new,
+);
+
 /// The signed-in member's access tokens, newest first.
 class AccessTokensSection extends SettingsSection<List<AccessToken>> {
   @override
   Future<List<AccessToken>> load() => repo.accessTokens();
 
   /// Makes a token and puts it at the top of the list; the caller shows the secret once.
-  Future<CreatedAccessToken> create({required String name, int? expiresInDays}) async {
-    final created = await repo.createAccessToken(name: name, expiresInDays: expiresInDays);
+  Future<CreatedAccessToken> create({
+    required String name,
+    int? expiresInDays,
+  }) async {
+    final created = await repo.createAccessToken(
+      name: name,
+      expiresInDays: expiresInDays,
+    );
     put([created.token, ...?state.value]);
     return created;
   }
@@ -235,12 +279,15 @@ class AccessTokensSection extends SettingsSection<List<AccessToken>> {
   }
 }
 
-final accessTokensProvider = _section<AccessTokensSection, List<AccessToken>>(AccessTokensSection.new);
+final accessTokensProvider = _section<AccessTokensSection, List<AccessToken>>(
+  AccessTokensSection.new,
+);
 final faqProvider = _section<FaqSection, List<FaqEntry>>(FaqSection.new);
 
 /// The holiday list is fetched when the sheet opens and dropped when it closes. The flag asks for the minor holidays and fasts too.
 final holidaysProvider = FutureProvider.autoDispose.family<List<Holiday>, bool>(
-  (ref, includeMinor) => ref.read(settingsRepositoryProvider).holidays(includeMinor: includeMinor),
+  (ref, includeMinor) =>
+      ref.read(settingsRepositoryProvider).holidays(includeMinor: includeMinor),
   retry: (_, _) => null,
 );
 
@@ -264,11 +311,20 @@ class CalendarLink extends Notifier<CalendarLinkState> {
     if (me == null) return;
     state = const CalendarLinkState(status: CalendarLinkStatus.waiting);
     try {
-      final url = await ref.read(settingsRepositoryProvider).calendarAuthUrl(me);
+      final url = await ref
+          .read(settingsRepositoryProvider)
+          .calendarAuthUrl(me);
       final opened = await ref.read(urlOpenerProvider).open(Uri.parse(url));
-      if (!opened) state = const CalendarLinkState(status: CalendarLinkStatus.failed, error: 'לא הצלחנו לפתוח את חלון גוגל. נסו שוב.');
+      if (!opened)
+        state = const CalendarLinkState(
+          status: CalendarLinkStatus.failed,
+          error: 'לא הצלחנו לפתוח את חלון גוגל. נסו שוב.',
+        );
     } on AppError catch (e) {
-      state = CalendarLinkState(status: CalendarLinkStatus.failed, error: e.message);
+      state = CalendarLinkState(
+        status: CalendarLinkStatus.failed,
+        error: e.message,
+      );
     }
   }
 
@@ -276,8 +332,14 @@ class CalendarLink extends Notifier<CalendarLinkState> {
   Future<void> check() async {
     final me = ref.read(settingsViewerProvider).id;
     await ref.read(calendarConnectionsProvider.notifier).refresh();
-    final connected = ref.read(calendarConnectionsProvider).value?.any((c) => c.staffId == me) ?? false;
-    if (connected || state.status == CalendarLinkStatus.waiting) state = const CalendarLinkState();
+    final connected =
+        ref
+            .read(calendarConnectionsProvider)
+            .value
+            ?.any((c) => c.staffId == me) ??
+        false;
+    if (connected || state.status == CalendarLinkStatus.waiting)
+      state = const CalendarLinkState();
   }
 
   /// Unlinks [staffId] (the member's own calendar, or anyone's for an admin) and reloads who is connected.
@@ -287,4 +349,6 @@ class CalendarLink extends Notifier<CalendarLinkState> {
   }
 }
 
-final calendarLinkProvider = NotifierProvider<CalendarLink, CalendarLinkState>(CalendarLink.new);
+final calendarLinkProvider = NotifierProvider<CalendarLink, CalendarLinkState>(
+  CalendarLink.new,
+);

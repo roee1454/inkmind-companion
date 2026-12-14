@@ -13,14 +13,31 @@ void main() {
     const url = 'https://api.example.com/v1/mcp';
 
     test('each assistant gets the bearer header on the MCP address, with its own command', () {
-      expect(connectCommand(AiAgent.claude, url: url, token: 'ink_x'), 'claude mcp add --transport http inkmind $url --header "Authorization: Bearer ink_x"');
-      expect(connectCommand(AiAgent.gemini, url: url, token: 'ink_x'), 'gemini mcp add --transport http --header "Authorization: Bearer ink_x" inkmind $url');
-      expect(connectCommand(AiAgent.chatgpt, url: url, token: 'ink_x'), contains('codex mcp add inkmind --url $url --bearer-token-env-var INKMIND_TOKEN'));
-      expect(connectCommand(AiAgent.chatgpt, url: url, token: 'ink_x'), startsWith('export INKMIND_TOKEN=ink_x\n'));
+      expect(
+        connectCommand(AiAgent.claude, url: url, token: 'ink_x'),
+        'claude mcp add --transport http inkmind $url --header "Authorization: Bearer ink_x"',
+      );
+      expect(
+        connectCommand(AiAgent.gemini, url: url, token: 'ink_x'),
+        'gemini mcp add --transport http --header "Authorization: Bearer ink_x" inkmind $url',
+      );
+      expect(
+        connectCommand(AiAgent.chatgpt, url: url, token: 'ink_x'),
+        contains(
+          'codex mcp add inkmind --url $url --bearer-token-env-var INKMIND_TOKEN',
+        ),
+      );
+      expect(
+        connectCommand(AiAgent.chatgpt, url: url, token: 'ink_x'),
+        startsWith('export INKMIND_TOKEN=ink_x\n'),
+      );
     });
 
     test('the generic option is the plain address and header, to paste into any MCP client', () {
-      expect(connectCommand(AiAgent.other, url: url, token: 'ink_x'), 'URL: $url\nAuthorization: Bearer ink_x');
+      expect(
+        connectCommand(AiAgent.other, url: url, token: 'ink_x'),
+        'URL: $url\nAuthorization: Bearer ink_x',
+      );
       expect(AiAgent.other.label, 'אחר');
     });
 
@@ -37,25 +54,44 @@ void main() {
     });
 
     test('an access is named after the assistant and the day', () {
-      expect(AiAgent.claude.tokenName(DateTime(2026, 12, 13)), 'Claude · 13.12.26');
+      expect(
+        AiAgent.claude.tokenName(DateTime(2026, 12, 13)),
+        'Claude · 13.12.26',
+      );
     });
   });
 
   group('access token states', () {
     final now = DateTime(2026, 12, 13);
-    AccessToken token({DateTime? expires, DateTime? revoked}) => AccessToken(id: 'a', name: 'n', prefix: 'ink_', createdAt: now, expiresAt: expires, revokedAt: revoked);
+    AccessToken token({DateTime? expires, DateTime? revoked}) => AccessToken(
+      id: 'a',
+      name: 'n',
+      prefix: 'ink_',
+      createdAt: now,
+      expiresAt: expires,
+      revokedAt: revoked,
+    );
 
     test('works until it is revoked or past its expiry', () {
       expect(token().isActive(now), isTrue);
-      expect(token(expires: now.add(const Duration(days: 1))).isActive(now), isTrue);
+      expect(
+        token(expires: now.add(const Duration(days: 1))).isActive(now),
+        isTrue,
+      );
       expect(token(expires: now).isActive(now), isFalse);
       expect(token(revoked: now).isActive(now), isFalse);
     });
   });
 
   group('AI connections page', () {
-    testWidgets('an admin sees the four assistants and the empty state', (tester) async {
-      await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.ai);
+    testWidgets('an admin sees the four assistants and the empty state', (
+      tester,
+    ) async {
+      await pumpSettings(
+        tester,
+        FakeSettingsRepository(),
+        at: SettingsPaths.ai,
+      );
       expect(find.text('Claude'), findsOneWidget);
       expect(find.text('ChatGPT'), findsOneWidget);
       expect(find.text('Gemini'), findsOneWidget);
@@ -63,31 +99,57 @@ void main() {
       expect(find.textContaining('עוד לא חיברתם עוזר'), findsOneWidget);
     });
 
-    testWidgets('connecting makes an access once, shows the command, and copies it', (tester) async {
-      final repo = FakeSettingsRepository();
-      String? copied;
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
-        if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
-        return null;
-      });
-      addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-      await pumpSettings(tester, repo, at: SettingsPaths.ai);
-      await tester.tap(find.text('Claude'));
-      await settleSettings(tester);
-      await tester.tap(button('יצירת גישה'));
-      await settleSettings(tester);
-      expect(repo.calls.where((c) => c.startsWith('createAccessToken Claude')), hasLength(1));
-      expect(find.textContaining('claude mcp add'), findsOneWidget);
-      expect(find.textContaining('פעם אחת בלבד'), findsOneWidget);
-      expect(find.textContaining('claude mcp list'), findsOneWidget);
-      await tester.tap(button('העתקת הפקודה'));
-      await settleSettings(tester);
-      expect(copied, startsWith('claude mcp add --transport http inkmind '));
-      expect(copied, contains('Bearer ink_secret'));
-    });
+    testWidgets(
+      'connecting makes an access once, shows the command, and copies it',
+      (tester) async {
+        final repo = FakeSettingsRepository();
+        String? copied;
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async {
+            if (call.method == 'Clipboard.setData')
+              copied = (call.arguments as Map)['text'] as String;
+            return null;
+          },
+        );
+        addTearDown(
+          () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          ),
+        );
+        await pumpSettings(tester, repo, at: SettingsPaths.ai);
+        await tester.tap(find.text('Claude'));
+        await settleSettings(tester);
+        await tester.tap(button('יצירת גישה'));
+        await settleSettings(tester);
+        expect(
+          repo.calls.where((c) => c.startsWith('createAccessToken Claude')),
+          hasLength(1),
+        );
+        expect(find.textContaining('claude mcp add'), findsOneWidget);
+        expect(find.textContaining('פעם אחת בלבד'), findsOneWidget);
+        expect(find.textContaining('claude mcp list'), findsOneWidget);
+        await tester.tap(button('העתקת הפקודה'));
+        await settleSettings(tester);
+        expect(copied, startsWith('claude mcp add --transport http inkmind '));
+        expect(copied, contains('Bearer ink_secret'));
+      },
+    );
 
-    testWidgets('a live access can be cut off after a confirmation', (tester) async {
-      final repo = FakeSettingsRepository(tokens: [AccessToken(id: 't1', name: 'Gemini · 1.12.26', prefix: 'ink_Ab12', createdAt: DateTime.now())]);
+    testWidgets('a live access can be cut off after a confirmation', (
+      tester,
+    ) async {
+      final repo = FakeSettingsRepository(
+        tokens: [
+          AccessToken(
+            id: 't1',
+            name: 'Gemini · 1.12.26',
+            prefix: 'ink_Ab12',
+            createdAt: DateTime.now(),
+          ),
+        ],
+      );
       await pumpSettings(tester, repo, at: SettingsPaths.ai);
       expect(find.text('Gemini · 1.12.26'), findsOneWidget);
       await tester.tap(find.text('Gemini · 1.12.26'));
@@ -99,8 +161,16 @@ void main() {
     });
 
     testWidgets('an artist is told why there is nothing to do', (tester) async {
-      await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.ai, role: StaffRole.staff);
-      expect(find.text('רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.'), findsOneWidget);
+      await pumpSettings(
+        tester,
+        FakeSettingsRepository(),
+        at: SettingsPaths.ai,
+        role: StaffRole.staff,
+      );
+      expect(
+        find.text('רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.'),
+        findsOneWidget,
+      );
       expect(find.text('Claude'), findsNothing);
     });
   });

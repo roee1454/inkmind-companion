@@ -45,17 +45,26 @@ enum AiAgent {
   };
 
   /// What the access is called in the list: who it was made for, and when.
-  String tokenName(DateTime now) => '$label · ${now.day}.${now.month}.${now.year % 100}';
+  String tokenName(DateTime now) =>
+      '$label · ${now.day}.${now.month}.${now.year % 100}';
 }
 
 /// The address of the MCP endpoint on the server the app talks to.
-String mcpUrl(String apiBaseUrl) => '${apiBaseUrl.replaceFirst(RegExp(r'/+$'), '')}/v1/mcp';
+String mcpUrl(String apiBaseUrl) =>
+    '${apiBaseUrl.replaceFirst(RegExp(r'/+$'), '')}/v1/mcp';
 
 /// The text to paste into [agent]'s command line so it connects to [url] with [token].
-String connectCommand(AiAgent agent, {required String url, required String token}) => switch (agent) {
-  AiAgent.claude => 'claude mcp add --transport http inkmind $url --header "Authorization: Bearer $token"',
-  AiAgent.chatgpt => 'export INKMIND_TOKEN=$token\ncodex mcp add inkmind --url $url --bearer-token-env-var INKMIND_TOKEN',
-  AiAgent.gemini => 'gemini mcp add --transport http --header "Authorization: Bearer $token" inkmind $url',
+String connectCommand(
+  AiAgent agent, {
+  required String url,
+  required String token,
+}) => switch (agent) {
+  AiAgent.claude =>
+    'claude mcp add --transport http inkmind $url --header "Authorization: Bearer $token"',
+  AiAgent.chatgpt =>
+    'export INKMIND_TOKEN=$token\ncodex mcp add inkmind --url $url --bearer-token-env-var INKMIND_TOKEN',
+  AiAgent.gemini =>
+    'gemini mcp add --transport http --header "Authorization: Bearer $token" inkmind $url',
   AiAgent.other => 'URL: $url\nAuthorization: Bearer $token',
 };
 

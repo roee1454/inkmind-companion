@@ -23,17 +23,25 @@ GoRoute settingsRoute() => GoRoute(
   routes: [
     GoRoute(path: 'studio', builder: (_, _) => const StudioScreen()),
     GoRoute(path: 'whatsapp', builder: (_, _) => const WhatsAppScreen()),
-    GoRoute(path: 'calendar', builder: (_, _) => const CalendarSettingsScreen()),
+    GoRoute(
+      path: 'calendar',
+      builder: (_, _) => const CalendarSettingsScreen(),
+    ),
     GoRoute(path: 'payments', builder: (_, _) => const PaymentsScreen()),
     GoRoute(path: 'policy', builder: (_, _) => const PolicyScreen()),
     GoRoute(path: 'projects', builder: (_, _) => const ProjectPolicyScreen()),
     GoRoute(path: 'bot', builder: (_, _) => const BotScreen()),
     GoRoute(path: 'customer-bot', builder: (_, _) => const CustomerBotScreen()),
-    GoRoute(path: 'notifications', builder: (_, _) => const NotificationsSettingsScreen()),
+    GoRoute(
+      path: 'notifications',
+      builder: (_, _) => const NotificationsSettingsScreen(),
+    ),
     GoRoute(path: 'ai', builder: (_, _) => const AiConnectionsScreen()),
   ],
 );
 
-GoRoute closuresRoute() => GoRoute(path: Paths.closures, builder: (_, _) => const ClosuresScreen());
+GoRoute closuresRoute() =>
+    GoRoute(path: Paths.closures, builder: (_, _) => const ClosuresScreen());
 
-GoRoute faqRoute() => GoRoute(path: Paths.faq, builder: (_, _) => const FaqScreen());
+GoRoute faqRoute() =>
+    GoRoute(path: Paths.faq, builder: (_, _) => const FaqScreen());

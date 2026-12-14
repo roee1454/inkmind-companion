@@ -10,13 +10,17 @@ DateTime? nextOccurrence(Closure c, DateTime today) {
   // so it is shown on 29 February only in leap years.
   for (var year = day.year; year <= day.year + 8; year++) {
     final candidate = DateTime(year, d.month, d.day);
-    if (candidate.month == d.month && !candidate.isBefore(day)) return candidate;
+    if (candidate.month == d.month && !candidate.isBefore(day))
+      return candidate;
   }
   return null;
 }
 
 /// The closures ahead (soonest first, each with the day it next applies) and the one-time ones already behind (latest first).
-({List<(Closure, DateTime)> upcoming, List<Closure> past}) splitClosures(List<Closure> all, DateTime today) {
+({List<(Closure, DateTime)> upcoming, List<Closure> past}) splitClosures(
+  List<Closure> all,
+  DateTime today,
+) {
   final upcoming = <(Closure, DateTime)>[];
   final past = <Closure>[];
   for (final c in all) {
@@ -37,7 +41,12 @@ DateTime? nextOccurrence(Closure c, DateTime today) {
 /// A holiday the studio is closed for every year: all its closures as one row. [next] is the first closed day of the next
 /// occurrence and [days] how many days in a row that is.
 class HolidayClosure {
-  const HolidayClosure({required this.key, required this.name, required this.next, required this.days});
+  const HolidayClosure({
+    required this.key,
+    required this.name,
+    required this.next,
+    required this.days,
+  });
 
   final String key;
   final String name;
@@ -59,10 +68,20 @@ List<HolidayClosure> holidayClosures(List<Closure> all, DateTime today) {
   for (final e in byKey.entries) {
     final rows = e.value..sort((a, b) => a.date.compareTo(b.date));
     var days = 1;
-    while (days < rows.length && _utc(rows[days].day).difference(_utc(rows[days - 1].day)).inDays == 1) {
+    while (days < rows.length &&
+        _utc(rows[days].day).difference(_utc(rows[days - 1].day)).inDays == 1) {
       days++;
     }
-    out.add(HolidayClosure(key: e.key, name: (rows.first.reason ?? '').trim().isEmpty ? e.key : rows.first.reason!.trim(), next: rows.first.day, days: days));
+    out.add(
+      HolidayClosure(
+        key: e.key,
+        name: (rows.first.reason ?? '').trim().isEmpty
+            ? e.key
+            : rows.first.reason!.trim(),
+        next: rows.first.day,
+        days: days,
+      ),
+    );
   }
   return out..sort((a, b) => a.next.compareTo(b.next));
 }

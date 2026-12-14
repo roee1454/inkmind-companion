@@ -20,7 +20,8 @@ class PaymentsScreen extends ConsumerWidget {
         value: ref.watch(policyProvider),
         onRetry: ref.read(policyProvider.notifier).retry,
         skeleton: const FormSkeleton(fields: 3),
-        builder: (context, policy) => PaymentsForm(policy: policy, canEdit: admin),
+        builder: (context, policy) =>
+            PaymentsForm(policy: policy, canEdit: admin),
       ),
     );
   }
@@ -37,7 +38,9 @@ class PaymentsForm extends ConsumerStatefulWidget {
 }
 
 class _PaymentsFormState extends ConsumerState<PaymentsForm> with SubmitMixin {
-  late final _instructions = TextEditingController(text: widget.policy.paymentInstructions ?? '');
+  late final _instructions = TextEditingController(
+    text: widget.policy.paymentInstructions ?? '',
+  );
   late bool _required = widget.policy.depositRequired;
   late int? _amount = widget.policy.depositAmount;
 
@@ -49,18 +52,30 @@ class _PaymentsFormState extends ConsumerState<PaymentsForm> with SubmitMixin {
 
   StudioPolicy get _saved => widget.policy;
 
-  bool get _textChanged => _instructions.text.trim() != (_saved.paymentInstructions ?? '').trim();
-  bool get _dirty => _textChanged || _required != _saved.depositRequired || (_required && _amount != _saved.depositAmount);
+  bool get _textChanged =>
+      _instructions.text.trim() != (_saved.paymentInstructions ?? '').trim();
+  bool get _dirty =>
+      _textChanged ||
+      _required != _saved.depositRequired ||
+      (_required && _amount != _saved.depositAmount);
 
   Future<void> _save() => send(
-    {'depositAmount': _required && (_amount ?? 0) <= 0 ? 'נא להזין סכום מקדמה גדול מאפס' : null},
+    {
+      'depositAmount': _required && (_amount ?? 0) <= 0
+          ? 'נא להזין סכום מקדמה גדול מאפס'
+          : null,
+    },
     () => ref
         .read(policyProvider.notifier)
         .save(
           // An empty text clears the instructions on the server.
           paymentInstructions: _textChanged ? _instructions.text.trim() : null,
-          depositRequired: _required != _saved.depositRequired ? _required : null,
-          depositAmount: _required && _amount != _saved.depositAmount ? _amount : null,
+          depositRequired: _required != _saved.depositRequired
+              ? _required
+              : null,
+          depositAmount: _required && _amount != _saved.depositAmount
+              ? _amount
+              : null,
         ),
     done: 'הגדרות התשלום נשמרו',
     codeFields: const {'deposit_amount_required': 'depositAmount'},

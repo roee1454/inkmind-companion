@@ -30,14 +30,25 @@ class AiConnectionsScreen extends ConsumerWidget {
               skeleton: const FormSkeleton(fields: 2),
               builder: (context, tokens) => RefreshIndicator(
                 onRefresh: ref.read(accessTokensProvider.notifier).refresh,
-                child: AiConnectionsView(tokens: tokens, onConnect: (a) => showAiConnectSheet(context, a), onRevoke: (t) => _revoke(context, ref, t)),
+                child: AiConnectionsView(
+                  tokens: tokens,
+                  onConnect: (a) => showAiConnectSheet(context, a),
+                  onRevoke: (t) => _revoke(context, ref, t),
+                ),
               ),
             )
-          : const Padding(padding: EdgeInsets.all(Space.lg), child: ReadOnlyNotice()),
+          : const Padding(
+              padding: EdgeInsets.all(Space.lg),
+              child: ReadOnlyNotice(),
+            ),
     );
   }
 
-  Future<void> _revoke(BuildContext context, WidgetRef ref, AccessToken token) async {
+  Future<void> _revoke(
+    BuildContext context,
+    WidgetRef ref,
+    AccessToken token,
+  ) async {
     final sure = await showAppDialog(
       context,
       title: 'ניתוק "${token.name}"',
@@ -51,14 +62,21 @@ class AiConnectionsScreen extends ConsumerWidget {
       await ref.read(accessTokensProvider.notifier).revoke(token.id);
       if (context.mounted) AppToast.show(context, 'העוזר נותק');
     } on AppError catch (e) {
-      if (context.mounted) AppToast.show(context, e.message, tone: FeedbackTone.danger);
+      if (context.mounted)
+        AppToast.show(context, e.message, tone: FeedbackTone.danger);
     }
   }
 }
 
 /// The page without any loading of its own.
 class AiConnectionsView extends StatelessWidget {
-  const AiConnectionsView({super.key, required this.tokens, required this.onConnect, required this.onRevoke, this.now});
+  const AiConnectionsView({
+    super.key,
+    required this.tokens,
+    required this.onConnect,
+    required this.onRevoke,
+    this.now,
+  });
 
   final List<AccessToken> tokens;
   final void Function(AiAgent agent) onConnect;
@@ -89,20 +107,32 @@ class AiConnectionsView extends StatelessWidget {
           footer: 'הגישה מוצגת פעם אחת, יחד עם ההוראות לחיבור. החיבור הוא דרך שורת הפקודה של כל עוזר (Claude Code, Codex, Gemini CLI).',
           children: [
             for (final a in AiAgent.values)
-              SettingsNavRow(leading: _AgentMark(a), title: a.label, subtitle: a.tool, status: const SettingsStateText('חיבור'), onTap: () => onConnect(a)),
+              SettingsNavRow(
+                leading: _AgentMark(a),
+                title: a.label,
+                subtitle: a.tool,
+                status: const SettingsStateText('חיבור'),
+                onTap: () => onConnect(a),
+              ),
           ],
         ),
         if (tokens.isEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
-            child: Text('עוד לא חיברתם עוזר. הגישות שתיצרו יופיעו כאן, ושם אפשר לנתק אותן.', style: AppText.bodySmall.copyWith(color: c.textTertiary)),
+            child: Text(
+              'עוד לא חיברתם עוזר. הגישות שתיצרו יופיעו כאן, ושם אפשר לנתק אותן.',
+              style: AppText.bodySmall.copyWith(color: c.textTertiary),
+            ),
           )
         else ...[
           if (live.isNotEmpty)
             SettingsGroup(
               title: 'מחוברים · ${live.length}',
               footer: 'ניתוק חותך את הגישה מיד.',
-              children: [for (final t in live) _TokenRow(token: t, now: at, onTap: () => onRevoke(t))],
+              children: [
+                for (final t in live)
+                  _TokenRow(token: t, now: at, onTap: () => onRevoke(t)),
+              ],
             ),
           if (past.isNotEmpty)
             SettingsGroup(
@@ -122,15 +152,26 @@ class _AgentMark extends StatelessWidget {
 
   final AiAgent agent;
 
-  static const _assets = {AiAgent.claude: 'assets/brands/claude.svg', AiAgent.chatgpt: 'assets/brands/openai.svg', AiAgent.gemini: 'assets/brands/gemini.svg'};
+  static const _assets = {
+    AiAgent.claude: 'assets/brands/claude.svg',
+    AiAgent.chatgpt: 'assets/brands/openai.svg',
+    AiAgent.gemini: 'assets/brands/gemini.svg',
+  };
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final asset = _assets[agent];
-    if (asset == null) return Icon(AppIcons.plug, size: 20, color: c.iconSecondary);
+    if (asset == null)
+      return Icon(AppIcons.plug, size: 20, color: c.iconSecondary);
     return Center(
-      child: SvgPicture.asset(asset, width: 20, height: 20, colorFilter: ColorFilter.mode(c.iconSecondary, BlendMode.srcIn), semanticsLabel: agent.label),
+      child: SvgPicture.asset(
+        asset,
+        width: 20,
+        height: 20,
+        colorFilter: ColorFilter.mode(c.iconSecondary, BlendMode.srcIn),
+        semanticsLabel: agent.label,
+      ),
     );
   }
 }
@@ -144,7 +185,9 @@ class _TokenRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final used = token.lastUsedAt == null ? 'עוד לא היה בשימוש' : 'שימוש אחרון ${ago(token.lastUsedAt!, now: now)}';
+    final used = token.lastUsedAt == null
+        ? 'עוד לא היה בשימוש'
+        : 'שימוש אחרון ${ago(token.lastUsedAt!, now: now)}';
     return AppListRow(
       title: token.name,
       subtitle: used,
@@ -152,10 +195,23 @@ class _TokenRow extends StatelessWidget {
       showDivider: false,
       onTap: onTap,
       trailing: token.revokedAt != null
-          ? const StatusBadge(label: 'נותק', tone: StatusTone.neutral, dot: false)
+          ? const StatusBadge(
+              label: 'נותק',
+              tone: StatusTone.neutral,
+              dot: false,
+            )
           : token.isExpired(now)
-          ? const StatusBadge(label: 'פג תוקף', tone: StatusTone.warning, dot: false)
-          : Icon(AppIcons.trash, color: context.colors.iconSecondary, size: 20, semanticLabel: 'ניתוק'),
+          ? const StatusBadge(
+              label: 'פג תוקף',
+              tone: StatusTone.warning,
+              dot: false,
+            )
+          : Icon(
+              AppIcons.trash,
+              color: context.colors.iconSecondary,
+              size: 20,
+              semanticLabel: 'ניתוק',
+            ),
     );
   }
 }

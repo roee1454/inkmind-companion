@@ -17,5 +17,16 @@ abstract final class SettingsPaths {
   static const ai = '${Paths.settings}/ai';
 
   /// Every page that answers to a settings address.
-  static const subPages = [studio, whatsapp, calendar, payments, policy, projects, bot, customerBot, notifications, ai];
+  static const subPages = [
+    studio,
+    whatsapp,
+    calendar,
+    payments,
+    policy,
+    projects,
+    bot,
+    customerBot,
+    notifications,
+    ai,
+  ];
 }

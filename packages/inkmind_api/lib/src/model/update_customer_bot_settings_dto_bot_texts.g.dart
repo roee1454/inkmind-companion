@@ -27,6 +27,7 @@ _$UpdateCustomerBotSettingsDtoBotTextsFromJson(
       'appointmentReminder',
       (v) => v as String?,
     ),
+    studioCancelled: $checkedConvert('studioCancelled', (v) => v as String?),
   );
   return val;
 });
@@ -42,4 +43,5 @@ Map<String, dynamic> _$UpdateCustomerBotSettingsDtoBotTextsToJson(
   'holdReminder': ?instance.holdReminder,
   'holdExpired': ?instance.holdExpired,
   'appointmentReminder': ?instance.appointmentReminder,
+  'studioCancelled': ?instance.studioCancelled,
 };

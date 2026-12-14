@@ -22,7 +22,8 @@ class PolicyScreen extends ConsumerWidget {
         value: ref.watch(policyProvider),
         onRetry: ref.read(policyProvider.notifier).retry,
         skeleton: const FormSkeleton(fields: 4),
-        builder: (context, policy) => PolicyForm(policy: policy, canEdit: admin),
+        builder: (context, policy) =>
+            PolicyForm(policy: policy, canEdit: admin),
       ),
     );
   }
@@ -49,7 +50,11 @@ String? linkCheck(String text) {
   final t = text.trim();
   if (t.isEmpty) return null;
   final uri = Uri.tryParse(t);
-  return uri != null && (uri.scheme == 'http' || uri.scheme == 'https') && uri.host.contains('.') ? null : 'נא להזין קישור תקין (מתחיל ב-https://)';
+  return uri != null &&
+          (uri.scheme == 'http' || uri.scheme == 'https') &&
+          uri.host.contains('.')
+      ? null
+      : 'נא להזין קישור תקין (מתחיל ב-https://)';
 }
 
 class PolicyForm extends ConsumerStatefulWidget {
@@ -65,8 +70,12 @@ class PolicyForm extends ConsumerStatefulWidget {
 class _PolicyFormState extends ConsumerState<PolicyForm> with SubmitMixin {
   late int _cutoff = widget.policy.cancellationCutoffHours;
   late int _validity = widget.policy.healthDeclarationValidityMonths;
-  late final _form = TextEditingController(text: widget.policy.healthDeclarationFormUrl ?? '');
-  late final _review = TextEditingController(text: widget.policy.reviewLink ?? '');
+  late final _form = TextEditingController(
+    text: widget.policy.healthDeclarationFormUrl ?? '',
+  );
+  late final _review = TextEditingController(
+    text: widget.policy.reviewLink ?? '',
+  );
 
   @override
   void dispose() {
@@ -77,17 +86,30 @@ class _PolicyFormState extends ConsumerState<PolicyForm> with SubmitMixin {
 
   StudioPolicy get _saved => widget.policy;
 
-  bool get _formChanged => _form.text.trim() != (_saved.healthDeclarationFormUrl ?? '');
+  bool get _formChanged =>
+      _form.text.trim() != (_saved.healthDeclarationFormUrl ?? '');
   bool get _reviewChanged => _review.text.trim() != (_saved.reviewLink ?? '');
-  bool get _dirty => _cutoff != _saved.cancellationCutoffHours || _validity != _saved.healthDeclarationValidityMonths || _formChanged || _reviewChanged;
+  bool get _dirty =>
+      _cutoff != _saved.cancellationCutoffHours ||
+      _validity != _saved.healthDeclarationValidityMonths ||
+      _formChanged ||
+      _reviewChanged;
 
   Future<void> _save() => send(
-    {'healthDeclarationFormUrl': linkCheck(_form.text), 'reviewLink': linkCheck(_review.text)},
+    {
+      'healthDeclarationFormUrl': linkCheck(_form.text),
+      'reviewLink': linkCheck(_review.text),
+    },
     () => ref
         .read(policyProvider.notifier)
         .save(
-          cancellationCutoffHours: _cutoff != _saved.cancellationCutoffHours ? _cutoff : null,
-          healthDeclarationValidityMonths: _validity != _saved.healthDeclarationValidityMonths ? _validity : null,
+          cancellationCutoffHours: _cutoff != _saved.cancellationCutoffHours
+              ? _cutoff
+              : null,
+          healthDeclarationValidityMonths:
+              _validity != _saved.healthDeclarationValidityMonths
+              ? _validity
+              : null,
           // An empty link clears it on the server.
           healthDeclarationFormUrl: _formChanged ? _form.text.trim() : null,
           reviewLink: _reviewChanged ? _review.text.trim() : null,
@@ -115,7 +137,11 @@ class _PolicyFormState extends ConsumerState<PolicyForm> with SubmitMixin {
               enabled: enabled,
               value: _cutoff,
               options: [
-                for (final h in {...cancellationChoices, _cutoff}.toList()..sort()) AppOption(h, cancellationChoiceLabel(h)),
+                for (final h in {
+                  ...cancellationChoices,
+                  _cutoff,
+                }.toList()..sort())
+                  AppOption(h, cancellationChoiceLabel(h)),
               ],
               onChanged: (v) => setState(() => _cutoff = v),
             ),
@@ -145,7 +171,11 @@ class _PolicyFormState extends ConsumerState<PolicyForm> with SubmitMixin {
               enabled: enabled,
               value: _validity,
               options: [
-                for (final m in {...validityChoices, _validity}.toList()..sort()) AppOption(m, validityLabel(m)),
+                for (final m in {
+                  ...validityChoices,
+                  _validity,
+                }.toList()..sort())
+                  AppOption(m, validityLabel(m)),
               ],
               onChanged: (v) => setState(() => _validity = v),
             ),

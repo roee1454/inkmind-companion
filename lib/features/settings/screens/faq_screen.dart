@@ -18,12 +18,22 @@ class FaqScreen extends ConsumerWidget {
     return SettingsPageFrame(
       title: 'שאלות נפוצות',
       showBack: false,
-      actions: [if (admin) AppIconButton(icon: AppIcons.plus, semanticLabel: 'הוספת שאלה', onPressed: () => showFaqSheet(context))],
+      actions: [
+        if (admin)
+          AppIconButton(
+            icon: AppIcons.plus,
+            semanticLabel: 'הוספת שאלה',
+            onPressed: () => showFaqSheet(context),
+          ),
+      ],
       body: SectionView<List<FaqEntry>>(
         value: ref.watch(faqProvider),
         onRetry: ref.read(faqProvider.notifier).retry,
         errorTitle: 'לא הצלחנו לטעון את השאלות',
-        skeleton: ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < 6; i++) const ListRowSkeleton()]),
+        skeleton: ListView(
+          physics: const NeverScrollableScrollPhysics(),
+          children: [for (var i = 0; i < 6; i++) const ListRowSkeleton()],
+        ),
         builder: (context, entries) => FaqList(
           entries: entries,
           canEdit: admin,
@@ -38,7 +48,14 @@ class FaqScreen extends ConsumerWidget {
 
 /// The list without any loading of its own.
 class FaqList extends StatelessWidget {
-  const FaqList({super.key, required this.entries, required this.canEdit, this.onOpen, this.onAdd, this.onRefresh});
+  const FaqList({
+    super.key,
+    required this.entries,
+    required this.canEdit,
+    this.onOpen,
+    this.onAdd,
+    this.onRefresh,
+  });
 
   final List<FaqEntry> entries;
   final bool canEdit;
@@ -53,7 +70,9 @@ class FaqList extends StatelessWidget {
         child: AppEmptyState(
           icon: AppIcons.helpCircle,
           title: 'אין עדיין שאלות נפוצות',
-          description: canEdit ? 'הוסיפו את השאלות שלקוחות שואלים הכי הרבה, והעוזר ישתמש בתשובות שלכם.' : 'כשהבעלים או המנהלים יוסיפו שאלות, הן יופיעו כאן.',
+          description: canEdit
+              ? 'הוסיפו את השאלות שלקוחות שואלים הכי הרבה, והעוזר ישתמש בתשובות שלכם.'
+              : 'כשהבעלים או המנהלים יוסיפו שאלות, הן יופיעו כאן.',
           actionLabel: canEdit ? 'הוספת שאלה' : null,
           onAction: onAdd,
         ),
@@ -72,6 +91,8 @@ class FaqList extends StatelessWidget {
         trailing: Icon(AppIcons.chevronRight, color: c.iconSecondary),
       ),
     );
-    return onRefresh == null ? list : RefreshIndicator(onRefresh: onRefresh!, child: list);
+    return onRefresh == null
+        ? list
+        : RefreshIndicator(onRefresh: onRefresh!, child: list);
   }
 }

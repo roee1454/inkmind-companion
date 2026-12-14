@@ -1,6 +1,11 @@
 /// The studio's identity: what the server lets the app read, and the one field it lets an admin change.
 class StudioInfo {
-  const StudioInfo({required this.name, required this.timezone, required this.currency, required this.logoUrl});
+  const StudioInfo({
+    required this.name,
+    required this.timezone,
+    required this.currency,
+    required this.logoUrl,
+  });
 
   final String name;
   final String timezone;
@@ -34,7 +39,8 @@ class StudioPolicy {
   final bool depositRequired;
   final int? depositAmount;
 
-  bool get hasPaymentInstructions => (paymentInstructions ?? '').trim().isNotEmpty;
+  bool get hasPaymentInstructions =>
+      (paymentInstructions ?? '').trim().isNotEmpty;
 }
 
 /// A choice the server stores as a word (`free_within_days`).
@@ -119,7 +125,12 @@ class ProjectPolicy {
 
 /// The booking assistant's settings (`/v1/settings/ai`).
 class BotSettings {
-  const BotSettings({required this.enabled, required this.temperature, required this.maxTokens, required this.instructions});
+  const BotSettings({
+    required this.enabled,
+    required this.temperature,
+    required this.maxTokens,
+    required this.instructions,
+  });
 
   final bool enabled;
   final double temperature;
@@ -154,7 +165,13 @@ class WhatsAppDetails {
 }
 
 class WhatsAppTemplate {
-  const WhatsAppTemplate({required this.id, required this.displayName, required this.category, required this.status, required this.bodyText});
+  const WhatsAppTemplate({
+    required this.id,
+    required this.displayName,
+    required this.category,
+    required this.status,
+    required this.bodyText,
+  });
 
   final String id;
   final String displayName;
@@ -166,14 +183,22 @@ class WhatsAppTemplate {
 }
 
 class WhatsAppTestResult {
-  const WhatsAppTestResult({required this.displayPhoneNumber, required this.verifiedName});
+  const WhatsAppTestResult({
+    required this.displayPhoneNumber,
+    required this.verifiedName,
+  });
 
   final String displayPhoneNumber;
   final String verifiedName;
 }
 
 class WhatsAppError {
-  const WhatsAppError({required this.id, required this.source, required this.message, required this.createdAt});
+  const WhatsAppError({
+    required this.id,
+    required this.source,
+    required this.message,
+    required this.createdAt,
+  });
 
   final String id;
   final String source;
@@ -183,7 +208,12 @@ class WhatsAppError {
 
 /// Everything the WhatsApp page shows. The diagnostics are admin-only; a failure to read them does not hide the rest.
 class WhatsAppOverview {
-  const WhatsAppOverview({required this.status, required this.templates, this.details, this.errors = const []});
+  const WhatsAppOverview({
+    required this.status,
+    required this.templates,
+    this.details,
+    this.errors = const [],
+  });
 
   final WhatsAppStatus status;
   final List<WhatsAppTemplate> templates;
@@ -193,7 +223,12 @@ class WhatsAppOverview {
 
 /// A member who has linked a Google calendar.
 class CalendarConnection {
-  const CalendarConnection({required this.staffId, required this.staffName, required this.email, required this.connectedAt});
+  const CalendarConnection({
+    required this.staffId,
+    required this.staffName,
+    required this.email,
+    required this.connectedAt,
+  });
 
   final String staffId;
   final String? staffName;
@@ -203,7 +238,14 @@ class CalendarConnection {
 
 /// A day the studio is closed. [date] is `YYYY-MM-DD`; a recurring closure repeats on that day every year.
 class Closure {
-  const Closure({required this.id, required this.date, required this.reason, required this.isRecurring, required this.fromHolidays, this.holidayKey});
+  const Closure({
+    required this.id,
+    required this.date,
+    required this.reason,
+    required this.isRecurring,
+    required this.fromHolidays,
+    this.holidayKey,
+  });
 
   final String id;
   final String date;
@@ -245,7 +287,11 @@ class Holiday {
 }
 
 class FaqEntry {
-  const FaqEntry({required this.id, required this.question, required this.answer});
+  const FaqEntry({
+    required this.id,
+    required this.question,
+    required this.answer,
+  });
 
   final String id;
   final String question;
@@ -255,7 +301,15 @@ class FaqEntry {
 /// A personal access token of the signed-in member, for an AI assistant that reads and acts on the studio's data as them.
 /// The secret itself is never listed: only its first characters ([prefix]) tell tokens apart.
 class AccessToken {
-  const AccessToken({required this.id, required this.name, required this.prefix, required this.createdAt, this.lastUsedAt, this.expiresAt, this.revokedAt});
+  const AccessToken({
+    required this.id,
+    required this.name,
+    required this.prefix,
+    required this.createdAt,
+    this.lastUsedAt,
+    this.expiresAt,
+    this.revokedAt,
+  });
 
   final String id;
   final String name;
@@ -265,7 +319,8 @@ class AccessToken {
   final DateTime? expiresAt;
   final DateTime? revokedAt;
 
-  bool isExpired([DateTime? now]) => expiresAt != null && !expiresAt!.isAfter(now ?? DateTime.now());
+  bool isExpired([DateTime? now]) =>
+      expiresAt != null && !expiresAt!.isAfter(now ?? DateTime.now());
 
   /// Works today: not revoked and not past its expiry.
   bool isActive([DateTime? now]) => revokedAt == null && !isExpired(now);
@@ -280,7 +335,8 @@ class AccessToken {
     revokedAt: _date(j['revokedAt']),
   );
 
-  static DateTime? _date(Object? v) => v == null ? null : DateTime.parse(v as String);
+  static DateTime? _date(Object? v) =>
+      v == null ? null : DateTime.parse(v as String);
 }
 
 /// A token just made: [secret] is on screen once and cannot be read again.

@@ -30,13 +30,17 @@ String validityLabel(int months) => switch (months) {
   _ => '$months חודשים',
 };
 
-String depositLabel(StudioPolicy p) => p.depositRequired ? 'מקדמה ‏₪${formatAmount(p.depositAmount ?? 0)}' : 'ללא מקדמה';
+String depositLabel(StudioPolicy p) => p.depositRequired
+    ? 'מקדמה ‏₪${formatAmount(p.depositAmount ?? 0)}'
+    : 'ללא מקדמה';
 
 /// "יום שישי · 25 בדצמבר 2026".
-String closureDateLabel(DateTime d) => '${dayName(d.weekday % 7)} · ${fullDate(d)}';
+String closureDateLabel(DateTime d) =>
+    '${dayName(d.weekday % 7)} · ${fullDate(d)}';
 
 /// A date as the server writes it: `2026-12-25`.
-String isoDate(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+String isoDate(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 /// "25 בדצמבר" (a recurring closure has no year that matters).
 String dayMonth(DateTime d) {
@@ -61,7 +65,8 @@ String ago(DateTime at, {DateTime? now}) {
   final diff = (now ?? DateTime.now()).difference(at);
   if (diff.inMinutes < 1) return 'ממש עכשיו';
   if (diff.inMinutes < 60) return 'לפני ${diff.inMinutes} דקות';
-  if (diff.inHours < 24) return diff.inHours == 1 ? 'לפני שעה' : 'לפני ${diff.inHours} שעות';
+  if (diff.inHours < 24)
+    return diff.inHours == 1 ? 'לפני שעה' : 'לפני ${diff.inHours} שעות';
   return fullDate(at);
 }
 
@@ -74,9 +79,10 @@ String whatsappSourceLabel(String source) => switch (source) {
   _ => source,
 };
 
-String templateCategoryLabel(String category) => switch (category.toUpperCase()) {
-  'UTILITY' => 'שירות',
-  'MARKETING' => 'שיווק',
-  'AUTHENTICATION' => 'אימות',
-  _ => category,
-};
+String templateCategoryLabel(String category) =>
+    switch (category.toUpperCase()) {
+      'UTILITY' => 'שירות',
+      'MARKETING' => 'שיווק',
+      'AUTHENTICATION' => 'אימות',
+      _ => category,
+    };

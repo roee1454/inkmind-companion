@@ -41,7 +41,11 @@ class BotWindow {
   Map<String, Object?> toJson() => {'day': day, 'start': start, 'end': end};
 
   @override
-  bool operator ==(Object other) => other is BotWindow && other.day == day && other.start == start && other.end == end;
+  bool operator ==(Object other) =>
+      other is BotWindow &&
+      other.day == day &&
+      other.start == start &&
+      other.end == end;
 
   @override
   int get hashCode => Object.hash(day, start, end);
@@ -49,14 +53,58 @@ class BotWindow {
 
 /// The fixed texts the bot sends, by the server's key, in the order the screen lists them.
 enum BotTextKey {
-  slotConfirmation('slotConfirmation', 'אישור מועד', 'נשלח כשהבוט מוודא עם הלקוח את המועד שנבחר.', ['kind', 'artist', 'weekday', 'date', 'time']),
-  depositNotice('depositNotice', 'הודעה על מקדמה', 'נשלח לפני שהלקוח מתבקש לשלם מקדמה.', ['deposit']),
-  healthFormRequest('healthFormRequest', 'בקשת הצהרת בריאות', 'נשלח אחרי ששוריין מועד, עם הקישור לטופס.', ['link']),
-  paymentDetails('paymentDetails', 'פרטי תשלום', 'נשלח כשהלקוח צריך לשלם את המקדמה.', ['deposit', 'paymentInstructions']),
-  bookingConfirmed('bookingConfirmed', 'התור נקבע', 'נשלח כשהתור אושר סופית.', ['kind', 'artist', 'weekday', 'date', 'time']),
-  holdReminder('holdReminder', 'תזכורת לשריון', 'נשלח לפני שהשריון פג.', ['weekday', 'date', 'hoursLeft']),
-  holdExpired('holdExpired', 'השריון פג', 'נשלח כשהמועד המשוריין שוחרר.', ['weekday', 'date']),
-  appointmentReminder('appointmentReminder', 'תזכורת לתור', 'נשלח לפני התור.', ['weekday', 'date', 'time', 'artist']);
+  slotConfirmation(
+    'slotConfirmation',
+    'אישור מועד',
+    'נשלח כשהבוט מוודא עם הלקוח את המועד שנבחר.',
+    ['kind', 'artist', 'weekday', 'date', 'time'],
+  ),
+  depositNotice(
+    'depositNotice',
+    'הודעה על מקדמה',
+    'נשלח לפני שהלקוח מתבקש לשלם מקדמה.',
+    ['deposit'],
+  ),
+  healthFormRequest(
+    'healthFormRequest',
+    'בקשת הצהרת בריאות',
+    'נשלח אחרי ששוריין מועד, עם הקישור לטופס.',
+    ['link'],
+  ),
+  paymentDetails(
+    'paymentDetails',
+    'פרטי תשלום',
+    'נשלח כשהלקוח צריך לשלם את המקדמה.',
+    ['deposit', 'paymentInstructions'],
+  ),
+  bookingConfirmed('bookingConfirmed', 'התור נקבע', 'נשלח כשהתור אושר סופית.', [
+    'kind',
+    'artist',
+    'weekday',
+    'date',
+    'time',
+  ]),
+  holdReminder('holdReminder', 'תזכורת לשריון', 'נשלח לפני שהשריון פג.', [
+    'weekday',
+    'date',
+    'hoursLeft',
+  ]),
+  holdExpired('holdExpired', 'השריון פג', 'נשלח כשהמועד המשוריין שוחרר.', [
+    'weekday',
+    'date',
+  ]),
+  appointmentReminder('appointmentReminder', 'תזכורת לתור', 'נשלח לפני התור.', [
+    'weekday',
+    'date',
+    'time',
+    'artist',
+  ]),
+  studioCancelled(
+    'studioCancelled',
+    'הסטודיו ביטל את התור',
+    'נשלח כשהצוות מבטל תור מהאפליקציה. אפשר לערוך אותו לפני השליחה, ואחריו מוצעים מועדים חלופיים.',
+    ['weekday', 'date', 'time', 'artist'],
+  );
 
   const BotTextKey(this.key, this.label, this.when, this.placeholders);
 

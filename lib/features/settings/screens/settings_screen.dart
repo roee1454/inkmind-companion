@@ -31,7 +31,9 @@ class SettingsScreen extends ConsumerWidget {
     final projectPolicy = ref.watch(projectPolicyProvider);
     final bot = ref.watch(botProvider);
     final customerBot = ref.watch(customerBotProvider);
-    final notificationBadge = notificationStatusBadge(ref.watch(notificationPermissionProvider).value);
+    final notificationBadge = notificationStatusBadge(
+      ref.watch(notificationPermissionProvider).value,
+    );
 
     final failed = [
       (whatsapp, ref.read(whatsappProvider.notifier).retry),
@@ -41,7 +43,12 @@ class SettingsScreen extends ConsumerWidget {
       (bot, ref.read(botProvider.notifier).retry),
     ].where((e) => e.$1.hasError && !e.$1.hasValue).toList();
 
-    final todo = _todoOf(viewer: viewer, whatsapp: whatsapp, calendar: calendar, policy: policy);
+    final todo = _todoOf(
+      viewer: viewer,
+      whatsapp: whatsapp,
+      calendar: calendar,
+      policy: policy,
+    );
 
     return SettingsPageFrame(
       title: 'הגדרות',
@@ -64,12 +71,20 @@ class SettingsScreen extends ConsumerWidget {
             _Account(viewer: viewer),
             if (failed.isNotEmpty)
               Padding(
-                padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
+                padding: const EdgeInsets.fromLTRB(
+                  Space.lg,
+                  Space.md,
+                  Space.lg,
+                  0,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: Space.sm,
                   children: [
-                    const AppBanner(message: 'לא הצלחנו לטעון חלק מההגדרות. אפשר להיכנס לכל חלק ולנסות שוב.', tone: FeedbackTone.danger),
+                    const AppBanner(
+                      message: 'לא הצלחנו לטעון חלק מההגדרות. אפשר להיכנס לכל חלק ולנסות שוב.',
+                      tone: FeedbackTone.danger,
+                    ),
                     AppButton(
                       label: 'ניסיון חוזר',
                       style: AppButtonStyle.secondary,
@@ -93,21 +108,33 @@ class SettingsScreen extends ConsumerWidget {
                   icon: AppIcons.phone,
                   title: 'וואטסאפ',
                   subtitle: 'הקו שהלקוחות כותבים אליו',
-                  status: _state(whatsapp, done: (w) => w.status.configured, doneLabel: 'מחובר', openLabel: 'לא מחובר'),
+                  status: _state(
+                    whatsapp,
+                    done: (w) => w.status.configured,
+                    doneLabel: 'מחובר',
+                    openLabel: 'לא מחובר',
+                  ),
                   onTap: () => context.push(SettingsPaths.whatsapp),
                 ),
                 SettingsNavRow(
                   icon: AppIcons.calendar,
                   title: 'יומן גוגל',
                   subtitle: 'סנכרון התורים ליומן שלך',
-                  status: _state(calendar, done: (l) => l.any((c) => c.staffId == viewer.id), doneLabel: 'מחובר', openLabel: 'לא מחובר'),
+                  status: _state(
+                    calendar,
+                    done: (l) => l.any((c) => c.staffId == viewer.id),
+                    doneLabel: 'מחובר',
+                    openLabel: 'לא מחובר',
+                  ),
                   onTap: () => context.push(SettingsPaths.calendar),
                 ),
                 SettingsNavRow(
                   icon: AppIcons.bot,
                   title: 'העוזר החכם',
                   subtitle: 'מי שעונה ללקוחות בוואטסאפ',
-                  status: bot.value == null ? (bot.isLoading ? const StatusSkeleton() : null) : SettingsStateText(bot.value!.enabled ? 'פעיל' : 'כבוי'),
+                  status: bot.value == null
+                      ? (bot.isLoading ? const StatusSkeleton() : null)
+                      : SettingsStateText(bot.value!.enabled ? 'פעיל' : 'כבוי'),
                   onTap: () => context.push(SettingsPaths.bot),
                 ),
                 SettingsNavRow(
@@ -116,7 +143,9 @@ class SettingsScreen extends ConsumerWidget {
                   subtitle: 'המנוע החדש: רמה, שעות, זמנים, מקדמות וטקסטים',
                   status: customerBot.value == null
                       ? (customerBot.isLoading ? const StatusSkeleton() : null)
-                      : SettingsStateText(customerBot.value!.isNew ? 'פעיל' : 'לא פעיל'),
+                      : SettingsStateText(
+                          customerBot.value!.isNew ? 'פעיל' : 'לא פעיל',
+                        ),
                   onTap: () => context.push(SettingsPaths.customerBot),
                 ),
               ],
@@ -139,14 +168,24 @@ class SettingsScreen extends ConsumerWidget {
                 SettingsNavRow(
                   icon: AppIcons.wallet,
                   title: 'תשלום ומקדמה',
-                  subtitle: policy.value == null ? 'איך הלקוחות משלמים ומה גובה המקדמה' : depositLabel(policy.value!),
-                  status: _state(policy, done: _paymentDone, doneLabel: 'מוגדר'),
+                  subtitle: policy.value == null
+                      ? 'איך הלקוחות משלמים ומה גובה המקדמה'
+                      : depositLabel(policy.value!),
+                  status: _state(
+                    policy,
+                    done: _paymentDone,
+                    doneLabel: 'מוגדר',
+                  ),
                   onTap: () => context.push(SettingsPaths.payments),
                 ),
                 SettingsNavRow(
                   icon: AppIcons.fileText,
                   title: 'ביטולים והצהרת בריאות',
-                  subtitle: policy.value == null ? 'מדיניות ביטול, טופס ותוקף' : cancellationLabel(policy.value!.cancellationCutoffHours),
+                  subtitle: policy.value == null
+                      ? 'מדיניות ביטול, טופס ותוקף'
+                      : cancellationLabel(
+                          policy.value!.cancellationCutoffHours,
+                        ),
                   onTap: () => context.push(SettingsPaths.policy),
                 ),
                 SettingsNavRow(
@@ -154,10 +193,16 @@ class SettingsScreen extends ConsumerWidget {
                   title: 'מדיניות פרויקטים',
                   subtitle: 'תיקונים, החלמה ומעקב אחרי לקוחות',
                   status: projectPolicy.value == null
-                      ? (projectPolicy.isLoading ? const StatusSkeleton() : null)
+                      ? (projectPolicy.isLoading
+                            ? const StatusSkeleton()
+                            : null)
                       : projectPolicy.value!.touchUpDecided
                       ? null
-                      : const StatusBadge(label: 'להחלטה', tone: StatusTone.warning, dot: false),
+                      : const StatusBadge(
+                          label: 'להחלטה',
+                          tone: StatusTone.warning,
+                          dot: false,
+                        ),
                   onTap: () => context.push(SettingsPaths.projects),
                 ),
               ],
@@ -173,7 +218,11 @@ class SettingsScreen extends ConsumerWidget {
                       ? null
                       : notificationBadge.tone == StatusTone.success
                       ? SettingsStateText(notificationBadge.label)
-                      : StatusBadge(label: notificationBadge.label, tone: notificationBadge.tone, dot: false),
+                      : StatusBadge(
+                          label: notificationBadge.label,
+                          tone: notificationBadge.tone,
+                          dot: false,
+                        ),
                   onTap: () => context.push(SettingsPaths.notifications),
                 ),
                 const _ThemeModeRow(),
@@ -181,7 +230,12 @@ class SettingsScreen extends ConsumerWidget {
             ),
             const DevToolsGroup(),
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
+              padding: const EdgeInsets.fromLTRB(
+                Space.lg,
+                Space.xl,
+                Space.lg,
+                0,
+              ),
               child: AppButton(
                 label: 'התנתקות',
                 style: AppButtonStyle.secondary,
@@ -196,13 +250,22 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  static bool _paymentDone(StudioPolicy p) => p.hasPaymentInstructions && (!p.depositRequired || (p.depositAmount ?? 0) > 0);
+  static bool _paymentDone(StudioPolicy p) =>
+      p.hasPaymentInstructions &&
+      (!p.depositRequired || (p.depositAmount ?? 0) > 0);
 
   /// The state of a setup item: a skeleton while loading, nothing when it failed (the banner above says so), plain text when
   /// it is in order and a badge when it is not.
-  static Widget? _state<T>(AsyncValue<T> value, {required bool Function(T) done, required String doneLabel, String openLabel = 'להשלמה'}) {
+  static Widget? _state<T>(
+    AsyncValue<T> value, {
+    required bool Function(T) done,
+    required String doneLabel,
+    String openLabel = 'להשלמה',
+  }) {
     if (!value.hasValue) return value.isLoading ? const StatusSkeleton() : null;
-    return done(value.requireValue) ? SettingsStateText(doneLabel) : StatusBadge(label: openLabel, tone: StatusTone.warning, dot: false);
+    return done(value.requireValue)
+        ? SettingsStateText(doneLabel)
+        : StatusBadge(label: openLabel, tone: StatusTone.warning, dot: false);
   }
 }
 
@@ -222,11 +285,18 @@ List<_Todo> _todoOf({
   required AsyncValue<List<CalendarConnection>> calendar,
   required AsyncValue<StudioPolicy> policy,
 }) {
-  if (!viewer.isAdmin || !whatsapp.hasValue || !calendar.hasValue || !policy.hasValue) return const [];
+  if (!viewer.isAdmin ||
+      !whatsapp.hasValue ||
+      !calendar.hasValue ||
+      !policy.hasValue)
+    return const [];
   return [
-    if (!whatsapp.requireValue.status.configured) const _Todo('וואטסאפ', SettingsPaths.whatsapp),
-    if (!calendar.requireValue.any((c) => c.staffId == viewer.id)) const _Todo('יומן גוגל', SettingsPaths.calendar),
-    if (!SettingsScreen._paymentDone(policy.requireValue)) const _Todo('תשלום ומקדמה', SettingsPaths.payments),
+    if (!whatsapp.requireValue.status.configured)
+      const _Todo('וואטסאפ', SettingsPaths.whatsapp),
+    if (!calendar.requireValue.any((c) => c.staffId == viewer.id))
+      const _Todo('יומן גוגל', SettingsPaths.calendar),
+    if (!SettingsScreen._paymentDone(policy.requireValue))
+      const _Todo('תשלום ומקדמה', SettingsPaths.payments),
   ];
 }
 
@@ -261,10 +331,15 @@ class _TodoCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      todo.length == 1 ? 'נשאר חלק אחד להשלמה' : 'נשארו ${todo.length} חלקים להשלמה',
+                      todo.length == 1
+                          ? 'נשאר חלק אחד להשלמה'
+                          : 'נשארו ${todo.length} חלקים להשלמה',
                       style: AppText.labelLarge.copyWith(color: c.textPrimary),
                     ),
-                    Text(todo.map((t) => t.title).join(' · '), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    Text(
+                      todo.map((t) => t.title).join(' · '),
+                      style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                    ),
                   ],
                 ),
               ),
@@ -292,7 +367,10 @@ class _Account extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
       child: Row(
         children: [
-          AppAvatar(size: AvatarSize.large, initials: viewer.name == null ? null : initialsOf(viewer.name!)),
+          AppAvatar(
+            size: AvatarSize.large,
+            initials: viewer.name == null ? null : initialsOf(viewer.name!),
+          ),
           const SizedBox(width: Space.md),
           Expanded(
             child: Column(
@@ -304,8 +382,16 @@ class _Account extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppText.titleSmall.copyWith(color: c.textPrimary),
                 ),
-                if (role != null) Text(roleLabel(role), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-                if (viewer.email != null) LtrText(viewer.email!, style: AppText.bodySmall.copyWith(color: c.textTertiary)),
+                if (role != null)
+                  Text(
+                    roleLabel(role),
+                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                  ),
+                if (viewer.email != null)
+                  LtrText(
+                    viewer.email!,
+                    style: AppText.bodySmall.copyWith(color: c.textTertiary),
+                  ),
               ],
             ),
           ),
@@ -330,7 +416,12 @@ class _ThemeModeRow extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.md,
         children: [
-          Text('מראה', style: AppText.labelLarge.copyWith(color: context.colors.textPrimary)),
+          Text(
+            'מראה',
+            style: AppText.labelLarge.copyWith(
+              color: context.colors.textPrimary,
+            ),
+          ),
           ValueListenableBuilder<ThemeMode>(
             valueListenable: notifier,
             builder: (context, mode, _) => AppSegmentedControl(
@@ -355,7 +446,9 @@ class _ThemeQuickToggle extends ConsumerWidget {
     return AppIconButton(
       icon: dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
       semanticLabel: dark ? 'מעבר למצב יום' : 'מעבר למצב לילה',
-      onPressed: () => ref.read(themeModeProvider).value = dark ? ThemeMode.light : ThemeMode.dark,
+      onPressed: () => ref.read(themeModeProvider).value = dark
+          ? ThemeMode.light
+          : ThemeMode.dark,
     );
   }
 }

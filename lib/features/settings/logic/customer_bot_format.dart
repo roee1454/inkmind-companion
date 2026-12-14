@@ -5,7 +5,14 @@ import '../data/customer_bot_models.dart';
 
 /// One whole-number setting of the bot: the server's key, how the screen names it and the range the server accepts.
 class BotTimingField {
-  const BotTimingField(this.key, this.label, this.helper, this.min, this.max, this.read);
+  const BotTimingField(
+    this.key,
+    this.label,
+    this.helper,
+    this.min,
+    this.max,
+    this.read,
+  );
 
   final String key;
   final String label;
@@ -16,14 +23,70 @@ class BotTimingField {
 }
 
 final botTimingFields = <BotTimingField>[
-  BotTimingField('bookingHorizonDays', 'כמה ימים קדימה הבוט מציע מועדים', 'ימים · בין 1 ל-730', 1, 730, (s) => s.bookingHorizonDays),
-  BotTimingField('holdHours', 'כמה זמן מועד נשאר משוריין', 'שעות · בין 1 ל-336. אם לא הושלם מה שחסר, המועד משתחרר.', 1, 336, (s) => s.holdHours),
-  BotTimingField('requestNudgeHours', 'תזכורת ללקוח שלא ענה', 'שעות עד שהבוט שולח תזכורת · בין 1 ל-336', 1, 336, (s) => s.requestNudgeHours),
-  BotTimingField('requestAbandonHours', 'עד שבקשה נחשבת נטושה', 'שעות · בין 1 ל-1,440. צריך להיות אחרי התזכורת.', 1, 1440, (s) => s.requestAbandonHours),
-  BotTimingField('waitlistOfferMinutes', 'כמה זמן ללקוח מרשימת ההמתנה לענות להצעה', 'דקות · בין 5 ל-1,440', 5, 1440, (s) => s.waitlistOfferMinutes),
-  BotTimingField('waitlistExpiryDays', 'עד מתי לקוח נשאר ברשימת ההמתנה', 'ימים · בין 1 ל-365', 1, 365, (s) => s.waitlistExpiryDays),
-  BotTimingField('staffIdleReminderHours', 'תזכורת לצוות על כרטיס שממתין', 'שעות · בין 1 ל-72', 1, 72, (s) => s.staffIdleReminderHours),
-  BotTimingField('proofReviewReminderHours', 'תזכורת לצוות על אישור תשלום שממתין', 'שעות · בין 1 ל-72', 1, 72, (s) => s.proofReviewReminderHours),
+  BotTimingField(
+    'bookingHorizonDays',
+    'כמה ימים קדימה הבוט מציע מועדים',
+    'ימים · בין 1 ל-730',
+    1,
+    730,
+    (s) => s.bookingHorizonDays,
+  ),
+  BotTimingField(
+    'holdHours',
+    'כמה זמן מועד נשאר משוריין',
+    'שעות · בין 1 ל-336. אם לא הושלם מה שחסר, המועד משתחרר.',
+    1,
+    336,
+    (s) => s.holdHours,
+  ),
+  BotTimingField(
+    'requestNudgeHours',
+    'תזכורת ללקוח שלא ענה',
+    'שעות עד שהבוט שולח תזכורת · בין 1 ל-336',
+    1,
+    336,
+    (s) => s.requestNudgeHours,
+  ),
+  BotTimingField(
+    'requestAbandonHours',
+    'עד שבקשה נחשבת נטושה',
+    'שעות · בין 1 ל-1,440. צריך להיות אחרי התזכורת.',
+    1,
+    1440,
+    (s) => s.requestAbandonHours,
+  ),
+  BotTimingField(
+    'waitlistOfferMinutes',
+    'כמה זמן ללקוח מרשימת ההמתנה לענות להצעה',
+    'דקות · בין 5 ל-1,440',
+    5,
+    1440,
+    (s) => s.waitlistOfferMinutes,
+  ),
+  BotTimingField(
+    'waitlistExpiryDays',
+    'עד מתי לקוח נשאר ברשימת ההמתנה',
+    'ימים · בין 1 ל-365',
+    1,
+    365,
+    (s) => s.waitlistExpiryDays,
+  ),
+  BotTimingField(
+    'staffIdleReminderHours',
+    'תזכורת לצוות על כרטיס שממתין',
+    'שעות · בין 1 ל-72',
+    1,
+    72,
+    (s) => s.staffIdleReminderHours,
+  ),
+  BotTimingField(
+    'proofReviewReminderHours',
+    'תזכורת לצוות על אישור תשלום שממתין',
+    'שעות · בין 1 ל-72',
+    1,
+    72,
+    (s) => s.proofReviewReminderHours,
+  ),
 ];
 
 /// A deposit per kind of appointment: the server's key and the name on the screen.
@@ -36,7 +99,11 @@ class BotDepositField {
 }
 
 final botDepositFields = <BotDepositField>[
-  BotDepositField('depositConsultation', 'פגישת ייעוץ', (s) => s.depositConsultation),
+  BotDepositField(
+    'depositConsultation',
+    'פגישת ייעוץ',
+    (s) => s.depositConsultation,
+  ),
   BotDepositField('depositSession', 'קעקוע', (s) => s.depositSession),
   BotDepositField('depositTouchUp', 'טאצ׳אפ', (s) => s.depositTouchUp),
 ];

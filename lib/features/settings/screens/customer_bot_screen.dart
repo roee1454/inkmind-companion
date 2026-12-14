@@ -40,7 +40,8 @@ class CustomerBotForm extends ConsumerStatefulWidget {
   ConsumerState<CustomerBotForm> createState() => _CustomerBotFormState();
 }
 
-class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMixin {
+class _CustomerBotFormState extends ConsumerState<CustomerBotForm>
+    with SubmitMixin {
   late BotEngine _engine = _saved.engine;
   late BotLevel _level = _saved.level;
   late BotScheduleMode _mode = _saved.scheduleMode;
@@ -48,21 +49,31 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
   late bool _approval = _saved.staffApprovalBeforeHold;
 
   late final Map<String, TextEditingController> _numbers = {
-    for (final f in botTimingFields) f.key: TextEditingController(text: '${f.read(_saved)}'),
+    for (final f in botTimingFields)
+      f.key: TextEditingController(text: '${f.read(_saved)}'),
   };
-  late final _reminders = TextEditingController(text: _saved.holdReminderHours.join(', '));
+  late final _reminders = TextEditingController(
+    text: _saved.holdReminderHours.join(', '),
+  );
   late final Map<String, TextEditingController> _deposits = {
-    for (final d in botDepositFields) d.key: TextEditingController(text: d.read(_saved)?.toString() ?? ''),
+    for (final d in botDepositFields)
+      d.key: TextEditingController(text: d.read(_saved)?.toString() ?? ''),
   };
   late final Map<String, TextEditingController> _texts = {
-    for (final t in BotTextKey.values) t.key: TextEditingController(text: _saved.texts[t.key] ?? ''),
+    for (final t in BotTextKey.values)
+      t.key: TextEditingController(text: _saved.texts[t.key] ?? ''),
   };
 
   CustomerBotSettings get _saved => widget.bot;
 
   @override
   void dispose() {
-    for (final c in [..._numbers.values, _reminders, ..._deposits.values, ..._texts.values]) {
+    for (final c in [
+      ..._numbers.values,
+      _reminders,
+      ..._deposits.values,
+      ..._texts.values,
+    ]) {
       c.dispose();
     }
     super.dispose();
@@ -75,14 +86,19 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
     if (_engine != _saved.engine) out['botEngine'] = _engine.wire;
     if (_level != _saved.level) out['botLevel'] = _level.wire;
     if (_mode != _saved.scheduleMode) out['botScheduleMode'] = _mode.wire;
-    if (!_sameWindows(_windows, _saved.activeHours)) out['botActiveHours'] = [for (final w in _sortedWindows(_windows)) w.toJson()];
-    if (_approval != _saved.staffApprovalBeforeHold) out['staffApprovalBeforeHold'] = _approval;
+    if (!_sameWindows(_windows, _saved.activeHours))
+      out['botActiveHours'] = [
+        for (final w in _sortedWindows(_windows)) w.toJson(),
+      ];
+    if (_approval != _saved.staffApprovalBeforeHold)
+      out['staffApprovalBeforeHold'] = _approval;
     for (final f in botTimingFields) {
       final v = parseWhole(_numbers[f.key]!.text);
       if (v != null && v != f.read(_saved)) out[f.key] = v;
     }
     final reminders = parseHourList(_reminders.text);
-    if (reminders != null && !_sameInts(reminders, _saved.holdReminderHours)) out['holdReminderHours'] = reminders;
+    if (reminders != null && !_sameInts(reminders, _saved.holdReminderHours))
+      out['holdReminderHours'] = reminders;
     for (final d in botDepositFields) {
       final text = _deposits[d.key]!.text.trim();
       final v = text.isEmpty ? null : parseWhole(text);
@@ -90,7 +106,9 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
     }
     final texts = <String, String>{
       for (final t in BotTextKey.values)
-        if (_texts[t.key]!.text.trim().isNotEmpty && _texts[t.key]!.text.trim() != (_saved.texts[t.key] ?? '').trim()) t.key: _texts[t.key]!.text.trim(),
+        if (_texts[t.key]!.text.trim().isNotEmpty &&
+            _texts[t.key]!.text.trim() != (_saved.texts[t.key] ?? '').trim())
+          t.key: _texts[t.key]!.text.trim(),
     };
     if (texts.isNotEmpty) out['botTexts'] = texts;
     return out;
@@ -100,7 +118,9 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
     if (_changes().isNotEmpty) return true;
     // An entry that does not parse is still a change the person has to hear about when they press save.
     final reminders = parseHourList(_reminders.text);
-    return reminders == null || botTimingFields.any((f) => parseWhole(_numbers[f.key]!.text) == null) || _texts.values.any((c) => c.text.trim().isEmpty);
+    return reminders == null ||
+        botTimingFields.any((f) => parseWhole(_numbers[f.key]!.text) == null) ||
+        _texts.values.any((c) => c.text.trim().isEmpty);
   }
 
   // ── checks ──
@@ -111,7 +131,9 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
     for (final f in botTimingFields) {
       final v = parseWhole(_numbers[f.key]!.text);
       if (v != null) values[f.key] = v;
-      out[f.key] = v == null || v < f.min || v > f.max ? 'נא להזין מספר בין ${f.min} ל-${f.max}' : null;
+      out[f.key] = v == null || v < f.min || v > f.max
+          ? 'נא להזין מספר בין ${f.min} ל-${f.max}'
+          : null;
     }
     final reminders = parseHourList(_reminders.text);
     final hold = values['holdHours'] ?? _saved.holdHours;
@@ -124,18 +146,25 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
         : reminders.any((h) => h >= hold)
         ? 'התזכורות צריכות לצאת לפני שהשריון פג'
         : null;
-    if (out['requestNudgeHours'] == null && out['requestAbandonHours'] == null) {
+    if (out['requestNudgeHours'] == null &&
+        out['requestAbandonHours'] == null) {
       final nudge = values['requestNudgeHours'] ?? _saved.requestNudgeHours;
-      final abandon = values['requestAbandonHours'] ?? _saved.requestAbandonHours;
-      if (nudge >= abandon) out['requestNudgeHours'] = 'התזכורת ללקוח צריכה לצאת לפני שהבקשה ננטשת';
+      final abandon =
+          values['requestAbandonHours'] ?? _saved.requestAbandonHours;
+      if (nudge >= abandon)
+        out['requestNudgeHours'] = 'התזכורת ללקוח צריכה לצאת לפני שהבקשה ננטשת';
     }
     for (final d in botDepositFields) {
       final text = _deposits[d.key]!.text.trim();
       final v = parseWhole(text);
-      out[d.key] = text.isEmpty || (v != null && v >= 1 && v <= 100000) ? null : 'נא להזין סכום בין 1 ל-100,000, או להשאיר ריק';
+      out[d.key] = text.isEmpty || (v != null && v >= 1 && v <= 100000)
+          ? null
+          : 'נא להזין סכום בין 1 ל-100,000, או להשאיר ריק';
     }
     if (_mode == BotScheduleMode.customHours) {
-      out['hours'] = _windows.any((w) => w.start.compareTo(w.end) >= 0) ? 'שעת ההתחלה צריכה להיות לפני שעת הסיום' : null;
+      out['hours'] = _windows.any((w) => w.start.compareTo(w.end) >= 0)
+          ? 'שעת ההתחלה צריכה להיות לפני שעת הסיום'
+          : null;
     }
     for (final t in BotTextKey.values) {
       final text = _texts[t.key]!.text;
@@ -153,7 +182,9 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
     if (_engine != _saved.engine) {
       final ok = await showAppDialog(
         context,
-        title: _engine == BotEngine.machines ? 'להעביר לבוט החדש?' : 'לחזור לעוזר הישן?',
+        title: _engine == BotEngine.machines
+            ? 'להעביר לבוט החדש?'
+            : 'לחזור לעוזר הישן?',
         body: _engine == BotEngine.machines
             ? 'מרגע השמירה הבוט החדש עונה ללקוחות בוואטסאפ במקום העוזר החכם הישן. הרמה והשעות שבדף הזה קובעות מתי הוא כותב.'
             : 'מרגע השמירה העוזר החכם הישן עונה ללקוחות, והגדרות הדף הזה לא משפיעות עליהם.',
@@ -203,7 +234,13 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
             AppSegmentedControl(
               options: const ['העוזר הישן', 'הבוט החדש'],
               selectedIndex: _engine == BotEngine.machines ? 1 : 0,
-              onChanged: enabled ? (i) => setState(() => _engine = i == 1 ? BotEngine.machines : BotEngine.legacy) : (_) {},
+              onChanged: enabled
+                  ? (i) => setState(
+                      () => _engine = i == 1
+                          ? BotEngine.machines
+                          : BotEngine.legacy,
+                    )
+                  : (_) {},
             ),
             Text(
               _engine == BotEngine.machines
@@ -219,10 +256,18 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
             AppSegmentedControl(
               options: [for (final l in BotLevel.values) botLevelLabel(l)],
               selectedIndex: BotLevel.values.indexOf(_level),
-              onChanged: enabled ? (i) => setState(() => _level = BotLevel.values[i]) : (_) {},
+              onChanged: enabled
+                  ? (i) => setState(() => _level = BotLevel.values[i])
+                  : (_) {},
             ),
-            Text(botLevelDescription(_level), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-            Text('אפשר לשנות את הרמה לשיחה אחת מתוך השיחה עצמה.', style: AppText.bodySmall.copyWith(color: c.textTertiary)),
+            Text(
+              botLevelDescription(_level),
+              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            ),
+            Text(
+              'אפשר לשנות את הרמה לשיחה אחת מתוך השיחה עצמה.',
+              style: AppText.bodySmall.copyWith(color: c.textTertiary),
+            ),
           ],
         ),
         FormSection(
@@ -231,17 +276,40 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
             AppSegmentedControl(
               options: const ['תמיד פעיל', 'בשעות קבועות'],
               selectedIndex: _mode == BotScheduleMode.customHours ? 1 : 0,
-              onChanged: enabled ? (i) => setState(() => _mode = i == 1 ? BotScheduleMode.customHours : BotScheduleMode.alwaysOn) : (_) {},
+              onChanged: enabled
+                  ? (i) => setState(
+                      () => _mode = i == 1
+                          ? BotScheduleMode.customHours
+                          : BotScheduleMode.alwaysOn,
+                    )
+                  : (_) {},
             ),
             if (_mode == BotScheduleMode.alwaysOn)
-              Text('הבוט עונה בכל שעה.', style: AppText.bodySmall.copyWith(color: c.textSecondary))
+              Text(
+                'הבוט עונה בכל שעה.',
+                style: AppText.bodySmall.copyWith(color: c.textSecondary),
+              )
             else ...[
-              Text('מחוץ לשעות האלה הבוט שותק, וההמתנות שלו (לתשובת הלקוח או לצוות) נספרות רק בתוך השעות.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-              SettingsCard(
-                padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
-                child: Column(children: [for (var day = 0; day < 7; day++) ..._dayRows(day, enabled)]),
+              Text(
+                'מחוץ לשעות האלה הבוט שותק, וההמתנות שלו (לתשובת הלקוח או לצוות) נספרות רק בתוך השעות.',
+                style: AppText.bodySmall.copyWith(color: c.textSecondary),
               ),
-              if (fieldError('hours') != null) Text(fieldError('hours')!, style: AppText.bodySmall.copyWith(color: c.textDanger)),
+              SettingsCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.lg,
+                  vertical: Space.sm,
+                ),
+                child: Column(
+                  children: [
+                    for (var day = 0; day < 7; day++) ..._dayRows(day, enabled),
+                  ],
+                ),
+              ),
+              if (fieldError('hours') != null)
+                Text(
+                  fieldError('hours')!,
+                  style: AppText.bodySmall.copyWith(color: c.textDanger),
+                ),
             ],
           ],
         ),
@@ -250,13 +318,17 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
           children: [
             SwitchRow(
               title: 'אישור צוות לפני שריון',
-              description: 'הבוט לא משריין מועד עד שאחד מהצוות מאשר אותו בכרטיס החלטה.',
+              description:
+                  'הבוט לא משריין מועד עד שאחד מהצוות מאשר אותו בכרטיס החלטה.',
               value: _approval,
               onChanged: enabled ? (v) => setState(() => _approval = v) : null,
             ),
           ],
         ),
-        FormSection(title: 'זמנים ותזכורות', children: [for (final f in botTimingFields) ..._timing(f, enabled)]),
+        FormSection(
+          title: 'זמנים ותזכורות',
+          children: [for (final f in botTimingFields) ..._timing(f, enabled)],
+        ),
         FormSection(
           title: 'מקדמה לפי סוג פגישה',
           children: [
@@ -332,16 +404,27 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
           runSpacing: Space.sm,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text('להוספה בלחיצה:', style: AppText.labelSmall.copyWith(color: c.textSecondary)),
+            Text(
+              'להוספה בלחיצה:',
+              style: AppText.labelSmall.copyWith(color: c.textSecondary),
+            ),
             for (final p in t.placeholders)
               Directionality(
                 textDirection: TextDirection.ltr,
-                child: AppChip(label: '{$p}', onSelected: enabled ? (_) => _insert(ctrl, '{$p}', t.key) : null),
+                child: AppChip(
+                  label: '{$p}',
+                  onSelected: enabled
+                      ? (_) => _insert(ctrl, '{$p}', t.key)
+                      : null,
+                ),
               ),
           ],
         ),
         Text(
-          [for (final p in t.placeholders) '{$p} ${botPlaceholderMeaning[p] ?? p}'].join(' · '),
+          [
+            for (final p in t.placeholders)
+              '{$p} ${botPlaceholderMeaning[p] ?? p}',
+          ].join(' · '),
           style: AppText.bodySmall.copyWith(color: c.textTertiary),
         ),
       ],
@@ -354,7 +437,10 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
     final at = sel.isValid ? sel.start : ctrl.text.length;
     final end = sel.isValid ? sel.end : ctrl.text.length;
     final text = ctrl.text.replaceRange(at, end, placeholder);
-    ctrl.value = TextEditingValue(text: text, selection: TextSelection.collapsed(offset: at + placeholder.length));
+    ctrl.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: at + placeholder.length),
+    );
     clearError('text.$key');
     setState(() {});
   }
@@ -362,14 +448,24 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
   // ── hours ──
 
   List<Widget> _dayRows(int day, bool enabled) {
-    final mine = [for (var i = 0; i < _windows.length; i++) if (_windows[i].day == day) i]..sort((a, b) => _windows[a].start.compareTo(_windows[b].start));
+    final mine = [
+      for (var i = 0; i < _windows.length; i++)
+        if (_windows[i].day == day) i,
+    ]..sort((a, b) => _windows[a].start.compareTo(_windows[b].start));
     final name = botDayName(day);
     if (mine.isEmpty) {
       return [
         DayHoursRow(
           day: name,
           active: false,
-          onToggle: enabled ? (_) => setState(() => _windows = [..._windows, BotWindow(day: day, start: '09:00', end: '18:00')]) : (_) {},
+          onToggle: enabled
+              ? (_) => setState(
+                  () => _windows = [
+                    ..._windows,
+                    BotWindow(day: day, start: '09:00', end: '18:00'),
+                  ],
+                )
+              : (_) {},
           from: const TimeOfDay(hour: 9, minute: 0),
           to: const TimeOfDay(hour: 18, minute: 0),
           onRangeChanged: (_, _) {},
@@ -382,7 +478,14 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
             ? DayHoursRow(
                 day: name,
                 active: true,
-                onToggle: enabled ? (_) => setState(() => _windows = [for (final w in _windows) if (w.day != day) w]) : (_) {},
+                onToggle: enabled
+                    ? (_) => setState(
+                        () => _windows = [
+                          for (final w in _windows)
+                            if (w.day != day) w,
+                        ],
+                      )
+                    : (_) {},
                 from: parseHm(_windows[mine[n]].start),
                 to: parseHm(_windows[mine[n]].end),
                 onRangeChanged: (f, t) => _setWindow(mine[n], f, t),
@@ -404,7 +507,14 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
                     AppIconButton(
                       icon: AppIcons.trash,
                       semanticLabel: 'הסרת חלון שעות',
-                      onPressed: enabled ? () => setState(() => _windows = [for (var i = 0; i < _windows.length; i++) if (i != mine[n]) _windows[i]]) : null,
+                      onPressed: enabled
+                          ? () => setState(
+                              () => _windows = [
+                                for (var i = 0; i < _windows.length; i++)
+                                  if (i != mine[n]) _windows[i],
+                              ],
+                            )
+                          : null,
                     ),
                   ],
                 ),
@@ -414,9 +524,18 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
 
   void _setWindow(int index, TimeOfDay from, TimeOfDay to) {
     clearError('hours');
-    setState(() => _windows = [
-      for (var i = 0; i < _windows.length; i++) i == index ? BotWindow(day: _windows[i].day, start: formatTime(from), end: formatTime(to)) : _windows[i],
-    ]);
+    setState(
+      () => _windows = [
+        for (var i = 0; i < _windows.length; i++)
+          i == index
+              ? BotWindow(
+                  day: _windows[i].day,
+                  start: formatTime(from),
+                  end: formatTime(to),
+                )
+              : _windows[i],
+      ],
+    );
   }
 
   void _addWindow(int day, List<int> mine) {
@@ -425,7 +544,12 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm> with SubmitMi
     final lastEnd = parseHm(last.end);
     final start = TimeOfDay(hour: (lastEnd.hour + 1).clamp(0, 22), minute: 0);
     final end = TimeOfDay(hour: (start.hour + 2).clamp(1, 23), minute: 0);
-    setState(() => _windows = [..._windows, BotWindow(day: day, start: formatTime(start), end: formatTime(end))]);
+    setState(
+      () => _windows = [
+        ..._windows,
+        BotWindow(day: day, start: formatTime(start), end: formatTime(end)),
+      ],
+    );
   }
 }
 
@@ -437,7 +561,11 @@ bool _sameInts(List<int> a, List<int> b) {
   return true;
 }
 
-List<BotWindow> _sortedWindows(List<BotWindow> w) => [...w]..sort((a, b) => a.day != b.day ? a.day.compareTo(b.day) : a.start.compareTo(b.start));
+List<BotWindow> _sortedWindows(List<BotWindow> w) => [...w]
+  ..sort(
+    (a, b) =>
+        a.day != b.day ? a.day.compareTo(b.day) : a.start.compareTo(b.start),
+  );
 
 bool _sameWindows(List<BotWindow> a, List<BotWindow> b) {
   final x = _sortedWindows(a), y = _sortedWindows(b);

@@ -23,7 +23,8 @@ class StudioScreen extends ConsumerWidget {
         value: ref.watch(studioProvider),
         onRetry: ref.read(studioProvider.notifier).retry,
         skeleton: const FormSkeleton(fields: 2),
-        builder: (context, studio) => StudioForm(studio: studio, canEdit: admin),
+        builder: (context, studio) =>
+            StudioForm(studio: studio, canEdit: admin),
       ),
     );
   }
@@ -57,7 +58,11 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
     return text.length < 2 ? 'נא להזין שם סטודיו תקין (לפחות 2 תווים)' : null;
   }
 
-  Future<void> _save() => send({'studioName': _checkName()}, () => ref.read(studioProvider.notifier).rename(_name.text.trim()), done: 'שם הסטודיו נשמר');
+  Future<void> _save() => send(
+    {'studioName': _checkName()},
+    () => ref.read(studioProvider.notifier).rename(_name.text.trim()),
+    done: 'שם הסטודיו נשמר',
+  );
 
   Future<void> _removeLogo() async {
     final sure = await showAppDialog(
@@ -69,7 +74,11 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
       destructive: true,
     );
     if (sure != true) return;
-    await send(const {}, ref.read(studioProvider.notifier).removeLogo, done: 'הלוגו הוסר');
+    await send(
+      const {},
+      ref.read(studioProvider.notifier).removeLogo,
+      done: 'הלוגו הוסר',
+    );
   }
 
   @override
@@ -85,19 +94,38 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
         ?errorBanner,
         Row(
           children: [
-            AppAvatar(size: AvatarSize.large, initials: initialsOf(studio.name), image: studio.logoUrl == null ? null : NetworkImage(studio.logoUrl!)),
+            AppAvatar(
+              size: AvatarSize.large,
+              initials: initialsOf(studio.name),
+              image: studio.logoUrl == null
+                  ? null
+                  : NetworkImage(studio.logoUrl!),
+            ),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('לוגו', style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                  Text(studio.logoUrl == null ? 'עדיין אין לוגו לסטודיו.' : 'הלוגו של הסטודיו.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  Text(
+                    'לוגו',
+                    style: AppText.labelLarge.copyWith(color: c.textPrimary),
+                  ),
+                  Text(
+                    studio.logoUrl == null
+                        ? 'עדיין אין לוגו לסטודיו.'
+                        : 'הלוגו של הסטודיו.',
+                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                  ),
                 ],
               ),
             ),
             if (studio.logoUrl != null && widget.canEdit)
-              AppButton(label: 'הסרה', style: AppButtonStyle.tertiary, size: AppButtonSize.small, onPressed: busy ? null : _removeLogo),
+              AppButton(
+                label: 'הסרה',
+                style: AppButtonStyle.tertiary,
+                size: AppButtonSize.small,
+                onPressed: busy ? null : _removeLogo,
+              ),
           ],
         ),
         AppTextField(
@@ -115,9 +143,13 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
         SettingsGroup(
           margin: EdgeInsets.zero,
           inset: true,
-          footer: 'אזור הזמן והמטבע נקבעים בהקמת השרת ואי אפשר לשנות אותם מכאן.',
+          footer:
+              'אזור הזמן והמטבע נקבעים בהקמת השרת ואי אפשר לשנות אותם מכאן.',
           children: [
-            KeyValueRow(label: 'אזור זמן', valueWidget: LtrText(studio.timezone)),
+            KeyValueRow(
+              label: 'אזור זמן',
+              valueWidget: LtrText(studio.timezone),
+            ),
             KeyValueRow(label: 'מטבע', value: _currency(studio.currency)),
           ],
         ),

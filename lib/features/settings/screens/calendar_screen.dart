@@ -14,10 +14,12 @@ class CalendarSettingsScreen extends ConsumerStatefulWidget {
   const CalendarSettingsScreen({super.key});
 
   @override
-  ConsumerState<CalendarSettingsScreen> createState() => _CalendarSettingsScreenState();
+  ConsumerState<CalendarSettingsScreen> createState() =>
+      _CalendarSettingsScreenState();
 }
 
-class _CalendarSettingsScreenState extends ConsumerState<CalendarSettingsScreen> with WidgetsBindingObserver {
+class _CalendarSettingsScreenState extends ConsumerState<CalendarSettingsScreen>
+    with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
@@ -33,25 +35,33 @@ class _CalendarSettingsScreenState extends ConsumerState<CalendarSettingsScreen>
   /// Coming back from Google's page is the cue to ask whether the member approved.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && ref.read(calendarLinkProvider).status == CalendarLinkStatus.waiting) {
+    if (state == AppLifecycleState.resumed &&
+        ref.read(calendarLinkProvider).status == CalendarLinkStatus.waiting) {
       ref.read(calendarLinkProvider.notifier).check();
     }
   }
 
-  Future<void> _disconnect(CalendarConnection connection, {required bool mine}) async {
+  Future<void> _disconnect(
+    CalendarConnection connection, {
+    required bool mine,
+  }) async {
     final name = connection.staffName ?? connection.email ?? 'העובד';
     final sure = await showAppDialog(
       context,
       title: mine ? 'ניתוק היומן שלי' : 'ניתוק היומן של $name',
-      body: 'התורים יפסיקו להופיע ביומן הגוגל ${mine ? 'שלך' : 'שלו'}. אפשר לחבר שוב בכל רגע.',
+      body:
+          'התורים יפסיקו להופיע ביומן הגוגל ${mine ? 'שלך' : 'שלו'}. אפשר לחבר שוב בכל רגע.',
       confirmLabel: 'ניתוק',
       cancelLabel: 'ביטול',
       destructive: true,
     );
     if (sure != true || !mounted) return;
     try {
-      await ref.read(calendarLinkProvider.notifier).disconnect(connection.staffId);
-      if (mounted) AppToast.show(context, mine ? 'היומן שלך נותק' : 'היומן של $name נותק');
+      await ref
+          .read(calendarLinkProvider.notifier)
+          .disconnect(connection.staffId);
+      if (mounted)
+        AppToast.show(context, mine ? 'היומן שלך נותק' : 'היומן של $name נותק');
     } on AppError catch (e) {
       if (mounted) AppToast.show(context, e.message, tone: FeedbackTone.danger);
     }
@@ -69,7 +79,9 @@ class _CalendarSettingsScreenState extends ConsumerState<CalendarSettingsScreen>
         onRetry: ref.read(calendarConnectionsProvider.notifier).retry,
         skeleton: const FormSkeleton(fields: 1),
         builder: (context, connections) {
-          final mine = connections.where((c) => c.staffId == viewer.id).firstOrNull;
+          final mine = connections
+              .where((c) => c.staffId == viewer.id)
+              .firstOrNull;
           final others = [
             for (final c in connections)
               if (c.staffId != viewer.id) c,
@@ -89,11 +101,17 @@ class _CalendarSettingsScreenState extends ConsumerState<CalendarSettingsScreen>
               error: link.error,
               others: viewer.isAdmin ? others : const [],
               onAction: switch (status) {
-                IntegrationStatus.notConnected || IntegrationStatus.failed => notifier.connect,
+                IntegrationStatus.notConnected ||
+                IntegrationStatus.failed => notifier.connect,
                 IntegrationStatus.waiting => notifier.check,
-                IntegrationStatus.connected => () => _disconnect(mine!, mine: true),
+                IntegrationStatus.connected => () => _disconnect(
+                  mine!,
+                  mine: true,
+                ),
               },
-              onDisconnectOther: viewer.isAdmin ? (c) => _disconnect(c, mine: false) : null,
+              onDisconnectOther: viewer.isAdmin
+                  ? (c) => _disconnect(c, mine: false)
+                  : null,
             ),
           );
         },
@@ -104,7 +122,15 @@ class _CalendarSettingsScreenState extends ConsumerState<CalendarSettingsScreen>
 
 /// The page without any loading of its own.
 class CalendarView extends StatelessWidget {
-  const CalendarView({super.key, required this.status, this.email, this.error, this.others = const [], this.onAction, this.onDisconnectOther});
+  const CalendarView({
+    super.key,
+    required this.status,
+    this.email,
+    this.error,
+    this.others = const [],
+    this.onAction,
+    this.onDisconnectOther,
+  });
 
   final IntegrationStatus status;
 
@@ -123,7 +149,10 @@ class CalendarView extends StatelessWidget {
     final description = switch (status) {
       IntegrationStatus.notConnected => 'התורים שלך יופיעו ביומן הגוגל שלך.',
       IntegrationStatus.waiting => 'ממתין לאישור בחלון של גוגל.',
-      IntegrationStatus.connected => email == null ? 'התורים שלך מסונכרנים ליומן גוגל.' : 'התורים שלך מסונכרנים ליומן של $email.',
+      IntegrationStatus.connected =>
+        email == null
+            ? 'התורים שלך מסונכרנים ליומן גוגל.'
+            : 'התורים שלך מסונכרנים ליומן של $email.',
       IntegrationStatus.failed => 'לא הצלחנו להתחבר.',
     };
     return ListView(
@@ -137,26 +166,45 @@ class CalendarView extends StatelessWidget {
             title: 'היומן שלי',
             description: description,
             status: status,
-            benefits: const ['תורים חדשים מופיעים ביומן אוטומטית', 'שינוי או ביטול מתעדכנים בזמן אמת'],
+            benefits: const [
+              'תורים חדשים מופיעים ביומן אוטומטית',
+              'שינוי או ביטול מתעדכנים בזמן אמת',
+            ],
             errorMessage: error,
             onAction: onAction,
           ),
         ),
         if (status == IntegrationStatus.connected)
           Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg + Space.xs, Space.sm, Space.lg, 0),
-            child: Text('ניתוק מפסיק את הסנכרון ומבטל את ההרשאה שנתת לגוגל.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+            padding: const EdgeInsets.fromLTRB(
+              Space.lg + Space.xs,
+              Space.sm,
+              Space.lg,
+              0,
+            ),
+            child: Text(
+              'ניתוק מפסיק את הסנכרון ומבטל את ההרשאה שנתת לגוגל.',
+              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            ),
           ),
         if (onDisconnectOther != null)
           if (others.isEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
+              padding: const EdgeInsets.fromLTRB(
+                Space.lg,
+                Space.xl,
+                Space.lg,
+                0,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: Space.xs,
                 children: [
                   const SectionHeader(title: 'יומנים של הצוות'),
-                  Text('אף איש צוות אחר עוד לא חיבר יומן.', style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+                  Text(
+                    'אף איש צוות אחר עוד לא חיבר יומן.',
+                    style: AppText.bodyMedium.copyWith(color: c.textSecondary),
+                  ),
                 ],
               ),
             )
@@ -169,8 +217,15 @@ class CalendarView extends StatelessWidget {
                     title: o.staffName ?? o.email ?? '',
                     subtitle: 'מחובר מאז ${fullDate(o.connectedAt)}',
                     showDivider: false,
-                    leading: AppAvatar(initials: initialsOf(o.staffName ?? o.email ?? '')),
-                    trailing: AppButton(label: 'ניתוק', style: AppButtonStyle.tertiary, size: AppButtonSize.small, onPressed: () => onDisconnectOther!(o)),
+                    leading: AppAvatar(
+                      initials: initialsOf(o.staffName ?? o.email ?? ''),
+                    ),
+                    trailing: AppButton(
+                      label: 'ניתוק',
+                      style: AppButtonStyle.tertiary,
+                      size: AppButtonSize.small,
+                      onPressed: () => onDisconnectOther!(o),
+                    ),
                   ),
               ],
             ),

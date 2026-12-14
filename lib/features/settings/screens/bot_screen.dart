@@ -38,7 +38,9 @@ class BotForm extends ConsumerStatefulWidget {
 
 class _BotFormState extends ConsumerState<BotForm> with SubmitMixin {
   late bool _enabled = widget.bot.enabled;
-  late final _instructions = TextEditingController(text: widget.bot.instructions ?? '');
+  late final _instructions = TextEditingController(
+    text: widget.bot.instructions ?? '',
+  );
 
   @override
   void dispose() {
@@ -48,7 +50,8 @@ class _BotFormState extends ConsumerState<BotForm> with SubmitMixin {
 
   BotSettings get _saved => widget.bot;
 
-  bool get _instructionsChanged => _instructions.text.trim() != (_saved.instructions ?? '').trim();
+  bool get _instructionsChanged =>
+      _instructions.text.trim() != (_saved.instructions ?? '').trim();
   bool get _dirty => _enabled != _saved.enabled || _instructionsChanged;
 
   Future<void> _save() => send(

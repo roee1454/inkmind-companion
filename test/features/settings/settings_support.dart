@@ -1,4 +1,5 @@
 import '../../support/finders.dart';
+
 import 'dart:async';
 
 import 'package:companion/core/auth/session.dart';
@@ -13,8 +14,10 @@ import 'package:companion/features/settings/state/dev_tools_state.dart';
 import 'package:companion/features/settings/state/settings_state.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
-import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
-import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart'
+    show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -36,10 +39,23 @@ const _plainPolicy = StudioPolicy(
 /// without an amount is refused, an unreachable section fails) and records what was asked.
 class FakeSettingsRepository implements SettingsRepository {
   FakeSettingsRepository({
-    this.studioInfo = const StudioInfo(name: 'INK MIND', timezone: 'Asia/Jerusalem', currency: 'ILS', logoUrl: null),
+    this.studioInfo = const StudioInfo(
+      name: 'INK MIND',
+      timezone: 'Asia/Jerusalem',
+      currency: 'ILS',
+      logoUrl: null,
+    ),
     this.policyData = _plainPolicy,
-    this.projectPolicyData = const ProjectPolicy(touchUpPolicy: TouchUpPolicy.freeWithinDays, touchUpFreeDays: 30),
-    this.botData = const BotSettings(enabled: true, temperature: 0.7, maxTokens: null, instructions: 'תמיד בלשון רבים.'),
+    this.projectPolicyData = const ProjectPolicy(
+      touchUpPolicy: TouchUpPolicy.freeWithinDays,
+      touchUpFreeDays: 30,
+    ),
+    this.botData = const BotSettings(
+      enabled: true,
+      temperature: 0.7,
+      maxTokens: null,
+      instructions: 'תמיד בלשון רבים.',
+    ),
     this.whatsappConfigured = true,
     CustomerBotSettings? customerBot,
     List<Closure>? closures,
@@ -48,9 +64,27 @@ class FakeSettingsRepository implements SettingsRepository {
     List<CalendarConnection>? calendars,
     this.errors = const {},
     this.gates = const {},
-  }) : closureList = closures ?? [const Closure(id: 'c1', date: '2099-05-01', reason: 'חופשה', isRecurring: false, fromHolidays: false)],
+  }) : closureList =
+           closures ??
+           [
+             const Closure(
+               id: 'c1',
+               date: '2099-05-01',
+               reason: 'חופשה',
+               isRecurring: false,
+               fromHolidays: false,
+             ),
+           ],
        customerBotData = customerBot ?? defaultCustomerBot,
-       faqList = faq ?? [const FaqEntry(id: 'f1', question: 'כמה כואב?', answer: 'תלוי במיקום.')],
+       faqList =
+           faq ??
+           [
+             const FaqEntry(
+               id: 'f1',
+               question: 'כמה כואב?',
+               answer: 'תלוי במיקום.',
+             ),
+           ],
        calendarList = calendars ?? [],
        tokenList = tokens ?? [];
 
@@ -89,10 +123,18 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<CreatedAccessToken> createAccessToken({required String name, int? expiresInDays}) async {
+  Future<CreatedAccessToken> createAccessToken({
+    required String name,
+    int? expiresInDays,
+  }) async {
     await _enter('createAccessToken');
     calls.add('createAccessToken $name days=$expiresInDays');
-    final token = AccessToken(id: 't${++_seq}', name: name, prefix: 'ink_Ab12', createdAt: DateTime.now());
+    final token = AccessToken(
+      id: 't${++_seq}',
+      name: name,
+      prefix: 'ink_Ab12',
+      createdAt: DateTime.now(),
+    );
     tokenList.insert(0, token);
     return CreatedAccessToken(token: token, secret: 'ink_secret${token.id}');
   }
@@ -103,7 +145,14 @@ class FakeSettingsRepository implements SettingsRepository {
     calls.add('revokeAccessToken $id');
     final i = tokenList.indexWhere((t) => t.id == id);
     final t = tokenList[i];
-    tokenList[i] = AccessToken(id: t.id, name: t.name, prefix: t.prefix, createdAt: t.createdAt, lastUsedAt: t.lastUsedAt, revokedAt: DateTime.now());
+    tokenList[i] = AccessToken(
+      id: t.id,
+      name: t.name,
+      prefix: t.prefix,
+      createdAt: t.createdAt,
+      lastUsedAt: t.lastUsedAt,
+      revokedAt: DateTime.now(),
+    );
   }
 
   @override
@@ -115,13 +164,23 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<StudioInfo> renameStudio(String name) async {
     calls.add('rename $name');
-    return studioInfo = StudioInfo(name: name, timezone: studioInfo.timezone, currency: studioInfo.currency, logoUrl: studioInfo.logoUrl);
+    return studioInfo = StudioInfo(
+      name: name,
+      timezone: studioInfo.timezone,
+      currency: studioInfo.currency,
+      logoUrl: studioInfo.logoUrl,
+    );
   }
 
   @override
   Future<StudioInfo> removeLogo() async {
     calls.add('removeLogo');
-    return studioInfo = StudioInfo(name: studioInfo.name, timezone: studioInfo.timezone, currency: studioInfo.currency, logoUrl: null);
+    return studioInfo = StudioInfo(
+      name: studioInfo.name,
+      timezone: studioInfo.timezone,
+      currency: studioInfo.currency,
+      logoUrl: null,
+    );
   }
 
   @override
@@ -145,18 +204,28 @@ class FakeSettingsRepository implements SettingsRepository {
       'validity=$healthDeclarationValidityMonths deposit=$depositRequired amount=$depositAmount',
     );
     final p = policyData;
-    String? text(String? v, String? old) => v == null ? old : (v.trim().isEmpty ? null : v.trim());
+    String? text(String? v, String? old) =>
+        v == null ? old : (v.trim().isEmpty ? null : v.trim());
     final next = StudioPolicy(
       paymentInstructions: text(paymentInstructions, p.paymentInstructions),
       reviewLink: text(reviewLink, p.reviewLink),
-      cancellationCutoffHours: cancellationCutoffHours ?? p.cancellationCutoffHours,
-      healthDeclarationFormUrl: text(healthDeclarationFormUrl, p.healthDeclarationFormUrl),
-      healthDeclarationValidityMonths: healthDeclarationValidityMonths ?? p.healthDeclarationValidityMonths,
+      cancellationCutoffHours:
+          cancellationCutoffHours ?? p.cancellationCutoffHours,
+      healthDeclarationFormUrl: text(
+        healthDeclarationFormUrl,
+        p.healthDeclarationFormUrl,
+      ),
+      healthDeclarationValidityMonths:
+          healthDeclarationValidityMonths ?? p.healthDeclarationValidityMonths,
       depositRequired: depositRequired ?? p.depositRequired,
       depositAmount: depositAmount ?? p.depositAmount,
     );
     if (next.depositRequired && (next.depositAmount ?? 0) <= 0) {
-      throw const AppError(code: 'deposit_amount_required', message: 'כשמקדמה נדרשת, צריך לקבוע את הסכום שלה.', status: 400);
+      throw const AppError(
+        code: 'deposit_amount_required',
+        message: 'כשמקדמה נדרשת, צריך לקבוע את הסכום שלה.',
+        status: 400,
+      );
     }
     return policyData = next;
   }
@@ -168,26 +237,49 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<ProjectPolicy> updateProjectPolicy(Map<String, Object?> changes) async {
+  Future<ProjectPolicy> updateProjectPolicy(
+    Map<String, Object?> changes,
+  ) async {
     calls.add('updateProjectPolicy $changes');
     final p = projectPolicyData;
-    T? pick<T>(String key, T? old) => changes.containsKey(key) ? changes[key] as T? : old;
+    T? pick<T>(String key, T? old) =>
+        changes.containsKey(key) ? changes[key] as T? : old;
     return projectPolicyData = ProjectPolicy(
-      touchUpPolicy: changes.containsKey('touchUpPolicy') ? fromWire(TouchUpPolicy.values, changes['touchUpPolicy'] as String?) : p.touchUpPolicy,
+      touchUpPolicy: changes.containsKey('touchUpPolicy')
+          ? fromWire(TouchUpPolicy.values, changes['touchUpPolicy'] as String?)
+          : p.touchUpPolicy,
       touchUpFreeDays: pick<int>('touchUpFreeDays', p.touchUpFreeDays),
       depositApplication: changes.containsKey('depositApplication')
-          ? fromWire(DepositApplication.values, changes['depositApplication'] as String?)
+          ? fromWire(
+              DepositApplication.values,
+              changes['depositApplication'] as String?,
+            )
           : p.depositApplication,
       depositPerSession: changes.containsKey('depositPerSession')
-          ? fromWire(DepositPerSession.values, changes['depositPerSession'] as String?)
+          ? fromWire(
+              DepositPerSession.values,
+              changes['depositPerSession'] as String?,
+            )
           : p.depositPerSession,
       healingPeriodDays: pick<int>('healingPeriodDays', p.healingPeriodDays),
-      consultationFollowupDays: pick<int>('consultationFollowupDays', p.consultationFollowupDays),
-      consultationLostAfterDays: pick<int>('consultationLostAfterDays', p.consultationLostAfterDays),
-      inquiryLostAfterDays: pick<int>('inquiryLostAfterDays', p.inquiryLostAfterDays),
+      consultationFollowupDays: pick<int>(
+        'consultationFollowupDays',
+        p.consultationFollowupDays,
+      ),
+      consultationLostAfterDays: pick<int>(
+        'consultationLostAfterDays',
+        p.consultationLostAfterDays,
+      ),
+      inquiryLostAfterDays: pick<int>(
+        'inquiryLostAfterDays',
+        p.inquiryLostAfterDays,
+      ),
       dormantAfterMonths: pick<int>('dormantAfterMonths', p.dormantAfterMonths),
       postProjectFeedback: changes.containsKey('postProjectFeedback')
-          ? fromWire(PostProjectFeedback.values, changes['postProjectFeedback'] as String?)
+          ? fromWire(
+              PostProjectFeedback.values,
+              changes['postProjectFeedback'] as String?,
+            )
           : p.postProjectFeedback,
       easyReviewLink: pick<String>('easyReviewLink', p.easyReviewLink),
     );
@@ -205,9 +297,14 @@ class FakeSettingsRepository implements SettingsRepository {
     final b = botData;
     return botData = BotSettings(
       enabled: changes['aiEnabled'] as bool? ?? b.enabled,
-      temperature: (changes['temperature'] as num?)?.toDouble() ?? b.temperature,
-      maxTokens: changes.containsKey('maxTokens') ? changes['maxTokens'] as int? : b.maxTokens,
-      instructions: changes.containsKey('systemInstructions') ? changes['systemInstructions'] as String? : b.instructions,
+      temperature:
+          (changes['temperature'] as num?)?.toDouble() ?? b.temperature,
+      maxTokens: changes.containsKey('maxTokens')
+          ? changes['maxTokens'] as int?
+          : b.maxTokens,
+      instructions: changes.containsKey('systemInstructions')
+          ? changes['systemInstructions'] as String?
+          : b.instructions,
     );
   }
 
@@ -218,31 +315,67 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<CustomerBotSettings> updateCustomerBot(Map<String, Object?> changes) async {
+  Future<CustomerBotSettings> updateCustomerBot(
+    Map<String, Object?> changes,
+  ) async {
     calls.add('updateCustomerBot $changes');
     final b = customerBotData;
-    int? deposit(String key, int? old) => changes.containsKey(key) ? changes[key] as int? : old;
+    int? deposit(String key, int? old) =>
+        changes.containsKey(key) ? changes[key] as int? : old;
     return customerBotData = CustomerBotSettings(
-      engine: changes.containsKey('botEngine') ? BotEngine.values.firstWhere((e) => e.wire == changes['botEngine']) : b.engine,
-      level: changes.containsKey('botLevel') ? BotLevel.values.firstWhere((e) => e.wire == changes['botLevel']) : b.level,
-      scheduleMode: changes.containsKey('botScheduleMode') ? BotScheduleMode.values.firstWhere((e) => e.wire == changes['botScheduleMode']) : b.scheduleMode,
+      engine: changes.containsKey('botEngine')
+          ? BotEngine.values.firstWhere((e) => e.wire == changes['botEngine'])
+          : b.engine,
+      level: changes.containsKey('botLevel')
+          ? BotLevel.values.firstWhere((e) => e.wire == changes['botLevel'])
+          : b.level,
+      scheduleMode: changes.containsKey('botScheduleMode')
+          ? BotScheduleMode.values.firstWhere(
+              (e) => e.wire == changes['botScheduleMode'],
+            )
+          : b.scheduleMode,
       activeHours: changes.containsKey('botActiveHours')
-          ? [for (final w in changes['botActiveHours']! as List) BotWindow(day: (w as Map)['day'] as int, start: w['start'] as String, end: w['end'] as String)]
+          ? [
+              for (final w in changes['botActiveHours']! as List)
+                BotWindow(
+                  day: (w as Map)['day'] as int,
+                  start: w['start'] as String,
+                  end: w['end'] as String,
+                ),
+            ]
           : b.activeHours,
-      staffApprovalBeforeHold: changes['staffApprovalBeforeHold'] as bool? ?? b.staffApprovalBeforeHold,
-      bookingHorizonDays: changes['bookingHorizonDays'] as int? ?? b.bookingHorizonDays,
+      staffApprovalBeforeHold:
+          changes['staffApprovalBeforeHold'] as bool? ??
+          b.staffApprovalBeforeHold,
+      bookingHorizonDays:
+          changes['bookingHorizonDays'] as int? ?? b.bookingHorizonDays,
       holdHours: changes['holdHours'] as int? ?? b.holdHours,
-      holdReminderHours: changes.containsKey('holdReminderHours') ? (changes['holdReminderHours']! as List).cast<int>() : b.holdReminderHours,
-      requestNudgeHours: changes['requestNudgeHours'] as int? ?? b.requestNudgeHours,
-      requestAbandonHours: changes['requestAbandonHours'] as int? ?? b.requestAbandonHours,
-      waitlistOfferMinutes: changes['waitlistOfferMinutes'] as int? ?? b.waitlistOfferMinutes,
-      waitlistExpiryDays: changes['waitlistExpiryDays'] as int? ?? b.waitlistExpiryDays,
-      staffIdleReminderHours: changes['staffIdleReminderHours'] as int? ?? b.staffIdleReminderHours,
-      proofReviewReminderHours: changes['proofReviewReminderHours'] as int? ?? b.proofReviewReminderHours,
-      depositConsultation: deposit('depositConsultation', b.depositConsultation),
+      holdReminderHours: changes.containsKey('holdReminderHours')
+          ? (changes['holdReminderHours']! as List).cast<int>()
+          : b.holdReminderHours,
+      requestNudgeHours:
+          changes['requestNudgeHours'] as int? ?? b.requestNudgeHours,
+      requestAbandonHours:
+          changes['requestAbandonHours'] as int? ?? b.requestAbandonHours,
+      waitlistOfferMinutes:
+          changes['waitlistOfferMinutes'] as int? ?? b.waitlistOfferMinutes,
+      waitlistExpiryDays:
+          changes['waitlistExpiryDays'] as int? ?? b.waitlistExpiryDays,
+      staffIdleReminderHours:
+          changes['staffIdleReminderHours'] as int? ?? b.staffIdleReminderHours,
+      proofReviewReminderHours:
+          changes['proofReviewReminderHours'] as int? ??
+          b.proofReviewReminderHours,
+      depositConsultation: deposit(
+        'depositConsultation',
+        b.depositConsultation,
+      ),
       depositSession: deposit('depositSession', b.depositSession),
       depositTouchUp: deposit('depositTouchUp', b.depositTouchUp),
-      texts: {...b.texts, ...?(changes['botTexts'] as Map?)?.cast<String, String>()},
+      texts: {
+        ...b.texts,
+        ...?(changes['botTexts'] as Map?)?.cast<String, String>(),
+      },
     );
   }
 
@@ -253,15 +386,40 @@ class FakeSettingsRepository implements SettingsRepository {
       status: WhatsAppStatus(configured: whatsappConfigured),
       templates: whatsappConfigured
           ? const [
-              WhatsAppTemplate(id: 't1', displayName: 'תזכורת לתור', category: 'UTILITY', status: 'APPROVED', bodyText: 'שלום {{1}}'),
-              WhatsAppTemplate(id: 't2', displayName: 'מבצע ישן', category: 'MARKETING', status: 'REJECTED', bodyText: 'מבצע'),
+              WhatsAppTemplate(
+                id: 't1',
+                displayName: 'תזכורת לתור',
+                category: 'UTILITY',
+                status: 'APPROVED',
+                bodyText: 'שלום {{1}}',
+              ),
+              WhatsAppTemplate(
+                id: 't2',
+                displayName: 'מבצע ישן',
+                category: 'MARKETING',
+                status: 'REJECTED',
+                bodyText: 'מבצע',
+              ),
             ]
           : const [],
       details: admin && whatsappConfigured
-          ? const WhatsAppDetails(phoneNumberId: '1012345', businessAccountId: '1098765', hasAccessToken: true, hasAppSecret: true, hasVerifyToken: false)
+          ? const WhatsAppDetails(
+              phoneNumberId: '1012345',
+              businessAccountId: '1098765',
+              hasAccessToken: true,
+              hasAppSecret: true,
+              hasVerifyToken: false,
+            )
           : null,
       errors: admin && whatsappConfigured
-          ? [WhatsAppError(id: 'e1', source: 'test_connection', message: 'בדיקת החיבור נכשלה', createdAt: DateTime.now())]
+          ? [
+              WhatsAppError(
+                id: 'e1',
+                source: 'test_connection',
+                message: 'בדיקת החיבור נכשלה',
+                createdAt: DateTime.now(),
+              ),
+            ]
           : const [],
     );
   }
@@ -269,7 +427,10 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<WhatsAppTestResult> testWhatsapp() async {
     await _enter('testWhatsapp');
-    return const WhatsAppTestResult(displayPhoneNumber: '+972 50-123-4567', verifiedName: 'INK MIND');
+    return const WhatsAppTestResult(
+      displayPhoneNumber: '+972 50-123-4567',
+      verifiedName: 'INK MIND',
+    );
   }
 
   @override
@@ -297,15 +458,29 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<Closure> addClosure({required String date, String? reason, bool recurring = false}) async {
+  Future<Closure> addClosure({
+    required String date,
+    String? reason,
+    bool recurring = false,
+  }) async {
     calls.add('addClosure $date $reason recurring=$recurring');
-    final c = Closure(id: 'new${++_seq}', date: date, reason: reason, isRecurring: recurring, fromHolidays: false);
+    final c = Closure(
+      id: 'new${++_seq}',
+      date: date,
+      reason: reason,
+      isRecurring: recurring,
+      fromHolidays: false,
+    );
     closureList.add(c);
     return c;
   }
 
   @override
-  Future<Closure> updateClosure(String id, {String? date, String? reason}) async {
+  Future<Closure> updateClosure(
+    String id, {
+    String? date,
+    String? reason,
+  }) async {
     calls.add('updateClosure $id date=$date reason=$reason');
     final i = closureList.indexWhere((c) => c.id == id);
     final old = closureList[i];
@@ -331,7 +506,11 @@ class FakeSettingsRepository implements SettingsRepository {
     'yom-kippur': ['2099-09-21'],
     'tu-bishvat': ['2099-01-23'],
   };
-  static const _holidayNames = {'rosh-hashana': 'ראש השנה', 'yom-kippur': 'יום כיפור', 'tu-bishvat': 'ט״ו בשבט'};
+  static const _holidayNames = {
+    'rosh-hashana': 'ראש השנה',
+    'yom-kippur': 'יום כיפור',
+    'tu-bishvat': 'ט״ו בשבט',
+  };
 
   Holiday _holiday(String key) {
     final days = _holidayDays[key]!;
@@ -352,7 +531,10 @@ class FakeSettingsRepository implements SettingsRepository {
     await _enter('holidays');
     return [
       for (final k in _holidayDays.keys)
-        if (includeMinor || k != 'tu-bishvat' || closureList.any((c) => c.holidayKey == k)) _holiday(k),
+        if (includeMinor ||
+            k != 'tu-bishvat' ||
+            closureList.any((c) => c.holidayKey == k))
+          _holiday(k),
     ];
   }
 
@@ -362,7 +544,16 @@ class FakeSettingsRepository implements SettingsRepository {
     await _enter('holidays');
     if (!closureList.any((c) => c.holidayKey == key)) {
       for (final d in _holidayDays[key]!) {
-        closureList.add(Closure(id: 'new${++_seq}', date: d, reason: _holidayNames[key], isRecurring: false, fromHolidays: true, holidayKey: key));
+        closureList.add(
+          Closure(
+            id: 'new${++_seq}',
+            date: d,
+            reason: _holidayNames[key],
+            isRecurring: false,
+            fromHolidays: true,
+            holidayKey: key,
+          ),
+        );
       }
     }
     return _holiday(key);
@@ -381,7 +572,10 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<FaqEntry> addFaq({required String question, required String answer}) async {
+  Future<FaqEntry> addFaq({
+    required String question,
+    required String answer,
+  }) async {
     calls.add('addFaq $question');
     final f = FaqEntry(id: 'nf${++_seq}', question: question, answer: answer);
     faqList.add(f);
@@ -389,7 +583,11 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<FaqEntry> updateFaq(String id, {required String question, required String answer}) async {
+  Future<FaqEntry> updateFaq(
+    String id, {
+    required String question,
+    required String answer,
+  }) async {
     calls.add('updateFaq $id');
     final i = faqList.indexWhere((f) => f.id == id);
     return faqList[i] = FaqEntry(id: id, question: question, answer: answer);
@@ -425,15 +623,24 @@ const defaultCustomerBot = CustomerBotSettings(
     'slotConfirmation': 'רק מוודא: {kind} עם {artist}, יום {weekday} {date} בשעה {time}. מאשר/ת?',
     'depositNotice': 'תתבקש מקדמה של {deposit}.',
     'healthFormRequest': 'שריינתי לך את המועד. הצהרת בריאות: {link}',
-    'paymentDetails': 'המקדמה היא {deposit}. אפשר לשלם כך: {paymentInstructions}.',
-    'bookingConfirmed': 'התור נקבע! {kind} עם {artist}, יום {weekday} {date} בשעה {time}.',
+    'paymentDetails':
+        'המקדמה היא {deposit}. אפשר לשלם כך: {paymentInstructions}.',
+    'bookingConfirmed':
+        'התור נקבע! {kind} עם {artist}, יום {weekday} {date} בשעה {time}.',
     'holdReminder': 'המועד ביום {weekday} {date} ישתחרר בעוד {hoursLeft} שעות.',
     'holdExpired': 'המועד ביום {weekday} {date} שוחרר.',
-    'appointmentReminder': 'נתראה ביום {weekday} {date} בשעה {time} עם {artist}.',
+    'studioCancelled': 'התור שלך ביום {weekday} {date} בוטל. מצטערים.',
+    'appointmentReminder':
+        'נתראה ביום {weekday} {date} בשעה {time} עם {artist}.',
   },
 );
 
-SettingsViewer viewerOf({StaffRole role = StaffRole.owner}) => SettingsViewer(id: 's1', name: 'דנה כהן', email: 'dana@studio.com', role: role);
+SettingsViewer viewerOf({StaffRole role = StaffRole.owner}) => SettingsViewer(
+  id: 's1',
+  name: 'דנה כהן',
+  email: 'dana@studio.com',
+  role: role,
+);
 
 /// The dev-only reset calls: off unless a test turns them on, and it records what was reset.
 class FakeDevTools implements DevToolsRepository {
@@ -482,7 +689,8 @@ Future<SettingsHarness> pumpSettings(
       settingsViewerProvider.overrideWithValue(viewerOf(role: role)),
       devToolsRepositoryProvider.overrideWithValue(devTools ?? FakeDevTools()),
       urlOpenerProvider.overrideWithValue(opener),
-      if (notifications != null) notificationPermissionServiceProvider.overrideWithValue(notifications),
+      if (notifications != null)
+        notificationPermissionServiceProvider.overrideWithValue(notifications),
     ],
   );
   addTearDown(container.dispose);
@@ -504,7 +712,11 @@ Future<SettingsHarness> pumpSettings(
         theme: AppTheme.light,
         locale: const Locale('he'),
         supportedLocales: const [Locale('he')],
-        localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
       ),
     ),
   );

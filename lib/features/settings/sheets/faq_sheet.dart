@@ -9,8 +9,14 @@ import '../../team/widgets/team_sheet.dart';
 import '../data/settings_models.dart';
 import '../state/settings_state.dart';
 
-Future<void> showFaqSheet(BuildContext context, {FaqEntry? entry, bool canEdit = true}) =>
-    showTeamSheet<void>(context, (_) => FaqSheet(entry: entry, canEdit: canEdit));
+Future<void> showFaqSheet(
+  BuildContext context, {
+  FaqEntry? entry,
+  bool canEdit = true,
+}) => showTeamSheet<void>(
+  context,
+  (_) => FaqSheet(entry: entry, canEdit: canEdit),
+);
 
 /// A question and the answer the assistant gives clients. Opens empty to add one; an artist sees an entry but cannot change it.
 class FaqSheet extends ConsumerStatefulWidget {
@@ -24,7 +30,9 @@ class FaqSheet extends ConsumerStatefulWidget {
 }
 
 class _FaqSheetState extends ConsumerState<FaqSheet> {
-  late final _question = TextEditingController(text: widget.entry?.question ?? '');
+  late final _question = TextEditingController(
+    text: widget.entry?.question ?? '',
+  );
   late final _answer = TextEditingController(text: widget.entry?.answer ?? '');
   SubmitState _submit = const SubmitState();
 
@@ -40,8 +48,12 @@ class _FaqSheetState extends ConsumerState<FaqSheet> {
   Future<void> _save() async {
     final q = _question.text.trim();
     final a = _answer.text.trim();
-    final checks = failedChecks({'question': q.isEmpty ? 'שאלה היא שדה חובה' : null, 'answer': a.isEmpty ? 'תשובה היא שדה חובה' : null});
-    if (checks.isNotEmpty) return setState(() => _submit = SubmitState(fieldErrors: checks));
+    final checks = failedChecks({
+      'question': q.isEmpty ? 'שאלה היא שדה חובה' : null,
+      'answer': a.isEmpty ? 'תשובה היא שדה חובה' : null,
+    });
+    if (checks.isNotEmpty)
+      return setState(() => _submit = SubmitState(fieldErrors: checks));
     setState(() => _submit = const SubmitState(submitting: true));
     final section = ref.read(faqProvider.notifier);
     try {
@@ -84,14 +96,20 @@ class _FaqSheetState extends ConsumerState<FaqSheet> {
     final busy = _submit.submitting;
     final enabled = widget.canEdit && !busy;
     return TeamSheetFrame(
-      title: !widget.canEdit ? 'שאלה נפוצה' : (_editing ? 'עריכת שאלה' : 'שאלה חדשה'),
+      title: !widget.canEdit
+          ? 'שאלה נפוצה'
+          : (_editing ? 'עריכת שאלה' : 'שאלה חדשה'),
       subtitle: widget.canEdit ? null : 'רק בעלים ומנהלים יכולים לשנות שאלות.',
       onClose: () => Navigator.of(context).pop(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.lg,
         children: [
-          if (_submit.error != null) AppBanner(message: _submit.error!.message, tone: FeedbackTone.danger),
+          if (_submit.error != null)
+            AppBanner(
+              message: _submit.error!.message,
+              tone: FeedbackTone.danger,
+            ),
           AppTextField(
             label: 'השאלה',
             hint: 'לדוגמה: כמה כואב קעקוע?',
@@ -128,7 +146,10 @@ class _FaqSheetState extends ConsumerState<FaqSheet> {
               secondaryLabel: 'ביטול',
               onSecondary: busy ? null : () => Navigator.of(context).pop(),
             )
-          : SheetActions(primaryLabel: 'סגירה', onPrimary: () => Navigator.of(context).pop()),
+          : SheetActions(
+              primaryLabel: 'סגירה',
+              onPrimary: () => Navigator.of(context).pop(),
+            ),
     );
   }
 }

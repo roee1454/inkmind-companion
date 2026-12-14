@@ -4,26 +4,53 @@ import 'package:companion/features/settings/logic/settings_format.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Closure closure(String date, {bool recurring = false, String id = 'x'}) =>
-    Closure(id: id, date: date, reason: null, isRecurring: recurring, fromHolidays: false);
+    Closure(
+      id: id,
+      date: date,
+      reason: null,
+      isRecurring: recurring,
+      fromHolidays: false,
+    );
 
 void main() {
   final today = DateTime(2026, 6, 15);
 
   group('when a closure applies next', () {
     test('a one-time day ahead applies on that day, today included; one behind has passed', () {
-      expect(nextOccurrence(closure('2026-06-20'), today), DateTime(2026, 6, 20));
-      expect(nextOccurrence(closure('2026-06-15'), today), DateTime(2026, 6, 15));
+      expect(
+        nextOccurrence(closure('2026-06-20'), today),
+        DateTime(2026, 6, 20),
+      );
+      expect(
+        nextOccurrence(closure('2026-06-15'), today),
+        DateTime(2026, 6, 15),
+      );
       expect(nextOccurrence(closure('2026-06-14'), today), isNull);
     });
 
-    test('a yearly one comes back every year on the same day, and never passes', () {
-      expect(nextOccurrence(closure('2020-01-01', recurring: true), today), DateTime(2027, 1, 1));
-      expect(nextOccurrence(closure('2020-06-15', recurring: true), today), DateTime(2026, 6, 15));
-      expect(nextOccurrence(closure('2020-12-25', recurring: true), today), DateTime(2026, 12, 25));
-    });
+    test(
+      'a yearly one comes back every year on the same day, and never passes',
+      () {
+        expect(
+          nextOccurrence(closure('2020-01-01', recurring: true), today),
+          DateTime(2027, 1, 1),
+        );
+        expect(
+          nextOccurrence(closure('2020-06-15', recurring: true), today),
+          DateTime(2026, 6, 15),
+        );
+        expect(
+          nextOccurrence(closure('2020-12-25', recurring: true), today),
+          DateTime(2026, 12, 25),
+        );
+      },
+    );
 
     test('29 February applies only in leap years', () {
-      expect(nextOccurrence(closure('2024-02-29', recurring: true), today), DateTime(2028, 2, 29));
+      expect(
+        nextOccurrence(closure('2024-02-29', recurring: true), today),
+        DateTime(2028, 2, 29),
+      );
     });
   });
 
@@ -35,12 +62,22 @@ void main() {
       closure('2026-01-01', id: 'old'),
       closure('2025-01-01', id: 'older'),
     ], today);
-    expect([for (final u in parts.upcoming) u.$1.id], ['soon', 'late', 'yearly']);
+    expect(
+      [for (final u in parts.upcoming) u.$1.id],
+      ['soon', 'late', 'yearly'],
+    );
     expect([for (final p in parts.past) p.id], ['old', 'older']);
   });
 
   group('holidays the studio is closed for every year', () {
-    Closure day(String date, String key) => Closure(id: '$key$date', date: date, reason: ' פסח ', isRecurring: false, fromHolidays: true, holidayKey: key);
+    Closure day(String date, String key) => Closure(
+      id: '$key$date',
+      date: date,
+      reason: ' פסח ',
+      isRecurring: false,
+      fromHolidays: true,
+      holidayKey: key,
+    );
 
     test('one holiday is one row: the next occurrence, how many days in a row, and not the days behind', () {
       final all = [
@@ -52,12 +89,21 @@ void main() {
         day('2026-10-11', 'yom-kippur'),
       ];
       final rows = holidayClosures(all, DateTime(2026, 6, 15));
-      expect([for (final r in rows) (r.key, r.next, r.days)], [('yom-kippur', DateTime(2026, 10, 11), 1), ('pesach', DateTime(2027, 4, 11), 3)]);
+      expect(
+        [for (final r in rows) (r.key, r.next, r.days)],
+        [
+          ('yom-kippur', DateTime(2026, 10, 11), 1),
+          ('pesach', DateTime(2027, 4, 11), 3),
+        ],
+      );
       expect(rows.last.name, 'פסח', reason: 'the name is the reason, trimmed');
     });
 
     test('a holiday whose days are all behind us has no row, and its days are not listed as one-off closures', () {
-      final all = [day('2025-04-22', 'pesach'), closure('2026-07-01', id: 'mine')];
+      final all = [
+        day('2025-04-22', 'pesach'),
+        closure('2026-07-01', id: 'mine'),
+      ];
       expect(holidayClosures(all, today), isEmpty);
       final parts = splitClosures(all, today);
       expect([for (final u in parts.upcoming) u.$1.id], ['mine']);
@@ -94,10 +140,19 @@ void main() {
 
     test('how long ago', () {
       final now = DateTime(2026, 6, 15, 12);
-      expect(ago(now.subtract(const Duration(seconds: 10)), now: now), 'ממש עכשיו');
-      expect(ago(now.subtract(const Duration(minutes: 7)), now: now), 'לפני 7 דקות');
+      expect(
+        ago(now.subtract(const Duration(seconds: 10)), now: now),
+        'ממש עכשיו',
+      );
+      expect(
+        ago(now.subtract(const Duration(minutes: 7)), now: now),
+        'לפני 7 דקות',
+      );
       expect(ago(now.subtract(const Duration(hours: 1)), now: now), 'לפני שעה');
-      expect(ago(now.subtract(const Duration(hours: 5)), now: now), 'לפני 5 שעות');
+      expect(
+        ago(now.subtract(const Duration(hours: 5)), now: now),
+        'לפני 5 שעות',
+      );
     });
   });
 }

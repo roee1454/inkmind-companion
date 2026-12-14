@@ -14,19 +14,30 @@ class DevToolsGroup extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!ref.watch(settingsViewerProvider).isAdmin) return const SizedBox.shrink();
-    if (ref.watch(devToolsEnabledProvider).value != true) return const SizedBox.shrink();
+    if (!ref.watch(settingsViewerProvider).isAdmin)
+      return const SizedBox.shrink();
+    if (ref.watch(devToolsEnabledProvider).value != true)
+      return const SizedBox.shrink();
     return SettingsGroup(
       title: 'כלי פיתוח',
       footer: 'מוחק נתונים באמת, ולא ניתן לשחזר. זמין רק בסביבת הפיתוח.',
       children: [
         for (final scope in DevResetScope.values)
-          SettingsNavRow(icon: AppIcons.trash, title: 'איפוס ${scope.label}', subtitle: scope.consequence, onTap: () => _confirmAndReset(context, ref, scope)),
+          SettingsNavRow(
+            icon: AppIcons.trash,
+            title: 'איפוס ${scope.label}',
+            subtitle: scope.consequence,
+            onTap: () => _confirmAndReset(context, ref, scope),
+          ),
       ],
     );
   }
 
-  Future<void> _confirmAndReset(BuildContext context, WidgetRef ref, DevResetScope scope) async {
+  Future<void> _confirmAndReset(
+    BuildContext context,
+    WidgetRef ref,
+    DevResetScope scope,
+  ) async {
     final sure = await showAppDialog(
       context,
       title: 'איפוס ${scope.label}',
@@ -40,7 +51,8 @@ class DevToolsGroup extends ConsumerWidget {
       await ref.read(devToolsRepositoryProvider).reset(scope);
       if (context.mounted) AppToast.show(context, '${scope.label} אופסו');
     } on AppError catch (e) {
-      if (context.mounted) AppToast.show(context, e.message, tone: FeedbackTone.danger);
+      if (context.mounted)
+        AppToast.show(context, e.message, tone: FeedbackTone.danger);
     }
   }
 }

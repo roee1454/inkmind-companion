@@ -24,7 +24,10 @@ class WhatsAppScreen extends ConsumerWidget {
       skeleton: const FormSkeleton(fields: 2),
       builder: (context, overview) => RefreshIndicator(
         onRefresh: ref.read(whatsappProvider.notifier).refresh,
-        child: WhatsAppView(overview: overview, onTest: ref.read(settingsRepositoryProvider).testWhatsapp),
+        child: WhatsAppView(
+          overview: overview,
+          onTest: ref.read(settingsRepositoryProvider).testWhatsapp,
+        ),
       ),
     ),
   );
@@ -80,9 +83,17 @@ class _WhatsAppViewState extends State<WhatsAppView> {
               IntegrationCard(
                 icon: AppIcons.phone,
                 title: 'וואטסאפ עסקי',
-                description: configured ? 'הלקוחות כותבים לסטודיו והשיחות מגיעות לאפליקציה.' : 'הקו של הסטודיו עדיין לא מחובר לשרת.',
-                status: configured ? IntegrationStatus.connected : IntegrationStatus.notConnected,
-                benefits: const ['השיחות עם הלקוחות מופיעות באפליקציה', 'העוזר החכם עונה וקובע תורים', 'שליחת תבניות הודעה מאושרות'],
+                description: configured
+                    ? 'הלקוחות כותבים לסטודיו והשיחות מגיעות לאפליקציה.'
+                    : 'הקו של הסטודיו עדיין לא מחובר לשרת.',
+                status: configured
+                    ? IntegrationStatus.connected
+                    : IntegrationStatus.notConnected,
+                benefits: const [
+                  'השיחות עם הלקוחות מופיעות באפליקציה',
+                  'העוזר החכם עונה וקובע תורים',
+                  'שליחת תבניות הודעה מאושרות',
+                ],
                 showAction: false,
               ),
               if (!configured)
@@ -99,11 +110,30 @@ class _WhatsAppViewState extends State<WhatsAppView> {
             inset: true,
             footer: 'הערכים עצמם לא מוצגים באפליקציה, רק אם הם קיימים בשרת.',
             children: [
-              KeyValueRow(label: 'מזהה מספר', valueWidget: details.phoneNumberId.isEmpty ? _missing() : LtrText(details.phoneNumberId)),
-              KeyValueRow(label: 'מזהה חשבון עסקי', valueWidget: details.businessAccountId.isEmpty ? _missing() : LtrText(details.businessAccountId)),
-              KeyValueRow(label: 'טוקן גישה', valueWidget: _held(details.hasAccessToken)),
-              KeyValueRow(label: 'סוד האפליקציה', valueWidget: _held(details.hasAppSecret)),
-              KeyValueRow(label: 'טוקן אימות', valueWidget: _held(details.hasVerifyToken)),
+              KeyValueRow(
+                label: 'מזהה מספר',
+                valueWidget: details.phoneNumberId.isEmpty
+                    ? _missing()
+                    : LtrText(details.phoneNumberId),
+              ),
+              KeyValueRow(
+                label: 'מזהה חשבון עסקי',
+                valueWidget: details.businessAccountId.isEmpty
+                    ? _missing()
+                    : LtrText(details.businessAccountId),
+              ),
+              KeyValueRow(
+                label: 'טוקן גישה',
+                valueWidget: _held(details.hasAccessToken),
+              ),
+              KeyValueRow(
+                label: 'סוד האפליקציה',
+                valueWidget: _held(details.hasAppSecret),
+              ),
+              KeyValueRow(
+                label: 'טוקן אימות',
+                valueWidget: _held(details.hasVerifyToken),
+              ),
             ],
           ),
           Padding(
@@ -120,8 +150,14 @@ class _WhatsAppViewState extends State<WhatsAppView> {
                   loading: _testing,
                   onPressed: configured ? _test : null,
                 ),
-                if (_result != null) AppBanner(message: 'החיבור תקין: ${_result!.verifiedName} · ${_result!.displayPhoneNumber}', tone: FeedbackTone.success),
-                if (_failure != null) AppBanner(message: _failure!, tone: FeedbackTone.danger),
+                if (_result != null)
+                  AppBanner(
+                    message:
+                        'החיבור תקין: ${_result!.verifiedName} · ${_result!.displayPhoneNumber}',
+                    tone: FeedbackTone.success,
+                  ),
+                if (_failure != null)
+                  AppBanner(message: _failure!, tone: FeedbackTone.danger),
               ],
             ),
           ),
@@ -129,7 +165,9 @@ class _WhatsAppViewState extends State<WhatsAppView> {
         if (o.templates.isEmpty)
           _Empty(
             title: 'תבניות הודעה',
-            text: configured ? 'אין עדיין תבניות מאושרות. תבניות נוצרות ומאושרות בחשבון העסקי של Meta.' : 'התבניות יופיעו כאן אחרי שהקו יתחבר.',
+            text: configured
+                ? 'אין עדיין תבניות מאושרות. תבניות נוצרות ומאושרות בחשבון העסקי של Meta.'
+                : 'התבניות יופיעו כאן אחרי שהקו יתחבר.',
           )
         else
           SettingsGroup(
@@ -141,7 +179,9 @@ class _WhatsAppViewState extends State<WhatsAppView> {
                   subtitle: t.bodyText,
                   showDivider: false,
                   trailing: StatusBadge(
-                    label: t.approved ? templateCategoryLabel(t.category) : 'לא מאושרת',
+                    label: t.approved
+                        ? templateCategoryLabel(t.category)
+                        : 'לא מאושרת',
                     tone: t.approved ? StatusTone.neutral : StatusTone.warning,
                     dot: false,
                   ),
@@ -162,7 +202,11 @@ class _WhatsAppViewState extends State<WhatsAppView> {
 
   Widget _held(bool held) => FittedBox(
     fit: BoxFit.scaleDown,
-    child: StatusBadge(label: held ? 'קיים בשרת' : 'חסר', tone: held ? StatusTone.success : StatusTone.danger, dot: false),
+    child: StatusBadge(
+      label: held ? 'קיים בשרת' : 'חסר',
+      tone: held ? StatusTone.success : StatusTone.danger,
+      dot: false,
+    ),
   );
 
   Widget _missing() => const FittedBox(
@@ -186,7 +230,12 @@ class _Empty extends StatelessWidget {
       spacing: Space.xs,
       children: [
         SectionHeader(title: title),
-        Text(text, style: AppText.bodyMedium.copyWith(color: context.colors.textSecondary)),
+        Text(
+          text,
+          style: AppText.bodyMedium.copyWith(
+            color: context.colors.textSecondary,
+          ),
+        ),
       ],
     ),
   );
@@ -201,7 +250,10 @@ class _ErrorRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: Space.lg,
+        vertical: Space.md,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Space.xs,
@@ -209,12 +261,21 @@ class _ErrorRow extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text(whatsappSourceLabel(error.source), style: AppText.labelMedium.copyWith(color: c.textDanger)),
+                child: Text(
+                  whatsappSourceLabel(error.source),
+                  style: AppText.labelMedium.copyWith(color: c.textDanger),
+                ),
               ),
-              Text(ago(error.createdAt), style: AppText.caption.copyWith(color: c.textTertiary)),
+              Text(
+                ago(error.createdAt),
+                style: AppText.caption.copyWith(color: c.textTertiary),
+              ),
             ],
           ),
-          Text(error.message, style: AppText.bodySmall.copyWith(color: c.textPrimary)),
+          Text(
+            error.message,
+            style: AppText.bodySmall.copyWith(color: c.textPrimary),
+          ),
         ],
       ),
     );

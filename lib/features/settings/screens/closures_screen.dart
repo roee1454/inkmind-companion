@@ -24,15 +24,26 @@ class ClosuresScreen extends ConsumerWidget {
       showBack: false,
       actions: [
         if (admin) ...[
-          AppIconButton(icon: AppIcons.calendar, semanticLabel: 'הוספת חגים', onPressed: () => showHolidaysSheet(context)),
-          AppIconButton(icon: AppIcons.plus, semanticLabel: 'הוספת יום סגירה', onPressed: () => showClosureSheet(context)),
+          AppIconButton(
+            icon: AppIcons.calendar,
+            semanticLabel: 'הוספת חגים',
+            onPressed: () => showHolidaysSheet(context),
+          ),
+          AppIconButton(
+            icon: AppIcons.plus,
+            semanticLabel: 'הוספת יום סגירה',
+            onPressed: () => showClosureSheet(context),
+          ),
         ],
       ],
       body: SectionView<List<Closure>>(
         value: ref.watch(closuresProvider),
         onRetry: ref.read(closuresProvider.notifier).retry,
         errorTitle: 'לא הצלחנו לטעון את ימי הסגירה',
-        skeleton: ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < 6; i++) const ListRowSkeleton()]),
+        skeleton: ListView(
+          physics: const NeverScrollableScrollPhysics(),
+          children: [for (var i = 0; i < 6; i++) const ListRowSkeleton()],
+        ),
         builder: (context, closures) => ClosuresList(
           closures: closures,
           canEdit: admin,
@@ -83,11 +94,19 @@ class ClosuresList extends StatelessWidget {
               AppEmptyState(
                 icon: AppIcons.closures,
                 title: 'לא הוגדרו ימי סגירה',
-                description: canEdit ? 'הוסיפו חגים וימים שהסטודיו סגור, כדי שלא ייקבעו בהם תורים.' : 'כשהבעלים או המנהלים יוסיפו ימי סגירה, הם יופיעו כאן.',
+                description: canEdit
+                    ? 'הוסיפו חגים וימים שהסטודיו סגור, כדי שלא ייקבעו בהם תורים.'
+                    : 'כשהבעלים או המנהלים יוסיפו ימי סגירה, הם יופיעו כאן.',
                 actionLabel: canEdit ? 'הוספת יום סגירה' : null,
                 onAction: onAdd,
               ),
-              if (canEdit) AppButton(label: 'הוספת חגים', style: AppButtonStyle.tertiary, size: AppButtonSize.small, onPressed: onAddHolidays),
+              if (canEdit)
+                AppButton(
+                  label: 'הוספת חגים',
+                  style: AppButtonStyle.tertiary,
+                  size: AppButtonSize.small,
+                  onPressed: onAddHolidays,
+                ),
             ],
           ),
         ),
@@ -99,9 +118,26 @@ class ClosuresList extends StatelessWidget {
     // Days and holidays in one list, by the day they come next.
     final upcoming = <(DateTime, Widget Function(bool))>[
       for (final (c, next) in parts.upcoming)
-        (next, (divider) => ClosureRow(closure: c, next: next, showDivider: divider, onTap: canEdit && onOpen != null ? () => onOpen!(c) : null)),
+        (
+          next,
+          (divider) => ClosureRow(
+            closure: c,
+            next: next,
+            showDivider: divider,
+            onTap: canEdit && onOpen != null ? () => onOpen!(c) : null,
+          ),
+        ),
       for (final h in holidays)
-        (h.next, (divider) => HolidayClosureRow(holiday: h, showDivider: divider, onTap: canEdit && onOpenHoliday != null ? () => onOpenHoliday!(h) : null)),
+        (
+          h.next,
+          (divider) => HolidayClosureRow(
+            holiday: h,
+            showDivider: divider,
+            onTap: canEdit && onOpenHoliday != null
+                ? () => onOpenHoliday!(h)
+                : null,
+          ),
+        ),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
     final list = ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -109,7 +145,8 @@ class ClosuresList extends StatelessWidget {
       children: [
         if (upcoming.isNotEmpty) ...[
           _Heading('קרובים · ${upcoming.length}'),
-          for (var i = 0; i < upcoming.length; i++) upcoming[i].$2(i < upcoming.length - 1),
+          for (var i = 0; i < upcoming.length; i++)
+            upcoming[i].$2(i < upcoming.length - 1),
         ],
         if (parts.past.isNotEmpty) ...[
           _Heading('בעבר · ${parts.past.length}'),
@@ -118,12 +155,16 @@ class ClosuresList extends StatelessWidget {
               closure: parts.past[i],
               next: parts.past[i].day,
               showDivider: i < parts.past.length - 1,
-              onTap: canEdit && onOpen != null ? () => onOpen!(parts.past[i]) : null,
+              onTap: canEdit && onOpen != null
+                  ? () => onOpen!(parts.past[i])
+                  : null,
             ),
         ],
       ],
     );
-    return onRefresh == null ? list : RefreshIndicator(onRefresh: onRefresh!, child: list);
+    return onRefresh == null
+        ? list
+        : RefreshIndicator(onRefresh: onRefresh!, child: list);
   }
 }
 
@@ -141,7 +182,13 @@ class _Heading extends StatelessWidget {
 
 /// One closed day: what it is for, when it falls and whether it repeats or came from the holiday list.
 class ClosureRow extends StatelessWidget {
-  const ClosureRow({super.key, required this.closure, required this.next, this.onTap, this.showDivider = true});
+  const ClosureRow({
+    super.key,
+    required this.closure,
+    required this.next,
+    this.onTap,
+    this.showDivider = true,
+  });
 
   final Closure closure;
 
@@ -157,7 +204,9 @@ class ClosureRow extends StatelessWidget {
     return AppListRow(
       title: reason.isEmpty ? 'סגור' : reason,
       // What kind of closure it is goes in words under the name, once, instead of a pill on every row.
-      subtitle: closure.isRecurring ? '${closureDateLabel(next)} · חוזר מדי שנה' : closureDateLabel(next),
+      subtitle: closure.isRecurring
+          ? '${closureDateLabel(next)} · חוזר מדי שנה'
+          : closureDateLabel(next),
       showDivider: showDivider,
       onTap: onTap,
       leading: Container(
@@ -168,7 +217,10 @@ class ClosureRow extends StatelessWidget {
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [if (onTap != null) Icon(AppIcons.chevronRight, color: c.iconSecondary)],
+        children: [
+          if (onTap != null)
+            Icon(AppIcons.chevronRight, color: c.iconSecondary),
+        ],
       ),
     );
   }
@@ -176,7 +228,12 @@ class ClosureRow extends StatelessWidget {
 
 /// A holiday the studio is closed for every year, as one row.
 class HolidayClosureRow extends StatelessWidget {
-  const HolidayClosureRow({super.key, required this.holiday, this.onTap, this.showDivider = true});
+  const HolidayClosureRow({
+    super.key,
+    required this.holiday,
+    this.onTap,
+    this.showDivider = true,
+  });
 
   final HolidayClosure holiday;
   final VoidCallback? onTap;
@@ -187,7 +244,8 @@ class HolidayClosureRow extends StatelessWidget {
     final c = context.colors;
     return AppListRow(
       title: holiday.name,
-      subtitle: '${closureDateLabel(holiday.next)}${holiday.days > 1 ? ' · ${holiday.days} ימים' : ''}',
+      subtitle:
+          '${closureDateLabel(holiday.next)}${holiday.days > 1 ? ' · ${holiday.days} ימים' : ''}',
       showDivider: showDivider,
       onTap: onTap,
       leading: Container(
@@ -198,7 +256,10 @@ class HolidayClosureRow extends StatelessWidget {
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
-        children: [if (onTap != null) Icon(AppIcons.chevronRight, color: c.iconSecondary)],
+        children: [
+          if (onTap != null)
+            Icon(AppIcons.chevronRight, color: c.iconSecondary),
+        ],
       ),
     );
   }

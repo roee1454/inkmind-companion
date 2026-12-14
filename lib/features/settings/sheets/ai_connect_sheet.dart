@@ -11,7 +11,8 @@ import '../data/settings_models.dart';
 import '../logic/ai_agents.dart';
 import '../state/settings_state.dart';
 
-Future<void> showAiConnectSheet(BuildContext context, AiAgent agent) => showTeamSheet<void>(context, (_) => AiConnectSheet(agent: agent));
+Future<void> showAiConnectSheet(BuildContext context, AiAgent agent) =>
+    showTeamSheet<void>(context, (_) => AiConnectSheet(agent: agent));
 
 /// Connecting one assistant in two steps: make its access (a name and how long it lasts), then copy the command that hands
 /// it over. The secret exists on screen only in the second step; closing the sheet is the last time it can be copied.
@@ -36,7 +37,12 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
       _error = null;
     });
     try {
-      final created = await ref.read(accessTokensProvider.notifier).create(name: widget.agent.tokenName(DateTime.now()), expiresInDays: _lifetime.days);
+      final created = await ref
+          .read(accessTokensProvider.notifier)
+          .create(
+            name: widget.agent.tokenName(DateTime.now()),
+            expiresInDays: _lifetime.days,
+          );
       if (mounted) setState(() => _created = created);
     } on AppError catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -66,18 +72,30 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
           children: [
             Text(
               '${agent.label} יקבל גישה לנתוני הסטודיו: לקוחות, תורים, פרויקטים ותשלומים. הוא פועל בשמך ובתפקיד שלך, ואפשר לנתק אותו בכל רגע.',
-              style: AppText.bodyMedium.copyWith(color: context.colors.textSecondary),
+              style: AppText.bodyMedium.copyWith(
+                color: context.colors.textSecondary,
+              ),
             ),
-            if (_error != null) AppBanner(message: _error!, tone: FeedbackTone.danger),
+            if (_error != null)
+              AppBanner(message: _error!, tone: FeedbackTone.danger),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: Space.sm,
               children: [
-                Text('כמה זמן הגישה תקפה', style: AppText.labelLarge.copyWith(color: context.colors.textPrimary)),
+                Text(
+                  'כמה זמן הגישה תקפה',
+                  style: AppText.labelLarge.copyWith(
+                    color: context.colors.textPrimary,
+                  ),
+                ),
                 AppSegmentedControl(
                   options: [for (final l in AiAccessLifetime.values) l.label],
                   selectedIndex: _lifetime.index,
-                  onChanged: _busy ? (_) {} : (i) => setState(() => _lifetime = AiAccessLifetime.values[i]),
+                  onChanged: _busy
+                      ? (_) {}
+                      : (i) => setState(
+                          () => _lifetime = AiAccessLifetime.values[i],
+                        ),
                 ),
               ],
             ),
@@ -104,8 +122,14 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
             message: 'הגישה מופיעה כאן פעם אחת בלבד. אחרי שסוגרים את החלון אי אפשר לראות אותה שוב, רק לבטל וליצור חדשה.',
             tone: FeedbackTone.warning,
           ),
-          Text('מה עושים עכשיו', style: AppText.labelLarge.copyWith(color: context.colors.textPrimary)),
-          for (final (i, step) in agent.steps.indexed) _StepRow(number: i + 1, text: step),
+          Text(
+            'מה עושים עכשיו',
+            style: AppText.labelLarge.copyWith(
+              color: context.colors.textPrimary,
+            ),
+          ),
+          for (final (i, step) in agent.steps.indexed)
+            _StepRow(number: i + 1, text: step),
           _CommandBlock(command: command),
         ],
       ),
@@ -139,7 +163,11 @@ class _CommandBlock extends StatelessWidget {
         textDirection: TextDirection.ltr,
         child: SelectableText(
           command,
-          style: AppText.bodySmall.copyWith(color: c.textPrimary, fontFamily: 'monospace', height: 1.5),
+          style: AppText.bodySmall.copyWith(
+            color: c.textPrimary,
+            fontFamily: 'monospace',
+            height: 1.5,
+          ),
         ),
       ),
     );
@@ -160,8 +188,19 @@ class _StepRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: Space.sm,
       children: [
-        SizedBox(width: 20, child: Text('$number.', style: AppText.bodyMedium.copyWith(color: c.textSecondary))),
-        Expanded(child: Text(text, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
+        SizedBox(
+          width: 20,
+          child: Text(
+            '$number.',
+            style: AppText.bodyMedium.copyWith(color: c.textSecondary),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            text,
+            style: AppText.bodyMedium.copyWith(color: c.textPrimary),
+          ),
+        ),
       ],
     );
   }

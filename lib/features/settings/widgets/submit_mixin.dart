@@ -37,7 +37,11 @@ mixin SubmitMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
     } on AppError catch (e) {
       if (mounted) {
         final field = codeFields[e.code];
-        setState(() => submit = field == null ? stateAfterFailure(e) : SubmitState(fieldErrors: {field: e.message}));
+        setState(
+          () => submit = field == null
+              ? stateAfterFailure(e)
+              : SubmitState(fieldErrors: {field: e.message}),
+        );
       }
       return false;
     }
@@ -46,12 +50,18 @@ mixin SubmitMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// Forgets the message under a field once it is edited.
   void clearError(String field) {
     if (submit.fieldErrors.containsKey(field) || submit.error != null) {
-      setState(() => submit = SubmitState(fieldErrors: {...submit.fieldErrors}..remove(field)));
+      setState(
+        () => submit = SubmitState(
+          fieldErrors: {...submit.fieldErrors}..remove(field),
+        ),
+      );
     }
   }
 
   String? fieldError(String field) => submit.fieldErrors[field];
 
   /// The failure that belongs to no field, as a banner.
-  Widget? get errorBanner => submit.error == null ? null : AppBanner(message: submit.error!.message, tone: FeedbackTone.danger);
+  Widget? get errorBanner => submit.error == null
+      ? null
+      : AppBanner(message: submit.error!.message, tone: FeedbackTone.danger);
 }

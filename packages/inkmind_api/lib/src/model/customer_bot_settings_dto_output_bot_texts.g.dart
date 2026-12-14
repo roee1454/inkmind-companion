@@ -23,6 +23,7 @@ _$CustomerBotSettingsDtoOutputBotTextsFromJson(
       'holdReminder',
       'holdExpired',
       'appointmentReminder',
+      'studioCancelled',
     ],
   );
   final val = CustomerBotSettingsDtoOutputBotTexts(
@@ -37,6 +38,7 @@ _$CustomerBotSettingsDtoOutputBotTextsFromJson(
       'appointmentReminder',
       (v) => v as String,
     ),
+    studioCancelled: $checkedConvert('studioCancelled', (v) => v as String),
   );
   return val;
 });
@@ -52,4 +54,5 @@ Map<String, dynamic> _$CustomerBotSettingsDtoOutputBotTextsToJson(
   'holdReminder': instance.holdReminder,
   'holdExpired': instance.holdExpired,
   'appointmentReminder': instance.appointmentReminder,
+  'studioCancelled': instance.studioCancelled,
 };
