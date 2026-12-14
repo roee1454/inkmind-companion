@@ -9,12 +9,15 @@ void applyThemeChrome(ThemeMode mode) {
   final dark = switch (mode) {
     ThemeMode.dark => true,
     ThemeMode.light => false,
-    ThemeMode.system => web.window.matchMedia('(prefers-color-scheme: dark)').matches,
+    ThemeMode.system =>
+      web.window.matchMedia('(prefers-color-scheme: dark)').matches,
   };
   if (mode == ThemeMode.system) {
     root.removeAttribute('data-theme');
   } else {
     root.setAttribute('data-theme', mode.name);
   }
-  web.document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#0B1220' : '#F5F8FC');
+  web.document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', dark ? '#0B1220' : '#F5F8FC');
 }

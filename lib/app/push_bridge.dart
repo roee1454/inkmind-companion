@@ -31,7 +31,8 @@ class PushBridge extends ConsumerStatefulWidget {
   ConsumerState<PushBridge> createState() => _PushBridgeState();
 }
 
-class _PushBridgeState extends ConsumerState<PushBridge> with WidgetsBindingObserver {
+class _PushBridgeState extends ConsumerState<PushBridge>
+    with WidgetsBindingObserver {
   StreamSubscription<String>? _opened;
   Timer? _beat;
   bool _wasSignedIn = false;
@@ -44,7 +45,10 @@ class _PushBridgeState extends ConsumerState<PushBridge> with WidgetsBindingObse
     super.initState();
     final launch = ref.read(pushPlatformProvider).launchLink;
     if (launch != null) ref.read(pendingPushLinkProvider.notifier).open(launch);
-    _opened = ref.read(pushPlatformProvider).openedLinks.listen(ref.read(pendingPushLinkProvider.notifier).open);
+    _opened = ref
+        .read(pushPlatformProvider)
+        .openedLinks
+        .listen(ref.read(pendingPushLinkProvider.notifier).open);
     WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) => _sync());
   }
@@ -101,10 +105,15 @@ class _PushBridgeState extends ConsumerState<PushBridge> with WidgetsBindingObse
     if (_registered || !platform.supportsWebPush) return;
     final repo = ref.read(devicesRepositoryProvider);
     final key = await repo.vapidKey();
-    if (key == null || key.isEmpty) return; // the server has no Web Push configured
+    if (key == null || key.isEmpty)
+      return; // the server has no Web Push configured
     final subscription = await platform.subscribe(key);
     if (subscription == null) return;
-    await repo.registerWebPush(endpoint: subscription.endpoint, p256dh: subscription.p256dh, auth: subscription.auth);
+    await repo.registerWebPush(
+      endpoint: subscription.endpoint,
+      p256dh: subscription.p256dh,
+      auth: subscription.auth,
+    );
     _registered = true;
   }
 
@@ -113,9 +122,12 @@ class _PushBridgeState extends ConsumerState<PushBridge> with WidgetsBindingObse
     if (!notifier.available) return;
     if (!_notifierReady) {
       _notifierReady = true;
-      await notifier.init(onTap: ref.read(pendingPushLinkProvider.notifier).open);
+      await notifier.init(
+        onTap: ref.read(pendingPushLinkProvider.notifier).open,
+      );
       final launch = await notifier.launchPayload();
-      if (launch != null) ref.read(pendingPushLinkProvider.notifier).open(launch);
+      if (launch != null)
+        ref.read(pendingPushLinkProvider.notifier).open(launch);
     }
     final service = ref.read(backgroundServiceProvider);
     if (!service.available) return;
@@ -136,12 +148,19 @@ class _PushBridgeState extends ConsumerState<PushBridge> with WidgetsBindingObse
 
   void _sendToken() {
     final token = ref.read(sessionTokensProvider).accessToken;
-    if (token != null) ref.read(backgroundServiceProvider).sendAccessToken(token);
+    if (token != null)
+      ref.read(backgroundServiceProvider).sendAccessToken(token);
   }
 
   void _sendBeat() {
     if (_beat == null) return;
-    ref.read(backgroundServiceProvider).beat(onScreen: WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed);
+    ref
+        .read(backgroundServiceProvider)
+        .beat(
+          onScreen:
+              WidgetsBinding.instance.lifecycleState ==
+              AppLifecycleState.resumed,
+        );
   }
 
   Future<void> _refreshForService() async {
@@ -152,7 +171,8 @@ class _PushBridgeState extends ConsumerState<PushBridge> with WidgetsBindingObse
   /// Once: the system's own dialog to let the connection run without battery limits (without it some phones stop it).
   Future<void> _askBatteryOnce(BackgroundService service) async {
     final prefs = ref.read(themePrefsProvider);
-    if (prefs == null || prefs.getBool('battery_exemption_asked') == true) return;
+    if (prefs == null || prefs.getBool('battery_exemption_asked') == true)
+      return;
     await prefs.setBool('battery_exemption_asked', true);
     await service.requestUnrestrictedBattery();
   }

@@ -27,6 +27,7 @@ lib/src/api/projects_api.dart
 lib/src/api/settings_api.dart
 lib/src/api/staff_api.dart
 lib/src/api/time_blocks_api.dart
+lib/src/api/waitlist_api.dart
 lib/src/api/webhooks_api.dart
 lib/src/api/whatsapp_api.dart
 lib/src/auth/api_key_auth.dart
@@ -188,6 +189,9 @@ lib/src/model/update_staff_dto.dart
 lib/src/model/update_staff_dto_work_hours_inner.dart
 lib/src/model/update_studio_settings_dto.dart
 lib/src/model/vapid_key_dto_output.dart
+lib/src/model/waitlist_dto_output.dart
+lib/src/model/waitlist_dto_output_entries_inner.dart
+lib/src/model/waitlist_dto_output_entries_inner_window.dart
 lib/src/model/whats_app_error_log_dto_output_inner.dart
 lib/src/model/whats_app_settings_dto_output.dart
 pubspec.yaml

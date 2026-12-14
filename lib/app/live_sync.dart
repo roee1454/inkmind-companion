@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import '../core/live/live_events.dart';
 import '../features/bot_cards/state/bot_cards_state.dart';
+import '../features/waitlist/state/waitlist_state.dart';
 import '../features/calendar/state/calendar_state.dart';
 import '../features/chats/state/bot_draft_state.dart';
 import '../features/customers/state/customers_state.dart';
@@ -19,18 +20,66 @@ import '../features/team/state/team_state.dart';
 /// What to load again when the server says a table was written. Chats and the open thread listen for their own events.
 /// Invalidating keeps the old value on screen until the new one arrives, and does nothing for a screen nobody is watching.
 final Map<String, List<ProviderOrFamily>> _byTable = {
-  'appointments': [calendarDataProvider, fetchedAppointmentProvider, projectBoardProvider, projectDetailProvider, customerOverviewProvider, setupChecklistProvider],
-  'customers': [customerListProvider, customerProvider, customerOverviewProvider, calendarCustomersProvider],
-  'projects': [projectBoardProvider, projectDetailProvider, projectFinanceProvider, customerOverviewProvider],
-  'payments': [paymentsProvider, projectFinanceProvider, projectDetailProvider, projectBoardProvider, customerOverviewProvider],
+  'appointments': [
+    calendarDataProvider,
+    fetchedAppointmentProvider,
+    projectBoardProvider,
+    projectDetailProvider,
+    customerOverviewProvider,
+    setupChecklistProvider,
+  ],
+  'customers': [
+    customerListProvider,
+    customerProvider,
+    customerOverviewProvider,
+    calendarCustomersProvider,
+  ],
+  'projects': [
+    projectBoardProvider,
+    projectDetailProvider,
+    projectFinanceProvider,
+    customerOverviewProvider,
+  ],
+  'payments': [
+    paymentsProvider,
+    projectFinanceProvider,
+    projectDetailProvider,
+    projectBoardProvider,
+    customerOverviewProvider,
+  ],
   'notifications': [notificationListProvider, unreadCountsProvider],
-  'staff': [teamListProvider, calendarConnectionsProvider, setupChecklistProvider],
-  'settings': [studioProvider, policyProvider, projectPolicyProvider, botProvider, customerBotProvider, whatsappProvider, setupChecklistProvider],
-  'studio_closures': [closuresProvider, calendarDataProvider, holidaysProvider, setupChecklistProvider],
+  'staff': [
+    teamListProvider,
+    calendarConnectionsProvider,
+    setupChecklistProvider,
+  ],
+  'settings': [
+    studioProvider,
+    policyProvider,
+    projectPolicyProvider,
+    botProvider,
+    customerBotProvider,
+    whatsappProvider,
+    setupChecklistProvider,
+  ],
+  'studio_closures': [
+    closuresProvider,
+    calendarDataProvider,
+    holidaysProvider,
+    setupChecklistProvider,
+  ],
   'time_blocks': [calendarDataProvider],
   'faq': [faqProvider, setupChecklistProvider],
-  'google_credentials': [calendarConnectionsProvider, calendarDataProvider, setupChecklistProvider],
-  'waitlist_entries': [calendarDataProvider, projectBoardProvider],
+  'google_credentials': [
+    calendarConnectionsProvider,
+    calendarDataProvider,
+    setupChecklistProvider,
+  ],
+  'waitlist_entries': [
+    calendarDataProvider,
+    projectBoardProvider,
+    waitlistProvider,
+  ],
   'conversations': [setupChecklistProvider],
   'bot_turns': [botDraftProvider],
   'booking_requests': [botCardsProvider],
@@ -39,7 +88,8 @@ final Map<String, List<ProviderOrFamily>> _byTable = {
 };
 
 /// Everything a screen can show, for after a reconnect or when the app comes back to the front.
-final List<ProviderOrFamily> _all = {for (final l in _byTable.values) ...l}.toList();
+final List<ProviderOrFamily> _all = {for (final l in _byTable.values) ...l}
+    .toList();
 
 /// Keeps every screen current without a manual refresh: the server's stream says which table changed, the matching
 /// providers load again (after a short pause so a burst is one load), and a reconnect or returning to the app reloads all of them.

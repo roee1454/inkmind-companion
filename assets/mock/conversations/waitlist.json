@@ -1,0 +1,32 @@
+{
+  "entries": [
+    {
+      "id": "wl_1",
+      "customerId": "cus_1",
+      "customerName": "נועה לוי",
+      "customerPhone": "+972500000001",
+      "status": "offered",
+      "place": 1,
+      "artistName": "מאיה",
+      "wantedStart": "@now+2d",
+      "window": null,
+      "currentAppointmentStart": "@now+9d",
+      "offeredStart": "@now+2d",
+      "joinedAt": "@now-1d"
+    },
+    {
+      "id": "wl_2",
+      "customerId": "cus_2",
+      "customerName": "דן כהן",
+      "customerPhone": "+972500000002",
+      "status": "watching",
+      "place": 2,
+      "artistName": null,
+      "wantedStart": null,
+      "window": { "days": [0, 2, 4], "from": "10:00", "to": "16:00" },
+      "currentAppointmentStart": null,
+      "offeredStart": null,
+      "joinedAt": "@now-3h"
+    }
+  ]
+}

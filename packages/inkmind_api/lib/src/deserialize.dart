@@ -151,6 +151,9 @@ import 'package:inkmind_api/src/model/update_staff_dto.dart';
 import 'package:inkmind_api/src/model/update_staff_dto_work_hours_inner.dart';
 import 'package:inkmind_api/src/model/update_studio_settings_dto.dart';
 import 'package:inkmind_api/src/model/vapid_key_dto_output.dart';
+import 'package:inkmind_api/src/model/waitlist_dto_output.dart';
+import 'package:inkmind_api/src/model/waitlist_dto_output_entries_inner.dart';
+import 'package:inkmind_api/src/model/waitlist_dto_output_entries_inner_window.dart';
 import 'package:inkmind_api/src/model/whats_app_error_log_dto_output_inner.dart';
 import 'package:inkmind_api/src/model/whats_app_settings_dto_output.dart';
 
@@ -478,6 +481,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return UpdateStudioSettingsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'VapidKeyDtoOutput':
           return VapidKeyDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'WaitlistDtoOutput':
+          return WaitlistDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'WaitlistDtoOutputEntriesInner':
+          return WaitlistDtoOutputEntriesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'WaitlistDtoOutputEntriesInnerWindow':
+          return WaitlistDtoOutputEntriesInnerWindow.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'WhatsAppErrorLogDtoOutputInner':
           return WhatsAppErrorLogDtoOutputInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'WhatsAppSettingsDtoOutput':

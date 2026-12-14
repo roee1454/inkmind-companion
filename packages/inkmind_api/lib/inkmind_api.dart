@@ -31,6 +31,7 @@ export 'package:inkmind_api/src/api/projects_api.dart';
 export 'package:inkmind_api/src/api/settings_api.dart';
 export 'package:inkmind_api/src/api/staff_api.dart';
 export 'package:inkmind_api/src/api/time_blocks_api.dart';
+export 'package:inkmind_api/src/api/waitlist_api.dart';
 export 'package:inkmind_api/src/api/webhooks_api.dart';
 export 'package:inkmind_api/src/api/whatsapp_api.dart';
 
@@ -187,6 +188,9 @@ export 'package:inkmind_api/src/model/update_staff_dto.dart';
 export 'package:inkmind_api/src/model/update_staff_dto_work_hours_inner.dart';
 export 'package:inkmind_api/src/model/update_studio_settings_dto.dart';
 export 'package:inkmind_api/src/model/vapid_key_dto_output.dart';
+export 'package:inkmind_api/src/model/waitlist_dto_output.dart';
+export 'package:inkmind_api/src/model/waitlist_dto_output_entries_inner.dart';
+export 'package:inkmind_api/src/model/waitlist_dto_output_entries_inner_window.dart';
 export 'package:inkmind_api/src/model/whats_app_error_log_dto_output_inner.dart';
 export 'package:inkmind_api/src/model/whats_app_settings_dto_output.dart';
 

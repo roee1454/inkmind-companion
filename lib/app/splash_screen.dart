@@ -19,7 +19,9 @@ class SplashScreen extends ConsumerWidget {
 
     final failure = session is SessionUnavailable
         ? session.error
-        : (bootstrap.hasError ? bootstrap.error : (onboarding.hasError ? onboarding.error : null));
+        : (bootstrap.hasError
+              ? bootstrap.error
+              : (onboarding.hasError ? onboarding.error : null));
     if (failure == null) return const AppLoader();
 
     return Scaffold(
@@ -27,12 +29,15 @@ class SplashScreen extends ConsumerWidget {
         child: AppEmptyState(
           icon: AppIcons.refresh,
           title: 'לא הצלחנו להתחבר',
-          description: failure is AppError ? failure.message : AppError.unexpected.message,
+          description: failure is AppError
+              ? failure.message
+              : AppError.unexpected.message,
           actionLabel: 'נסו שוב',
           onAction: () {
             ref.invalidate(needsBootstrapProvider);
             ref.invalidate(onboardingCompletedProvider);
-            if (session is SessionUnavailable) ref.read(sessionProvider.notifier).retryRestore();
+            if (session is SessionUnavailable)
+              ref.read(sessionProvider.notifier).retryRestore();
           },
         ),
       ),

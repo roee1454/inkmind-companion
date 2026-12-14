@@ -114,6 +114,11 @@
     "file": "bot_cards.json"
   },
   {
+    "method": "GET",
+    "path": "/v1/waitlist",
+    "file": "waitlist.json"
+  },
+  {
     "method": "POST",
     "path": "/v1/bot-cards/{kind}/{id}",
     "status": 204

@@ -189,6 +189,7 @@ Class | Method | HTTP request | Description
 [*TimeBlocksApi*](doc/TimeBlocksApi.md) | [**timeBlocksControllerCreate**](doc/TimeBlocksApi.md#timeblockscontrollercreate) | **POST** /v1/time-blocks | Block an artist’s time (reserve duty, vacation, a meeting)
 [*TimeBlocksApi*](doc/TimeBlocksApi.md) | [**timeBlocksControllerList**](doc/TimeBlocksApi.md#timeblockscontrollerlist) | **GET** /v1/time-blocks | Blocked time, soonest first; filter by artist and by overlap with a range
 [*TimeBlocksApi*](doc/TimeBlocksApi.md) | [**timeBlocksControllerRemove**](doc/TimeBlocksApi.md#timeblockscontrollerremove) | **DELETE** /v1/time-blocks/{id} | 
+[*WaitlistApi*](doc/WaitlistApi.md) | [**waitlistControllerList**](doc/WaitlistApi.md#waitlistcontrollerlist) | **GET** /v1/waitlist | Entries waiting or offered a slot, in line order
 [*WebhooksApi*](doc/WebhooksApi.md) | [**healthDeclarationWebhookControllerPing**](doc/WebhooksApi.md#healthdeclarationwebhookcontrollerping) | **GET** /v1/webhooks/health-declaration | Liveness ping for the form script
 [*WebhooksApi*](doc/WebhooksApi.md) | [**healthDeclarationWebhookControllerSubmit**](doc/WebhooksApi.md#healthdeclarationwebhookcontrollersubmit) | **POST** /v1/webhooks/health-declaration | A submitted health declaration
 [*WhatsappApi*](doc/WhatsappApi.md) | [**whatsAppDiagnosticsControllerErrorLog**](doc/WhatsappApi.md#whatsappdiagnosticscontrollererrorlog) | **GET** /v1/whatsapp/error-log | 
@@ -353,6 +354,9 @@ Class | Method | HTTP request | Description
  - [UpdateStaffDtoWorkHoursInner](doc/UpdateStaffDtoWorkHoursInner.md)
  - [UpdateStudioSettingsDto](doc/UpdateStudioSettingsDto.md)
  - [VapidKeyDtoOutput](doc/VapidKeyDtoOutput.md)
+ - [WaitlistDtoOutput](doc/WaitlistDtoOutput.md)
+ - [WaitlistDtoOutputEntriesInner](doc/WaitlistDtoOutputEntriesInner.md)
+ - [WaitlistDtoOutputEntriesInnerWindow](doc/WaitlistDtoOutputEntriesInnerWindow.md)
  - [WhatsAppErrorLogDtoOutputInner](doc/WhatsAppErrorLogDtoOutputInner.md)
  - [WhatsAppSettingsDtoOutput](doc/WhatsAppSettingsDtoOutput.md)
 

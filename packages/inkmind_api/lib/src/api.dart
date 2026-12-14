@@ -29,6 +29,7 @@ import 'package:inkmind_api/src/api/projects_api.dart';
 import 'package:inkmind_api/src/api/settings_api.dart';
 import 'package:inkmind_api/src/api/staff_api.dart';
 import 'package:inkmind_api/src/api/time_blocks_api.dart';
+import 'package:inkmind_api/src/api/waitlist_api.dart';
 import 'package:inkmind_api/src/api/webhooks_api.dart';
 import 'package:inkmind_api/src/api/whatsapp_api.dart';
 
@@ -213,6 +214,12 @@ class InkmindApi {
   /// by doing that all interceptors will not be executed
   TimeBlocksApi getTimeBlocksApi() {
     return TimeBlocksApi(dio);
+  }
+
+  /// Get WaitlistApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  WaitlistApi getWaitlistApi() {
+    return WaitlistApi(dio);
   }
 
   /// Get WebhooksApi instance, base route and serializer can be overridden by a given but be careful,

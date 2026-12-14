@@ -17,6 +17,7 @@ import '../features/projects/screens/project_screen.dart';
 import '../features/projects/screens/projects_screen.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/bot_cards/screens/bot_cards_screen.dart';
+import '../features/waitlist/screens/waitlist_screen.dart';
 import '../features/auth/screens/setup_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/shell/app_shell.dart';
@@ -61,18 +62,33 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: Paths.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(path: Paths.setup, builder: (_, _) => const SetupScreen()),
       GoRoute(path: Paths.login, builder: (_, _) => const LoginScreen()),
-      GoRoute(path: Paths.invite, builder: (_, state) => InviteScreen(token: state.uri.queryParameters['token'])),
-      GoRoute(path: Paths.onboarding, builder: (_, _) => const OnboardingScreen()),
+      GoRoute(
+        path: Paths.invite,
+        builder: (_, state) =>
+            InviteScreen(token: state.uri.queryParameters['token']),
+      ),
+      GoRoute(
+        path: Paths.onboarding,
+        builder: (_, _) => const OnboardingScreen(),
+      ),
       StatefulShellRoute(
-        navigatorContainerBuilder: (context, shell, children) => FadingBranches(currentIndex: shell.currentIndex, children: children),
-        builder: (context, state, shell) => AppShell(navigationShell: shell, location: state.uri.toString()),
+        navigatorContainerBuilder: (context, shell, children) => FadingBranches(
+          currentIndex: shell.currentIndex,
+          children: children,
+        ),
+        builder: (context, state, shell) =>
+            AppShell(navigationShell: shell, location: state.uri.toString()),
         branches: [
-          for (final d in tabDestinations) StatefulShellBranch(routes: [_page(d, rootKey)]),
+          for (final d in tabDestinations)
+            StatefulShellBranch(routes: [_page(d, rootKey)]),
           // One branch for everything under "More", so the last tab stays selected inside it.
-          StatefulShellBranch(routes: [for (final d in moreDestinations) _page(d, rootKey)]),
+          StatefulShellBranch(
+            routes: [for (final d in moreDestinations) _page(d, rootKey)],
+          ),
         ],
       ),
-      if (kDebugMode) GoRoute(path: Paths.playground, builder: (_, _) => _Playground()),
+      if (kDebugMode)
+        GoRoute(path: Paths.playground, builder: (_, _) => _Playground()),
     ],
   );
   ref.onDispose(() {
@@ -84,17 +100,39 @@ final routerProvider = Provider<GoRouter>((ref) {
 
 class _Playground extends ConsumerWidget {
   @override
-  Widget build(BuildContext context, WidgetRef ref) => PlaygroundScreen(themeMode: ref.watch(themeModeProvider));
+  Widget build(BuildContext context, WidgetRef ref) =>
+      PlaygroundScreen(themeMode: ref.watch(themeModeProvider));
 }
 
 GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
   path: d.path,
   routes: d.path == Paths.chats
-      ? [GoRoute(path: ':id', parentNavigatorKey: rootKey, builder: (_, state) => ThreadScreen(chatId: state.pathParameters['id']!))]
+      ? [
+          GoRoute(
+            path: ':id',
+            parentNavigatorKey: rootKey,
+            builder: (_, state) =>
+                ThreadScreen(chatId: state.pathParameters['id']!),
+          ),
+        ]
       : d.path == Paths.customers
-      ? [GoRoute(path: ':id', parentNavigatorKey: rootKey, builder: (_, state) => CustomerScreen(customerId: state.pathParameters['id']!))]
+      ? [
+          GoRoute(
+            path: ':id',
+            parentNavigatorKey: rootKey,
+            builder: (_, state) =>
+                CustomerScreen(customerId: state.pathParameters['id']!),
+          ),
+        ]
       : d.path == Paths.projects
-      ? [GoRoute(path: ':id', parentNavigatorKey: rootKey, builder: (_, state) => ProjectScreen(projectId: state.pathParameters['id']!))]
+      ? [
+          GoRoute(
+            path: ':id',
+            parentNavigatorKey: rootKey,
+            builder: (_, state) =>
+                ProjectScreen(projectId: state.pathParameters['id']!),
+          ),
+        ]
       : const [],
   builder: d.path == Paths.chats
       ? (_, _) => const InboxScreen()
@@ -112,16 +150,19 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
       ? (_, _) => const TeamScreen()
       : d.path == Paths.botCards
       ? (_, _) => const BotCardsScreen()
+      : d.path == Paths.waitlist
+      ? (_, _) => const WaitlistScreen()
       : (_, _) => DestinationPage(destination: d),
 );
 
 /// The real screens that live outside the list's own builder (settings and the pages opened from it), else the destination's route.
-GoRoute _page(Destination d, GlobalKey<NavigatorState> rootKey) => switch (d.path) {
-  Paths.settings => settingsRoute(),
-  Paths.closures => closuresRoute(),
-  Paths.faq => faqRoute(),
-  _ => _pageRoute(d, rootKey),
-};
+GoRoute _page(Destination d, GlobalKey<NavigatorState> rootKey) =>
+    switch (d.path) {
+      Paths.settings => settingsRoute(),
+      Paths.closures => closuresRoute(),
+      Paths.faq => faqRoute(),
+      _ => _pageRoute(d, rootKey),
+    };
 
 const _utilityPaths = {
   '/',
@@ -133,4 +174,5 @@ const _utilityPaths = {
   Paths.playground,
 };
 
-bool _isKnown(String path) => _utilityPaths.contains(path) || destinationFor(path) != null;
+bool _isKnown(String path) =>
+    _utilityPaths.contains(path) || destinationFor(path) != null;
