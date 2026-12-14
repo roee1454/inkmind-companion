@@ -27,6 +27,8 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
       'windowExpiresAt',
       'unreadCount',
       'botTurnPhase',
+      'control',
+      'botLevelOverride',
     ],
   );
   final val = ConversationDtoOutput(
@@ -84,6 +86,23 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
             ConversationDtoOutputBotTurnPhaseEnum.unknownDefaultOpenApi,
       ),
     ),
+    control: $checkedConvert(
+      'control',
+      (v) => $enumDecode(
+        _$ConversationDtoOutputControlEnumEnumMap,
+        v,
+        unknownValue: ConversationDtoOutputControlEnum.unknownDefaultOpenApi,
+      ),
+    ),
+    botLevelOverride: $checkedConvert(
+      'botLevelOverride',
+      (v) => $enumDecodeNullable(
+        _$ConversationDtoOutputBotLevelOverrideEnumEnumMap,
+        v,
+        unknownValue:
+            ConversationDtoOutputBotLevelOverrideEnum.unknownDefaultOpenApi,
+      ),
+    ),
   );
   return val;
 });
@@ -109,6 +128,10 @@ Map<String, dynamic> _$ConversationDtoOutputToJson(
   'unreadCount': instance.unreadCount,
   'botTurnPhase':
       _$ConversationDtoOutputBotTurnPhaseEnumEnumMap[instance.botTurnPhase],
+  'control': _$ConversationDtoOutputControlEnumEnumMap[instance.control]!,
+  'botLevelOverride':
+      _$ConversationDtoOutputBotLevelOverrideEnumEnumMap[instance
+          .botLevelOverride],
 };
 
 const _$ConversationDtoOutputStatusEnumEnumMap = {
@@ -150,5 +173,22 @@ const _$ConversationDtoOutputBotTurnPhaseEnumEnumMap = {
   ConversationDtoOutputBotTurnPhaseEnum.cooldown: 'cooldown',
   ConversationDtoOutputBotTurnPhaseEnum.typing: 'typing',
   ConversationDtoOutputBotTurnPhaseEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
+};
+
+const _$ConversationDtoOutputControlEnumEnumMap = {
+  ConversationDtoOutputControlEnum.bot: 'bot',
+  ConversationDtoOutputControlEnum.staff: 'staff',
+  ConversationDtoOutputControlEnum.paused: 'paused',
+  ConversationDtoOutputControlEnum.blocked: 'blocked',
+  ConversationDtoOutputControlEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
+};
+
+const _$ConversationDtoOutputBotLevelOverrideEnumEnumMap = {
+  ConversationDtoOutputBotLevelOverrideEnum.off: 'off',
+  ConversationDtoOutputBotLevelOverrideEnum.supervised: 'supervised',
+  ConversationDtoOutputBotLevelOverrideEnum.free: 'free',
+  ConversationDtoOutputBotLevelOverrideEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

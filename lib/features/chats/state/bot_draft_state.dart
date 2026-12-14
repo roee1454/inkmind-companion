@@ -8,7 +8,8 @@ import 'thread_state.dart';
 
 /// The reply the bot kept for staff in one conversation, or null. Loads when the thread opens and again when the thread
 /// shows a new message or the server says a bot turn was written (see `live_sync.dart`).
-final botDraftProvider = AsyncNotifierProvider.autoDispose.family<BotDraftController, BotDraft?, String>(BotDraftController.new);
+final botDraftProvider = AsyncNotifierProvider.autoDispose
+    .family<BotDraftController, BotDraft?, String>(BotDraftController.new);
 
 class BotDraftController extends AsyncNotifier<BotDraft?> {
   BotDraftController(this.chatId);
@@ -20,9 +21,12 @@ class BotDraftController extends AsyncNotifier<BotDraft?> {
   @override
   Future<BotDraft?> build() async {
     // A message arriving (the customer's, or the one that was just sent) is when a draft appears or goes away.
-    ref.listen(threadProvider(chatId).select((t) => t.value?.messages.lastOrNull?.id), (prev, next) {
-      if (prev != next) refresh();
-    });
+    ref.listen(
+      threadProvider(chatId).select((t) => t.value?.messages.lastOrNull?.id),
+      (prev, next) {
+        if (prev != next) refresh();
+      },
+    );
     return _repo.botDraft(chatId);
   }
 
@@ -59,9 +63,12 @@ class BotDraftController extends AsyncNotifier<BotDraft?> {
   }
 }
 
-/// What staff set for each conversation during this session. The server has no read for it (the conversation does not
-/// carry its level), so an entry exists only for a conversation whose level was set here: a null value is "follow the studio".
-final botLevelChoiceProvider = NotifierProvider<BotLevelChoices, Map<String, BotLevel?>>(BotLevelChoices.new);
+/// What staff set for each conversation during this session, kept until the conversation is loaded again: a null value
+/// is "follow the studio".
+final botLevelChoiceProvider =
+    NotifierProvider<BotLevelChoices, Map<String, BotLevel?>>(
+      BotLevelChoices.new,
+    );
 
 class BotLevelChoices extends Notifier<Map<String, BotLevel?>> {
   @override
@@ -70,7 +77,9 @@ class BotLevelChoices extends Notifier<Map<String, BotLevel?>> {
   /// Sets the level on the server and remembers it. Returns the error text, or null.
   Future<String?> set(String chatId, BotLevel? level) async {
     try {
-      final saved = await ref.read(chatsRepositoryProvider).setBotLevel(chatId, level);
+      final saved = await ref
+          .read(chatsRepositoryProvider)
+          .setBotLevel(chatId, level);
       state = {...state, chatId: saved};
       return null;
     } on AppError catch (e) {

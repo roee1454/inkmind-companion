@@ -1,4 +1,5 @@
 import '../../../ui/ui.dart';
+import '../../settings/data/customer_bot_models.dart' show BotLevel;
 
 /// Who is handling a conversation. Matches the server's `status`.
 enum ChatStatus { botActive, escalated, staffHandling, closed }
@@ -38,6 +39,7 @@ class ChatSummary {
     this.lastMessageSender,
     this.windowExpiresAt,
     this.botTurnPhase,
+    this.botLevelOverride,
   });
 
   final String id;
@@ -57,8 +59,12 @@ class ChatSummary {
   final int unreadCount;
   final BotTurnPhase? botTurnPhase;
 
+  /// The level staff set for the bot in this conversation; null follows the studio.
+  final BotLevel? botLevelOverride;
+
   /// WhatsApp only lets the studio write freely for 24 hours after the customer's last message.
-  bool windowOpen(DateTime now) => windowExpiresAt != null && windowExpiresAt!.isAfter(now);
+  bool windowOpen(DateTime now) =>
+      windowExpiresAt != null && windowExpiresAt!.isAfter(now);
 
   /// The bot is on duty and the staff has not taken over.
   bool get botActive => status == ChatStatus.botActive;
@@ -66,7 +72,13 @@ class ChatSummary {
   /// Needs a person: the bot called the staff, or the staff already took over.
   bool get needsStaff => status == ChatStatus.escalated;
 
-  ChatSummary copyWith({ChatStatus? status, int? unreadCount, String? lastMessagePreview, DateTime? lastMessageAt, MessageSender? lastMessageSender}) => ChatSummary(
+  ChatSummary copyWith({
+    ChatStatus? status,
+    int? unreadCount,
+    String? lastMessagePreview,
+    DateTime? lastMessageAt,
+    MessageSender? lastMessageSender,
+  }) => ChatSummary(
     id: id,
     customerId: customerId,
     customerName: customerName,
@@ -81,12 +93,17 @@ class ChatSummary {
     windowExpiresAt: windowExpiresAt,
     unreadCount: unreadCount ?? this.unreadCount,
     botTurnPhase: botTurnPhase,
+    botLevelOverride: botLevelOverride,
   );
 }
 
 /// A reply the new bot engine wrote at the supervised level and kept for staff: send it, edit it first, or drop it.
 class BotDraft {
-  const BotDraft({required this.turnId, required this.text, required this.createdAt});
+  const BotDraft({
+    required this.turnId,
+    required this.text,
+    required this.createdAt,
+  });
 
   final String turnId;
   final String text;
@@ -138,7 +155,13 @@ class MessagesPage {
 
 /// A message template WhatsApp approved for sending outside the 24-hour window.
 class MessageTemplate {
-  const MessageTemplate({required this.name, required this.displayName, required this.bodyText, required this.params, this.languageCode = 'he'});
+  const MessageTemplate({
+    required this.name,
+    required this.displayName,
+    required this.bodyText,
+    required this.params,
+    this.languageCode = 'he',
+  });
   final String name;
   final String displayName;
   final String bodyText;
@@ -148,7 +171,10 @@ class MessageTemplate {
   String render(List<String> values) {
     var text = bodyText;
     for (var i = 0; i < params.length; i++) {
-      text = text.replaceAll('{{${i + 1}}}', i < values.length && values[i].isNotEmpty ? values[i] : '{{${i + 1}}}');
+      text = text.replaceAll(
+        '{{${i + 1}}}',
+        i < values.length && values[i].isNotEmpty ? values[i] : '{{${i + 1}}}',
+      );
     }
     return text;
   }
@@ -156,7 +182,13 @@ class MessageTemplate {
 
 /// What the customer filled in the health declaration.
 class HealthDeclaration {
-  const HealthDeclaration({required this.signed, this.signedAt, this.allergies, this.medicalNotes, this.answers = const {}});
+  const HealthDeclaration({
+    required this.signed,
+    this.signedAt,
+    this.allergies,
+    this.medicalNotes,
+    this.answers = const {},
+  });
   final bool signed;
   final DateTime? signedAt;
   final String? allergies;
@@ -203,7 +235,12 @@ class AppointmentBrief {
 
 /// A customer the studio can start a conversation with.
 class CustomerLite {
-  const CustomerLite({required this.id, required this.name, required this.phone, this.chatId});
+  const CustomerLite({
+    required this.id,
+    required this.name,
+    required this.phone,
+    this.chatId,
+  });
   final String id;
   final String name;
   final String phone;

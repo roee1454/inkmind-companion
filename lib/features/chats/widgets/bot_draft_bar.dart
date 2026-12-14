@@ -10,7 +10,12 @@ import '../state/bot_draft_state.dart';
 /// The reply the bot wrote and kept for you (the supervised level): above the composer, with send, edit-then-send and
 /// drop. It is shown only while the draft is waiting; sending or dropping it, or another person doing so, takes it away.
 class BotDraftBar extends ConsumerStatefulWidget {
-  const BotDraftBar({super.key, required this.chatId, required this.draft, required this.notify});
+  const BotDraftBar({
+    super.key,
+    required this.chatId,
+    required this.draft,
+    required this.notify,
+  });
 
   final String chatId;
   final BotDraft draft;
@@ -25,19 +30,29 @@ class BotDraftBar extends ConsumerStatefulWidget {
 class _BotDraftBarState extends ConsumerState<BotDraftBar> {
   bool _busy = false;
 
-  BotDraftController get _controller => ref.read(botDraftProvider(widget.chatId).notifier);
+  BotDraftController get _controller =>
+      ref.read(botDraftProvider(widget.chatId).notifier);
 
   Future<void> _run(Future<String?> Function() action, String done) async {
     setState(() => _busy = true);
     final err = await action();
     if (mounted) setState(() => _busy = false);
-    widget.notify(err ?? done, err == null ? FeedbackTone.success : FeedbackTone.danger);
+    widget.notify(
+      err ?? done,
+      err == null ? FeedbackTone.success : FeedbackTone.danger,
+    );
   }
 
   Future<void> _edit() async {
-    final text = await showSheet<String>(context, (_) => _EditDraftSheet(initial: widget.draft.text));
+    final text = await showSheet<String>(
+      context,
+      (_) => _EditDraftSheet(initial: widget.draft.text),
+    );
     if (text == null || !mounted) return;
-    await _run(() => _controller.send(widget.draft, text: text), 'ההודעה נשלחה');
+    await _run(
+      () => _controller.send(widget.draft, text: text),
+      'ההודעה נשלחה',
+    );
   }
 
   @override
@@ -49,7 +64,12 @@ class _BotDraftBarState extends ConsumerState<BotDraftBar> {
         border: Border(top: BorderSide(color: c.borderDefault)),
       ),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.md),
+        padding: const EdgeInsets.fromLTRB(
+          Space.lg,
+          Space.md,
+          Space.lg,
+          Space.md,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -59,15 +79,29 @@ class _BotDraftBarState extends ConsumerState<BotDraftBar> {
               spacing: Space.sm,
               children: [
                 Icon(AppIcons.sparkle, size: 18, color: c.textLink),
-                Expanded(child: Text('טיוטה מהבוט · לא נשלחה ללקוח', style: AppText.labelMedium.copyWith(color: c.textLink))),
+                Expanded(
+                  child: Text(
+                    'טיוטה מהבוט · לא נשלחה ללקוח',
+                    style: AppText.labelMedium.copyWith(color: c.textLink),
+                  ),
+                ),
               ],
             ),
             ConstrainedBox(
               constraints: const BoxConstraints(maxHeight: 140),
               child: Container(
                 padding: const EdgeInsets.all(Space.md),
-                decoration: BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.md), border: Border.all(color: c.borderDefault)),
-                child: SingleChildScrollView(child: Text(widget.draft.text, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
+                decoration: BoxDecoration(
+                  color: c.bgSurface,
+                  borderRadius: Radii.circular(Radii.md),
+                  border: Border.all(color: c.borderDefault),
+                ),
+                child: SingleChildScrollView(
+                  child: Text(
+                    widget.draft.text,
+                    style: AppText.bodyMedium.copyWith(color: c.textPrimary),
+                  ),
+                ),
               ),
             ),
             Row(
@@ -81,11 +115,23 @@ class _BotDraftBarState extends ConsumerState<BotDraftBar> {
                     size: AppButtonSize.small,
                     expand: true,
                     loading: _busy,
-                    onPressed: _busy ? null : () => _run(() => _controller.send(widget.draft), 'ההודעה נשלחה'),
+                    onPressed: _busy
+                        ? null
+                        : () => _run(
+                            () => _controller.send(widget.draft),
+                            'ההודעה נשלחה',
+                          ),
                   ),
                 ),
                 Expanded(
-                  child: AppButton(label: 'עריכה', icon: AppIcons.edit, size: AppButtonSize.small, style: AppButtonStyle.secondary, expand: true, onPressed: _busy ? null : _edit),
+                  child: AppButton(
+                    label: 'עריכה',
+                    icon: AppIcons.edit,
+                    size: AppButtonSize.small,
+                    style: AppButtonStyle.secondary,
+                    expand: true,
+                    onPressed: _busy ? null : _edit,
+                  ),
                 ),
                 Expanded(
                   child: AppButton(
@@ -93,7 +139,12 @@ class _BotDraftBarState extends ConsumerState<BotDraftBar> {
                     size: AppButtonSize.small,
                     style: AppButtonStyle.tertiary,
                     expand: true,
-                    onPressed: _busy ? null : () => _run(() => _controller.discard(widget.draft), 'הטיוטה נמחקה'),
+                    onPressed: _busy
+                        ? null
+                        : () => _run(
+                            () => _controller.discard(widget.draft),
+                            'הטיוטה נמחקה',
+                          ),
                   ),
                 ),
               ],
@@ -130,7 +181,9 @@ class _EditDraftSheetState extends State<_EditDraftSheet> {
     title: 'עריכת הטיוטה',
     footer: SheetActions(
       primaryLabel: 'שליחה ללקוח',
-      onPrimary: _valid ? () => Navigator.of(context).pop(_text.text.trim()) : null,
+      onPrimary: _valid
+          ? () => Navigator.of(context).pop(_text.text.trim())
+          : null,
       secondaryLabel: 'ביטול',
       onSecondary: () => Navigator.of(context).pop(),
     ),

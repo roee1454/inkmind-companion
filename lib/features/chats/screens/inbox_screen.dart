@@ -44,14 +44,21 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
 
     Widget body;
     if (list.isLoading && list.value == null) {
-      body = ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < 7; i++) const ListRowSkeleton()]);
+      body = ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        children: [for (var i = 0; i < 7; i++) const ListRowSkeleton()],
+      );
     } else if (list.hasError && list.value == null) {
-      final network = list.error is AppError && (list.error as AppError).code == AppError.network.code;
+      final network =
+          list.error is AppError &&
+          (list.error as AppError).code == AppError.network.code;
       body = Center(
         child: AppEmptyState(
           icon: AppIcons.alertCircle,
           title: 'לא הצלחנו לטעון את השיחות',
-          description: network ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.' : 'יש בעיה בחיבור לשרת. נסו שוב.',
+          description: network
+              ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.'
+              : 'יש בעיה בחיבור לשרת. נסו שוב.',
           actionLabel: 'ניסיון חוזר',
           onAction: ref.read(chatListProvider.notifier).retry,
         ),
@@ -60,13 +67,25 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       final searching = query.trim().isNotEmpty;
       body = Center(
         child: searching
-            ? const AppEmptyState(icon: AppIcons.search, title: 'לא נמצאו תוצאות', description: 'נסו חיפוש אחר או בדקו את האיות.')
+            ? const AppEmptyState(
+                icon: AppIcons.search,
+                title: 'לא נמצאו תוצאות',
+                description: 'נסו חיפוש אחר או בדקו את האיות.',
+              )
             : AppEmptyState(
                 icon: AppIcons.chat,
-                title: filter == ChatFilter.all ? 'אין שיחות כאן' : 'אין שיחות במסנן הזה',
-                description: filter == ChatFilter.all ? 'כשלקוחות יכתבו בוואטסאפ, השיחות יופיעו כאן.' : 'נסו מסנן אחר.',
+                title: filter == ChatFilter.all
+                    ? 'אין שיחות כאן'
+                    : 'אין שיחות במסנן הזה',
+                description: filter == ChatFilter.all
+                    ? 'כשלקוחות יכתבו בוואטסאפ, השיחות יופיעו כאן.'
+                    : 'נסו מסנן אחר.',
                 actionLabel: filter == ChatFilter.all ? null : 'הצגת הכל',
-                onAction: filter == ChatFilter.all ? null : () => ref.read(chatFilterProvider.notifier).set(ChatFilter.all),
+                onAction: filter == ChatFilter.all
+                    ? null
+                    : () => ref
+                          .read(chatFilterProvider.notifier)
+                          .set(ChatFilter.all),
               ),
       );
     } else {
@@ -75,7 +94,11 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
           itemCount: visible.length,
-          itemBuilder: (_, i) => ChatRow(chat: visible[i], now: now, onTap: () => context.push('/chats/${visible[i].id}')),
+          itemBuilder: (_, i) => ChatRow(
+            chat: visible[i],
+            now: now,
+            onTap: () => context.push('/chats/${visible[i].id}'),
+          ),
         ),
       );
     }
@@ -90,23 +113,52 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                 ? Container(
                     width: double.infinity,
                     color: c.bgWarningSubtle,
-                    padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.lg,
+                      vertical: 10,
+                    ),
                     child: Row(
                       children: [
-                        Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
+                        Icon(
+                          AppIcons.alertCircle,
+                          size: 18,
+                          color: c.textWarning,
+                        ),
                         const SizedBox(width: Space.md),
-                        Text('אין חיבור. מציגים שיחות שמורות.', style: AppText.labelMedium.copyWith(color: c.textWarning)),
+                        Text(
+                          'אין חיבור. מציגים שיחות שמורות.',
+                          style: AppText.labelMedium.copyWith(
+                            color: c.textWarning,
+                          ),
+                        ),
                       ],
                     ),
                   )
                 : null,
             index: filter.index,
-            onChanged: (i) => ref.read(chatFilterProvider.notifier).set(ChatFilter.values[i]),
-            tabs: [for (final f in ChatFilter.values) AppTabData(f.label, count: f == ChatFilter.waiting && waiting > 0 ? waiting : null)],
-            search: TopBarSearch(hint: 'חיפוש לקוחות', controller: _search, onChanged: ref.read(chatQueryProvider.notifier).set),
+            onChanged: (i) =>
+                ref.read(chatFilterProvider.notifier).set(ChatFilter.values[i]),
+            tabs: [
+              for (final f in ChatFilter.values)
+                AppTabData(
+                  f.label,
+                  count: f == ChatFilter.waiting && waiting > 0
+                      ? waiting
+                      : null,
+                ),
+            ],
+            search: TopBarSearch(
+              hint: 'חיפוש לקוחות',
+              controller: _search,
+              onChanged: ref.read(chatQueryProvider.notifier).set,
+            ),
             actions: [
               const SetupChip(),
-              AppIconButton(icon: AppIcons.plus, onPressed: _newConversation, semanticLabel: 'שיחה חדשה'),
+              AppIconButton(
+                icon: AppIcons.plus,
+                onPressed: _newConversation,
+                semanticLabel: 'שיחה חדשה',
+              ),
             ],
           ),
           Expanded(child: UnderTopBar(child: body)),

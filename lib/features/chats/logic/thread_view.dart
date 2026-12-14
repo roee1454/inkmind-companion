@@ -105,7 +105,11 @@ class ThreadView {
 
 /// Problems that are not in the conversation data: a failed upload, a rejected template, the WhatsApp link.
 class ThreadProblems {
-  const ThreadProblems({this.uploadError, this.templateRejected = false, this.whatsappDown = false});
+  const ThreadProblems({
+    this.uploadError,
+    this.templateRejected = false,
+    this.whatsappDown = false,
+  });
   final String? uploadError;
   final bool templateRejected;
   final bool whatsappDown;
@@ -180,7 +184,11 @@ String _range(AppointmentBrief? a) {
 
 String _apptLine(AppointmentBrief? a, {bool price = false}) {
   if (a == null) return '';
-  final parts = [a.when, if (a.staffName != null) a.staffName!, if (price && _range(a).isNotEmpty) _range(a)];
+  final parts = [
+    a.when,
+    if (a.staffName != null) a.staffName!,
+    if (price && _range(a).isNotEmpty) _range(a),
+  ];
   return parts.join(' · ');
 }
 
@@ -377,8 +385,13 @@ ThreadView deriveThreadView({
 }) {
   var (label, tone) = _stateLabel(chat.state);
   final windowOpen = chat.windowOpen(now);
-  final lastStaff = messages.where((m) => m.sender == MessageSender.staff).lastOrNull;
-  final lastFailed = lastStaff?.failed == true && messages.isNotEmpty && messages.last == lastStaff;
+  final lastStaff = messages
+      .where((m) => m.sender == MessageSender.staff)
+      .lastOrNull;
+  final lastFailed =
+      lastStaff?.failed == true &&
+      messages.isNotEmpty &&
+      messages.last == lastStaff;
 
   ThreadPanel? panel;
   String? banner;
@@ -400,7 +413,11 @@ ThreadView deriveThreadView({
           ?.body,
     );
   } else if (chat.status == ChatStatus.staffHandling) {
-    label = chat.state == ChatState.awaitPriceOffer || chat.state == ChatState.awaitPayment ? label : 'צוות מטפל';
+    label =
+        chat.state == ChatState.awaitPriceOffer ||
+            chat.state == ChatState.awaitPayment
+        ? label
+        : 'צוות מטפל';
     if (label == 'צוות מטפל') tone = StatusTone.info;
   }
 
@@ -414,14 +431,20 @@ ThreadView deriveThreadView({
     banner = 'ההודעה האחרונה לא נשלחה. נסו שוב.';
   }
   if (!windowOpen && chat.status != ChatStatus.closed) {
-    banner ??= problems.templateRejected ? 'החלון נסגר, והתבנית נדחתה על ידי וואטסאפ.' : 'חלון 24 השעות נסגר. אפשר לשלוח רק תבנית.';
+    banner ??= problems.templateRejected
+        ? 'החלון נסגר, והתבנית נדחתה על ידי וואטסאפ.'
+        : 'חלון 24 השעות נסגר. אפשר לשלוח רק תבנית.';
     bannerTone = FeedbackTone.warning;
     if (problems.templateRejected) {
       bannerTone = FeedbackTone.danger;
       panel = const ThreadPanel(
         title: 'שליחת התבנית נכשלה',
-        description: 'וואטסאפ דחתה את התבנית. בחרו תבנית אחרת או המתינו לתשובת הלקוח.',
-        primary: PanelButton('בחירת תבנית אחרת', PanelAction.chooseOtherTemplate),
+        description:
+            'וואטסאפ דחתה את התבנית. בחרו תבנית אחרת או המתינו לתשובת הלקוח.',
+        primary: PanelButton(
+          'בחירת תבנית אחרת',
+          PanelAction.chooseOtherTemplate,
+        ),
       );
     }
   }
@@ -462,8 +485,6 @@ ThreadView deriveThreadView({
     banner: banner,
     bannerTone: bannerTone,
     panel: panel,
-    typing: chat.botTurnPhase == BotTurnPhase.typing
-        ? MessageSender.bot
-        : null,
+    typing: chat.botTurnPhase == BotTurnPhase.typing ? MessageSender.bot : null,
   );
 }

@@ -8,7 +8,12 @@ import '../logic/thread_view.dart';
 
 /// One inbox row.
 class ChatRow extends StatelessWidget {
-  const ChatRow({super.key, required this.chat, required this.now, required this.onTap});
+  const ChatRow({
+    super.key,
+    required this.chat,
+    required this.now,
+    required this.onTap,
+  });
   final ChatSummary chat;
   final DateTime now;
   final VoidCallback onTap;
@@ -24,7 +29,9 @@ class ChatRow extends StatelessWidget {
     };
     return AppListRow(
       title: chat.customerName,
-      subtitle: chat.needsStaff ? staffReasonLabel(chat.staffCallReason) : '$prefix${chat.lastMessagePreview}',
+      subtitle: chat.needsStaff
+          ? staffReasonLabel(chat.staffCallReason)
+          : '$prefix${chat.lastMessagePreview}',
       unread: unread,
       onTap: onTap,
       leading: Stack(
@@ -38,19 +45,33 @@ class ChatRow extends StatelessWidget {
               child: Container(
                 width: 14,
                 height: 14,
-                decoration: BoxDecoration(color: c.actionDanger, shape: BoxShape.circle, border: Border.all(color: c.bgSurface, width: 2)),
+                decoration: BoxDecoration(
+                  color: c.actionDanger,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: c.bgSurface, width: 2),
+                ),
               ),
             ),
         ],
       ),
-      trailing: ConversationTrailing(time: inboxTime(chat.lastMessageAt, now), unreadCount: unread ? chat.unreadCount : null),
+      trailing: ConversationTrailing(
+        time: inboxTime(chat.lastMessageAt, now),
+        unreadCount: unread ? chat.unreadCount : null,
+      ),
     );
   }
 }
 
 /// Top bar of a thread: back, who, status, more.
 class ThreadHeader extends StatelessWidget {
-  const ThreadHeader({super.key, required this.chat, required this.statusLabel, required this.tone, required this.onBack, required this.onMore});
+  const ThreadHeader({
+    super.key,
+    required this.chat,
+    required this.statusLabel,
+    required this.tone,
+    required this.onBack,
+    required this.onMore,
+  });
   final ChatSummary chat;
   final String statusLabel;
   final StatusTone tone;
@@ -63,26 +84,54 @@ class ThreadHeader extends StatelessWidget {
     return Container(
       height: 72,
       padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-      decoration: BoxDecoration(color: c.bgSurface, border: Border(bottom: BorderSide(color: c.borderDefault))),
+      decoration: BoxDecoration(
+        color: c.bgSurface,
+        border: Border(bottom: BorderSide(color: c.borderDefault)),
+      ),
       child: Row(
         children: [
-          AppIconButton(icon: AppIcons.forward(context), onPressed: onBack, semanticLabel: 'חזרה'),
+          AppIconButton(
+            icon: AppIcons.forward(context),
+            onPressed: onBack,
+            semanticLabel: 'חזרה',
+          ),
           const SizedBox(width: Space.xs),
-          AppAvatar(initials: initialsOf(chat.customerName), size: AvatarSize.medium),
+          AppAvatar(
+            initials: initialsOf(chat.customerName),
+            size: AvatarSize.medium,
+          ),
           const SizedBox(width: Space.md),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(chat.customerName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                Align(alignment: AlignmentDirectional.centerStart, child: Directionality(textDirection: TextDirection.ltr, child: Text(chat.customerPhone, style: AppText.caption.copyWith(color: c.textSecondary)))),
+                Text(
+                  chat.customerName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.labelLarge.copyWith(color: c.textPrimary),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      chat.customerPhone,
+                      style: AppText.caption.copyWith(color: c.textSecondary),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
           StatusBadge(label: statusLabel, tone: tone),
           const SizedBox(width: Space.xs),
-          AppIconButton(icon: AppIcons.more, onPressed: onMore, semanticLabel: 'עוד פעולות'),
+          AppIconButton(
+            icon: AppIcons.more,
+            onPressed: onMore,
+            semanticLabel: 'עוד פעולות',
+          ),
         ],
       ),
     );
@@ -91,7 +140,14 @@ class ThreadHeader extends StatelessWidget {
 
 /// The "what needs you" card above the composer.
 class ActionPanel extends StatelessWidget {
-  const ActionPanel({super.key, required this.panel, required this.danger, required this.onAction, this.onShowReason, this.busy = false});
+  const ActionPanel({
+    super.key,
+    required this.panel,
+    required this.danger,
+    required this.onAction,
+    this.onShowReason,
+    this.busy = false,
+  });
   final ThreadPanel panel;
   final bool danger;
   final ValueChanged<PanelAction> onAction;
@@ -111,35 +167,75 @@ class ActionPanel extends StatelessWidget {
       decoration: BoxDecoration(
         color: danger ? c.bgDangerSubtle : c.bgSurface,
         borderRadius: Radii.circular(Radii.lg),
-        border: Border.all(color: danger ? c.actionDanger.withValues(alpha: 0.4) : c.borderDefault),
+        border: Border.all(
+          color: danger
+              ? c.actionDanger.withValues(alpha: 0.4)
+              : c.borderDefault,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
-              Icon(danger ? AppIcons.alertCircle : AppIcons.info, size: 20, color: danger ? c.textDanger : c.textBrand),
+              Icon(
+                danger ? AppIcons.alertCircle : AppIcons.info,
+                size: 20,
+                color: danger ? c.textDanger : c.textBrand,
+              ),
               const SizedBox(width: Space.sm),
-              Expanded(child: Text(panel.title, style: AppText.labelLarge.copyWith(color: c.textPrimary))),
+              Expanded(
+                child: Text(
+                  panel.title,
+                  style: AppText.labelLarge.copyWith(color: c.textPrimary),
+                ),
+              ),
             ],
           ),
           if (panel.description.isNotEmpty) ...[
             const SizedBox(height: Space.xs),
-            Text(panel.description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+            Text(
+              panel.description,
+              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            ),
           ],
           if (p != null || s != null) ...[
             const SizedBox(height: Space.md),
             Row(
               children: [
-                if (p != null) Expanded(child: AppButton(label: p.label, loading: busy, onPressed: busy ? null : () => onAction(p.action), size: AppButtonSize.small, expand: true)),
+                if (p != null)
+                  Expanded(
+                    child: AppButton(
+                      label: p.label,
+                      loading: busy,
+                      onPressed: busy ? null : () => onAction(p.action),
+                      size: AppButtonSize.small,
+                      expand: true,
+                    ),
+                  ),
                 if (p != null && s != null) const SizedBox(width: Space.sm),
-                if (s != null) Expanded(child: AppButton(label: s.label, onPressed: busy ? null : () => onAction(s.action), style: AppButtonStyle.secondary, size: AppButtonSize.small, expand: true)),
+                if (s != null)
+                  Expanded(
+                    child: AppButton(
+                      label: s.label,
+                      onPressed: busy ? null : () => onAction(s.action),
+                      style: AppButtonStyle.secondary,
+                      size: AppButtonSize.small,
+                      expand: true,
+                    ),
+                  ),
               ],
             ),
           ],
           if (panel.reason != null && onShowReason != null) ...[
             const SizedBox(height: Space.sm),
-            AppButton(label: 'למה הבוט פנה אליכם?', onPressed: () => onShowReason!(panel.reason!), style: AppButtonStyle.tertiary, size: AppButtonSize.small, expand: true),
+            AppButton(
+              label: 'למה הבוט פנה אליכם?',
+              onPressed: () => onShowReason!(panel.reason!),
+              style: AppButtonStyle.tertiary,
+              size: AppButtonSize.small,
+              expand: true,
+            ),
           ],
         ],
       ),
@@ -149,7 +245,12 @@ class ActionPanel extends StatelessWidget {
 
 /// A message, with what a failed one needs: a red outline and "tap to retry".
 class ChatBubble extends StatelessWidget {
-  const ChatBubble({super.key, required this.message, this.onRetry, this.onOpenImage});
+  const ChatBubble({
+    super.key,
+    required this.message,
+    this.onRetry,
+    this.onOpenImage,
+  });
   final ChatMessage message;
   final VoidCallback? onRetry;
   final VoidCallback? onOpenImage;
@@ -157,14 +258,18 @@ class ChatBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final text = message.isImage && message.body.isEmpty ? 'תמונה' : message.body;
+    final text = message.isImage && message.body.isEmpty
+        ? 'תמונה'
+        : message.body;
     final bubble = message.isImage
         ? _ImageBubble(message: message, onTap: onOpenImage)
         : MessageBubble(
             text: text,
             sender: message.sender,
             time: clock(message.timestamp.toLocal()),
-            delivered: message.status == DeliveryStatus.delivered || message.status == DeliveryStatus.read,
+            delivered:
+                message.status == DeliveryStatus.delivered ||
+                message.status == DeliveryStatus.read,
             senderLabel: switch (message.sender) {
               MessageSender.bot => 'הבוט',
               MessageSender.staff => message.senderName ?? 'צוות',
@@ -176,7 +281,10 @@ class ChatBubble extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         DecoratedBox(
-          decoration: BoxDecoration(borderRadius: Radii.circular(Radii.lg), border: Border.all(color: c.actionDanger)),
+          decoration: BoxDecoration(
+            borderRadius: Radii.circular(Radii.lg),
+            border: Border.all(color: c.actionDanger),
+          ),
           child: bubble,
         ),
         const SizedBox(height: Space.xs),
@@ -189,7 +297,10 @@ class ChatBubble extends StatelessWidget {
             children: [
               Icon(AppIcons.alertCircle, size: 14, color: c.textDanger),
               const SizedBox(width: Space.xs),
-              Text('לא נשלחה · נסו שוב', style: AppText.caption.copyWith(color: c.textDanger)),
+              Text(
+                'לא נשלחה · נסו שוב',
+                style: AppText.caption.copyWith(color: c.textDanger),
+              ),
             ],
           ),
         ),
@@ -208,7 +319,9 @@ class _ImageBubble extends StatelessWidget {
     final c = context.colors;
     final client = message.sender == MessageSender.client;
     return Align(
-      alignment: client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+      alignment: client
+          ? AlignmentDirectional.centerStart
+          : AlignmentDirectional.centerEnd,
       child: Pressable(
         onTap: onTap,
         borderRadius: Radii.lg,
@@ -216,16 +329,29 @@ class _ImageBubble extends StatelessWidget {
         builder: (_, _) => Container(
           width: 220,
           height: 160,
-          decoration: BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.lg), border: Border.all(color: c.borderDefault)),
+          decoration: BoxDecoration(
+            color: c.bgSubtle,
+            borderRadius: Radii.circular(Radii.lg),
+            border: Border.all(color: c.borderDefault),
+          ),
           clipBehavior: Clip.antiAlias,
-          child: message.mediaUrl != null && message.mediaUrl!.startsWith('http')
-              ? Image.network(message.mediaUrl!, fit: BoxFit.cover, errorBuilder: (_, _, _) => Icon(AppIcons.image, size: 40, color: c.iconSecondary))
+          child:
+              message.mediaUrl != null && message.mediaUrl!.startsWith('http')
+              ? Image.network(
+                  message.mediaUrl!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, _, _) =>
+                      Icon(AppIcons.image, size: 40, color: c.iconSecondary),
+                )
               : Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(AppIcons.image, size: 40, color: c.iconSecondary),
                     const SizedBox(height: Space.xs),
-                    Text(message.body.isEmpty ? 'תמונה' : message.body, style: AppText.caption.copyWith(color: c.textSecondary)),
+                    Text(
+                      message.body.isEmpty ? 'תמונה' : message.body,
+                      style: AppText.caption.copyWith(color: c.textSecondary),
+                    ),
                   ],
                 ),
         ),

@@ -47,6 +47,10 @@ class ConversationDtoOutput {
     required  this.unreadCount,
 
     required  this.botTurnPhase,
+
+    required  this.control,
+
+    required  this.botLevelOverride,
   });
 
   @JsonKey(
@@ -235,6 +239,32 @@ class ConversationDtoOutput {
 
 
 
+  @JsonKey(
+    
+    name: r'control',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: ConversationDtoOutputControlEnum.unknownDefaultOpenApi,
+  )
+
+
+  final ConversationDtoOutputControlEnum control;
+
+
+
+  @JsonKey(
+    
+    name: r'botLevelOverride',
+    required: true,
+    includeIfNull: true,
+  unknownEnumValue: ConversationDtoOutputBotLevelOverrideEnum.unknownDefaultOpenApi,
+  )
+
+
+  final ConversationDtoOutputBotLevelOverrideEnum? botLevelOverride;
+
+
+
 
 
     @override
@@ -253,7 +283,9 @@ class ConversationDtoOutput {
       other.lastMessageSender == lastMessageSender &&
       other.windowExpiresAt == windowExpiresAt &&
       other.unreadCount == unreadCount &&
-      other.botTurnPhase == botTurnPhase;
+      other.botTurnPhase == botTurnPhase &&
+      other.control == control &&
+      other.botLevelOverride == botLevelOverride;
 
     @override
     int get hashCode =>
@@ -271,7 +303,9 @@ class ConversationDtoOutput {
         (lastMessageSender == null ? 0 : lastMessageSender.hashCode) +
         (windowExpiresAt == null ? 0 : windowExpiresAt.hashCode) +
         unreadCount.hashCode +
-        (botTurnPhase == null ? 0 : botTurnPhase.hashCode);
+        (botTurnPhase == null ? 0 : botTurnPhase.hashCode) +
+        control.hashCode +
+        (botLevelOverride == null ? 0 : botLevelOverride.hashCode);
 
   factory ConversationDtoOutput.fromJson(Map<String, dynamic> json) => _$ConversationDtoOutputFromJson(json);
 
@@ -374,6 +408,48 @@ typing(r'typing'),
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
 const ConversationDtoOutputBotTurnPhaseEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+
+enum ConversationDtoOutputControlEnum {
+@JsonValue(r'bot')
+bot(r'bot'),
+@JsonValue(r'staff')
+staff(r'staff'),
+@JsonValue(r'paused')
+paused(r'paused'),
+@JsonValue(r'blocked')
+blocked(r'blocked'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const ConversationDtoOutputControlEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+
+enum ConversationDtoOutputBotLevelOverrideEnum {
+@JsonValue(r'off')
+off(r'off'),
+@JsonValue(r'supervised')
+supervised(r'supervised'),
+@JsonValue(r'free')
+free(r'free'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const ConversationDtoOutputBotLevelOverrideEnum(this.value);
 
 final String value;
 

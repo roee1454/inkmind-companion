@@ -34,7 +34,10 @@ class ChatListState {
   final bool offline;
 }
 
-final chatListProvider = AsyncNotifierProvider<ChatListController, ChatListState>(ChatListController.new);
+final chatListProvider =
+    AsyncNotifierProvider<ChatListController, ChatListState>(
+      ChatListController.new,
+    );
 
 class ChatListController extends AsyncNotifier<ChatListState> {
   Timer? _timer;
@@ -45,16 +48,27 @@ class ChatListController extends AsyncNotifier<ChatListState> {
     final first = await ref.read(chatsRepositoryProvider).list();
     // The stream makes the list live; the slow timer is only the net under it.
     _timer = Timer.periodic(const Duration(seconds: 60), (_) => refresh());
-    ref.onDispose(listenToLiveEvents(
-      ref.read(liveEventsProvider),
-      matches: (e) => const {'message.created', 'message.updated', 'conversation.updated', LiveEvent.reconnected}.contains(e.type),
-      onChange: refresh,
-    ));
+    ref.onDispose(
+      listenToLiveEvents(
+        ref.read(liveEventsProvider),
+        matches: (e) => const {
+          'message.created',
+          'message.updated',
+          'conversation.updated',
+          LiveEvent.reconnected,
+        }.contains(e.type),
+        onChange: refresh,
+      ),
+    );
     return ChatListState(chats: _sorted(first));
   }
 
-  static List<ChatSummary> _sorted(List<ChatSummary> l) =>
-      [...l]..sort((a, b) => (b.lastMessageAt ?? DateTime(0)).compareTo(a.lastMessageAt ?? DateTime(0)));
+  static List<ChatSummary> _sorted(List<ChatSummary> l) => [...l]
+    ..sort(
+      (a, b) => (b.lastMessageAt ?? DateTime(0)).compareTo(
+        a.lastMessageAt ?? DateTime(0),
+      ),
+    );
 
   /// Reloads without blanking the list; a failure keeps what is shown and marks it offline.
   Future<void> refresh() async {
@@ -82,7 +96,12 @@ class ChatListController extends AsyncNotifier<ChatListState> {
   void patch(String id, ChatSummary Function(ChatSummary) change) {
     final cur = state.value;
     if (cur == null) return;
-    state = AsyncData(ChatListState(chats: [for (final c in cur.chats) c.id == id ? change(c) : c], offline: cur.offline));
+    state = AsyncData(
+      ChatListState(
+        chats: [for (final c in cur.chats) c.id == id ? change(c) : c],
+        offline: cur.offline,
+      ),
+    );
   }
 }
 
@@ -99,7 +118,9 @@ class ChatFilterChoice extends Notifier<ChatFilter> {
 }
 
 final chatQueryProvider = NotifierProvider<ChatQuery, String>(ChatQuery.new);
-final chatFilterProvider = NotifierProvider<ChatFilterChoice, ChatFilter>(ChatFilterChoice.new);
+final chatFilterProvider = NotifierProvider<ChatFilterChoice, ChatFilter>(
+  ChatFilterChoice.new,
+);
 
 /// The conversations after the filter chip and the search box. Null while loading.
 final visibleChatsProvider = Provider<List<ChatSummary>?>((ref) {
@@ -109,12 +130,36 @@ final visibleChatsProvider = Provider<List<ChatSummary>?>((ref) {
   final q = ref.watch(chatQueryProvider).trim().toLowerCase();
   return [
     for (final c in list.chats)
-      if (filter.matches(c) && (q.isEmpty || c.customerName.toLowerCase().contains(q) || c.customerPhone.replaceAll('-', '').contains(q.replaceAll('-', '')) || c.lastMessagePreview.toLowerCase().contains(q))) c,
+      if (filter.matches(c) &&
+          (q.isEmpty ||
+              c.customerName.toLowerCase().contains(q) ||
+              c.customerPhone
+                  .replaceAll('-', '')
+                  .contains(q.replaceAll('-', '')) ||
+              c.lastMessagePreview.toLowerCase().contains(q)))
+        c,
   ];
 });
 
 /// How many conversations wait for a person.
-final waitingCountProvider = Provider<int>((ref) => ref.watch(chatListProvider).value?.chats.where((c) => c.needsStaff).length ?? 0);
+final waitingCountProvider = Provider<int>(
+  (ref) =>
+      ref
+          .watch(chatListProvider)
+          .value
+          ?.chats
+          .where((c) => c.needsStaff)
+          .length ??
+      0,
+);
 
 /// What the bottom bar badge shows.
-final unreadTotalProvider = Provider<int>((ref) => ref.watch(chatListProvider).value?.chats.fold<int>(0, (n, c) => n + c.unreadCount) ?? 0);
+final unreadTotalProvider = Provider<int>(
+  (ref) =>
+      ref
+          .watch(chatListProvider)
+          .value
+          ?.chats
+          .fold<int>(0, (n, c) => n + c.unreadCount) ??
+      0,
+);

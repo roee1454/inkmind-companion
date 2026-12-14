@@ -472,6 +472,8 @@ class MockDataset {
       'state': state,
       'staffCallReason': reason,
       'staffCallDetails': null,
+      'control': 'bot',
+      'botLevelOverride': null,
       'lastMessageAt': '@now-${minutes}m',
       'lastMessagePreview': lines.last.$2,
       'lastMessageSender': lastSender,
