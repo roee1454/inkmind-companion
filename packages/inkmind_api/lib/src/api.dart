@@ -7,21 +7,20 @@ import 'package:inkmind_api/src/auth/api_key_auth.dart';
 import 'package:inkmind_api/src/auth/basic_auth.dart';
 import 'package:inkmind_api/src/auth/bearer_auth.dart';
 import 'package:inkmind_api/src/auth/oauth.dart';
-import 'package:inkmind_api/src/api/analytics_api.dart';
+import 'package:inkmind_api/src/api/access_tokens_api.dart';
 import 'package:inkmind_api/src/api/appointments_api.dart';
-import 'package:inkmind_api/src/api/assistant_api.dart';
 import 'package:inkmind_api/src/api/auth_api.dart';
+import 'package:inkmind_api/src/api/bot_cards_api.dart';
 import 'package:inkmind_api/src/api/closures_api.dart';
 import 'package:inkmind_api/src/api/conversation_actions_api.dart';
 import 'package:inkmind_api/src/api/conversations_api.dart';
 import 'package:inkmind_api/src/api/customers_api.dart';
-import 'package:inkmind_api/src/api/database_api.dart';
+import 'package:inkmind_api/src/api/dev_tools_api.dart';
 import 'package:inkmind_api/src/api/devices_api.dart';
 import 'package:inkmind_api/src/api/events_api.dart';
 import 'package:inkmind_api/src/api/faq_api.dart';
 import 'package:inkmind_api/src/api/google_calendar_api.dart';
 import 'package:inkmind_api/src/api/health_api.dart';
-import 'package:inkmind_api/src/api/leads_api.dart';
 import 'package:inkmind_api/src/api/lifecycle_api.dart';
 import 'package:inkmind_api/src/api/notifications_api.dart';
 import 'package:inkmind_api/src/api/onboarding_api.dart';
@@ -84,10 +83,10 @@ class InkmindApi {
     }
   }
 
-  /// Get AnalyticsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// Get AccessTokensApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
-  AnalyticsApi getAnalyticsApi() {
-    return AnalyticsApi(dio);
+  AccessTokensApi getAccessTokensApi() {
+    return AccessTokensApi(dio);
   }
 
   /// Get AppointmentsApi instance, base route and serializer can be overridden by a given but be careful,
@@ -96,16 +95,16 @@ class InkmindApi {
     return AppointmentsApi(dio);
   }
 
-  /// Get AssistantApi instance, base route and serializer can be overridden by a given but be careful,
-  /// by doing that all interceptors will not be executed
-  AssistantApi getAssistantApi() {
-    return AssistantApi(dio);
-  }
-
   /// Get AuthApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
   AuthApi getAuthApi() {
     return AuthApi(dio);
+  }
+
+  /// Get BotCardsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  BotCardsApi getBotCardsApi() {
+    return BotCardsApi(dio);
   }
 
   /// Get ClosuresApi instance, base route and serializer can be overridden by a given but be careful,
@@ -132,10 +131,10 @@ class InkmindApi {
     return CustomersApi(dio);
   }
 
-  /// Get DatabaseApi instance, base route and serializer can be overridden by a given but be careful,
+  /// Get DevToolsApi instance, base route and serializer can be overridden by a given but be careful,
   /// by doing that all interceptors will not be executed
-  DatabaseApi getDatabaseApi() {
-    return DatabaseApi(dio);
+  DevToolsApi getDevToolsApi() {
+    return DevToolsApi(dio);
   }
 
   /// Get DevicesApi instance, base route and serializer can be overridden by a given but be careful,
@@ -166,12 +165,6 @@ class InkmindApi {
   /// by doing that all interceptors will not be executed
   HealthApi getHealthApi() {
     return HealthApi(dio);
-  }
-
-  /// Get LeadsApi instance, base route and serializer can be overridden by a given but be careful,
-  /// by doing that all interceptors will not be executed
-  LeadsApi getLeadsApi() {
-    return LeadsApi(dio);
   }
 
   /// Get LifecycleApi instance, base route and serializer can be overridden by a given but be careful,

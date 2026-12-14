@@ -34,7 +34,7 @@ class ConversationDtoOutput {
 
     required  this.staffCallReason,
 
-     this.staffCallDetails,
+    required  this.staffCallDetails,
 
     required  this.lastMessageAt,
 
@@ -147,11 +147,11 @@ class ConversationDtoOutput {
 
 
 
-  /// Why the bot called staff, for the reason sheet; null when it gave no explanation.
   @JsonKey(
+    
     name: r'staffCallDetails',
-    required: false,
-    includeIfNull: false,
+    required: true,
+    includeIfNull: true,
   )
 
 

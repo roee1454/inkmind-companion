@@ -72,10 +72,6 @@ void main() {
         await c.api.getSettingsApi().aiSettingsControllerGet();
         if (info.id != 'settings_problems') await c.api.getClosuresApi().closuresControllerHolidays();
 
-        final customers = CustomerListDtoOutput.fromJson(await getMap(c, '/v1/customers', query: {'limit': 500}));
-        for (final item in customers.items) {
-          CustomerOverviewDtoOutput.fromJson(await getMap(c, '/v1/customers/${item.id}/overview'));
-        }
         final board = PipelineDtoOutput.fromJson(await getMap(c, '/v1/projects/pipeline'));
         for (final p in board.projects) {
           ProjectFinanceDtoOutput.fromJson(await getMap(c, '/v1/projects/${p.projectId}/finance'));

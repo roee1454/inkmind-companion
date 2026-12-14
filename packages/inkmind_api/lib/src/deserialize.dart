@@ -1,3 +1,4 @@
+import 'package:inkmind_api/src/model/access_token_dto_output.dart';
 import 'package:inkmind_api/src/model/active_agent_policies_dto_output.dart';
 import 'package:inkmind_api/src/model/active_agent_policies_dto_output_cancellation.dart';
 import 'package:inkmind_api/src/model/active_agent_policies_dto_output_deposit.dart';
@@ -5,16 +6,10 @@ import 'package:inkmind_api/src/model/active_agent_policies_dto_output_health_de
 import 'package:inkmind_api/src/model/active_agent_policies_dto_output_iron_rules.dart';
 import 'package:inkmind_api/src/model/active_project_result_dto_output.dart';
 import 'package:inkmind_api/src/model/active_project_result_dto_output_active.dart';
-import 'package:inkmind_api/src/model/active_project_result_dto_output_active_project_awaiting_close.dart';
 import 'package:inkmind_api/src/model/active_project_result_dto_output_active_project.dart';
+import 'package:inkmind_api/src/model/active_project_result_dto_output_active_project_awaiting_close.dart';
 import 'package:inkmind_api/src/model/affected_dto_output.dart';
 import 'package:inkmind_api/src/model/ai_settings_dto_output.dart';
-import 'package:inkmind_api/src/model/analytics_summary_dto_output.dart';
-import 'package:inkmind_api/src/model/analytics_summary_dto_output_artists_inner.dart';
-import 'package:inkmind_api/src/model/analytics_summary_dto_output_funnel_inner.dart';
-import 'package:inkmind_api/src/model/analytics_summary_dto_output_health.dart';
-import 'package:inkmind_api/src/model/analytics_summary_dto_output_popular_styles_inner.dart';
-import 'package:inkmind_api/src/model/analytics_summary_dto_output_source_breakdown_inner.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output_project_balance.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output_project_position.dart';
@@ -22,6 +17,23 @@ import 'package:inkmind_api/src/model/appointment_summary_result_dto_output.dart
 import 'package:inkmind_api/src/model/appointment_summary_result_dto_output_summary.dart';
 import 'package:inkmind_api/src/model/bootstrap_dto.dart';
 import 'package:inkmind_api/src/model/bootstrap_status_dto_output.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of1.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of2.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of3.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of4.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of5.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of6.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of7.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of8.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of_estimate.dart';
+import 'package:inkmind_api/src/model/bot_cards_dto_output.dart';
+import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner.dart';
+import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_details.dart';
+import 'package:inkmind_api/src/model/bot_level_override_dto.dart';
+import 'package:inkmind_api/src/model/bot_level_override_dto_output.dart';
 import 'package:inkmind_api/src/model/checklist_dto_output.dart';
 import 'package:inkmind_api/src/model/checklist_dto_output_items_value.dart';
 import 'package:inkmind_api/src/model/close_session_dto.dart';
@@ -34,6 +46,7 @@ import 'package:inkmind_api/src/model/confirm_cancellation_dto.dart';
 import 'package:inkmind_api/src/model/connect_result_dto_output.dart';
 import 'package:inkmind_api/src/model/connection_status_dto_output.dart';
 import 'package:inkmind_api/src/model/conversation_dto_output.dart';
+import 'package:inkmind_api/src/model/create_access_token_dto.dart';
 import 'package:inkmind_api/src/model/create_appointment_dto.dart';
 import 'package:inkmind_api/src/model/create_closure_dto.dart';
 import 'package:inkmind_api/src/model/create_closures_batch_dto.dart';
@@ -44,24 +57,17 @@ import 'package:inkmind_api/src/model/create_staff_result_dto_output.dart';
 import 'package:inkmind_api/src/model/create_staff_result_dto_output_staff.dart';
 import 'package:inkmind_api/src/model/create_staff_result_dto_output_staff_work_hours_inner.dart';
 import 'package:inkmind_api/src/model/create_time_block_dto.dart';
+import 'package:inkmind_api/src/model/created_access_token_dto_output.dart';
+import 'package:inkmind_api/src/model/customer_bot_settings_dto_output.dart';
+import 'package:inkmind_api/src/model/customer_bot_settings_dto_output_bot_active_hours_inner.dart';
+import 'package:inkmind_api/src/model/customer_bot_settings_dto_output_bot_texts.dart';
 import 'package:inkmind_api/src/model/customer_dto_output.dart';
 import 'package:inkmind_api/src/model/customer_list_dto_output.dart';
 import 'package:inkmind_api/src/model/customer_list_dto_output_items_inner.dart';
-import 'package:inkmind_api/src/model/customer_overview_dto_output.dart';
-import 'package:inkmind_api/src/model/customer_overview_dto_output_payments_inner.dart';
-import 'package:inkmind_api/src/model/customer_overview_dto_output_totals.dart';
-import 'package:inkmind_api/src/model/delete_impact_result_dto_output.dart';
-import 'package:inkmind_api/src/model/delete_impact_result_dto_output_blockers_inner.dart';
-import 'package:inkmind_api/src/model/delete_impact_result_dto_output_blockers_inner_one_of.dart';
-import 'package:inkmind_api/src/model/delete_impact_result_dto_output_blockers_inner_one_of1.dart';
-import 'package:inkmind_api/src/model/delete_impact_result_dto_output_blockers_inner_one_of2.dart';
-import 'package:inkmind_api/src/model/delete_impact_result_dto_output_blockers_inner_one_of3.dart';
-import 'package:inkmind_api/src/model/delete_impact_result_dto_output_blockers_inner_one_of_appointments_inner.dart';
-import 'package:inkmind_api/src/model/delete_impact_result_dto_output_items_inner.dart';
-import 'package:inkmind_api/src/model/delete_result_dto_output.dart';
-import 'package:inkmind_api/src/model/delete_target_dto.dart';
+import 'package:inkmind_api/src/model/dev_reset_input_dto.dart';
+import 'package:inkmind_api/src/model/dev_reset_result_dto_output.dart';
+import 'package:inkmind_api/src/model/dev_tools_status_dto_output.dart';
 import 'package:inkmind_api/src/model/device_dto_output.dart';
-import 'package:inkmind_api/src/model/edit_mcp_action_dto.dart';
 import 'package:inkmind_api/src/model/faq_dto_output.dart';
 import 'package:inkmind_api/src/model/faq_input_dto.dart';
 import 'package:inkmind_api/src/model/google_connection_dto_output.dart';
@@ -73,17 +79,7 @@ import 'package:inkmind_api/src/model/invite_result_dto_output.dart';
 import 'package:inkmind_api/src/model/invite_verify_dto.dart';
 import 'package:inkmind_api/src/model/invite_verify_result_dto_output.dart';
 import 'package:inkmind_api/src/model/invite_verify_result_dto_output_staff.dart';
-import 'package:inkmind_api/src/model/lead_dto_output.dart';
 import 'package:inkmind_api/src/model/mark_lost_dto.dart';
-import 'package:inkmind_api/src/model/mcp_action_dto_output.dart';
-import 'package:inkmind_api/src/model/mcp_action_dto_output_diff.dart';
-import 'package:inkmind_api/src/model/mcp_action_dto_output_diff_rows_inner.dart';
-import 'package:inkmind_api/src/model/mcp_conversation_detail_dto_output.dart';
-import 'package:inkmind_api/src/model/mcp_conversation_detail_dto_output_actions_inner.dart';
-import 'package:inkmind_api/src/model/mcp_conversation_detail_dto_output_conversation.dart';
-import 'package:inkmind_api/src/model/mcp_conversation_detail_dto_output_messages_inner.dart';
-import 'package:inkmind_api/src/model/mcp_conversation_detail_dto_output_messages_inner_tool_calls_inner.dart';
-import 'package:inkmind_api/src/model/mcp_conversation_dto_output.dart';
 import 'package:inkmind_api/src/model/message_dto_output.dart';
 import 'package:inkmind_api/src/model/messages_page_dto_output.dart';
 import 'package:inkmind_api/src/model/messages_page_dto_output_messages_inner.dart';
@@ -94,7 +90,8 @@ import 'package:inkmind_api/src/model/notification_selector_dto.dart';
 import 'package:inkmind_api/src/model/ok_dto_output.dart';
 import 'package:inkmind_api/src/model/onboarding_gap_dto_output.dart';
 import 'package:inkmind_api/src/model/open_project_dto_output.dart';
-import 'package:inkmind_api/src/model/pending_actions_count_dto_output.dart';
+import 'package:inkmind_api/src/model/pending_bot_draft_dto_output.dart';
+import 'package:inkmind_api/src/model/pending_bot_draft_dto_output_draft.dart';
 import 'package:inkmind_api/src/model/pipeline_dto_output.dart';
 import 'package:inkmind_api/src/model/pipeline_dto_output_leads_without_project_inner.dart';
 import 'package:inkmind_api/src/model/policy_settings_dto_output.dart';
@@ -115,8 +112,7 @@ import 'package:inkmind_api/src/model/refresh_dto.dart';
 import 'package:inkmind_api/src/model/register_device_dto.dart';
 import 'package:inkmind_api/src/model/resume_bot_dto.dart';
 import 'package:inkmind_api/src/model/seen_result_dto_output.dart';
-import 'package:inkmind_api/src/model/send_mcp_message_dto.dart';
-import 'package:inkmind_api/src/model/send_mcp_message_result_dto_output.dart';
+import 'package:inkmind_api/src/model/send_bot_draft_dto.dart';
 import 'package:inkmind_api/src/model/send_message_dto.dart';
 import 'package:inkmind_api/src/model/send_message_dto_media_data.dart';
 import 'package:inkmind_api/src/model/send_price_quote_dto.dart';
@@ -144,6 +140,9 @@ import 'package:inkmind_api/src/model/update_ai_settings_dto.dart';
 import 'package:inkmind_api/src/model/update_appointment_dto.dart';
 import 'package:inkmind_api/src/model/update_closure_dto.dart';
 import 'package:inkmind_api/src/model/update_closure_group_dto.dart';
+import 'package:inkmind_api/src/model/update_customer_bot_settings_dto.dart';
+import 'package:inkmind_api/src/model/update_customer_bot_settings_dto_bot_active_hours_inner.dart';
+import 'package:inkmind_api/src/model/update_customer_bot_settings_dto_bot_texts.dart';
 import 'package:inkmind_api/src/model/update_customer_dto.dart';
 import 'package:inkmind_api/src/model/update_policy_settings_dto.dart';
 import 'package:inkmind_api/src/model/update_project_dto.dart';
@@ -173,6 +172,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return (valueString == 'true' || valueString == '1') as ReturnType;
         case 'double':
           return (value is double ? value : double.parse('$value')) as ReturnType;
+        case 'AccessTokenDtoOutput':
+          return AccessTokenDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ActiveAgentPoliciesDtoOutput':
           return ActiveAgentPoliciesDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ActiveAgentPoliciesDtoOutputCancellation':
@@ -187,26 +188,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ActiveProjectResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ActiveProjectResultDtoOutputActive':
           return ActiveProjectResultDtoOutputActive.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'ActiveProjectResultDtoOutputActiveProjectAwaitingClose':
-          return ActiveProjectResultDtoOutputActiveProjectAwaitingClose.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ActiveProjectResultDtoOutputActiveProject':
           return ActiveProjectResultDtoOutputActiveProject.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ActiveProjectResultDtoOutputActiveProjectAwaitingClose':
+          return ActiveProjectResultDtoOutputActiveProjectAwaitingClose.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AffectedDtoOutput':
           return AffectedDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AiSettingsDtoOutput':
           return AiSettingsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'AnalyticsSummaryDtoOutput':
-          return AnalyticsSummaryDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'AnalyticsSummaryDtoOutputArtistsInner':
-          return AnalyticsSummaryDtoOutputArtistsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'AnalyticsSummaryDtoOutputFunnelInner':
-          return AnalyticsSummaryDtoOutputFunnelInner.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'AnalyticsSummaryDtoOutputHealth':
-          return AnalyticsSummaryDtoOutputHealth.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'AnalyticsSummaryDtoOutputPopularStylesInner':
-          return AnalyticsSummaryDtoOutputPopularStylesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'AnalyticsSummaryDtoOutputSourceBreakdownInner':
-          return AnalyticsSummaryDtoOutputSourceBreakdownInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AppointmentDtoOutput':
           return AppointmentDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AppointmentDtoOutputProjectBalance':
@@ -221,6 +210,40 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return BootstrapDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BootstrapStatusDtoOutput':
           return BootstrapStatusDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDto':
+          return BotCardDecisionDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecision':
+          return BotCardDecisionDtoDecision.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf':
+          return BotCardDecisionDtoDecisionOneOf.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf1':
+          return BotCardDecisionDtoDecisionOneOf1.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf2':
+          return BotCardDecisionDtoDecisionOneOf2.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf3':
+          return BotCardDecisionDtoDecisionOneOf3.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf4':
+          return BotCardDecisionDtoDecisionOneOf4.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf5':
+          return BotCardDecisionDtoDecisionOneOf5.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf6':
+          return BotCardDecisionDtoDecisionOneOf6.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf7':
+          return BotCardDecisionDtoDecisionOneOf7.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf8':
+          return BotCardDecisionDtoDecisionOneOf8.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOfEstimate':
+          return BotCardDecisionDtoDecisionOneOfEstimate.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardsDtoOutput':
+          return BotCardsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardsDtoOutputCardsInner':
+          return BotCardsDtoOutputCardsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardsDtoOutputCardsInnerDetails':
+          return BotCardsDtoOutputCardsInnerDetails.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotLevelOverrideDto':
+          return BotLevelOverrideDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotLevelOverrideDtoOutput':
+          return BotLevelOverrideDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ChecklistDtoOutput':
           return ChecklistDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ChecklistDtoOutputItemsValue':
@@ -245,6 +268,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ConnectionStatusDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConversationDtoOutput':
           return ConversationDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CreateAccessTokenDto':
+          return CreateAccessTokenDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateAppointmentDto':
           return CreateAppointmentDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateClosureDto':
@@ -265,42 +290,28 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CreateStaffResultDtoOutputStaffWorkHoursInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateTimeBlockDto':
           return CreateTimeBlockDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CreatedAccessTokenDtoOutput':
+          return CreatedAccessTokenDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CustomerBotSettingsDtoOutput':
+          return CustomerBotSettingsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CustomerBotSettingsDtoOutputBotActiveHoursInner':
+          return CustomerBotSettingsDtoOutputBotActiveHoursInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CustomerBotSettingsDtoOutputBotTexts':
+          return CustomerBotSettingsDtoOutputBotTexts.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CustomerDtoOutput':
           return CustomerDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CustomerListDtoOutput':
           return CustomerListDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CustomerListDtoOutputItemsInner':
           return CustomerListDtoOutputItemsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'CustomerOverviewDtoOutput':
-          return CustomerOverviewDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'CustomerOverviewDtoOutputPaymentsInner':
-          return CustomerOverviewDtoOutputPaymentsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'CustomerOverviewDtoOutputTotals':
-          return CustomerOverviewDtoOutputTotals.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'DeleteImpactResultDtoOutput':
-          return DeleteImpactResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'DeleteImpactResultDtoOutputBlockersInner':
-          return DeleteImpactResultDtoOutputBlockersInner.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'DeleteImpactResultDtoOutputBlockersInnerOneOf':
-          return DeleteImpactResultDtoOutputBlockersInnerOneOf.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'DeleteImpactResultDtoOutputBlockersInnerOneOf1':
-          return DeleteImpactResultDtoOutputBlockersInnerOneOf1.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'DeleteImpactResultDtoOutputBlockersInnerOneOf2':
-          return DeleteImpactResultDtoOutputBlockersInnerOneOf2.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'DeleteImpactResultDtoOutputBlockersInnerOneOf3':
-          return DeleteImpactResultDtoOutputBlockersInnerOneOf3.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'DeleteImpactResultDtoOutputBlockersInnerOneOfAppointmentsInner':
-          return DeleteImpactResultDtoOutputBlockersInnerOneOfAppointmentsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'DeleteImpactResultDtoOutputItemsInner':
-          return DeleteImpactResultDtoOutputItemsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'DeleteResultDtoOutput':
-          return DeleteResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'DeleteTargetDto':
-          return DeleteTargetDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'DevResetInputDto':
+          return DevResetInputDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'DevResetResultDtoOutput':
+          return DevResetResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'DevToolsStatusDtoOutput':
+          return DevToolsStatusDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'DeviceDtoOutput':
           return DeviceDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'EditMcpActionDto':
-          return EditMcpActionDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FaqDtoOutput':
           return FaqDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FaqInputDto':
@@ -323,28 +334,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return InviteVerifyResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'InviteVerifyResultDtoOutputStaff':
           return InviteVerifyResultDtoOutputStaff.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'LeadDtoOutput':
-          return LeadDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MarkLostDto':
           return MarkLostDto.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'McpActionDtoOutput':
-          return McpActionDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'McpActionDtoOutputDiff':
-          return McpActionDtoOutputDiff.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'McpActionDtoOutputDiffRowsInner':
-          return McpActionDtoOutputDiffRowsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'McpConversationDetailDtoOutput':
-          return McpConversationDetailDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'McpConversationDetailDtoOutputActionsInner':
-          return McpConversationDetailDtoOutputActionsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'McpConversationDetailDtoOutputConversation':
-          return McpConversationDetailDtoOutputConversation.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'McpConversationDetailDtoOutputMessagesInner':
-          return McpConversationDetailDtoOutputMessagesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'McpConversationDetailDtoOutputMessagesInnerToolCallsInner':
-          return McpConversationDetailDtoOutputMessagesInnerToolCallsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'McpConversationDtoOutput':
-          return McpConversationDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MessageDtoOutput':
           return MessageDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MessagesPageDtoOutput':
@@ -365,8 +356,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OnboardingGapDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OpenProjectDtoOutput':
           return OpenProjectDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'PendingActionsCountDtoOutput':
-          return PendingActionsCountDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PendingBotDraftDtoOutput':
+          return PendingBotDraftDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PendingBotDraftDtoOutputDraft':
+          return PendingBotDraftDtoOutputDraft.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PipelineDtoOutput':
           return PipelineDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PipelineDtoOutputLeadsWithoutProjectInner':
@@ -407,10 +400,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ResumeBotDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SeenResultDtoOutput':
           return SeenResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'SendMcpMessageDto':
-          return SendMcpMessageDto.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'SendMcpMessageResultDtoOutput':
-          return SendMcpMessageResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SendBotDraftDto':
+          return SendBotDraftDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SendMessageDto':
           return SendMessageDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SendMessageDtoMediaData':
@@ -465,6 +456,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return UpdateClosureDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateClosureGroupDto':
           return UpdateClosureGroupDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpdateCustomerBotSettingsDto':
+          return UpdateCustomerBotSettingsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpdateCustomerBotSettingsDtoBotActiveHoursInner':
+          return UpdateCustomerBotSettingsDtoBotActiveHoursInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UpdateCustomerBotSettingsDtoBotTexts':
+          return UpdateCustomerBotSettingsDtoBotTexts.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateCustomerDto':
           return UpdateCustomerDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdatePolicySettingsDto':

@@ -20,6 +20,7 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
       'status',
       'state',
       'staffCallReason',
+      'staffCallDetails',
       'lastMessageAt',
       'lastMessagePreview',
       'lastMessageSender',
@@ -98,7 +99,7 @@ Map<String, dynamic> _$ConversationDtoOutputToJson(
   'status': _$ConversationDtoOutputStatusEnumEnumMap[instance.status]!,
   'state': _$ConversationDtoOutputStateEnumEnumMap[instance.state]!,
   'staffCallReason': instance.staffCallReason,
-  'staffCallDetails': ?instance.staffCallDetails,
+  'staffCallDetails': instance.staffCallDetails,
   'lastMessageAt': instance.lastMessageAt?.toIso8601String(),
   'lastMessagePreview': instance.lastMessagePreview,
   'lastMessageSender':

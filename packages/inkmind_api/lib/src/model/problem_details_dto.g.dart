@@ -52,19 +52,13 @@ Map<String, dynamic> _$ProblemDetailsDtoToJson(ProblemDetailsDto instance) =>
     };
 
 const _$ProblemDetailsDtoCodeEnumEnumMap = {
+  ProblemDetailsDtoCodeEnum.accessTokenNotFound: 'access_token_not_found',
   ProblemDetailsDtoCodeEnum.accountInactive: 'account_inactive',
-  ProblemDetailsDtoCodeEnum.actionAlreadyHandled: 'action_already_handled',
-  ProblemDetailsDtoCodeEnum.actionFailed: 'action_failed',
-  ProblemDetailsDtoCodeEnum.actionNotFound: 'action_not_found',
-  ProblemDetailsDtoCodeEnum.actionNotUndoable: 'action_not_undoable',
   ProblemDetailsDtoCodeEnum.aiConnectionFailed: 'ai_connection_failed',
   ProblemDetailsDtoCodeEnum.alreadyBootstrapped: 'already_bootstrapped',
   ProblemDetailsDtoCodeEnum.appointmentAlreadyConfirmed:
       'appointment_already_confirmed',
   ProblemDetailsDtoCodeEnum.appointmentNotFound: 'appointment_not_found',
-  ProblemDetailsDtoCodeEnum.assistantConversationNotFound:
-      'assistant_conversation_not_found',
-  ProblemDetailsDtoCodeEnum.assistantModelFailed: 'assistant_model_failed',
   ProblemDetailsDtoCodeEnum.closureNotFound: 'closure_not_found',
   ProblemDetailsDtoCodeEnum.completionRequiresFinalPrice:
       'completion_requires_final_price',
@@ -73,12 +67,17 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.consultationNotClosable:
       'consultation_not_closable',
   ProblemDetailsDtoCodeEnum.conversationNotFound: 'conversation_not_found',
+  ProblemDetailsDtoCodeEnum.botSettingsInvalid: 'bot_settings_invalid',
+  ProblemDetailsDtoCodeEnum.botCardNotOpen: 'bot_card_not_open',
+  ProblemDetailsDtoCodeEnum.botCardActionInvalid: 'bot_card_action_invalid',
+  ProblemDetailsDtoCodeEnum.botDraftNotPending: 'bot_draft_not_pending',
   ProblemDetailsDtoCodeEnum.conversationWithoutPhone:
       'conversation_without_phone',
   ProblemDetailsDtoCodeEnum.customerNotFound: 'customer_not_found',
   ProblemDetailsDtoCodeEnum.customerOrPhoneRequired:
       'customer_or_phone_required',
   ProblemDetailsDtoCodeEnum.depositAmountRequired: 'deposit_amount_required',
+  ProblemDetailsDtoCodeEnum.devToolsDisabled: 'dev_tools_disabled',
   ProblemDetailsDtoCodeEnum.deviceNotFound: 'device_not_found',
   ProblemDetailsDtoCodeEnum.emailTaken: 'email_taken',
   ProblemDetailsDtoCodeEnum.emptyMessage: 'empty_message',
@@ -87,10 +86,12 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.fileTooLarge: 'file_too_large',
   ProblemDetailsDtoCodeEnum.finalPriceRequired: 'final_price_required',
   ProblemDetailsDtoCodeEnum.forbidden: 'forbidden',
+  ProblemDetailsDtoCodeEnum.mcpDisabled: 'mcp_disabled',
   ProblemDetailsDtoCodeEnum.googleNotConfigured: 'google_not_configured',
   ProblemDetailsDtoCodeEnum.healthDeclarationUrlMissing:
       'health_declaration_url_missing',
   ProblemDetailsDtoCodeEnum.hebcalUnavailable: 'hebcal_unavailable',
+  ProblemDetailsDtoCodeEnum.holidayNotFound: 'holiday_not_found',
   ProblemDetailsDtoCodeEnum.invalidCursor: 'invalid_cursor',
   ProblemDetailsDtoCodeEnum.invalidPhone: 'invalid_phone',
   ProblemDetailsDtoCodeEnum.invalidStateTransition: 'invalid_state_transition',
@@ -129,7 +130,6 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.tokenInvalid: 'token_invalid',
   ProblemDetailsDtoCodeEnum.touchUpDaysRequired: 'touch_up_days_required',
   ProblemDetailsDtoCodeEnum.unauthorized: 'unauthorized',
-  ProblemDetailsDtoCodeEnum.undoWindowClosed: 'undo_window_closed',
   ProblemDetailsDtoCodeEnum.unsupportedImage: 'unsupported_image',
   ProblemDetailsDtoCodeEnum.validationFailed: 'validation_failed',
   ProblemDetailsDtoCodeEnum.whatsappConnectionFailed:

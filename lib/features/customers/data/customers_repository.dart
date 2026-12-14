@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:inkmind_api/inkmind_api.dart';
 
@@ -80,15 +79,9 @@ class CustomersRepository {
     ),
   );
 
-  /// The customer card's projects and money. Asks the server's overview; when the server has none (it was parked, so
-  /// the route answers 404) it takes the customer's projects from the board and each project's payments and balance
-  /// from its finance view.
+  /// The customer card's projects and money. The server's overview route is parked (BC-022), so it takes the
+  /// customer's projects from the board and each project's payments and balance from its finance view.
   Future<CustomerOverview> overview(String id) => guard(() async {
-    try {
-      return _fromOverviewDto((await _customers.customersControllerOverview(id: id)).data!);
-    } on DioException catch (e) {
-      if (e.response?.statusCode != 404) rethrow;
-    }
     final board = (await _api.getProjectsApi().projectsControllerBoard()).data!;
     final mine = board.projects.where((p) => p.customerId == id).toList();
     final finances = await Future.wait([for (final p in mine) _api.getPaymentsApi().paymentsControllerFinance(id: p.projectId).then((r) => r.data!)]);
@@ -140,41 +133,6 @@ class CustomersRepository {
     );
   });
 }
-
-CustomerOverview _fromOverviewDto(dynamic o) => CustomerOverview(
-  conversationId: o.conversationId as String?,
-  projects: [
-    for (final p in o.projects)
-      CustomerProject(
-        id: p.projectId,
-        title: p.title,
-        stage: p.stage.value,
-        sessionsDone: p.sessionsDone,
-        estimatedSessions: p.estimatedSessions,
-        quoteMin: p.quoteMin,
-        quoteMax: p.quoteMax,
-        nextAppointmentAt: p.nextAppointmentAt,
-        lastSessionAt: p.lastSessionAt,
-        lostReason: p.lostReason?.value,
-        due: p.due,
-        credit: p.credit,
-      ),
-  ],
-  payments: [
-    for (final p in o.payments)
-      CustomerPayment(
-        id: p.id,
-        kind: p.kind.value,
-        method: p.method.value,
-        amount: p.amount,
-        status: p.status.value,
-        receivedAt: p.receivedAt,
-        createdAt: p.createdAt,
-        projectTitle: p.projectTitle,
-      ),
-  ],
-  totals: MoneyTotals(paid: o.totals.paid, due: o.totals.due, credit: o.totals.credit, awaitingVerification: o.totals.awaitingVerification),
-);
 
 String? _blankToNull(String s) => s.trim().isEmpty ? null : s.trim();
 

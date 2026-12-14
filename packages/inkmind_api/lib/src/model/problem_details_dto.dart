@@ -156,16 +156,10 @@ class ProblemDetailsDto {
 
 
 enum ProblemDetailsDtoCodeEnum {
+@JsonValue(r'access_token_not_found')
+accessTokenNotFound(r'access_token_not_found'),
 @JsonValue(r'account_inactive')
 accountInactive(r'account_inactive'),
-@JsonValue(r'action_already_handled')
-actionAlreadyHandled(r'action_already_handled'),
-@JsonValue(r'action_failed')
-actionFailed(r'action_failed'),
-@JsonValue(r'action_not_found')
-actionNotFound(r'action_not_found'),
-@JsonValue(r'action_not_undoable')
-actionNotUndoable(r'action_not_undoable'),
 @JsonValue(r'ai_connection_failed')
 aiConnectionFailed(r'ai_connection_failed'),
 @JsonValue(r'already_bootstrapped')
@@ -174,10 +168,6 @@ alreadyBootstrapped(r'already_bootstrapped'),
 appointmentAlreadyConfirmed(r'appointment_already_confirmed'),
 @JsonValue(r'appointment_not_found')
 appointmentNotFound(r'appointment_not_found'),
-@JsonValue(r'assistant_conversation_not_found')
-assistantConversationNotFound(r'assistant_conversation_not_found'),
-@JsonValue(r'assistant_model_failed')
-assistantModelFailed(r'assistant_model_failed'),
 @JsonValue(r'closure_not_found')
 closureNotFound(r'closure_not_found'),
 @JsonValue(r'completion_requires_final_price')
@@ -190,6 +180,14 @@ codeRateLimited(r'code_rate_limited'),
 consultationNotClosable(r'consultation_not_closable'),
 @JsonValue(r'conversation_not_found')
 conversationNotFound(r'conversation_not_found'),
+@JsonValue(r'bot_settings_invalid')
+botSettingsInvalid(r'bot_settings_invalid'),
+@JsonValue(r'bot_card_not_open')
+botCardNotOpen(r'bot_card_not_open'),
+@JsonValue(r'bot_card_action_invalid')
+botCardActionInvalid(r'bot_card_action_invalid'),
+@JsonValue(r'bot_draft_not_pending')
+botDraftNotPending(r'bot_draft_not_pending'),
 @JsonValue(r'conversation_without_phone')
 conversationWithoutPhone(r'conversation_without_phone'),
 @JsonValue(r'customer_not_found')
@@ -198,6 +196,8 @@ customerNotFound(r'customer_not_found'),
 customerOrPhoneRequired(r'customer_or_phone_required'),
 @JsonValue(r'deposit_amount_required')
 depositAmountRequired(r'deposit_amount_required'),
+@JsonValue(r'dev_tools_disabled')
+devToolsDisabled(r'dev_tools_disabled'),
 @JsonValue(r'device_not_found')
 deviceNotFound(r'device_not_found'),
 @JsonValue(r'email_taken')
@@ -214,12 +214,16 @@ fileTooLarge(r'file_too_large'),
 finalPriceRequired(r'final_price_required'),
 @JsonValue(r'forbidden')
 forbidden(r'forbidden'),
+@JsonValue(r'mcp_disabled')
+mcpDisabled(r'mcp_disabled'),
 @JsonValue(r'google_not_configured')
 googleNotConfigured(r'google_not_configured'),
 @JsonValue(r'health_declaration_url_missing')
 healthDeclarationUrlMissing(r'health_declaration_url_missing'),
 @JsonValue(r'hebcal_unavailable')
 hebcalUnavailable(r'hebcal_unavailable'),
+@JsonValue(r'holiday_not_found')
+holidayNotFound(r'holiday_not_found'),
 @JsonValue(r'invalid_cursor')
 invalidCursor(r'invalid_cursor'),
 @JsonValue(r'invalid_phone')
@@ -290,8 +294,6 @@ tokenInvalid(r'token_invalid'),
 touchUpDaysRequired(r'touch_up_days_required'),
 @JsonValue(r'unauthorized')
 unauthorized(r'unauthorized'),
-@JsonValue(r'undo_window_closed')
-undoWindowClosed(r'undo_window_closed'),
 @JsonValue(r'unsupported_image')
 unsupportedImage(r'unsupported_image'),
 @JsonValue(r'validation_failed')

@@ -48,14 +48,14 @@ Please follow the [installation procedure](#installation--usage) and then run th
 import 'package:inkmind_api/inkmind_api.dart';
 
 
-final api = InkmindApi().getAnalyticsApi();
-final String timeRange = timeRange_example; // String | 
+final api = InkmindApi().getAccessTokensApi();
+final CreateAccessTokenDto createAccessTokenDto = ; // CreateAccessTokenDto | 
 
 try {
-    final response = await api.analyticsControllerStudio(timeRange);
+    final response = await api.accessTokensControllerCreate(createAccessTokenDto);
     print(response);
 } catch on DioException (e) {
-    print("Exception when calling AnalyticsApi->analyticsControllerStudio: $e\n");
+    print("Exception when calling AccessTokensApi->accessTokensControllerCreate: $e\n");
 }
 
 ```
@@ -66,24 +66,15 @@ All URIs are relative to *http://localhost:3000*
 
 Class | Method | HTTP request | Description
 ------------ | ------------- | ------------- | -------------
-[*AnalyticsApi*](doc/AnalyticsApi.md) | [**analyticsControllerStudio**](doc/AnalyticsApi.md#analyticscontrollerstudio) | **GET** /v1/analytics/studio | Leads, sources, funnel, artists, styles and health for a time range
+[*AccessTokensApi*](doc/AccessTokensApi.md) | [**accessTokensControllerCreate**](doc/AccessTokensApi.md#accesstokenscontrollercreate) | **POST** /v1/access-tokens | Create an access token for an MCP client
+[*AccessTokensApi*](doc/AccessTokensApi.md) | [**accessTokensControllerList**](doc/AccessTokensApi.md#accesstokenscontrollerlist) | **GET** /v1/access-tokens | The signed-in member’s access tokens for the MCP endpoint
+[*AccessTokensApi*](doc/AccessTokensApi.md) | [**accessTokensControllerRevoke**](doc/AccessTokensApi.md#accesstokenscontrollerrevoke) | **DELETE** /v1/access-tokens/{id} | Revoke an access token
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentActionsControllerConfirmSlot**](doc/AppointmentsApi.md#appointmentactionscontrollerconfirmslot) | **POST** /v1/appointments/{id}/confirm-slot | Lock the slot by hand: confirm the appointment and move the waiting conversation on
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentActionsControllerPriceQuote**](doc/AppointmentsApi.md#appointmentactionscontrollerpricequote) | **POST** /v1/appointments/{id}/price-quote | Price an appointment and send the customer the quote
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerCreate**](doc/AppointmentsApi.md#appointmentscontrollercreate) | **POST** /v1/appointments | Book an appointment for a customer; a project is created unless one of the customer is given
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerGet**](doc/AppointmentsApi.md#appointmentscontrollerget) | **GET** /v1/appointments/{id} | 
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerList**](doc/AppointmentsApi.md#appointmentscontrollerlist) | **GET** /v1/appointments | Appointments, latest start first; optionally a time range
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerUpdate**](doc/AppointmentsApi.md#appointmentscontrollerupdate) | **PATCH** /v1/appointments/{id} | Edit, move or change the status of an appointment
-[*AssistantApi*](doc/AssistantApi.md) | [**assistantControllerApprove**](doc/AssistantApi.md#assistantcontrollerapprove) | **POST** /v1/assistant/actions/{id}/approve | Approve and run a proposed action, as the person approving
-[*AssistantApi*](doc/AssistantApi.md) | [**assistantControllerCancel**](doc/AssistantApi.md#assistantcontrollercancel) | **POST** /v1/assistant/actions/{id}/cancel | Dismiss a proposed action
-[*AssistantApi*](doc/AssistantApi.md) | [**assistantControllerCreate**](doc/AssistantApi.md#assistantcontrollercreate) | **POST** /v1/assistant/conversations | Start a chat
-[*AssistantApi*](doc/AssistantApi.md) | [**assistantControllerEdit**](doc/AssistantApi.md#assistantcontrolleredit) | **PATCH** /v1/assistant/actions/{id} | Open or close editing of a proposed action, optionally replacing its arguments
-[*AssistantApi*](doc/AssistantApi.md) | [**assistantControllerGet**](doc/AssistantApi.md#assistantcontrollerget) | **GET** /v1/assistant/conversations/{id} | A chat with its messages and actions, oldest first
-[*AssistantApi*](doc/AssistantApi.md) | [**assistantControllerList**](doc/AssistantApi.md#assistantcontrollerlist) | **GET** /v1/assistant/conversations | The signed-in person&#39;s assistant chats, latest first
-[*AssistantApi*](doc/AssistantApi.md) | [**assistantControllerMarkRead**](doc/AssistantApi.md#assistantcontrollermarkread) | **POST** /v1/assistant/conversations/{id}/read | Mark the chat as read
-[*AssistantApi*](doc/AssistantApi.md) | [**assistantControllerPendingCount**](doc/AssistantApi.md#assistantcontrollerpendingcount) | **GET** /v1/assistant/conversations/pending-actions-count | Actions waiting for approval across all of the person’s chats
-[*AssistantApi*](doc/AssistantApi.md) | [**assistantControllerRemove**](doc/AssistantApi.md#assistantcontrollerremove) | **DELETE** /v1/assistant/conversations/{id} | Delete a chat with its messages and actions
-[*AssistantApi*](doc/AssistantApi.md) | [**assistantControllerSend**](doc/AssistantApi.md#assistantcontrollersend) | **POST** /v1/assistant/conversations/{id}/messages | Say something to the assistant
-[*AssistantApi*](doc/AssistantApi.md) | [**assistantControllerUndo**](doc/AssistantApi.md#assistantcontrollerundo) | **POST** /v1/assistant/actions/{id}/undo | Take back an action within its undo window
 [*AuthApi*](doc/AuthApi.md) | [**authControllerAcceptInvite**](doc/AuthApi.md#authcontrolleracceptinvite) | **POST** /v1/auth/invite/accept | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerBootstrap**](doc/AuthApi.md#authcontrollerbootstrap) | **POST** /v1/auth/bootstrap | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerBootstrapStatus**](doc/AuthApi.md#authcontrollerbootstrapstatus) | **GET** /v1/auth/bootstrap-status | 
@@ -94,13 +85,20 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**authControllerRequestCode**](doc/AuthApi.md#authcontrollerrequestcode) | **POST** /v1/auth/code | Mail a sign-in code
 [*AuthApi*](doc/AuthApi.md) | [**authControllerVerifyCode**](doc/AuthApi.md#authcontrollerverifycode) | **POST** /v1/auth/code/verify | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerVerifyInvite**](doc/AuthApi.md#authcontrollerverifyinvite) | **POST** /v1/auth/invite/verify | 
+[*BotCardsApi*](doc/BotCardsApi.md) | [**botCardsControllerAct**](doc/BotCardsApi.md#botcardscontrolleract) | **POST** /v1/bot-cards/{kind}/{id} | Decide a card
+[*BotCardsApi*](doc/BotCardsApi.md) | [**botCardsControllerList**](doc/BotCardsApi.md#botcardscontrollerlist) | **GET** /v1/bot-cards | The decision cards waiting for staff, oldest first
+[*ClosuresApi*](doc/ClosuresApi.md) | [**closuresControllerCloseHoliday**](doc/ClosuresApi.md#closurescontrollercloseholiday) | **POST** /v1/closures/holidays/{key} | Close the studio for a holiday every year: one closure per day of the next ten years, and more as years pass. Closing it again adds nothing
 [*ClosuresApi*](doc/ClosuresApi.md) | [**closuresControllerCreate**](doc/ClosuresApi.md#closurescontrollercreate) | **POST** /v1/closures | 
 [*ClosuresApi*](doc/ClosuresApi.md) | [**closuresControllerCreateMany**](doc/ClosuresApi.md#closurescontrollercreatemany) | **POST** /v1/closures/batch | Create many closures in one transaction; ones that already exist are skipped
-[*ClosuresApi*](doc/ClosuresApi.md) | [**closuresControllerHolidays**](doc/ClosuresApi.md#closurescontrollerholidays) | **GET** /v1/closures/holidays | Jewish holidays for the next ten years (Hebcal.com, CC BY: credit it where shown)
+[*ClosuresApi*](doc/ClosuresApi.md) | [**closuresControllerHolidays**](doc/ClosuresApi.md#closurescontrollerholidays) | **GET** /v1/closures/holidays | The Jewish holidays once each, whatever the year, with whether the studio is closed for them every year (Hebcal.com, CC BY: credit it where shown)
 [*ClosuresApi*](doc/ClosuresApi.md) | [**closuresControllerList**](doc/ClosuresApi.md#closurescontrollerlist) | **GET** /v1/closures | 
+[*ClosuresApi*](doc/ClosuresApi.md) | [**closuresControllerOpenHoliday**](doc/ClosuresApi.md#closurescontrolleropenholiday) | **DELETE** /v1/closures/holidays/{key} | Stop closing the studio for a holiday: removes its closures in every year
 [*ClosuresApi*](doc/ClosuresApi.md) | [**closuresControllerRemove**](doc/ClosuresApi.md#closurescontrollerremove) | **DELETE** /v1/closures/{id} | 
 [*ClosuresApi*](doc/ClosuresApi.md) | [**closuresControllerUpdate**](doc/ClosuresApi.md#closurescontrollerupdate) | **PATCH** /v1/closures/{id} | 
 [*ClosuresApi*](doc/ClosuresApi.md) | [**closuresControllerUpdateGroup**](doc/ClosuresApi.md#closurescontrollerupdategroup) | **PATCH** /v1/closures | Set one reason on several closures
+[*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**botDraftControllerDiscard**](doc/ConversationActionsApi.md#botdraftcontrollerdiscard) | **POST** /v1/conversations/{id}/bot-draft/{turnId}/discard | Drop the bot&#39;s draft without sending it
+[*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**botDraftControllerPending**](doc/ConversationActionsApi.md#botdraftcontrollerpending) | **GET** /v1/conversations/{id}/bot-draft | The bot&#39;s reply waiting for staff approval, or null
+[*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**botDraftControllerSend**](doc/ConversationActionsApi.md#botdraftcontrollersend) | **POST** /v1/conversations/{id}/bot-draft/{turnId}/send | Send the bot&#39;s draft, as written or edited
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerActiveAppointment**](doc/ConversationActionsApi.md#conversationactionscontrolleractiveappointment) | **GET** /v1/conversations/{id}/active-appointment | The appointment behind the pricing and deposit cards
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerCancelBotTurn**](doc/ConversationActionsApi.md#conversationactionscontrollercancelbotturn) | **POST** /v1/conversations/{id}/cancel-bot-turn | Stop a pending or running bot turn, leaving the conversation as it is
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerConfirmBooking**](doc/ConversationActionsApi.md#conversationactionscontrollerconfirmbooking) | **POST** /v1/conversations/{id}/booking/confirm | Confirm the appointment by hand and tell the customer
@@ -116,6 +114,7 @@ Class | Method | HTTP request | Description
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerStartWithTemplate**](doc/ConversationActionsApi.md#conversationactionscontrollerstartwithtemplate) | **POST** /v1/conversations/start-with-template | Open a conversation with a customer through an approved template
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerTakeOver**](doc/ConversationActionsApi.md#conversationactionscontrollertakeover) | **POST** /v1/conversations/{id}/take-over | Silence the bot without sending a message
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerTemplate**](doc/ConversationActionsApi.md#conversationactionscontrollertemplate) | **POST** /v1/conversations/{id}/template | Send an approved WhatsApp template to the conversation
+[*ConversationsApi*](doc/ConversationsApi.md) | [**conversationControlControllerSetBotLevel**](doc/ConversationsApi.md#conversationcontrolcontrollersetbotlevel) | **PUT** /v1/conversations/{id}/bot-level | Set this conversation&#39;s bot level, or null to follow the studio (new engine)
 [*ConversationsApi*](doc/ConversationsApi.md) | [**conversationsControllerList**](doc/ConversationsApi.md#conversationscontrollerlist) | **GET** /v1/conversations | 
 [*ConversationsApi*](doc/ConversationsApi.md) | [**conversationsControllerMessages**](doc/ConversationsApi.md#conversationscontrollermessages) | **GET** /v1/conversations/{id}/messages | 
 [*ConversationsApi*](doc/ConversationsApi.md) | [**conversationsControllerProject**](doc/ConversationsApi.md#conversationscontrollerproject) | **GET** /v1/conversations/{id}/project | The customer&#39;s active piece, for the conversation header
@@ -125,10 +124,9 @@ Class | Method | HTTP request | Description
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerCreate**](doc/CustomersApi.md#customerscontrollercreate) | **POST** /v1/customers | 
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerGet**](doc/CustomersApi.md#customerscontrollerget) | **GET** /v1/customers/{id} | 
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerList**](doc/CustomersApi.md#customerscontrollerlist) | **GET** /v1/customers | Customers the signed-in member may see (admins: all; artists: their own conversations and appointments)
-[*CustomersApi*](doc/CustomersApi.md) | [**customersControllerOverview**](doc/CustomersApi.md#customerscontrolleroverview) | **GET** /v1/customers/{id}/overview | The customer card: the customer&#39;s projects and money
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerUpdate**](doc/CustomersApi.md#customerscontrollerupdate) | **PATCH** /v1/customers/{id} | 
-[*DatabaseApi*](doc/DatabaseApi.md) | [**databaseControllerDelete**](doc/DatabaseApi.md#databasecontrollerdelete) | **POST** /v1/database/delete | Delete a customer, appointment or conversation with everything that belongs to it
-[*DatabaseApi*](doc/DatabaseApi.md) | [**databaseControllerImpact**](doc/DatabaseApi.md#databasecontrollerimpact) | **GET** /v1/database/delete-impact | What deleting a record would take with it, and what blocks it
+[*DevToolsApi*](doc/DevToolsApi.md) | [**devToolsControllerReset**](doc/DevToolsApi.md#devtoolscontrollerreset) | **POST** /v1/dev-tools/reset | 
+[*DevToolsApi*](doc/DevToolsApi.md) | [**devToolsControllerStatus**](doc/DevToolsApi.md#devtoolscontrollerstatus) | **GET** /v1/dev-tools | 
 [*DevicesApi*](doc/DevicesApi.md) | [**devicesControllerRegister**](doc/DevicesApi.md#devicescontrollerregister) | **POST** /v1/devices | 
 [*DevicesApi*](doc/DevicesApi.md) | [**devicesControllerTest**](doc/DevicesApi.md#devicescontrollertest) | **POST** /v1/devices/test | 
 [*DevicesApi*](doc/DevicesApi.md) | [**devicesControllerUnregister**](doc/DevicesApi.md#devicescontrollerunregister) | **DELETE** /v1/devices/{id} | 
@@ -144,7 +142,6 @@ Class | Method | HTTP request | Description
 [*GoogleCalendarApi*](doc/GoogleCalendarApi.md) | [**googleCalendarControllerDisconnect**](doc/GoogleCalendarApi.md#googlecalendarcontrollerdisconnect) | **DELETE** /v1/staff/{staffId}/google-calendar | Disconnect: the events the studio made leave the calendar and the grant is revoked
 [*GoogleCalendarApi*](doc/GoogleCalendarApi.md) | [**googleCalendarControllerRetry**](doc/GoogleCalendarApi.md#googlecalendarcontrollerretry) | **POST** /v1/appointments/{id}/google-sync | Try again to push an appointment to the artist’s Google calendar
 [*HealthApi*](doc/HealthApi.md) | [**healthControllerCheck**](doc/HealthApi.md#healthcontrollercheck) | **GET** /v1/health | 
-[*LeadsApi*](doc/LeadsApi.md) | [**leadsControllerList**](doc/LeadsApi.md#leadscontrollerlist) | **GET** /v1/leads | The whole board at once (not paged: it is drawn as columns)
 [*LifecycleApi*](doc/LifecycleApi.md) | [**lifecycleControllerTick**](doc/LifecycleApi.md#lifecyclecontrollertick) | **POST** /v1/lifecycle/tick | Run the lifecycle tick now (it also runs every 15 minutes by itself)
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsControllerList**](doc/NotificationsApi.md#notificationscontrollerlist) | **GET** /v1/notifications | 
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsControllerMarkRead**](doc/NotificationsApi.md#notificationscontrollermarkread) | **POST** /v1/notifications/read | Mark read: some by id, all of one kind, or everything (&#x60;{\&quot;all\&quot;: true}&#x60;). Exactly one selector is required.
@@ -171,6 +168,8 @@ Class | Method | HTTP request | Description
 [*SettingsApi*](doc/SettingsApi.md) | [**agentStatusControllerTestConnection**](doc/SettingsApi.md#agentstatuscontrollertestconnection) | **POST** /v1/settings/ai/test-connection | Check that the model answers, with the values on screen
 [*SettingsApi*](doc/SettingsApi.md) | [**aiSettingsControllerGet**](doc/SettingsApi.md#aisettingscontrollerget) | **GET** /v1/settings/ai | 
 [*SettingsApi*](doc/SettingsApi.md) | [**aiSettingsControllerUpdate**](doc/SettingsApi.md#aisettingscontrollerupdate) | **PATCH** /v1/settings/ai | 
+[*SettingsApi*](doc/SettingsApi.md) | [**customerBotSettingsControllerGet**](doc/SettingsApi.md#customerbotsettingscontrollerget) | **GET** /v1/settings/customer-bot | 
+[*SettingsApi*](doc/SettingsApi.md) | [**customerBotSettingsControllerUpdate**](doc/SettingsApi.md#customerbotsettingscontrollerupdate) | **PATCH** /v1/settings/customer-bot | 
 [*SettingsApi*](doc/SettingsApi.md) | [**policyControllerGet**](doc/SettingsApi.md#policycontrollerget) | **GET** /v1/settings/policy | 
 [*SettingsApi*](doc/SettingsApi.md) | [**policyControllerUpdate**](doc/SettingsApi.md#policycontrollerupdate) | **PATCH** /v1/settings/policy | 
 [*SettingsApi*](doc/SettingsApi.md) | [**projectPolicyControllerGet**](doc/SettingsApi.md#projectpolicycontrollerget) | **GET** /v1/settings/project-policy | 
@@ -201,6 +200,7 @@ Class | Method | HTTP request | Description
 
 ## Documentation For Models
 
+ - [AccessTokenDtoOutput](doc/AccessTokenDtoOutput.md)
  - [ActiveAgentPoliciesDtoOutput](doc/ActiveAgentPoliciesDtoOutput.md)
  - [ActiveAgentPoliciesDtoOutputCancellation](doc/ActiveAgentPoliciesDtoOutputCancellation.md)
  - [ActiveAgentPoliciesDtoOutputDeposit](doc/ActiveAgentPoliciesDtoOutputDeposit.md)
@@ -209,14 +209,9 @@ Class | Method | HTTP request | Description
  - [ActiveProjectResultDtoOutput](doc/ActiveProjectResultDtoOutput.md)
  - [ActiveProjectResultDtoOutputActive](doc/ActiveProjectResultDtoOutputActive.md)
  - [ActiveProjectResultDtoOutputActiveProject](doc/ActiveProjectResultDtoOutputActiveProject.md)
+ - [ActiveProjectResultDtoOutputActiveProjectAwaitingClose](doc/ActiveProjectResultDtoOutputActiveProjectAwaitingClose.md)
  - [AffectedDtoOutput](doc/AffectedDtoOutput.md)
  - [AiSettingsDtoOutput](doc/AiSettingsDtoOutput.md)
- - [AnalyticsSummaryDtoOutput](doc/AnalyticsSummaryDtoOutput.md)
- - [AnalyticsSummaryDtoOutputArtistsInner](doc/AnalyticsSummaryDtoOutputArtistsInner.md)
- - [AnalyticsSummaryDtoOutputFunnelInner](doc/AnalyticsSummaryDtoOutputFunnelInner.md)
- - [AnalyticsSummaryDtoOutputHealth](doc/AnalyticsSummaryDtoOutputHealth.md)
- - [AnalyticsSummaryDtoOutputPopularStylesInner](doc/AnalyticsSummaryDtoOutputPopularStylesInner.md)
- - [AnalyticsSummaryDtoOutputSourceBreakdownInner](doc/AnalyticsSummaryDtoOutputSourceBreakdownInner.md)
  - [AppointmentDtoOutput](doc/AppointmentDtoOutput.md)
  - [AppointmentDtoOutputProjectBalance](doc/AppointmentDtoOutputProjectBalance.md)
  - [AppointmentDtoOutputProjectPosition](doc/AppointmentDtoOutputProjectPosition.md)
@@ -224,6 +219,23 @@ Class | Method | HTTP request | Description
  - [AppointmentSummaryResultDtoOutputSummary](doc/AppointmentSummaryResultDtoOutputSummary.md)
  - [BootstrapDto](doc/BootstrapDto.md)
  - [BootstrapStatusDtoOutput](doc/BootstrapStatusDtoOutput.md)
+ - [BotCardDecisionDto](doc/BotCardDecisionDto.md)
+ - [BotCardDecisionDtoDecision](doc/BotCardDecisionDtoDecision.md)
+ - [BotCardDecisionDtoDecisionOneOf](doc/BotCardDecisionDtoDecisionOneOf.md)
+ - [BotCardDecisionDtoDecisionOneOf1](doc/BotCardDecisionDtoDecisionOneOf1.md)
+ - [BotCardDecisionDtoDecisionOneOf2](doc/BotCardDecisionDtoDecisionOneOf2.md)
+ - [BotCardDecisionDtoDecisionOneOf3](doc/BotCardDecisionDtoDecisionOneOf3.md)
+ - [BotCardDecisionDtoDecisionOneOf4](doc/BotCardDecisionDtoDecisionOneOf4.md)
+ - [BotCardDecisionDtoDecisionOneOf5](doc/BotCardDecisionDtoDecisionOneOf5.md)
+ - [BotCardDecisionDtoDecisionOneOf6](doc/BotCardDecisionDtoDecisionOneOf6.md)
+ - [BotCardDecisionDtoDecisionOneOf7](doc/BotCardDecisionDtoDecisionOneOf7.md)
+ - [BotCardDecisionDtoDecisionOneOf8](doc/BotCardDecisionDtoDecisionOneOf8.md)
+ - [BotCardDecisionDtoDecisionOneOfEstimate](doc/BotCardDecisionDtoDecisionOneOfEstimate.md)
+ - [BotCardsDtoOutput](doc/BotCardsDtoOutput.md)
+ - [BotCardsDtoOutputCardsInner](doc/BotCardsDtoOutputCardsInner.md)
+ - [BotCardsDtoOutputCardsInnerDetails](doc/BotCardsDtoOutputCardsInnerDetails.md)
+ - [BotLevelOverrideDto](doc/BotLevelOverrideDto.md)
+ - [BotLevelOverrideDtoOutput](doc/BotLevelOverrideDtoOutput.md)
  - [ChecklistDtoOutput](doc/ChecklistDtoOutput.md)
  - [ChecklistDtoOutputItemsValue](doc/ChecklistDtoOutputItemsValue.md)
  - [CloseSessionDto](doc/CloseSessionDto.md)
@@ -236,6 +248,7 @@ Class | Method | HTTP request | Description
  - [ConnectResultDtoOutput](doc/ConnectResultDtoOutput.md)
  - [ConnectionStatusDtoOutput](doc/ConnectionStatusDtoOutput.md)
  - [ConversationDtoOutput](doc/ConversationDtoOutput.md)
+ - [CreateAccessTokenDto](doc/CreateAccessTokenDto.md)
  - [CreateAppointmentDto](doc/CreateAppointmentDto.md)
  - [CreateClosureDto](doc/CreateClosureDto.md)
  - [CreateClosuresBatchDto](doc/CreateClosuresBatchDto.md)
@@ -246,24 +259,17 @@ Class | Method | HTTP request | Description
  - [CreateStaffResultDtoOutputStaff](doc/CreateStaffResultDtoOutputStaff.md)
  - [CreateStaffResultDtoOutputStaffWorkHoursInner](doc/CreateStaffResultDtoOutputStaffWorkHoursInner.md)
  - [CreateTimeBlockDto](doc/CreateTimeBlockDto.md)
+ - [CreatedAccessTokenDtoOutput](doc/CreatedAccessTokenDtoOutput.md)
+ - [CustomerBotSettingsDtoOutput](doc/CustomerBotSettingsDtoOutput.md)
+ - [CustomerBotSettingsDtoOutputBotActiveHoursInner](doc/CustomerBotSettingsDtoOutputBotActiveHoursInner.md)
+ - [CustomerBotSettingsDtoOutputBotTexts](doc/CustomerBotSettingsDtoOutputBotTexts.md)
  - [CustomerDtoOutput](doc/CustomerDtoOutput.md)
  - [CustomerListDtoOutput](doc/CustomerListDtoOutput.md)
  - [CustomerListDtoOutputItemsInner](doc/CustomerListDtoOutputItemsInner.md)
- - [CustomerOverviewDtoOutput](doc/CustomerOverviewDtoOutput.md)
- - [CustomerOverviewDtoOutputPaymentsInner](doc/CustomerOverviewDtoOutputPaymentsInner.md)
- - [CustomerOverviewDtoOutputTotals](doc/CustomerOverviewDtoOutputTotals.md)
- - [DeleteImpactResultDtoOutput](doc/DeleteImpactResultDtoOutput.md)
- - [DeleteImpactResultDtoOutputBlockersInner](doc/DeleteImpactResultDtoOutputBlockersInner.md)
- - [DeleteImpactResultDtoOutputBlockersInnerOneOf](doc/DeleteImpactResultDtoOutputBlockersInnerOneOf.md)
- - [DeleteImpactResultDtoOutputBlockersInnerOneOf1](doc/DeleteImpactResultDtoOutputBlockersInnerOneOf1.md)
- - [DeleteImpactResultDtoOutputBlockersInnerOneOf2](doc/DeleteImpactResultDtoOutputBlockersInnerOneOf2.md)
- - [DeleteImpactResultDtoOutputBlockersInnerOneOf3](doc/DeleteImpactResultDtoOutputBlockersInnerOneOf3.md)
- - [DeleteImpactResultDtoOutputBlockersInnerOneOfAppointmentsInner](doc/DeleteImpactResultDtoOutputBlockersInnerOneOfAppointmentsInner.md)
- - [DeleteImpactResultDtoOutputItemsInner](doc/DeleteImpactResultDtoOutputItemsInner.md)
- - [DeleteResultDtoOutput](doc/DeleteResultDtoOutput.md)
- - [DeleteTargetDto](doc/DeleteTargetDto.md)
+ - [DevResetInputDto](doc/DevResetInputDto.md)
+ - [DevResetResultDtoOutput](doc/DevResetResultDtoOutput.md)
+ - [DevToolsStatusDtoOutput](doc/DevToolsStatusDtoOutput.md)
  - [DeviceDtoOutput](doc/DeviceDtoOutput.md)
- - [EditMcpActionDto](doc/EditMcpActionDto.md)
  - [FaqDtoOutput](doc/FaqDtoOutput.md)
  - [FaqInputDto](doc/FaqInputDto.md)
  - [GoogleConnectionDtoOutput](doc/GoogleConnectionDtoOutput.md)
@@ -275,17 +281,7 @@ Class | Method | HTTP request | Description
  - [InviteVerifyDto](doc/InviteVerifyDto.md)
  - [InviteVerifyResultDtoOutput](doc/InviteVerifyResultDtoOutput.md)
  - [InviteVerifyResultDtoOutputStaff](doc/InviteVerifyResultDtoOutputStaff.md)
- - [LeadDtoOutput](doc/LeadDtoOutput.md)
  - [MarkLostDto](doc/MarkLostDto.md)
- - [McpActionDtoOutput](doc/McpActionDtoOutput.md)
- - [McpActionDtoOutputDiff](doc/McpActionDtoOutputDiff.md)
- - [McpActionDtoOutputDiffRowsInner](doc/McpActionDtoOutputDiffRowsInner.md)
- - [McpConversationDetailDtoOutput](doc/McpConversationDetailDtoOutput.md)
- - [McpConversationDetailDtoOutputActionsInner](doc/McpConversationDetailDtoOutputActionsInner.md)
- - [McpConversationDetailDtoOutputConversation](doc/McpConversationDetailDtoOutputConversation.md)
- - [McpConversationDetailDtoOutputMessagesInner](doc/McpConversationDetailDtoOutputMessagesInner.md)
- - [McpConversationDetailDtoOutputMessagesInnerToolCallsInner](doc/McpConversationDetailDtoOutputMessagesInnerToolCallsInner.md)
- - [McpConversationDtoOutput](doc/McpConversationDtoOutput.md)
  - [MessageDtoOutput](doc/MessageDtoOutput.md)
  - [MessagesPageDtoOutput](doc/MessagesPageDtoOutput.md)
  - [MessagesPageDtoOutputMessagesInner](doc/MessagesPageDtoOutputMessagesInner.md)
@@ -296,7 +292,8 @@ Class | Method | HTTP request | Description
  - [OkDtoOutput](doc/OkDtoOutput.md)
  - [OnboardingGapDtoOutput](doc/OnboardingGapDtoOutput.md)
  - [OpenProjectDtoOutput](doc/OpenProjectDtoOutput.md)
- - [PendingActionsCountDtoOutput](doc/PendingActionsCountDtoOutput.md)
+ - [PendingBotDraftDtoOutput](doc/PendingBotDraftDtoOutput.md)
+ - [PendingBotDraftDtoOutputDraft](doc/PendingBotDraftDtoOutputDraft.md)
  - [PipelineDtoOutput](doc/PipelineDtoOutput.md)
  - [PipelineDtoOutputLeadsWithoutProjectInner](doc/PipelineDtoOutputLeadsWithoutProjectInner.md)
  - [PolicySettingsDtoOutput](doc/PolicySettingsDtoOutput.md)
@@ -317,8 +314,7 @@ Class | Method | HTTP request | Description
  - [RegisterDeviceDto](doc/RegisterDeviceDto.md)
  - [ResumeBotDto](doc/ResumeBotDto.md)
  - [SeenResultDtoOutput](doc/SeenResultDtoOutput.md)
- - [SendMcpMessageDto](doc/SendMcpMessageDto.md)
- - [SendMcpMessageResultDtoOutput](doc/SendMcpMessageResultDtoOutput.md)
+ - [SendBotDraftDto](doc/SendBotDraftDto.md)
  - [SendMessageDto](doc/SendMessageDto.md)
  - [SendMessageDtoMediaData](doc/SendMessageDtoMediaData.md)
  - [SendPriceQuoteDto](doc/SendPriceQuoteDto.md)
@@ -346,6 +342,9 @@ Class | Method | HTTP request | Description
  - [UpdateAppointmentDto](doc/UpdateAppointmentDto.md)
  - [UpdateClosureDto](doc/UpdateClosureDto.md)
  - [UpdateClosureGroupDto](doc/UpdateClosureGroupDto.md)
+ - [UpdateCustomerBotSettingsDto](doc/UpdateCustomerBotSettingsDto.md)
+ - [UpdateCustomerBotSettingsDtoBotActiveHoursInner](doc/UpdateCustomerBotSettingsDtoBotActiveHoursInner.md)
+ - [UpdateCustomerBotSettingsDtoBotTexts](doc/UpdateCustomerBotSettingsDtoBotTexts.md)
  - [UpdateCustomerDto](doc/UpdateCustomerDto.md)
  - [UpdatePolicySettingsDto](doc/UpdatePolicySettingsDto.md)
  - [UpdateProjectDto](doc/UpdateProjectDto.md)
