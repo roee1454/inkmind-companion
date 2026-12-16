@@ -57,7 +57,6 @@ final Map<String, List<ProviderOrFamily>> _byTable = {
     studioProvider,
     policyProvider,
     projectPolicyProvider,
-    botProvider,
     customerBotProvider,
     whatsappProvider,
     setupChecklistProvider,

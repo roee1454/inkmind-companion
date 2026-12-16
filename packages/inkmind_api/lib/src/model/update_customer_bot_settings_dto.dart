@@ -20,8 +20,6 @@ class UpdateCustomerBotSettingsDto {
   /// Returns a new [UpdateCustomerBotSettingsDto] instance.
   UpdateCustomerBotSettingsDto({
 
-     this.botEngine,
-
      this.botLevel,
 
      this.botScheduleMode,
@@ -56,19 +54,6 @@ class UpdateCustomerBotSettingsDto {
 
      this.botTexts,
   });
-
-  @JsonKey(
-    
-    name: r'botEngine',
-    required: false,
-    includeIfNull: false,
-  unknownEnumValue: UpdateCustomerBotSettingsDtoBotEngineEnum.unknownDefaultOpenApi,
-  )
-
-
-  final UpdateCustomerBotSettingsDtoBotEngineEnum? botEngine;
-
-
 
   @JsonKey(
     
@@ -302,7 +287,6 @@ class UpdateCustomerBotSettingsDto {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is UpdateCustomerBotSettingsDto &&
-      other.botEngine == botEngine &&
       other.botLevel == botLevel &&
       other.botScheduleMode == botScheduleMode &&
       other.botActiveHours == botActiveHours &&
@@ -323,7 +307,6 @@ class UpdateCustomerBotSettingsDto {
 
     @override
     int get hashCode =>
-        botEngine.hashCode +
         botLevel.hashCode +
         botScheduleMode.hashCode +
         botActiveHours.hashCode +
@@ -352,24 +335,6 @@ class UpdateCustomerBotSettingsDto {
   }
 
 }
-
-
-enum UpdateCustomerBotSettingsDtoBotEngineEnum {
-@JsonValue(r'legacy')
-legacy(r'legacy'),
-@JsonValue(r'machines')
-machines(r'machines'),
-@JsonValue(r'unknown_default_open_api')
-unknownDefaultOpenApi(r'unknown_default_open_api');
-
-const UpdateCustomerBotSettingsDtoBotEngineEnum(this.value);
-
-final String value;
-
-@override
-String toString() => value;
-}
-
 
 
 enum UpdateCustomerBotSettingsDtoBotLevelEnum {

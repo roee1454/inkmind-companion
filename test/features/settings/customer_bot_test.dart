@@ -58,12 +58,8 @@ void main() {
           FakeSettingsRepository(),
           at: SettingsPaths.customerBot,
         );
-        expect(find.text('מי עונה ללקוחות'), findsOneWidget);
-        expect(find.text('העוזר הישן'), findsOneWidget);
-        expect(
-          find.textContaining('ההגדרות שבדף הזה ייכנסו לתוקף רק כשתעברו'),
-          findsOneWidget,
-        );
+        expect(find.text('רמת הבוט'), findsOneWidget);
+        expect(find.text('בפיקוח'), findsOneWidget);
         expect(button('שמירה'), findsNothing);
       },
     );
@@ -82,20 +78,15 @@ void main() {
       expect(button('שמירה'), findsNothing);
     });
 
-    testWidgets('switching the engine asks first and sends only the engine', (
-      tester,
-    ) async {
+    testWidgets('switching the bot off sends only the level', (tester) async {
       final repo = FakeSettingsRepository();
       await pumpSettings(tester, repo, at: SettingsPaths.customerBot);
-      await tester.tap(find.text('הבוט החדש'));
+      await tester.tap(find.text('כבוי'));
       await tester.pump();
       await tapSave(tester);
       await settleSettings(tester);
-      expect(find.text('להעביר לבוט החדש?'), findsOneWidget);
-      await tester.tap(button('להמשיך'));
-      await settleSettings(tester);
-      expect(repo.calls.last, 'updateCustomerBot {botEngine: machines}');
-      expect(repo.customerBotData.engine, BotEngine.machines);
+      expect(repo.calls.last, 'updateCustomerBot {botLevel: off}');
+      expect(repo.customerBotData.level, BotLevel.off);
     });
 
     testWidgets(
@@ -199,7 +190,7 @@ void main() {
     );
 
     testWidgets(
-      'the settings list links to the page and says whether the new bot is on',
+      'the settings list links to the page and says whether the bot is on',
       (tester) async {
         final repo = FakeSettingsRepository();
         final h = await pumpSettings(tester, repo);
@@ -208,7 +199,7 @@ void main() {
           200,
           scrollable: find.byType(Scrollable).first,
         );
-        expect(find.text('לא פעיל'), findsOneWidget);
+        expect(find.text('פעיל'), findsOneWidget);
         await tester.tap(find.text('בוט לקוחות'));
         await settleSettings(tester);
         expect(h.location, SettingsPaths.customerBot);

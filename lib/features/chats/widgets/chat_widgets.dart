@@ -31,6 +31,12 @@ class ChatRow extends StatelessWidget {
       title: chat.customerName,
       subtitle: chat.needsStaff
           ? staffReasonLabel(chat.staffCallReason)
+          : chat.draftWaiting
+          ? 'טיוטה לאישור: ${chat.lastMessagePreview}'
+          : chat.blocked
+          ? 'לקוח חסום'
+          : chat.paused
+          ? 'הבוט מושהה · $prefix${chat.lastMessagePreview}'
           : '$prefix${chat.lastMessagePreview}',
       unread: unread,
       onTap: onTap,
@@ -38,7 +44,7 @@ class ChatRow extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           AppAvatar(initials: initialsOf(chat.customerName)),
-          if (chat.needsStaff)
+          if (chat.needsStaff || chat.draftWaiting)
             PositionedDirectional(
               top: -2,
               end: -2,
@@ -46,7 +52,8 @@ class ChatRow extends StatelessWidget {
                 width: 14,
                 height: 14,
                 decoration: BoxDecoration(
-                  color: c.actionDanger,
+                  // A draft waits for staff: amber, not the red of a handover.
+                  color: chat.needsStaff ? c.actionDanger : c.textWarning,
                   shape: BoxShape.circle,
                   border: Border.all(color: c.bgSurface, width: 2),
                 ),

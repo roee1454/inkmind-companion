@@ -29,7 +29,6 @@ class SettingsScreen extends ConsumerWidget {
     final calendar = ref.watch(calendarConnectionsProvider);
     final policy = ref.watch(policyProvider);
     final projectPolicy = ref.watch(projectPolicyProvider);
-    final bot = ref.watch(botProvider);
     final customerBot = ref.watch(customerBotProvider);
     final notificationBadge = notificationStatusBadge(
       ref.watch(notificationPermissionProvider).value,
@@ -40,7 +39,7 @@ class SettingsScreen extends ConsumerWidget {
       (calendar, ref.read(calendarConnectionsProvider.notifier).retry),
       (policy, ref.read(policyProvider.notifier).retry),
       (projectPolicy, ref.read(projectPolicyProvider.notifier).retry),
-      (bot, ref.read(botProvider.notifier).retry),
+      (customerBot, ref.read(customerBotProvider.notifier).retry),
     ].where((e) => e.$1.hasError && !e.$1.hasValue).toList();
 
     final todo = _todoOf(
@@ -61,7 +60,7 @@ class SettingsScreen extends ConsumerWidget {
             ref.read(calendarConnectionsProvider.notifier).refresh(),
             ref.read(policyProvider.notifier).refresh(),
             ref.read(projectPolicyProvider.notifier).refresh(),
-            ref.read(botProvider.notifier).refresh(),
+            ref.read(customerBotProvider.notifier).refresh(),
           ]);
         },
         child: ListView(
@@ -130,21 +129,12 @@ class SettingsScreen extends ConsumerWidget {
                 ),
                 SettingsNavRow(
                   icon: AppIcons.bot,
-                  title: 'העוזר החכם',
-                  subtitle: 'מי שעונה ללקוחות בוואטסאפ',
-                  status: bot.value == null
-                      ? (bot.isLoading ? const StatusSkeleton() : null)
-                      : SettingsStateText(bot.value!.enabled ? 'פעיל' : 'כבוי'),
-                  onTap: () => context.push(SettingsPaths.bot),
-                ),
-                SettingsNavRow(
-                  icon: AppIcons.sparkle,
                   title: 'בוט לקוחות',
-                  subtitle: 'המנוע החדש: רמה, שעות, זמנים, מקדמות וטקסטים',
+                  subtitle: 'מי שעונה ללקוחות בוואטסאפ: רמה, שעות, זמנים, מקדמות וטקסטים',
                   status: customerBot.value == null
                       ? (customerBot.isLoading ? const StatusSkeleton() : null)
                       : SettingsStateText(
-                          customerBot.value!.isNew ? 'פעיל' : 'לא פעיל',
+                          customerBot.value!.isOn ? 'פעיל' : 'כבוי',
                         ),
                   onTap: () => context.push(SettingsPaths.customerBot),
                 ),

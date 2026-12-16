@@ -20,7 +20,14 @@ BotCardsDtoOutputCardsInnerDetails _$BotCardsDtoOutputCardsInnerDetailsFromJson(
       'references',
       (v) => (v as List<dynamic>).map((e) => e as String).toList(),
     ),
+    bigPiece: $checkedConvert('bigPiece', (v) => v as bool?),
     followUpAsked: $checkedConvert('followUpAsked', (v) => v as bool),
+    slotText: $checkedConvert('slotText', (v) => v as String?),
+    insistEstimate: $checkedConvert('insistEstimate', (v) => v as bool?),
+    declinedArtists: $checkedConvert(
+      'declinedArtists',
+      (v) => (v as List<dynamic>?)?.map((e) => e as String).toList(),
+    ),
   );
   return val;
 });
@@ -32,5 +39,9 @@ Map<String, dynamic> _$BotCardsDtoOutputCardsInnerDetailsToJson(
   'placement': ?instance.placement,
   'size': ?instance.size,
   'references': instance.references,
+  'bigPiece': ?instance.bigPiece,
   'followUpAsked': instance.followUpAsked,
+  'slotText': ?instance.slotText,
+  'insistEstimate': ?instance.insistEstimate,
+  'declinedArtists': ?instance.declinedArtists,
 };

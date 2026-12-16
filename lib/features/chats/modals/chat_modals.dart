@@ -16,8 +16,8 @@ import '../state/chats_state.dart';
 import '../state/thread_state.dart';
 import 'sheet_frame.dart';
 
-// The conversation modals. Sheets: price quote, receipt, resume bot, template, new conversation, gallery, overflow,
-// health declaration. Dialogs: cancel appointment, deposit without receipt, slot conflict.
+// The conversation modals. Sheets: resume bot, template, new conversation, gallery, overflow, bot level, pause.
+// Dialogs: block the customer.
 
 ThreadController _thread(WidgetRef ref, String chatId) =>
     ref.read(threadProvider(chatId).notifier);
@@ -25,299 +25,6 @@ ThreadController _thread(WidgetRef ref, String chatId) =>
 void _done(BuildContext context, String message) {
   Navigator.of(context).pop(true);
   AppToast.show(context, message);
-}
-
-// ───────────── 1. price quote / sketch approval ─────────────
-
-Future<bool?> showPriceQuoteSheet(
-  BuildContext context, {
-  required String chatId,
-  required AppointmentBrief appointment,
-  required bool sketch,
-}) => showSheet<bool>(
-  context,
-  (_) =>
-      PriceQuoteSheet(chatId: chatId, appointment: appointment, sketch: sketch),
-);
-
-class PriceQuoteSheet extends ConsumerStatefulWidget {
-  const PriceQuoteSheet({
-    super.key,
-    required this.chatId,
-    required this.appointment,
-    required this.sketch,
-  });
-  final String chatId;
-  final AppointmentBrief appointment;
-  final bool sketch;
-  @override
-  ConsumerState<PriceQuoteSheet> createState() => _PriceQuoteSheetState();
-}
-
-class _PriceQuoteSheetState extends ConsumerState<PriceQuoteSheet> {
-  late int _minutes = widget.sketch ? 60 : 120;
-  int _sessions = 1;
-  int _deposit = 200;
-  late final _min = TextEditingController(
-    text: _fmt(widget.appointment.priceMin),
-  );
-  late final _max = TextEditingController(
-    text: _fmt(widget.appointment.priceMax),
-  );
-  bool _busy = false;
-  String? _error;
-
-  @override
-  void dispose() {
-    _min.dispose();
-    _max.dispose();
-    super.dispose();
-  }
-
-  static String _fmt(int? v) => v == null
-      ? ''
-      : const ThousandsSeparatorFormatter()
-            .formatEditUpdate(
-              TextEditingValue.empty,
-              TextEditingValue(text: '$v'),
-            )
-            .text;
-
-  bool get _valid {
-    if (widget.sketch) return true;
-    final lo = AppTextField.parseAmount(_min.text),
-        hi = AppTextField.parseAmount(_max.text);
-    return lo != null && hi != null && lo > 0 && hi >= lo;
-  }
-
-  Future<void> _send() async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    final lo = widget.sketch ? 0 : AppTextField.parseAmount(_min.text)!;
-    final hi = widget.sketch ? 0 : AppTextField.parseAmount(_max.text)!;
-    final err = await _thread(ref, widget.chatId).run(
-      (r) => r.sendPriceQuote(
-        widget.appointment.id,
-        min: lo,
-        max: hi,
-        deposit: _deposit,
-        durationMinutes: _minutes,
-        sessions: widget.sketch ? null : _sessions,
-      ),
-    );
-    if (!mounted) return;
-    if (err == null)
-      return _done(
-        context,
-        widget.sketch ? 'האישור נשלח ללקוח' : 'ההצעה נשלחה ללקוח',
-      );
-    setState(() {
-      _busy = false;
-      _error = err;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final durations = widget.sketch
-        ? const [('30 דק׳', 30), ('45 דק׳', 45), ('שעה', 60), ('1.5 שעות', 90)]
-        : const [
-            ('שעה', 60),
-            ('2 שעות', 120),
-            ('3 שעות', 180),
-            ('4 שעות', 240),
-            ('5 שעות', 300),
-          ];
-    final deposits = widget.sketch
-        ? const [('ללא', 0), ('₪100', 100), ('₪150', 150), ('₪200', 200)]
-        : const [('₪200', 200), ('₪350', 350), ('₪500', 500), ('ללא', 0)];
-    return SheetFrame(
-      title: widget.sketch ? 'אישור פגישת סקיצה' : 'הצעת מחיר',
-      footer: SheetActions(
-        primaryLabel: widget.sketch ? 'שליחת אישור' : 'שליחת ההצעה',
-        onPrimary: _valid && !_busy ? _send : null,
-        secondaryLabel: 'ביטול',
-        onSecondary: () => Navigator.of(context).pop(false),
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (_error != null) ...[
-            AppBanner(message: _error!, tone: FeedbackTone.danger),
-            const SizedBox(height: Space.lg),
-          ],
-          SheetLabel(widget.sketch ? 'משך פגישת הסקיצה' : 'משך עבודה משוער'),
-          ChoiceChips<int>(
-            options: durations,
-            value: _minutes,
-            onChanged: (v) => setState(() => _minutes = v),
-          ),
-          const SizedBox(height: Space.lg),
-          if (!widget.sketch) ...[
-            const SheetLabel('מספר מפגשים משוער'),
-            ChoiceChips<int>(
-              options: const [('1', 1), ('2', 2), ('3', 3), ('4+', 4)],
-              value: _sessions,
-              onChanged: (v) => setState(() => _sessions = v),
-            ),
-            const SizedBox(height: Space.lg),
-            const SheetLabel('טווח מחירים משוער למפגש'),
-            Row(
-              children: [
-                Expanded(
-                  child: AppTextField.currency(
-                    hint: 'מינימום',
-                    controller: _min,
-                    onAmountChanged: (_) => setState(() {}),
-                  ),
-                ),
-                const SizedBox(width: Space.sm),
-                Expanded(
-                  child: AppTextField.currency(
-                    hint: 'מקסימום',
-                    controller: _max,
-                    onAmountChanged: (_) => setState(() {}),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: Space.lg),
-          ] else ...[
-            Text(
-              'בפגישת סקיצה לא שולחים מחיר. מקדמה, אם נגבית, משריינת את המועד ומקוזזת מהקעקוע.',
-              style: AppText.bodySmall.copyWith(color: c.textSecondary),
-            ),
-            const SizedBox(height: Space.lg),
-          ],
-          SheetLabel(widget.sketch ? 'מקדמה לשריון הפגישה' : 'סכום מקדמה'),
-          ChoiceChips<int>(
-            options: deposits,
-            value: _deposit,
-            onChanged: (v) => setState(() => _deposit = v),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ───────────── 2. receipt verification ─────────────
-
-Future<bool?> showReceiptSheet(
-  BuildContext context, {
-  required String chatId,
-  required AppointmentBrief appointment,
-}) => showSheet<bool>(
-  context,
-  (_) => ReceiptVerificationSheet(chatId: chatId, appointment: appointment),
-);
-
-class ReceiptVerificationSheet extends ConsumerStatefulWidget {
-  const ReceiptVerificationSheet({
-    super.key,
-    required this.chatId,
-    required this.appointment,
-  });
-  final String chatId;
-  final AppointmentBrief appointment;
-  @override
-  ConsumerState<ReceiptVerificationSheet> createState() => _ReceiptState();
-}
-
-class _ReceiptState extends ConsumerState<ReceiptVerificationSheet> {
-  bool _busy = false;
-  String? _error;
-
-  Future<void> _run(
-    Future<void> Function(ChatsRepository) action,
-    String ok,
-  ) async {
-    setState(() {
-      _busy = true;
-      _error = null;
-    });
-    final err = await _thread(ref, widget.chatId).run(action);
-    if (!mounted) return;
-    if (err == null) return _done(context, ok);
-    setState(() {
-      _busy = false;
-      _error = err;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final a = widget.appointment;
-    return SheetFrame(
-      title: 'אימות אסמכתה',
-      footer: SheetActions(
-        primaryLabel: 'אישור התשלום',
-        onPrimary: _busy
-            ? null
-            : () =>
-                  _run((r) => r.confirmDeposit(widget.chatId), 'המקדמה אושרה'),
-        secondaryLabel: 'לבקש צילום ברור',
-        onSecondary: _busy
-            ? null
-            : () => _run(
-                (r) => r.rejectReceipt(widget.chatId),
-                'נשלחה ללקוח בקשה לצילום ברור',
-              ),
-      ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (_error != null) ...[
-            AppBanner(message: _error!, tone: FeedbackTone.danger),
-            const SizedBox(height: Space.lg),
-          ],
-          Container(
-            height: 220,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: c.bgSubtle,
-              borderRadius: Radii.circular(Radii.md),
-              border: Border.all(color: c.borderDefault),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: a.hasReceipt && a.receiptUrl!.startsWith('http')
-                ? Image.network(
-                    a.receiptUrl!,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, _, _) => Icon(
-                      AppIcons.fileText,
-                      size: 72,
-                      color: c.iconSecondary,
-                    ),
-                  )
-                : a.hasReceipt
-                ? Icon(AppIcons.fileText, size: 72, color: c.iconSecondary)
-                : Center(
-                    child: Text(
-                      'לא נמצאה תמונת אסמכתה בשיחה.',
-                      style: AppText.bodySmall.copyWith(color: c.textSecondary),
-                    ),
-                  ),
-          ),
-          const SizedBox(height: Space.lg),
-          KeyValueRow(
-            label: 'מקדמה נדרשת',
-            value: a.deposit == null ? '—' : '₪${a.deposit}',
-          ),
-          if (!a.hasReceipt) ...[
-            const SizedBox(height: Space.md),
-            const AppBanner(
-              message: 'אפשר לאשר גם בלי אסמכתה, אחרי אימות ידני.',
-            ),
-          ],
-        ],
-      ),
-    );
-  }
 }
 
 // ───────────── 3. resume the bot ─────────────
@@ -335,16 +42,9 @@ class ResumeBotSheet extends ConsumerStatefulWidget {
 }
 
 class _ResumeState extends ConsumerState<ResumeBotSheet> {
-  final _note = TextEditingController();
   bool _now = true;
   bool _busy = false;
   String? _error;
-
-  @override
-  void dispose() {
-    _note.dispose();
-    super.dispose();
-  }
 
   Future<void> _go(bool windowOpen) async {
     setState(() {
@@ -354,7 +54,7 @@ class _ResumeState extends ConsumerState<ResumeBotSheet> {
     final err = await _thread(
       ref,
       widget.chat.id,
-    ).resume(instruction: _note.text, answerNow: windowOpen && _now);
+    ).resume(answerNow: windowOpen && _now);
     if (!mounted) return;
     if (err == null) return _done(context, 'השיחה חזרה לבוט');
     setState(() {
@@ -389,13 +89,6 @@ class _ResumeState extends ConsumerState<ResumeBotSheet> {
             ),
             const SizedBox(height: Space.lg),
           ],
-          AppTextArea(
-            label: 'הנחיה לבוט (לא חובה)',
-            hint: 'למשל: אישרתי את הסקיצה, המחיר 600 ₪, להציע תור לשלישי או חמישי.',
-            helper: 'הלקוח לא רואה את ההנחיה. הבוט משתמש בה כדי לנסח את התשובה ולקבוע תורים.',
-            controller: _note,
-          ),
-          const SizedBox(height: Space.lg),
           if (!windowOpen)
             Text(
               'חלון 24 השעות של וואטסאפ נסגר, אז הבוט לא יכול לכתוב ראשון. הוא יענה כשהלקוח יכתוב.',
@@ -1024,16 +717,6 @@ Future<void> showThreadOverflow(
     context,
     entries: [
       AppMenuEntry(
-        label: 'הצהרת בריאות',
-        icon: AppIcons.fileText,
-        onSelected: () => showHealthSheet(
-          context,
-          chatId: chat.id,
-          appointment: thread.appointment,
-          customerName: chat.customerName,
-        ),
-      ),
-      AppMenuEntry(
         label: 'תמונות ומסמכים',
         icon: AppIcons.image,
         onSelected: () => showGallerySheet(context, messages: thread.messages),
@@ -1069,31 +752,24 @@ Future<void> showThreadOverflow(
           current: chat.botLevelOverride,
         ),
       ),
-      if (admin)
+      if (!chat.blocked)
         AppMenuEntry(
-          label: 'איפוס שיחת הבוט',
-          icon: AppIcons.refresh,
-          onSelected: () async {
-            final ok = await showAppDialog(
-              context,
-              title: 'לאפס את שיחת הבוט?',
-              body: 'הבוט יתחיל את השיחה מחדש ולא יזכור מה נאמר עד עכשיו. ההודעות נשארות בהיסטוריה.',
-              confirmLabel: 'איפוס',
-              cancelLabel: 'ביטול',
-              destructive: true,
-            );
-            if (ok != true || !context.mounted) return;
-            final err = await _thread(
-              ref,
-              chat.id,
-            ).run((r) => r.resetBot(chat.id));
-            if (context.mounted)
-              AppToast.show(
-                context,
-                err ?? 'שיחת הבוט אופסה',
-                tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
-              );
-          },
+          label: chat.paused ? 'שינוי זמן ההשהיה' : 'השהיית הבוט',
+          icon: AppIcons.clock,
+          onSelected: () => showPauseBotSheet(context, ref, chatId: chat.id),
+        ),
+      if (chat.blocked)
+        AppMenuEntry(
+          label: 'ביטול חסימת הלקוח',
+          icon: AppIcons.user,
+          onSelected: () => unblockCustomer(context, ref, chatId: chat.id),
+        )
+      else
+        AppMenuEntry(
+          label: 'חסימת הלקוח',
+          icon: AppIcons.userBlock,
+          danger: true,
+          onSelected: () => confirmBlockCustomer(context, ref, chatId: chat.id),
         ),
     ],
   );
@@ -1145,132 +821,72 @@ Future<void> showBotLevelSheet(
   );
 }
 
-// ───────────── 8. health declaration ─────────────
+// ───────────── 8. pause the bot, block the customer ─────────────
 
-Future<void> showHealthSheet(
-  BuildContext context, {
+/// How long to pause the bot in this conversation: a few fixed lengths, counted from now.
+Future<void> showPauseBotSheet(
+  BuildContext context,
+  WidgetRef ref, {
   required String chatId,
-  required AppointmentBrief? appointment,
-  required String customerName,
-}) => showSheet<void>(
+}) async {
+  final picked = await showAppOptionsSheet<String>(
+    context,
+    title: 'השהיית הבוט בשיחה',
+    options: const [
+      AppOption('3h', 'לשלוש שעות'),
+      AppOption('tomorrow', 'עד מחר ב־10:00'),
+      AppOption('3d', 'לשלושה ימים'),
+      AppOption('week', 'לשבוע'),
+    ],
+  );
+  if (picked == null || !context.mounted) return;
+  final until = pauseUntil(picked, DateTime.now());
+  final err = await _thread(ref, chatId).pause(until);
+  if (!context.mounted) return;
+  AppToast.show(
+    context,
+    err ?? 'הבוט מושהה ${pausedUntilLabel(until)}',
+    tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
+  );
+}
+
+/// When a pause picked in [showPauseBotSheet] ends.
+DateTime pauseUntil(String choice, DateTime now) => switch (choice) {
+  '3h' => now.add(const Duration(hours: 3)),
+  'tomorrow' => DateTime(now.year, now.month, now.day + 1, 10),
+  '3d' => now.add(const Duration(days: 3)),
+  _ => now.add(const Duration(days: 7)),
+};
+
+Future<void> confirmBlockCustomer(
+  BuildContext context,
+  WidgetRef ref, {
+  required String chatId,
+}) => _confirmThen(
   context,
-  (_) => HealthDeclarationSheet(
-    chatId: chatId,
-    appointment: appointment,
-    customerName: customerName,
-  ),
+  ref,
+  chatId,
+  title: 'לחסום את הלקוח?',
+  body: 'ההודעות שלו יישמרו, אבל הבוט לא יענה, לא יישלחו לו תזכורות ולא תקבלו התראות. אפשר לבטל את החסימה בכל רגע.',
+  confirm: 'חסימה',
+  destructive: true,
+  action: (r) => r.block(chatId),
+  ok: 'הלקוח נחסם',
 );
 
-class HealthDeclarationSheet extends ConsumerStatefulWidget {
-  const HealthDeclarationSheet({
-    super.key,
-    required this.chatId,
-    required this.appointment,
-    required this.customerName,
-  });
-  final String chatId;
-  final AppointmentBrief? appointment;
-  final String customerName;
-  @override
-  ConsumerState<HealthDeclarationSheet> createState() => _HealthState();
+Future<void> unblockCustomer(
+  BuildContext context,
+  WidgetRef ref, {
+  required String chatId,
+}) async {
+  final err = await _thread(ref, chatId).unblock();
+  if (!context.mounted) return;
+  AppToast.show(
+    context,
+    err ?? 'החסימה בוטלה, הבוט יענה מההודעה הבאה',
+    tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
+  );
 }
-
-class _HealthState extends ConsumerState<HealthDeclarationSheet> {
-  bool _busy = false;
-
-  Future<void> _resend() async {
-    setState(() => _busy = true);
-    final err = await _thread(
-      ref,
-      widget.chatId,
-    ).run((r) => r.resendHealthDeclaration(widget.chatId));
-    if (!mounted) return;
-    Navigator.of(context).pop();
-    AppToast.show(
-      context,
-      err ?? 'הקישור נשלח שוב ללקוח',
-      tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final h = widget.appointment?.health;
-    final signed = h?.signed == true;
-    return SheetFrame(
-      title: 'הצהרת בריאות · ${widget.customerName}',
-      body: signed
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    StatusBadge(
-                      label:
-                          'נחתמה${h!.signedAt == null ? '' : ' ב-${h.signedAt!.toLocal().day}.${h.signedAt!.toLocal().month}'}',
-                      tone: StatusTone.success,
-                    ),
-                  ],
-                ),
-                const SizedBox(height: Space.lg),
-                if ((h.allergies ?? '').isNotEmpty) ...[
-                  AppBanner(message: h.allergies!, tone: FeedbackTone.danger),
-                  const SizedBox(height: Space.lg),
-                ],
-                if ((h.medicalNotes ?? '').isNotEmpty) ...[
-                  AppBanner(
-                    message: h.medicalNotes!,
-                    tone: FeedbackTone.warning,
-                  ),
-                  const SizedBox(height: Space.lg),
-                ],
-                for (final e in h.answers.entries)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: Space.md),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          e.key,
-                          style: AppText.bodySmall.copyWith(
-                            color: c.textSecondary,
-                          ),
-                        ),
-                        Text(
-                          e.value,
-                          style: AppText.labelLarge.copyWith(
-                            color: c.textPrimary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            )
-          : Column(
-              children: [
-                const AppEmptyState(
-                  icon: AppIcons.fileText,
-                  title: 'ההצהרה עדיין לא מולאה',
-                  description:
-                      'הקישור נשלח ללקוח. השיחה תתקדם לבד כשהטופס יתקבל.',
-                ),
-                const SizedBox(height: Space.lg),
-                AppButton(
-                  label: 'שליחת הקישור שוב',
-                  style: AppButtonStyle.secondary,
-                  loading: _busy,
-                  onPressed: _busy ? null : _resend,
-                  expand: true,
-                ),
-              ],
-            ),
-    );
-  }
-}
-
-// ───────────── 9–11. confirm dialogs ─────────────
 
 /// Runs [action] after the user confirms the dialog, then toasts the result.
 Future<void> _confirmThen(
@@ -1301,70 +917,6 @@ Future<void> _confirmThen(
       err ?? ok,
       tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
     );
-}
-
-Future<void> confirmCancelAppointment(
-  BuildContext context,
-  WidgetRef ref, {
-  required String chatId,
-  String? appointmentId,
-}) => _confirmThen(
-  context,
-  ref,
-  chatId,
-  title: 'לבטל את התור?',
-  body: 'המשבצת ביומן תתפנה, והלקוח יקבל הודעה שהתור בוטל.',
-  confirm: 'ביטול התור',
-  destructive: true,
-  action: (r) => r.confirmCancellation(chatId, appointmentId: appointmentId),
-  ok: 'התור בוטל',
-);
-
-Future<void> confirmDepositWithoutReceipt(
-  BuildContext context,
-  WidgetRef ref, {
-  required String chatId,
-}) => _confirmThen(
-  context,
-  ref,
-  chatId,
-  title: 'לאשר מקדמה בלי אסמכתה?',
-  body: 'לא נמצאה בשיחה תמונה של אסמכתה. האישור מסמן את המקדמה כשולמה ושולח ללקוח אישור סופי עם מועד התור.',
-  confirm: 'אישור בכל זאת',
-  action: (r) => r.confirmDeposit(chatId),
-  ok: 'המקדמה אושרה',
-);
-
-/// The slot collides with another appointment: approve anyway, or pick another time (the calendar).
-Future<void> resolveSlotConflict(
-  BuildContext context,
-  WidgetRef ref, {
-  required String chatId,
-  required String? appointmentId,
-}) async {
-  final anyway = await showAppDialog(
-    context,
-    title: 'המועד מתנגש עם תור אחר',
-    body: 'ביומן יש כבר תור באותו מועד. לאשר את המועד בכל זאת, או לבחור מועד חלופי?',
-    confirmLabel: 'אישור המועד בכל זאת',
-    cancelLabel: 'בחירת מועד חלופי',
-    destructive: true,
-  );
-  if (!context.mounted) return;
-  if (anyway == true && appointmentId != null) {
-    final err = await _thread(
-      ref,
-      chatId,
-    ).run((r) => r.confirmSlot(appointmentId));
-    if (context.mounted)
-      AppToast.show(
-        context,
-        err ?? 'המועד אושר',
-        tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
-      );
-  } else if (anyway == false) {
-    context.push('/calendar');
-  }
 }
 
 // ───────────── 5. why the bot called the staff ─────────────

@@ -69,7 +69,6 @@ void main() {
         await c.api.getWhatsappApi().whatsAppDiagnosticsControllerSettings();
         await c.api.getWhatsappApi().whatsAppDiagnosticsControllerErrorLog();
         await c.api.getSettingsApi().projectPolicyControllerGet();
-        await c.api.getSettingsApi().aiSettingsControllerGet();
         if (info.id != 'settings_problems') await c.api.getClosuresApi().closuresControllerHolidays();
 
         final board = PipelineDtoOutput.fromJson(await getMap(c, '/v1/projects/pipeline'));
@@ -87,7 +86,6 @@ void main() {
         for (final raw in chats) {
           final chat = ConversationDtoOutput.fromJson(Map<String, dynamic>.from(raw as Map));
           MessagesPageDtoOutput.fromJson(await getMap(c, '/v1/conversations/${chat.id}/messages'));
-          AppointmentSummaryResultDtoOutput.fromJson(await getMap(c, '/v1/conversations/${chat.id}/active-appointment'));
         }
       }
     }
@@ -154,12 +152,11 @@ void main() {
     expect((await api.onboardingControllerChecklist()).data!.items['faq']!.dismissed, isTrue);
   });
 
-  test('settings_problems: failing WhatsApp test, no Google, bot off, no holiday list', () async {
+  test('settings_problems: failing WhatsApp test, no Google, no holiday list', () async {
     final c = await signedIn('settings_problems');
     expect((await c.api.getWhatsappApi().whatsAppDiagnosticsControllerErrorLog()).data, hasLength(5));
     await expectLater(c.api.getWhatsappApi().whatsAppDiagnosticsControllerTestConnection(), throwsA(isA<DioException>()));
     await expectLater(c.api.getGoogleCalendarApi().googleCalendarControllerConnect(staffId: 'anyone'), throwsA(isA<DioException>()));
-    expect((await c.api.getSettingsApi().aiSettingsControllerGet()).data!.aiEnabled, isFalse);
     await expectLater(c.api.getClosuresApi().closuresControllerHolidays(), throwsA(isA<DioException>()));
   });
 

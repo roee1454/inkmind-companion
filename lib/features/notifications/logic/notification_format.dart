@@ -57,8 +57,8 @@ List<(DayGroup, List<AppNotification>)> groupByDay(
 
 /// The in-app location of a notification's `link`, or null when the app has no such page.
 ///
-/// The server writes its own routes (`/conversations/ID`, `/settings/ai`); the app's pages are `/chats/ID` and
-/// `/settings/bot`. Anything else is kept when it is one of the app's destinations.
+/// The server writes its own routes (`/conversations/ID`; older notifications `/settings/ai`); the app's pages are
+/// `/chats/ID` and `/settings/customer-bot`. Anything else is kept when it is one of the app's destinations.
 String? appRouteForLink(String? link) {
   final raw = link?.trim();
   if (raw == null || raw.isEmpty || !raw.startsWith('/')) return null;
@@ -69,8 +69,8 @@ String? appRouteForLink(String? link) {
       ? '${Paths.chats}/${path.substring('/conversations/'.length)}'
       : path == '/conversations'
       ? Paths.chats
-      : path == '/settings/ai'
-      ? '${Paths.settings}/bot'
+      : path == '/settings/ai' || path == '/settings/bot'
+      ? '${Paths.settings}/customer-bot'
       : path;
   // The notifications page itself is where the user already is.
   if (mapped == Paths.notifications) return null;

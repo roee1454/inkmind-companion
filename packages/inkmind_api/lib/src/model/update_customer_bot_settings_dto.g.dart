@@ -10,15 +10,6 @@ UpdateCustomerBotSettingsDto _$UpdateCustomerBotSettingsDtoFromJson(
   Map<String, dynamic> json,
 ) => $checkedCreate('UpdateCustomerBotSettingsDto', json, ($checkedConvert) {
   final val = UpdateCustomerBotSettingsDto(
-    botEngine: $checkedConvert(
-      'botEngine',
-      (v) => $enumDecodeNullable(
-        _$UpdateCustomerBotSettingsDtoBotEngineEnumEnumMap,
-        v,
-        unknownValue:
-            UpdateCustomerBotSettingsDtoBotEngineEnum.unknownDefaultOpenApi,
-      ),
-    ),
     botLevel: $checkedConvert(
       'botLevel',
       (v) => $enumDecodeNullable(
@@ -111,8 +102,6 @@ UpdateCustomerBotSettingsDto _$UpdateCustomerBotSettingsDtoFromJson(
 Map<String, dynamic> _$UpdateCustomerBotSettingsDtoToJson(
   UpdateCustomerBotSettingsDto instance,
 ) => <String, dynamic>{
-  'botEngine':
-      ?_$UpdateCustomerBotSettingsDtoBotEngineEnumEnumMap[instance.botEngine],
   'botLevel':
       ?_$UpdateCustomerBotSettingsDtoBotLevelEnumEnumMap[instance.botLevel],
   'botScheduleMode':
@@ -133,13 +122,6 @@ Map<String, dynamic> _$UpdateCustomerBotSettingsDtoToJson(
   'depositSession': ?instance.depositSession,
   'depositTouchUp': ?instance.depositTouchUp,
   'botTexts': ?instance.botTexts?.toJson(),
-};
-
-const _$UpdateCustomerBotSettingsDtoBotEngineEnumEnumMap = {
-  UpdateCustomerBotSettingsDtoBotEngineEnum.legacy: 'legacy',
-  UpdateCustomerBotSettingsDtoBotEngineEnum.machines: 'machines',
-  UpdateCustomerBotSettingsDtoBotEngineEnum.unknownDefaultOpenApi:
-      'unknown_default_open_api',
 };
 
 const _$UpdateCustomerBotSettingsDtoBotLevelEnumEnumMap = {

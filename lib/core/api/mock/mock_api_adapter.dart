@@ -48,7 +48,6 @@ class MockApiAdapter implements HttpClientAdapter {
   String? _ownerId;
   final Map<String, Map<String, dynamic>> _chats = {};
   final Map<String, List<Map<String, dynamic>>> _messages = {};
-  final Map<String, Map<String, dynamic>?> _appointments = {};
   var _chatsLoaded = false;
   late final _customersMock = CustomersMock(_fresh);
   late final _calendarMock = CalendarMock(_fresh, _projectsMock);
@@ -202,13 +201,6 @@ class MockApiAdapter implements HttpClientAdapter {
     if (name.startsWith('chats.') && chatId != null) {
       await _loadChats();
       await _chatMessages(chatId);
-      await _appointment(chatId);
-    }
-    if (name.startsWith('appointments.')) {
-      await _loadChats();
-      for (final id in _chats.keys.toList()) {
-        await _appointment(id);
-      }
     }
     switch (name) {
       case 'auth.bootstrapStatus':
@@ -359,52 +351,32 @@ class MockApiAdapter implements HttpClientAdapter {
         final n = c['unreadCount'] as int;
         c['unreadCount'] = 0;
         return {'readNotifications': n};
-      case 'chats.activeAppointment':
-        await _loadChats();
-        final a = await _appointment(params['id']!);
-        return {'summary': a};
       case 'chats.takeOver':
         await _loadChats();
-        _setChat(params['id']!, status: 'staff_handling', reason: null);
+        _setChat(params['id']!, status: 'staff_handling', reason: null, control: 'staff');
         return template;
       case 'chats.resume':
         await _loadChats();
-        _setChat(params['id']!, status: 'bot_active', reason: null);
+        _setChat(params['id']!, status: 'bot_active', reason: null, control: 'bot');
         if (b['triggerTurn'] == true) {
           _appendMessage(params['id']!, 'ai_bot', 'מעולה, אני ממשיך מכאן. אפשר לכתוב לי כל דבר.');
         }
         return template;
-      case 'chats.reset':
+      case 'chats.pause':
+        await _loadChats();
+        _setChat(params['id']!, control: 'paused', pausedUntil: '${b['until']}');
+        return template;
+      case 'chats.block':
+        await _loadChats();
+        _setChat(params['id']!, control: 'blocked');
+        return template;
+      case 'chats.unblock':
+        await _loadChats();
+        _setChat(params['id']!, status: 'bot_active', reason: null, control: 'bot');
+        return template;
       case 'chats.cancelTurn':
-      case 'chats.confirmHealth':
       case 'chats.mediaCategory':
         await _loadChats();
-        return template;
-      case 'chats.resendHealth':
-        await _loadChats();
-        _appendMessage(params['id']!, 'ai_bot', 'שלחתי לך שוב את הקישור להצהרת הבריאות.');
-        return template;
-      case 'chats.confirmDeposit':
-        await _loadChats();
-        final a = await _appointment(params['id']!);
-        if (a != null) a['depositPaid'] = true;
-        _setChat(params['id']!, state: 'AWAIT_FINAL_CONFIRMATION');
-        _appendMessage(params['id']!, 'ai_bot', 'המקדמה אושרה. הנה סיכום התור, לאשר?');
-        return template;
-      case 'chats.rejectReceipt':
-        await _loadChats();
-        _appendMessage(params['id']!, 'ai_bot', 'לא הצלחתי לראות את הקבלה בבירור. אפשר לשלוח צילום ברור יותר?');
-        return template;
-      case 'chats.confirmCancellation':
-        await _loadChats();
-        final a = await _appointment(params['id']!);
-        if (a != null) a['status'] = 'cancelled';
-        _setChat(params['id']!, status: 'bot_active', reason: null, state: 'NEW');
-        _appendMessage(params['id']!, 'ai_bot', 'התור בוטל. נשמח לקבוע לך תור חדש בכל עת.');
-        return template;
-      case 'chats.confirmBooking':
-        await _loadChats();
-        _setChat(params['id']!, status: 'bot_active', reason: null, state: 'AWAITING_APPOINTMENT');
         return template;
       case 'chats.startWithTemplate':
         await _loadChats();
@@ -418,10 +390,11 @@ class MockApiAdapter implements HttpClientAdapter {
             'customerPhone': b['phone'] ?? '',
             'customerSource': 'whatsapp',
             'status': 'staff_handling',
-            'state': 'NEW',
             'staffCallReason': null,
             'staffCallDetails': null,
-            'control': 'bot',
+            'control': 'staff',
+            'pausedUntil': null,
+            'draftWaiting': false,
             'botLevelOverride': null,
             'lastMessageAt': DateTime.now().toUtc().toIso8601String(),
             'lastMessagePreview': '',
@@ -434,21 +407,6 @@ class MockApiAdapter implements HttpClientAdapter {
         }
         final msg = _appendStaff(id, '${b['renderedBody'] ?? ''}', template: true);
         return {'conversationId': id, 'message': msg};
-      case 'appointments.priceQuote':
-        final id = _chats.values.where((c) => _appointments[c['id']]?['id'] == params['id']).firstOrNull?['id'] as String?;
-        if (id != null) {
-          final a = _appointments[id]!;
-          a['priceMinIls'] = b['priceMinIls'];
-          a['priceMaxIls'] = b['priceMaxIls'];
-          a['depositAmount'] = b['depositAmount'];
-          _setChat(id, state: 'AWAIT_PAYMENT');
-          _appendStaff(id, 'הצעת מחיר: ₪${b['priceMinIls']}–${b['priceMaxIls']} למפגש, מקדמה ₪${b['depositAmount']}.');
-        }
-        return template;
-      case 'appointments.confirmSlot':
-        final id = _chats.values.where((c) => _appointments[c['id']]?['id'] == params['id']).firstOrNull?['id'] as String?;
-        if (id != null) _setChat(id, status: 'staff_handling', reason: null);
-        return template;
     }
     throw StateError('Unknown mock handler: $name');
   }
@@ -495,22 +453,14 @@ class MockApiAdapter implements HttpClientAdapter {
     return _messages[id] = list;
   }
 
-  Future<Map<String, dynamic>?> _appointment(String chatId) async {
-    if (_appointments.containsKey(chatId)) return _appointments[chatId];
-    Map<String, dynamic>? a;
-    try {
-      a = ((await _fresh('conversations/appointments/$chatId.json')) as Map<String, dynamic>)['summary'] as Map<String, dynamic>?;
-    } catch (_) {
-      a = null;
-    }
-    return _appointments[chatId] = a;
-  }
-
-  void _setChat(String id, {String? status, Object? reason = _keep, String? state}) {
+  void _setChat(String id, {String? status, Object? reason = _keep, String? control, String? pausedUntil}) {
     final c = _chats[id] ?? (throw _Problem('not_found'));
     if (status != null) c['status'] = status;
     if (!identical(reason, _keep)) c['staffCallReason'] = reason;
-    if (state != null) c['state'] = state;
+    if (control != null) {
+      c['control'] = control;
+      c['pausedUntil'] = control == 'paused' ? pausedUntil : null;
+    }
   }
 
   static const Object _keep = Object();

@@ -18,7 +18,6 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
       'customerPhone',
       'customerSource',
       'status',
-      'state',
       'staffCallReason',
       'staffCallDetails',
       'lastMessageAt',
@@ -28,7 +27,9 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
       'unreadCount',
       'botTurnPhase',
       'control',
+      'pausedUntil',
       'botLevelOverride',
+      'draftWaiting',
     ],
   );
   final val = ConversationDtoOutput(
@@ -43,14 +44,6 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
         _$ConversationDtoOutputStatusEnumEnumMap,
         v,
         unknownValue: ConversationDtoOutputStatusEnum.unknownDefaultOpenApi,
-      ),
-    ),
-    state: $checkedConvert(
-      'state',
-      (v) => $enumDecode(
-        _$ConversationDtoOutputStateEnumEnumMap,
-        v,
-        unknownValue: ConversationDtoOutputStateEnum.unknownDefaultOpenApi,
       ),
     ),
     staffCallReason: $checkedConvert('staffCallReason', (v) => v as String?),
@@ -94,6 +87,10 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
         unknownValue: ConversationDtoOutputControlEnum.unknownDefaultOpenApi,
       ),
     ),
+    pausedUntil: $checkedConvert(
+      'pausedUntil',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
     botLevelOverride: $checkedConvert(
       'botLevelOverride',
       (v) => $enumDecodeNullable(
@@ -103,6 +100,7 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
             ConversationDtoOutputBotLevelOverrideEnum.unknownDefaultOpenApi,
       ),
     ),
+    draftWaiting: $checkedConvert('draftWaiting', (v) => v as bool),
   );
   return val;
 });
@@ -116,7 +114,6 @@ Map<String, dynamic> _$ConversationDtoOutputToJson(
   'customerPhone': instance.customerPhone,
   'customerSource': instance.customerSource,
   'status': _$ConversationDtoOutputStatusEnumEnumMap[instance.status]!,
-  'state': _$ConversationDtoOutputStateEnumEnumMap[instance.state]!,
   'staffCallReason': instance.staffCallReason,
   'staffCallDetails': instance.staffCallDetails,
   'lastMessageAt': instance.lastMessageAt?.toIso8601String(),
@@ -129,9 +126,11 @@ Map<String, dynamic> _$ConversationDtoOutputToJson(
   'botTurnPhase':
       _$ConversationDtoOutputBotTurnPhaseEnumEnumMap[instance.botTurnPhase],
   'control': _$ConversationDtoOutputControlEnumEnumMap[instance.control]!,
+  'pausedUntil': instance.pausedUntil?.toIso8601String(),
   'botLevelOverride':
       _$ConversationDtoOutputBotLevelOverrideEnumEnumMap[instance
           .botLevelOverride],
+  'draftWaiting': instance.draftWaiting,
 };
 
 const _$ConversationDtoOutputStatusEnumEnumMap = {
@@ -140,24 +139,6 @@ const _$ConversationDtoOutputStatusEnumEnumMap = {
   ConversationDtoOutputStatusEnum.staffHandling: 'staff_handling',
   ConversationDtoOutputStatusEnum.closed: 'closed',
   ConversationDtoOutputStatusEnum.unknownDefaultOpenApi:
-      'unknown_default_open_api',
-};
-
-const _$ConversationDtoOutputStateEnumEnumMap = {
-  ConversationDtoOutputStateEnum.NEW: 'NEW',
-  ConversationDtoOutputStateEnum.WANTS_TO_BOOK: 'WANTS_TO_BOOK',
-  ConversationDtoOutputStateEnum.COLLECTING_INFO: 'COLLECTING_INFO',
-  ConversationDtoOutputStateEnum.WAITLIST: 'WAITLIST',
-  ConversationDtoOutputStateEnum.AWAIT_PRICE_OFFER: 'AWAIT_PRICE_OFFER',
-  ConversationDtoOutputStateEnum.AWAIT_HEALTH_NOTICE: 'AWAIT_HEALTH_NOTICE',
-  ConversationDtoOutputStateEnum.AWAIT_PAYMENT: 'AWAIT_PAYMENT',
-  ConversationDtoOutputStateEnum.AWAIT_FINAL_CONFIRMATION:
-      'AWAIT_FINAL_CONFIRMATION',
-  ConversationDtoOutputStateEnum.AWAITING_APPOINTMENT: 'AWAITING_APPOINTMENT',
-  ConversationDtoOutputStateEnum.PROJECT_IN_PROGRESS: 'PROJECT_IN_PROGRESS',
-  ConversationDtoOutputStateEnum.AWAIT_NPS_SCORE: 'AWAIT_NPS_SCORE',
-  ConversationDtoOutputStateEnum.COMPLETED: 'COMPLETED',
-  ConversationDtoOutputStateEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };
 

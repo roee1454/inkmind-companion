@@ -137,7 +137,7 @@ void main() {
       await settle(tester);
       expect(app.location, '/settings');
 
-      await open(app, tester, '/settings/bot');
+      await open(app, tester, '/settings/customer-bot');
       await tester.tap(find.bySemanticsLabel('חזרה'));
       await settle(tester);
       expect(app.location, '/settings');

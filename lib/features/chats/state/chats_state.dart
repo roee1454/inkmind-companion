@@ -20,9 +20,10 @@ enum ChatFilter {
 
   bool matches(ChatSummary c) => switch (this) {
     ChatFilter.all => c.status != ChatStatus.closed,
-    ChatFilter.waiting => c.needsStaff,
-    ChatFilter.bot => c.status == ChatStatus.botActive,
-    ChatFilter.staff => c.status == ChatStatus.staffHandling,
+    ChatFilter.waiting => c.needsStaff || c.draftWaiting,
+    ChatFilter.bot => c.botActive,
+    ChatFilter.staff =>
+      c.status != ChatStatus.closed && c.control != ChatControl.bot,
     ChatFilter.closed => c.status == ChatStatus.closed,
   };
 }
@@ -141,14 +142,14 @@ final visibleChatsProvider = Provider<List<ChatSummary>?>((ref) {
   ];
 });
 
-/// How many conversations wait for a person.
+/// How many conversations wait for a person: a handover, or a bot draft to approve.
 final waitingCountProvider = Provider<int>(
   (ref) =>
       ref
           .watch(chatListProvider)
           .value
           ?.chats
-          .where((c) => c.needsStaff)
+          .where((c) => c.needsStaff || c.draftWaiting)
           .length ??
       0,
 );

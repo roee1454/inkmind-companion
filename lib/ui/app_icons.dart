@@ -45,6 +45,7 @@ abstract final class AppIcons {
   static const IconData sliders = Icons.tune_rounded;
   static const IconData trash = Icons.delete_outline_rounded;
   static const IconData user = Icons.person_outline_rounded;
+  static const IconData userBlock = Icons.block_rounded;
   static const IconData users = Icons.group_outlined;
   static const IconData wallet = Icons.account_balance_wallet_outlined;
 

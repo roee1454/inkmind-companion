@@ -17,7 +17,6 @@
     "depositRequired": false,
     "depositAmount": null,
     "paymentInstructions": null,
-    "ai": { "aiEnabled": false },
     "projectPolicy": { "touchUpPolicy": null, "touchUpFreeDays": null, "healingPeriodDays": null },
     "faq": 0,
     "closures": 2

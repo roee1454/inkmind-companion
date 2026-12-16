@@ -261,6 +261,8 @@ approval(r'approval'),
 proof(r'proof'),
 @JsonValue(r'health_form')
 healthForm(r'health_form'),
+@JsonValue(r'settlement')
+settlement(r'settlement'),
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

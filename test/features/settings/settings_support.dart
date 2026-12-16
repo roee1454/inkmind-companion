@@ -50,12 +50,6 @@ class FakeSettingsRepository implements SettingsRepository {
       touchUpPolicy: TouchUpPolicy.freeWithinDays,
       touchUpFreeDays: 30,
     ),
-    this.botData = const BotSettings(
-      enabled: true,
-      temperature: 0.7,
-      maxTokens: null,
-      instructions: 'תמיד בלשון רבים.',
-    ),
     this.whatsappConfigured = true,
     CustomerBotSettings? customerBot,
     List<Closure>? closures,
@@ -91,7 +85,6 @@ class FakeSettingsRepository implements SettingsRepository {
   StudioInfo studioInfo;
   StudioPolicy policyData;
   ProjectPolicy projectPolicyData;
-  BotSettings botData;
   bool whatsappConfigured;
   CustomerBotSettings customerBotData;
   final List<Closure> closureList;
@@ -286,29 +279,6 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<BotSettings> bot() async {
-    await _enter('bot');
-    return botData;
-  }
-
-  @override
-  Future<BotSettings> updateBot(Map<String, Object?> changes) async {
-    calls.add('updateBot $changes');
-    final b = botData;
-    return botData = BotSettings(
-      enabled: changes['aiEnabled'] as bool? ?? b.enabled,
-      temperature:
-          (changes['temperature'] as num?)?.toDouble() ?? b.temperature,
-      maxTokens: changes.containsKey('maxTokens')
-          ? changes['maxTokens'] as int?
-          : b.maxTokens,
-      instructions: changes.containsKey('systemInstructions')
-          ? changes['systemInstructions'] as String?
-          : b.instructions,
-    );
-  }
-
-  @override
   Future<CustomerBotSettings> customerBot() async {
     await _enter('customerBot');
     return customerBotData;
@@ -323,9 +293,6 @@ class FakeSettingsRepository implements SettingsRepository {
     int? deposit(String key, int? old) =>
         changes.containsKey(key) ? changes[key] as int? : old;
     return customerBotData = CustomerBotSettings(
-      engine: changes.containsKey('botEngine')
-          ? BotEngine.values.firstWhere((e) => e.wire == changes['botEngine'])
-          : b.engine,
       level: changes.containsKey('botLevel')
           ? BotLevel.values.firstWhere((e) => e.wire == changes['botLevel'])
           : b.level,
@@ -600,9 +567,8 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 }
 
-/// The new bot's settings as a studio that has just opened them: the old engine answers, supervised, always on.
+/// The bot's settings as a new studio has them: supervised, always on.
 const defaultCustomerBot = CustomerBotSettings(
-  engine: BotEngine.legacy,
   level: BotLevel.supervised,
   scheduleMode: BotScheduleMode.alwaysOn,
   activeHours: [],

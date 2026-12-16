@@ -114,15 +114,7 @@ class ProjectPolicySection extends SettingsSection<ProjectPolicy> {
       put(await repo.updateProjectPolicy(changes));
 }
 
-class BotSection extends SettingsSection<BotSettings> {
-  @override
-  Future<BotSettings> load() => repo.bot();
-
-  Future<void> save(Map<String, Object?> changes) async =>
-      put(await repo.updateBot(changes));
-}
-
-/// The new bot engine's settings (the "בוט לקוחות" page).
+/// The customer bot's settings (the "בוט לקוחות" page).
 class CustomerBotSection extends SettingsSection<CustomerBotSettings> {
   @override
   Future<CustomerBotSettings> load() => repo.customerBot();
@@ -240,7 +232,6 @@ final policyProvider = _section<PolicySection, StudioPolicy>(PolicySection.new);
 final projectPolicyProvider = _section<ProjectPolicySection, ProjectPolicy>(
   ProjectPolicySection.new,
 );
-final botProvider = _section<BotSection, BotSettings>(BotSection.new);
 final customerBotProvider = _section<CustomerBotSection, CustomerBotSettings>(
   CustomerBotSection.new,
 );

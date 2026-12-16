@@ -1,5 +1,4 @@
 {
-  "botEngine": "machines",
   "botLevel": "supervised",
   "botScheduleMode": "custom_hours",
   "botActiveHours": [

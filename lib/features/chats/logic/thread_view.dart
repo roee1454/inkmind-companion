@@ -3,13 +3,10 @@ import '../../../ui/ui.dart';
 
 /// What a button of the thread's action panel does. The screen maps each to its modal or call.
 enum PanelAction {
-  sendPriceQuote,
-  sendSketchApproval,
-  reviewReceipt,
-  confirmDeposit,
-  requestClearReceipt,
-  confirmCancellation,
-  chooseOtherSlot,
+  openBotCards,
+  endPause,
+  block,
+  unblock,
   chooseOtherTemplate,
   takeOver,
   retryBot,
@@ -74,6 +71,9 @@ enum ThreadFooter {
   /// The staff is answering: take-over bar (hand back) plus the composer.
   composer,
 
+  /// A blocked customer: staff may write, but the conversation does not go back to the bot.
+  composerOnly,
+
   /// Cannot write; [ThreadView.footerHint] says why.
   disabled,
 }
@@ -116,19 +116,29 @@ class ThreadProblems {
   static const none = ThreadProblems();
 }
 
-(String, StatusTone) _stateLabel(ChatState s) => switch (s) {
-  ChatState.newLead => ('ליד חדש', StatusTone.info),
-  ChatState.collectingInfo => ('איסוף פרטים', StatusTone.info),
-  ChatState.wantsToBook => ('בירור מסלול', StatusTone.info),
-  ChatState.awaitPriceOffer => ('ממתין לתמחור', StatusTone.warning),
-  ChatState.awaitPayment => ('ממתין למקדמה', StatusTone.warning),
-  ChatState.awaitHealthNotice => ('הצהרת בריאות', StatusTone.warning),
-  ChatState.awaitFinalConfirmation => ('אישור סופי', StatusTone.info),
-  ChatState.awaitingAppointment => ('נקבע תור', StatusTone.success),
-  ChatState.waitlist => ('רשימת המתנה', StatusTone.neutral),
-  ChatState.projectInProgress => ('באמצע פרויקט', StatusTone.info),
-  ChatState.awaitNpsScore => ('משוב ודירוג', StatusTone.info),
-  ChatState.completed => ('סגור / הושלם', StatusTone.neutral),
+String _two(int n) => n.toString().padLeft(2, '0');
+
+/// "עד 20.12 14:00", in local time.
+String pausedUntilLabel(DateTime until) {
+  final l = until.toLocal();
+  return 'עד ${l.day}.${l.month} ${_two(l.hour)}:${_two(l.minute)}';
+}
+
+/// Who answers now, as the header says it.
+(String, StatusTone) _controlLabel(ChatSummary chat) => switch (chat.control) {
+  ChatControl.blocked => ('לקוח חסום', StatusTone.neutral),
+  ChatControl.paused => (
+    chat.pausedUntil == null
+        ? 'הבוט מושהה'
+        : 'הבוט מושהה ${pausedUntilLabel(chat.pausedUntil!)}',
+    StatusTone.neutral,
+  ),
+  ChatControl.staff => ('צוות מטפל', StatusTone.info),
+  ChatControl.bot when chat.draftWaiting => (
+    'טיוטה לאישור',
+    StatusTone.warning,
+  ),
+  ChatControl.bot => ('הבוט עונה', StatusTone.info),
 };
 
 /// Why the bot handed the conversation to the staff, in words. Codes are the server's (`staff-attention.rules.ts`),
@@ -143,6 +153,8 @@ String staffReasonLabel(String? reason) => switch (reason) {
   'artist_assignment' => 'שיבוץ אמן',
   'touch_up_request' => 'בקשת תיקון',
   'complaint' => 'תלונה',
+  'customer_asked_for_human' => 'ביקש לדבר עם אדם',
+  'foreign_language' => 'שפה זרה',
   'unhandled_query' => 'שאלה ללא מענה',
   'security_alert' => 'התראת אבטחה',
   'no_show' => 'לא הגיע לתור',
@@ -165,6 +177,9 @@ String staffReasonExplanation(String? reason) => switch (reason) {
     'הלקוח צריך שיבוץ אמן לתור, והבוט לא יכול להחליט את זה.',
   'touch_up_request' => 'הלקוח ביקש תיקון או טאץ\'-אפ לקעקוע קיים, ומדיניות הסטודיו לא מכסה את המקרה.',
   'complaint' => 'הלקוח לא מרוצה או נתן ציון נמוך. כדאי שאדם יענה ולא הבוט.',
+  'customer_asked_for_human' =>
+    'הלקוח ביקש לדבר עם אדם ולא עם הבוט. הבוט מחכה עד שתחזירו אליו את השיחה.',
+  'foreign_language' => 'הלקוח כתב בשפה שהבוט לא עונה בה. הבוט שלח שורה קצרה באנגלית שמישהו יחזור אליו.',
   'unhandled_query' => 'הלקוח שאל משהו שאין לבוט עליו תשובה מהסטודיו, או שהבוט לא הצליח לטפל בבקשה.',
   'security_alert' => 'הבוט זיהה ניסיון חשוד בשיחה, למשל הוראות שנועדו לשנות את התנהגותו. הבוט הושהה עד שתבדקו.',
   'no_show' => 'הלקוח לא הגיע לתור שנקבע.',
@@ -175,78 +190,28 @@ String staffReasonExplanation(String? reason) => switch (reason) {
   _ => 'הבוט ביקש שמישהו מהצוות ייקח את השיחה.',
 };
 
-String _money(int v) => '₪$v';
-
-String _range(AppointmentBrief? a) {
-  if (a?.priceMin == null || a?.priceMax == null) return '';
-  return '${_money(a!.priceMin!)}–${_money(a.priceMax!)}';
-}
-
-String _apptLine(AppointmentBrief? a, {bool price = false}) {
-  if (a == null) return '';
-  final parts = [
-    a.when,
-    if (a.staffName != null) a.staffName!,
-    if (price && _range(a).isNotEmpty) _range(a),
-  ];
-  return parts.join(' · ');
-}
-
-/// The card for a state that needs the staff's input: a price to send, a receipt to check, a customer to wait for.
-ThreadPanel? statePanel(
-  ChatSummary chat,
-  AppointmentBrief? appointment,
-) => switch (chat.state) {
-  ChatState.awaitPriceOffer => ThreadPanel(
-    title: 'הלקוח מחכה להצעת מחיר',
-    description: appointment == null
-        ? ''
-        : '${_apptLine(appointment)}${appointment.description == null ? '' : ' · ${appointment.description}'}',
-    primary: PanelButton(
-      appointment?.isSketch == true ? 'אישור פגישת סקיצה' : 'שליחת הצעת מחיר',
-      appointment?.isSketch == true
-          ? PanelAction.sendSketchApproval
-          : PanelAction.sendPriceQuote,
-    ),
-  ),
-  ChatState.awaitPayment
-      when appointment?.hasReceipt == true &&
-          appointment?.depositPaid != true =>
-    ThreadPanel(
-      title: 'קבלה התקבלה, מקדמה ${_money(appointment!.deposit ?? 0)}',
-      description: _apptLine(appointment, price: true),
-      primary: const PanelButton('אישור מקדמה', PanelAction.reviewReceipt),
-      secondary: const PanelButton(
-        'בקשת קבלה ברורה',
-        PanelAction.requestClearReceipt,
-      ),
-    ),
-  ChatState.awaitPayment => ThreadPanel(
-    title: 'ממתינים לקבלה מהלקוח',
+/// The card for a paused or blocked conversation; null otherwise.
+ThreadPanel? controlPanel(ChatSummary chat) => switch (chat.control) {
+  ChatControl.blocked => const ThreadPanel(
+    title: 'הלקוח חסום',
     description:
-        '${appointment?.deposit == null ? '' : 'מקדמה ${_money(appointment!.deposit!)} · '}${_apptLine(appointment)}'
-            .trim(),
-    secondary: const PanelButton(
-      'אישור מקדמה ללא קבלה',
-      PanelAction.confirmDeposit,
-    ),
+        'ההודעות שלו נשמרות, הבוט לא עונה ואין התראות. אפשר עדיין לכתוב לו.',
+    primary: PanelButton('ביטול החסימה', PanelAction.unblock),
   ),
-  ChatState.awaitHealthNotice => const ThreadPanel(
-    title: 'ממתינים להצהרת בריאות מהלקוח',
-    description: 'הבוט ממשיך לעקוב. אפשר לכתוב ללקוח בכל רגע.',
-  ),
-  ChatState.awaitFinalConfirmation => ThreadPanel(
-    title: 'ממתינים לאישור סופי מהלקוח',
-    description: _apptLine(appointment),
+  ChatControl.paused => ThreadPanel(
+    title: chat.pausedUntil == null
+        ? 'הבוט מושהה'
+        : 'הבוט מושהה ${pausedUntilLabel(chat.pausedUntil!)}',
+    description: 'עד אז הבוט והתזכורות שותקים. בסוף ההשהיה הבוט עונה על מה שהלקוח כתב בינתיים.',
+    primary: const PanelButton('החזרה לבוט עכשיו', PanelAction.endPause),
   ),
   _ => null,
 };
 
-/// The card for a conversation the bot handed over. The reason decides the text and the buttons, whatever the
-/// conversation state is: a medical question never offers a price quote. Every card says why, in a sheet.
+/// The card for a conversation the bot handed over. The reason decides the text and the buttons; decisions about
+/// a request, a proof or a cancellation are on the decision cards. Every card says why, in a sheet.
 ThreadPanel staffReasonPanel({
   required ChatSummary chat,
-  required AppointmentBrief? appointment,
   String? lastCustomerMessage,
 }) {
   final reason = chat.staffCallReason;
@@ -258,6 +223,7 @@ ThreadPanel staffReasonPanel({
     lastCustomerMessage: lastCustomerMessage,
   );
   const answer = PanelButton('מענה ללקוח', PanelAction.talkToCustomer);
+  const cards = PanelButton('כרטיסי החלטה', PanelAction.openBotCards);
   ThreadPanel card({
     String? title,
     String description = '',
@@ -272,65 +238,31 @@ ThreadPanel staffReasonPanel({
   );
 
   return switch (reason) {
-    'price_offering' => switch (statePanel(chat, appointment)) {
-      final p?
-          when chat.state == ChatState.awaitPriceOffer && appointment != null =>
-        ThreadPanel(
-          title: p.title,
-          description: p.description,
-          primary: p.primary,
-          secondary: const PanelButton(
-            'מענה ללקוח',
-            PanelAction.talkToCustomer,
-          ),
-          reason: why,
-        ),
-      _ => card(
-        title: 'הלקוח מחכה להצעת מחיר',
-        description: 'אין תור פעיל בשיחה. כתבו ללקוח כדי להשלים את הפרטים.',
-      ),
-    },
-    'receipt_verification' => switch (statePanel(chat, appointment)) {
-      final p?
-          when chat.state == ChatState.awaitPayment &&
-              appointment?.hasReceipt == true &&
-              appointment?.depositPaid != true =>
-        ThreadPanel(
-          title: p.title,
-          description: p.description,
-          primary: p.primary,
-          secondary: p.secondary,
-          reason: why,
-        ),
-      _ => card(
-        title: 'אימות תשלום',
-        description: 'הלקוח כתב ששילם, אבל אין קבלה בשיחה.',
-        secondary: const PanelButton(
-          'אישור מקדמה ללא קבלה',
-          PanelAction.confirmDeposit,
-        ),
-      ),
-    },
+    'price_offering' => card(
+      title: 'הלקוח מחכה להערכת מחיר',
+      description: 'ההערכה נשלחת מכרטיס ההחלטה של האמן.',
+      primary: cards,
+      secondary: answer,
+    ),
+    'receipt_verification' => card(
+      description: 'אימות או דחייה של האסמכתא נעשים בכרטיס ההחלטה.',
+      primary: cards,
+      secondary: answer,
+    ),
     'slot_conflict' => card(
-      description: 'יש כבר תור באותו מועד. בחרו מועד חלופי.',
-      primary: const PanelButton(
-        'בחירת מועד חלופי',
-        PanelAction.chooseOtherSlot,
-      ),
+      description: 'יש כבר תור באותו מועד. אפשר להציע מועד אחר בכרטיס ההחלטה או לכתוב ללקוח.',
+      primary: cards,
       secondary: answer,
     ),
     'cancel_request' => card(
       title: 'הלקוח ביקש לבטל',
-      description: _apptLine(appointment),
-      primary: const PanelButton(
-        'אישור ביטול',
-        PanelAction.confirmCancellation,
-      ),
+      description: 'ההחלטה על ביטול קרוב לתור נמצאת בכרטיסי ההחלטה.',
+      primary: cards,
       secondary: answer,
     ),
     'reschedule_request' => card(
       title: 'הלקוח ביקש לשנות מועד',
-      description: _apptLine(appointment),
+      description: 'הלקוח ביקש להזיז תור קיים.',
       primary: const PanelButton('תיאום מועד חדש', PanelAction.talkToCustomer),
     ),
     'artist_assignment' => card(description: 'הלקוח צריך שיבוץ אמן לתור.'),
@@ -351,7 +283,7 @@ ThreadPanel staffReasonPanel({
     'security_alert' => card(
       description: 'זוהתה בקשה חשודה בשיחה. הבוט הושהה עד לבדיקה.',
       primary: const PanelButton('בדיקת השיחה', PanelAction.reviewChat),
-      secondary: const PanelButton('חסימת לקוח', PanelAction.talkToCustomer),
+      secondary: const PanelButton('חסימת לקוח', PanelAction.block),
     ),
     'system_model_error' || 'ai_error' => card(
       description: 'הבוט לא הצליח לענות והפסיק לטפל בשיחה. אפשר לענות ידנית.',
@@ -375,15 +307,14 @@ ThreadPanel staffReasonPanel({
   };
 }
 
-/// Works out what the thread shows from the conversation, its appointment and what went wrong.
+/// Works out what the thread shows from the conversation and what went wrong.
 ThreadView deriveThreadView({
   required ChatSummary chat,
-  required AppointmentBrief? appointment,
   required List<ChatMessage> messages,
   required DateTime now,
   ThreadProblems problems = ThreadProblems.none,
 }) {
-  var (label, tone) = _stateLabel(chat.state);
+  var (label, tone) = _controlLabel(chat);
   final windowOpen = chat.windowOpen(now);
   final lastStaff = messages
       .where((m) => m.sender == MessageSender.staff)
@@ -404,7 +335,6 @@ ThreadView deriveThreadView({
     label = staffReasonLabel(reason);
     panel = staffReasonPanel(
       chat: chat,
-      appointment: appointment,
       lastCustomerMessage: messages
           .where(
             (m) => m.sender == MessageSender.client && m.body.trim().isNotEmpty,
@@ -412,17 +342,10 @@ ThreadView deriveThreadView({
           .lastOrNull
           ?.body,
     );
-  } else if (chat.status == ChatStatus.staffHandling) {
-    label =
-        chat.state == ChatState.awaitPriceOffer ||
-            chat.state == ChatState.awaitPayment
-        ? label
-        : 'צוות מטפל';
-    if (label == 'צוות מטפל') tone = StatusTone.info;
   }
 
-  // 2. A state that needs the staff's input even when nobody called.
-  panel ??= statePanel(chat, appointment);
+  // 2. A pause or a block says so, with the way back.
+  panel ??= controlPanel(chat);
 
   // 3. Failures worth a banner.
   if (problems.uploadError != null) {
@@ -471,6 +394,8 @@ ThreadView deriveThreadView({
   } else if (!windowOpen) {
     footer = ThreadFooter.disabled;
     hint = 'החלון סגור';
+  } else if (chat.blocked) {
+    footer = ThreadFooter.composerOnly;
   } else if (chat.botActive) {
     footer = ThreadFooter.botActive;
   } else {

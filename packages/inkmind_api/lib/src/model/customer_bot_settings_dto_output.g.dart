@@ -12,7 +12,6 @@ CustomerBotSettingsDtoOutput _$CustomerBotSettingsDtoOutputFromJson(
   $checkKeys(
     json,
     requiredKeys: const [
-      'botEngine',
       'botLevel',
       'botScheduleMode',
       'botActiveHours',
@@ -33,15 +32,6 @@ CustomerBotSettingsDtoOutput _$CustomerBotSettingsDtoOutputFromJson(
     ],
   );
   final val = CustomerBotSettingsDtoOutput(
-    botEngine: $checkedConvert(
-      'botEngine',
-      (v) => $enumDecode(
-        _$CustomerBotSettingsDtoOutputBotEngineEnumEnumMap,
-        v,
-        unknownValue:
-            CustomerBotSettingsDtoOutputBotEngineEnum.unknownDefaultOpenApi,
-      ),
-    ),
     botLevel: $checkedConvert(
       'botLevel',
       (v) => $enumDecode(
@@ -132,8 +122,6 @@ CustomerBotSettingsDtoOutput _$CustomerBotSettingsDtoOutputFromJson(
 Map<String, dynamic> _$CustomerBotSettingsDtoOutputToJson(
   CustomerBotSettingsDtoOutput instance,
 ) => <String, dynamic>{
-  'botEngine':
-      _$CustomerBotSettingsDtoOutputBotEngineEnumEnumMap[instance.botEngine]!,
   'botLevel':
       _$CustomerBotSettingsDtoOutputBotLevelEnumEnumMap[instance.botLevel]!,
   'botScheduleMode':
@@ -154,13 +142,6 @@ Map<String, dynamic> _$CustomerBotSettingsDtoOutputToJson(
   'depositSession': instance.depositSession,
   'depositTouchUp': instance.depositTouchUp,
   'botTexts': instance.botTexts.toJson(),
-};
-
-const _$CustomerBotSettingsDtoOutputBotEngineEnumEnumMap = {
-  CustomerBotSettingsDtoOutputBotEngineEnum.legacy: 'legacy',
-  CustomerBotSettingsDtoOutputBotEngineEnum.machines: 'machines',
-  CustomerBotSettingsDtoOutputBotEngineEnum.unknownDefaultOpenApi:
-      'unknown_default_open_api',
 };
 
 const _$CustomerBotSettingsDtoOutputBotLevelEnumEnumMap = {

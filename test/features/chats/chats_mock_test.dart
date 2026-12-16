@@ -1,5 +1,8 @@
 import 'package:companion/core/api/mock/mock_api_adapter.dart';
+import 'package:companion/features/chats/data/chat_models.dart';
 import 'package:companion/features/chats/data/chats_repository.dart';
+import 'package:companion/features/chats/modals/chat_modals.dart' show pauseUntil;
+import 'package:companion/features/chats/state/chats_state.dart';
 import 'package:companion/features/chats/logic/thread_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:companion/core/api/api_client.dart';
@@ -39,8 +42,40 @@ void main() {
   test('a closed window disables the composer', () async {
     final r = repo();
     final chat = (await r.list()).firstWhere((c) => c.id == 'c9');
-    final view = deriveThreadView(chat: chat, appointment: null, messages: const [], now: DateTime.now(), problems: const ThreadProblems());
+    final view = deriveThreadView(chat: chat, messages: const [], now: DateTime.now(), problems: const ThreadProblems());
     expect(view.footer, ThreadFooter.disabled);
+  });
+
+  test('a draft waiting for staff counts as waiting (B-88)', () async {
+    final c4 = (await repo().list()).firstWhere((c) => c.id == 'c4');
+    expect(c4.draftWaiting, isTrue);
+    expect(c4.needsStaff, isFalse);
+    expect(ChatFilter.waiting.matches(c4), isTrue);
+    expect(ChatFilter.bot.matches(c4), isTrue);
+  });
+
+  test('pause, block and unblock move who answers (B-60)', () async {
+    final r = repo();
+    final until = DateTime.now().add(const Duration(hours: 3));
+    await r.pause('c3', until);
+    var c3 = (await r.list()).firstWhere((c) => c.id == 'c3');
+    expect(c3.control, ChatControl.paused);
+    expect(c3.pausedUntil!.isAtSameMomentAs(until), isTrue);
+    expect(ChatFilter.bot.matches(c3), isFalse);
+    await r.block('c3');
+    c3 = (await r.list()).firstWhere((c) => c.id == 'c3');
+    expect(c3.blocked, isTrue);
+    expect(c3.pausedUntil, isNull);
+    await r.unblock('c3');
+    c3 = (await r.list()).firstWhere((c) => c.id == 'c3');
+    expect(c3.botActive, isTrue);
+  });
+
+  test('the pause lengths count from now; "tomorrow" is 10:00', () {
+    final now = DateTime(2026, 12, 16, 22, 30);
+    expect(pauseUntil('3h', now), DateTime(2026, 12, 17, 1, 30));
+    expect(pauseUntil('tomorrow', now), DateTime(2026, 12, 17, 10));
+    expect(pauseUntil('week', now), DateTime(2026, 12, 23, 22, 30));
   });
 
   test('templates are the approved ones only', () async {

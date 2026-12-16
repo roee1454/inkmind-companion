@@ -7,8 +7,6 @@
   { "method": "PATCH",  "path": "/v1/settings/policy",         "handler": "setup.policyUpdate" },
   { "method": "GET",    "path": "/v1/settings/project-policy", "handler": "setup.projectPolicyGet" },
   { "method": "PATCH",  "path": "/v1/settings/project-policy", "handler": "setup.projectPolicyUpdate" },
-  { "method": "GET",    "path": "/v1/settings/ai",             "handler": "setup.aiGet" },
-  { "method": "PATCH",  "path": "/v1/settings/ai",             "handler": "setup.aiUpdate" },
 
   { "method": "GET",    "path": "/v1/faq",                     "handler": "setup.faqList" },
   { "method": "POST",   "path": "/v1/faq",         "status": 201, "handler": "setup.faqCreate" },

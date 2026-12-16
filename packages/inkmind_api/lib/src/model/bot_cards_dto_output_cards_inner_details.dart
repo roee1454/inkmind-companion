@@ -26,7 +26,15 @@ class BotCardsDtoOutputCardsInnerDetails {
 
     required  this.references,
 
+     this.bigPiece,
+
     required  this.followUpAsked,
+
+     this.slotText,
+
+     this.insistEstimate,
+
+     this.declinedArtists,
   });
 
   @JsonKey(
@@ -79,6 +87,18 @@ class BotCardsDtoOutputCardsInnerDetails {
 
   @JsonKey(
     
+    name: r'bigPiece',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? bigPiece;
+
+
+
+  @JsonKey(
+    
     name: r'followUpAsked',
     required: true,
     includeIfNull: false,
@@ -86,6 +106,42 @@ class BotCardsDtoOutputCardsInnerDetails {
 
 
   final bool followUpAsked;
+
+
+
+  @JsonKey(
+    
+    name: r'slotText',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? slotText;
+
+
+
+  @JsonKey(
+    
+    name: r'insistEstimate',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? insistEstimate;
+
+
+
+  @JsonKey(
+    
+    name: r'declinedArtists',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final List<String>? declinedArtists;
 
 
 
@@ -97,7 +153,11 @@ class BotCardsDtoOutputCardsInnerDetails {
       other.placement == placement &&
       other.size == size &&
       other.references == references &&
-      other.followUpAsked == followUpAsked;
+      other.bigPiece == bigPiece &&
+      other.followUpAsked == followUpAsked &&
+      other.slotText == slotText &&
+      other.insistEstimate == insistEstimate &&
+      other.declinedArtists == declinedArtists;
 
     @override
     int get hashCode =>
@@ -105,7 +165,11 @@ class BotCardsDtoOutputCardsInnerDetails {
         placement.hashCode +
         (size == null ? 0 : size.hashCode) +
         references.hashCode +
-        followUpAsked.hashCode;
+        bigPiece.hashCode +
+        followUpAsked.hashCode +
+        slotText.hashCode +
+        insistEstimate.hashCode +
+        declinedArtists.hashCode;
 
   factory BotCardsDtoOutputCardsInnerDetails.fromJson(Map<String, dynamic> json) => _$BotCardsDtoOutputCardsInnerDetailsFromJson(json);
 

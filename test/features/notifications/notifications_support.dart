@@ -134,7 +134,7 @@ Future<PumpedNotifications> pumpNotifications(
         builder: (_, _) => const Scaffold(body: Text('calendar page')),
       ),
       GoRoute(
-        path: '/settings/bot',
+        path: '/settings/customer-bot',
         builder: (_, _) => const Scaffold(body: Text('bot page')),
       ),
     ],
