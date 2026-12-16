@@ -22,6 +22,7 @@ MessagesPageDtoOutputMessagesInner _$MessagesPageDtoOutputMessagesInnerFromJson(
       'type',
       'body',
       'mediaUrl',
+      'audio',
       'status',
       'timestamp',
       'replyToWamid',
@@ -66,6 +67,12 @@ MessagesPageDtoOutputMessagesInner _$MessagesPageDtoOutputMessagesInnerFromJson(
     ),
     body: $checkedConvert('body', (v) => v as String),
     mediaUrl: $checkedConvert('mediaUrl', (v) => v as String?),
+    audio: $checkedConvert(
+      'audio',
+      (v) => v == null
+          ? null
+          : MessageDtoOutputAudio.fromJson(v as Map<String, dynamic>),
+    ),
     status: $checkedConvert(
       'status',
       (v) => $enumDecodeNullable(
@@ -110,6 +117,7 @@ Map<String, dynamic> _$MessagesPageDtoOutputMessagesInnerToJson(
   'type': _$MessagesPageDtoOutputMessagesInnerTypeEnumEnumMap[instance.type]!,
   'body': instance.body,
   'mediaUrl': instance.mediaUrl,
+  'audio': instance.audio?.toJson(),
   'status':
       _$MessagesPageDtoOutputMessagesInnerStatusEnumEnumMap[instance.status],
   'timestamp': instance.timestamp.toIso8601String(),

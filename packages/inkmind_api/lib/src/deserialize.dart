@@ -77,6 +77,7 @@ import 'package:inkmind_api/src/model/invite_verify_result_dto_output.dart';
 import 'package:inkmind_api/src/model/invite_verify_result_dto_output_staff.dart';
 import 'package:inkmind_api/src/model/mark_lost_dto.dart';
 import 'package:inkmind_api/src/model/message_dto_output.dart';
+import 'package:inkmind_api/src/model/message_dto_output_audio.dart';
 import 'package:inkmind_api/src/model/messages_page_dto_output.dart';
 import 'package:inkmind_api/src/model/messages_page_dto_output_messages_inner.dart';
 import 'package:inkmind_api/src/model/moved_appointment_dto_output.dart';
@@ -326,6 +327,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return MarkLostDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MessageDtoOutput':
           return MessageDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MessageDtoOutputAudio':
+          return MessageDtoOutputAudio.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MessagesPageDtoOutput':
           return MessagesPageDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MessagesPageDtoOutputMessagesInner':

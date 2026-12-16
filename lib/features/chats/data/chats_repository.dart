@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show DioMediaType, MultipartFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:inkmind_api/inkmind_api.dart';
 
@@ -52,6 +53,21 @@ class ChatsRepository {
       (await _actions.conversationActionsControllerSend(
         id: id,
         sendMessageDto: SendMessageDto(body: body, clientId: clientId),
+      )).data!,
+    ),
+  );
+
+  /// Sends a recording as a WhatsApp voice note; the server converts it, so any format the phone records will do.
+  Future<ChatMessage> sendVoice(String id, VoiceClip clip, {String? clientId}) => guard(
+    () async => _messageOf(
+      (await _actions.voiceNotesControllerSend(
+        id: id,
+        file: MultipartFile.fromBytes(
+          clip.audio.bytes,
+          filename: clip.audio.filename,
+          contentType: DioMediaType.parse(clip.audio.mimeType),
+        ),
+        clientId: clientId,
       )).data!,
     ),
   );
@@ -283,6 +299,7 @@ ChatMessage _message(MessagesPageDtoOutputMessagesInner m) => ChatMessage(
   mediaCategory: _categoryOf(m.mediaCategory?.value),
   senderName: m.senderStaffName,
   clientId: m.clientId,
+  audio: _voiceOf(m.audio),
 );
 
 ChatMessage _messageOf(MessageDtoOutput m) => ChatMessage(
@@ -297,7 +314,12 @@ ChatMessage _messageOf(MessageDtoOutput m) => ChatMessage(
   mediaCategory: _categoryOf(m.mediaCategory?.value),
   senderName: m.senderStaffName,
   clientId: m.clientId,
+  audio: _voiceOf(m.audio),
 );
+
+VoiceInfo? _voiceOf(MessageDtoOutputAudio? a) => a == null
+    ? null
+    : VoiceInfo(duration: Duration(milliseconds: a.durationMs), waveform: a.waveform);
 
 DeliveryStatus? _deliveryOf(String? s) => switch (s) {
   'sent' => DeliveryStatus.sent,

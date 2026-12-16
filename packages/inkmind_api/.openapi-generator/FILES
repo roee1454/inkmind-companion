@@ -115,6 +115,7 @@ lib/src/model/invite_verify_result_dto_output.dart
 lib/src/model/invite_verify_result_dto_output_staff.dart
 lib/src/model/mark_lost_dto.dart
 lib/src/model/message_dto_output.dart
+lib/src/model/message_dto_output_audio.dart
 lib/src/model/messages_page_dto_output.dart
 lib/src/model/messages_page_dto_output_messages_inner.dart
 lib/src/model/moved_appointment_dto_output.dart

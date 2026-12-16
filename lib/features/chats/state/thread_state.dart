@@ -260,6 +260,46 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     }
   }
 
+  /// Sends a recording as a voice note, shown at once with a clock like a text (see [send]).
+  Future<void> sendVoice(VoiceClip clip, {String? clientId}) async {
+    final cur = state.value;
+    if (cur == null) return;
+    final key = clientId ?? newClientId();
+    ChatMessage local(DeliveryStatus status, [String? error]) => ChatMessage(
+      id: '${ChatMessage.localIdPrefix}$key',
+      sender: MessageSender.staff,
+      body: '',
+      type: 'audio',
+      timestamp: DateTime.now(),
+      status: status,
+      errorDetail: error,
+      clientId: key,
+      localVoice: clip,
+    );
+    final pending = local(DeliveryStatus.sending);
+    state = AsyncData(
+      cur.copyWith(messages: [...cur.messages, pending], problems: ThreadProblems.none),
+    );
+    try {
+      final sent = await _repo.sendVoice(id, clip, clientId: key);
+      if (!ref.mounted) return;
+      _replace(pending.id, sent);
+      ref
+          .read(chatListProvider.notifier)
+          .patch(
+            id,
+            (c) => c.copyWith(
+              lastMessagePreview: 'הודעה קולית',
+              lastMessageAt: sent.timestamp,
+              lastMessageSender: MessageSender.staff,
+            ),
+          );
+    } on AppError catch (e) {
+      if (!ref.mounted) return;
+      _replace(pending.id, local(DeliveryStatus.failed, e.message));
+    }
+  }
+
   /// Sends a failed message again.
   Future<void> retry(ChatMessage failed) async {
     final cur = state.value;
@@ -272,7 +312,12 @@ class ThreadController extends AsyncNotifier<ThreadState> {
         ],
       ),
     );
-    await send(failed.body, clientId: failed.clientId);
+    final voice = failed.localVoice;
+    if (voice != null) {
+      await sendVoice(voice, clientId: failed.clientId);
+    } else {
+      await send(failed.body, clientId: failed.clientId);
+    }
   }
 
   void _replace(String localId, ChatMessage with_) {

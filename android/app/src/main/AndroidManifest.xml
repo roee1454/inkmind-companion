@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The API is reached over the network; the template only grants this to debug and profile builds. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Staff record WhatsApp voice notes in a conversation. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <!-- Android 13+ asks before an app may show notifications (the app opens the dialog from its own offer). -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- A permanent connection to the server (a foreground service) so notifications arrive with the app in the background or closed. -->

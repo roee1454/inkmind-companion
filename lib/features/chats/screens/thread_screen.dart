@@ -17,6 +17,7 @@ import '../state/bot_draft_state.dart';
 import '../state/thread_state.dart';
 import '../widgets/bot_draft_bar.dart';
 import '../widgets/chat_widgets.dart';
+import '../voice/voice_recorder.dart';
 
 /// One conversation: header, messages, the "what needs you" card and the composer.
 class ThreadScreen extends ConsumerWidget {
@@ -214,6 +215,8 @@ class _Body extends ConsumerWidget {
               ComposerBar(
                 onSend: t.send,
                 hint: view.footerHint,
+                voice: ref.watch(voiceCaptureProvider),
+                onVoice: t.sendVoice,
                 onAttach: () => AppToast.show(
                   context,
                   'שליחת קבצים תתווסף בהמשך',
@@ -225,6 +228,8 @@ class _Body extends ConsumerWidget {
           ThreadFooter.composerOnly => ComposerBar(
             onSend: t.send,
             hint: view.footerHint,
+            voice: ref.watch(voiceCaptureProvider),
+            onVoice: t.sendVoice,
           ),
           ThreadFooter.disabled => ComposerBar(
             onSend: (_) {},
