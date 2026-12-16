@@ -1,6 +1,6 @@
 name: ci
-# Every push to main: analyze + test, then build web and the APK in parallel,
-# then publish both (web to the `web-dev` branch that Dokploy serves, APK to app-dev and a GitHub Release).
+# Every push to main: analyze + test, build web and the APK in parallel with it,
+# then publish both once everything needed passed (web to the `web-dev` branch that Dokploy serves, APK to app-dev and a GitHub Release).
 on:
   push:
     branches: [main]
@@ -29,7 +29,6 @@ jobs:
       - run: flutter test
 
   web:
-    needs: check
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -47,7 +46,6 @@ jobs:
           if-no-files-found: error
 
   apk:
-    needs: check
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -56,6 +54,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      # Caches Gradle dependencies and the wrapper between runs (the APK build was ~9 minutes cold).
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -86,9 +88,10 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: [web, apk]
+    needs: [check, web, apk]
+    # web and apk build in parallel with check; nothing is published unless check passed.
     # The web app deploys even when the APK build fails; the APK is added when it built.
-    if: always() && needs.web.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: always() && needs.check.result == 'success' && needs.web.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       contents: write
