@@ -423,6 +423,7 @@ class MockDataset {
           'mediaCategory': null,
           'whatsappMessageId': 'wamid.$chatId-$m',
           'appointmentId': null,
+          'clientId': null,
         },
     ];
     out['conversations/messages/$chatId.json'] = {'messages': messages, 'hasMore': false};

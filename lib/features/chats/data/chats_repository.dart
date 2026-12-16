@@ -46,11 +46,12 @@ class ChatsRepository {
   Future<void> markSeen(String id) =>
       guard(() async => _chats.conversationsControllerSeen(id: id));
 
-  Future<ChatMessage> send(String id, String body) => guard(
+  /// [clientId] makes the send safe to repeat: the server answers a second one with the message it already sent.
+  Future<ChatMessage> send(String id, String body, {String? clientId}) => guard(
     () async => _messageOf(
       (await _actions.conversationActionsControllerSend(
         id: id,
-        sendMessageDto: SendMessageDto(body: body),
+        sendMessageDto: SendMessageDto(body: body, clientId: clientId),
       )).data!,
     ),
   );
@@ -281,6 +282,7 @@ ChatMessage _message(MessagesPageDtoOutputMessagesInner m) => ChatMessage(
   errorDetail: m.errorDetail,
   mediaCategory: _categoryOf(m.mediaCategory?.value),
   senderName: m.senderStaffName,
+  clientId: m.clientId,
 );
 
 ChatMessage _messageOf(MessageDtoOutput m) => ChatMessage(
@@ -294,6 +296,7 @@ ChatMessage _messageOf(MessageDtoOutput m) => ChatMessage(
   errorDetail: m.errorDetail,
   mediaCategory: _categoryOf(m.mediaCategory?.value),
   senderName: m.senderStaffName,
+  clientId: m.clientId,
 );
 
 DeliveryStatus? _deliveryOf(String? s) => switch (s) {

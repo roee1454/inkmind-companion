@@ -21,20 +21,24 @@ List<ChatMessage> mergeThreadPage(
   final newer = current.where(
     (m) => !m.local && !inPage.contains(m.id) && m.timestamp.isAfter(last),
   );
-  final locals = current.where(
-    (m) => m.local && !(m.sending && _arrived(m, page)),
-  );
+  final locals = current.where((m) => m.local && !_arrived(m, page));
   return [...older, ...page, ...newer, ...locals];
 }
 
-bool _arrived(ChatMessage local, List<ChatMessage> page) => page.any(
-  (m) =>
+bool _arrived(ChatMessage local, List<ChatMessage> page) =>
+    page.any((m) => _copyOf(m, local));
+
+/// The server's message is the copy of this device's send: the same client id, or (from a server that keeps none) the
+/// same text from staff, not older than the send.
+bool _copyOf(ChatMessage m, ChatMessage local) {
+  if (m.clientId != null) return m.clientId == local.clientId;
+  return local.sending &&
       m.sender == MessageSender.staff &&
       m.body == local.body &&
       !m.timestamp.isBefore(
         local.timestamp.subtract(const Duration(minutes: 2)),
-      ),
-);
+      );
+}
 
 /// Swaps a local message for the server's copy; when a reload already brought that copy, the local one just goes.
 List<ChatMessage> replaceLocal(
@@ -55,7 +59,7 @@ List<ChatMessage> upsertMessage(List<ChatMessage> current, ChatMessage message) 
   if (current.any((m) => m.id == message.id)) {
     return [for (final m in current) m.id == message.id ? message : m];
   }
-  final local = current.where((m) => m.sending && _arrived(m, [message])).firstOrNull;
+  final local = current.where((m) => m.local && _copyOf(message, m)).firstOrNull;
   if (local != null) {
     return [for (final m in current) identical(m, local) ? message : m];
   }

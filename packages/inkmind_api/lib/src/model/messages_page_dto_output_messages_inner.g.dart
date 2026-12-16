@@ -30,6 +30,7 @@ MessagesPageDtoOutputMessagesInner _$MessagesPageDtoOutputMessagesInnerFromJson(
       'mediaCategory',
       'whatsappMessageId',
       'appointmentId',
+      'clientId',
     ],
   );
   final val = MessagesPageDtoOutputMessagesInner(
@@ -89,6 +90,7 @@ MessagesPageDtoOutputMessagesInner _$MessagesPageDtoOutputMessagesInnerFromJson(
     ),
     whatsappMessageId: $checkedConvert('whatsappMessageId', (v) => v as String),
     appointmentId: $checkedConvert('appointmentId', (v) => v as String?),
+    clientId: $checkedConvert('clientId', (v) => v as String?),
   );
   return val;
 });
@@ -119,6 +121,7 @@ Map<String, dynamic> _$MessagesPageDtoOutputMessagesInnerToJson(
           .mediaCategory],
   'whatsappMessageId': instance.whatsappMessageId,
   'appointmentId': instance.appointmentId,
+  'clientId': instance.clientId,
 };
 
 const _$MessagesPageDtoOutputMessagesInnerDirectionEnumEnumMap = {

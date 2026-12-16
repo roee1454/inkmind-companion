@@ -41,6 +41,17 @@ void main() {
     expect((await r.list()).firstWhere((c) => c.id == 'c3').status.name, 'staffHandling');
   });
 
+  test('a send repeated with its client id is stored once (BC-068)', () async {
+    final r = repo();
+    await r.takeOver('c3');
+    final before = (await r.messages('c3')).messages.length;
+    final a = await r.send('c3', 'שוב', clientId: 'id-1');
+    final b = await r.send('c3', 'שוב', clientId: 'id-1');
+    expect(b.id, a.id);
+    expect(a.clientId, 'id-1');
+    expect((await r.messages('c3')).messages.length, before + 1);
+  });
+
   test('a closed window disables the composer', () async {
     final r = repo();
     final chat = (await r.list()).firstWhere((c) => c.id == 'c9');
