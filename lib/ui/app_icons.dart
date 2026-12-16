@@ -48,6 +48,10 @@ abstract final class AppIcons {
   static const IconData userBlock = Icons.block_rounded;
   static const IconData users = Icons.group_outlined;
   static const IconData wallet = Icons.account_balance_wallet_outlined;
+  static const IconData price = Icons.sell_outlined;
+  static const IconData health = Icons.favorite_border_rounded;
+  static const IconData deposit = Icons.currency_exchange_rounded;
+  static const IconData decisions = Icons.inbox_outlined;
 
   /// The "go forward" chevron: points left in right-to-left layouts.
   static IconData forward(BuildContext context) =>

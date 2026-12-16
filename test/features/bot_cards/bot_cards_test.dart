@@ -2,7 +2,10 @@ import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/features/bot_cards/data/bot_card_models.dart';
 import 'package:companion/features/bot_cards/data/bot_cards_repository.dart';
 import 'package:companion/features/bot_cards/logic/bot_card_format.dart';
-import 'package:companion/features/bot_cards/screens/bot_cards_screen.dart';
+import 'package:companion/features/bot_cards/logic/decisions.dart';
+import 'package:companion/features/bot_cards/screens/decisions_screen.dart';
+import 'package:companion/features/chats/data/chat_models.dart';
+import 'package:companion/features/chats/state/chats_state.dart';
 import 'package:companion/features/bot_cards/widgets/thread_bot_cards.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
@@ -118,16 +121,56 @@ BotCard settlementCard() => BotCard(
   amount: 400,
 );
 
-Future<void> pumpCards(WidgetTester tester, FakeBotCardsRepository repo) async {
+/// The inbox's conversations, fixed: the decisions page reads handovers and drafts from them.
+class FakeChatList extends ChatListController {
+  FakeChatList(this.chats);
+  final List<ChatSummary> chats;
+
+  @override
+  Future<ChatListState> build() async => ChatListState(chats: chats);
+
+  @override
+  Future<void> refresh() async {}
+}
+
+ChatSummary chat(String id, {bool handover = false, bool draft = false, String? reason}) => ChatSummary(
+  id: id,
+  customerId: 'cu-$id',
+  customerName: 'לקוח $id',
+  customerPhone: '050-000000$id',
+  status: handover ? ChatStatus.escalated : ChatStatus.botActive,
+  control: handover ? ChatControl.staff : ChatControl.bot,
+  lastMessagePreview: 'הודעה אחרונה',
+  unreadCount: 0,
+  staffCallReason: reason,
+  lastMessageAt: DateTime.now().subtract(const Duration(minutes: 20)),
+  draftWaiting: draft,
+);
+
+Future<void> pumpCards(WidgetTester tester, FakeBotCardsRepository repo, {List<ChatSummary> chats = const [], String at = '/chats/decisions'}) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final container = ProviderContainer(overrides: [botCardsRepositoryProvider.overrideWithValue(repo)]);
+  final container = ProviderContainer(
+    overrides: [botCardsRepositoryProvider.overrideWithValue(repo), chatListProvider.overrideWith(() => FakeChatList(chats))],
+  );
   addTearDown(container.dispose);
   final router = GoRouter(
-    initialLocation: '/bot-cards',
+    initialLocation: at,
     routes: [
-      GoRoute(path: '/bot-cards', builder: (_, _) => const BotCardsScreen()),
+      GoRoute(path: '/chats/decisions', builder: (_, _) => const DecisionsScreen()),
+      GoRoute(
+        path: '/thread/:id',
+        builder: (_, s) => Scaffold(
+          body: Column(
+            children: [
+              const Spacer(),
+              ThreadBotCards(conversationId: s.pathParameters['id']!, customerId: 'none'),
+            ],
+          ),
+        ),
+      ),
+      GoRoute(path: '/chats/:id', builder: (_, s) => Text('chat ${s.pathParameters['id']}')),
       GoRoute(path: '/customers/:id', builder: (_, s) => Text('customer ${s.pathParameters['id']}')),
     ],
   );
@@ -178,26 +221,81 @@ void main() {
   });
 
   group('the list', () {
-    testWidgets('shows each card with the buttons the server offers for it', (tester) async {
+    testWidgets('a row per card: who, what is asked, the facts, the primary action and one quiet one', (tester) async {
       await pumpCards(tester, FakeBotCardsRepository([estimateCard(), approvalCard(), proofCard(), healthCard()]));
       expect(find.text('נועה לוי'), findsOneWidget);
-      expect(find.text('הערכת מחיר'), findsOneWidget);
-      expect(find.text('פרח לוטוס עדין'), findsOneWidget);
-      expect(find.text('6 ס״מ'), findsOneWidget);
+      expect(find.text('מחכה להערכת מחיר'), findsOneWidget);
+      expect(find.text('פרח לוטוס עדין · שורש כף היד · 6 ס״מ · 2 תמונות'), findsOneWidget);
       expect(button('לשלוח הערכה'), findsOneWidget);
       expect(button('צריך ייעוץ קודם'), findsOneWidget);
-      expect(button('לא לקחת את העבודה'), findsOneWidget);
+      // Turning something down lives in the card, never one tap away on the list.
+      expect(button('לא לקחת את העבודה'), findsNothing);
+      expect(button('לדחות את המועד'), findsNothing);
       expect(button('להציע מועד אחר'), findsOneWidget);
       expect(find.textContaining('עם מאיה'), findsOneWidget);
       expect(find.textContaining('₪300'), findsOneWidget);
       expect(button('לאשר תשלום'), findsOneWidget);
       expect(button('אדבר איתו/ה'), findsOneWidget);
-      expect(find.textContaining('בהצהרה יש תשובה שדורשת תשומת לב'), findsOneWidget);
+      expect(find.text('יש בהצהרה משהו לבדוק'), findsOneWidget);
+    });
+
+    testWidgets('the card opens whole, with every action and the way to the conversation', (tester) async {
+      await pumpCards(tester, FakeBotCardsRepository([settlementCard()]));
+      await tester.tap(find.text('אורי שחר'));
+      await settleCards(tester);
+      Finder inSheet(String label) => find.descendant(of: find.byType(BottomSheet), matching: button(label));
+      expect(inSheet('זיכוי לתור הבא'), findsOneWidget);
+      expect(inSheet('להחזיר את המקדמה'), findsOneWidget);
+      expect(inSheet('המקדמה לא מוחזרת'), findsOneWidget);
+      await tester.tap(button('לשיחה עם אורי שחר'));
+      await settleCards(tester);
+      expect(find.text('chat c5'), findsOneWidget);
+    });
+
+    testWidgets('a handover and a draft are decisions too, and open their conversation', (tester) async {
+      await pumpCards(tester, FakeBotCardsRepository([estimateCard()]), chats: [chat('7', draft: true), chat('8', handover: true, reason: 'complaint')]);
+      // The customer who waits for a human comes first.
+      expect(tester.getTopLeft(find.text('לקוח 8')).dy, lessThan(tester.getTopLeft(find.text('נועה לוי')).dy));
+      expect(find.text('תלונה'), findsOneWidget);
+      expect(find.text('טיוטה של הבוט מחכה לאישור'), findsOneWidget);
+      await tester.tap(button('לשיחה'));
+      await settleCards(tester);
+      expect(find.text('chat 8'), findsOneWidget);
+    });
+
+    testWidgets('a chip per type narrows the list, with its count', (tester) async {
+      await pumpCards(tester, FakeBotCardsRepository([estimateCard(), approvalCard(), proofCard()]), chats: [chat('8', handover: true)]);
+      expect(find.text('הכל 4'), findsOneWidget);
+      expect(find.text('הצהרה 1'), findsNothing);
+      await tester.ensureVisible(find.text('תשלום 1'));
+      await tester.tap(find.text('תשלום 1'));
+      await settleCards(tester);
+      expect(find.text('שירה בר'), findsOneWidget);
+      expect(find.text('נועה לוי'), findsNothing);
+      expect(find.text('לקוח 8'), findsNothing);
+      await tester.ensureVisible(find.text('הכל 4'));
+      await tester.tap(find.text('הכל 4'));
+      await settleCards(tester);
+      expect(find.text('נועה לוי'), findsOneWidget);
     });
 
     testWidgets('says so when nothing waits', (tester) async {
       await pumpCards(tester, FakeBotCardsRepository([]));
-      expect(find.text('אין כרטיסים פתוחים'), findsOneWidget);
+      expect(find.text('אין החלטות פתוחות'), findsOneWidget);
+    });
+  });
+
+  group('the decisions (pure)', () {
+    test('a handover first, then the rest oldest first; a closed conversation is left out', () {
+      final now = DateTime.now();
+      final closed = ChatSummary(
+        id: 'x', customerId: 'cx', customerName: 'x', customerPhone: '', status: ChatStatus.closed,
+        lastMessagePreview: '', unreadCount: 0, draftWaiting: true,
+      );
+      final list = decisionsOf(cards: [estimateCard(), proofCard()], chats: [chat('1', draft: true), chat('2', handover: true), closed], now: now);
+      expect(list.first.type, DecisionType.call);
+      expect(list.map((d) => d.type), containsAll([DecisionType.draft, DecisionType.estimate, DecisionType.proof]));
+      expect(list, hasLength(4));
     });
   });
 
@@ -205,10 +303,8 @@ void main() {
     testWidgets('shows the deposit and its three choices, and crediting asks first', (tester) async {
       final repo = FakeBotCardsRepository([settlementCard()]);
       await pumpCards(tester, repo);
-      expect(find.text('הסדרת מקדמה'), findsOneWidget);
+      expect(find.text('תור בוטל, מה עושים במקדמה?'), findsOneWidget);
       expect(find.textContaining('₪400'), findsOneWidget);
-      expect(button('להחזיר את המקדמה'), findsOneWidget);
-      expect(button('המקדמה לא מוחזרת'), findsOneWidget);
       await tester.tap(button('זיכוי לתור הבא'));
       await settleCards(tester);
       expect(find.textContaining('זיכוי לתור הבא של הלקוח'), findsOneWidget);
@@ -243,6 +339,32 @@ void main() {
     });
   });
 
+  group('the strip above the composer', () {
+    testWidgets('one line per card with the primary action; the arrow opens the whole card, without the way to the chat', (tester) async {
+      final other = BotCard(
+        kind: BotCardKind.proof,
+        entityId: 'd9',
+        customerId: 'u5',
+        conversationId: 'c5',
+        customerName: 'אורי שחר',
+        since: _since,
+        actions: const [BotCardAction.verify, BotCardAction.reject, BotCardAction.unrelated],
+        amount: 250,
+      );
+      await pumpCards(tester, FakeBotCardsRepository([settlementCard(), other]), at: '/thread/c5');
+      expect(find.text('2 החלטות מחכות'), findsOneWidget);
+      expect(find.text('תור בוטל, מה עושים במקדמה?'), findsOneWidget);
+      expect(button('זיכוי לתור הבא'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('החלטה 2 מתוך 2'));
+      await settleCards(tester);
+      expect(find.text('שלח/ה אישור תשלום'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('כל הפרטים והאפשרויות'));
+      await settleCards(tester);
+      expect(button('לא קשור לתשלום'), findsOneWidget);
+      expect(find.textContaining('לשיחה עם'), findsNothing);
+    });
+  });
+
   group('deciding', () {
     testWidgets('an estimate needs a range, then goes out with the minutes and sessions, and the card leaves', (tester) async {
       final repo = FakeBotCardsRepository([estimateCard()]);
@@ -261,7 +383,7 @@ void main() {
       await settleCards(tester);
       expect(repo.calls, ['estimate/r1 {action: estimate, estimate: {priceMin: 800, priceMax: 1200, durationMinutes: 180, sessions: 2}}']);
       expect(find.text('נועה לוי'), findsNothing);
-      expect(find.text('אין כרטיסים פתוחים'), findsOneWidget);
+      expect(find.text('אין החלטות פתוחות'), findsOneWidget);
     });
 
     testWidgets('a maximum below the minimum cannot be sent', (tester) async {
@@ -291,6 +413,8 @@ void main() {
     testWidgets('a slot turned down for "other" needs the words for the customer', (tester) async {
       final repo = FakeBotCardsRepository([approvalCard()]);
       await pumpCards(tester, repo);
+      await tester.tap(find.text('דן כהן'));
+      await settleCards(tester);
       await tester.tap(button('לדחות את המועד'));
       await settleCards(tester);
       await tester.tap(find.text('סיבה אחרת (אכתוב ללקוח)'));
@@ -306,6 +430,8 @@ void main() {
     testWidgets('a fixed reason goes out without text', (tester) async {
       final repo = FakeBotCardsRepository([approvalCard()]);
       await pumpCards(tester, repo);
+      await tester.tap(find.text('דן כהן'));
+      await settleCards(tester);
       await tester.tap(button('לדחות את המועד'));
       await settleCards(tester);
       await tester.tap(find.text('המועד כבר שמור'));
@@ -336,9 +462,11 @@ void main() {
       expect(find.text('שירה בר'), findsNothing);
     });
 
-    testWidgets('the customer name opens the customer', (tester) async {
+    testWidgets('the customer at the top of the card opens the customer', (tester) async {
       await pumpCards(tester, FakeBotCardsRepository([estimateCard()]));
       await tester.tap(find.text('נועה לוי'));
+      await settleCards(tester);
+      await tester.tap(find.text('נועה לוי').last);
       await settleCards(tester);
       expect(find.text('customer u1'), findsOneWidget);
     });
