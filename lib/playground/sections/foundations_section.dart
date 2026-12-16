@@ -24,7 +24,7 @@ class FoundationsSection extends StatelessWidget {
               children: [for (final e in group.value) _Swatch(token: e.$1, color: e.$2)],
             ),
           ),
-        PlayDemo(label: 'טיפוגרפיה · Playpen Sans Hebrew', child: _TypeScale()),
+        PlayDemo(label: 'טיפוגרפיה · Secular One + Heebo', child: _TypeScale()),
         const PlayDemo(label: 'ריווח', child: _SpacingScale()),
         const PlayDemo(label: 'רדיוס פינות', child: _RadiusScale()),
       ],

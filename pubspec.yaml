@@ -82,9 +82,12 @@ flutter:
   uses-material-design: true
 
   fonts:
-    - family: PlaypenSansHebrew
+    - family: Heebo
       fonts:
-        - asset: assets/fonts/PlaypenSansHebrew.ttf
+        - asset: assets/fonts/Heebo.ttf
+    - family: SecularOne
+      fonts:
+        - asset: assets/fonts/SecularOne.ttf
 
   assets:
     - assets/mock/
