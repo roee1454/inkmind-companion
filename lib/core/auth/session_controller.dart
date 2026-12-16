@@ -5,6 +5,8 @@ import '../api/api_providers.dart';
 import '../api/session_tokens.dart';
 import '../errors/app_error.dart';
 import 'auth_repository.dart';
+import '../../app/theme_mode.dart' show themePrefsProvider;
+import '../../features/auth/state/biometric_offer.dart';
 import 'passkeys/passkey_service.dart';
 import 'session.dart';
 import 'token_store.dart';
@@ -59,8 +61,25 @@ class SessionController extends Notifier<SessionState> {
     }
   }
 
-  Future<void> signInWithCode({required String email, required String code}) async =>
-      adopt(await _auth.verifyCode(email: email, code: code));
+  Future<void> signInWithCode({required String email, required String code}) async {
+    final session = await _auth.verifyCode(email: email, code: code);
+    // A member who signs in with the mail code and has no passkey yet is offered Face ID or a fingerprint, unless they
+    // said "not now" on this device. Asked before the session is adopted, so the router shows the page in the same step.
+    if (await _shouldOfferBiometric(session)) ref.read(biometricOfferPendingProvider.notifier).offer();
+    await adopt(session);
+  }
+
+  Future<bool> _shouldOfferBiometric(AuthSession session) async {
+    try {
+      if (ref.read(themePrefsProvider)?.getBool(biometricOfferDismissedKey) ?? false) return false;
+      if (!await ref.read(passkeySupportedProvider.future)) return false;
+      _tokens.accessToken = session.accessToken;
+      return (await ref.read(passkeyRepositoryProvider).list()).isEmpty;
+    } on Object {
+      // The offer is a courtesy: never let it stand in the way of signing in.
+      return false;
+    }
+  }
 
   /// Signs in with a passkey (Face ID, a fingerprint or the screen lock). Throws when the person cancels.
   Future<void> signInWithPasskey() async => adopt(await ref.read(passkeyServiceProvider).signIn());

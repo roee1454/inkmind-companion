@@ -1,3 +1,4 @@
+import 'package:companion/core/auth/passkeys/passkey_repository.dart' show Passkey;
 import 'dart:async';
 import 'dart:ui' show Size;
 
@@ -384,6 +385,49 @@ void main() {
     testWidgets('a device that cannot do it is not asked', (tester) async {
       final app = await setUpOwner(tester, FakePasskeys(supported: false));
       expect(app.location, '/onboarding');
+    });
+
+    Future<TestApp> signInWithMailCode(WidgetTester tester, FakePasskeys passkeys) async {
+      final app = TestApp(auth: FakeAuthRepository(), passkeys: passkeys);
+      await app.pump(tester);
+      await type(tester, 'אימייל', 'dana@studio.com');
+      await tester.tap(button('שליחת קוד'));
+      await settle(tester);
+      await typeCode(tester, '042917');
+      await settle(tester);
+      await settle(tester);
+      return app;
+    }
+
+    testWidgets('an existing member with no passkey is offered it after the mail code', (tester) async {
+      final passkeys = FakePasskeys();
+      final app = await signInWithMailCode(tester, passkeys);
+      expect(app.location, '/biometric');
+      await tester.tap(button('הפעלת ${biometricName()}'));
+      await settle(tester);
+      expect(passkeys.created, 1);
+      expect(app.location, '/chats');
+    });
+
+    testWidgets('an existing member who already has a passkey is not asked', (tester) async {
+      final passkey = Passkey(id: 'p0', deviceName: 'iPhone', backedUp: true, createdAt: DateTime(2026, 12, 16), lastUsedAt: null);
+      final app = await signInWithMailCode(tester, FakePasskeys(passkeys: [passkey]));
+      expect(app.location, '/chats');
+    });
+
+    testWidgets('"not now" after the mail code goes on to the app', (tester) async {
+      final passkeys = FakePasskeys();
+      final app = await signInWithMailCode(tester, passkeys);
+      await tester.tap(button('לא עכשיו'));
+      await settle(tester);
+      expect(passkeys.created, 0);
+      expect(app.location, '/chats');
+    });
+
+    testWidgets('a failing passkey list does not stop the sign-in', (tester) async {
+      final passkeys = FakePasskeys()..failList = true;
+      final app = await signInWithMailCode(tester, passkeys);
+      expect(app.location, '/chats');
     });
 
     testWidgets('login shows the biometric button when the device supports it and signs in with it', (tester) async {
