@@ -1,10 +1,10 @@
 import 'dart:ui' as ui;
 import 'dart:typed_data';
 
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/chat_models.dart';
+import 'pick/system_files_io.dart' if (dart.library.js_interop) 'pick/system_files_web.dart';
 import 'shrink/picture_shrink_io.dart' if (dart.library.js_interop) 'shrink/picture_shrink_web.dart';
 
 /// The largest file the server sends (BC-069); a bigger one is refused here, before it uploads.
@@ -17,8 +17,9 @@ const _quality = 85;
 
 /// Opens the system picker. A seam, so widget tests pick without a platform.
 abstract interface class AttachmentPicker {
-  /// The files picked, in order; empty when the person cancelled.
-  Future<List<PickedAttachment>> pick();
+  /// The files picked, in order; empty when the person cancelled. [anchor] is the paperclip on screen, where the
+  /// browser's menu should open from.
+  Future<List<PickedAttachment>> pick({ui.Rect? anchor});
 }
 
 /// The phone's own picker, with no menu of ours before it: on an iPhone it offers the photo library, the camera and
@@ -27,9 +28,9 @@ class SystemAttachmentPicker implements AttachmentPicker {
   const SystemAttachmentPicker();
 
   @override
-  Future<List<PickedAttachment>> pick() async {
-    final files = await FilePicker.pickFiles(compressionQuality: _quality);
-    return [for (final f in files) await _describe(await f.readAsBytes(), f.name)];
+  Future<List<PickedAttachment>> pick({ui.Rect? anchor}) async {
+    final files = await pickSystemFiles(anchor: anchor, quality: _quality);
+    return [for (final f in files) await _describe(f.bytes, f.name)];
   }
 }
 
