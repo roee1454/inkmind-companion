@@ -99,6 +99,16 @@ void main() {
       );
       expect(out.map((m) => m.id), ['srv-9']);
     });
+
+    test('a send that failed stays, marked failed, in its place', () {
+      final out = replaceLocal(
+        [msg('c', 3), msg('local-1', 5, status: DeliveryStatus.sending)],
+        'local-1',
+        msg('local-1', 5, status: DeliveryStatus.failed),
+      );
+      expect(out.map((m) => m.id), ['c', 'local-1']);
+      expect(out.last.status, DeliveryStatus.failed);
+    });
   });
 
   group('upsertMessage', () {
