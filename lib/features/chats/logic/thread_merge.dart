@@ -48,3 +48,23 @@ List<ChatMessage> replaceLocal(
       if (m.id != localId) m else if (!already) replacement,
   ];
 }
+
+/// Puts one message the live stream sent into the thread: it replaces its older copy, or the local send it is the
+/// server's copy of, or goes in by time.
+List<ChatMessage> upsertMessage(List<ChatMessage> current, ChatMessage message) {
+  if (current.any((m) => m.id == message.id)) {
+    return [for (final m in current) m.id == message.id ? message : m];
+  }
+  final local = current.where((m) => m.sending && _arrived(m, [message])).firstOrNull;
+  if (local != null) {
+    return [for (final m in current) identical(m, local) ? message : m];
+  }
+  final settled = current.where((m) => !m.local).toList();
+  final at = settled.indexWhere((m) => m.timestamp.isAfter(message.timestamp));
+  if (at >= 0) {
+    settled.insert(at, message);
+  } else {
+    settled.add(message);
+  }
+  return [...settled, ...current.where((m) => m.local)];
+}

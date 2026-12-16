@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_error.dart';
-import '../../../core/live/live_events.dart';
+import '../../../core/live/live_stream.dart';
 import '../../bot_cards/state/bot_cards_state.dart';
 import '../data/chat_models.dart';
 import '../data/chats_repository.dart';
@@ -41,27 +41,47 @@ final chatListProvider =
     );
 
 class ChatListController extends AsyncNotifier<ChatListState> {
-  Timer? _timer;
-
   @override
   Future<ChatListState> build() async {
-    ref.onDispose(() => _timer?.cancel());
+    // Rows arrive whole on the live stream; the list loads again only when the stream cannot say what changed.
+    final sub = ref.read(liveStreamProvider).frames.listen(_onLive);
+    ref.onDispose(sub.cancel);
     final first = await ref.read(chatsRepositoryProvider).list();
-    // The stream makes the list live; the slow timer is only the net under it.
-    _timer = Timer.periodic(const Duration(seconds: 60), (_) => refresh());
-    ref.onDispose(
-      listenToLiveEvents(
-        ref.read(liveEventsProvider),
-        matches: (e) => const {
-          'message.created',
-          'message.updated',
-          'conversation.updated',
-          LiveEvent.reconnected,
-        }.contains(e.type),
-        onChange: refresh,
-      ),
-    );
     return ChatListState(chats: _sorted(first));
+  }
+
+  void _onLive(LiveFrame frame) {
+    switch (frame) {
+      case LiveReset():
+        unawaited(refresh());
+      case LiveChanges(:final changes):
+        final rows = [
+          for (final c in changes)
+            if (c.entity == 'conversation') c,
+        ];
+        if (rows.isEmpty) return;
+        try {
+          _apply(rows);
+        } on Object {
+          // A row this version cannot read (a newer server): load the list the slow way.
+          unawaited(refresh());
+        }
+    }
+  }
+
+  void _apply(List<LiveChange> rows) {
+    final cur = state.value;
+    if (cur == null) return;
+    final byId = {for (final c in cur.chats) c.id: c};
+    for (final r in rows) {
+      final data = r.data;
+      if (r.deleted) {
+        byId.remove(r.id);
+      } else if (data != null) {
+        byId[r.id] = chatSummaryFromJson(data);
+      }
+    }
+    state = AsyncData(ChatListState(chats: _sorted(byId.values.toList())));
   }
 
   static List<ChatSummary> _sorted(List<ChatSummary> l) => [...l]
