@@ -7,9 +7,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
 import '../../../ui/ui.dart';
+import 'browser_capture_io.dart' if (dart.library.js_interop) 'browser_capture_web.dart';
 
-/// The phone's or browser's microphone through the `record` plugin. Records AAC where the platform can (every phone,
-/// Safari), else Opus (Chrome, Firefox); the server turns either into a WhatsApp voice note.
+/// The phone's microphone through the `record` plugin. Records AAC where the platform can, else Opus; the server turns
+/// either into a WhatsApp voice note. The browser uses its own capture (browser_capture_web.dart).
 class RecordVoiceCapture implements VoiceCapture {
   final AudioRecorder _recorder = AudioRecorder();
   final StreamController<double> _levels = StreamController.broadcast();
@@ -70,8 +71,14 @@ class RecordVoiceCapture implements VoiceCapture {
   String _mime() => _encoder == AudioEncoder.aacLc ? 'audio/mp4' : (kIsWeb ? 'audio/webm' : 'audio/ogg');
 }
 
-/// The microphone of the open conversation; released when it closes.
+/// The microphone of the open conversation; released when it closes. In the browser the microphone itself stays open
+/// between recordings, so Safari does not ask for it on every press.
 final voiceCaptureProvider = Provider.autoDispose<VoiceCapture>((ref) {
+  final browser = browserVoiceCapture();
+  if (browser != null) {
+    ref.onDispose(() => unawaited(browser.cancel()));
+    return browser;
+  }
   final capture = RecordVoiceCapture();
   ref.onDispose(capture.dispose);
   return capture;
