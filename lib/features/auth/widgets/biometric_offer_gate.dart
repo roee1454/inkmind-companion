@@ -126,7 +126,7 @@ class BiometricOfferBody extends StatelessWidget {
         ),
         const SizedBox(height: Space.lg),
         const _Reason(icon: AppIcons.bolt, text: 'כניסה בנגיעה אחת, בלי קוד במייל'),
-        const _Reason(icon: AppIcons.lock, text: 'הזיהוי נשאר במכשיר, השרת לא רואה את הפנים או טביעת האצבע'),
+        const _Reason(icon: AppIcons.lock, text: 'הזיהוי נשאר במכשיר, אף גורם צד שלישי לא רואה את הפנים שלכם'),
         const SizedBox(height: Space.xs),
         Text(
           'אפשר לכבות בכל רגע בהגדרות, תחת הרשאות.',
