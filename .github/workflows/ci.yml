@@ -1,6 +1,6 @@
 name: ci
-# Every push to main: analyze + test, then build web and the APK in parallel,
-# then publish both (web to the `web-dev` branch that Dokploy serves, APK to app-dev and a GitHub Release).
+# Every push to main: analyze + test, build web and the APK in parallel with it,
+# then publish web and the APK independently (web to the `web-dev` branch that Dokploy serves, APK to app-dev and a GitHub Release).
 on:
   push:
     branches: [main]
@@ -29,7 +29,6 @@ jobs:
       - run: flutter test
 
   web:
-    needs: check
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -47,7 +46,6 @@ jobs:
           if-no-files-found: error
 
   apk:
-    needs: check
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -56,6 +54,10 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      # Caches Gradle dependencies and the wrapper between runs (the APK build was ~9 minutes cold).
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
@@ -85,11 +87,15 @@ jobs:
           path: companion-dev.apk
           if-no-files-found: error
 
-  publish:
-    needs: [web, apk]
-    # The web app deploys even when the APK build fails; the APK is added when it built.
-    if: always() && needs.web.result == 'success' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+  # Web and APK publish separately: the web app never waits for the (slow) APK build.
+  # Both rewrite the single-commit web-dev branch, so they run one at a time, and each keeps what the other put there.
+  publish-web:
+    needs: [check, web]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    concurrency:
+      group: publish-web-dev
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
@@ -97,14 +103,12 @@ jobs:
         with:
           name: web
           path: site
-      - uses: actions/download-artifact@v4
-        if: needs.apk.result == 'success'
-        with:
-          name: apk
-          path: apk
-      - name: Put the APK on the web app so it has a public, stable URL
-        if: needs.apk.result == 'success'
-        run: mkdir -p site/download && cp apk/companion-dev.apk site/download/companion-dev.apk
+      - name: Keep the APK that is already published
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p site/download
+          gh release download dev-latest --repo "$GITHUB_REPOSITORY" --pattern companion-dev.apk --dir site/download || echo "no APK published yet"
       - name: Publish the site to the web-dev branch (Dokploy serves it)
         working-directory: site
         run: |
@@ -112,10 +116,24 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "build: Companion web + APK from main ${GITHUB_SHA::7}, API ${API_BASE_URL}"
+          git commit -q -m "build: Companion web from main ${GITHUB_SHA::7}, API ${API_BASE_URL}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" web-dev
+
+  publish-apk:
+    needs: [check, apk]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: publish-web-dev
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk
+          path: apk
       - name: Move the dev-latest release to this build
-        if: needs.apk.result == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -123,3 +141,13 @@ jobs:
           gh release create dev-latest apk/companion-dev.apk --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --prerelease --title "Dev build (main ${GITHUB_SHA::7})" \
             --notes "Dev APK built from main ${GITHUB_SHA}. Also at ${APP_DEV_URL}/download/companion-dev.apk"
+      - name: Put the APK on the served web app (public, stable URL)
+        run: |
+          git clone -q --depth 1 --branch web-dev "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" site
+          mkdir -p site/download && cp apk/companion-dev.apk site/download/companion-dev.apk
+          cd site
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "build: APK from main ${GITHUB_SHA::7}"
+          git push "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" web-dev
