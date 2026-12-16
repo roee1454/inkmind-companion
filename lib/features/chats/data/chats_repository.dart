@@ -85,19 +85,21 @@ class ChatsRepository {
     return chatMessageFromJson((r.data! as Map).cast<String, dynamic>());
   });
   /// Sends a recording as a WhatsApp voice note; the server converts it, so any format the phone records will do.
-  Future<ChatMessage> sendVoice(String id, VoiceClip clip, {String? clientId}) => guard(
-    () async => _messageOf(
-      (await _actions.voiceNotesControllerSend(
-        id: id,
-        file: MultipartFile.fromBytes(
+  Future<ChatMessage> sendVoice(String id, VoiceClip clip, {String? clientId}) => guard(() async {
+    // A plain call: the generated client builds no body for a multipart route (the server answered "Boundary not found").
+    final r = await _api.dio.post<Object?>(
+      '/v1/conversations/$id/voice-notes',
+      data: FormData.fromMap({
+        'file': MultipartFile.fromBytes(
           clip.audio.bytes,
           filename: clip.audio.filename,
           contentType: DioMediaType.parse(clip.audio.mimeType),
         ),
-        clientId: clientId,
-      )).data!,
-    ),
-  );
+        'clientId': ?clientId,
+      }),
+    );
+    return chatMessageFromJson((r.data! as Map).cast<String, dynamic>());
+  });
 
   Future<void> takeOver(String id) =>
       guard(() async => _actions.conversationActionsControllerTakeOver(id: id));
