@@ -40,13 +40,14 @@ bool _copyOf(ChatMessage m, ChatMessage local) {
       );
 }
 
-/// Swaps a local message for the server's copy; when a reload already brought that copy, the local one just goes.
+/// Swaps a local message for the server's copy, or for itself marked failed (same id); when a reload already brought
+/// the server's copy, the local one just goes.
 List<ChatMessage> replaceLocal(
   List<ChatMessage> current,
   String localId,
   ChatMessage replacement,
 ) {
-  final already = current.any((m) => m.id == replacement.id);
+  final already = replacement.id != localId && current.any((m) => m.id == replacement.id);
   return [
     for (final m in current)
       if (m.id != localId) m else if (!already) replacement,

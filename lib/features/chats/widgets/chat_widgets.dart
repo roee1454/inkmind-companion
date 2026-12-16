@@ -357,6 +357,16 @@ class ChatBubble extends StatelessWidget {
             ],
           ),
         ),
+        // Why this device's send failed, as the server said it; a message the server marked failed shows its own.
+        if (message.local && (message.errorDetail ?? '').isNotEmpty)
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 280),
+            child: Text(
+              message.errorDetail!,
+              textAlign: TextAlign.end,
+              style: AppText.caption.copyWith(color: c.textDanger),
+            ),
+          ),
       ],
     );
   }
