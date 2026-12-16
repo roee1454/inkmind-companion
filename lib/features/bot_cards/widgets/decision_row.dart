@@ -1,0 +1,56 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/routing/route_guard.dart';
+import '../../../ui/ui.dart';
+import '../../chats/logic/chat_format.dart';
+import '../logic/bot_card_format.dart';
+import '../logic/decisions.dart';
+import '../modals/bot_card_modals.dart' show BotCardNotify;
+import '../modals/card_actions.dart';
+import '../modals/decision_sheet.dart';
+import 'decision_mark.dart';
+
+/// One decision in the list: who, what they wait for, the fact that matters, and the action that moves it forward.
+/// Tapping the row opens the whole card; a handover or a draft opens its conversation.
+class DecisionRow extends ConsumerWidget {
+  const DecisionRow({super.key, required this.decision, required this.now, required this.notify});
+
+  final Decision decision;
+  final DateTime now;
+  final BotCardNotify notify;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final d = decision;
+    final card = d.card;
+    return ActionListRow(
+      leading: decisionAvatar(initialsOf(card?.customerName ?? d.customerName), d.type),
+      title: d.customerName,
+      label: d.question,
+      labelTone: decisionTone(d.type),
+      detail: d.facts,
+      meta: botCardSince(d.since, now),
+      metaWarning: d.late(now),
+      onTap: () => openDecision(context, ref, d, notify: notify),
+      actions: card == null
+          ? [
+              AppButton(
+                label: d.type == DecisionType.call ? 'לשיחה' : 'לבדוק את הטיוטה',
+                size: AppButtonSize.small,
+                onPressed: () => context.push('${Paths.chats}/${d.conversationId}'),
+              ),
+            ]
+          : [
+              for (final a in rowActions(card))
+                AppButton(
+                  label: botCardActionLabel(a, card.kind),
+                  size: AppButtonSize.small,
+                  style: actionStyle(card, a),
+                  onPressed: () => actOnCard(context, ref, card, a, notify),
+                ),
+            ],
+    );
+  }
+}

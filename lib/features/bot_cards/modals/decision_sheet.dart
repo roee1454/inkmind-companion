@@ -1,0 +1,236 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/platform/url_opener.dart';
+import '../../../core/routing/route_guard.dart';
+import '../../../theme/app_theme.dart';
+import '../../../ui/ui.dart';
+import '../../chats/logic/chat_format.dart';
+import '../data/bot_card_models.dart';
+import '../logic/bot_card_format.dart';
+import '../logic/decisions.dart';
+import '../widgets/decision_mark.dart';
+import 'bot_card_modals.dart' show BotCardNotify;
+import 'card_actions.dart';
+
+/// What the person picked in the card's sheet. The sheet closes first and the caller runs it, so the form or the
+/// confirmation that follows opens from the page, which stays when the card leaves the list.
+sealed class DecisionChoice {
+  const DecisionChoice();
+}
+
+class ChooseAction extends DecisionChoice {
+  const ChooseAction(this.action);
+  final BotCardAction action;
+}
+
+class OpenConversation extends DecisionChoice {
+  const OpenConversation();
+}
+
+class OpenCustomer extends DecisionChoice {
+  const OpenCustomer();
+}
+
+/// Everything needed to decide one card: who, the facts, the picture, every action the server offers.
+Future<DecisionChoice?> showDecisionSheet(BuildContext context, Decision d, {bool inConversation = false}) =>
+    showModalBottomSheet<DecisionChoice>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      useSafeArea: true,
+      constraints: sheetConstraints(context),
+      builder: (_) => _DecisionSheet(decision: d, now: DateTime.now(), inConversation: inConversation),
+    );
+
+/// Opens a decision: a handover or a draft is decided in its conversation; a card opens its sheet and runs the choice.
+Future<void> openDecision(BuildContext context, WidgetRef ref, Decision d, {required BotCardNotify notify, bool inConversation = false}) async {
+  final card = d.card;
+  if (card == null) {
+    await context.push('${Paths.chats}/${d.conversationId}');
+    return;
+  }
+  final choice = await showDecisionSheet(context, d, inConversation: inConversation);
+  if (!context.mounted) return;
+  switch (choice) {
+    case ChooseAction(:final action):
+      await actOnCard(context, ref, card, action, notify);
+    case OpenConversation():
+      await context.push('${Paths.chats}/${d.conversationId}');
+    case OpenCustomer():
+      await context.push('${Paths.customers}/${card.customerId}');
+    case null:
+  }
+}
+
+class _DecisionSheet extends StatelessWidget {
+  const _DecisionSheet({required this.decision, required this.now, required this.inConversation});
+
+  final Decision decision;
+  final DateTime now;
+  final bool inConversation;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final card = decision.card!;
+    final actions = orderedActions(card);
+    final primary = actions.where((a) => a == primaryActionOf(card.kind));
+    final rest = actions.where((a) => a != primaryActionOf(card.kind)).toList();
+    void pick(DecisionChoice choice) => Navigator.of(context).pop(choice);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.md,
+              children: [
+                Pressable(
+                  onTap: () => pick(const OpenCustomer()),
+                  semanticLabel: 'פתיחת הלקוח',
+                  builder: (_, _) => Row(
+                    spacing: Space.md,
+                    children: [
+                      decisionAvatar(initialsOf(card.customerName ?? '?'), decision.type),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(decision.customerName, style: AppText.titleSmall.copyWith(color: c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            Text(
+                              '${decision.question} · ${botCardSince(card.since, now)}',
+                              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (card.flagged == true) const AppBanner(message: 'בהצהרה יש תשובה שדורשת תשומת לב לפני שמקבלים את הלקוח.', tone: FeedbackTone.warning),
+                if (card.kind == BotCardKind.proof) _Receipt(url: card.receiptUrl),
+                _Facts(card: card),
+              ],
+            ),
+          ),
+        ),
+        Container(height: 1, color: c.borderDefault),
+        Padding(
+          padding: EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.md + MediaQuery.viewPaddingOf(context).bottom),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.sm,
+            children: [
+              for (final a in primary)
+                AppButton(label: botCardActionLabel(a, card.kind), expand: true, onPressed: () => pick(ChooseAction(a))),
+              if (rest.isNotEmpty)
+                Row(
+                  spacing: Space.sm,
+                  children: [
+                    for (final a in rest)
+                      Expanded(
+                        child: AppButton(
+                          label: botCardActionLabel(a, card.kind),
+                          size: AppButtonSize.small,
+                          expand: true,
+                          style: actionStyle(card, a),
+                          onPressed: () => pick(ChooseAction(a)),
+                        ),
+                      ),
+                  ],
+                ),
+              if (!inConversation && decision.conversationId != null)
+                AppButton(
+                  label: 'לשיחה עם ${card.customerName ?? 'הלקוח'}',
+                  icon: AppIcons.chat,
+                  style: AppButtonStyle.tertiary,
+                  expand: true,
+                  onPressed: () => pick(const OpenConversation()),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// The facts of the card as label and value rows on a quiet panel.
+class _Facts extends StatelessWidget {
+  const _Facts({required this.card});
+
+  final BotCard card;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final d = card.details;
+    final rows = <(String, String)>[
+      if (card.kind == BotCardKind.estimate) ...[
+        if ((d?.description ?? '').isNotEmpty) ('הרעיון', d!.description!),
+        if ((d?.placement ?? '').isNotEmpty) ('מיקום', d!.placement!),
+        if (botSizeLabel(d?.size).isNotEmpty) ('גודל', botSizeLabel(d?.size)),
+        if ((d?.references.length ?? 0) > 0) ('תמונות השראה', '${d!.references.length}'),
+      ],
+      if (card.amount != null) (card.kind == BotCardKind.proof ? 'סכום ששולם' : 'מקדמה', '₪${formatAmount(card.amount!)}'),
+      if (card.kind != BotCardKind.estimate && card.kind != BotCardKind.healthForm && card.kind != BotCardKind.proof)
+        ('סוג', botAppointmentKindLabel(card.appointmentKind)),
+      if (card.artistName != null) ('מקעקע/ת', card.artistName!),
+      if (card.start != null) (card.kind == BotCardKind.approval ? 'המועד שנבחר' : 'התור', botSlotLabel(card.start!)),
+    ];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
+      decoration: BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.md)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.xs,
+        children: [
+          for (final r in rows)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.xxs),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 104, child: Text(r.$1, style: AppText.bodySmall.copyWith(color: c.textSecondary))),
+                  Expanded(child: Text(r.$2, style: AppText.labelMedium.copyWith(color: c.textPrimary))),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The receipt picture of a deposit proof; tapping opens it whole.
+class _Receipt extends ConsumerWidget {
+  const _Receipt({required this.url});
+
+  final String? url;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final u = url;
+    if (u == null) return Text('לא צורפה תמונה של האישור.', style: AppText.bodySmall.copyWith(color: c.textSecondary));
+    final web = u.startsWith('http');
+    return Pressable(
+      onTap: web ? () => ref.read(urlOpenerProvider).open(Uri.parse(u)) : null,
+      semanticLabel: 'פתיחת האישור',
+      builder: (_, _) => Container(
+        height: 200,
+        decoration: BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.md), border: Border.all(color: c.borderDefault)),
+        clipBehavior: Clip.antiAlias,
+        child: web
+            ? Image.network(u, fit: BoxFit.contain, errorBuilder: (_, _, _) => Center(child: Icon(AppIcons.fileText, size: 48, color: c.iconSecondary)))
+            : Center(child: Icon(AppIcons.fileText, size: 48, color: c.iconSecondary)),
+      ),
+    );
+  }
+}
