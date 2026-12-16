@@ -480,8 +480,9 @@ class MockApiAdapter implements HttpClientAdapter {
     List<Map<String, dynamic>> list = [];
     try {
       final page = await _fresh('conversations/messages/$id.json') as Map<String, dynamic>;
-      // The stored files predate the client id of a send (BC-068) and the file facts (BC-069): theirs are null.
-      list = [for (final m in (page['messages'] as List).cast<Map<String, dynamic>>()) {'clientId': null, ...noMediaFacts, ...m}];
+      // The stored files predate the client id of a send (BC-068), the file facts (BC-069) and voice note details
+      // (BC-070): theirs are null.
+      list = [for (final m in (page['messages'] as List).cast<Map<String, dynamic>>()) {'clientId': null, 'audio': null, ...noMediaFacts, ...m}];
     } catch (_) {
       // A conversation without a messages file starts empty.
     }
@@ -513,6 +514,7 @@ class MockApiAdapter implements HttpClientAdapter {
       'body': body,
       'mediaUrl': null,
       ...noMediaFacts,
+      'audio': null,
       'status': sender == 'customer' ? null : 'sent',
       'timestamp': now,
       'replyToWamid': null,

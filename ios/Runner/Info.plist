@@ -90,5 +90,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>כדי להקליט הודעות קוליות ללקוחות בוואטסאפ</string>
 </dict>
 </plist>

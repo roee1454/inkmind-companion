@@ -6,6 +6,7 @@ import '../../../ui/ui.dart';
 import '../data/chat_models.dart';
 import '../logic/attachment_picker.dart';
 import '../state/thread_state.dart';
+import '../voice/voice_recorder.dart';
 
 /// The composer of an open conversation: text, and pictures or files picked from the paperclip. Picked files wait in a
 /// tray above the field, where each can be taken out; the text then goes as the first file's caption.
@@ -90,7 +91,15 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
               ),
           ],
         ),
-      ComposerBar(onSend: _send, hint: widget.hint, onAttach: _attach, hasAttachments: _files.isNotEmpty),
+      ComposerBar(
+        onSend: _send,
+        hint: widget.hint,
+        onAttach: _attach,
+        hasAttachments: _files.isNotEmpty,
+        // Files waiting to go hide the mic: the round button sends them.
+        voice: ref.watch(voiceCaptureProvider),
+        onVoice: ref.read(threadProvider(widget.chatId).notifier).sendVoice,
+      ),
     ],
   );
 }

@@ -186,6 +186,8 @@ class ChatMessage {
     this.clientId,
     this.attachment,
     this.progress,
+    this.audio,
+    this.localVoice,
   });
 
   final String id;
@@ -243,9 +245,27 @@ class ChatMessage {
         mediaCategory: mediaCategory,
         senderName: senderName,
         clientId: clientId,
+        audio: audio,
+        localVoice: localVoice,
         attachment: attachment ?? this.attachment,
         progress: clearProgress ? null : (progress ?? this.progress),
       );
+  bool get isVoice => type == 'audio';
+
+  /// A voice note's length and waveform; null for other messages, and until the server has made the player's copy.
+  final VoiceInfo? audio;
+
+  /// The recording of a voice note sent from this device, kept until the server has it so "try again" can resend it.
+  final VoiceClip? localVoice;
+}
+
+/// What the player needs to draw a voice note before it plays.
+class VoiceInfo {
+  const VoiceInfo({required this.duration, required this.waveform});
+  final Duration duration;
+
+  /// Bar heights 0..100, oldest sound first.
+  final List<int> waveform;
 }
 
 /// One page of a thread, oldest first.

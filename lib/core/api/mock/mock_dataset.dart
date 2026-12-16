@@ -421,6 +421,7 @@ class MockDataset {
           'mediaBytes': null,
           'mediaWidth': null,
           'mediaHeight': null,
+          'audio': null,
           'status': lines[m].$1 == 'customer' ? null : 'read',
           'timestamp': '@now-${minutes + (lines.length - 1 - m) * 4}m',
           'replyToWamid': null,

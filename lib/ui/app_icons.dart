@@ -34,7 +34,6 @@ abstract final class AppIcons {
   static const IconData camera = Icons.photo_camera_outlined;
   static const IconData download = Icons.download_rounded;
   static const IconData file = Icons.insert_drive_file_outlined;
-  static const IconData play = Icons.play_arrow_rounded;
   static const IconData music = Icons.music_note_outlined;
   static const IconData home = Icons.home_outlined;
   static const IconData info = Icons.info_outline_rounded;
@@ -51,6 +50,11 @@ abstract final class AppIcons {
   static const IconData refresh = Icons.refresh_rounded;
   static const IconData search = Icons.search_rounded;
   static const IconData send = Icons.send_rounded;
+  /// Voice notes: record, the hands-free lock, and the player's play and pause.
+  static const IconData mic = Icons.mic_rounded;
+  static const IconData lock = Icons.lock_outline_rounded;
+  static const IconData play = Icons.play_arrow_rounded;
+  static const IconData pause = Icons.pause_rounded;
   static const IconData sparkle = Icons.auto_awesome_outlined;
   static const IconData sliders = Icons.tune_rounded;
   static const IconData trash = Icons.delete_outline_rounded;

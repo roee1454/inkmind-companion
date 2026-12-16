@@ -260,6 +260,46 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     }
   }
 
+  /// Sends a recording as a voice note, shown at once with a clock like a text (see [send]).
+  Future<void> sendVoice(VoiceClip clip, {String? clientId}) async {
+    final cur = state.value;
+    if (cur == null) return;
+    final key = clientId ?? newClientId();
+    ChatMessage local(DeliveryStatus status, [String? error]) => ChatMessage(
+      id: '${ChatMessage.localIdPrefix}$key',
+      sender: MessageSender.staff,
+      body: '',
+      type: 'audio',
+      timestamp: DateTime.now(),
+      status: status,
+      errorDetail: error,
+      clientId: key,
+      localVoice: clip,
+    );
+    final pending = local(DeliveryStatus.sending);
+    state = AsyncData(
+      cur.copyWith(messages: [...cur.messages, pending], problems: ThreadProblems.none),
+    );
+    try {
+      final sent = await _repo.sendVoice(id, clip, clientId: key);
+      if (!ref.mounted) return;
+      _replace(pending.id, sent);
+      ref
+          .read(chatListProvider.notifier)
+          .patch(
+            id,
+            (c) => c.copyWith(
+              lastMessagePreview: 'הודעה קולית',
+              lastMessageAt: sent.timestamp,
+              lastMessageSender: MessageSender.staff,
+            ),
+          );
+    } on AppError catch (e) {
+      if (!ref.mounted) return;
+      _replace(pending.id, local(DeliveryStatus.failed, e.message));
+    }
+  }
+
   /// Sends a file, drawn at once from its bytes with the upload's progress; like a text it becomes the server's copy,
   /// or stays marked failed with "try again", which sends it again under the same [clientId].
   Future<void> sendAttachment(PickedAttachment file, {String caption = '', String? clientId}) async {
@@ -326,8 +366,11 @@ class ThreadController extends AsyncNotifier<ThreadState> {
         ],
       ),
     );
+    final voice = failed.localVoice;
     final file = failed.attachment;
-    if (file != null) {
+    if (voice != null) {
+      await sendVoice(voice, clientId: failed.clientId);
+    } else if (file != null) {
       await sendAttachment(file, caption: failed.body, clientId: failed.clientId);
     } else {
       await send(failed.body, clientId: failed.clientId);

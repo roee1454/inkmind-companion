@@ -6,7 +6,7 @@ import '../theme/app_theme.dart';
 import 'app_button.dart';
 import 'app_field.dart';
 import 'app_icons.dart';
-import 'pressable.dart';
+import 'app_voice.dart';
 
 enum MessageSender { client, bot, staff }
 
@@ -181,7 +181,8 @@ class DaySeparator extends StatelessWidget {
 }
 
 /// Message input: attach, text, send. Send is active once there is text, or once files wait to be sent
-/// ([hasAttachments], shown above the bar in an [AttachmentTray]).
+/// ([hasAttachments], shown above the bar in an [AttachmentTray]). With [voice], an empty field shows a mic
+/// instead: hold it to record a voice note, release to send, slide to cancel or up to lock ([VoiceRecordController]).
 class ComposerBar extends StatefulWidget {
   const ComposerBar({
     super.key,
@@ -189,6 +190,8 @@ class ComposerBar extends StatefulWidget {
     this.onAttach,
     this.hint = 'כתבו הודעה…',
     this.enabled = true,
+    this.voice,
+    this.onVoice,
     this.hasAttachments = false,
   });
 
@@ -198,18 +201,56 @@ class ComposerBar extends StatefulWidget {
   final bool enabled;
   final bool hasAttachments;
 
+  /// The microphone; null leaves the composer text only.
+  final VoiceCapture? voice;
+  final ValueChanged<VoiceClip>? onVoice;
+
   @override
   State<ComposerBar> createState() => _ComposerBarState();
 }
 
 class _ComposerBarState extends State<ComposerBar> {
   final TextEditingController _controller = TextEditingController();
+  VoiceRecordController? _voice;
 
   bool get _hasText => _controller.text.trim().isNotEmpty;
   bool get _ready => _hasText || widget.hasAttachments;
 
   @override
+  void initState() {
+    super.initState();
+    _bindVoice();
+  }
+
+  @override
+  void didUpdateWidget(ComposerBar old) {
+    super.didUpdateWidget(old);
+    if (old.voice != widget.voice) {
+      _voice?.dispose();
+      _bindVoice();
+    }
+  }
+
+  void _bindVoice() {
+    final capture = widget.voice;
+    _voice = capture == null
+        ? null
+        : (VoiceRecordController(
+            capture: capture,
+            onClip: (clip) => widget.onVoice?.call(clip),
+            onMessage: (m) {
+              if (mounted) showVoiceHint(context, m);
+            },
+          )..addListener(_changed));
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
+  }
+
+  @override
   void dispose() {
+    _voice?.dispose();
     _controller.dispose();
     super.dispose();
   }
@@ -225,6 +266,8 @@ class _ComposerBarState extends State<ComposerBar> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final canSend = widget.enabled && _ready;
+    final voice = widget.enabled ? _voice : null;
+    final recording = voice?.recording ?? false;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.bgSurface,
@@ -238,51 +281,44 @@ class _ComposerBarState extends State<ComposerBar> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              AppIconButton(
-                icon: AppIcons.paperclip,
-                onPressed: widget.enabled ? widget.onAttach : null,
-                semanticLabel: 'צירוף קובץ',
-              ),
-              const SizedBox(width: Space.sm),
+              if (!recording) ...[
+                AppIconButton(
+                  icon: AppIcons.paperclip,
+                  onPressed: widget.enabled ? widget.onAttach : null,
+                  semanticLabel: 'צירוף קובץ',
+                ),
+                const SizedBox(width: Space.sm),
+              ],
               Expanded(
-                child: Container(
-                  constraints: const BoxConstraints(minHeight: 44),
-                  padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
-                  decoration: BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.full)),
-                  child: TextField(
-                    controller: _controller,
-                    enabled: widget.enabled,
-                    minLines: 1,
-                    maxLines: 4,
-                    textInputAction: TextInputAction.newline,
-                    onChanged: (_) => setState(() {}),
-                    cursorColor: c.borderFocus,
-                    style: AppText.bodyMedium.copyWith(color: c.textPrimary),
-                    decoration: bareInputDecoration(
-                      widget.hasAttachments ? 'הוסיפו כיתוב…' : widget.hint,
-                      c.textTertiary,
-                      AppText.bodyMedium,
-                    ),
-                  ),
-                ),
+                child: recording
+                    ? VoiceRecordingStrip(controller: voice!)
+                    : Container(
+                        constraints: const BoxConstraints(minHeight: 44),
+                        padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
+                        decoration: BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.full)),
+                        child: TextField(
+                          controller: _controller,
+                          enabled: widget.enabled,
+                          minLines: 1,
+                          maxLines: 4,
+                          textInputAction: TextInputAction.newline,
+                          onChanged: (_) => setState(() {}),
+                          cursorColor: c.borderFocus,
+                          style: AppText.bodyMedium.copyWith(color: c.textPrimary),
+                          decoration: bareInputDecoration(
+                            widget.hasAttachments ? 'הוסיפו כיתוב…' : widget.hint,
+                            c.textTertiary,
+                            AppText.bodyMedium,
+                          ),
+                        ),
+                      ),
               ),
               const SizedBox(width: Space.sm),
-              Pressable(
-                onTap: canSend ? _send : null,
-                borderRadius: Radii.full,
-                semanticLabel: 'שליחה',
-                builder: (_, pressed) => AnimatedContainer(
-                  duration: const Duration(milliseconds: 140),
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: canSend
-                        ? (pressed ? c.actionPrimaryPressed : c.actionPrimary)
-                        : c.actionPrimaryDisabled,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(AppIcons.send, color: canSend ? c.textOnPrimary : c.textDisabled),
-                ),
+              ComposerActionButton(
+                showMic: voice != null && !_ready,
+                canSend: canSend,
+                onSend: _send,
+                voice: voice,
               ),
             ],
           ),

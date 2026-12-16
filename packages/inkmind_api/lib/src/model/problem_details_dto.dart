@@ -290,6 +290,10 @@ unauthorized(r'unauthorized'),
 unsupportedImage(r'unsupported_image'),
 @JsonValue(r'validation_failed')
 validationFailed(r'validation_failed'),
+@JsonValue(r'voice_note_too_large')
+voiceNoteTooLarge(r'voice_note_too_large'),
+@JsonValue(r'voice_note_unreadable')
+voiceNoteUnreadable(r'voice_note_unreadable'),
 @JsonValue(r'whatsapp_connection_failed')
 whatsappConnectionFailed(r'whatsapp_connection_failed'),
 @JsonValue(r'whatsapp_not_configured')

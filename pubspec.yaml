@@ -56,6 +56,10 @@ dependencies:
   web_socket_channel: ^3.0.3
   image_picker: ^1.2.4
   file_picker: ^13.6.3
+  record: ^7.2.0
+  audioplayers: ^6.8.1
+  cross_file: ^0.3.4+2
+  path_provider: ^2.1.6
 dev_dependencies:
   flutter_test:
     sdk: flutter

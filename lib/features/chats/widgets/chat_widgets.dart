@@ -5,6 +5,7 @@ import '../../../ui/ui.dart';
 import '../data/chat_models.dart';
 import '../logic/chat_format.dart';
 import '../logic/thread_view.dart';
+import '../voice/voice_note_message.dart';
 
 /// One inbox row.
 class ChatRow extends StatelessWidget {
@@ -285,7 +286,9 @@ class ChatBubble extends StatelessWidget {
     final media = message.media;
     final local = message.attachment;
     final Widget bubble;
-    if (message.isImage) {
+    if (message.isVoice) {
+      bubble = VoiceNoteMessage(message: message);
+    } else if (message.isImage) {
       bubble = MediaImageBubble(
         sender: message.sender,
         time: time,

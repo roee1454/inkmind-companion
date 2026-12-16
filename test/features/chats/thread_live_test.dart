@@ -38,6 +38,7 @@ Map<String, dynamic> _message(String id, String body, {String status = 'sent'}) 
   'mediaBytes': null,
   'mediaWidth': null,
   'mediaHeight': null,
+  'audio': null,
   'status': status,
   'timestamp': DateTime.now().toUtc().toIso8601String(),
   'replyToWamid': null,

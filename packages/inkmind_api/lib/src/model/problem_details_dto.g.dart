@@ -126,6 +126,8 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.unauthorized: 'unauthorized',
   ProblemDetailsDtoCodeEnum.unsupportedImage: 'unsupported_image',
   ProblemDetailsDtoCodeEnum.validationFailed: 'validation_failed',
+  ProblemDetailsDtoCodeEnum.voiceNoteTooLarge: 'voice_note_too_large',
+  ProblemDetailsDtoCodeEnum.voiceNoteUnreadable: 'voice_note_unreadable',
   ProblemDetailsDtoCodeEnum.whatsappConnectionFailed:
       'whatsapp_connection_failed',
   ProblemDetailsDtoCodeEnum.whatsappNotConfigured: 'whatsapp_not_configured',

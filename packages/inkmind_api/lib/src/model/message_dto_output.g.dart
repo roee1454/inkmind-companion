@@ -26,6 +26,7 @@ MessageDtoOutput _$MessageDtoOutputFromJson(
       'mediaBytes',
       'mediaWidth',
       'mediaHeight',
+      'audio',
       'status',
       'timestamp',
       'replyToWamid',
@@ -73,6 +74,12 @@ MessageDtoOutput _$MessageDtoOutputFromJson(
     mediaBytes: $checkedConvert('mediaBytes', (v) => (v as num?)?.toInt()),
     mediaWidth: $checkedConvert('mediaWidth', (v) => (v as num?)?.toInt()),
     mediaHeight: $checkedConvert('mediaHeight', (v) => (v as num?)?.toInt()),
+    audio: $checkedConvert(
+      'audio',
+      (v) => v == null
+          ? null
+          : MessageDtoOutputAudio.fromJson(v as Map<String, dynamic>),
+    ),
     status: $checkedConvert(
       'status',
       (v) => $enumDecodeNullable(
@@ -117,6 +124,7 @@ Map<String, dynamic> _$MessageDtoOutputToJson(
   'mediaBytes': instance.mediaBytes,
   'mediaWidth': instance.mediaWidth,
   'mediaHeight': instance.mediaHeight,
+  'audio': instance.audio?.toJson(),
   'status': _$MessageDtoOutputStatusEnumEnumMap[instance.status],
   'timestamp': instance.timestamp.toIso8601String(),
   'replyToWamid': instance.replyToWamid,

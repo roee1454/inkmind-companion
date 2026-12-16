@@ -14,6 +14,7 @@ export 'app_list.dart';
 export 'app_media.dart';
 export 'app_menu.dart';
 export 'app_messaging.dart';
+export 'app_voice.dart';
 export 'app_navigation.dart';
 export 'app_overlays.dart';
 export 'app_top_bar.dart';
