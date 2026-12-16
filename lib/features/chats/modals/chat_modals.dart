@@ -751,6 +751,16 @@ Future<void> showThreadOverflow(
           current: chat.botLevelOverride,
         ),
       ),
+      AppMenuEntry(
+        label: 'שפת הבוט בשיחה',
+        icon: AppIcons.chat,
+        onSelected: () => showChatLanguageSheet(
+          context,
+          ref,
+          chatId: chat.id,
+          current: chat.language,
+        ),
+      ),
       if (!chat.blocked)
         AppMenuEntry(
           label: chat.paused ? 'שינוי זמן ההשהיה' : 'השהיית הבוט',
@@ -816,6 +826,35 @@ Future<void> showBotLevelSheet(
         (level == null
             ? 'השיחה חזרה לרמה של הסטודיו'
             : 'רמת הבוט בשיחה עודכנה'),
+    tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
+  );
+}
+
+/// The language the bot writes to this customer in. It follows the customer's messages, so a later message in the
+/// other language changes it again.
+Future<void> showChatLanguageSheet(
+  BuildContext context,
+  WidgetRef ref, {
+  required String chatId,
+  required ChatLanguage current,
+}) async {
+  final known = ref.read(chatLanguageChoiceProvider)[chatId];
+  final picked = await showAppOptionsSheet<String>(
+    context,
+    title: 'באיזו שפה הבוט כותב ללקוח',
+    selected: (known ?? current).wire,
+    options: [for (final l in ChatLanguage.values) AppOption(l.wire, l.label)],
+  );
+  if (picked == null || !context.mounted) return;
+  final language = ChatLanguage.values.firstWhere((l) => l.wire == picked);
+  final err = await ref
+      .read(chatLanguageChoiceProvider.notifier)
+      .set(chatId, language);
+  if (!context.mounted) return;
+  AppToast.show(
+    context,
+    err ??
+        'הבוט יכתוב בשיחה הזאת ב${language == ChatLanguage.en ? 'אנגלית' : 'עברית'}',
     tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
   );
 }

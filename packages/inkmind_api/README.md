@@ -108,6 +108,7 @@ Class | Method | HTTP request | Description
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerTemplate**](doc/ConversationActionsApi.md#conversationactionscontrollertemplate) | **POST** /v1/conversations/{id}/template | Send an approved WhatsApp template to the conversation
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerUnblock**](doc/ConversationActionsApi.md#conversationactionscontrollerunblock) | **POST** /v1/conversations/{id}/unblock | Unblock the customer: the bot answers their next message (B-60)
 [*ConversationsApi*](doc/ConversationsApi.md) | [**conversationControlControllerSetBotLevel**](doc/ConversationsApi.md#conversationcontrolcontrollersetbotlevel) | **PUT** /v1/conversations/{id}/bot-level | Set this conversation&#39;s bot level, or null to follow the studio (new engine)
+[*ConversationsApi*](doc/ConversationsApi.md) | [**conversationControlControllerSetLanguage**](doc/ConversationsApi.md#conversationcontrolcontrollersetlanguage) | **PUT** /v1/conversations/{id}/language | Set the language the bot writes to this customer in (Hebrew or English); a later customer message in the other language changes it again
 [*ConversationsApi*](doc/ConversationsApi.md) | [**conversationsControllerList**](doc/ConversationsApi.md#conversationscontrollerlist) | **GET** /v1/conversations | 
 [*ConversationsApi*](doc/ConversationsApi.md) | [**conversationsControllerMessages**](doc/ConversationsApi.md#conversationscontrollermessages) | **GET** /v1/conversations/{id}/messages | 
 [*ConversationsApi*](doc/ConversationsApi.md) | [**conversationsControllerProject**](doc/ConversationsApi.md#conversationscontrollerproject) | **GET** /v1/conversations/{id}/project | The customer&#39;s active piece, for the conversation header
@@ -232,6 +233,8 @@ Class | Method | HTTP request | Description
  - [ConnectResultDtoOutput](doc/ConnectResultDtoOutput.md)
  - [ConnectionStatusDtoOutput](doc/ConnectionStatusDtoOutput.md)
  - [ConversationDtoOutput](doc/ConversationDtoOutput.md)
+ - [ConversationLanguageDto](doc/ConversationLanguageDto.md)
+ - [ConversationLanguageDtoOutput](doc/ConversationLanguageDtoOutput.md)
  - [CreateAccessTokenDto](doc/CreateAccessTokenDto.md)
  - [CreateAppointmentDto](doc/CreateAppointmentDto.md)
  - [CreateClosureDto](doc/CreateClosureDto.md)

@@ -84,6 +84,13 @@ void main() {
     expect(c3.botActive, isTrue);
   });
 
+  test('the bot writes Hebrew until staff set English (B-58)', () async {
+    final r = repo();
+    expect((await r.list()).firstWhere((c) => c.id == 'c3').language, ChatLanguage.he);
+    expect(await r.setLanguage('c3', ChatLanguage.en), ChatLanguage.en);
+    expect((await r.list()).firstWhere((c) => c.id == 'c3').language, ChatLanguage.en);
+  });
+
   test('the pause lengths count from now; "tomorrow" is 10:00', () {
     final now = DateTime(2026, 12, 16, 22, 30);
     expect(pauseUntil('3h', now), DateTime(2026, 12, 17, 1, 30));

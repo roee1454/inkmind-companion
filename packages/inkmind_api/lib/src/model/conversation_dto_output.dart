@@ -52,6 +52,8 @@ class ConversationDtoOutput {
 
     required  this.botLevelOverride,
 
+    required  this.language,
+
     required  this.draftWaiting,
   });
 
@@ -268,6 +270,19 @@ class ConversationDtoOutput {
 
   @JsonKey(
     
+    name: r'language',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: ConversationDtoOutputLanguageEnum.unknownDefaultOpenApi,
+  )
+
+
+  final ConversationDtoOutputLanguageEnum language;
+
+
+
+  @JsonKey(
+    
     name: r'draftWaiting',
     required: true,
     includeIfNull: false,
@@ -299,6 +314,7 @@ class ConversationDtoOutput {
       other.control == control &&
       other.pausedUntil == pausedUntil &&
       other.botLevelOverride == botLevelOverride &&
+      other.language == language &&
       other.draftWaiting == draftWaiting;
 
     @override
@@ -320,6 +336,7 @@ class ConversationDtoOutput {
         control.hashCode +
         (pausedUntil == null ? 0 : pausedUntil.hashCode) +
         (botLevelOverride == null ? 0 : botLevelOverride.hashCode) +
+        language.hashCode +
         draftWaiting.hashCode;
 
   factory ConversationDtoOutput.fromJson(Map<String, dynamic> json) => _$ConversationDtoOutputFromJson(json);
@@ -427,6 +444,24 @@ free(r'free'),
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
 const ConversationDtoOutputBotLevelOverrideEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+
+enum ConversationDtoOutputLanguageEnum {
+@JsonValue(r'he')
+he(r'he'),
+@JsonValue(r'en')
+en(r'en'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const ConversationDtoOutputLanguageEnum(this.value);
 
 final String value;
 

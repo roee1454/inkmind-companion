@@ -29,6 +29,7 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
       'control',
       'pausedUntil',
       'botLevelOverride',
+      'language',
       'draftWaiting',
     ],
   );
@@ -100,6 +101,14 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
             ConversationDtoOutputBotLevelOverrideEnum.unknownDefaultOpenApi,
       ),
     ),
+    language: $checkedConvert(
+      'language',
+      (v) => $enumDecode(
+        _$ConversationDtoOutputLanguageEnumEnumMap,
+        v,
+        unknownValue: ConversationDtoOutputLanguageEnum.unknownDefaultOpenApi,
+      ),
+    ),
     draftWaiting: $checkedConvert('draftWaiting', (v) => v as bool),
   );
   return val;
@@ -130,6 +139,7 @@ Map<String, dynamic> _$ConversationDtoOutputToJson(
   'botLevelOverride':
       _$ConversationDtoOutputBotLevelOverrideEnumEnumMap[instance
           .botLevelOverride],
+  'language': _$ConversationDtoOutputLanguageEnumEnumMap[instance.language]!,
   'draftWaiting': instance.draftWaiting,
 };
 
@@ -171,5 +181,12 @@ const _$ConversationDtoOutputBotLevelOverrideEnumEnumMap = {
   ConversationDtoOutputBotLevelOverrideEnum.supervised: 'supervised',
   ConversationDtoOutputBotLevelOverrideEnum.free: 'free',
   ConversationDtoOutputBotLevelOverrideEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
+};
+
+const _$ConversationDtoOutputLanguageEnumEnumMap = {
+  ConversationDtoOutputLanguageEnum.he: 'he',
+  ConversationDtoOutputLanguageEnum.en: 'en',
+  ConversationDtoOutputLanguageEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

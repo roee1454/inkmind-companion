@@ -40,6 +40,8 @@ import 'package:inkmind_api/src/model/code_verify_dto.dart';
 import 'package:inkmind_api/src/model/connect_result_dto_output.dart';
 import 'package:inkmind_api/src/model/connection_status_dto_output.dart';
 import 'package:inkmind_api/src/model/conversation_dto_output.dart';
+import 'package:inkmind_api/src/model/conversation_language_dto.dart';
+import 'package:inkmind_api/src/model/conversation_language_dto_output.dart';
 import 'package:inkmind_api/src/model/create_access_token_dto.dart';
 import 'package:inkmind_api/src/model/create_appointment_dto.dart';
 import 'package:inkmind_api/src/model/create_closure_dto.dart';
@@ -250,6 +252,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ConnectionStatusDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConversationDtoOutput':
           return ConversationDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ConversationLanguageDto':
+          return ConversationLanguageDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ConversationLanguageDtoOutput':
+          return ConversationLanguageDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateAccessTokenDto':
           return CreateAccessTokenDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateAppointmentDto':

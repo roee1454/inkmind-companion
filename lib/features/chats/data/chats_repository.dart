@@ -123,6 +123,17 @@ class ChatsRepository {
     return fromWire(BotLevel.values, raw);
   });
 
+  /// Sets the language the bot writes to this customer in.
+  Future<ChatLanguage> setLanguage(String id, ChatLanguage language) =>
+      guard(() async {
+        final r = await _api.dio.put<Object?>(
+          '/v1/conversations/$id/language',
+          data: {'language': language.wire},
+        );
+        final raw = (r.data as Map?)?['language'] as String?;
+        return raw == 'en' ? ChatLanguage.en : ChatLanguage.he;
+      });
+
   Future<void> setMediaCategory(String messageId, MediaCategory? category) =>
       guard(
         () async => _actions.conversationActionsControllerSetMediaCategory(
@@ -233,6 +244,7 @@ ChatSummary _summary(ConversationDtoOutput d) => ChatSummary(
   staffCallReason: d.staffCallReason,
   staffCallDetails: d.staffCallDetails,
   botLevelOverride: fromWire(BotLevel.values, d.botLevelOverride?.value),
+  language: d.language.value == 'en' ? ChatLanguage.en : ChatLanguage.he,
   lastMessageAt: d.lastMessageAt,
   lastMessagePreview: d.lastMessagePreview,
   lastMessageSender: _senderOf(d.lastMessageSender?.value),

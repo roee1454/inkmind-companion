@@ -103,5 +103,11 @@
     "method": "PUT",
     "path": "/v1/conversations/{id}/bot-level",
     "file": "bot_level.json"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/conversations/{id}/language",
+    "handler": "chats.language",
+    "file": "language.json"
   }
 ]

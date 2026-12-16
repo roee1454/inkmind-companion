@@ -366,6 +366,10 @@ class MockApiAdapter implements HttpClientAdapter {
         await _loadChats();
         _setChat(params['id']!, control: 'paused', pausedUntil: '${b['until']}');
         return template;
+      case 'chats.language':
+        await _loadChats();
+        _chats[params['id']!]?['language'] = b['language'];
+        return {'language': b['language']};
       case 'chats.block':
         await _loadChats();
         _setChat(params['id']!, control: 'blocked');
@@ -396,6 +400,7 @@ class MockApiAdapter implements HttpClientAdapter {
             'pausedUntil': null,
             'draftWaiting': false,
             'botLevelOverride': null,
+            'language': 'he',
             'lastMessageAt': DateTime.now().toUtc().toIso8601String(),
             'lastMessagePreview': '',
             'lastMessageSender': null,

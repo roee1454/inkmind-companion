@@ -77,6 +77,8 @@ export 'package:inkmind_api/src/model/code_verify_dto.dart';
 export 'package:inkmind_api/src/model/connect_result_dto_output.dart';
 export 'package:inkmind_api/src/model/connection_status_dto_output.dart';
 export 'package:inkmind_api/src/model/conversation_dto_output.dart';
+export 'package:inkmind_api/src/model/conversation_language_dto.dart';
+export 'package:inkmind_api/src/model/conversation_language_dto_output.dart';
 export 'package:inkmind_api/src/model/create_access_token_dto.dart';
 export 'package:inkmind_api/src/model/create_appointment_dto.dart';
 export 'package:inkmind_api/src/model/create_closure_dto.dart';

@@ -440,6 +440,7 @@ class MockDataset {
       'pausedUntil': null,
       'draftWaiting': false,
       'botLevelOverride': null,
+      'language': 'he',
       'lastMessageAt': '@now-${minutes}m',
       'lastMessagePreview': lines.last.$2,
       'lastMessageSender': lastSender,

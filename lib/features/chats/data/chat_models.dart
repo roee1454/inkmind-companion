@@ -27,6 +27,7 @@ class ChatSummary {
     this.windowExpiresAt,
     this.botTurnPhase,
     this.botLevelOverride,
+    this.language = ChatLanguage.he,
     this.pausedUntil,
     this.draftWaiting = false,
   });
@@ -56,6 +57,9 @@ class ChatSummary {
 
   /// The level staff set for the bot in this conversation; null follows the studio.
   final BotLevel? botLevelOverride;
+
+  /// The language the bot writes to this customer in: set by the customer's messages, or by staff.
+  final ChatLanguage language;
 
   /// WhatsApp only lets the studio write freely for 24 hours after the customer's last message.
   bool windowOpen(DateTime now) =>
@@ -96,6 +100,7 @@ class ChatSummary {
     unreadCount: unreadCount ?? this.unreadCount,
     botTurnPhase: botTurnPhase,
     botLevelOverride: botLevelOverride,
+    language: language,
   );
 }
 
@@ -196,4 +201,14 @@ class CustomerLite {
 
   /// Set when the customer already has a conversation.
   final String? chatId;
+}
+
+/// The languages the bot writes in; any other language goes to staff.
+enum ChatLanguage {
+  he('he', 'עברית'),
+  en('en', 'English');
+
+  const ChatLanguage(this.wire, this.label);
+  final String wire;
+  final String label;
 }
