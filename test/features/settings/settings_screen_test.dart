@@ -39,10 +39,8 @@ void main() {
         for (final t in [
           'וואטסאפ',
           'יומן גוגל',
-          'תשלום ומקדמה',
-          'ביטולים והצהרת בריאות',
-          'מדיניות פרויקטים',
           'בוט לקוחות',
+          'מעקב לקוחות',
         ]) {
           expect(row(t), findsOneWidget, reason: t);
         }
@@ -52,9 +50,9 @@ void main() {
           reason: 'WhatsApp is connected',
         );
         expect(
-          find.text('פעיל'),
+          find.text('בפיקוח'),
           findsOneWidget,
-          reason: 'the bot is on',
+          reason: 'the bot drafts and staff send',
         );
       },
     );
@@ -160,7 +158,7 @@ void main() {
           ),
           findsNothing,
         );
-        expect(find.text('תשלום ומקדמה'), findsOneWidget);
+        expect(find.text('בוט לקוחות'), findsOneWidget);
       },
     );
 
@@ -192,10 +190,8 @@ void main() {
     final targets = <String, String>{
       'וואטסאפ': SettingsPaths.whatsapp,
       'יומן גוגל': SettingsPaths.calendar,
-      'תשלום ומקדמה': SettingsPaths.payments,
-      'ביטולים והצהרת בריאות': SettingsPaths.policy,
-      'מדיניות פרויקטים': SettingsPaths.projects,
       'בוט לקוחות': SettingsPaths.customerBot,
+      'מעקב לקוחות': SettingsPaths.tracking,
     };
     for (final e in targets.entries) {
       testWidgets(e.key, (tester) async {
@@ -214,10 +210,10 @@ void main() {
     // Where the checklist chips point (see the report): every one must open a real page, not the placeholder or home.
     final chips = {
       'וואטסאפ': (SettingsPaths.whatsapp, 'וואטסאפ עסקי'),
-      'מקדמה': (SettingsPaths.payments, 'הוראות תשלום ללקוחות'),
+      'מקדמה': (SettingsPaths.botDeposit, 'איך משלמים'),
       'יומן גוגל': (SettingsPaths.calendar, 'היומן שלי'),
       'ימי סגירה': ('/closures', 'ימי סגירה'),
-      'שאלות נפוצות': ('/faq', 'שאלות נפוצות'),
+      'שאלות נפוצות': (SettingsPaths.botFaq, 'שאלות נפוצות'),
     };
     for (final e in chips.entries) {
       testWidgets('${e.key}: ${e.value.$1}', (tester) async {
@@ -237,7 +233,7 @@ void main() {
         final h = await pumpSettings(
           tester,
           FakeSettingsRepository(),
-          at: SettingsPaths.payments,
+          at: SettingsPaths.tracking,
         );
         await tester.tap(find.bySemanticsLabel('חזרה'));
         await settleSettings(tester);

@@ -4,7 +4,6 @@ import 'package:companion/app/app_router.dart';
 import 'package:companion/core/routing/route_guard.dart';
 import 'package:companion/features/bot_cards/screens/decisions_screen.dart';
 import 'package:companion/features/settings/screens/closures_screen.dart';
-import 'package:companion/features/settings/screens/faq_screen.dart';
 import 'package:companion/features/settings/screens/settings_screen.dart';
 import 'package:companion/features/waitlist/screens/waitlist_screen.dart';
 import 'package:companion/features/shell/destinations.dart';
@@ -40,7 +39,6 @@ Future<void> open(TestApp app, WidgetTester tester, String url) async {
 Finder page(Destination d) => switch (d.path) {
   Paths.settings => find.byType(SettingsScreen),
   Paths.closures => find.byType(ClosuresScreen),
-  Paths.faq => find.byType(FaqScreen),
   Paths.waitlist => find.byType(WaitlistScreen),
   '/chats' => find.byType(InboxScreen),
   '/team' => find.byType(TeamScreen),
@@ -131,7 +129,8 @@ void main() {
 
     testWidgets('a settings page pops to the list before the shell is asked, and the button does the same', (tester) async {
       final app = await signedIn(tester);
-      await open(app, tester, '/settings/payments');
+      await open(app, tester, '/settings/tracking');
+      expect(find.byType(AppBottomNav), findsNothing, reason: 'a page with a back arrow covers the navigation');
       expect(await tester.binding.handlePopRoute(), isTrue);
       await settle(tester);
       expect(app.location, '/settings');
@@ -141,6 +140,7 @@ void main() {
       await settle(tester);
       expect(app.location, '/settings');
       expect(find.bySemanticsLabel('חזרה'), findsNothing, reason: 'the list itself is a page of the navigation');
+      expect(find.byType(AppBottomNav), findsOneWidget);
     });
   });
 

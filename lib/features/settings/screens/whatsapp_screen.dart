@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
@@ -7,6 +8,7 @@ import '../../../ui/ui.dart';
 import '../data/settings_models.dart';
 import '../data/settings_repository.dart';
 import '../logic/settings_format.dart';
+import '../settings_paths.dart';
 import '../state/settings_state.dart';
 import '../widgets/settings_frame.dart';
 
@@ -162,32 +164,19 @@ class _WhatsAppViewState extends State<WhatsAppView> {
             ),
           ),
         ],
-        if (o.templates.isEmpty)
-          _Empty(
-            title: 'תבניות הודעה',
-            text: configured
-                ? 'אין עדיין תבניות מאושרות. תבניות נוצרות ומאושרות בחשבון העסקי של Meta.'
-                : 'התבניות יופיעו כאן אחרי שהקו יתחבר.',
-          )
-        else
-          SettingsGroup(
-            title: 'תבניות הודעה · ${o.templates.length}',
-            children: [
-              for (final t in o.templates)
-                AppListRow(
-                  title: t.displayName,
-                  subtitle: t.bodyText,
-                  showDivider: false,
-                  trailing: StatusBadge(
-                    label: t.approved
-                        ? templateCategoryLabel(t.category)
-                        : 'לא מאושרת',
-                    tone: t.approved ? StatusTone.neutral : StatusTone.warning,
-                    dot: false,
-                  ),
-                ),
-            ],
-          ),
+        SettingsGroup(
+          title: 'תבניות הודעה',
+          children: [
+            SettingsNavRow(
+              icon: AppIcons.mail,
+              title: 'התבניות של הבוט',
+              subtitle: configured
+                  ? '${o.templates.length} מאושרות · לפי שלבי הבוט'
+                  : 'התבניות יופיעו אחרי שהקו יתחבר',
+              onTap: () => context.push(SettingsPaths.botMessages),
+            ),
+          ],
+        ),
         if (details != null)
           if (o.errors.isEmpty)
             const _Empty(title: 'שגיאות אחרונות', text: 'אין שגיאות לאחרונה.')

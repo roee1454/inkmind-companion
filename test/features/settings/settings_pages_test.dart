@@ -15,10 +15,6 @@ final areaInput = find.descendant(
   of: find.byType(AppTextArea),
   matching: find.byType(EditableText),
 );
-final amountInput = find.descendant(
-  of: find.byType(AppAmountField),
-  matching: find.byType(EditableText),
-);
 
 void main() {
   group('studio', () {
@@ -93,105 +89,9 @@ void main() {
     });
   });
 
-  group('payment and deposit', () {
-    testWidgets(
-      'turning the deposit on without an amount is refused on the amount field',
-      (tester) async {
-        final repo = FakeSettingsRepository(
-          policyData: const StudioPolicy(
-            paymentInstructions: 'ביט',
-            reviewLink: null,
-            cancellationCutoffHours: 24,
-            healthDeclarationFormUrl: null,
-            healthDeclarationValidityMonths: 12,
-            depositRequired: false,
-            depositAmount: null,
-          ),
-        );
-        await pumpSettings(tester, repo, at: SettingsPaths.payments);
-        expect(find.text('גובה המקדמה'), findsNothing);
-        await tester.tap(find.byType(AppSwitch));
-        await tester.pump();
-        expect(find.text('גובה המקדמה'), findsOneWidget);
-        await tapSave(tester);
-        await settleSettings(tester);
-        expect(find.text('נא להזין סכום מקדמה גדול מאפס'), findsOneWidget);
-        expect(repo.calls.where((c) => c.startsWith('updatePolicy')), isEmpty);
-      },
-    );
-
-    testWidgets(
-      'the server refusing the amount lands on the amount field, not a generic error',
-      (tester) async {
-        final repo = FakeSettingsRepository();
-        await pumpSettings(tester, repo, at: SettingsPaths.payments);
-        // The amount is 300 and the deposit is on: clear the amount through the field so the server rule triggers.
-        await tester.enterText(amountInput, '');
-        await tester.pump();
-        await tapSave(tester);
-        await settleSettings(tester);
-        expect(find.text('נא להזין סכום מקדמה גדול מאפס'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'clearing the instructions sends an empty text, which the server stores as nothing',
-      (tester) async {
-        final repo = FakeSettingsRepository();
-        await pumpSettings(tester, repo, at: SettingsPaths.payments);
-        await tester.enterText(areaInput, '');
-        await tester.pump();
-        await tapSave(tester);
-        await settleSettings(tester);
-        expect(repo.calls.last, contains('payment= '));
-        expect(repo.policyData.paymentInstructions, isNull);
-        expect(find.text('הגדרות התשלום נשמרו'), findsOneWidget);
-      },
-    );
-  });
-
-  group('cancellation and health declaration', () {
-    testWidgets('saves only what changed', (tester) async {
-      final repo = FakeSettingsRepository();
-      await pumpSettings(tester, repo, at: SettingsPaths.policy);
-      await type(
-        tester,
-        'קישור לטופס הצהרת בריאות',
-        'https://forms.test/health',
-      );
-      await tester.pump();
-      await tapSave(tester);
-      await settleSettings(tester);
-      expect(repo.calls.last, contains('form=https://forms.test/health'));
-      expect(repo.calls.last, contains('cancel=null'));
-    });
-
-    testWidgets('a link that is not a web address is refused', (tester) async {
-      final repo = FakeSettingsRepository();
-      await pumpSettings(tester, repo, at: SettingsPaths.policy);
-      await type(tester, 'קישור לטופס הצהרת בריאות', 'not a link');
-      await tester.pump();
-      await tapSave(tester);
-      await settleSettings(tester);
-      expect(repo.calls.where((c) => c.startsWith('updatePolicy')), isEmpty);
-    });
-  });
-
-  group('project policy', () {
-    testWidgets('shows what is decided', (tester) async {
-      await pumpSettings(
-        tester,
-        FakeSettingsRepository(),
-        at: SettingsPaths.projects,
-      );
-      expect(find.text('מדיניות פרויקטים'), findsWidgets);
-      expect(find.byType(AppTextField), findsWidgets);
-    });
-  });
-
   group('WhatsApp', () {
     testWidgets(
-      'an admin sees the connection details and templates, and can test the connection',
+      'an admin sees the connection details and can test the connection',
       (tester) async {
         final repo = FakeSettingsRepository();
         await pumpSettings(tester, repo, at: SettingsPaths.whatsapp);
@@ -202,8 +102,11 @@ void main() {
           findsOneWidget,
           reason: 'the verify token is missing',
         );
-        expect(find.text('תזכורת לתור'), findsOneWidget);
-        expect(find.text('לא מאושרת'), findsOneWidget);
+        expect(
+          find.text('תבניות הודעה'),
+          findsOneWidget,
+          reason: 'the template list moved to the customer bot',
+        );
         await tester.tap(button('בדיקת חיבור'));
         await settleSettings(tester);
         expect(find.textContaining('החיבור תקין: INK MIND'), findsOneWidget);
@@ -229,7 +132,7 @@ void main() {
     });
 
     testWidgets(
-      'an artist sees only whether the line is connected and the templates',
+      'an artist sees only whether the line is connected and where the templates are',
       (tester) async {
         await pumpSettings(
           tester,
@@ -239,7 +142,7 @@ void main() {
         );
         expect(find.text('פרטי החיבור'), findsNothing);
         expect(button('בדיקת חיבור'), findsNothing);
-        expect(find.text('תזכורת לתור'), findsOneWidget);
+        expect(find.text('התבניות של הבוט'), findsOneWidget);
       },
     );
 
@@ -256,7 +159,7 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.text('התבניות יופיעו כאן אחרי שהקו יתחבר.'),
+          find.text('התבניות יופיעו אחרי שהקו יתחבר'),
           findsOneWidget,
         );
       },
@@ -534,9 +437,9 @@ void main() {
     testWidgets('lists the questions; an empty list invites to add', (
       tester,
     ) async {
-      await pumpSettings(tester, FakeSettingsRepository(), at: '/faq');
+      await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.botFaq);
       expect(find.text('כמה כואב?'), findsOneWidget);
-      await pumpSettings(tester, FakeSettingsRepository(faq: []), at: '/faq');
+      await pumpSettings(tester, FakeSettingsRepository(faq: []), at: SettingsPaths.botFaq);
       expect(find.text('אין עדיין שאלות נפוצות'), findsOneWidget);
     });
 
@@ -544,7 +447,7 @@ void main() {
       tester,
     ) async {
       final repo = FakeSettingsRepository(faq: []);
-      await pumpSettings(tester, repo, at: '/faq');
+      await pumpSettings(tester, repo, at: SettingsPaths.botFaq);
       await tester.tap(find.bySemanticsLabel('הוספת שאלה'));
       await settleSettings(tester);
       await tester.tap(button('הוספה'));
@@ -562,7 +465,7 @@ void main() {
 
     testWidgets('deleting asks first', (tester) async {
       final repo = FakeSettingsRepository();
-      await pumpSettings(tester, repo, at: '/faq');
+      await pumpSettings(tester, repo, at: SettingsPaths.botFaq);
       await tester.tap(find.text('כמה כואב?'));
       await settleSettings(tester);
       await tester.tap(button('מחיקת השאלה'));
@@ -580,7 +483,7 @@ void main() {
       await pumpSettings(
         tester,
         FakeSettingsRepository(),
-        at: '/faq',
+        at: SettingsPaths.botFaq,
         role: StaffRole.staff,
       );
       expect(find.bySemanticsLabel('הוספת שאלה'), findsNothing);
@@ -595,7 +498,7 @@ void main() {
     ) async {
       final gate = Completer<void>();
       final repo = FakeSettingsRepository(gates: {'faq': gate});
-      await pumpSettings(tester, repo, at: '/faq');
+      await pumpSettings(tester, repo, at: SettingsPaths.botFaq);
       expect(find.byType(AppSkeleton), findsWidgets);
       gate.complete();
       await settleSettings(tester);

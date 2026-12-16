@@ -230,6 +230,8 @@ class SettingsRepository {
         for (final t in templates)
           WhatsAppTemplate(
             id: t.id,
+            name: t.name,
+            language: t.language,
             displayName: t.displayName,
             category: t.category,
             status: t.status,

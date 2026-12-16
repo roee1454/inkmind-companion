@@ -22,7 +22,6 @@ abstract final class Paths {
   static const botCards = '/bot-cards';
   static const waitlist = '/waitlist';
   static const closures = '/closures';
-  static const faq = '/faq';
   static const settings = '/settings';
   static const playground = '/playground';
 }

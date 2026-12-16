@@ -633,8 +633,8 @@ class SettingsHarness {
   String get location => topLocation(router).toString();
 }
 
-/// Pumps the settings routes on a phone-sized view, in Hebrew, starting at [at]. `/team`, `/closures` and `/faq`
-/// that are not settings pages are stubs or the real page, as in the app.
+/// Pumps the settings routes on a phone-sized view, in Hebrew, starting at [at]. `/team` is a stub and `/closures`
+/// the real page, as in the app.
 Future<SettingsHarness> pumpSettings(
   WidgetTester tester,
   FakeSettingsRepository repo, {
@@ -660,12 +660,13 @@ Future<SettingsHarness> pumpSettings(
     ],
   );
   addTearDown(container.dispose);
+  final rootKey = GlobalKey<NavigatorState>();
   final router = GoRouter(
+    navigatorKey: rootKey,
     initialLocation: at,
     routes: [
-      settingsRoute(),
+      settingsRoute(rootKey),
       closuresRoute(),
-      faqRoute(),
       GoRoute(path: '/team', builder: (_, _) => const Text('team-page')),
     ],
   );

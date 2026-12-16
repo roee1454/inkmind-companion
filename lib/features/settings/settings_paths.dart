@@ -1,17 +1,25 @@
 import '../../core/routing/route_guard.dart';
 
 /// Where each part of the settings lives. The list is `/settings`; its parts are pages under it, so each has its own web
-/// address (and the setup checklist can point straight at one). Closures, FAQ and the team keep the paths the navigation
-/// gives them ([Paths.closures], [Paths.faq], [Paths.team]).
+/// address (and the setup checklist can point straight at one). Closures and the team keep the paths the navigation gives
+/// them ([Paths.closures], [Paths.team]); the FAQ lives under the bot, beside the step that answers questions.
 abstract final class SettingsPaths {
   static const home = Paths.settings;
   static const studio = '${Paths.settings}/studio';
   static const whatsapp = '${Paths.settings}/whatsapp';
   static const calendar = '${Paths.settings}/calendar';
-  static const payments = '${Paths.settings}/payments';
-  static const policy = '${Paths.settings}/policy';
-  static const projects = '${Paths.settings}/projects';
+  static const tracking = '${Paths.settings}/tracking';
   static const customerBot = '${Paths.settings}/customer-bot';
+  static const botHours = '$customerBot/hours';
+  static const botStaff = '$customerBot/staff';
+  static const botMessages = '$customerBot/messages';
+  static const botFaq = '$customerBot/faq';
+
+  /// The step where the customer fills the health form and pays the deposit (step 4).
+  static const botDeposit = '$customerBot/step/4';
+
+  /// One step of the customer's way through the bot, 1 to 7.
+  static String botStep(int n) => '$customerBot/step/$n';
   static const notifications = '${Paths.settings}/notifications';
   static const ai = '${Paths.settings}/ai';
 
@@ -20,10 +28,12 @@ abstract final class SettingsPaths {
     studio,
     whatsapp,
     calendar,
-    payments,
-    policy,
-    projects,
+    tracking,
     customerBot,
+    botHours,
+    botStaff,
+    botMessages,
+    botFaq,
     notifications,
     ai,
   ];

@@ -1,0 +1,257 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/errors/app_error.dart';
+import '../../../theme/app_theme.dart';
+import '../../../ui/ui.dart';
+import '../data/customer_bot_models.dart';
+import '../data/settings_models.dart';
+import '../logic/bot_journey.dart';
+import '../settings_paths.dart';
+import '../state/settings_state.dart';
+import 'settings_frame.dart';
+
+/// Everything the "בוט לקוחות" pages read: the bot's own settings, the studio policy (payment, cancellation, health form,
+/// review link) and the project policy (touch-up, healing, deposits in a project). Templates and FAQ load beside them and
+/// may be missing.
+class BotPageData {
+  const BotPageData({
+    required this.bot,
+    required this.policy,
+    required this.project,
+    required this.templates,
+    required this.faq,
+  });
+
+  final CustomerBotSettings bot;
+  final StudioPolicy policy;
+  final ProjectPolicy project;
+
+  /// Null while the WhatsApp line has not answered (or failed): no template badge is shown then.
+  final List<WhatsAppTemplate>? templates;
+  final List<FaqEntry>? faq;
+
+  BotSample get sample => BotSample(
+    bot: bot,
+    paymentInstructions: policy.paymentInstructions,
+    formUrl: policy.healthDeclarationFormUrl,
+    reviewLink: policy.reviewLink,
+  );
+}
+
+/// The three sections a page needs, as one value: loading until all have come, failed when one failed.
+AsyncValue<BotPageData> watchBotPage(WidgetRef ref) {
+  final bot = ref.watch(customerBotProvider);
+  final policy = ref.watch(policyProvider);
+  final project = ref.watch(projectPolicyProvider);
+  final templates = ref.watch(whatsappProvider).value?.templates;
+  final faq = ref.watch(faqProvider).value;
+  for (final v in [bot, policy, project]) {
+    if (!v.hasValue && v.hasError) return AsyncError(v.error!, v.stackTrace ?? StackTrace.empty);
+  }
+  if (!bot.hasValue || !policy.hasValue || !project.hasValue) return const AsyncLoading();
+  return AsyncData(
+    BotPageData(
+      bot: bot.requireValue,
+      policy: policy.requireValue,
+      project: project.requireValue,
+      templates: templates,
+      faq: faq,
+    ),
+  );
+}
+
+void retryBotPage(WidgetRef ref) {
+  for (final retry in [
+    ref.read(customerBotProvider.notifier).retry,
+    ref.read(policyProvider.notifier).retry,
+    ref.read(projectPolicyProvider.notifier).retry,
+  ]) {
+    retry();
+  }
+}
+
+/// Runs a save from a sheet and says how it went. A refusal shows the server's message.
+Future<void> saveBotSetting(BuildContext context, Future<void> Function() action) async {
+  try {
+    await action();
+    if (context.mounted) AppToast.show(context, 'נשמר');
+  } on AppError catch (e) {
+    if (context.mounted) AppToast.show(context, e.message, tone: FeedbackTone.danger);
+  }
+}
+
+/// A setting and its value, on one row; the row opens the sheet that changes it.
+class BotValueRow extends StatelessWidget {
+  const BotValueRow({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.value,
+    this.badge,
+    this.onTap,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String value;
+
+  /// Instead of [value], for a setting that still waits for a decision.
+  final Widget? badge;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AppListRow(
+      title: title,
+      subtitle: subtitle,
+      showDivider: false,
+      onTap: onTap,
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          badge ??
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 160),
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.labelLarge.copyWith(color: c.textPrimary),
+                ),
+              ),
+          if (onTap != null) ...[
+            const SizedBox(width: Space.sm),
+            Icon(AppIcons.forward, color: c.iconSecondary),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A switch with its name and what it does, as a row of a group.
+class BotSwitchRow extends StatelessWidget {
+  const BotSwitchRow({
+    super.key,
+    required this.title,
+    required this.description,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String description;
+  final bool value;
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
+                Text(description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+              ],
+            ),
+          ),
+          const SizedBox(width: Space.md),
+          AppSwitch(value: value, semanticLabel: title, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
+}
+
+/// Where a step page sits on the customer's way: "שלב 3 מתוך 7" over the stepper.
+class BotStepHeader extends StatelessWidget {
+  const BotStepHeader({super.key, required this.step});
+
+  final BotStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.md),
+      decoration: BoxDecoration(
+        color: c.bgSurface,
+        border: Border(bottom: BorderSide(color: c.borderDefault)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.sm,
+        children: [
+          Row(
+            children: [
+              Text(
+                'שלב ${step.number} מתוך ${BotStep.values.length}',
+                style: AppText.caption.copyWith(color: c.textSecondary),
+              ),
+              const Spacer(),
+              Text('הדרך של לקוח', style: AppText.caption.copyWith(color: c.textSecondary)),
+            ],
+          ),
+          AppStepper(steps: BotStep.values.length, current: step.number),
+        ],
+      ),
+    );
+  }
+}
+
+/// A line of small print under a page's header.
+class BotIntro extends StatelessWidget {
+  const BotIntro(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+    child: Text(text, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary)),
+  );
+}
+
+/// The state of a template on its row: nothing while unknown, a warning while Meta has not approved it.
+Widget? templateBadge(BotTemplate t, List<WhatsAppTemplate>? templates) {
+  if (templates == null) return null;
+  return t.approvedIn(templates) == null
+      ? const StatusBadge(label: 'לא אושרה', tone: StatusTone.warning, dot: false)
+      : const StatusBadge(label: 'מאושרת', tone: StatusTone.success, dot: false);
+}
+
+/// Templates of the whole journey that Meta has not approved yet (null while unknown).
+int? pendingTemplates(List<WhatsAppTemplate>? templates) => templates == null
+    ? null
+    : BotTemplate.values.where((t) => t.approvedIn(templates) == null).length;
+
+/// A page of the bot settings: the frame, and the body once everything it reads has come.
+class BotPage extends ConsumerWidget {
+  const BotPage({super.key, required this.title, required this.builder, this.backTo = SettingsPaths.customerBot});
+
+  final String title;
+  final String backTo;
+  final Widget Function(BuildContext context, BotPageData data, bool canEdit) builder;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final admin = ref.watch(settingsViewerProvider).isAdmin;
+    return SettingsPageFrame(
+      title: title,
+      backTo: backTo,
+      body: SectionView<BotPageData>(
+        value: watchBotPage(ref),
+        onRetry: () => retryBotPage(ref),
+        skeleton: const FormSkeleton(fields: 5),
+        builder: (context, data) => builder(context, data, admin),
+      ),
+    );
+  }
+}

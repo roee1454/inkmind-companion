@@ -41,11 +41,11 @@ class _SetupSheet extends ConsumerWidget {
 
   static const _info = {
     SetupItemId.whatsapp: (AppIcons.phone, 'חיבור וואטסאפ', 'הלקוחות כותבים לך ישירות', SettingsPaths.whatsapp),
-    SetupItemId.depositMethod: (AppIcons.wallet, 'מקדמה ואופן תשלום', 'איך הלקוחות משלמים ומה גובה המקדמה', SettingsPaths.payments),
+    SetupItemId.depositMethod: (AppIcons.wallet, 'מקדמה ואופן תשלום', 'איך הלקוחות משלמים ומה גובה המקדמה', SettingsPaths.botDeposit),
     SetupItemId.googleCalendar: (AppIcons.calendar, 'יומן גוגל', 'תורים מסונכרנים ליומן שלך', SettingsPaths.calendar),
     SetupItemId.team: (AppIcons.users, 'צוות', 'הזמנת אמנים ועובדים', Paths.team),
     SetupItemId.closures: (AppIcons.closures, 'סגירות', 'חגים וימים שהסטודיו סגור', Paths.closures),
-    SetupItemId.faq: (AppIcons.helpCircle, 'שאלות נפוצות', 'תשובות שהבוט נותן ללקוחות', Paths.faq),
+    SetupItemId.faq: (AppIcons.helpCircle, 'שאלות נפוצות', 'תשובות שהבוט נותן ללקוחות', SettingsPaths.botFaq),
   };
 
   ChecklistEntry _entry(BuildContext context, WidgetRef ref, SetupItemId id, bool done, {required bool skippable}) {
