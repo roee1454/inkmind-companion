@@ -4,6 +4,7 @@ import '../../../core/auth/session_controller.dart';
 import '../data/account_repository.dart';
 import '../../../core/forms/field_rules.dart';
 import '../../../core/forms/submit_state.dart';
+import 'biometric_offer.dart';
 import 'submit_state.dart';
 
 final inviteFormProvider = NotifierProvider.autoDispose<InviteForm, SubmitState>(InviteForm.new);
@@ -19,6 +20,7 @@ class InviteForm extends SubmitNotifier {
     checks: {'phone': FieldRules.phone(phone)},
     action: () async {
       final session = await ref.read(accountRepositoryProvider).acceptInvite(token: token, phone: phone.trim());
+      ref.read(biometricOfferPendingProvider.notifier).offer();
       await ref.read(sessionProvider.notifier).adopt(session);
     },
   );

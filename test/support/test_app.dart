@@ -1,4 +1,5 @@
 import 'finders.dart';
+import 'package:companion/core/auth/passkeys/passkey_service.dart';
 import 'package:companion/app/app.dart';
 import 'package:companion/app/app_router.dart';
 import 'package:companion/core/auth/session_controller.dart';
@@ -16,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../features/settings/settings_support.dart';
 import 'fakes.dart';
+import 'passkey_fakes.dart';
 
 class TestApp {
   TestApp({
@@ -25,7 +27,9 @@ class TestApp {
     FakeOnboardingRepository? onboarding,
     FakeUrlOpener? opener,
     TokenStore? store,
-  }) : auth = auth ?? FakeAuthRepository(),
+    FakePasskeys? passkeys,
+  }) : passkeys = passkeys ?? FakePasskeys(supported: false),
+       auth = auth ?? FakeAuthRepository(),
        accounts = accounts ?? FakeAccountRepository(),
        studio = studio ?? FakeStudioRepository(),
        onboarding = onboarding ?? FakeOnboardingRepository(),
@@ -42,6 +46,8 @@ class TestApp {
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
         urlOpenerProvider.overrideWithValue(this.opener),
         tokenStoreProvider.overrideWithValue(this.store),
+        passkeyPlatformProvider.overrideWithValue(this.passkeys),
+        passkeyRepositoryProvider.overrideWithValue(this.passkeys),
         // No server behind these tests: the live stream stays closed.
         liveStreamProvider.overrideWith((ref) {
           final live = LiveStream(baseUrl: 'http://unused', session: const NoSession(), enabled: false);
@@ -58,6 +64,7 @@ class TestApp {
   final FakeOnboardingRepository onboarding;
   final FakeUrlOpener opener;
   final TokenStore store;
+  final FakePasskeys passkeys;
   late final ProviderContainer container;
 
   String get location => topLocation(container.read(routerProvider)).toString();

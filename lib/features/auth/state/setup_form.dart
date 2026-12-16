@@ -6,6 +6,7 @@ import '../../../core/studio/studio_repository.dart';
 import '../data/account_repository.dart';
 import '../../../core/forms/field_rules.dart';
 import '../../../core/forms/submit_state.dart';
+import 'biometric_offer.dart';
 import 'submit_state.dart';
 
 final setupFormProvider = NotifierProvider.autoDispose<SetupForm, SubmitState>(SetupForm.new);
@@ -52,6 +53,7 @@ class SetupForm extends SubmitNotifier {
     action: () async {
       final accounts = ref.read(accountRepositoryProvider);
       final session = await accounts.bootstrap(name: name.trim(), email: email.trim().toLowerCase(), phone: phone.trim(), code: code.trim());
+      ref.read(biometricOfferPendingProvider.notifier).offer();
       await ref.read(sessionProvider.notifier).adopt(session);
       try {
         await ref.read(studioRepositoryProvider).nameStudio(studioName.trim());

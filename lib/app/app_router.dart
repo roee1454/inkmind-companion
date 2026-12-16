@@ -15,7 +15,9 @@ import '../features/notifications/screens/notifications_screen.dart';
 import '../features/payments/screens/payments_screen.dart';
 import '../features/projects/screens/project_screen.dart';
 import '../features/projects/screens/projects_screen.dart';
+import '../features/auth/screens/biometric_offer_screen.dart';
 import '../features/auth/screens/login_screen.dart';
+import '../features/auth/state/biometric_offer.dart';
 import '../features/bot_cards/screens/decisions_screen.dart';
 import '../features/waitlist/screens/waitlist_screen.dart';
 import '../features/auth/screens/setup_screen.dart';
@@ -38,6 +40,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(sessionProvider, changed);
   ref.listen(needsBootstrapProvider, changed);
   ref.listen(onboardingCompletedProvider, changed);
+  ref.listen(biometricOfferPendingProvider, changed);
 
   // The thread opens over the tab bar (full screen), so it lives on the root navigator.
   final rootKey = GlobalKey<NavigatorState>();
@@ -51,6 +54,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         session: ref.read(sessionProvider),
         needsBootstrap: ref.read(needsBootstrapProvider).value,
         onboardingCompleted: ref.read(onboardingCompletedProvider).value,
+        biometricOffer: ref.read(biometricOfferPendingProvider),
         location: state.uri,
       );
       if (guard != null) return guard;
@@ -68,6 +72,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             InviteScreen(token: state.uri.queryParameters['token']),
       ),
+      GoRoute(path: Paths.biometric, builder: (_, _) => const BiometricOfferScreen()),
       GoRoute(
         path: Paths.onboarding,
         builder: (_, _) => const OnboardingScreen(),
@@ -175,6 +180,7 @@ const _utilityPaths = {
   Paths.login,
   Paths.invite,
   Paths.onboarding,
+  Paths.biometric,
   Paths.playground,
 };
 

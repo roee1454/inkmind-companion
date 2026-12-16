@@ -8,5 +8,11 @@
   { "method": "GET",  "path": "/v1/auth/me",                "handler": "auth.me" },
   { "method": "POST", "path": "/v1/auth/logout",            "status": 204 },
   { "method": "POST", "path": "/v1/auth/invite/verify",     "handler": "auth.inviteVerify" },
-  { "method": "POST", "path": "/v1/auth/invite/accept",     "status": 201, "handler": "auth.inviteAccept" }
+  { "method": "POST", "path": "/v1/auth/invite/accept",     "status": 201, "handler": "auth.inviteAccept" },
+  { "method": "POST", "path": "/v1/auth/passkeys/register/options", "handler": "auth.passkeyRegisterOptions" },
+  { "method": "POST", "path": "/v1/auth/passkeys/register/verify",  "status": 201, "handler": "auth.passkeyRegister" },
+  { "method": "POST", "path": "/v1/auth/passkeys/login/options",    "handler": "auth.passkeyLoginOptions" },
+  { "method": "POST", "path": "/v1/auth/passkeys/login/verify",     "handler": "auth.passkeyLogin" },
+  { "method": "GET",  "path": "/v1/auth/passkeys",                  "handler": "auth.passkeys" },
+  { "method": "DELETE", "path": "/v1/auth/passkeys/{id}",            "status": 204, "handler": "auth.passkeyRevoke" }
 ]

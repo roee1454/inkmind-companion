@@ -45,6 +45,7 @@ class MockApiAdapter implements HttpClientAdapter {
   final Map<String, Map<String, dynamic>> _staff = {};
   final Map<String, String> _invites = {};
   final Set<String> _calendar = {};
+  final List<Map<String, dynamic>> _passkeys = [];
   String? _ownerId;
   final Map<String, Map<String, dynamic>> _chats = {};
   final Map<String, List<Map<String, dynamic>>> _messages = {};
@@ -239,6 +240,30 @@ class MockApiAdapter implements HttpClientAdapter {
         needsBootstrap = false;
         _cookieSession = true;
         return _session(owner);
+      case 'auth.passkeyRegisterOptions':
+        return {'options': {'challenge': 'mock'}};
+      case 'auth.passkeyRegister':
+        final passkey = {
+          'id': 'mock-passkey-${++_seq}',
+          'deviceName': b['deviceName'],
+          'backedUp': true,
+          'createdAt': DateTime.now().toUtc().toIso8601String(),
+          'lastUsedAt': null,
+        };
+        _passkeys.add(passkey);
+        return passkey;
+      case 'auth.passkeyLoginOptions':
+        return {'challengeId': 'mock-challenge', 'options': {'challenge': 'mock'}};
+      case 'auth.passkeyLogin':
+        final owner = _owner;
+        if (owner == null || _passkeys.isEmpty) throw _Problem('invalid_code');
+        _cookieSession = true;
+        return _session(owner);
+      case 'auth.passkeys':
+        return {'items': _passkeys};
+      case 'auth.passkeyRevoke':
+        _passkeys.removeWhere((p) => p['id'] == params['id']);
+        return null;
       case 'auth.refresh':
         final owner = _owner;
         if (owner == null || !(b['refreshToken'] != null || _cookieSession)) throw _Problem('invalid_token');

@@ -7,8 +7,13 @@ import '../support/fakes.dart';
 
 final _in = SignedIn(ownerStaff);
 
-String? _go(SessionState s, String location, {bool? bootstrap, bool? done}) =>
-    redirectFor(session: s, needsBootstrap: bootstrap, onboardingCompleted: done, location: Uri.parse(location));
+String? _go(SessionState s, String location, {bool? bootstrap, bool? done, bool offer = false}) => redirectFor(
+  session: s,
+  needsBootstrap: bootstrap,
+  onboardingCompleted: done,
+  location: Uri.parse(location),
+  biometricOffer: offer,
+);
 
 void main() {
   group('while the app does not know yet', () {
@@ -98,5 +103,18 @@ void main() {
   test('the playground is always reachable (the route only exists in debug builds)', () {
     expect(_go(const SessionLoading(), '/playground'), isNull);
     expect(_go(const SignedOut(), '/playground', bootstrap: true), isNull);
+  });
+
+  group('the biometric offer', () {
+    test('comes before onboarding and before the invite page, and holds every other page', () {
+      expect(_go(_in, '/onboarding', done: false, offer: true), '/biometric');
+      expect(_go(_in, '/invite?token=a', done: true, offer: true), '/biometric');
+      expect(_go(_in, '/chats', done: true, offer: true), '/biometric');
+      expect(_go(_in, '/biometric', done: false, offer: true), isNull);
+    });
+    test('once dealt with, the page sends the member on', () {
+      expect(_go(_in, '/biometric', done: true), '/chats');
+      expect(_go(_in, '/biometric', done: false), '/onboarding');
+    });
   });
 }

@@ -6,6 +6,8 @@ abstract final class Paths {
   static const login = '/login';
   static const invite = '/invite';
   static const onboarding = '/onboarding';
+  /// Offered once after a member's first sign-in: Face ID or a fingerprint for the next one.
+  static const biometric = '/biometric';
   /// The studio has no home page: the app opens on the conversations. Old `/home` links land there too.
   static const landing = chats;
   static const home = chats;
@@ -38,6 +40,7 @@ String? redirectFor({
   required bool? needsBootstrap,
   required bool? onboardingCompleted,
   required Uri location,
+  bool biometricOffer = false,
 }) {
   final path = location.path;
   if (path == Paths.playground) return null;
@@ -69,9 +72,10 @@ String? redirectFor({
         final target = toSplash();
         return target.isEmpty ? null : target;
       }
+      if (biometricOffer) return path == Paths.biometric ? null : Paths.biometric;
       if (_linkPaths.contains(path)) return null;
       if (!onboardingCompleted) return path.startsWith(Paths.onboarding) ? null : Paths.onboarding;
-      final authOnly = path == Paths.splash || path == '/' || path == Paths.setup || path.startsWith(Paths.onboarding) || _signedOutPaths.contains(path);
+      final authOnly = path == Paths.splash || path == '/' || path == Paths.setup || path.startsWith(Paths.onboarding) || path == Paths.biometric || _signedOutPaths.contains(path);
       return authOnly ? landing() : null;
   }
 }

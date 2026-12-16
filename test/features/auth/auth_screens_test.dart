@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:ui' show Size;
 
 import 'package:companion/core/errors/app_error.dart';
+import 'package:companion/features/settings/widgets/biometric_permission_card.dart' show biometricName;
 import 'package:companion/features/auth/data/account_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show EditableText;
 
 import '../../support/fakes.dart';
+import '../../support/passkey_fakes.dart';
 import '../../support/finders.dart';
 import 'package:companion/app/app_router.dart';
 import '../../support/test_app.dart';
@@ -337,6 +339,68 @@ void main() {
       final accounts = FakeAccountRepository()..verifyError = AppError.network;
       await open(tester, accounts: accounts);
       expect(find.text('נסו שוב'), findsOneWidget);
+    });
+  });
+
+  group('biometric offer', () {
+    Future<TestApp> setUpOwner(WidgetTester tester, FakePasskeys passkeys) async {
+      final app = TestApp(
+        auth: FakeAuthRepository()..needsBootstrapAnswer = true,
+        studio: FakeStudioRepository(completed: false),
+        passkeys: passkeys,
+      );
+      await app.pump(tester);
+      await type(tester, 'שם הסטודיו', 'סטודיו דנה');
+      await type(tester, 'שם מלא', 'דנה כהן');
+      await type(tester, 'אימייל', 'dana@studio.com');
+      await type(tester, 'טלפון', '050-1234567');
+      await tester.tap(button('שליחת קוד לאימייל'));
+      await settle(tester);
+      await typeCode(tester, '042917');
+      await settle(tester);
+      await settle(tester);
+      return app;
+    }
+
+    testWidgets('the first owner is offered it once, and turning it on continues to onboarding', (tester) async {
+      final passkeys = FakePasskeys();
+      final app = await setUpOwner(tester, passkeys);
+      expect(app.location, '/biometric');
+      await tester.tap(button('הפעלת ${biometricName()}'));
+      await settle(tester);
+      expect(passkeys.created, 1);
+      expect(app.location, '/onboarding');
+    });
+
+    testWidgets('"not now" skips it without creating anything', (tester) async {
+      final passkeys = FakePasskeys();
+      final app = await setUpOwner(tester, passkeys);
+      await tester.tap(button('לא עכשיו'));
+      await settle(tester);
+      expect(passkeys.created, 0);
+      expect(app.location, '/onboarding');
+    });
+
+    testWidgets('a device that cannot do it is not asked', (tester) async {
+      final app = await setUpOwner(tester, FakePasskeys(supported: false));
+      expect(app.location, '/onboarding');
+    });
+
+    testWidgets('login shows the biometric button when the device supports it and signs in with it', (tester) async {
+      final passkeys = FakePasskeys();
+      final app = TestApp(auth: FakeAuthRepository(), passkeys: passkeys);
+      await app.pump(tester);
+      expect(app.location, '/login');
+      await tester.tap(button('כניסה עם ${biometricName()}'));
+      await settle(tester);
+      expect(passkeys.signedIn, 1);
+      expect(app.location, isNot('/login'));
+    });
+
+    testWidgets('login without support has no biometric button', (tester) async {
+      final app = TestApp(auth: FakeAuthRepository());
+      await app.pump(tester);
+      expect(button('כניסה עם ${biometricName()}'), findsNothing);
     });
   });
 }

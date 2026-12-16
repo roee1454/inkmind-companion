@@ -14,7 +14,7 @@ import '../data/settings_models.dart';
 import '../logic/customer_bot_format.dart' show botLevelLabel;
 import '../settings_paths.dart';
 import '../state/settings_state.dart';
-import 'notifications_settings_screen.dart' show notificationStatusBadge;
+import '../widgets/notification_permission_card.dart' show notificationStatusBadge;
 import '../widgets/settings_frame.dart';
 import 'dev_tools_group.dart';
 
@@ -171,8 +171,8 @@ class SettingsScreen extends ConsumerWidget {
               children: [
                 SettingsNavRow(
                   icon: AppIcons.bell,
-                  title: 'התראות',
-                  subtitle: 'הרשאת התראות במכשיר הזה',
+                  title: 'הרשאות',
+                  subtitle: 'התראות ואימות ביומטרי במכשיר הזה',
                   status: notificationBadge == null
                       ? null
                       : notificationBadge.tone == StatusTone.success
@@ -182,7 +182,7 @@ class SettingsScreen extends ConsumerWidget {
                           tone: notificationBadge.tone,
                           dot: false,
                         ),
-                  onTap: () => context.push(SettingsPaths.notifications),
+                  onTap: () => context.push(SettingsPaths.permissions),
                 ),
                 const _ThemeModeRow(),
               ],
