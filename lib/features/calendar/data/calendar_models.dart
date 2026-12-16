@@ -91,6 +91,7 @@ class Appointment {
     required this.staffId,
     required this.staffName,
     required this.clientName,
+    this.participant,
     required this.clientPhone,
     required this.start,
     required this.minutes,
@@ -122,6 +123,12 @@ class Appointment {
   final String? staffId;
   final String? staffName;
   final String clientName;
+
+  /// Who is tattooed when it is not the customer ("הבן שלי", "נועה"): the customer booked for them.
+  final String? participant;
+
+  /// The customer, and who the appointment is for when it is someone else.
+  String get forWhom => participant == null ? clientName : '$clientName · בשביל $participant';
   final String? clientPhone;
   final DateTime start;
   final int minutes;

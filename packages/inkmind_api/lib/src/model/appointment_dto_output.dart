@@ -46,6 +46,8 @@ class AppointmentDtoOutput {
 
     required  this.leadName,
 
+    required  this.participant,
+
     required  this.leadPhone,
 
     required  this.staffName,
@@ -250,6 +252,18 @@ class AppointmentDtoOutput {
 
 
   final String? leadName;
+
+
+
+  @JsonKey(
+    
+    name: r'participant',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? participant;
 
 
 
@@ -556,6 +570,7 @@ class AppointmentDtoOutput {
       other.status == status &&
       other.createdAt == createdAt &&
       other.leadName == leadName &&
+      other.participant == participant &&
       other.leadPhone == leadPhone &&
       other.staffName == staffName &&
       other.style == style &&
@@ -595,6 +610,7 @@ class AppointmentDtoOutput {
         status.hashCode +
         createdAt.hashCode +
         (leadName == null ? 0 : leadName.hashCode) +
+        (participant == null ? 0 : participant.hashCode) +
         (leadPhone == null ? 0 : leadPhone.hashCode) +
         (staffName == null ? 0 : staffName.hashCode) +
         (style == null ? 0 : style.hashCode) +

@@ -27,6 +27,7 @@ class BotCardsRepository {
           customerId: c.customerId,
           conversationId: c.conversationId,
           customerName: c.customerName,
+          participant: c.participant,
           since: c.since,
           actions: [for (final a in c.actions) ?BotCardAction.fromWire(a)],
           appointmentKind: c.appointmentKind?.value,

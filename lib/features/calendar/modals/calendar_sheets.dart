@@ -152,7 +152,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
           const SizedBox(width: Space.md),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(a.clientName, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
+              Text(a.forWhom, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
               Text(a.service, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
             ]),
           ),

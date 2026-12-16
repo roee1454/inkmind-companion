@@ -17,6 +17,7 @@ BotCardsDtoOutputCardsInner _$BotCardsDtoOutputCardsInnerFromJson(
       'customerId',
       'conversationId',
       'customerName',
+      'participant',
       'since',
       'actions',
       'appointmentKind',
@@ -41,6 +42,7 @@ BotCardsDtoOutputCardsInner _$BotCardsDtoOutputCardsInnerFromJson(
     customerId: $checkedConvert('customerId', (v) => v as String),
     conversationId: $checkedConvert('conversationId', (v) => v as String?),
     customerName: $checkedConvert('customerName', (v) => v as String?),
+    participant: $checkedConvert('participant', (v) => v as String?),
     since: $checkedConvert('since', (v) => DateTime.parse(v as String)),
     actions: $checkedConvert(
       'actions',
@@ -83,6 +85,7 @@ Map<String, dynamic> _$BotCardsDtoOutputCardsInnerToJson(
   'customerId': instance.customerId,
   'conversationId': instance.conversationId,
   'customerName': instance.customerName,
+  'participant': instance.participant,
   'since': instance.since.toIso8601String(),
   'actions': instance.actions,
   'appointmentKind':

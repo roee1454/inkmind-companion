@@ -199,6 +199,7 @@ class CalendarRepository {
       staffId: d.staffId,
       staffName: d.staffName,
       clientName: customer?.name ?? d.leadName ?? 'לקוח',
+      participant: d.participant,
       clientPhone: customer?.phone ?? d.leadPhone,
       start: d.startTime.toLocal(),
       minutes: d.durationMinutes,

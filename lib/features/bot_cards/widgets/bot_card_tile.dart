@@ -68,7 +68,7 @@ class BotCardTile extends ConsumerWidget {
                   onTap: () => context.push('${Paths.customers}/${card.customerId}'),
                   semanticLabel: 'פתיחת הלקוח',
                   builder: (_, _) => Text(
-                    card.customerName ?? 'לקוח ללא שם',
+                    [card.customerName ?? 'לקוח ללא שם', if (card.participant != null) 'בשביל ${card.participant}'].join(' · '),
                     style: AppText.labelLarge.copyWith(color: c.textPrimary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

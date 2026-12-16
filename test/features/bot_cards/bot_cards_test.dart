@@ -218,6 +218,22 @@ void main() {
     });
   });
 
+  group('for someone else (B-28)', () {
+    testWidgets('a card the customer opened for someone else says whom it is for', (tester) async {
+      final card = BotCard(
+        kind: BotCardKind.estimate,
+        entityId: 'r9',
+        customerId: 'u9',
+        customerName: 'דנה',
+        participant: 'הבן שלי',
+        since: _since,
+        actions: const [BotCardAction.estimate],
+      );
+      await pumpCards(tester, FakeBotCardsRepository([card]));
+      expect(find.text('דנה · בשביל הבן שלי'), findsOneWidget);
+    });
+  });
+
   group('in the conversation (B-27)', () {
     test('a conversation shows its own cards, and a card without a conversation by its customer', () {
       final cards = [estimateCard(), settlementCard()];

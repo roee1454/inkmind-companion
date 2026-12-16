@@ -69,6 +69,7 @@ class BotCard {
     required this.customerId,
     this.conversationId,
     required this.customerName,
+    this.participant,
     required this.since,
     required this.actions,
     this.appointmentKind,
@@ -89,6 +90,9 @@ class BotCard {
   /// The customer's conversation: the thread shows the card beside the messages.
   final String? conversationId;
   final String? customerName;
+
+  /// Who the card is for when the customer booked for someone else ("הבן שלי").
+  final String? participant;
   final DateTime since;
 
   /// The actions the server offers for this card, in its order. An action the app does not know is left out.

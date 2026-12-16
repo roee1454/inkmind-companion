@@ -27,7 +27,8 @@
       "amount": null,
       "receiptUrl": null,
       "flagged": null,
-      "conversationId": "c1"
+      "conversationId": "c1",
+      "participant": null
     },
     {
       "kind": "approval",
@@ -47,7 +48,8 @@
       "amount": null,
       "receiptUrl": null,
       "flagged": null,
-      "conversationId": "c2"
+      "conversationId": "c2",
+      "participant": null
     },
     {
       "kind": "proof",
@@ -67,7 +69,8 @@
       "amount": 300,
       "receiptUrl": null,
       "flagged": null,
-      "conversationId": "c3"
+      "conversationId": "c3",
+      "participant": null
     },
     {
       "kind": "health_form",
@@ -87,7 +90,8 @@
       "amount": null,
       "receiptUrl": null,
       "flagged": true,
-      "conversationId": "c4"
+      "conversationId": "c4",
+      "participant": null
     }
   ]
 }
