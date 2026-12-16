@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../bot_cards/widgets/decisions_strip.dart';
 import '../../onboarding/widgets/setup_banner.dart';
 import '../modals/chat_modals.dart';
 import '../state/chats_state.dart';
@@ -38,7 +39,6 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final visible = ref.watch(visibleChatsProvider);
     final filter = ref.watch(chatFilterProvider);
     final query = ref.watch(chatQueryProvider);
-    final waiting = ref.watch(waitingCountProvider);
     final withCards = ref.watch(chatsWithCardsProvider);
     final offline = list.value?.offline ?? false;
     final now = DateTime.now();
@@ -66,41 +66,52 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       );
     } else if (visible!.isEmpty) {
       final searching = query.trim().isNotEmpty;
-      body = Center(
-        child: searching
-            ? const AppEmptyState(
-                icon: AppIcons.search,
-                title: 'לא נמצאו תוצאות',
-                description: 'נסו חיפוש אחר או בדקו את האיות.',
-              )
-            : AppEmptyState(
-                icon: AppIcons.chat,
-                title: filter == ChatFilter.all
-                    ? 'אין שיחות כאן'
-                    : 'אין שיחות במסנן הזה',
-                description: filter == ChatFilter.all
-                    ? 'כשלקוחות יכתבו בוואטסאפ, השיחות יופיעו כאן.'
-                    : 'נסו מסנן אחר.',
-                actionLabel: filter == ChatFilter.all ? null : 'הצגת הכל',
-                onAction: filter == ChatFilter.all
-                    ? null
-                    : () => ref
-                          .read(chatFilterProvider.notifier)
-                          .set(ChatFilter.all),
-              ),
+      // The decisions strip stays above an empty list: nothing to read can still mean something to decide.
+      body = Column(
+        children: [
+          const DecisionsStrip(),
+          Expanded(
+            child: Center(
+              child: searching
+                  ? const AppEmptyState(
+                      icon: AppIcons.search,
+                      title: 'לא נמצאו תוצאות',
+                      description: 'נסו חיפוש אחר או בדקו את האיות.',
+                    )
+                  : AppEmptyState(
+                      icon: AppIcons.chat,
+                      title: filter == ChatFilter.all
+                          ? 'אין שיחות כאן'
+                          : 'אין שיחות במסנן הזה',
+                      description: filter == ChatFilter.all
+                          ? 'כשלקוחות יכתבו בוואטסאפ, השיחות יופיעו כאן.'
+                          : 'נסו מסנן אחר.',
+                      actionLabel: filter == ChatFilter.all ? null : 'הצגת הכל',
+                      onAction: filter == ChatFilter.all
+                          ? null
+                          : () => ref
+                                .read(chatFilterProvider.notifier)
+                                .set(ChatFilter.all),
+                    ),
+            ),
+          ),
+        ],
       );
     } else {
       body = RefreshIndicator(
         onRefresh: ref.read(chatListProvider.notifier).refresh,
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: visible.length,
-          itemBuilder: (_, i) => ChatRow(
-            chat: visible[i],
-            now: now,
-            cardWaiting: hasCard(withCards, visible[i]),
-            onTap: () => context.push('/chats/${visible[i].id}'),
-          ),
+          // The decisions strip is the first item, so it scrolls away with the conversations.
+          itemCount: visible.length + 1,
+          itemBuilder: (_, i) => i == 0
+              ? const DecisionsStrip()
+              : ChatRow(
+                  chat: visible[i - 1],
+                  now: now,
+                  cardWaiting: hasCard(withCards, visible[i - 1]),
+                  onTap: () => context.push('/chats/${visible[i - 1].id}'),
+                ),
         ),
       );
     }
@@ -140,15 +151,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             index: filter.index,
             onChanged: (i) =>
                 ref.read(chatFilterProvider.notifier).set(ChatFilter.values[i]),
-            tabs: [
-              for (final f in ChatFilter.values)
-                AppTabData(
-                  f.label,
-                  count: f == ChatFilter.waiting && waiting > 0
-                      ? waiting
-                      : null,
-                ),
-            ],
+            tabs: [for (final f in ChatFilter.values) AppTabData(f.label)],
             search: TopBarSearch(
               hint: 'חיפוש לקוחות',
               controller: _search,

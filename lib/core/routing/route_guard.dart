@@ -16,7 +16,9 @@ abstract final class Paths {
   static const payments = '/payments';
   static const notifications = '/notifications';
   static const team = '/team';
-  /// What the new bot engine waits for the team to decide. Notifications link here.
+  /// Everything that waits for a person (decision cards, handovers, drafts): a page over the inbox.
+  static const decisions = '/chats/decisions';
+  /// The old address of the decision cards; notifications of the server still link here, and it opens [decisions].
   static const botCards = '/bot-cards';
   static const waitlist = '/waitlist';
   static const closures = '/closures';

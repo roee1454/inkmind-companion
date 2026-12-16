@@ -1,5 +1,6 @@
 import 'package:companion/core/api/mock/mock_api_adapter.dart';
 import 'package:companion/features/bot_cards/data/bot_cards_repository.dart';
+import 'package:companion/features/bot_cards/logic/decisions.dart';
 import 'package:companion/features/chats/data/chat_models.dart';
 import 'package:companion/features/chats/data/chats_repository.dart';
 import 'package:companion/features/chats/modals/chat_modals.dart' show pauseUntil;
@@ -47,15 +48,17 @@ void main() {
     expect(view.footer, ThreadFooter.disabled);
   });
 
-  test('a draft waiting for staff counts as waiting (B-88)', () async {
-    final c4 = (await repo().list()).firstWhere((c) => c.id == 'c4');
+  test('a draft waiting for staff is a decision (B-88)', () async {
+    final chats = await repo().list();
+    final c4 = chats.firstWhere((c) => c.id == 'c4');
     expect(c4.draftWaiting, isTrue);
     expect(c4.needsStaff, isFalse);
-    expect(ChatFilter.waiting.matches(c4), isTrue);
+    final d = decisionsOf(cards: const [], chats: chats, now: DateTime.now()).where((d) => d.conversationId == 'c4');
+    expect(d.map((d) => d.type), [DecisionType.draft]);
     expect(ChatFilter.bot.matches(c4), isTrue);
   });
 
-  test('a decision card names its conversation, and the conversation counts as waiting (B-27)', () async {
+  test('a decision card names its conversation, and the conversation shows that a card waits (B-27)', () async {
     final client = ApiClient(
       config: const AppConfig(apiBaseUrl: 'http://unused', useMockApi: true),
       session: const NoSession(),
@@ -64,7 +67,7 @@ void main() {
     final cards = await BotCardsRepository(client).list();
     final c1 = (await repo().list()).firstWhere((c) => c.id == 'c1');
     expect(cards.where((c) => c.conversationId == 'c1').map((c) => c.customerId), [c1.customerId]);
-    expect(ChatFilter.waiting.matches(c1, cardWaiting: hasCard({for (final c in cards) c.conversationId ?? c.customerId}, c1)), isTrue);
+    expect(hasCard({for (final c in cards) c.conversationId ?? c.customerId}, c1), isTrue);
   });
 
   test('pause, block and unblock move who answers (B-60)', () async {
