@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/live/live_stream.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../onboarding/widgets/setup_banner.dart';
@@ -41,6 +42,13 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final waiting = ref.watch(waitingCountProvider);
     final withCards = ref.watch(chatsWithCardsProvider);
     final offline = list.value?.offline ?? false;
+    // The live stream is down for a few seconds: what is shown may be behind.
+    final reconnecting = ref.watch(liveDownProvider);
+    final noticeText = offline
+        ? 'אין חיבור. מציגים שיחות שמורות.'
+        : reconnecting
+        ? 'מתחבר… שיחות חדשות יופיעו כשהחיבור יחזור.'
+        : null;
     final now = DateTime.now();
 
     Widget body;
@@ -111,7 +119,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         children: [
           AppTopBar(
             title: 'שיחות',
-            notice: offline
+            notice: noticeText != null
                 ? Container(
                     width: double.infinity,
                     color: c.bgWarningSubtle,
@@ -128,7 +136,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                         ),
                         const SizedBox(width: Space.md),
                         Text(
-                          'אין חיבור. מציגים שיחות שמורות.',
+                          noticeText,
                           style: AppText.labelMedium.copyWith(
                             color: c.textWarning,
                           ),

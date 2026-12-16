@@ -222,6 +222,12 @@ class ChatsRepository {
   });
 }
 
+/// An inbox row the live stream sent whole (the same JSON as the conversations route).
+ChatSummary chatSummaryFromJson(Map<String, dynamic> json) => _summary(ConversationDtoOutput.fromJson(json));
+
+/// A message the live stream sent whole (the same JSON as the send route answers).
+ChatMessage chatMessageFromJson(Map<String, dynamic> json) => _messageOf(MessageDtoOutput.fromJson(json));
+
 ChatSummary _summary(ConversationDtoOutput d) => ChatSummary(
   id: d.id,
   customerId: d.customerId,

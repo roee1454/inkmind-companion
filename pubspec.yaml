@@ -53,6 +53,7 @@ dependencies:
   flutter_svg: ^2.6.0
   flutter_local_notifications: ^23.0.4
   flutter_foreground_task: ^11.0.3
+  web_socket_channel: ^3.0.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

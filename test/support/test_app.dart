@@ -3,6 +3,8 @@ import 'package:companion/app/app.dart';
 import 'package:companion/app/app_router.dart';
 import 'package:companion/core/auth/session_controller.dart';
 import 'package:companion/core/auth/token_store.dart';
+import 'package:companion/core/api/session_tokens.dart';
+import 'package:companion/core/live/live_stream.dart';
 import 'package:companion/features/auth/data/account_repository.dart';
 import 'package:companion/core/platform/url_opener.dart';
 import 'package:companion/core/studio/studio_repository.dart';
@@ -40,6 +42,12 @@ class TestApp {
         settingsRepositoryProvider.overrideWithValue(FakeSettingsRepository()),
         urlOpenerProvider.overrideWithValue(this.opener),
         tokenStoreProvider.overrideWithValue(this.store),
+        // No server behind these tests: the live stream stays closed.
+        liveStreamProvider.overrideWith((ref) {
+          final live = LiveStream(baseUrl: 'http://unused', session: const NoSession(), enabled: false);
+          ref.onDispose(live.dispose);
+          return live;
+        }),
       ],
     );
   }

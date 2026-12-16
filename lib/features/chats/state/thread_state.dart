@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_error.dart';
-import '../../../core/live/live_events.dart';
+import '../../../core/live/live_stream.dart';
 import '../../../ui/ui.dart';
 import '../data/chat_models.dart';
 import '../data/chats_repository.dart';
@@ -48,20 +48,18 @@ class ThreadState {
   );
 }
 
-/// Disposed when the thread is closed, which stops its 30-second net and its live listener.
+/// Disposed when the thread is closed, which stops its live listener.
 final threadProvider = AsyncNotifierProvider.autoDispose
     .family<ThreadController, ThreadState, String>(ThreadController.new);
 
 class ThreadController extends AsyncNotifier<ThreadState> {
   ThreadController(this.id);
   final String id;
-  Timer? _timer;
 
   ChatsRepository get _repo => ref.read(chatsRepositoryProvider);
 
   @override
   Future<ThreadState> build() async {
-    ref.onDispose(() => _timer?.cancel());
     // The summary comes from the inbox list (loaded first); a deep link loads it itself.
     final list = await ref.read(chatListProvider.future);
     final chat = list.chats.where((c) => c.id == id).firstOrNull;
@@ -71,28 +69,71 @@ class ThreadController extends AsyncNotifier<ThreadState> {
         message: 'השיחה לא נמצאה.',
         status: 404,
       );
+    // Listening starts before the page loads, and what lands meanwhile is put on top of the page.
+    final early = <LiveFrame>[];
+    var loaded = false;
+    final sub = ref.read(liveStreamProvider).frames.listen((f) => loaded ? _onLive(f) : early.add(f));
+    ref.onDispose(sub.cancel);
     final page = await _repo.messages(id);
+    loaded = true;
     unawaited(_markSeen());
-    _timer = Timer.periodic(const Duration(seconds: 30), (_) => refresh());
-    ref.onDispose(
-      listenToLiveEvents(
-        ref.read(liveEventsProvider),
-        matches: (e) =>
-            e.type == LiveEvent.reconnected ||
-            (const {
-                  'message.created',
-                  'message.updated',
-                  'conversation.updated',
-                }.contains(e.type) &&
-                e.conversationId == id),
-        onChange: refresh,
-      ),
-    );
+    var messages = page.messages;
+    for (final f in early) {
+      try {
+        if (f is LiveChanges) messages = _applyMessages(messages, f.changes);
+      } on Object {
+        // Unreadable: the page already holds what it could.
+      }
+    }
     return ThreadState(
       chat: chat,
-      messages: page.messages,
+      messages: messages,
       hasMore: page.hasMore,
     );
+  }
+
+  void _onLive(LiveFrame frame) {
+    final cur = state.value;
+    if (cur == null) return;
+    switch (frame) {
+      case LiveReset():
+        unawaited(refresh());
+      case LiveChanges(:final changes):
+        final List<ChatMessage> messages;
+        var chat = cur.chat;
+        try {
+          messages = _applyMessages(cur.messages, changes);
+          for (final c in changes) {
+            final data = c.data;
+            if (c.entity == 'conversation' && c.id == id && data != null) chat = chatSummaryFromJson(data);
+          }
+        } on Object {
+          // A row this version cannot read (a newer server): load the thread the slow way.
+          unawaited(refresh());
+          return;
+        }
+        if (identical(messages, cur.messages) && identical(chat, cur.chat)) return;
+        state = AsyncData(cur.copyWith(chat: chat, messages: messages));
+        // The thread is open on screen, so what just arrived is seen.
+        if (chat.unreadCount > 0 && !identical(chat, cur.chat)) unawaited(_markSeen());
+    }
+  }
+
+  List<ChatMessage> _applyMessages(List<ChatMessage> messages, List<LiveChange> changes) {
+    var out = messages;
+    for (final c in changes) {
+      final data = c.data;
+      if (c.entity != 'message' || c.conversationId != id) continue;
+      if (c.deleted) {
+        out = [
+          for (final m in out)
+            if (m.id != c.id) m,
+        ];
+      } else if (data != null) {
+        out = upsertMessage(out, chatMessageFromJson(data));
+      }
+    }
+    return out;
   }
 
   Future<void> _markSeen() async {

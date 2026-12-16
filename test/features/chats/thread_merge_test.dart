@@ -98,4 +98,26 @@ void main() {
       expect(out.map((m) => m.id), ['srv-9']);
     });
   });
+
+  group('upsertMessage', () {
+    test('a new message goes in by time, before the sends still on their way', () {
+      final sending = msg('local-1', 5, sender: MessageSender.staff, body: 'hi', status: DeliveryStatus.sending);
+      final out = upsertMessage([msg('a', 1), msg('c', 3), sending], msg('b', 2));
+      expect(out.map((m) => m.id), ['a', 'b', 'c', 'local-1']);
+    });
+
+    test('a delivery tick replaces the message in place', () {
+      final out = upsertMessage(
+        [msg('a', 1), msg('b', 2, status: DeliveryStatus.sent)],
+        msg('b', 2, status: DeliveryStatus.read),
+      );
+      expect(out.map((m) => (m.id, m.status)), [('a', null), ('b', DeliveryStatus.read)]);
+    });
+
+    test("the server's copy of a send replaces the clock", () {
+      final sending = msg('local-1', 5, sender: MessageSender.staff, body: 'hi', status: DeliveryStatus.sending);
+      final out = upsertMessage([msg('a', 1), sending], msg('s1', 5, sender: MessageSender.staff, body: 'hi'));
+      expect(out.map((m) => m.id), ['a', 's1']);
+    });
+  });
 }
