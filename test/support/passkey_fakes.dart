@@ -13,6 +13,9 @@ class FakePasskeys implements PasskeyPlatform, PasskeyRepository {
 
   /// Set to make the next ceremony fail as the platform would (the person closing the dialog, for one).
   AppError? failWith;
+
+  /// Makes the list fail, as an unreachable server would.
+  bool failList = false;
   int created = 0;
   int signedIn = 0;
 
@@ -56,7 +59,10 @@ class FakePasskeys implements PasskeyPlatform, PasskeyRepository {
   }
 
   @override
-  Future<List<Passkey>> list() async => [...passkeys];
+  Future<List<Passkey>> list() async {
+    if (failList) throw AppError.network;
+    return [...passkeys];
+  }
 
   @override
   Future<void> revoke(String id) async => passkeys.removeWhere((p) => p.id == id);

@@ -46,7 +46,7 @@ class BiometricOfferScreen extends ConsumerWidget {
           label: 'לא עכשיו',
           style: AppButtonStyle.tertiary,
           expand: true,
-          onPressed: busy ? null : ref.read(biometricOfferPendingProvider.notifier).done,
+          onPressed: busy ? null : ref.read(biometricOfferPendingProvider.notifier).decline,
         ),
       ],
     );
