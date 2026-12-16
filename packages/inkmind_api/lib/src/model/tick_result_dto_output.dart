@@ -18,102 +18,16 @@ class TickResultDtoOutput {
   /// Returns a new [TickResultDtoOutput] instance.
   TickResultDtoOutput({
 
-    required  this.reminders3d,
-
-    required  this.reminders1d,
-
-    required  this.healingChecks,
-
-    required  this.stalledNudges,
-
-    required  this.projectFeedback,
-
     required  this.consultationFollowups,
 
     required  this.projectsLost,
 
-    required  this.pastCompleted,
-
-    required  this.stalePendingCancelled,
-
     required  this.staffDigest,
-
-    required  this.reconciled,
 
     required  this.total,
 
      this.plan,
   });
-
-          // minimum: -9007199254740991
-          // maximum: 9007199254740991
-  @JsonKey(
-    
-    name: r'reminders3d',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final int reminders3d;
-
-
-
-          // minimum: -9007199254740991
-          // maximum: 9007199254740991
-  @JsonKey(
-    
-    name: r'reminders1d',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final int reminders1d;
-
-
-
-          // minimum: -9007199254740991
-          // maximum: 9007199254740991
-  @JsonKey(
-    
-    name: r'healingChecks',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final int healingChecks;
-
-
-
-          // minimum: -9007199254740991
-          // maximum: 9007199254740991
-  @JsonKey(
-    
-    name: r'stalledNudges',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final int stalledNudges;
-
-
-
-          // minimum: -9007199254740991
-          // maximum: 9007199254740991
-  @JsonKey(
-    
-    name: r'projectFeedback',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final int projectFeedback;
-
-
 
           // minimum: -9007199254740991
           // maximum: 9007199254740991
@@ -147,34 +61,6 @@ class TickResultDtoOutput {
           // maximum: 9007199254740991
   @JsonKey(
     
-    name: r'pastCompleted',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final int pastCompleted;
-
-
-
-          // minimum: -9007199254740991
-          // maximum: 9007199254740991
-  @JsonKey(
-    
-    name: r'stalePendingCancelled',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final int stalePendingCancelled;
-
-
-
-          // minimum: -9007199254740991
-          // maximum: 9007199254740991
-  @JsonKey(
-    
     name: r'staffDigest',
     required: true,
     includeIfNull: false,
@@ -182,20 +68,6 @@ class TickResultDtoOutput {
 
 
   final int staffDigest;
-
-
-
-          // minimum: -9007199254740991
-          // maximum: 9007199254740991
-  @JsonKey(
-    
-    name: r'reconciled',
-    required: true,
-    includeIfNull: false,
-  )
-
-
-  final int reconciled;
 
 
 
@@ -229,33 +101,17 @@ class TickResultDtoOutput {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is TickResultDtoOutput &&
-      other.reminders3d == reminders3d &&
-      other.reminders1d == reminders1d &&
-      other.healingChecks == healingChecks &&
-      other.stalledNudges == stalledNudges &&
-      other.projectFeedback == projectFeedback &&
       other.consultationFollowups == consultationFollowups &&
       other.projectsLost == projectsLost &&
-      other.pastCompleted == pastCompleted &&
-      other.stalePendingCancelled == stalePendingCancelled &&
       other.staffDigest == staffDigest &&
-      other.reconciled == reconciled &&
       other.total == total &&
       other.plan == plan;
 
     @override
     int get hashCode =>
-        reminders3d.hashCode +
-        reminders1d.hashCode +
-        healingChecks.hashCode +
-        stalledNudges.hashCode +
-        projectFeedback.hashCode +
         consultationFollowups.hashCode +
         projectsLost.hashCode +
-        pastCompleted.hashCode +
-        stalePendingCancelled.hashCode +
         staffDigest.hashCode +
-        reconciled.hashCode +
         total.hashCode +
         plan.hashCode;
 

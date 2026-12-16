@@ -5,7 +5,7 @@ import 'dart:math';
 ///
 /// The output has exactly the shapes of the seed files in `assets/mock/`, which are the server's DTOs:
 /// `staff/team.json`, `google_calendar/connected.json`, `customers/list.json`, `customers/overviews.json`,
-/// `conversations/list.json`, `conversations/messages/<id>.json` and `conversations/appointments/<id>.json`.
+/// `conversations/list.json` and `conversations/messages/<id>.json`.
 /// Times are written as `@now-3d` / `@now+2h`; the adapter turns them into real times when it serves them.
 ///
 /// The spec (all keys optional):
@@ -119,7 +119,7 @@ class MockDataset {
   static const _systemNotifications = [
     ('נקבע תור חדש', 'נקבע תור עבור {name} לתאריך 14.12.2026 בשעה 16:00', 'success', '/calendar'),
     ('עדכון תור', 'התור של {name} בוטל על ידי הלקוח. המשבצת התפנתה ביומן.', 'warning', '/calendar'),
-    ('סוכן ה-AI הופעל', 'הבוט חזר לפעילות ומשיב ללקוחות בוואטסאפ.', 'info', '/settings/ai'),
+    ('סוכן ה-AI הופעל', 'הבוט חזר לפעילות ומשיב ללקוחות בוואטסאפ.', 'info', '/settings/customer-bot'),
     ('סשנים שלא נסגרו', 'סשן של {name} הסתיים ועדיין לא נסגר עם מחיר סופי.', 'warning', '/calendar'),
     ('שליחת הודעה נכשלה', 'ההודעה ל{name} לא נשלחה: חלון השיחה בוואטסאפ נסגר.', 'error', null),
     ('עדכון תור', 'התור של {name} אושר.', 'info', '/calendar'),
@@ -374,24 +374,18 @@ class MockDataset {
     final attention = _share('attention', 0.15);
     final deposits = _share('depositsPending', 0.1);
     String status;
-    String state;
     String? reason;
     if (r < attention) {
       status = 'escalated';
-      state = const ['WANTS_TO_BOOK', 'AWAITING_APPOINTMENT', 'AWAIT_HEALTH_NOTICE'][rnd.nextInt(3)];
       reason = _reasons[rnd.nextInt(_reasons.length)];
     } else if (r < attention + deposits) {
       status = 'staff_handling';
-      state = 'AWAIT_PAYMENT';
     } else if (r < attention + deposits + 0.15) {
       status = 'closed';
-      state = 'COMPLETED';
     } else if (r < attention + deposits + 0.3) {
       status = 'staff_handling';
-      state = 'AWAIT_PRICE_OFFER';
     } else {
       status = 'bot_active';
-      state = const ['COLLECTING_INFO', 'AWAITING_APPOINTMENT', 'WANTS_TO_BOOK', 'NEW', 'PROJECT_IN_PROGRESS'][rnd.nextInt(5)];
     }
     final lastSender = switch (status) {
       'bot_active' => 'ai_bot',
@@ -433,35 +427,6 @@ class MockDataset {
     ];
     out['conversations/messages/$chatId.json'] = {'messages': messages, 'hasMore': false};
 
-    if (state == 'AWAIT_PAYMENT') {
-      out['conversations/appointments/$chatId.json'] = {
-        'summary': {
-          'id': 'a-$chatId',
-          'status': 'confirmed',
-          'type': 'tattoo',
-          'tattooDescription': _titles[rnd.nextInt(_titles.length)],
-          'staffName': ownerName,
-          'date': 'ה׳ ${1 + rnd.nextInt(28)}.${1 + rnd.nextInt(12)}',
-          'timeSlot': '${10 + rnd.nextInt(7)}:00',
-          'durationMinutes': 120,
-          'priceMinIls': 600,
-          'priceMaxIls': 800,
-          'depositAmount': 300,
-          'depositPaid': false,
-          'slotConfirmed': false,
-          'healthDeclarationSigned': true,
-          'healthDeclarationDate': '@now-3d',
-          'healthDeclarationFileUrl': null,
-          'medicalNotes': null,
-          'healthDeclarationAnswers': null,
-          'allergies': null,
-          'paymentReceiptUrl': null,
-          'referenceImages': <Object>[],
-          'createdAt': '@now-2d',
-        },
-      };
-    }
-
     return {
       'id': chatId,
       'customerId': customerId,
@@ -469,11 +434,13 @@ class MockDataset {
       'customerPhone': phone,
       'customerSource': 'whatsapp',
       'status': status,
-      'state': state,
       'staffCallReason': reason,
       'staffCallDetails': null,
-      'control': 'bot',
+      'control': status == 'bot_active' ? 'bot' : 'staff',
+      'pausedUntil': null,
+      'draftWaiting': false,
       'botLevelOverride': null,
+      'language': 'he',
       'lastMessageAt': '@now-${minutes}m',
       'lastMessagePreview': lines.last.$2,
       'lastMessageSender': lastSender,

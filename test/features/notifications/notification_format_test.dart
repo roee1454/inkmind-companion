@@ -67,8 +67,15 @@ void main() {
       expect(appRouteForLink('/conversations'), '/chats');
     });
     test(
-      'the bot settings live at /settings/bot',
-      () => expect(appRouteForLink('/settings/ai'), '/settings/bot'),
+      'the bot settings live at /settings/customer-bot, also for old links',
+      () {
+        expect(appRouteForLink('/settings/ai'), '/settings/customer-bot');
+        expect(appRouteForLink('/settings/bot'), '/settings/customer-bot');
+        expect(
+          appRouteForLink('/settings/customer-bot'),
+          '/settings/customer-bot',
+        );
+      },
     );
     test('known pages are kept, with their query', () {
       expect(appRouteForLink('/calendar'), '/calendar');

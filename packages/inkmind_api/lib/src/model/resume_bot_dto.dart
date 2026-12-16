@@ -18,22 +18,8 @@ class ResumeBotDto {
   /// Returns a new [ResumeBotDto] instance.
   ResumeBotDto({
 
-     this.instruction,
-
      this.triggerTurn,
   });
-
-  @JsonKey(
-    
-    name: r'instruction',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final String? instruction;
-
-
 
   @JsonKey(
     
@@ -51,12 +37,10 @@ class ResumeBotDto {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is ResumeBotDto &&
-      other.instruction == instruction &&
       other.triggerTurn == triggerTurn;
 
     @override
     int get hashCode =>
-        instruction.hashCode +
         triggerTurn.hashCode;
 
   factory ResumeBotDto.fromJson(Map<String, dynamic> json) => _$ResumeBotDtoFromJson(json);

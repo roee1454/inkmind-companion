@@ -54,13 +54,6 @@ class SetupMock {
       'easyReviewLink': null,
       ...((config['projectPolicy'] as Map?)?.cast<String, dynamic>() ?? const {}),
     };
-    _ai = {
-      'aiEnabled': true,
-      'temperature': 0.7,
-      'maxTokens': null,
-      'systemInstructions': 'תמיד לדבר בלשון רבים ובחום. לא להבטיח מחירים לפני ייעוץ.',
-      ...((config['ai'] as Map?)?.cast<String, dynamic>() ?? const {}),
-    };
     for (var i = 0; i < ((config['faq'] as num?)?.toInt() ?? 3); i++) {
       _faq.add({'id': 'faq-${i + 1}', 'question': _questions[i % _questions.length], 'answer': _answers[i % _answers.length]});
     }
@@ -143,7 +136,6 @@ class SetupMock {
   bool _cardDismissed;
   late Map<String, dynamic> _policyState;
   late Map<String, dynamic> _project;
-  late Map<String, dynamic> _ai;
   final List<Map<String, dynamic>> _faq = [];
   final List<Map<String, dynamic>> _closures = [];
   var _seq = 0;
@@ -234,16 +226,6 @@ class SetupMock {
         if (next['touchUpPolicy'] == 'free_within_days' && next['touchUpFreeDays'] == null) throw SetupMockProblem('touch_up_days_required');
         _project = next;
         return {..._project};
-      case 'setup.aiGet':
-        return {..._ai};
-      case 'setup.aiUpdate':
-        _ai = {
-          ..._ai,
-          for (final e in body.entries)
-            if (_ai.containsKey(e.key)) e.key: e.value,
-        };
-        return {..._ai};
-
       // ── FAQ ──
       case 'setup.faqList':
         return List<Map<String, dynamic>>.of(_faq);

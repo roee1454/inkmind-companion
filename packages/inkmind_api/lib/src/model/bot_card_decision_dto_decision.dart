@@ -3,16 +3,19 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of_estimate.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of5.dart';
-import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of3.dart';
-import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of4.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of8.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of1.dart';
-import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of7.dart';
-import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of2.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of9.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of11.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of6.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of_estimate.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of3.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of4.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of7.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of10.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of2.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'bot_card_decision_dto_decision.g.dart';
@@ -132,8 +135,8 @@ class BotCardDecisionDtoDecision {
 
 
 enum BotCardDecisionDtoDecisionActionEnum {
-@JsonValue(r'will_talk')
-willTalk(r'will_talk'),
+@JsonValue(r'credit')
+credit(r'credit'),
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

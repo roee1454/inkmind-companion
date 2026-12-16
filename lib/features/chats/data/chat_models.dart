@@ -4,21 +4,8 @@ import '../../settings/data/customer_bot_models.dart' show BotLevel;
 /// Who is handling a conversation. Matches the server's `status`.
 enum ChatStatus { botActive, escalated, staffHandling, closed }
 
-/// Where the booking flow is. Matches the server's `state`.
-enum ChatState {
-  newLead,
-  wantsToBook,
-  collectingInfo,
-  waitlist,
-  awaitPriceOffer,
-  awaitHealthNotice,
-  awaitPayment,
-  awaitFinalConfirmation,
-  awaitingAppointment,
-  projectInProgress,
-  awaitNpsScore,
-  completed,
-}
+/// Who answers the customer now. Matches the server's `control`.
+enum ChatControl { bot, staff, paused, blocked }
 
 enum BotTurnPhase { cooldown, typing }
 
@@ -30,7 +17,7 @@ class ChatSummary {
     required this.customerName,
     required this.customerPhone,
     required this.status,
-    required this.state,
+    this.control = ChatControl.bot,
     required this.lastMessagePreview,
     required this.unreadCount,
     this.staffCallReason,
@@ -40,6 +27,9 @@ class ChatSummary {
     this.windowExpiresAt,
     this.botTurnPhase,
     this.botLevelOverride,
+    this.language = ChatLanguage.he,
+    this.pausedUntil,
+    this.draftWaiting = false,
   });
 
   final String id;
@@ -47,7 +37,13 @@ class ChatSummary {
   final String customerName;
   final String customerPhone;
   final ChatStatus status;
-  final ChatState state;
+  final ChatControl control;
+
+  /// While [control] is paused: when the bot answers again.
+  final DateTime? pausedUntil;
+
+  /// A reply the bot wrote waits for staff to send, edit or drop.
+  final bool draftWaiting;
   final String? staffCallReason;
 
   /// Why the bot called the staff, in the bot's words; null when it gave no explanation.
@@ -62,15 +58,23 @@ class ChatSummary {
   /// The level staff set for the bot in this conversation; null follows the studio.
   final BotLevel? botLevelOverride;
 
+  /// The language the bot writes to this customer in: set by the customer's messages, or by staff.
+  final ChatLanguage language;
+
   /// WhatsApp only lets the studio write freely for 24 hours after the customer's last message.
   bool windowOpen(DateTime now) =>
       windowExpiresAt != null && windowExpiresAt!.isAfter(now);
 
   /// The bot is on duty and the staff has not taken over.
-  bool get botActive => status == ChatStatus.botActive;
+  bool get botActive =>
+      control == ChatControl.bot && status != ChatStatus.closed;
+
+  bool get paused => control == ChatControl.paused;
+  bool get blocked => control == ChatControl.blocked;
 
   /// Needs a person: the bot called the staff, or the staff already took over.
-  bool get needsStaff => status == ChatStatus.escalated;
+  bool get needsStaff =>
+      status == ChatStatus.escalated && control == ChatControl.staff;
 
   ChatSummary copyWith({
     ChatStatus? status,
@@ -84,7 +88,9 @@ class ChatSummary {
     customerName: customerName,
     customerPhone: customerPhone,
     status: status ?? this.status,
-    state: state,
+    control: control,
+    pausedUntil: pausedUntil,
+    draftWaiting: draftWaiting,
     staffCallReason: staffCallReason,
     staffCallDetails: staffCallDetails,
     lastMessageAt: lastMessageAt ?? this.lastMessageAt,
@@ -94,6 +100,7 @@ class ChatSummary {
     unreadCount: unreadCount ?? this.unreadCount,
     botTurnPhase: botTurnPhase,
     botLevelOverride: botLevelOverride,
+    language: language,
   );
 }
 
@@ -180,59 +187,6 @@ class MessageTemplate {
   }
 }
 
-/// What the customer filled in the health declaration.
-class HealthDeclaration {
-  const HealthDeclaration({
-    required this.signed,
-    this.signedAt,
-    this.allergies,
-    this.medicalNotes,
-    this.answers = const {},
-  });
-  final bool signed;
-  final DateTime? signedAt;
-  final String? allergies;
-  final String? medicalNotes;
-
-  /// Question to answer, in the order the form asked them.
-  final Map<String, String> answers;
-}
-
-/// The appointment a conversation is about, as far as the thread's action panel and its modals need it.
-class AppointmentBrief {
-  const AppointmentBrief({
-    required this.id,
-    required this.type,
-    required this.when,
-    required this.staffName,
-    this.description,
-    this.priceMin,
-    this.priceMax,
-    this.deposit,
-    this.depositPaid = false,
-    this.receiptUrl,
-    this.slotConfirmed = false,
-    required this.health,
-  });
-  final String id;
-
-  /// `tattoo` or `sketch`.
-  final String type;
-  final String when;
-  final String? staffName;
-  final String? description;
-  final int? priceMin;
-  final int? priceMax;
-  final int? deposit;
-  final bool depositPaid;
-  final String? receiptUrl;
-  final bool slotConfirmed;
-  final HealthDeclaration health;
-
-  bool get isSketch => type == 'sketch';
-  bool get hasReceipt => receiptUrl != null;
-}
-
 /// A customer the studio can start a conversation with.
 class CustomerLite {
   const CustomerLite({
@@ -247,4 +201,14 @@ class CustomerLite {
 
   /// Set when the customer already has a conversation.
   final String? chatId;
+}
+
+/// The languages the bot writes in; any other language goes to staff.
+enum ChatLanguage {
+  he('he', 'עברית'),
+  en('en', 'English');
+
+  const ChatLanguage(this.wire, this.label);
+  final String wire;
+  final String label;
 }

@@ -58,25 +58,28 @@ class ChatsRepository {
   Future<void> takeOver(String id) =>
       guard(() async => _actions.conversationActionsControllerTakeOver(id: id));
 
-  /// Hands the conversation back to the bot. [instruction] is private guidance; [answerNow] makes it reply immediately.
-  Future<void> resume(
-    String id, {
-    String? instruction,
-    bool answerNow = true,
-  }) => guard(
+  /// Hands the conversation back to the bot (also ends a pause); [answerNow] makes it answer what the customer left.
+  Future<void> resume(String id, {bool answerNow = true}) => guard(
     () async => _actions.conversationActionsControllerResume(
       id: id,
-      resumeBotDto: ResumeBotDto(
-        instruction: (instruction ?? '').trim().isEmpty
-            ? null
-            : instruction!.trim(),
-        triggerTurn: answerNow,
-      ),
+      resumeBotDto: ResumeBotDto(triggerTurn: answerNow),
     ),
   );
 
-  Future<void> resetBot(String id) =>
-      guard(() async => _actions.conversationActionsControllerReset(id: id));
+  /// The bot and its reminders stay silent until [until]; then it answers what the customer wrote meanwhile.
+  Future<void> pause(String id, DateTime until) => guard(
+    () async => _actions.conversationActionsControllerPause(
+      id: id,
+      pauseBotDto: PauseBotDto(until: until.toUtc()),
+    ),
+  );
+
+  /// The customer's messages are kept, never answered, and nobody is notified, until [unblock].
+  Future<void> block(String id) =>
+      guard(() async => _actions.conversationActionsControllerBlock(id: id));
+
+  Future<void> unblock(String id) =>
+      guard(() async => _actions.conversationActionsControllerUnblock(id: id));
 
   Future<void> cancelBotTurn(String id) => guard(
     () async => _actions.conversationActionsControllerCancelBotTurn(id: id),
@@ -120,67 +123,16 @@ class ChatsRepository {
     return fromWire(BotLevel.values, raw);
   });
 
-  /// The appointment this conversation is about, or null when there is none open.
-  Future<AppointmentBrief?> activeAppointment(String id) => guard(() async {
-    final s = (await _actions.conversationActionsControllerActiveAppointment(
-      id: id,
-    )).data?.summary;
-    if (s == null) return null;
-    return AppointmentBrief(
-      id: s.id,
-      type: s.type.name,
-      when: '${s.date} · ${s.timeSlot}',
-      staffName: s.staffName,
-      description: s.tattooDescription,
-      priceMin: s.priceMinIls,
-      priceMax: s.priceMaxIls,
-      deposit: s.depositAmount,
-      depositPaid: s.depositPaid,
-      receiptUrl: s.paymentReceiptUrl,
-      slotConfirmed: s.slotConfirmed,
-      health: HealthDeclaration(
-        signed: s.healthDeclarationSigned,
-        signedAt: s.healthDeclarationDate,
-        allergies: s.allergies,
-        medicalNotes: s.medicalNotes,
-        answers: {
-          for (final e
-              in (s.healthDeclarationAnswers ?? const <String, Object?>{})
-                  .entries)
-            e.key: '${e.value}',
-        },
-      ),
-    );
-  });
-
-  Future<void> confirmDeposit(String id) => guard(
-    () async => _actions.conversationActionsControllerConfirmDeposit(id: id),
-  );
-
-  Future<void> rejectReceipt(String id) => guard(
-    () async => _actions.conversationActionsControllerRejectReceipt(id: id),
-  );
-
-  Future<void> confirmCancellation(String id, {String? appointmentId}) => guard(
-    () async => _actions.conversationActionsControllerConfirmCancellation(
-      id: id,
-      confirmCancellationDto: ConfirmCancellationDto(
-        appointmentId: appointmentId,
-      ),
-    ),
-  );
-
-  Future<void> confirmBooking(String id) => guard(
-    () async => _actions.conversationActionsControllerConfirmBooking(id: id),
-  );
-
-  Future<void> resendHealthDeclaration(String id) => guard(
-    () async => _actions.conversationActionsControllerResendHealth(id: id),
-  );
-
-  Future<void> confirmHealthDeclaration(String id) => guard(
-    () async => _actions.conversationActionsControllerConfirmHealth(id: id),
-  );
+  /// Sets the language the bot writes to this customer in.
+  Future<ChatLanguage> setLanguage(String id, ChatLanguage language) =>
+      guard(() async {
+        final r = await _api.dio.put<Object?>(
+          '/v1/conversations/$id/language',
+          data: {'language': language.wire},
+        );
+        final raw = (r.data as Map?)?['language'] as String?;
+        return raw == 'en' ? ChatLanguage.en : ChatLanguage.he;
+      });
 
   Future<void> setMediaCategory(String messageId, MediaCategory? category) =>
       guard(
@@ -253,27 +205,6 @@ class ChatsRepository {
     )).data!.conversationId,
   );
 
-  Future<void> sendPriceQuote(
-    String appointmentId, {
-    required int min,
-    required int max,
-    required int deposit,
-    required int durationMinutes,
-    int? sessions,
-  }) => guard(
-    () async =>
-        _api.getAppointmentsApi().appointmentActionsControllerPriceQuote(
-          id: appointmentId,
-          sendPriceQuoteDto: SendPriceQuoteDto(
-            priceMinIls: min,
-            priceMaxIls: max,
-            depositAmount: deposit,
-            durationMinutes: durationMinutes,
-            estimatedSessions: sessions,
-          ),
-        ),
-  );
-
   Future<List<CustomerLite>> customers({String? query}) => guard(() async {
     final page = (await _api.getCustomersApi().customersControllerList(
       q: query,
@@ -289,12 +220,6 @@ class ChatsRepository {
         ),
     ];
   });
-
-  Future<void> confirmSlot(String appointmentId) => guard(
-    () async => _api
-        .getAppointmentsApi()
-        .appointmentActionsControllerConfirmSlot(id: appointmentId),
-  );
 }
 
 ChatSummary _summary(ConversationDtoOutput d) => ChatSummary(
@@ -308,10 +233,18 @@ ChatSummary _summary(ConversationDtoOutput d) => ChatSummary(
     'staff_handling' => ChatStatus.staffHandling,
     _ => ChatStatus.closed,
   },
-  state: _stateOf(d.state.value),
+  control: switch (d.control.value) {
+    'staff' => ChatControl.staff,
+    'paused' => ChatControl.paused,
+    'blocked' => ChatControl.blocked,
+    _ => ChatControl.bot,
+  },
+  pausedUntil: d.pausedUntil,
+  draftWaiting: d.draftWaiting,
   staffCallReason: d.staffCallReason,
   staffCallDetails: d.staffCallDetails,
   botLevelOverride: fromWire(BotLevel.values, d.botLevelOverride?.value),
+  language: d.language.value == 'en' ? ChatLanguage.en : ChatLanguage.he,
   lastMessageAt: d.lastMessageAt,
   lastMessagePreview: d.lastMessagePreview,
   lastMessageSender: _senderOf(d.lastMessageSender?.value),
@@ -323,21 +256,6 @@ ChatSummary _summary(ConversationDtoOutput d) => ChatSummary(
     _ => null,
   },
 );
-
-ChatState _stateOf(String s) => switch (s) {
-  'WANTS_TO_BOOK' => ChatState.wantsToBook,
-  'COLLECTING_INFO' => ChatState.collectingInfo,
-  'WAITLIST' => ChatState.waitlist,
-  'AWAIT_PRICE_OFFER' => ChatState.awaitPriceOffer,
-  'AWAIT_HEALTH_NOTICE' => ChatState.awaitHealthNotice,
-  'AWAIT_PAYMENT' => ChatState.awaitPayment,
-  'AWAIT_FINAL_CONFIRMATION' => ChatState.awaitFinalConfirmation,
-  'AWAITING_APPOINTMENT' => ChatState.awaitingAppointment,
-  'PROJECT_IN_PROGRESS' => ChatState.projectInProgress,
-  'AWAIT_NPS_SCORE' => ChatState.awaitNpsScore,
-  'COMPLETED' => ChatState.completed,
-  _ => ChatState.newLead,
-};
 
 MessageSender? _senderOf(String? s) => switch (s) {
   'customer' => MessageSender.client,

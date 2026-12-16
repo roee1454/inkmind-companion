@@ -91,7 +91,7 @@ class _WhatsAppViewState extends State<WhatsAppView> {
                     : IntegrationStatus.notConnected,
                 benefits: const [
                   'השיחות עם הלקוחות מופיעות באפליקציה',
-                  'העוזר החכם עונה וקובע תורים',
+                  'הבוט עונה ללקוחות וקובע תורים',
                   'שליחת תבניות הודעה מאושרות',
                 ],
                 showAction: false,

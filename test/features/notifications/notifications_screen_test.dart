@@ -130,7 +130,7 @@ void main() {
       final p = await pumpNotifications(tester, mockNotificationsRepository());
       await tester.tap(row('סוכן ה-AI הופעל'));
       await settleNotifications(tester);
-      expect(p.location, '/settings/bot');
+      expect(p.location, '/settings/customer-bot');
     });
 
     testWidgets('reading fails quietly: the page still opens', (tester) async {

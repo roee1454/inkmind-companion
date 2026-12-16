@@ -10,13 +10,12 @@ import '../data/chats_repository.dart';
 import '../logic/thread_view.dart';
 import 'chats_state.dart';
 
-/// One open conversation: its summary, messages and the appointment it is about.
+/// One open conversation: its summary and messages.
 class ThreadState {
   const ThreadState({
     required this.chat,
     required this.messages,
     required this.hasMore,
-    this.appointment,
     this.problems = ThreadProblems.none,
     this.busy = false,
     this.loadingOlder = false,
@@ -25,7 +24,6 @@ class ThreadState {
   final ChatSummary chat;
   final List<ChatMessage> messages;
   final bool hasMore;
-  final AppointmentBrief? appointment;
   final ThreadProblems problems;
 
   /// An action (take over, confirm…) is running.
@@ -36,7 +34,6 @@ class ThreadState {
     ChatSummary? chat,
     List<ChatMessage>? messages,
     bool? hasMore,
-    AppointmentBrief? Function()? appointment,
     ThreadProblems? problems,
     bool? busy,
     bool? loadingOlder,
@@ -44,7 +41,6 @@ class ThreadState {
     chat: chat ?? this.chat,
     messages: messages ?? this.messages,
     hasMore: hasMore ?? this.hasMore,
-    appointment: appointment == null ? this.appointment : appointment(),
     problems: problems ?? this.problems,
     busy: busy ?? this.busy,
     loadingOlder: loadingOlder ?? this.loadingOlder,
@@ -76,7 +72,6 @@ class ThreadController extends AsyncNotifier<ThreadState> {
         status: 404,
       );
     final page = await _repo.messages(id);
-    final appointment = await _appointment();
     unawaited(_markSeen());
     _timer = Timer.periodic(const Duration(seconds: 30), (_) => refresh());
     ref.onDispose(
@@ -97,16 +92,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
       chat: chat,
       messages: page.messages,
       hasMore: page.hasMore,
-      appointment: appointment,
     );
-  }
-
-  Future<AppointmentBrief?> _appointment() async {
-    try {
-      return await _repo.activeAppointment(id);
-    } on AppError {
-      return null;
-    }
   }
 
   Future<void> _markSeen() async {
@@ -120,7 +106,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     }
   }
 
-  /// Silent refresh of the summary, the tail of the thread and the appointment.
+  /// Silent refresh of the summary and the tail of the thread.
   Future<void> refresh() async {
     final cur = state.value;
     if (cur == null || cur.busy) return;
@@ -140,13 +126,8 @@ class ThreadController extends AsyncNotifier<ThreadState> {
             page.messages.isNotEmpty &&
             m.timestamp.isBefore(page.messages.first.timestamp),
       );
-      final appt = await _appointment();
       state = AsyncData(
-        cur.copyWith(
-          chat: chat,
-          messages: [...older, ...page.messages],
-          appointment: () => appt,
-        ),
+        cur.copyWith(chat: chat, messages: [...older, ...page.messages]),
       );
       if (chat.unreadCount > 0) unawaited(_markSeen());
     } on AppError {
@@ -269,8 +250,14 @@ class ThreadController extends AsyncNotifier<ThreadState> {
 
   Future<String?> takeOver() => run((r) => r.takeOver(id));
 
-  Future<String?> resume({String? instruction, bool answerNow = true}) =>
-      run((r) => r.resume(id, instruction: instruction, answerNow: answerNow));
+  Future<String?> resume({bool answerNow = true}) =>
+      run((r) => r.resume(id, answerNow: answerNow));
+
+  Future<String?> pause(DateTime until) => run((r) => r.pause(id, until));
+
+  Future<String?> block() => run((r) => r.block(id));
+
+  Future<String?> unblock() => run((r) => r.unblock(id));
 
   /// A template send that WhatsApp refused leaves the thread with a "pick another template" card.
   Future<String?> sendTemplate(

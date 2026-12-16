@@ -1,15 +1,5 @@
 import 'settings_models.dart' show WireValue;
 
-/// Which bot answers customers: the old assistant, or the new engine (docs/bot-spec).
-enum BotEngine implements WireValue {
-  legacy('legacy'),
-  machines('machines');
-
-  const BotEngine(this.wire);
-  @override
-  final String wire;
-}
-
 /// How free the new engine is: silent, replies wait as drafts for staff, or replies are sent.
 enum BotLevel implements WireValue {
   off('off'),
@@ -134,7 +124,6 @@ const botPlaceholderMeaning = {
 /// The settings of the new bot engine (`/v1/settings/customer-bot`).
 class CustomerBotSettings {
   const CustomerBotSettings({
-    required this.engine,
     required this.level,
     required this.scheduleMode,
     required this.activeHours,
@@ -154,7 +143,6 @@ class CustomerBotSettings {
     required this.texts,
   });
 
-  final BotEngine engine;
   final BotLevel level;
   final BotScheduleMode scheduleMode;
   final List<BotWindow> activeHours;
@@ -177,5 +165,6 @@ class CustomerBotSettings {
   /// By [BotTextKey.key].
   final Map<String, String> texts;
 
-  bool get isNew => engine == BotEngine.machines;
+  /// The bot answers customers at all.
+  bool get isOn => level != BotLevel.off;
 }

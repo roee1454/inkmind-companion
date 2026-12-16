@@ -25,7 +25,11 @@ class BotCardsDtoOutputCardsInner {
 
     required  this.customerId,
 
+    required  this.conversationId,
+
     required  this.customerName,
+
+    required  this.participant,
 
     required  this.since,
 
@@ -85,6 +89,18 @@ class BotCardsDtoOutputCardsInner {
 
   @JsonKey(
     
+    name: r'conversationId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? conversationId;
+
+
+
+  @JsonKey(
+    
     name: r'customerName',
     required: true,
     includeIfNull: true,
@@ -92,6 +108,18 @@ class BotCardsDtoOutputCardsInner {
 
 
   final String? customerName;
+
+
+
+  @JsonKey(
+    
+    name: r'participant',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? participant;
 
 
 
@@ -213,7 +241,9 @@ class BotCardsDtoOutputCardsInner {
       other.kind == kind &&
       other.entityId == entityId &&
       other.customerId == customerId &&
+      other.conversationId == conversationId &&
       other.customerName == customerName &&
+      other.participant == participant &&
       other.since == since &&
       other.actions == actions &&
       other.appointmentKind == appointmentKind &&
@@ -229,7 +259,9 @@ class BotCardsDtoOutputCardsInner {
         kind.hashCode +
         entityId.hashCode +
         customerId.hashCode +
+        (conversationId == null ? 0 : conversationId.hashCode) +
         (customerName == null ? 0 : customerName.hashCode) +
+        (participant == null ? 0 : participant.hashCode) +
         since.hashCode +
         actions.hashCode +
         (appointmentKind == null ? 0 : appointmentKind.hashCode) +
@@ -261,6 +293,8 @@ approval(r'approval'),
 proof(r'proof'),
 @JsonValue(r'health_form')
 healthForm(r'health_form'),
+@JsonValue(r'settlement')
+settlement(r'settlement'),
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

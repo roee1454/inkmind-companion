@@ -39,6 +39,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final filter = ref.watch(chatFilterProvider);
     final query = ref.watch(chatQueryProvider);
     final waiting = ref.watch(waitingCountProvider);
+    final withCards = ref.watch(chatsWithCardsProvider);
     final offline = list.value?.offline ?? false;
     final now = DateTime.now();
 
@@ -97,6 +98,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           itemBuilder: (_, i) => ChatRow(
             chat: visible[i],
             now: now,
+            cardWaiting: hasCard(withCards, visible[i]),
             onTap: () => context.push('/chats/${visible[i].id}'),
           ),
         ),

@@ -30,8 +30,6 @@ class ConversationDtoOutput {
 
     required  this.status,
 
-    required  this.state,
-
     required  this.staffCallReason,
 
     required  this.staffCallDetails,
@@ -50,7 +48,13 @@ class ConversationDtoOutput {
 
     required  this.control,
 
+    required  this.pausedUntil,
+
     required  this.botLevelOverride,
+
+    required  this.language,
+
+    required  this.draftWaiting,
   });
 
   @JsonKey(
@@ -123,19 +127,6 @@ class ConversationDtoOutput {
 
 
   final ConversationDtoOutputStatusEnum status;
-
-
-
-  @JsonKey(
-    
-    name: r'state',
-    required: true,
-    includeIfNull: false,
-  unknownEnumValue: ConversationDtoOutputStateEnum.unknownDefaultOpenApi,
-  )
-
-
-  final ConversationDtoOutputStateEnum state;
 
 
 
@@ -254,6 +245,18 @@ class ConversationDtoOutput {
 
   @JsonKey(
     
+    name: r'pausedUntil',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final DateTime? pausedUntil;
+
+
+
+  @JsonKey(
+    
     name: r'botLevelOverride',
     required: true,
     includeIfNull: true,
@@ -262,6 +265,31 @@ class ConversationDtoOutput {
 
 
   final ConversationDtoOutputBotLevelOverrideEnum? botLevelOverride;
+
+
+
+  @JsonKey(
+    
+    name: r'language',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: ConversationDtoOutputLanguageEnum.unknownDefaultOpenApi,
+  )
+
+
+  final ConversationDtoOutputLanguageEnum language;
+
+
+
+  @JsonKey(
+    
+    name: r'draftWaiting',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool draftWaiting;
 
 
 
@@ -275,7 +303,6 @@ class ConversationDtoOutput {
       other.customerPhone == customerPhone &&
       other.customerSource == customerSource &&
       other.status == status &&
-      other.state == state &&
       other.staffCallReason == staffCallReason &&
       other.staffCallDetails == staffCallDetails &&
       other.lastMessageAt == lastMessageAt &&
@@ -285,7 +312,10 @@ class ConversationDtoOutput {
       other.unreadCount == unreadCount &&
       other.botTurnPhase == botTurnPhase &&
       other.control == control &&
-      other.botLevelOverride == botLevelOverride;
+      other.pausedUntil == pausedUntil &&
+      other.botLevelOverride == botLevelOverride &&
+      other.language == language &&
+      other.draftWaiting == draftWaiting;
 
     @override
     int get hashCode =>
@@ -295,7 +325,6 @@ class ConversationDtoOutput {
         customerPhone.hashCode +
         (customerSource == null ? 0 : customerSource.hashCode) +
         status.hashCode +
-        state.hashCode +
         (staffCallReason == null ? 0 : staffCallReason.hashCode) +
         (staffCallDetails == null ? 0 : staffCallDetails.hashCode) +
         (lastMessageAt == null ? 0 : lastMessageAt.hashCode) +
@@ -305,7 +334,10 @@ class ConversationDtoOutput {
         unreadCount.hashCode +
         (botTurnPhase == null ? 0 : botTurnPhase.hashCode) +
         control.hashCode +
-        (botLevelOverride == null ? 0 : botLevelOverride.hashCode);
+        (pausedUntil == null ? 0 : pausedUntil.hashCode) +
+        (botLevelOverride == null ? 0 : botLevelOverride.hashCode) +
+        language.hashCode +
+        draftWaiting.hashCode;
 
   factory ConversationDtoOutput.fromJson(Map<String, dynamic> json) => _$ConversationDtoOutputFromJson(json);
 
@@ -332,44 +364,6 @@ closed(r'closed'),
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
 const ConversationDtoOutputStatusEnum(this.value);
-
-final String value;
-
-@override
-String toString() => value;
-}
-
-
-
-enum ConversationDtoOutputStateEnum {
-@JsonValue(r'NEW')
-NEW(r'NEW'),
-@JsonValue(r'WANTS_TO_BOOK')
-WANTS_TO_BOOK(r'WANTS_TO_BOOK'),
-@JsonValue(r'COLLECTING_INFO')
-COLLECTING_INFO(r'COLLECTING_INFO'),
-@JsonValue(r'WAITLIST')
-WAITLIST(r'WAITLIST'),
-@JsonValue(r'AWAIT_PRICE_OFFER')
-AWAIT_PRICE_OFFER(r'AWAIT_PRICE_OFFER'),
-@JsonValue(r'AWAIT_HEALTH_NOTICE')
-AWAIT_HEALTH_NOTICE(r'AWAIT_HEALTH_NOTICE'),
-@JsonValue(r'AWAIT_PAYMENT')
-AWAIT_PAYMENT(r'AWAIT_PAYMENT'),
-@JsonValue(r'AWAIT_FINAL_CONFIRMATION')
-AWAIT_FINAL_CONFIRMATION(r'AWAIT_FINAL_CONFIRMATION'),
-@JsonValue(r'AWAITING_APPOINTMENT')
-AWAITING_APPOINTMENT(r'AWAITING_APPOINTMENT'),
-@JsonValue(r'PROJECT_IN_PROGRESS')
-PROJECT_IN_PROGRESS(r'PROJECT_IN_PROGRESS'),
-@JsonValue(r'AWAIT_NPS_SCORE')
-AWAIT_NPS_SCORE(r'AWAIT_NPS_SCORE'),
-@JsonValue(r'COMPLETED')
-COMPLETED(r'COMPLETED'),
-@JsonValue(r'unknown_default_open_api')
-unknownDefaultOpenApi(r'unknown_default_open_api');
-
-const ConversationDtoOutputStateEnum(this.value);
 
 final String value;
 
@@ -450,6 +444,24 @@ free(r'free'),
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
 const ConversationDtoOutputBotLevelOverrideEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+
+enum ConversationDtoOutputLanguageEnum {
+@JsonValue(r'he')
+he(r'he'),
+@JsonValue(r'en')
+en(r'en'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const ConversationDtoOutputLanguageEnum(this.value);
 
 final String value;
 

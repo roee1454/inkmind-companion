@@ -160,12 +160,8 @@ enum ProblemDetailsDtoCodeEnum {
 accessTokenNotFound(r'access_token_not_found'),
 @JsonValue(r'account_inactive')
 accountInactive(r'account_inactive'),
-@JsonValue(r'ai_connection_failed')
-aiConnectionFailed(r'ai_connection_failed'),
 @JsonValue(r'already_bootstrapped')
 alreadyBootstrapped(r'already_bootstrapped'),
-@JsonValue(r'appointment_already_confirmed')
-appointmentAlreadyConfirmed(r'appointment_already_confirmed'),
 @JsonValue(r'appointment_not_found')
 appointmentNotFound(r'appointment_not_found'),
 @JsonValue(r'closure_not_found')
@@ -180,6 +176,10 @@ codeRateLimited(r'code_rate_limited'),
 consultationNotClosable(r'consultation_not_closable'),
 @JsonValue(r'conversation_not_found')
 conversationNotFound(r'conversation_not_found'),
+@JsonValue(r'conversation_blocked')
+conversationBlocked(r'conversation_blocked'),
+@JsonValue(r'pause_in_past')
+pauseInPast(r'pause_in_past'),
 @JsonValue(r'bot_settings_invalid')
 botSettingsInvalid(r'bot_settings_invalid'),
 @JsonValue(r'bot_card_not_open')
@@ -218,8 +218,6 @@ forbidden(r'forbidden'),
 mcpDisabled(r'mcp_disabled'),
 @JsonValue(r'google_not_configured')
 googleNotConfigured(r'google_not_configured'),
-@JsonValue(r'health_declaration_url_missing')
-healthDeclarationUrlMissing(r'health_declaration_url_missing'),
 @JsonValue(r'hebcal_unavailable')
 hebcalUnavailable(r'hebcal_unavailable'),
 @JsonValue(r'holiday_not_found')
@@ -228,8 +226,6 @@ holidayNotFound(r'holiday_not_found'),
 invalidCursor(r'invalid_cursor'),
 @JsonValue(r'invalid_phone')
 invalidPhone(r'invalid_phone'),
-@JsonValue(r'invalid_state_transition')
-invalidStateTransition(r'invalid_state_transition'),
 @JsonValue(r'invalid_webhook_secret')
 invalidWebhookSecret(r'invalid_webhook_secret'),
 @JsonValue(r'invite_already_accepted')
@@ -246,16 +242,12 @@ lastOwner(r'last_owner'),
 mediaNotFound(r'media_not_found'),
 @JsonValue(r'message_not_found')
 messageNotFound(r'message_not_found'),
-@JsonValue(r'no_active_appointment')
-noActiveAppointment(r'no_active_appointment'),
 @JsonValue(r'notification_not_found')
 notificationNotFound(r'notification_not_found'),
 @JsonValue(r'onboarding_incomplete')
 onboardingIncomplete(r'onboarding_incomplete'),
 @JsonValue(r'phone_taken')
 phoneTaken(r'phone_taken'),
-@JsonValue(r'price_range_required')
-priceRangeRequired(r'price_range_required'),
 @JsonValue(r'project_already_completed')
 projectAlreadyCompleted(r'project_already_completed'),
 @JsonValue(r'project_already_lost')
@@ -272,8 +264,6 @@ projectIsLost(r'project_is_lost'),
 projectNotFound(r'project_not_found'),
 @JsonValue(r'quote_range_invalid')
 quoteRangeInvalid(r'quote_range_invalid'),
-@JsonValue(r'quote_slot_unavailable')
-quoteSlotUnavailable(r'quote_slot_unavailable'),
 @JsonValue(r'refresh_token_required')
 refreshTokenRequired(r'refresh_token_required'),
 @JsonValue(r'refresh_invalid')

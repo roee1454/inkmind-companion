@@ -11,7 +11,6 @@ abstract final class SettingsPaths {
   static const payments = '${Paths.settings}/payments';
   static const policy = '${Paths.settings}/policy';
   static const projects = '${Paths.settings}/projects';
-  static const bot = '${Paths.settings}/bot';
   static const customerBot = '${Paths.settings}/customer-bot';
   static const notifications = '${Paths.settings}/notifications';
   static const ai = '${Paths.settings}/ai';
@@ -24,7 +23,6 @@ abstract final class SettingsPaths {
     payments,
     policy,
     projects,
-    bot,
     customerBot,
     notifications,
     ai,

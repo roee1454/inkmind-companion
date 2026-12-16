@@ -144,6 +144,7 @@ class CalendarMock {
     'status': status,
     'createdAt': _iso(DateTime.now()),
     'leadName': null,
+    'participant': null,
     'leadPhone': null,
     'staffName': _staffNames[staffId]?['name'],
     'style': style,

@@ -189,19 +189,6 @@ void main() {
     });
   });
 
-  group('the assistant', () {
-    testWidgets('can be switched off', (tester) async {
-      final repo = FakeSettingsRepository();
-      await pumpSettings(tester, repo, at: SettingsPaths.bot);
-      await tester.tap(find.byType(AppSwitch).first);
-      await tester.pump();
-      await tapSave(tester);
-      await settleSettings(tester);
-      expect(repo.botData.enabled, isFalse);
-      expect(repo.calls.last, contains('aiEnabled: false'));
-    });
-  });
-
   group('WhatsApp', () {
     testWidgets(
       'an admin sees the connection details and templates, and can test the connection',

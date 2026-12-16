@@ -3,8 +3,8 @@
     {
       "kind": "estimate",
       "entityId": "req_1",
-      "customerId": "cus_1",
-      "customerName": "נועה לוי",
+      "customerId": "cust-1",
+      "customerName": "דנה לוי",
       "since": "2026-12-14T08:10:00.000Z",
       "actions": [
         "estimate",
@@ -26,13 +26,15 @@
       },
       "amount": null,
       "receiptUrl": null,
-      "flagged": null
+      "flagged": null,
+      "conversationId": "c1",
+      "participant": null
     },
     {
       "kind": "approval",
       "entityId": "req_2",
-      "customerId": "cus_2",
-      "customerName": "דן כהן",
+      "customerId": "cust-2",
+      "customerName": "יוסי כהן",
       "since": "2026-12-14T09:30:00.000Z",
       "actions": [
         "approve",
@@ -45,13 +47,15 @@
       "details": null,
       "amount": null,
       "receiptUrl": null,
-      "flagged": null
+      "flagged": null,
+      "conversationId": "c2",
+      "participant": null
     },
     {
       "kind": "proof",
       "entityId": "dep_1",
-      "customerId": "cus_3",
-      "customerName": "שירה בר",
+      "customerId": "cust-3",
+      "customerName": "נועה בן־דוד",
       "since": "2026-12-14T10:05:00.000Z",
       "actions": [
         "verify",
@@ -64,13 +68,15 @@
       "details": null,
       "amount": 300,
       "receiptUrl": null,
-      "flagged": null
+      "flagged": null,
+      "conversationId": "c3",
+      "participant": null
     },
     {
       "kind": "health_form",
       "entityId": "hf_1",
-      "customerId": "cus_4",
-      "customerName": "יובל מזרחי",
+      "customerId": "cust-4",
+      "customerName": "רון אביב",
       "since": "2026-12-14T10:40:00.000Z",
       "actions": [
         "approve",
@@ -83,7 +89,9 @@
       "details": null,
       "amount": null,
       "receiptUrl": null,
-      "flagged": true
+      "flagged": true,
+      "conversationId": "c4",
+      "participant": null
     }
   ]
 }

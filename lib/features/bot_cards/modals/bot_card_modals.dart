@@ -38,6 +38,9 @@ String? _confirmBody(BotCardAction a, BotCardKind k) => switch (a) {
   BotCardAction.unrelated => 'הבוט יבקש מהלקוח אישור תשלום מתאים.',
   BotCardAction.willTalk => 'הבוט יפסיק לטפל בהצהרה, ואתם תדברו עם הלקוח.',
   BotCardAction.reject => 'הלקוח יקבל הודעה שהתשלום או ההצהרה לא התקבלו, ויתבקש לשלוח שוב.',
+  BotCardAction.refund => 'המקדמה תסומן להחזרה ללקוח.',
+  BotCardAction.forfeit => 'המקדמה תישאר בסטודיו ולא תוחזר.',
+  BotCardAction.credit => 'המקדמה תישמר כזיכוי לתור הבא של הלקוח.',
   _ => null,
 };
 
@@ -52,7 +55,7 @@ Future<void> runSimpleAction(BuildContext context, WidgetRef ref, BotCard card, 
       body: body,
       confirmLabel: 'אישור',
       cancelLabel: 'ביטול',
-      destructive: action == BotCardAction.decline || action == BotCardAction.reject,
+      destructive: action == BotCardAction.decline || action == BotCardAction.reject || action == BotCardAction.forfeit,
     );
     if (ok != true || !context.mounted) return;
   }

@@ -54,10 +54,7 @@ Map<String, dynamic> _$ProblemDetailsDtoToJson(ProblemDetailsDto instance) =>
 const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.accessTokenNotFound: 'access_token_not_found',
   ProblemDetailsDtoCodeEnum.accountInactive: 'account_inactive',
-  ProblemDetailsDtoCodeEnum.aiConnectionFailed: 'ai_connection_failed',
   ProblemDetailsDtoCodeEnum.alreadyBootstrapped: 'already_bootstrapped',
-  ProblemDetailsDtoCodeEnum.appointmentAlreadyConfirmed:
-      'appointment_already_confirmed',
   ProblemDetailsDtoCodeEnum.appointmentNotFound: 'appointment_not_found',
   ProblemDetailsDtoCodeEnum.closureNotFound: 'closure_not_found',
   ProblemDetailsDtoCodeEnum.completionRequiresFinalPrice:
@@ -67,6 +64,8 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.consultationNotClosable:
       'consultation_not_closable',
   ProblemDetailsDtoCodeEnum.conversationNotFound: 'conversation_not_found',
+  ProblemDetailsDtoCodeEnum.conversationBlocked: 'conversation_blocked',
+  ProblemDetailsDtoCodeEnum.pauseInPast: 'pause_in_past',
   ProblemDetailsDtoCodeEnum.botSettingsInvalid: 'bot_settings_invalid',
   ProblemDetailsDtoCodeEnum.botCardNotOpen: 'bot_card_not_open',
   ProblemDetailsDtoCodeEnum.botCardActionInvalid: 'bot_card_action_invalid',
@@ -88,13 +87,10 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.forbidden: 'forbidden',
   ProblemDetailsDtoCodeEnum.mcpDisabled: 'mcp_disabled',
   ProblemDetailsDtoCodeEnum.googleNotConfigured: 'google_not_configured',
-  ProblemDetailsDtoCodeEnum.healthDeclarationUrlMissing:
-      'health_declaration_url_missing',
   ProblemDetailsDtoCodeEnum.hebcalUnavailable: 'hebcal_unavailable',
   ProblemDetailsDtoCodeEnum.holidayNotFound: 'holiday_not_found',
   ProblemDetailsDtoCodeEnum.invalidCursor: 'invalid_cursor',
   ProblemDetailsDtoCodeEnum.invalidPhone: 'invalid_phone',
-  ProblemDetailsDtoCodeEnum.invalidStateTransition: 'invalid_state_transition',
   ProblemDetailsDtoCodeEnum.invalidWebhookSecret: 'invalid_webhook_secret',
   ProblemDetailsDtoCodeEnum.inviteAlreadyAccepted: 'invite_already_accepted',
   ProblemDetailsDtoCodeEnum.inviteExpired: 'invite_expired',
@@ -103,11 +99,9 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.lastOwner: 'last_owner',
   ProblemDetailsDtoCodeEnum.mediaNotFound: 'media_not_found',
   ProblemDetailsDtoCodeEnum.messageNotFound: 'message_not_found',
-  ProblemDetailsDtoCodeEnum.noActiveAppointment: 'no_active_appointment',
   ProblemDetailsDtoCodeEnum.notificationNotFound: 'notification_not_found',
   ProblemDetailsDtoCodeEnum.onboardingIncomplete: 'onboarding_incomplete',
   ProblemDetailsDtoCodeEnum.phoneTaken: 'phone_taken',
-  ProblemDetailsDtoCodeEnum.priceRangeRequired: 'price_range_required',
   ProblemDetailsDtoCodeEnum.projectAlreadyCompleted:
       'project_already_completed',
   ProblemDetailsDtoCodeEnum.projectAlreadyLost: 'project_already_lost',
@@ -119,7 +113,6 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.projectIsLost: 'project_is_lost',
   ProblemDetailsDtoCodeEnum.projectNotFound: 'project_not_found',
   ProblemDetailsDtoCodeEnum.quoteRangeInvalid: 'quote_range_invalid',
-  ProblemDetailsDtoCodeEnum.quoteSlotUnavailable: 'quote_slot_unavailable',
   ProblemDetailsDtoCodeEnum.refreshTokenRequired: 'refresh_token_required',
   ProblemDetailsDtoCodeEnum.refreshInvalid: 'refresh_invalid',
   ProblemDetailsDtoCodeEnum.sessionAlreadyClosed: 'session_already_closed',

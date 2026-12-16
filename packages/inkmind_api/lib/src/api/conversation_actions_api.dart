@@ -9,10 +9,9 @@ import 'dart:convert';
 import 'package:inkmind_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
-import 'package:inkmind_api/src/model/appointment_summary_result_dto_output.dart';
-import 'package:inkmind_api/src/model/confirm_cancellation_dto.dart';
 import 'package:inkmind_api/src/model/message_dto_output.dart';
 import 'package:inkmind_api/src/model/ok_dto_output.dart';
+import 'package:inkmind_api/src/model/pause_bot_dto.dart';
 import 'package:inkmind_api/src/model/pending_bot_draft_dto_output.dart';
 import 'package:inkmind_api/src/model/problem_details_dto.dart';
 import 'package:inkmind_api/src/model/resume_bot_dto.dart';
@@ -260,8 +259,8 @@ _responseData = rawData == null ? null : deserialize<MessageDtoOutput, MessageDt
     );
   }
 
-  /// The appointment behind the pricing and deposit cards
-  /// What is being priced or approved, so staff never approves blind.
+  /// Block the customer (B-60)
+  /// Their messages are kept but never answered, staff are not notified, and no bot or timer message goes out until unblocked.
   ///
   /// Parameters:
   /// * [id] 
@@ -272,9 +271,9 @@ _responseData = rawData == null ? null : deserialize<MessageDtoOutput, MessageDt
   /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
   /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
   ///
-  /// Returns a [Future] containing a [Response] with a [AppointmentSummaryResultDtoOutput] as data
+  /// Returns a [Future] containing a [Response] with a [OkDtoOutput] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<AppointmentSummaryResultDtoOutput>> conversationActionsControllerActiveAppointment({ 
+  Future<Response<OkDtoOutput>> conversationActionsControllerBlock({ 
     required String id,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
@@ -283,9 +282,9 @@ _responseData = rawData == null ? null : deserialize<MessageDtoOutput, MessageDt
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/v1/conversations/{id}/active-appointment'.replaceAll('{' r'id' '}', id.toString());
+    final _path = r'/v1/conversations/{id}/block'.replaceAll('{' r'id' '}', id.toString());
     final _options = Options(
-      method: r'GET',
+      method: r'POST',
       headers: <String, dynamic>{
         ...?headers,
       },
@@ -310,11 +309,11 @@ _responseData = rawData == null ? null : deserialize<MessageDtoOutput, MessageDt
       onReceiveProgress: onReceiveProgress,
     );
 
-    AppointmentSummaryResultDtoOutput? _responseData;
+    OkDtoOutput? _responseData;
 
     try {
 final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<AppointmentSummaryResultDtoOutput, AppointmentSummaryResultDtoOutput>(rawData, 'AppointmentSummaryResultDtoOutput', growable: true);
+_responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(rawData, 'OkDtoOutput', growable: true);
     } catch (error, stackTrace) {
       throw DioException(
         requestOptions: _response.requestOptions,
@@ -325,7 +324,7 @@ _responseData = rawData == null ? null : deserialize<AppointmentSummaryResultDto
       );
     }
 
-    return Response<AppointmentSummaryResultDtoOutput>(
+    return Response<OkDtoOutput>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,
@@ -414,11 +413,12 @@ _responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(r
     );
   }
 
-  /// Confirm the appointment by hand and tell the customer
-  /// 
+  /// Pause the bot in this conversation until a time (B-60)
+  /// The bot and its timer messages stay silent until then, and it then answers what the customer left unanswered. Staff can still write; take-over or resume-bot ends the pause early.
   ///
   /// Parameters:
   /// * [id] 
+  /// * [pauseBotDto] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -428,8 +428,9 @@ _responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(r
   ///
   /// Returns a [Future] containing a [Response] with a [OkDtoOutput] as data
   /// Throws [DioException] if API call or serialization fails
-  Future<Response<OkDtoOutput>> conversationActionsControllerConfirmBooking({ 
+  Future<Response<OkDtoOutput>> conversationActionsControllerPause({ 
     required String id,
+    required PauseBotDto pauseBotDto,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -437,86 +438,7 @@ _responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(r
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
   }) async {
-    final _path = r'/v1/conversations/{id}/booking/confirm'.replaceAll('{' r'id' '}', id.toString());
-    final _options = Options(
-      method: r'POST',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearer',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    OkDtoOutput? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(rawData, 'OkDtoOutput', growable: true);
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<OkDtoOutput>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
-  /// Confirm a cancellation the customer asked for
-  /// Cancels the appointment and tells the customer. Booking reopens (COLLECTING_INFO) unless the conversation is about another live booking of the customer, which keeps its step. Without &#x60;appointmentId&#x60;, the appointment the conversation is about.
-  ///
-  /// Parameters:
-  /// * [id] 
-  /// * [confirmCancellationDto] 
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [OkDtoOutput] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<OkDtoOutput>> conversationActionsControllerConfirmCancellation({ 
-    required String id,
-    required ConfirmCancellationDto confirmCancellationDto,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/v1/conversations/{id}/cancellation/confirm'.replaceAll('{' r'id' '}', id.toString());
+    final _path = r'/v1/conversations/{id}/pause'.replaceAll('{' r'id' '}', id.toString());
     final _options = Options(
       method: r'POST',
       headers: <String, dynamic>{
@@ -539,7 +461,7 @@ _responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(r
     dynamic _bodyData;
 
     try {
-_bodyData=jsonEncode(confirmCancellationDto);
+_bodyData=jsonEncode(pauseBotDto);
     } catch(error, stackTrace) {
       throw DioException(
          requestOptions: _options.compose(
@@ -588,393 +510,8 @@ _responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(r
     );
   }
 
-  /// Confirm the deposit was received
-  /// Records the deposit, confirms the appointment, sends the customer the booking summary and moves the conversation to AWAITING_APPOINTMENT.
-  ///
-  /// Parameters:
-  /// * [id] 
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [OkDtoOutput] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<OkDtoOutput>> conversationActionsControllerConfirmDeposit({ 
-    required String id,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/v1/conversations/{id}/deposit/confirm'.replaceAll('{' r'id' '}', id.toString());
-    final _options = Options(
-      method: r'POST',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearer',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    OkDtoOutput? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(rawData, 'OkDtoOutput', growable: true);
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<OkDtoOutput>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
-  /// Confirm the health declaration
-  /// A free sketch is booked; anything else goes on to the deposit step.
-  ///
-  /// Parameters:
-  /// * [id] 
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [OkDtoOutput] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<OkDtoOutput>> conversationActionsControllerConfirmHealth({ 
-    required String id,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/v1/conversations/{id}/health-declaration/confirm'.replaceAll('{' r'id' '}', id.toString());
-    final _options = Options(
-      method: r'POST',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearer',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    OkDtoOutput? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(rawData, 'OkDtoOutput', growable: true);
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<OkDtoOutput>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
-  /// The payment screenshot was unreadable: ask for a new one
-  /// 
-  ///
-  /// Parameters:
-  /// * [id] 
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [OkDtoOutput] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<OkDtoOutput>> conversationActionsControllerRejectReceipt({ 
-    required String id,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/v1/conversations/{id}/receipt/reject'.replaceAll('{' r'id' '}', id.toString());
-    final _options = Options(
-      method: r'POST',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearer',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    OkDtoOutput? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(rawData, 'OkDtoOutput', growable: true);
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<OkDtoOutput>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
-  /// Send the health declaration link again
-  /// 
-  ///
-  /// Parameters:
-  /// * [id] 
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [OkDtoOutput] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<OkDtoOutput>> conversationActionsControllerResendHealth({ 
-    required String id,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/v1/conversations/{id}/health-declaration/resend'.replaceAll('{' r'id' '}', id.toString());
-    final _options = Options(
-      method: r'POST',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearer',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    OkDtoOutput? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(rawData, 'OkDtoOutput', growable: true);
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<OkDtoOutput>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
-  /// Start the bot&#39;s conversation with this customer over (state NEW, nothing collected)
-  /// 
-  ///
-  /// Parameters:
-  /// * [id] 
-  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
-  /// * [headers] - Can be used to add additional headers to the request
-  /// * [extras] - Can be used to add flags to the request
-  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
-  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
-  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
-  ///
-  /// Returns a [Future] containing a [Response] with a [OkDtoOutput] as data
-  /// Throws [DioException] if API call or serialization fails
-  Future<Response<OkDtoOutput>> conversationActionsControllerReset({ 
-    required String id,
-    CancelToken? cancelToken,
-    Map<String, dynamic>? headers,
-    Map<String, dynamic>? extra,
-    ValidateStatus? validateStatus,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    final _path = r'/v1/conversations/{id}/reset-bot'.replaceAll('{' r'id' '}', id.toString());
-    final _options = Options(
-      method: r'POST',
-      headers: <String, dynamic>{
-        ...?headers,
-      },
-      extra: <String, dynamic>{
-        'secure': <Map<String, String>>[
-          {
-            'type': 'http',
-            'scheme': 'bearer',
-            'name': 'bearer',
-          },
-        ],
-        ...?extra,
-      },
-      validateStatus: validateStatus,
-    );
-
-    final _response = await _dio.request<Object>(
-      _path,
-      options: _options,
-      cancelToken: cancelToken,
-      onSendProgress: onSendProgress,
-      onReceiveProgress: onReceiveProgress,
-    );
-
-    OkDtoOutput? _responseData;
-
-    try {
-final rawData = _response.data;
-_responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(rawData, 'OkDtoOutput', growable: true);
-    } catch (error, stackTrace) {
-      throw DioException(
-        requestOptions: _response.requestOptions,
-        response: _response,
-        type: DioExceptionType.unknown,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-
-    return Response<OkDtoOutput>(
-      data: _responseData,
-      headers: _response.headers,
-      isRedirect: _response.isRedirect,
-      requestOptions: _response.requestOptions,
-      redirects: _response.redirects,
-      statusCode: _response.statusCode,
-      statusMessage: _response.statusMessage,
-      extra: _response.extra,
-    );
-  }
-
   /// Hand the conversation back to the bot
-  /// Optionally with an instruction only the bot sees, and optionally running a turn now (needs the 24-hour window open).
+  /// Optionally running a turn now (needs the 24-hour window open): the bot answers what the customer left unanswered, or asks its open question again.
   ///
   /// Parameters:
   /// * [id] 
@@ -1522,6 +1059,83 @@ _responseData = rawData == null ? null : deserialize<MessageDtoOutput, MessageDt
     }
 
     return Response<MessageDtoOutput>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Unblock the customer: the bot answers their next message (B-60)
+  /// 
+  ///
+  /// Parameters:
+  /// * [id] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [OkDtoOutput] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<OkDtoOutput>> conversationActionsControllerUnblock({ 
+    required String id,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/conversations/{id}/unblock'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      validateStatus: validateStatus,
+    );
+
+    final _response = await _dio.request<Object>(
+      _path,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    OkDtoOutput? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(rawData, 'OkDtoOutput', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<OkDtoOutput>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

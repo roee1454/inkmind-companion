@@ -2,7 +2,6 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/routing/route_guard.dart';
 import 'screens/ai_connections_screen.dart';
-import 'screens/bot_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/closures_screen.dart';
 import 'screens/customer_bot_screen.dart';
@@ -30,7 +29,6 @@ GoRoute settingsRoute() => GoRoute(
     GoRoute(path: 'payments', builder: (_, _) => const PaymentsScreen()),
     GoRoute(path: 'policy', builder: (_, _) => const PolicyScreen()),
     GoRoute(path: 'projects', builder: (_, _) => const ProjectPolicyScreen()),
-    GoRoute(path: 'bot', builder: (_, _) => const BotScreen()),
     GoRoute(path: 'customer-bot', builder: (_, _) => const CustomerBotScreen()),
     GoRoute(
       path: 'notifications',

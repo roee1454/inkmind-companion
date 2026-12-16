@@ -87,3 +87,27 @@ class BotLevelChoices extends Notifier<Map<String, BotLevel?>> {
     }
   }
 }
+
+/// The language staff chose for a conversation in this session, newer than the loaded conversation.
+final chatLanguageChoiceProvider =
+    NotifierProvider<ChatLanguageChoices, Map<String, ChatLanguage>>(
+      ChatLanguageChoices.new,
+    );
+
+class ChatLanguageChoices extends Notifier<Map<String, ChatLanguage>> {
+  @override
+  Map<String, ChatLanguage> build() => const {};
+
+  /// Sets the language on the server and remembers it. Returns the error text, or null.
+  Future<String?> set(String chatId, ChatLanguage language) async {
+    try {
+      final saved = await ref
+          .read(chatsRepositoryProvider)
+          .setLanguage(chatId, language);
+      state = {...state, chatId: saved};
+      return null;
+    } on AppError catch (e) {
+      return e.message;
+    }
+  }
+}

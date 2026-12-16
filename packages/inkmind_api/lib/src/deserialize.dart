@@ -1,26 +1,20 @@
 import 'package:inkmind_api/src/model/access_token_dto_output.dart';
-import 'package:inkmind_api/src/model/active_agent_policies_dto_output.dart';
-import 'package:inkmind_api/src/model/active_agent_policies_dto_output_cancellation.dart';
-import 'package:inkmind_api/src/model/active_agent_policies_dto_output_deposit.dart';
-import 'package:inkmind_api/src/model/active_agent_policies_dto_output_health_declaration.dart';
-import 'package:inkmind_api/src/model/active_agent_policies_dto_output_iron_rules.dart';
 import 'package:inkmind_api/src/model/active_project_result_dto_output.dart';
 import 'package:inkmind_api/src/model/active_project_result_dto_output_active.dart';
 import 'package:inkmind_api/src/model/active_project_result_dto_output_active_project.dart';
 import 'package:inkmind_api/src/model/active_project_result_dto_output_active_project_awaiting_close.dart';
 import 'package:inkmind_api/src/model/affected_dto_output.dart';
-import 'package:inkmind_api/src/model/ai_settings_dto_output.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output_project_balance.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output_project_position.dart';
-import 'package:inkmind_api/src/model/appointment_summary_result_dto_output.dart';
-import 'package:inkmind_api/src/model/appointment_summary_result_dto_output_summary.dart';
 import 'package:inkmind_api/src/model/bootstrap_dto.dart';
 import 'package:inkmind_api/src/model/bootstrap_status_dto_output.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of1.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of10.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of11.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of2.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of3.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of4.dart';
@@ -28,6 +22,7 @@ import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of5.dar
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of6.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of7.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of8.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of9.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of_estimate.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner.dart';
@@ -42,10 +37,11 @@ import 'package:inkmind_api/src/model/closure_dto_output.dart';
 import 'package:inkmind_api/src/model/code_request_dto.dart';
 import 'package:inkmind_api/src/model/code_requested_dto_output.dart';
 import 'package:inkmind_api/src/model/code_verify_dto.dart';
-import 'package:inkmind_api/src/model/confirm_cancellation_dto.dart';
 import 'package:inkmind_api/src/model/connect_result_dto_output.dart';
 import 'package:inkmind_api/src/model/connection_status_dto_output.dart';
 import 'package:inkmind_api/src/model/conversation_dto_output.dart';
+import 'package:inkmind_api/src/model/conversation_language_dto.dart';
+import 'package:inkmind_api/src/model/conversation_language_dto_output.dart';
 import 'package:inkmind_api/src/model/create_access_token_dto.dart';
 import 'package:inkmind_api/src/model/create_appointment_dto.dart';
 import 'package:inkmind_api/src/model/create_closure_dto.dart';
@@ -90,6 +86,7 @@ import 'package:inkmind_api/src/model/notification_selector_dto.dart';
 import 'package:inkmind_api/src/model/ok_dto_output.dart';
 import 'package:inkmind_api/src/model/onboarding_gap_dto_output.dart';
 import 'package:inkmind_api/src/model/open_project_dto_output.dart';
+import 'package:inkmind_api/src/model/pause_bot_dto.dart';
 import 'package:inkmind_api/src/model/pending_bot_draft_dto_output.dart';
 import 'package:inkmind_api/src/model/pending_bot_draft_dto_output_draft.dart';
 import 'package:inkmind_api/src/model/pipeline_dto_output.dart';
@@ -115,7 +112,6 @@ import 'package:inkmind_api/src/model/seen_result_dto_output.dart';
 import 'package:inkmind_api/src/model/send_bot_draft_dto.dart';
 import 'package:inkmind_api/src/model/send_message_dto.dart';
 import 'package:inkmind_api/src/model/send_message_dto_media_data.dart';
-import 'package:inkmind_api/src/model/send_price_quote_dto.dart';
 import 'package:inkmind_api/src/model/send_template_dto.dart';
 import 'package:inkmind_api/src/model/session_dto_output.dart';
 import 'package:inkmind_api/src/model/session_dto_output_staff.dart';
@@ -128,15 +124,12 @@ import 'package:inkmind_api/src/model/studio_settings_dto_output.dart';
 import 'package:inkmind_api/src/model/templates_dto_output.dart';
 import 'package:inkmind_api/src/model/templates_dto_output_templates_inner.dart';
 import 'package:inkmind_api/src/model/templates_dto_output_templates_inner_params_inner.dart';
-import 'package:inkmind_api/src/model/test_ai_connection_dto.dart';
-import 'package:inkmind_api/src/model/test_ai_connection_result_dto_output.dart';
 import 'package:inkmind_api/src/model/test_connection_dto_output.dart';
 import 'package:inkmind_api/src/model/test_push_result_dto_output.dart';
 import 'package:inkmind_api/src/model/tick_result_dto_output.dart';
 import 'package:inkmind_api/src/model/time_block_dto_output.dart';
 import 'package:inkmind_api/src/model/unread_count_dto_output.dart';
 import 'package:inkmind_api/src/model/unseen_count_dto_output.dart';
-import 'package:inkmind_api/src/model/update_ai_settings_dto.dart';
 import 'package:inkmind_api/src/model/update_appointment_dto.dart';
 import 'package:inkmind_api/src/model/update_closure_dto.dart';
 import 'package:inkmind_api/src/model/update_closure_group_dto.dart';
@@ -177,16 +170,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return (value is double ? value : double.parse('$value')) as ReturnType;
         case 'AccessTokenDtoOutput':
           return AccessTokenDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'ActiveAgentPoliciesDtoOutput':
-          return ActiveAgentPoliciesDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'ActiveAgentPoliciesDtoOutputCancellation':
-          return ActiveAgentPoliciesDtoOutputCancellation.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'ActiveAgentPoliciesDtoOutputDeposit':
-          return ActiveAgentPoliciesDtoOutputDeposit.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'ActiveAgentPoliciesDtoOutputHealthDeclaration':
-          return ActiveAgentPoliciesDtoOutputHealthDeclaration.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'ActiveAgentPoliciesDtoOutputIronRules':
-          return ActiveAgentPoliciesDtoOutputIronRules.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ActiveProjectResultDtoOutput':
           return ActiveProjectResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ActiveProjectResultDtoOutputActive':
@@ -197,18 +180,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ActiveProjectResultDtoOutputActiveProjectAwaitingClose.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AffectedDtoOutput':
           return AffectedDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'AiSettingsDtoOutput':
-          return AiSettingsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AppointmentDtoOutput':
           return AppointmentDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AppointmentDtoOutputProjectBalance':
           return AppointmentDtoOutputProjectBalance.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AppointmentDtoOutputProjectPosition':
           return AppointmentDtoOutputProjectPosition.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'AppointmentSummaryResultDtoOutput':
-          return AppointmentSummaryResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'AppointmentSummaryResultDtoOutputSummary':
-          return AppointmentSummaryResultDtoOutputSummary.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BootstrapDto':
           return BootstrapDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BootstrapStatusDtoOutput':
@@ -221,6 +198,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return BotCardDecisionDtoDecisionOneOf.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardDecisionDtoDecisionOneOf1':
           return BotCardDecisionDtoDecisionOneOf1.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf10':
+          return BotCardDecisionDtoDecisionOneOf10.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf11':
+          return BotCardDecisionDtoDecisionOneOf11.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardDecisionDtoDecisionOneOf2':
           return BotCardDecisionDtoDecisionOneOf2.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardDecisionDtoDecisionOneOf3':
@@ -235,6 +216,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return BotCardDecisionDtoDecisionOneOf7.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardDecisionDtoDecisionOneOf8':
           return BotCardDecisionDtoDecisionOneOf8.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf9':
+          return BotCardDecisionDtoDecisionOneOf9.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardDecisionDtoDecisionOneOfEstimate':
           return BotCardDecisionDtoDecisionOneOfEstimate.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardsDtoOutput':
@@ -263,14 +246,16 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CodeRequestedDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CodeVerifyDto':
           return CodeVerifyDto.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'ConfirmCancellationDto':
-          return ConfirmCancellationDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConnectResultDtoOutput':
           return ConnectResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConnectionStatusDtoOutput':
           return ConnectionStatusDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConversationDtoOutput':
           return ConversationDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ConversationLanguageDto':
+          return ConversationLanguageDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ConversationLanguageDtoOutput':
+          return ConversationLanguageDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateAccessTokenDto':
           return CreateAccessTokenDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateAppointmentDto':
@@ -359,6 +344,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OnboardingGapDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OpenProjectDtoOutput':
           return OpenProjectDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PauseBotDto':
+          return PauseBotDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PendingBotDraftDtoOutput':
           return PendingBotDraftDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PendingBotDraftDtoOutputDraft':
@@ -409,8 +396,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SendMessageDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SendMessageDtoMediaData':
           return SendMessageDtoMediaData.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'SendPriceQuoteDto':
-          return SendPriceQuoteDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SendTemplateDto':
           return SendTemplateDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SessionDtoOutput':
@@ -435,10 +420,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return TemplatesDtoOutputTemplatesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TemplatesDtoOutputTemplatesInnerParamsInner':
           return TemplatesDtoOutputTemplatesInnerParamsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'TestAiConnectionDto':
-          return TestAiConnectionDto.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'TestAiConnectionResultDtoOutput':
-          return TestAiConnectionResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TestConnectionDtoOutput':
           return TestConnectionDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TestPushResultDtoOutput':
@@ -451,8 +432,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return UnreadCountDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UnseenCountDtoOutput':
           return UnseenCountDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'UpdateAiSettingsDto':
-          return UpdateAiSettingsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateAppointmentDto':
           return UpdateAppointmentDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateClosureDto':

@@ -35,14 +35,14 @@ void main() {
       (tester) async {
         await pumpSettings(tester, FakeSettingsRepository());
         expect(find.text('הגדרות'), findsWidgets);
-        await scrollTo(tester, find.text('העוזר החכם'));
+        await scrollTo(tester, find.text('בוט לקוחות'));
         for (final t in [
           'וואטסאפ',
           'יומן גוגל',
           'תשלום ומקדמה',
           'ביטולים והצהרת בריאות',
           'מדיניות פרויקטים',
-          'העוזר החכם',
+          'בוט לקוחות',
         ]) {
           expect(row(t), findsOneWidget, reason: t);
         }
@@ -54,7 +54,7 @@ void main() {
         expect(
           find.text('פעיל'),
           findsOneWidget,
-          reason: 'the assistant is on',
+          reason: 'the bot is on',
         );
       },
     );
@@ -195,7 +195,7 @@ void main() {
       'תשלום ומקדמה': SettingsPaths.payments,
       'ביטולים והצהרת בריאות': SettingsPaths.policy,
       'מדיניות פרויקטים': SettingsPaths.projects,
-      'העוזר החכם': SettingsPaths.bot,
+      'בוט לקוחות': SettingsPaths.customerBot,
     };
     for (final e in targets.entries) {
       testWidgets(e.key, (tester) async {

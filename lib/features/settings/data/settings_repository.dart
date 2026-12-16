@@ -131,34 +131,7 @@ class SettingsRepository {
         easyReviewLink: p.easyReviewLink,
       );
 
-  // ── bot ──
-
-  Future<BotSettings> bot() => guard(
-    () async => _bot((await _settings.aiSettingsControllerGet()).data!),
-  );
-
-  /// [changes] holds only what changed (`aiEnabled`, `temperature`, `maxTokens` (null = default), `systemInstructions`).
-  Future<BotSettings> updateBot(Map<String, Object?> changes) =>
-      guard(() async {
-        final response = await _client.dio.patch<Object?>(
-          '/v1/settings/ai',
-          data: changes,
-        );
-        return _bot(
-          AiSettingsDtoOutput.fromJson(
-            Map<String, dynamic>.from(response.data! as Map),
-          ),
-        );
-      });
-
-  static BotSettings _bot(AiSettingsDtoOutput s) => BotSettings(
-    enabled: s.aiEnabled,
-    temperature: s.temperature.toDouble(),
-    maxTokens: s.maxTokens,
-    instructions: s.systemInstructions,
-  );
-
-  // ── customer bot (the new engine) ──
+  // ── customer bot ──
 
   Future<CustomerBotSettings> customerBot() => guard(
     () async => _customerBot(
@@ -183,8 +156,6 @@ class SettingsRepository {
 
   static CustomerBotSettings _customerBot(CustomerBotSettingsDtoOutput s) =>
       CustomerBotSettings(
-        engine:
-            fromWire(BotEngine.values, s.botEngine.value) ?? BotEngine.legacy,
         level: fromWire(BotLevel.values, s.botLevel.value) ?? BotLevel.off,
         scheduleMode:
             fromWire(BotScheduleMode.values, s.botScheduleMode.value) ??

@@ -9,9 +9,8 @@ import '../state/settings_state.dart';
 import '../widgets/settings_frame.dart';
 import '../widgets/submit_mixin.dart';
 
-/// "בוט לקוחות": the settings of the new WhatsApp bot engine. Which engine answers, how free it is, when it may write,
-/// the waits and reminders, the deposit per kind of appointment, and the fixed texts customers get.
-/// The old assistant's page stays until the old engine is switched off.
+/// "בוט לקוחות": the settings of the WhatsApp bot. How free it is (off means staff answer), when it may write, the waits
+/// and reminders, the deposit per kind of appointment, and the fixed texts customers get.
 class CustomerBotScreen extends ConsumerWidget {
   const CustomerBotScreen({super.key});
 
@@ -42,7 +41,6 @@ class CustomerBotForm extends ConsumerStatefulWidget {
 
 class _CustomerBotFormState extends ConsumerState<CustomerBotForm>
     with SubmitMixin {
-  late BotEngine _engine = _saved.engine;
   late BotLevel _level = _saved.level;
   late BotScheduleMode _mode = _saved.scheduleMode;
   late List<BotWindow> _windows = [..._saved.activeHours];
@@ -83,7 +81,6 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm>
 
   Map<String, Object?> _changes() {
     final out = <String, Object?>{};
-    if (_engine != _saved.engine) out['botEngine'] = _engine.wire;
     if (_level != _saved.level) out['botLevel'] = _level.wire;
     if (_mode != _saved.scheduleMode) out['botScheduleMode'] = _mode.wire;
     if (!_sameWindows(_windows, _saved.activeHours))
@@ -179,20 +176,6 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm>
   }
 
   Future<void> _save() async {
-    if (_engine != _saved.engine) {
-      final ok = await showAppDialog(
-        context,
-        title: _engine == BotEngine.machines
-            ? 'להעביר לבוט החדש?'
-            : 'לחזור לעוזר הישן?',
-        body: _engine == BotEngine.machines
-            ? 'מרגע השמירה הבוט החדש עונה ללקוחות בוואטסאפ במקום העוזר החכם הישן. הרמה והשעות שבדף הזה קובעות מתי הוא כותב.'
-            : 'מרגע השמירה העוזר החכם הישן עונה ללקוחות, והגדרות הדף הזה לא משפיעות עליהם.',
-        confirmLabel: 'להמשיך',
-        cancelLabel: 'ביטול',
-      );
-      if (ok != true || !mounted) return;
-    }
     final changes = _changes();
     await send(
       _checks(),
@@ -228,28 +211,6 @@ class _CustomerBotFormState extends ConsumerState<CustomerBotForm>
       onSave: widget.canEdit ? _save : null,
       children: [
         ?errorBanner,
-        FormSection(
-          title: 'מי עונה ללקוחות',
-          children: [
-            AppSegmentedControl(
-              options: const ['העוזר הישן', 'הבוט החדש'],
-              selectedIndex: _engine == BotEngine.machines ? 1 : 0,
-              onChanged: enabled
-                  ? (i) => setState(
-                      () => _engine = i == 1
-                          ? BotEngine.machines
-                          : BotEngine.legacy,
-                    )
-                  : (_) {},
-            ),
-            Text(
-              _engine == BotEngine.machines
-                  ? 'הבוט החדש מנהל בקשות הזמנה, שריונים, מקדמות והצהרות בריאות, ומעביר לצוות כרטיסי החלטה.'
-                  : 'העוזר החכם הישן ממשיך לענות כרגיל. ההגדרות שבדף הזה ייכנסו לתוקף רק כשתעברו לבוט החדש.',
-              style: AppText.bodySmall.copyWith(color: c.textSecondary),
-            ),
-          ],
-        ),
         FormSection(
           title: 'רמת הבוט',
           children: [

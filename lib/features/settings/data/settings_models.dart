@@ -123,23 +123,6 @@ class ProjectPolicy {
   bool get touchUpDecided => touchUpPolicy != null;
 }
 
-/// The booking assistant's settings (`/v1/settings/ai`).
-class BotSettings {
-  const BotSettings({
-    required this.enabled,
-    required this.temperature,
-    required this.maxTokens,
-    required this.instructions,
-  });
-
-  final bool enabled;
-  final double temperature;
-
-  /// Null means the system default.
-  final int? maxTokens;
-  final String? instructions;
-}
-
 /// What the server says about the WhatsApp line. The credentials themselves live in the server's environment.
 class WhatsAppStatus {
   const WhatsAppStatus({required this.configured});

@@ -8,6 +8,7 @@ import '../../../core/routing/back_navigation.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../bot_cards/widgets/thread_bot_cards.dart';
 import '../data/chat_models.dart';
 import '../logic/chat_format.dart';
 import '../logic/thread_view.dart';
@@ -97,53 +98,25 @@ class _Body extends ConsumerWidget {
     PanelAction a,
   ) async {
     final t = ref.read(threadProvider(chatId).notifier);
-    final appt = state.appointment;
     void toast(String m, {FeedbackTone tone = FeedbackTone.neutral}) =>
         AppToast.show(context, m, tone: tone);
-    Future<void> runWith(Future<void> Function(dynamic) f, String ok) async {
-      final err = await t.run((r) => f(r));
-      if (context.mounted)
+    Future<void> runWith(Future<String?> Function() f, String ok) async {
+      final err = await f();
+      if (context.mounted) {
         toast(
           err ?? ok,
           tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
         );
+      }
     }
 
     switch (a) {
-      case PanelAction.sendPriceQuote:
-      case PanelAction.sendSketchApproval:
-        if (appt == null)
-          return toast('אין תור פעיל לשיחה הזאת', tone: FeedbackTone.warning);
-        await showPriceQuoteSheet(
-          context,
-          chatId: chatId,
-          appointment: appt,
-          sketch: a == PanelAction.sendSketchApproval,
-        );
-      case PanelAction.reviewReceipt:
-        if (appt == null) return;
-        await showReceiptSheet(context, chatId: chatId, appointment: appt);
-      case PanelAction.confirmDeposit:
-        await confirmDepositWithoutReceipt(context, ref, chatId: chatId);
-      case PanelAction.requestClearReceipt:
-        await runWith(
-          (r) => r.rejectReceipt(chatId),
-          'נשלחה ללקוח בקשה לצילום ברור',
-        );
-      case PanelAction.confirmCancellation:
-        await confirmCancelAppointment(
-          context,
-          ref,
-          chatId: chatId,
-          appointmentId: appt?.id,
-        );
-      case PanelAction.chooseOtherSlot:
-        await resolveSlotConflict(
-          context,
-          ref,
-          chatId: chatId,
-          appointmentId: appt?.id,
-        );
+      case PanelAction.endPause:
+        await runWith(() => t.resume(answerNow: true), 'השיחה חזרה לבוט');
+      case PanelAction.block:
+        await confirmBlockCustomer(context, ref, chatId: chatId);
+      case PanelAction.unblock:
+        await unblockCustomer(context, ref, chatId: chatId);
       case PanelAction.chooseOtherTemplate:
         await showSendTemplateSheet(
           context,
@@ -154,13 +127,11 @@ class _Body extends ConsumerWidget {
       case PanelAction.talkToCustomer:
       case PanelAction.reviewChat:
         final err = await t.takeOver();
-        if (context.mounted && err != null)
+        if (context.mounted && err != null) {
           toast(err, tone: FeedbackTone.danger);
+        }
       case PanelAction.retryBot:
-        await runWith(
-          (r) => r.resume(chatId, answerNow: true),
-          'הבוט מנסה שוב',
-        );
+        await runWith(() => t.resume(answerNow: true), 'הבוט מנסה שוב');
       case PanelAction.openSettings:
         context.push('/settings');
       case PanelAction.checkConnection:
@@ -178,7 +149,6 @@ class _Body extends ConsumerWidget {
     final admin = session is SignedIn && session.staff.isAdmin;
     final view = deriveThreadView(
       chat: state.chat,
-      appointment: state.appointment,
       messages: state.messages,
       now: now,
       problems: state.problems,
@@ -210,6 +180,7 @@ class _Body extends ConsumerWidget {
             onTop: t.loadOlder,
           ),
         ),
+        ThreadBotCards(conversationId: chatId, customerId: state.chat.customerId),
         if (draft != null)
           BotDraftBar(
             key: ValueKey(draft.turnId),
@@ -250,6 +221,10 @@ class _Body extends ConsumerWidget {
                 ),
               ),
             ],
+          ),
+          ThreadFooter.composerOnly => ComposerBar(
+            onSend: t.send,
+            hint: view.footerHint,
           ),
           ThreadFooter.disabled => ComposerBar(
             onSend: (_) {},

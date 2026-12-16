@@ -18,7 +18,8 @@ IconData notificationGlyph(NotificationType type, String? link) {
   if (under('/bot-cards')) return AppIcons.sparkle;
   if (under('/waitlist')) return AppIcons.clock;
   if (under('/closures')) return AppIcons.closures;
-  if (path == '/settings/ai' || path == '/settings/bot') return AppIcons.bot;
+  if (path == '/settings/customer-bot' || path == '/settings/ai')
+    return AppIcons.bot;
   if (under('/settings')) return AppIcons.settings;
   return switch (type) {
     NotificationType.success => AppIcons.check,
