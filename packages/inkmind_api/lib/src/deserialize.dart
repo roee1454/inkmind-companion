@@ -99,6 +99,9 @@ import 'package:inkmind_api/src/model/problem_details_dto_errors_inner.dart';
 import 'package:inkmind_api/src/model/project_details_dto_output.dart';
 import 'package:inkmind_api/src/model/project_details_dto_output_attachable_inner.dart';
 import 'package:inkmind_api/src/model/project_details_dto_output_customer.dart';
+import 'package:inkmind_api/src/model/project_details_dto_output_files.dart';
+import 'package:inkmind_api/src/model/project_details_dto_output_files_inspiration_inner.dart';
+import 'package:inkmind_api/src/model/project_details_dto_output_files_inspiration_inner_payment.dart';
 import 'package:inkmind_api/src/model/project_details_dto_output_other_projects_inner.dart';
 import 'package:inkmind_api/src/model/project_details_dto_output_reschedules_inner.dart';
 import 'package:inkmind_api/src/model/project_details_dto_output_timeline_inner.dart';
@@ -371,6 +374,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ProjectDetailsDtoOutputAttachableInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ProjectDetailsDtoOutputCustomer':
           return ProjectDetailsDtoOutputCustomer.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ProjectDetailsDtoOutputFiles':
+          return ProjectDetailsDtoOutputFiles.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ProjectDetailsDtoOutputFilesInspirationInner':
+          return ProjectDetailsDtoOutputFilesInspirationInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ProjectDetailsDtoOutputFilesInspirationInnerPayment':
+          return ProjectDetailsDtoOutputFilesInspirationInnerPayment.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ProjectDetailsDtoOutputOtherProjectsInner':
           return ProjectDetailsDtoOutputOtherProjectsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ProjectDetailsDtoOutputReschedulesInner':

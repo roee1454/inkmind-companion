@@ -161,6 +161,27 @@ class _MessagingSectionState extends State<MessagingSection> {
           child: ImageStrip(urls: const [_rose, _shape], onOpen: _view),
         ),
         PlayDemo(
+          label: 'קובץ ברשימה (אסמכתאות בפרויקט)',
+          child: Column(
+            children: [
+              FileRow(
+                title: 'מקדמה · ₪300',
+                subtitle: 'נשלחה לפני 5 ימים',
+                url: _shape,
+                mime: 'image/jpeg',
+                onTap: () => _view(1),
+              ),
+              FileRow(
+                title: 'תשלום · ₪1,200',
+                subtitle: 'נשלחה היום',
+                mime: 'application/pdf',
+                trailing: const StatusBadge(label: 'ממתין לאימות', tone: StatusTone.warning),
+                onTap: () {},
+              ),
+            ],
+          ),
+        ),
+        PlayDemo(
           label: 'שורת כתיבה',
           padded: false,
           child: ComposerBar(

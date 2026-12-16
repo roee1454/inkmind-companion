@@ -137,6 +137,9 @@ lib/src/model/problem_details_dto_errors_inner.dart
 lib/src/model/project_details_dto_output.dart
 lib/src/model/project_details_dto_output_attachable_inner.dart
 lib/src/model/project_details_dto_output_customer.dart
+lib/src/model/project_details_dto_output_files.dart
+lib/src/model/project_details_dto_output_files_inspiration_inner.dart
+lib/src/model/project_details_dto_output_files_inspiration_inner_payment.dart
 lib/src/model/project_details_dto_output_other_projects_inner.dart
 lib/src/model/project_details_dto_output_reschedules_inner.dart
 lib/src/model/project_details_dto_output_timeline_inner.dart

@@ -28,6 +28,7 @@ ProjectDetailsDtoOutput _$ProjectDetailsDtoOutputFromJson(
       'attachable',
       'primaryStaffId',
       'reschedules',
+      'files',
     ],
   );
   final val = ProjectDetailsDtoOutput(
@@ -108,6 +109,10 @@ ProjectDetailsDtoOutput _$ProjectDetailsDtoOutputFromJson(
           )
           .toList(),
     ),
+    files: $checkedConvert(
+      'files',
+      (v) => ProjectDetailsDtoOutputFiles.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 });
@@ -132,6 +137,7 @@ Map<String, dynamic> _$ProjectDetailsDtoOutputToJson(
   'attachable': instance.attachable.map((e) => e.toJson()).toList(),
   'primaryStaffId': instance.primaryStaffId,
   'reschedules': instance.reschedules.map((e) => e.toJson()).toList(),
+  'files': instance.files.toJson(),
 };
 
 const _$ProjectDetailsDtoOutputStageEnumEnumMap = {

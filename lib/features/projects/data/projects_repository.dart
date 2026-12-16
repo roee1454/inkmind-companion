@@ -149,6 +149,21 @@ ProjectDetail _detail(ProjectDetailsDtoOutput d) => ProjectDetail(
     for (final r in d.reschedules)
       Reschedule(appointmentId: r.appointmentId, from: DateTime.tryParse(r.fromStart)?.toLocal(), to: DateTime.tryParse(r.toStart)?.toLocal(), actor: r.actor, at: r.at),
   ]..sort((a, b) => b.at.compareTo(a.at)),
+  inspiration: [for (final f in d.files.inspiration) _file(f)],
+  receipts: [for (final f in d.files.receipts) _file(f)],
+);
+
+ProjectFile _file(ProjectDetailsDtoOutputFilesInspirationInner f) => ProjectFile(
+  url: f.url,
+  downloadUrl: f.downloadUrl,
+  name: f.name,
+  mime: f.mime,
+  width: f.width,
+  height: f.height,
+  receivedAt: f.receivedAt?.toLocal(),
+  payment: f.payment == null
+      ? null
+      : ProjectFilePayment(kind: f.payment!.kind.value, status: f.payment!.status.value, amount: f.payment!.amount),
 );
 
 final projectsRepositoryProvider = Provider<ProjectsRepository>((ref) => ProjectsRepository(ref.watch(apiClientProvider).api));
