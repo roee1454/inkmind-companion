@@ -117,7 +117,8 @@ class BotDraft {
   final DateTime createdAt;
 }
 
-enum DeliveryStatus { sent, delivered, read, failed }
+/// [sending]: shown at once on this device, not yet accepted by the server.
+enum DeliveryStatus { sending, sent, delivered, read, failed }
 
 enum MediaCategory { inspiration, verification }
 
@@ -150,6 +151,11 @@ class ChatMessage {
   final MediaCategory? mediaCategory;
 
   bool get failed => status == DeliveryStatus.failed;
+  bool get sending => status == DeliveryStatus.sending;
+
+  /// Made on this device (a send waiting for the server, or one that failed), not loaded from it.
+  bool get local => id.startsWith(localIdPrefix);
+  static const localIdPrefix = 'local-';
   bool get isImage => type == 'image';
 }
 

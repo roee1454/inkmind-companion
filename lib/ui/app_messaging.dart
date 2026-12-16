@@ -19,6 +19,7 @@ class MessageBubble extends StatelessWidget {
     required this.sender,
     required this.time,
     this.delivered = false,
+    this.pending = false,
     this.senderLabel,
   });
 
@@ -31,6 +32,9 @@ class MessageBubble extends StatelessWidget {
 
   /// Shows the double check on messages the studio sent.
   final bool delivered;
+
+  /// Shows a clock: the message is on its way to the server.
+  final bool pending;
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +69,10 @@ class MessageBubble extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(time, style: AppText.caption.copyWith(color: meta)),
-                  if (delivered && sender != MessageSender.client) ...[
+                  if (pending && sender != MessageSender.client) ...[
+                    const SizedBox(width: Space.xs),
+                    Icon(AppIcons.clock, size: 14, color: meta, semanticLabel: 'נשלחת'),
+                  ] else if (delivered && sender != MessageSender.client) ...[
                     const SizedBox(width: Space.xs),
                     Icon(AppIcons.checkDouble, size: 14, color: meta),
                   ],

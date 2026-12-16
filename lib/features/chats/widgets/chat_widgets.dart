@@ -283,6 +283,7 @@ class ChatBubble extends StatelessWidget {
             delivered:
                 message.status == DeliveryStatus.delivered ||
                 message.status == DeliveryStatus.read,
+            pending: message.sending,
             senderLabel: switch (message.sender) {
               MessageSender.bot => 'הבוט',
               MessageSender.staff => message.senderName ?? 'צוות',
@@ -353,6 +354,10 @@ class _ImageBubble extends StatelessWidget {
               ? Image.network(
                   message.mediaUrl!,
                   fit: BoxFit.cover,
+                  // The link stays the same for an hour (server BC-065), so the cache serves it; decode at the
+                  // bubble's size, not the photo's, and keep the old frame while a new link loads.
+                  cacheWidth: (220 * MediaQuery.devicePixelRatioOf(context)).round(),
+                  gaplessPlayback: true,
                   errorBuilder: (_, _, _) =>
                       Icon(AppIcons.image, size: 40, color: c.iconSecondary),
                 )
