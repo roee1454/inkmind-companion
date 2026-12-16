@@ -334,7 +334,7 @@ class _TodoCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: Space.sm),
-              Icon(AppIcons.chevronRight, color: c.iconSecondary),
+              Icon(AppIcons.forward, color: c.iconSecondary),
             ],
           ),
         ),

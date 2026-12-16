@@ -219,7 +219,7 @@ class ClosureRow extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (onTap != null)
-            Icon(AppIcons.chevronRight, color: c.iconSecondary),
+            Icon(AppIcons.forward, color: c.iconSecondary),
         ],
       ),
     );
@@ -258,7 +258,7 @@ class HolidayClosureRow extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (onTap != null)
-            Icon(AppIcons.chevronRight, color: c.iconSecondary),
+            Icon(AppIcons.forward, color: c.iconSecondary),
         ],
       ),
     );

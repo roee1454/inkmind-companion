@@ -13,8 +13,11 @@ abstract final class AppIcons {
   static const IconData checkDouble = Icons.done_all_rounded;
   static const IconData chevronDown = Icons.keyboard_arrow_down_rounded;
   static const IconData chevronUp = Icons.keyboard_arrow_up_rounded;
-  static const IconData chevronLeft = Icons.chevron_left_rounded;
-  static const IconData chevronRight = Icons.chevron_right_rounded;
+  /// "Back" and "forward" chevrons. Both glyphs mirror themselves with the text direction (matchTextDirection), so
+  /// never pick one by the layout direction: in Hebrew [back] is drawn pointing right and [forward] pointing left.
+  /// Use [back] for back buttons and "previous", [forward] for rows that open something and "next".
+  static const IconData back = Icons.chevron_left_rounded;
+  static const IconData forward = Icons.chevron_right_rounded;
   static const IconData clock = Icons.schedule_rounded;
   static const IconData close = Icons.close_rounded;
   static const IconData copy = Icons.content_copy_rounded;
@@ -52,8 +55,4 @@ abstract final class AppIcons {
   static const IconData health = Icons.favorite_border_rounded;
   static const IconData deposit = Icons.currency_exchange_rounded;
   static const IconData decisions = Icons.inbox_outlined;
-
-  /// The "go forward" chevron: points left in right-to-left layouts.
-  static IconData forward(BuildContext context) =>
-      Directionality.of(context) == TextDirection.rtl ? chevronLeft : chevronRight;
 }

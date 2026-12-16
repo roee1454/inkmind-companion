@@ -68,7 +68,7 @@ class NextStepCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (onTap != null) Icon(AppIcons.forward(context), color: tone),
+            if (onTap != null) Icon(AppIcons.forward, color: tone),
           ],
         ),
       ),

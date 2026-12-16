@@ -196,7 +196,7 @@ class ChecklistItem extends StatelessWidget {
                   child: Text('דלגו', style: AppText.labelSmall.copyWith(color: c.textSecondary)),
                 ),
               ),
-            if (!done) Icon(AppIcons.forward(context), color: c.iconSecondary),
+            if (!done) Icon(AppIcons.forward, color: c.iconSecondary),
           ],
         ),
       ),

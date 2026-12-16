@@ -46,7 +46,7 @@ class MemberRow extends StatelessWidget {
           const SizedBox(width: Space.sm),
           // chevron_right flips itself in right-to-left, so it points toward the end of the row (left in Hebrew).
           // AppListRow's own chevron uses the left glyph, which ends up pointing the wrong way there.
-          Icon(AppIcons.chevronRight, color: c.iconSecondary),
+          Icon(AppIcons.forward, color: c.iconSecondary),
         ],
       ),
     );

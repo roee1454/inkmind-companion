@@ -80,7 +80,7 @@ class AppListRow extends StatelessWidget {
                     if (trailing != null) ...[const SizedBox(width: Space.md), trailing!],
                     if (showChevron) ...[
                       const SizedBox(width: Space.sm),
-                      Icon(AppIcons.forward(context), color: c.iconSecondary),
+                      Icon(AppIcons.forward, color: c.iconSecondary),
                     ],
                   ],
                 ),

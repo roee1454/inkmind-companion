@@ -130,10 +130,9 @@ class CalendarScreen extends ConsumerWidget {
                     children: [
                       Row(
                         children: [
-                          // In right-to-left "previous" is on the right. The chevrons flip with the text direction, so the
-                          // left one is the one that points right here, and the right one points left.
+                          // In right-to-left "previous" is on the right and points right; the chevrons mirror themselves.
                           CalNavButton(
-                            icon: AppIcons.chevronLeft,
+                            icon: AppIcons.back,
                             label: 'הקודם',
                             onTap: () => focusCtl.step(-1),
                           ),
@@ -162,7 +161,7 @@ class CalendarScreen extends ConsumerWidget {
                             ),
                           ),
                           CalNavButton(
-                            icon: AppIcons.chevronRight,
+                            icon: AppIcons.forward,
                             label: 'הבא',
                             onTap: () => focusCtl.step(1),
                           ),

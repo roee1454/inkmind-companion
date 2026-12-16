@@ -62,20 +62,7 @@ class _ThreadBotCardsState extends ConsumerState<ThreadBotCards> {
                   Expanded(
                     child: Text('${cards.length} החלטות מחכות', style: AppText.labelMedium.copyWith(color: c.textSecondary)),
                   ),
-                  for (var k = 0; k < cards.length; k++)
-                    Pressable(
-                      onTap: () => go(k),
-                      borderRadius: Radii.full,
-                      semanticLabel: 'החלטה ${k + 1} מתוך ${cards.length}',
-                      builder: (_, _) => Padding(
-                        padding: const EdgeInsets.all(Space.xs),
-                        child: Container(
-                          width: 7,
-                          height: 7,
-                          decoration: BoxDecoration(color: k == i ? c.textBrand : c.borderStrong, shape: BoxShape.circle),
-                        ),
-                      ),
-                    ),
+                  PagerDots(count: cards.length, index: i, onSelect: go),
                 ],
               ),
             GestureDetector(
@@ -90,68 +77,18 @@ class _ThreadBotCardsState extends ConsumerState<ThreadBotCards> {
                     },
               child: AnimatedSwitcher(
                 duration: AppMotion.tab,
-                child: _Strip(
+                child: PendingActionBar(
                   key: ValueKey(card.id),
-                  decision: d,
+                  icon: decisionIcon(d.type),
+                  tone: decisionTone(d.type),
+                  title: d.question,
+                  subtitle: d.facts,
+                  actionLabel: card.actions.contains(primaryActionOf(card.kind)) ? botCardActionLabel(primaryActionOf(card.kind), card.kind) : null,
+                  onAction: () => actOnCard(context, ref, card, primaryActionOf(card.kind), notify),
                   onOpen: () => openDecision(context, ref, d, notify: notify, inConversation: true),
-                  onPrimary: () => actOnCard(context, ref, card, primaryActionOf(card.kind), notify),
                 ),
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Strip extends StatelessWidget {
-  const _Strip({super.key, required this.decision, required this.onOpen, required this.onPrimary});
-
-  final Decision decision;
-  final VoidCallback onOpen;
-  final VoidCallback onPrimary;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final card = decision.card!;
-    final (bg, fg) = decisionColors(c, decision.type);
-    final primary = primaryActionOf(card.kind);
-    final facts = decision.facts;
-    return Pressable(
-      onTap: onOpen,
-      borderRadius: Radii.md,
-      semanticLabel: '${decision.question}. פתיחת הפרטים',
-      builder: (_, pressed) => Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(Space.sm, Space.sm, Space.xs, Space.sm),
-        decoration: BoxDecoration(
-          color: pressed ? c.bgSubtle : c.bgSurface,
-          borderRadius: Radii.circular(Radii.md),
-          border: Border.all(color: c.borderDefault),
-        ),
-        child: Row(
-          spacing: Space.sm,
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.sm)),
-              child: Icon(decisionIcon(decision.type), size: 20, color: fg),
-            ),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(decision.question, style: AppText.labelMedium.copyWith(color: c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  if (facts.isNotEmpty)
-                    Text(facts, style: AppText.caption.copyWith(color: c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
-                ],
-              ),
-            ),
-            if (card.actions.contains(primary))
-              AppButton(label: botCardActionLabel(primary, card.kind), size: AppButtonSize.small, onPressed: onPrimary),
-            AppIconButton(icon: AppIcons.chevronUp, onPressed: onOpen, semanticLabel: 'כל הפרטים והאפשרויות'),
           ],
         ),
       ),

@@ -104,7 +104,7 @@ class ThreadHeader extends StatelessWidget {
       child: Row(
         children: [
           AppIconButton(
-            icon: AppIcons.forward(context),
+            icon: AppIcons.back,
             onPressed: onBack,
             semanticLabel: 'חזרה',
           ),

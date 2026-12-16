@@ -355,7 +355,7 @@ void main() {
       expect(find.text('2 החלטות מחכות'), findsOneWidget);
       expect(find.text('תור בוטל, מה עושים במקדמה?'), findsOneWidget);
       expect(button('זיכוי לתור הבא'), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('החלטה 2 מתוך 2'));
+      await tester.tap(find.bySemanticsLabel('2 מתוך 2'));
       await settleCards(tester);
       expect(find.text('שלח/ה אישור תשלום'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('כל הפרטים והאפשרויות'));

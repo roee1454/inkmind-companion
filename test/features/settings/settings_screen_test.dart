@@ -72,11 +72,11 @@ void main() {
           find.descendant(of: r, matching: find.text('וואטסאפ')),
         );
         final chevron = tester.getCenter(
-          find.descendant(of: r, matching: find.byIcon(AppIcons.chevronRight)),
+          find.descendant(of: r, matching: find.byIcon(AppIcons.forward)),
         );
         expect(title.dx, greaterThan(chevron.dx));
         expect(
-          find.byIcon(AppIcons.chevronLeft),
+          find.byIcon(AppIcons.back),
           findsNothing,
           reason: 'back arrows live on sub-pages only',
         );
