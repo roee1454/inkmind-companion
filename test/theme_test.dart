@@ -23,7 +23,8 @@ void main() {
     });
 
     test('typography uses the app font and the Penpot sizes', () {
-      expect(AppText.titleLarge.fontFamily, 'PlaypenSansHebrew');
+      expect(AppText.titleLarge.fontFamily, 'SecularOne');
+      expect(AppText.bodyMedium.fontFamily, 'Heebo');
       expect(AppText.titleLarge.fontSize, 24);
       expect(AppText.bodyMedium.fontSize, 16);
       expect(AppText.amountFieldNumber.fontSize, 36);
@@ -33,7 +34,7 @@ void main() {
     test('both themes carry the colour extension and the Hebrew font', () {
       for (final theme in [AppTheme.light, AppTheme.dark]) {
         expect(theme.extension<AppColors>(), isNotNull);
-        expect(theme.textTheme.bodyMedium?.fontFamily, 'PlaypenSansHebrew');
+        expect(theme.textTheme.bodyMedium?.fontFamily, 'Heebo');
       }
       expect(AppTheme.dark.brightness, Brightness.dark);
     });

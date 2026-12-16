@@ -3,16 +3,28 @@
 import 'package:material_ui/material_ui.dart';
 
 abstract final class AppText {
-  static const String family = 'PlaypenSansHebrew';
+  /// Body and label text. Variable font, weights 100-900.
+  static const String family = 'Heebo';
 
-  static TextStyle _s(double size, int weight, double height) => TextStyle(
-    fontFamily: family,
-    fontSize: size,
-    fontWeight: FontWeight.values[(weight ~/ 100) - 1],
-    fontVariations: [FontVariation.weight(weight.toDouble())],
-    height: height,
-    letterSpacing: 0,
-  );
+  /// Headings and amounts (weight 600 and up). A single-weight display face, so it is never drawn bold.
+  static const String headingFamily = 'SecularOne';
+
+  static TextStyle _s(double size, int weight, double height) => weight >= 600
+      ? TextStyle(
+          fontFamily: headingFamily,
+          fontSize: size,
+          fontWeight: FontWeight.w400,
+          height: height,
+          letterSpacing: 0,
+        )
+      : TextStyle(
+          fontFamily: family,
+          fontSize: size,
+          fontWeight: FontWeight.values[(weight ~/ 100) - 1],
+          fontVariations: [FontVariation.weight(weight.toDouble())],
+          height: height,
+          letterSpacing: 0,
+        );
 
   // Display / Title
   static final TextStyle displayLarge = _s(32, 700, 1.25);

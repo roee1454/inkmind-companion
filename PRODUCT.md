@@ -26,11 +26,11 @@ Short glances, several times a day, on a phone at the counter or in a pocket bet
 
 ## Capabilities and Constraints
 
-Hebrew only, right to left. Light and dark themes. Design system tokens and components live in `lib/theme` and `lib/ui` (Penpot library, Widgetbook); screens use those, never raw values. Body typeface is Playpen Sans Hebrew (a handwritten face, kept as the brand voice). No server push yet. The preview is served from `companion/build/web_mock` by `companion-wt/build_preview.sh`.
+Hebrew only, right to left. Light and dark themes. Design system tokens and components live in `lib/theme` and `lib/ui` (Penpot library, Widgetbook); screens use those, never raw values. Typefaces: Secular One for headings, amounts and labels (weight 600 and up), Heebo for body text (both OFL, in `assets/fonts`). No server push yet. The preview is served from `companion/build/web_mock` by `companion-wt/build_preview.sh`.
 
 ## Brand Commitments
 
-Ink Mind Tattoo brand: navy primary, the brain-and-face line logo, Playpen Sans Hebrew. Kept as is.
+Ink Mind Tattoo brand: navy primary, the brain-and-face line logo, Secular One + Heebo.
 
 ## Evidence on Hand
 
