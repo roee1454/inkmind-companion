@@ -11,11 +11,11 @@ IconData notificationGlyph(NotificationType type, String? link) {
   bool under(String root) => path == root || path.startsWith('$root/');
   if (under('/calendar')) return AppIcons.calendar;
   if (under('/payments')) return AppIcons.wallet;
+  if (under('/bot-cards') || under('/chats/decisions')) return AppIcons.decisions;
   if (under('/conversations') || under('/chats')) return AppIcons.chat;
   if (under('/customers')) return AppIcons.users;
   if (under('/projects')) return AppIcons.folder;
   if (under('/team')) return AppIcons.team;
-  if (under('/bot-cards')) return AppIcons.sparkle;
   if (under('/waitlist')) return AppIcons.clock;
   if (under('/closures')) return AppIcons.closures;
   if (path == '/settings/customer-bot' || path == '/settings/ai')

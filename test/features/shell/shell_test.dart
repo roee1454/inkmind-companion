@@ -2,10 +2,10 @@ import 'dart:ui' show Size;
 
 import 'package:companion/app/app_router.dart';
 import 'package:companion/core/routing/route_guard.dart';
+import 'package:companion/features/bot_cards/screens/decisions_screen.dart';
 import 'package:companion/features/settings/screens/closures_screen.dart';
 import 'package:companion/features/settings/screens/faq_screen.dart';
 import 'package:companion/features/settings/screens/settings_screen.dart';
-import 'package:companion/features/bot_cards/screens/bot_cards_screen.dart';
 import 'package:companion/features/waitlist/screens/waitlist_screen.dart';
 import 'package:companion/features/shell/destinations.dart';
 import 'package:companion/features/shell/widgets/destination_page.dart';
@@ -41,7 +41,6 @@ Finder page(Destination d) => switch (d.path) {
   Paths.settings => find.byType(SettingsScreen),
   Paths.closures => find.byType(ClosuresScreen),
   Paths.faq => find.byType(FaqScreen),
-  Paths.botCards => find.byType(BotCardsScreen),
   Paths.waitlist => find.byType(WaitlistScreen),
   '/chats' => find.byType(InboxScreen),
   '/team' => find.byType(TeamScreen),
@@ -160,6 +159,13 @@ void main() {
       await open(app, tester, '/chats');
       await open(app, tester, '/definitely-not-a-page');
       expect(app.location, '/chats');
+    });
+
+    testWidgets('the decisions open over the inbox, and the old decision-cards link of a notification leads there', (tester) async {
+      final app = await signedIn(tester);
+      await open(app, tester, '/bot-cards');
+      expect(app.location, Paths.decisions);
+      expect(find.byType(DecisionsScreen), findsOneWidget);
     });
 
     testWidgets('a link opened while signed out leads to login and back to the page after signing in', (tester) async {

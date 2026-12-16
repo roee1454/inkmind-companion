@@ -8,10 +8,10 @@ import '../../bot_cards/state/bot_cards_state.dart';
 import '../data/chat_models.dart';
 import '../data/chats_repository.dart';
 
-/// The inbox's filter chips.
+/// The inbox's filter chips. What waits for a person is not a filter: it is the decisions page, behind the strip at
+/// the top of the inbox.
 enum ChatFilter {
   all('הכל'),
-  waiting('ממתינות'),
   bot('בוט'),
   staff('צוות'),
   closed('סגורות');
@@ -19,10 +19,8 @@ enum ChatFilter {
   const ChatFilter(this.label);
   final String label;
 
-  /// [cardWaiting]: a decision card of this conversation waits for staff.
-  bool matches(ChatSummary c, {bool cardWaiting = false}) => switch (this) {
+  bool matches(ChatSummary c) => switch (this) {
     ChatFilter.all => c.status != ChatStatus.closed,
-    ChatFilter.waiting => c.needsStaff || c.draftWaiting || cardWaiting,
     ChatFilter.bot => c.botActive,
     ChatFilter.staff =>
       c.status != ChatStatus.closed && c.control != ChatControl.bot,
@@ -158,12 +156,11 @@ bool hasCard(Set<String> withCards, ChatSummary c) => withCards.contains(c.id) |
 final visibleChatsProvider = Provider<List<ChatSummary>?>((ref) {
   final list = ref.watch(chatListProvider).value;
   if (list == null) return null;
-  final withCards = ref.watch(chatsWithCardsProvider);
   final filter = ref.watch(chatFilterProvider);
   final q = ref.watch(chatQueryProvider).trim().toLowerCase();
   return [
     for (final c in list.chats)
-      if (filter.matches(c, cardWaiting: hasCard(withCards, c)) &&
+      if (filter.matches(c) &&
           (q.isEmpty ||
               c.customerName.toLowerCase().contains(q) ||
               c.customerPhone
@@ -172,12 +169,6 @@ final visibleChatsProvider = Provider<List<ChatSummary>?>((ref) {
               c.lastMessagePreview.toLowerCase().contains(q)))
         c,
   ];
-});
-
-/// How many conversations wait for a person: a handover, a bot draft to approve, or a decision card.
-final waitingCountProvider = Provider<int>((ref) {
-  final withCards = ref.watch(chatsWithCardsProvider);
-  return ref.watch(chatListProvider).value?.chats.where((c) => ChatFilter.waiting.matches(c, cardWaiting: hasCard(withCards, c))).length ?? 0;
 });
 
 /// What the bottom bar badge shows.

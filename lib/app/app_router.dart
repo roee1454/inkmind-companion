@@ -16,7 +16,7 @@ import '../features/payments/screens/payments_screen.dart';
 import '../features/projects/screens/project_screen.dart';
 import '../features/projects/screens/projects_screen.dart';
 import '../features/auth/screens/login_screen.dart';
-import '../features/bot_cards/screens/bot_cards_screen.dart';
+import '../features/bot_cards/screens/decisions_screen.dart';
 import '../features/waitlist/screens/waitlist_screen.dart';
 import '../features/auth/screens/setup_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
@@ -54,6 +54,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         location: state.uri,
       );
       if (guard != null) return guard;
+      if (state.uri.path == Paths.botCards) return Paths.decisions;
       // An address the app does not know opens home, so an old or mistyped link is never a dead end.
       return _isKnown(state.uri.path) ? null : Paths.landing;
     },
@@ -108,6 +109,12 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
   path: d.path,
   routes: d.path == Paths.chats
       ? [
+          // Before ':id', so "decisions" is never read as a conversation id.
+          GoRoute(
+            path: 'decisions',
+            parentNavigatorKey: rootKey,
+            builder: (_, _) => const DecisionsScreen(),
+          ),
           GoRoute(
             path: ':id',
             parentNavigatorKey: rootKey,
@@ -148,8 +155,6 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
       ? (_, _) => const PaymentsScreen()
       : d.path == Paths.team
       ? (_, _) => const TeamScreen()
-      : d.path == Paths.botCards
-      ? (_, _) => const BotCardsScreen()
       : d.path == Paths.waitlist
       ? (_, _) => const WaitlistScreen()
       : (_, _) => DestinationPage(destination: d),
