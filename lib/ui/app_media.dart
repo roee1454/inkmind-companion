@@ -1,0 +1,891 @@
+import 'dart:typed_data';
+
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/app_theme.dart';
+import 'app_feedback.dart';
+import 'app_icons.dart';
+import 'app_messaging.dart';
+import 'pressable.dart';
+
+/// A picture from a link or from bytes this device holds. It fades in once decoded and says so when it cannot load.
+///
+/// On the web a link whose server does not allow the app's origin (CORS) falls back to a plain `<img>`, so a
+/// picture still shows when storage is misconfigured, only without being drawn into the canvas.
+class AppImage extends StatelessWidget {
+  const AppImage({super.key, this.url, this.bytes, this.fit = BoxFit.cover, this.decodeWidth, this.semanticLabel})
+    : assert(url != null || bytes != null);
+
+  final String? url;
+  final Uint8List? bytes;
+  final BoxFit fit;
+
+  /// Logical width the picture is shown at; it is decoded at that size times the screen density, not at full size.
+  final double? decodeWidth;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final cacheWidth = decodeWidth == null ? null : (decodeWidth! * MediaQuery.devicePixelRatioOf(context)).round();
+    Widget frame(BuildContext context, Widget child, int? frame, bool sync) => sync
+        ? child
+        : AnimatedOpacity(
+            opacity: frame == null ? 0 : 1,
+            duration: const Duration(milliseconds: 180),
+            curve: AppMotion.curve,
+            child: child,
+          );
+    Widget broken(BuildContext context, Object _, StackTrace? _) => const _BrokenImage();
+    // A data: link (a picture this app made itself, e.g. in the demo data) is drawn from memory: only the web can
+    // load one through the network path.
+    final b = bytes ?? (url!.startsWith('data:') ? UriData.parse(url!).contentAsBytes() : null);
+    if (b != null) {
+      return Image.memory(
+        b,
+        fit: fit,
+        cacheWidth: cacheWidth,
+        gaplessPlayback: true,
+        frameBuilder: frame,
+        errorBuilder: broken,
+        semanticLabel: semanticLabel,
+      );
+    }
+    return Image.network(
+      url!,
+      fit: fit,
+      cacheWidth: cacheWidth,
+      gaplessPlayback: true,
+      frameBuilder: frame,
+      errorBuilder: broken,
+      semanticLabel: semanticLabel,
+      webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+    );
+  }
+}
+
+class _BrokenImage extends StatelessWidget {
+  const _BrokenImage();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return ColoredBox(
+      color: c.bgSubtle,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: Space.xs,
+          children: [
+            Icon(AppIcons.imageBroken, size: 28, color: c.iconSecondary),
+            Text('התמונה לא נטענה', style: AppText.caption.copyWith(color: c.textSecondary)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Colors of a message bubble by who sent it, shared by text, picture and file bubbles.
+({Color bg, Color fg, Color meta, bool border}) bubbleColors(AppColors c, MessageSender sender) => switch (sender) {
+  MessageSender.client => (bg: c.bgSurface, fg: c.textPrimary, meta: c.textTertiary, border: true),
+  MessageSender.bot => (bg: c.bgAccentSubtle, fg: c.textPrimary, meta: c.textSecondary, border: false),
+  MessageSender.staff => (
+    bg: c.actionPrimary,
+    fg: c.textOnPrimary,
+    meta: c.textOnPrimary.withValues(alpha: 0.72),
+    border: false,
+  ),
+};
+
+/// Time and delivery of a bubble: the clock while sending, the double check once delivered.
+class BubbleMeta extends StatelessWidget {
+  const BubbleMeta({
+    super.key,
+    required this.time,
+    required this.color,
+    required this.sender,
+    this.delivered = false,
+    this.pending = false,
+  });
+
+  final String time;
+  final Color color;
+  final MessageSender sender;
+  final bool delivered;
+  final bool pending;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(time, style: AppText.caption.copyWith(color: color)),
+      if (pending && sender != MessageSender.client) ...[
+        const SizedBox(width: Space.xs),
+        Icon(AppIcons.clock, size: 14, color: color, semanticLabel: 'נשלחת'),
+      ] else if (delivered && sender != MessageSender.client) ...[
+        const SizedBox(width: Space.xs),
+        Icon(AppIcons.checkDouble, size: 14, color: color),
+      ],
+    ],
+  );
+}
+
+/// A picture in the conversation, at the picture's own shape (within limits) so the thread does not jump while it
+/// loads. A caption sits under it inside the bubble; without one the time sits on the picture.
+class MediaImageBubble extends StatelessWidget {
+  const MediaImageBubble({
+    super.key,
+    required this.sender,
+    required this.time,
+    this.url,
+    this.bytes,
+    this.pixelWidth,
+    this.pixelHeight,
+    this.caption = '',
+    this.senderLabel,
+    this.delivered = false,
+    this.pending = false,
+    this.progress,
+    this.onTap,
+  });
+
+  final MessageSender sender;
+  final String time;
+  final String? url;
+
+  /// The file this device is sending, shown until the server's copy replaces it.
+  final Uint8List? bytes;
+  final int? pixelWidth;
+  final int? pixelHeight;
+  final String caption;
+  final String? senderLabel;
+  final bool delivered;
+  final bool pending;
+
+  /// 0 to 1 while the file uploads; null otherwise.
+  final double? progress;
+  final VoidCallback? onTap;
+
+  static const double width = 248;
+  static const double _inset = 3;
+
+  /// Wide pictures keep their shape up to 16:9, tall ones are cropped at 3:4; unknown shapes get 4:3.
+  double get aspect {
+    final w = pixelWidth, h = pixelHeight;
+    if (w == null || h == null || w <= 0 || h <= 0) return 4 / 3;
+    return (w / h).clamp(0.75, 16 / 9);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final s = bubbleColors(c, sender);
+    final hasCaption = caption.trim().isNotEmpty;
+    const inner = Radii.lg - _inset;
+    final picture = ClipRRect(
+      borderRadius: Radii.circular(inner),
+      child: AspectRatio(
+        aspectRatio: aspect,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            ColoredBox(color: sender == MessageSender.staff ? c.actionPrimaryPressed : c.bgSubtle),
+            if (url != null || bytes != null)
+              AppImage(url: url, bytes: bytes, decodeWidth: width, semanticLabel: hasCaption ? caption : 'תמונה'),
+            if (progress != null) ...[
+              ColoredBox(color: Palette.night950.withValues(alpha: 0.28)),
+              PositionedDirectional(
+                start: Space.md,
+                end: Space.md,
+                bottom: Space.md,
+                child: AppProgressBar(value: progress!),
+              ),
+            ],
+            if (!hasCaption)
+              PositionedDirectional(
+                end: Space.sm,
+                bottom: Space.sm,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xxs),
+                  decoration: BoxDecoration(
+                    color: Palette.night950.withValues(alpha: 0.5),
+                    borderRadius: Radii.circular(Radii.full),
+                  ),
+                  child: BubbleMeta(
+                    time: time,
+                    color: Palette.white,
+                    sender: sender,
+                    delivered: delivered,
+                    pending: pending,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    return Align(
+      alignment: sender == MessageSender.client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+      child: Pressable(
+        onTap: onTap,
+        borderRadius: Radii.lg,
+        semanticLabel: 'פתיחת התמונה',
+        builder: (_, pressed) => AnimatedScale(
+          scale: pressed ? 0.985 : 1,
+          duration: const Duration(milliseconds: 120),
+          child: Container(
+            width: width,
+            padding: const EdgeInsets.all(_inset),
+            decoration: BoxDecoration(
+              color: s.bg,
+              borderRadius: Radii.circular(Radii.lg),
+              border: s.border ? Border.all(color: c.borderDefault) : null,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (senderLabel != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(11, 5, 11, 5),
+                    child: Text(
+                      senderLabel!,
+                      style: AppText.caption.copyWith(color: s.meta, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                picture,
+                if (hasCaption)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(11, Space.sm, 11, 5),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: Space.xs,
+                      children: [
+                        Text(caption, style: AppText.bodyMedium.copyWith(color: s.fg)),
+                        BubbleMeta(time: time, color: s.meta, sender: sender, delivered: delivered, pending: pending),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What kind of file a [MediaFileBubble] or an [AttachmentTile] shows.
+enum MediaFileKind {
+  pdf(AppIcons.fileText),
+  video(AppIcons.play),
+  audio(AppIcons.music),
+  image(AppIcons.image),
+  other(AppIcons.file);
+
+  const MediaFileKind(this.icon);
+  final IconData icon;
+
+  static MediaFileKind of(String? mime) {
+    final m = mime ?? '';
+    if (m == 'application/pdf') return MediaFileKind.pdf;
+    if (m.startsWith('video/')) return MediaFileKind.video;
+    if (m.startsWith('audio/')) return MediaFileKind.audio;
+    if (m.startsWith('image/')) return MediaFileKind.image;
+    return MediaFileKind.other;
+  }
+}
+
+/// "PDF · 1.2 MB": the file's type from its name or content type, and its size when known.
+String fileMeta({String? name, String? mime, int? bytes}) {
+  final ext = (name != null && name.contains('.')) ? name.split('.').last.toUpperCase() : null;
+  final type = (ext != null && ext.length <= 5)
+      ? ext
+      : switch (MediaFileKind.of(mime)) {
+          MediaFileKind.pdf => 'PDF',
+          MediaFileKind.video => 'סרטון',
+          MediaFileKind.audio => 'שמע',
+          MediaFileKind.image => 'תמונה',
+          MediaFileKind.other => 'קובץ',
+        };
+  return bytes == null ? type : '$type · ${fileSize(bytes)}';
+}
+
+/// Bytes as people read them: 820 KB, 1.4 MB.
+String fileSize(int bytes) {
+  if (bytes < 1024) return '$bytes B';
+  if (bytes < 1024 * 1024) return '${(bytes / 1024).round()} KB';
+  final mb = bytes / (1024 * 1024);
+  return '${mb < 10 ? mb.toStringAsFixed(1) : mb.round()} MB';
+}
+
+/// A file in the conversation (a PDF, a video, anything that is not a picture): its kind, name and size, opened
+/// with a tap and saved with the download button.
+class MediaFileBubble extends StatelessWidget {
+  const MediaFileBubble({
+    super.key,
+    required this.sender,
+    required this.time,
+    required this.name,
+    this.mime,
+    this.bytes,
+    this.caption = '',
+    this.senderLabel,
+    this.delivered = false,
+    this.pending = false,
+    this.progress,
+    this.onOpen,
+    this.onDownload,
+  });
+
+  final MessageSender sender;
+  final String time;
+  final String name;
+  final String? mime;
+  final int? bytes;
+  final String caption;
+  final String? senderLabel;
+  final bool delivered;
+  final bool pending;
+  final double? progress;
+  final VoidCallback? onOpen;
+  final VoidCallback? onDownload;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final s = bubbleColors(c, sender);
+    final staff = sender == MessageSender.staff;
+    final kind = MediaFileKind.of(mime);
+    return Align(
+      alignment: sender == MessageSender.client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 280),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(Space.sm, Space.sm, Space.sm, Space.sm),
+          decoration: BoxDecoration(
+            color: s.bg,
+            borderRadius: Radii.circular(Radii.lg),
+            border: s.border ? Border.all(color: c.borderDefault) : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (senderLabel != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(6, 2, 6, Space.xs),
+                  child: Text(
+                    senderLabel!,
+                    style: AppText.caption.copyWith(color: s.meta, fontWeight: FontWeight.w600),
+                  ),
+                ),
+              Pressable(
+                onTap: onOpen,
+                borderRadius: Radii.md,
+                semanticLabel: 'פתיחת $name',
+                builder: (_, pressed) => Container(
+                  padding: const EdgeInsets.all(Space.sm),
+                  decoration: BoxDecoration(
+                    color: staff
+                        ? c.textOnPrimary.withValues(alpha: pressed ? 0.18 : 0.12)
+                        : (pressed ? c.actionTertiaryPressed : c.bgSubtle),
+                    borderRadius: Radii.circular(Radii.md),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: staff ? c.textOnPrimary.withValues(alpha: 0.16) : c.bgSurface,
+                          borderRadius: Radii.circular(Radii.sm),
+                        ),
+                        child: Icon(kind.icon, size: 22, color: staff ? c.textOnPrimary : c.textBrand),
+                      ),
+                      const SizedBox(width: Space.sm),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.labelMedium.copyWith(color: s.fg),
+                            ),
+                            Text(
+                              fileMeta(name: name, mime: mime, bytes: bytes),
+                              style: AppText.caption.copyWith(color: s.meta),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (onDownload != null)
+                        _InlineIconButton(
+                          icon: AppIcons.download,
+                          color: staff ? c.textOnPrimary : c.iconPrimary,
+                          semanticLabel: 'שמירת הקובץ',
+                          onTap: onDownload!,
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+              if (progress != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.xs, 0),
+                  child: AppProgressBar(value: progress!, tone: staff ? ProgressTone.onPrimary : ProgressTone.primary),
+                ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(6, Space.sm, 6, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: Space.xs,
+                  children: [
+                    if (caption.trim().isNotEmpty) Text(caption, style: AppText.bodyMedium.copyWith(color: s.fg)),
+                    BubbleMeta(time: time, color: s.meta, sender: sender, delivered: delivered, pending: pending),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A 44 pt round icon button drawn on a colored surface (a bubble, the viewer), where [AppIconButton]'s colors do not fit.
+class _InlineIconButton extends StatelessWidget {
+  const _InlineIconButton({required this.icon, required this.color, required this.semanticLabel, required this.onTap});
+
+  final IconData icon;
+  final Color color;
+  final String semanticLabel;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Pressable(
+    onTap: onTap,
+    borderRadius: Radii.full,
+    semanticLabel: semanticLabel,
+    builder: (_, pressed) => Container(
+      width: 44,
+      height: 44,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: color.withValues(alpha: pressed ? 0.16 : 0),
+      ),
+      child: Icon(icon, color: color, size: 22),
+    ),
+  );
+}
+
+/// One file waiting in the composer: a thumbnail for a picture, its kind and name otherwise, and a remove button.
+class AttachmentTile extends StatelessWidget {
+  const AttachmentTile({super.key, required this.name, required this.onRemove, this.bytes, this.mime, this.size});
+
+  final String name;
+
+  /// A picture's bytes, for its thumbnail; null for other files.
+  final Uint8List? bytes;
+  final String? mime;
+  final int? size;
+  final VoidCallback onRemove;
+
+  static const double extent = 72;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final kind = MediaFileKind.of(mime);
+    final thumb = bytes != null && kind == MediaFileKind.image;
+    return SizedBox(
+      width: extent + Space.sm,
+      height: extent + Space.sm,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          PositionedDirectional(
+            start: 0,
+            bottom: 0,
+            child: Container(
+              width: extent,
+              height: extent,
+              decoration: BoxDecoration(
+                color: c.bgSubtle,
+                borderRadius: Radii.circular(Radii.md),
+                border: Border.all(color: c.borderDefault),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: thumb
+                  ? AppImage(bytes: bytes, decodeWidth: extent, semanticLabel: name)
+                  : Semantics(
+                      label: fileMeta(name: name, mime: mime, bytes: size),
+                      child: Padding(
+                        padding: const EdgeInsets.all(Space.xs),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          spacing: Space.xxs,
+                          children: [
+                            Icon(kind.icon, size: 24, color: c.textBrand),
+                            Text(
+                              name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppText.caption.copyWith(color: c.textPrimary),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+          // Centred on the tile's corner.
+          PositionedDirectional(
+            top: -8,
+            end: -8,
+            child: Pressable(
+              onTap: onRemove,
+              borderRadius: Radii.full,
+              semanticLabel: 'הסרת $name',
+              // A 32 pt target around a 22 pt mark: the tile itself is not a button, so the mark gets the room.
+              builder: (_, pressed) => SizedBox(
+                width: 32,
+                height: 32,
+                child: Center(
+                  child: Container(
+                    width: 22,
+                    height: 22,
+                    decoration: BoxDecoration(
+                      color: pressed ? c.actionPrimaryPressed : c.actionPrimary,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: c.bgSurface, width: 2),
+                    ),
+                    child: Icon(AppIcons.close, size: 14, color: c.textOnPrimary),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The files picked for the next send, right above the [ComposerBar]; the field's text becomes their caption.
+class AttachmentTray extends StatelessWidget {
+  const AttachmentTray({super.key, required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: c.bgSurface,
+        border: Border(top: BorderSide(color: c.borderDefault)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.only(top: Space.md),
+        child: SizedBox(
+          height: AttachmentTile.extent + Space.sm,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: Space.md),
+            clipBehavior: Clip.none,
+            itemCount: children.length,
+            separatorBuilder: (_, _) => const SizedBox(width: Space.xs),
+            itemBuilder: (_, i) => children[i],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One picture of [showImageViewer].
+class ViewerImage {
+  const ViewerImage({required this.url, this.downloadUrl, this.caption = '', this.label});
+
+  final String url;
+
+  /// Saves the file under its name; null hides the save button.
+  final String? downloadUrl;
+  final String caption;
+
+  /// Who sent it and when, under the counter.
+  final String? label;
+}
+
+/// Pictures full screen, at full resolution: pinch or double-tap to zoom, swipe between them, save the one shown.
+Future<void> showImageViewer(
+  BuildContext context, {
+  required List<ViewerImage> images,
+  int initialIndex = 0,
+  required void Function(ViewerImage image) onDownload,
+}) {
+  if (images.isEmpty) return Future.value();
+  return Navigator.of(context, rootNavigator: true).push(
+    PageRouteBuilder<void>(
+      opaque: false,
+      barrierColor: Palette.night950,
+      transitionDuration: const Duration(milliseconds: 220),
+      reverseTransitionDuration: const Duration(milliseconds: 180),
+      pageBuilder: (_, _, _) =>
+          ImageViewer(images: images, initialIndex: initialIndex.clamp(0, images.length - 1), onDownload: onDownload),
+      transitionsBuilder: (_, animation, _, child) => FadeTransition(
+        opacity: CurvedAnimation(parent: animation, curve: AppMotion.curve),
+        child: child,
+      ),
+    ),
+  );
+}
+
+class ImageViewer extends StatefulWidget {
+  const ImageViewer({super.key, required this.images, required this.initialIndex, required this.onDownload});
+
+  final List<ViewerImage> images;
+  final int initialIndex;
+  final void Function(ViewerImage image) onDownload;
+
+  @override
+  State<ImageViewer> createState() => _ImageViewerState();
+}
+
+class _ImageViewerState extends State<ImageViewer> {
+  late final PageController _pages = PageController(initialPage: widget.initialIndex);
+  late int _index = widget.initialIndex;
+  bool _zoomed = false;
+  bool _chrome = true;
+
+  @override
+  void dispose() {
+    _pages.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final images = widget.images;
+    final current = images[_index];
+    const fg = Palette.white;
+    return Scaffold(
+      backgroundColor: Palette.night950,
+      body: Stack(
+        children: [
+          PageView.builder(
+            controller: _pages,
+            physics: _zoomed ? const NeverScrollableScrollPhysics() : const PageScrollPhysics(),
+            itemCount: images.length,
+            onPageChanged: (i) => setState(() {
+              _index = i;
+              _zoomed = false;
+            }),
+            itemBuilder: (_, i) => _ZoomablePicture(
+              key: ValueKey(images[i].url),
+              url: images[i].url,
+              onZoomChanged: (z) {
+                if (z != _zoomed) setState(() => _zoomed = z);
+              },
+              onTap: () => setState(() => _chrome = !_chrome),
+            ),
+          ),
+          AnimatedOpacity(
+            opacity: _chrome ? 1 : 0,
+            duration: const Duration(milliseconds: 160),
+            child: IgnorePointer(
+              ignoring: !_chrome,
+              child: Column(
+                children: [
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Palette.night950.withValues(alpha: 0.72), Palette.night950.withValues(alpha: 0)],
+                      ),
+                    ),
+                    child: SafeArea(
+                      bottom: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(Space.sm, Space.sm, Space.sm, Space.lg),
+                        child: Row(
+                          children: [
+                            _InlineIconButton(
+                              icon: AppIcons.close,
+                              color: fg,
+                              semanticLabel: 'סגירה',
+                              onTap: () => Navigator.of(context).pop(),
+                            ),
+                            const SizedBox(width: Space.xs),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (images.length > 1)
+                                    Text(
+                                      '${_index + 1} מתוך ${images.length}',
+                                      style: AppText.labelMedium.copyWith(color: fg),
+                                    ),
+                                  if (current.label != null)
+                                    Text(
+                                      current.label!,
+                                      style: AppText.caption.copyWith(color: fg.withValues(alpha: 0.72)),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            if (current.downloadUrl != null)
+                              _InlineIconButton(
+                                icon: AppIcons.download,
+                                color: fg,
+                                semanticLabel: 'שמירת התמונה',
+                                onTap: () => widget.onDownload(current),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  const Spacer(),
+                  if (current.caption.trim().isNotEmpty)
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [Palette.night950.withValues(alpha: 0.72), Palette.night950.withValues(alpha: 0)],
+                        ),
+                      ),
+                      child: SafeArea(
+                        top: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.lg),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Text(current.caption, style: AppText.bodyMedium.copyWith(color: fg)),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One picture of the viewer: fits the screen, pinch to zoom up to 5x, double-tap to zoom in at the tap and out again.
+class _ZoomablePicture extends StatefulWidget {
+  const _ZoomablePicture({super.key, required this.url, required this.onZoomChanged, required this.onTap});
+
+  final String url;
+  final ValueChanged<bool> onZoomChanged;
+  final VoidCallback onTap;
+
+  @override
+  State<_ZoomablePicture> createState() => _ZoomablePictureState();
+}
+
+class _ZoomablePictureState extends State<_ZoomablePicture> with SingleTickerProviderStateMixin {
+  final _transform = TransformationController();
+  late final AnimationController _anim = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
+  Animation<Matrix4>? _zoom;
+  Offset _lastTap = Offset.zero;
+
+  @override
+  void initState() {
+    super.initState();
+    _anim.addListener(() {
+      final z = _zoom;
+      if (z != null) _transform.value = z.value;
+    });
+    _transform.addListener(() => widget.onZoomChanged(_transform.value.getMaxScaleOnAxis() > 1.01));
+  }
+
+  @override
+  void dispose() {
+    _anim.dispose();
+    _transform.dispose();
+    super.dispose();
+  }
+
+  void _toggleZoom() {
+    final zoomedIn = _transform.value.getMaxScaleOnAxis() > 1.01;
+    const scale = 2.5;
+    final target = zoomedIn
+        ? Matrix4.identity()
+        : (Matrix4.identity()
+            ..translateByDouble(-_lastTap.dx * (scale - 1), -_lastTap.dy * (scale - 1), 0, 1)
+            ..scaleByDouble(scale, scale, 1, 1));
+    _zoom = Matrix4Tween(
+      begin: _transform.value,
+      end: target,
+    ).animate(CurvedAnimation(parent: _anim, curve: AppMotion.curve));
+    _anim.forward(from: 0);
+  }
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: widget.onTap,
+    onDoubleTapDown: (d) => _lastTap = d.localPosition,
+    onDoubleTap: _toggleZoom,
+    child: InteractiveViewer(
+      transformationController: _transform,
+      maxScale: 5,
+      // Tight to the screen, so a small picture is scaled up to fit like a large one, not shown at its pixel size.
+      child: SizedBox.expand(
+        child: AppImage(url: widget.url, fit: BoxFit.contain, semanticLabel: 'תמונה'),
+      ),
+    ),
+  );
+}
+
+/// A row of square thumbnails (a request's inspiration pictures); a tap opens that picture full screen.
+class ImageStrip extends StatelessWidget {
+  const ImageStrip({super.key, required this.urls, required this.onOpen, this.extent = 104});
+
+  final List<String> urls;
+  final ValueChanged<int> onOpen;
+  final double extent;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return SizedBox(
+      height: extent,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: urls.length,
+        separatorBuilder: (_, _) => const SizedBox(width: Space.sm),
+        itemBuilder: (_, i) => Pressable(
+          onTap: () => onOpen(i),
+          borderRadius: Radii.md,
+          semanticLabel: 'פתיחת תמונה ${i + 1} מתוך ${urls.length}',
+          builder: (_, pressed) => AnimatedScale(
+            scale: pressed ? 0.97 : 1,
+            duration: const Duration(milliseconds: 120),
+            child: Container(
+              width: extent,
+              height: extent,
+              decoration: BoxDecoration(
+                color: c.bgSubtle,
+                borderRadius: Radii.circular(Radii.md),
+                border: Border.all(color: c.borderDefault),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: AppImage(url: urls[i], decodeWidth: extent),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

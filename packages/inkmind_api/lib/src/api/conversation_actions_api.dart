@@ -607,7 +607,7 @@ _responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(r
     );
   }
 
-  /// Send a staff message (text or a file) and take the conversation over
+  /// Send a staff text and take the conversation over
   /// Cancels a pending bot turn and sets the conversation to staff handling. 409 &#x60;whatsapp_window_closed&#x60; after 24 hours without a customer message: use a template.
   ///
   /// Parameters:
@@ -656,6 +656,111 @@ _responseData = rawData == null ? null : deserialize<OkDtoOutput, OkDtoOutput>(r
 
     try {
 _bodyData=jsonEncode(sendMessageDto);
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    MessageDtoOutput? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<MessageDtoOutput, MessageDtoOutput>(rawData, 'MessageDtoOutput', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<MessageDtoOutput>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Send a picture, a video or a file and take the conversation over
+  /// BC-069. JPEG and PNG up to 5 MB go as a picture, MP4 up to 16 MB as a video, anything else (or bigger, up to 25 MB) as a file. The file is kept in storage. 409 &#x60;whatsapp_window_closed&#x60; after 24 hours without a customer message.
+  ///
+  /// Parameters:
+  /// * [id] 
+  /// * [file] - Up to 25 MB
+  /// * [caption] 
+  /// * [filename] 
+  /// * [replyToWamid] 
+  /// * [clientId] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [MessageDtoOutput] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<MessageDtoOutput>> conversationActionsControllerSendAttachment({ 
+    required String id,
+    required MultipartFile file,
+    String? caption,
+    String? filename,
+    String? replyToWamid,
+    String? clientId,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/conversations/{id}/attachments'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'multipart/form-data',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+
     } catch(error, stackTrace) {
       throw DioException(
          requestOptions: _options.compose(

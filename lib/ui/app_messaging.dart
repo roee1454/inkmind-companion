@@ -180,7 +180,8 @@ class DaySeparator extends StatelessWidget {
   }
 }
 
-/// Message input: attach, text, send. Send is active once there is text. With [voice], an empty field shows a mic
+/// Message input: attach, text, send. Send is active once there is text, or once files wait to be sent
+/// ([hasAttachments], shown above the bar in an [AttachmentTray]). With [voice], an empty field shows a mic
 /// instead: hold it to record a voice note, release to send, slide to cancel or up to lock ([VoiceRecordController]).
 class ComposerBar extends StatefulWidget {
   const ComposerBar({
@@ -191,12 +192,14 @@ class ComposerBar extends StatefulWidget {
     this.enabled = true,
     this.voice,
     this.onVoice,
+    this.hasAttachments = false,
   });
 
   final ValueChanged<String> onSend;
   final VoidCallback? onAttach;
   final String hint;
   final bool enabled;
+  final bool hasAttachments;
 
   /// The microphone; null leaves the composer text only.
   final VoiceCapture? voice;
@@ -211,6 +214,7 @@ class _ComposerBarState extends State<ComposerBar> {
   VoiceRecordController? _voice;
 
   bool get _hasText => _controller.text.trim().isNotEmpty;
+  bool get _ready => _hasText || widget.hasAttachments;
 
   @override
   void initState() {
@@ -252,7 +256,7 @@ class _ComposerBarState extends State<ComposerBar> {
   }
 
   void _send() {
-    if (!_hasText) return;
+    if (!_ready) return;
     widget.onSend(_controller.text.trim());
     _controller.clear();
     setState(() {});
@@ -261,13 +265,14 @@ class _ComposerBarState extends State<ComposerBar> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final canSend = widget.enabled && _hasText;
+    final canSend = widget.enabled && _ready;
     final voice = widget.enabled ? _voice : null;
     final recording = voice?.recording ?? false;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.bgSurface,
-        border: Border(top: BorderSide(color: c.borderDefault)),
+        // With a tray above, the bar continues it instead of drawing a line under it.
+        border: Border(top: BorderSide(color: widget.hasAttachments ? c.bgSurface : c.borderDefault)),
       ),
       child: SafeArea(
         top: false,
@@ -277,7 +282,11 @@ class _ComposerBarState extends State<ComposerBar> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               if (!recording) ...[
-                AppIconButton(icon: AppIcons.paperclip, onPressed: widget.onAttach, semanticLabel: 'צירוף קובץ'),
+                AppIconButton(
+                  icon: AppIcons.paperclip,
+                  onPressed: widget.enabled ? widget.onAttach : null,
+                  semanticLabel: 'צירוף קובץ',
+                ),
                 const SizedBox(width: Space.sm),
               ],
               Expanded(
@@ -296,13 +305,17 @@ class _ComposerBarState extends State<ComposerBar> {
                           onChanged: (_) => setState(() {}),
                           cursorColor: c.borderFocus,
                           style: AppText.bodyMedium.copyWith(color: c.textPrimary),
-                          decoration: bareInputDecoration(widget.hint, c.textTertiary, AppText.bodyMedium),
+                          decoration: bareInputDecoration(
+                            widget.hasAttachments ? 'הוסיפו כיתוב…' : widget.hint,
+                            c.textTertiary,
+                            AppText.bodyMedium,
+                          ),
                         ),
                       ),
               ),
               const SizedBox(width: Space.sm),
               ComposerActionButton(
-                showMic: voice != null && !_hasText,
+                showMic: voice != null && !_ready,
                 canSend: canSend,
                 onSend: _send,
                 voice: voice,

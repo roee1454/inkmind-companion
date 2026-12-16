@@ -13,6 +13,7 @@ abstract final class AppIcons {
   static const IconData checkDouble = Icons.done_all_rounded;
   static const IconData chevronDown = Icons.keyboard_arrow_down_rounded;
   static const IconData chevronUp = Icons.keyboard_arrow_up_rounded;
+
   /// "Back" and "forward" chevrons. Both glyphs mirror themselves with the text direction (matchTextDirection), so
   /// never pick one by the layout direction: in Hebrew [back] is drawn pointing right and [forward] pointing left.
   /// Use [back] for back buttons and "previous", [forward] for rows that open something and "next".
@@ -29,6 +30,11 @@ abstract final class AppIcons {
   static const IconData folder = Icons.folder_outlined;
   static const IconData helpCircle = Icons.help_outline_rounded;
   static const IconData image = Icons.image_outlined;
+  static const IconData imageBroken = Icons.broken_image_outlined;
+  static const IconData camera = Icons.photo_camera_outlined;
+  static const IconData download = Icons.download_rounded;
+  static const IconData file = Icons.insert_drive_file_outlined;
+  static const IconData music = Icons.music_note_outlined;
   static const IconData home = Icons.home_outlined;
   static const IconData info = Icons.info_outline_rounded;
   static const IconData link = Icons.link_rounded;

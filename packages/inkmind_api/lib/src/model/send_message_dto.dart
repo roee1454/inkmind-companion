@@ -3,7 +3,6 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:inkmind_api/src/model/send_message_dto_media_data.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'send_message_dto.g.dart';
@@ -19,11 +18,9 @@ class SendMessageDto {
   /// Returns a new [SendMessageDto] instance.
   SendMessageDto({
 
-     this.body,
+    required  this.body,
 
      this.replyToWamid,
-
-     this.mediaData,
 
      this.clientId,
   });
@@ -31,12 +28,12 @@ class SendMessageDto {
   @JsonKey(
     
     name: r'body',
-    required: false,
+    required: true,
     includeIfNull: false,
   )
 
 
-  final String? body;
+  final String body;
 
 
 
@@ -49,18 +46,6 @@ class SendMessageDto {
 
 
   final String? replyToWamid;
-
-
-
-  @JsonKey(
-    
-    name: r'mediaData',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final SendMessageDtoMediaData? mediaData;
 
 
 
@@ -82,14 +67,12 @@ class SendMessageDto {
     bool operator ==(Object other) => identical(this, other) || other is SendMessageDto &&
       other.body == body &&
       other.replyToWamid == replyToWamid &&
-      other.mediaData == mediaData &&
       other.clientId == clientId;
 
     @override
     int get hashCode =>
         body.hashCode +
         (replyToWamid == null ? 0 : replyToWamid.hashCode) +
-        (mediaData == null ? 0 : mediaData.hashCode) +
         clientId.hashCode;
 
   factory SendMessageDto.fromJson(Map<String, dynamic> json) => _$SendMessageDtoFromJson(json);

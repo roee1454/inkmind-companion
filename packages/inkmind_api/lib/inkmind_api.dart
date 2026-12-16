@@ -64,6 +64,7 @@ export 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of_esti
 export 'package:inkmind_api/src/model/bot_cards_dto_output.dart';
 export 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner.dart';
 export 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_details.dart';
+export 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart';
 export 'package:inkmind_api/src/model/bot_level_override_dto.dart';
 export 'package:inkmind_api/src/model/bot_level_override_dto_output.dart';
 export 'package:inkmind_api/src/model/checklist_dto_output.dart';
@@ -149,7 +150,6 @@ export 'package:inkmind_api/src/model/resume_bot_dto.dart';
 export 'package:inkmind_api/src/model/seen_result_dto_output.dart';
 export 'package:inkmind_api/src/model/send_bot_draft_dto.dart';
 export 'package:inkmind_api/src/model/send_message_dto.dart';
-export 'package:inkmind_api/src/model/send_message_dto_media_data.dart';
 export 'package:inkmind_api/src/model/send_template_dto.dart';
 export 'package:inkmind_api/src/model/session_dto_output.dart';
 export 'package:inkmind_api/src/model/session_dto_output_staff.dart';

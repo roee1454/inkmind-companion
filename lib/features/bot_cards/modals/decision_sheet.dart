@@ -10,6 +10,7 @@ import '../../chats/logic/chat_format.dart';
 import '../data/bot_card_models.dart';
 import '../logic/bot_card_format.dart';
 import '../logic/decisions.dart';
+import '../widgets/card_references.dart';
 import '../widgets/decision_mark.dart';
 import 'bot_card_modals.dart' show BotCardNotify;
 import 'card_actions.dart';
@@ -114,6 +115,7 @@ class _DecisionSheet extends StatelessWidget {
                 ),
                 if (card.flagged == true) const AppBanner(message: 'בהצהרה יש תשובה שדורשת תשומת לב לפני שמקבלים את הלקוח.', tone: FeedbackTone.warning),
                 if (card.kind == BotCardKind.proof) _Receipt(url: card.receiptUrl),
+                CardReferences(card: card),
                 _Facts(card: card),
               ],
             ),
@@ -175,7 +177,8 @@ class _Facts extends StatelessWidget {
         if ((d?.description ?? '').isNotEmpty) ('הרעיון', d!.description!),
         if ((d?.placement ?? '').isNotEmpty) ('מיקום', d!.placement!),
         if (botSizeLabel(d?.size).isNotEmpty) ('גודל', botSizeLabel(d?.size)),
-        if ((d?.references.length ?? 0) > 0) ('תמונות השראה', '${d!.references.length}'),
+        // The pictures themselves show above; a count only when they cannot be shown (sent before files were kept).
+        if (card.referenceImages.isEmpty && (d?.references.length ?? 0) > 0) ('תמונות השראה', '${d!.references.length}'),
       ],
       if (card.amount != null) (card.kind == BotCardKind.proof ? 'סכום ששולם' : 'מקדמה', '₪${formatAmount(card.amount!)}'),
       if (card.kind != BotCardKind.estimate && card.kind != BotCardKind.healthForm && card.kind != BotCardKind.proof)
@@ -208,7 +211,7 @@ class _Facts extends StatelessWidget {
   }
 }
 
-/// The receipt picture of a deposit proof; tapping opens it whole.
+/// The receipt picture of a deposit proof; tapping opens it full screen, to zoom into the amount and the reference.
 class _Receipt extends ConsumerWidget {
   const _Receipt({required this.url});
 
@@ -221,14 +224,20 @@ class _Receipt extends ConsumerWidget {
     if (u == null) return Text('לא צורפה תמונה של האישור.', style: AppText.bodySmall.copyWith(color: c.textSecondary));
     final web = u.startsWith('http');
     return Pressable(
-      onTap: web ? () => ref.read(urlOpenerProvider).open(Uri.parse(u)) : null,
+      onTap: web
+          ? () => showImageViewer(
+              context,
+              images: [ViewerImage(url: u, label: 'אישור תשלום')],
+              onDownload: (_) => ref.read(urlOpenerProvider).open(Uri.parse(u)),
+            )
+          : null,
       semanticLabel: 'פתיחת האישור',
       builder: (_, _) => Container(
         height: 200,
         decoration: BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.md), border: Border.all(color: c.borderDefault)),
         clipBehavior: Clip.antiAlias,
         child: web
-            ? Image.network(u, fit: BoxFit.contain, errorBuilder: (_, _, _) => Center(child: Icon(AppIcons.fileText, size: 48, color: c.iconSecondary)))
+            ? AppImage(url: u, fit: BoxFit.contain, semanticLabel: 'אישור תשלום')
             : Center(child: Icon(AppIcons.fileText, size: 48, color: c.iconSecondary)),
       ),
     );

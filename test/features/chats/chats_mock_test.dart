@@ -6,6 +6,8 @@ import 'package:companion/features/chats/data/chats_repository.dart';
 import 'package:companion/features/chats/modals/chat_modals.dart' show pauseUntil;
 import 'package:companion/features/chats/state/chats_state.dart';
 import 'package:companion/features/chats/logic/thread_view.dart';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:companion/core/api/api_client.dart';
 import 'package:companion/core/api/session_tokens.dart';
@@ -49,6 +51,25 @@ void main() {
     final b = await r.send('c3', 'שוב', clientId: 'id-1');
     expect(b.id, a.id);
     expect(a.clientId, 'id-1');
+    expect((await r.messages('c3')).messages.length, before + 1);
+  });
+
+  test('a picture sent with a caption comes back as a picture message, once per client id (BC-069)', () async {
+    final r = repo();
+    await r.takeOver('c3');
+    final before = (await r.messages('c3')).messages.length;
+    final file = PickedAttachment(
+      bytes: Uint8List.fromList([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]),
+      name: 'סקיצה.jpg',
+      mime: 'image/jpeg',
+    );
+    final a = await r.sendAttachment('c3', file, caption: 'ככה?', clientId: 'pic-1');
+    final b = await r.sendAttachment('c3', file, caption: 'ככה?', clientId: 'pic-1');
+    expect(b.id, a.id);
+    expect(a.type, 'image');
+    expect(a.body, 'ככה?');
+    expect(a.media?.name, 'סקיצה.jpg');
+    expect(a.media?.url, startsWith('data:image/jpeg'));
     expect((await r.messages('c3')).messages.length, before + 1);
   });
 

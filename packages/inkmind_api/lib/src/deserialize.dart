@@ -27,6 +27,7 @@ import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of_esti
 import 'package:inkmind_api/src/model/bot_cards_dto_output.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_details.dart';
+import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart';
 import 'package:inkmind_api/src/model/bot_level_override_dto.dart';
 import 'package:inkmind_api/src/model/bot_level_override_dto_output.dart';
 import 'package:inkmind_api/src/model/checklist_dto_output.dart';
@@ -112,7 +113,6 @@ import 'package:inkmind_api/src/model/resume_bot_dto.dart';
 import 'package:inkmind_api/src/model/seen_result_dto_output.dart';
 import 'package:inkmind_api/src/model/send_bot_draft_dto.dart';
 import 'package:inkmind_api/src/model/send_message_dto.dart';
-import 'package:inkmind_api/src/model/send_message_dto_media_data.dart';
 import 'package:inkmind_api/src/model/send_template_dto.dart';
 import 'package:inkmind_api/src/model/session_dto_output.dart';
 import 'package:inkmind_api/src/model/session_dto_output_staff.dart';
@@ -227,6 +227,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return BotCardsDtoOutputCardsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardsDtoOutputCardsInnerDetails':
           return BotCardsDtoOutputCardsInnerDetails.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardsDtoOutputCardsInnerReferenceImagesInner':
+          return BotCardsDtoOutputCardsInnerReferenceImagesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotLevelOverrideDto':
           return BotLevelOverrideDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotLevelOverrideDtoOutput':
@@ -397,8 +399,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SendBotDraftDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SendMessageDto':
           return SendMessageDto.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'SendMessageDtoMediaData':
-          return SendMessageDtoMediaData.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SendTemplateDto':
           return SendTemplateDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SessionDtoOutput':

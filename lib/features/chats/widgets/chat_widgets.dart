@@ -264,35 +264,71 @@ class ChatBubble extends StatelessWidget {
     required this.message,
     this.onRetry,
     this.onOpenImage,
+    this.onOpenLink,
   });
   final ChatMessage message;
   final VoidCallback? onRetry;
   final VoidCallback? onOpenImage;
 
+  /// Opens a file's link outside the app: to look at it, or, with its download link, to save it.
+  final ValueChanged<String>? onOpenLink;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final text = message.isImage && message.body.isEmpty
-        ? 'תמונה'
-        : message.body;
-    final bubble = message.isVoice
-        ? VoiceNoteMessage(message: message)
-        : message.isImage
-        ? _ImageBubble(message: message, onTap: onOpenImage)
-        : MessageBubble(
-            text: text,
-            sender: message.sender,
-            time: clock(message.timestamp.toLocal()),
-            delivered:
-                message.status == DeliveryStatus.delivered ||
-                message.status == DeliveryStatus.read,
-            pending: message.sending,
-            senderLabel: switch (message.sender) {
-              MessageSender.bot => 'הבוט',
-              MessageSender.staff => message.senderName ?? 'צוות',
-              MessageSender.client => null,
-            },
-          );
+    final time = clock(message.timestamp.toLocal());
+    final delivered = message.status == DeliveryStatus.delivered || message.status == DeliveryStatus.read;
+    final senderLabel = switch (message.sender) {
+      MessageSender.bot => 'הבוט',
+      MessageSender.staff => message.senderName ?? 'צוות',
+      MessageSender.client => null,
+    };
+    final media = message.media;
+    final local = message.attachment;
+    final Widget bubble;
+    if (message.isVoice) {
+      bubble = VoiceNoteMessage(message: message);
+    } else if (message.isImage) {
+      bubble = MediaImageBubble(
+        sender: message.sender,
+        time: time,
+        url: media?.url,
+        bytes: local?.bytes,
+        pixelWidth: media?.width ?? local?.width,
+        pixelHeight: media?.height ?? local?.height,
+        caption: message.body,
+        senderLabel: senderLabel,
+        delivered: delivered,
+        pending: message.sending,
+        progress: message.sending ? message.progress : null,
+        onTap: media != null ? onOpenImage : null,
+      );
+    } else if (message.isFile || local != null) {
+      final name = media?.name ?? local?.name ?? (message.type == 'video' ? 'סרטון' : 'קובץ');
+      bubble = MediaFileBubble(
+        sender: message.sender,
+        time: time,
+        name: name,
+        mime: media?.mime ?? local?.mime,
+        bytes: media?.bytes ?? local?.bytes.length,
+        caption: message.body,
+        senderLabel: senderLabel,
+        delivered: delivered,
+        pending: message.sending,
+        progress: message.sending ? message.progress : null,
+        onOpen: media == null || onOpenLink == null ? null : () => onOpenLink!(media.url),
+        onDownload: media?.downloadUrl == null || onOpenLink == null ? null : () => onOpenLink!(media!.downloadUrl!),
+      );
+    } else {
+      bubble = MessageBubble(
+        text: message.body,
+        sender: message.sender,
+        time: time,
+        delivered: delivered,
+        pending: message.sending,
+        senderLabel: senderLabel,
+      );
+    }
     if (!message.failed) return bubble;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -322,61 +358,6 @@ class ChatBubble extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _ImageBubble extends StatelessWidget {
-  const _ImageBubble({required this.message, this.onTap});
-  final ChatMessage message;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final client = message.sender == MessageSender.client;
-    return Align(
-      alignment: client
-          ? AlignmentDirectional.centerStart
-          : AlignmentDirectional.centerEnd,
-      child: Pressable(
-        onTap: onTap,
-        borderRadius: Radii.lg,
-        semanticLabel: 'פתיחת תמונה',
-        builder: (_, _) => Container(
-          width: 220,
-          height: 160,
-          decoration: BoxDecoration(
-            color: c.bgSubtle,
-            borderRadius: Radii.circular(Radii.lg),
-            border: Border.all(color: c.borderDefault),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child:
-              message.mediaUrl != null && message.mediaUrl!.startsWith('http')
-              ? Image.network(
-                  message.mediaUrl!,
-                  fit: BoxFit.cover,
-                  // The link stays the same for an hour (server BC-065), so the cache serves it; decode at the
-                  // bubble's size, not the photo's, and keep the old frame while a new link loads.
-                  cacheWidth: (220 * MediaQuery.devicePixelRatioOf(context)).round(),
-                  gaplessPlayback: true,
-                  errorBuilder: (_, _, _) =>
-                      Icon(AppIcons.image, size: 40, color: c.iconSecondary),
-                )
-              : Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(AppIcons.image, size: 40, color: c.iconSecondary),
-                    const SizedBox(height: Space.xs),
-                    Text(
-                      message.body.isEmpty ? 'תמונה' : message.body,
-                      style: AppText.caption.copyWith(color: c.textSecondary),
-                    ),
-                  ],
-                ),
-        ),
-      ),
     );
   }
 }

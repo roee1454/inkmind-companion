@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../../../ui/ui.dart';
 import '../../settings/data/customer_bot_models.dart' show BotLevel;
 
@@ -122,6 +124,51 @@ enum DeliveryStatus { sending, sent, delivered, read, failed }
 
 enum MediaCategory { inspiration, verification }
 
+/// What the app knows about a message's file before it downloads it.
+class MessageMedia {
+  const MessageMedia({
+    required this.url,
+    this.downloadUrl,
+    this.mime,
+    this.name,
+    this.bytes,
+    this.width,
+    this.height,
+  });
+
+  /// A time-limited link to the file.
+  final String url;
+
+  /// The same file, saved under its name instead of shown.
+  final String? downloadUrl;
+  final String? mime;
+  final String? name;
+  final int? bytes;
+
+  /// A picture's width and height as shown; null for other files.
+  final int? width;
+  final int? height;
+}
+
+/// A file picked on this device for the next send.
+class PickedAttachment {
+  const PickedAttachment({
+    required this.bytes,
+    required this.name,
+    required this.mime,
+    this.width,
+    this.height,
+  });
+
+  final Uint8List bytes;
+  final String name;
+  final String mime;
+  final int? width;
+  final int? height;
+
+  bool get isPicture => mime.startsWith('image/');
+}
+
 /// One message in a thread.
 class ChatMessage {
   const ChatMessage({
@@ -131,11 +178,14 @@ class ChatMessage {
     required this.timestamp,
     this.type = 'text',
     this.mediaUrl,
+    this.media,
     this.status,
     this.errorDetail,
     this.mediaCategory,
     this.senderName,
     this.clientId,
+    this.attachment,
+    this.progress,
     this.audio,
     this.localVoice,
   });
@@ -153,9 +203,16 @@ class ChatMessage {
   final DateTime timestamp;
   final String type;
   final String? mediaUrl;
+  final MessageMedia? media;
   final DeliveryStatus? status;
   final String? errorDetail;
   final MediaCategory? mediaCategory;
+
+  /// The file this device is sending: drawn from its bytes until the server's copy arrives, and sent again on retry.
+  final PickedAttachment? attachment;
+
+  /// 0 to 1 while [attachment] uploads.
+  final double? progress;
 
   bool get failed => status == DeliveryStatus.failed;
   bool get sending => status == DeliveryStatus.sending;
@@ -164,6 +221,35 @@ class ChatMessage {
   bool get local => id.startsWith(localIdPrefix);
   static const localIdPrefix = 'local-';
   bool get isImage => type == 'image';
+
+  /// A file drawn as a file card: a document or a video (the app has no video player).
+  bool get isFile => type == 'document' || type == 'video';
+
+  ChatMessage copyWith({
+    DeliveryStatus? status,
+    String? errorDetail,
+    double? progress,
+    bool clearProgress = false,
+    PickedAttachment? attachment,
+  }) =>
+      ChatMessage(
+        id: id,
+        sender: sender,
+        body: body,
+        timestamp: timestamp,
+        type: type,
+        mediaUrl: mediaUrl,
+        media: media,
+        status: status ?? this.status,
+        errorDetail: errorDetail ?? this.errorDetail,
+        mediaCategory: mediaCategory,
+        senderName: senderName,
+        clientId: clientId,
+        audio: audio,
+        localVoice: localVoice,
+        attachment: attachment ?? this.attachment,
+        progress: clearProgress ? null : (progress ?? this.progress),
+      );
   bool get isVoice => type == 'audio';
 
   /// A voice note's length and waveform; null for other messages, and until the server has made the player's copy.

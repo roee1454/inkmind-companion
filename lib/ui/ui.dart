@@ -11,6 +11,7 @@ export 'app_field.dart';
 export 'app_flows.dart';
 export 'app_icons.dart';
 export 'app_list.dart';
+export 'app_media.dart';
 export 'app_menu.dart';
 export 'app_messaging.dart';
 export 'app_voice.dart';

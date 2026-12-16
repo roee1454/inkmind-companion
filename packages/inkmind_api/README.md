@@ -101,7 +101,8 @@ Class | Method | HTTP request | Description
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerCancelBotTurn**](doc/ConversationActionsApi.md#conversationactionscontrollercancelbotturn) | **POST** /v1/conversations/{id}/cancel-bot-turn | Stop a pending or running bot turn, leaving the conversation as it is
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerPause**](doc/ConversationActionsApi.md#conversationactionscontrollerpause) | **POST** /v1/conversations/{id}/pause | Pause the bot in this conversation until a time (B-60)
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerResume**](doc/ConversationActionsApi.md#conversationactionscontrollerresume) | **POST** /v1/conversations/{id}/resume-bot | Hand the conversation back to the bot
-[*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerSend**](doc/ConversationActionsApi.md#conversationactionscontrollersend) | **POST** /v1/conversations/{id}/messages | Send a staff message (text or a file) and take the conversation over
+[*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerSend**](doc/ConversationActionsApi.md#conversationactionscontrollersend) | **POST** /v1/conversations/{id}/messages | Send a staff text and take the conversation over
+[*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerSendAttachment**](doc/ConversationActionsApi.md#conversationactionscontrollersendattachment) | **POST** /v1/conversations/{id}/attachments | Send a picture, a video or a file and take the conversation over
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerSetMediaCategory**](doc/ConversationActionsApi.md#conversationactionscontrollersetmediacategory) | **PATCH** /v1/conversations/messages/{messageId}/media-category | Tag a message&#39;s file as an inspiration image or a receipt
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerStartWithTemplate**](doc/ConversationActionsApi.md#conversationactionscontrollerstartwithtemplate) | **POST** /v1/conversations/start-with-template | Open a conversation with a customer through an approved template
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerTakeOver**](doc/ConversationActionsApi.md#conversationactionscontrollertakeover) | **POST** /v1/conversations/{id}/take-over | Silence the bot without sending a message
@@ -221,6 +222,7 @@ Class | Method | HTTP request | Description
  - [BotCardsDtoOutput](doc/BotCardsDtoOutput.md)
  - [BotCardsDtoOutputCardsInner](doc/BotCardsDtoOutputCardsInner.md)
  - [BotCardsDtoOutputCardsInnerDetails](doc/BotCardsDtoOutputCardsInnerDetails.md)
+ - [BotCardsDtoOutputCardsInnerReferenceImagesInner](doc/BotCardsDtoOutputCardsInnerReferenceImagesInner.md)
  - [BotLevelOverrideDto](doc/BotLevelOverrideDto.md)
  - [BotLevelOverrideDtoOutput](doc/BotLevelOverrideDtoOutput.md)
  - [ChecklistDtoOutput](doc/ChecklistDtoOutput.md)
@@ -306,7 +308,6 @@ Class | Method | HTTP request | Description
  - [SeenResultDtoOutput](doc/SeenResultDtoOutput.md)
  - [SendBotDraftDto](doc/SendBotDraftDto.md)
  - [SendMessageDto](doc/SendMessageDto.md)
- - [SendMessageDtoMediaData](doc/SendMessageDtoMediaData.md)
  - [SendTemplateDto](doc/SendTemplateDto.md)
  - [SessionDtoOutput](doc/SessionDtoOutput.md)
  - [SessionDtoOutputStaff](doc/SessionDtoOutputStaff.md)

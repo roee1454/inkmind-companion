@@ -26,6 +26,7 @@ BotCardsDtoOutputCardsInner _$BotCardsDtoOutputCardsInnerFromJson(
       'details',
       'amount',
       'receiptUrl',
+      'referenceImages',
       'flagged',
     ],
   );
@@ -72,6 +73,16 @@ BotCardsDtoOutputCardsInner _$BotCardsDtoOutputCardsInnerFromJson(
     ),
     amount: $checkedConvert('amount', (v) => (v as num?)?.toInt()),
     receiptUrl: $checkedConvert('receiptUrl', (v) => v as String?),
+    referenceImages: $checkedConvert(
+      'referenceImages',
+      (v) => (v as List<dynamic>)
+          .map(
+            (e) => BotCardsDtoOutputCardsInnerReferenceImagesInner.fromJson(
+              e as Map<String, dynamic>,
+            ),
+          )
+          .toList(),
+    ),
     flagged: $checkedConvert('flagged', (v) => v as bool?),
   );
   return val;
@@ -96,6 +107,7 @@ Map<String, dynamic> _$BotCardsDtoOutputCardsInnerToJson(
   'details': instance.details?.toJson(),
   'amount': instance.amount,
   'receiptUrl': instance.receiptUrl,
+  'referenceImages': instance.referenceImages.map((e) => e.toJson()).toList(),
   'flagged': instance.flagged,
 };
 
