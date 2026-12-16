@@ -3,7 +3,6 @@ import '../../../ui/ui.dart';
 
 /// What a button of the thread's action panel does. The screen maps each to its modal or call.
 enum PanelAction {
-  openBotCards,
   endPause,
   block,
   unblock,
@@ -208,8 +207,9 @@ ThreadPanel? controlPanel(ChatSummary chat) => switch (chat.control) {
   _ => null,
 };
 
-/// The card for a conversation the bot handed over. The reason decides the text and the buttons; decisions about
-/// a request, a proof or a cancellation are on the decision cards. Every card says why, in a sheet.
+/// The card for a conversation the bot handed over. The reason decides the text and the buttons. Decisions about a
+/// request, a proof, a health form or a deposit are the decision cards, which the thread shows above this. Every card
+/// says why, in a sheet.
 ThreadPanel staffReasonPanel({
   required ChatSummary chat,
   String? lastCustomerMessage,
@@ -223,7 +223,6 @@ ThreadPanel staffReasonPanel({
     lastCustomerMessage: lastCustomerMessage,
   );
   const answer = PanelButton('מענה ללקוח', PanelAction.talkToCustomer);
-  const cards = PanelButton('כרטיסי החלטה', PanelAction.openBotCards);
   ThreadPanel card({
     String? title,
     String description = '',
@@ -238,28 +237,6 @@ ThreadPanel staffReasonPanel({
   );
 
   return switch (reason) {
-    'price_offering' => card(
-      title: 'הלקוח מחכה להערכת מחיר',
-      description: 'ההערכה נשלחת מכרטיס ההחלטה של האמן.',
-      primary: cards,
-      secondary: answer,
-    ),
-    'receipt_verification' => card(
-      description: 'אימות או דחייה של האסמכתא נעשים בכרטיס ההחלטה.',
-      primary: cards,
-      secondary: answer,
-    ),
-    'slot_conflict' => card(
-      description: 'יש כבר תור באותו מועד. אפשר להציע מועד אחר בכרטיס ההחלטה או לכתוב ללקוח.',
-      primary: cards,
-      secondary: answer,
-    ),
-    'cancel_request' => card(
-      title: 'הלקוח ביקש לבטל',
-      description: 'ההחלטה על ביטול קרוב לתור נמצאת בכרטיסי ההחלטה.',
-      primary: cards,
-      secondary: answer,
-    ),
     'reschedule_request' => card(
       title: 'הלקוח ביקש לשנות מועד',
       description: 'הלקוח ביקש להזיז תור קיים.',

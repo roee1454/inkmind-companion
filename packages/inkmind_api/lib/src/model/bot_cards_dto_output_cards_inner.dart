@@ -25,6 +25,8 @@ class BotCardsDtoOutputCardsInner {
 
     required  this.customerId,
 
+    required  this.conversationId,
+
     required  this.customerName,
 
     required  this.since,
@@ -80,6 +82,18 @@ class BotCardsDtoOutputCardsInner {
 
 
   final String customerId;
+
+
+
+  @JsonKey(
+    
+    name: r'conversationId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? conversationId;
 
 
 
@@ -213,6 +227,7 @@ class BotCardsDtoOutputCardsInner {
       other.kind == kind &&
       other.entityId == entityId &&
       other.customerId == customerId &&
+      other.conversationId == conversationId &&
       other.customerName == customerName &&
       other.since == since &&
       other.actions == actions &&
@@ -229,6 +244,7 @@ class BotCardsDtoOutputCardsInner {
         kind.hashCode +
         entityId.hashCode +
         customerId.hashCode +
+        (conversationId == null ? 0 : conversationId.hashCode) +
         (customerName == null ? 0 : customerName.hashCode) +
         since.hashCode +
         actions.hashCode +

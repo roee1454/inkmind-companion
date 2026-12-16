@@ -3,6 +3,7 @@ import 'package:companion/features/bot_cards/data/bot_card_models.dart';
 import 'package:companion/features/bot_cards/data/bot_cards_repository.dart';
 import 'package:companion/features/bot_cards/logic/bot_card_format.dart';
 import 'package:companion/features/bot_cards/screens/bot_cards_screen.dart';
+import 'package:companion/features/bot_cards/widgets/thread_bot_cards.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
@@ -104,6 +105,19 @@ BotCard healthCard() => BotCard(
   flagged: true,
 );
 
+BotCard settlementCard() => BotCard(
+  kind: BotCardKind.settlement,
+  entityId: 'd2',
+  customerId: 'u5',
+  conversationId: 'c5',
+  customerName: 'אורי שחר',
+  since: _since,
+  actions: const [BotCardAction.refund, BotCardAction.forfeit, BotCardAction.credit],
+  appointmentKind: 'session',
+  start: DateTime.now().subtract(const Duration(days: 1)),
+  amount: 400,
+);
+
 Future<void> pumpCards(WidgetTester tester, FakeBotCardsRepository repo) async {
   tester.view.physicalSize = const Size(390, 1400);
   tester.view.devicePixelRatio = 1;
@@ -184,6 +198,32 @@ void main() {
     testWidgets('says so when nothing waits', (tester) async {
       await pumpCards(tester, FakeBotCardsRepository([]));
       expect(find.text('אין כרטיסים פתוחים'), findsOneWidget);
+    });
+  });
+
+  group('a deposit to settle', () {
+    testWidgets('shows the deposit and its three choices, and crediting asks first', (tester) async {
+      final repo = FakeBotCardsRepository([settlementCard()]);
+      await pumpCards(tester, repo);
+      expect(find.text('הסדרת מקדמה'), findsOneWidget);
+      expect(find.textContaining('₪400'), findsOneWidget);
+      expect(button('להחזיר את המקדמה'), findsOneWidget);
+      expect(button('המקדמה לא מוחזרת'), findsOneWidget);
+      await tester.tap(button('זיכוי לתור הבא'));
+      await settleCards(tester);
+      expect(find.textContaining('זיכוי לתור הבא של הלקוח'), findsOneWidget);
+      await tester.tap(button('אישור'));
+      await settleCards(tester);
+      expect(repo.calls, ['settlement/d2 {action: credit}']);
+    });
+  });
+
+  group('in the conversation (B-27)', () {
+    test('a conversation shows its own cards, and a card without a conversation by its customer', () {
+      final cards = [estimateCard(), settlementCard()];
+      expect(ThreadBotCards.of(cards, conversationId: 'c5', customerId: 'u5').map((c) => c.id), ['settlement/d2']);
+      expect(ThreadBotCards.of(cards, conversationId: 'cX', customerId: 'u1').map((c) => c.id), ['estimate/r1']);
+      expect(ThreadBotCards.of(cards, conversationId: 'cX', customerId: 'u9'), isEmpty);
     });
   });
 

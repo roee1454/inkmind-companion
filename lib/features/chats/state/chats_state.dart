@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_error.dart';
 import '../../../core/live/live_events.dart';
+import '../../bot_cards/state/bot_cards_state.dart';
 import '../data/chat_models.dart';
 import '../data/chats_repository.dart';
 
@@ -18,9 +19,10 @@ enum ChatFilter {
   const ChatFilter(this.label);
   final String label;
 
-  bool matches(ChatSummary c) => switch (this) {
+  /// [cardWaiting]: a decision card of this conversation waits for staff.
+  bool matches(ChatSummary c, {bool cardWaiting = false}) => switch (this) {
     ChatFilter.all => c.status != ChatStatus.closed,
-    ChatFilter.waiting => c.needsStaff || c.draftWaiting,
+    ChatFilter.waiting => c.needsStaff || c.draftWaiting || cardWaiting,
     ChatFilter.bot => c.botActive,
     ChatFilter.staff =>
       c.status != ChatStatus.closed && c.control != ChatControl.bot,
@@ -123,15 +125,25 @@ final chatFilterProvider = NotifierProvider<ChatFilterChoice, ChatFilter>(
   ChatFilterChoice.new,
 );
 
+/// The conversations with an open decision card, by conversation id and by customer id (a card of a customer without
+/// a conversation id).
+final chatsWithCardsProvider = Provider<Set<String>>((ref) {
+  final cards = ref.watch(botCardsProvider).value ?? const [];
+  return {for (final c in cards) c.conversationId ?? c.customerId};
+});
+
+bool hasCard(Set<String> withCards, ChatSummary c) => withCards.contains(c.id) || withCards.contains(c.customerId);
+
 /// The conversations after the filter chip and the search box. Null while loading.
 final visibleChatsProvider = Provider<List<ChatSummary>?>((ref) {
   final list = ref.watch(chatListProvider).value;
   if (list == null) return null;
+  final withCards = ref.watch(chatsWithCardsProvider);
   final filter = ref.watch(chatFilterProvider);
   final q = ref.watch(chatQueryProvider).trim().toLowerCase();
   return [
     for (final c in list.chats)
-      if (filter.matches(c) &&
+      if (filter.matches(c, cardWaiting: hasCard(withCards, c)) &&
           (q.isEmpty ||
               c.customerName.toLowerCase().contains(q) ||
               c.customerPhone
@@ -142,17 +154,11 @@ final visibleChatsProvider = Provider<List<ChatSummary>?>((ref) {
   ];
 });
 
-/// How many conversations wait for a person: a handover, or a bot draft to approve.
-final waitingCountProvider = Provider<int>(
-  (ref) =>
-      ref
-          .watch(chatListProvider)
-          .value
-          ?.chats
-          .where((c) => c.needsStaff || c.draftWaiting)
-          .length ??
-      0,
-);
+/// How many conversations wait for a person: a handover, a bot draft to approve, or a decision card.
+final waitingCountProvider = Provider<int>((ref) {
+  final withCards = ref.watch(chatsWithCardsProvider);
+  return ref.watch(chatListProvider).value?.chats.where((c) => ChatFilter.waiting.matches(c, cardWaiting: hasCard(withCards, c))).length ?? 0;
+});
 
 /// What the bottom bar badge shows.
 final unreadTotalProvider = Provider<int>(

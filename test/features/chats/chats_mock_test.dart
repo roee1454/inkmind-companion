@@ -1,4 +1,5 @@
 import 'package:companion/core/api/mock/mock_api_adapter.dart';
+import 'package:companion/features/bot_cards/data/bot_cards_repository.dart';
 import 'package:companion/features/chats/data/chat_models.dart';
 import 'package:companion/features/chats/data/chats_repository.dart';
 import 'package:companion/features/chats/modals/chat_modals.dart' show pauseUntil;
@@ -52,6 +53,18 @@ void main() {
     expect(c4.needsStaff, isFalse);
     expect(ChatFilter.waiting.matches(c4), isTrue);
     expect(ChatFilter.bot.matches(c4), isTrue);
+  });
+
+  test('a decision card names its conversation, and the conversation counts as waiting (B-27)', () async {
+    final client = ApiClient(
+      config: const AppConfig(apiBaseUrl: 'http://unused', useMockApi: true),
+      session: const NoSession(),
+      adapter: MockApiAdapter(latency: Duration.zero),
+    );
+    final cards = await BotCardsRepository(client).list();
+    final c1 = (await repo().list()).firstWhere((c) => c.id == 'c1');
+    expect(cards.where((c) => c.conversationId == 'c1').map((c) => c.customerId), [c1.customerId]);
+    expect(ChatFilter.waiting.matches(c1, cardWaiting: hasCard({for (final c in cards) c.conversationId ?? c.customerId}, c1)), isTrue);
   });
 
   test('pause, block and unblock move who answers (B-60)', () async {

@@ -5,6 +5,7 @@ String botCardKindLabel(BotCardKind k) => switch (k) {
   BotCardKind.approval => 'אישור מועד',
   BotCardKind.proof => 'אישור תשלום',
   BotCardKind.healthForm => 'הצהרת בריאות',
+  BotCardKind.settlement => 'הסדרת מקדמה',
 };
 
 /// What the card asks, in a line under its title.
@@ -13,6 +14,7 @@ String botCardQuestion(BotCardKind k) => switch (k) {
   BotCardKind.approval => 'הלקוח בחר מועד. לאשר אותו?',
   BotCardKind.proof => 'הלקוח שלח אישור תשלום מקדמה.',
   BotCardKind.healthForm => 'הלקוח מילא הצהרת בריאות ויש בה משהו לבדוק.',
+  BotCardKind.settlement => 'התור בוטל ויש עליו מקדמה. מה עושים בה?',
 };
 
 String botAppointmentKindLabel(String? kind) => switch (kind) {
@@ -36,6 +38,9 @@ String botCardActionLabel(BotCardAction a, BotCardKind k) => switch (a) {
   BotCardAction.verify => 'לאשר תשלום',
   BotCardAction.unrelated => 'לא קשור לתשלום',
   BotCardAction.willTalk => 'אדבר איתו/ה',
+  BotCardAction.refund => 'להחזיר את המקדמה',
+  BotCardAction.forfeit => 'המקדמה לא מוחזרת',
+  BotCardAction.credit => 'זיכוי לתור הבא',
 };
 
 String botRejectReasonLabel(BotRejectReason r) => switch (r) {

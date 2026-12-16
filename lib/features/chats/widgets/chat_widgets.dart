@@ -12,10 +12,14 @@ class ChatRow extends StatelessWidget {
     super.key,
     required this.chat,
     required this.now,
+    this.cardWaiting = false,
     required this.onTap,
   });
   final ChatSummary chat;
   final DateTime now;
+
+  /// A decision card of this conversation waits for staff.
+  final bool cardWaiting;
   final VoidCallback onTap;
 
   @override
@@ -31,6 +35,8 @@ class ChatRow extends StatelessWidget {
       title: chat.customerName,
       subtitle: chat.needsStaff
           ? staffReasonLabel(chat.staffCallReason)
+          : cardWaiting
+          ? 'מחכה להחלטה שלכם'
           : chat.draftWaiting
           ? 'טיוטה לאישור: ${chat.lastMessagePreview}'
           : chat.blocked
@@ -44,7 +50,7 @@ class ChatRow extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           AppAvatar(initials: initialsOf(chat.customerName)),
-          if (chat.needsStaff || chat.draftWaiting)
+          if (chat.needsStaff || chat.draftWaiting || cardWaiting)
             PositionedDirectional(
               top: -2,
               end: -2,
@@ -52,7 +58,7 @@ class ChatRow extends StatelessWidget {
                 width: 14,
                 height: 14,
                 decoration: BoxDecoration(
-                  // A draft waits for staff: amber, not the red of a handover.
+                  // A draft or a card waits for staff: amber, not the red of a handover.
                   color: chat.needsStaff ? c.actionDanger : c.textWarning,
                   shape: BoxShape.circle,
                   border: Border.all(color: c.bgSurface, width: 2),

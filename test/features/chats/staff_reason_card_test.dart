@@ -85,7 +85,7 @@ void main() {
   });
 
   test(
-    'a price, a proof or a late cancellation sends staff to the decision cards',
+    'a price, a proof or a late cancellation offers a reply: the decision card itself is in the thread',
     () {
       for (final reason in [
         'price_offering',
@@ -94,12 +94,7 @@ void main() {
         'slot_conflict',
       ]) {
         final panel = staffReasonPanel(chat: chat(reason));
-        expect(panel.primary?.action, PanelAction.openBotCards, reason: reason);
-        expect(
-          panel.secondary?.action,
-          PanelAction.talkToCustomer,
-          reason: reason,
-        );
+        expect(panel.primary?.action, PanelAction.talkToCustomer, reason: reason);
       }
     },
   );

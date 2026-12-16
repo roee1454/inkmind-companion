@@ -8,6 +8,7 @@ import '../../../core/routing/back_navigation.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../bot_cards/widgets/thread_bot_cards.dart';
 import '../data/chat_models.dart';
 import '../logic/chat_format.dart';
 import '../logic/thread_view.dart';
@@ -110,8 +111,6 @@ class _Body extends ConsumerWidget {
     }
 
     switch (a) {
-      case PanelAction.openBotCards:
-        context.push('/bot-cards');
       case PanelAction.endPause:
         await runWith(() => t.resume(answerNow: true), 'השיחה חזרה לבוט');
       case PanelAction.block:
@@ -181,6 +180,7 @@ class _Body extends ConsumerWidget {
             onTop: t.loadOlder,
           ),
         ),
+        ThreadBotCards(conversationId: chatId, customerId: state.chat.customerId),
         if (draft != null)
           BotDraftBar(
             key: ValueKey(draft.turnId),

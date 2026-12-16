@@ -25,6 +25,7 @@ class BotCardTile extends ConsumerWidget {
     BotCardKind.approval => BotCardAction.approve,
     BotCardKind.proof => BotCardAction.verify,
     BotCardKind.healthForm => BotCardAction.approve,
+    BotCardKind.settlement => BotCardAction.credit,
   };
 
   static StatusTone toneOf(BotCard card) => card.flagged == true
@@ -34,6 +35,7 @@ class BotCardTile extends ConsumerWidget {
           BotCardKind.approval => StatusTone.warning,
           BotCardKind.proof => StatusTone.warning,
           BotCardKind.healthForm => StatusTone.warning,
+          BotCardKind.settlement => StatusTone.warning,
         };
 
   Future<void> _act(BuildContext context, WidgetRef ref, BotCardAction a) async {
@@ -79,7 +81,9 @@ class BotCardTile extends ConsumerWidget {
           ),
           Text('${botCardQuestion(card.kind)} · ${botCardSince(card.since, now)}', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
           if (card.flagged == true) const AppBanner(message: 'בהצהרה יש תשובה שדורשת תשומת לב לפני שמקבלים את הלקוח.', tone: FeedbackTone.warning),
-          if (card.kind == BotCardKind.estimate || card.kind == BotCardKind.approval) ..._appointmentFacts(c),
+          if (card.kind == BotCardKind.estimate || card.kind == BotCardKind.approval || card.kind == BotCardKind.settlement) ..._appointmentFacts(c),
+          if (card.kind == BotCardKind.settlement && card.amount != null)
+            Text('מקדמה: ₪${formatAmount(card.amount!)}', style: AppText.bodyMedium.copyWith(color: c.textPrimary)),
           if (d != null && card.kind == BotCardKind.estimate) _Details(details: d),
           if (card.kind == BotCardKind.proof) _Proof(card: card),
           Wrap(
@@ -92,7 +96,7 @@ class BotCardTile extends ConsumerWidget {
                   size: AppButtonSize.small,
                   style: a == primary
                       ? AppButtonStyle.primary
-                      : (a == BotCardAction.decline || a == BotCardAction.reject)
+                      : (a == BotCardAction.decline || a == BotCardAction.reject || a == BotCardAction.forfeit)
                       ? AppButtonStyle.danger
                       : AppButtonStyle.secondary,
                   onPressed: () => _act(context, ref, a),

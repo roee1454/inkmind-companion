@@ -3,7 +3,8 @@ enum BotCardKind {
   estimate('estimate'),
   approval('approval'),
   proof('proof'),
-  healthForm('health_form');
+  healthForm('health_form'),
+  settlement('settlement');
 
   const BotCardKind(this.wire);
   final String wire;
@@ -19,7 +20,10 @@ enum BotCardAction {
   reject('reject'),
   verify('verify'),
   unrelated('unrelated'),
-  willTalk('will_talk');
+  willTalk('will_talk'),
+  refund('refund'),
+  forfeit('forfeit'),
+  credit('credit');
 
   const BotCardAction(this.wire);
   final String wire;
@@ -57,12 +61,13 @@ class BotCardDetails {
 }
 
 /// One thing the new bot engine waits for staff to decide. A card is not stored on the server: it is a request, a
-/// deposit proof or a health form in a waiting state, so it disappears once somebody decides.
+/// deposit or a health form in a waiting state, so it disappears once somebody decides, here or in the conversation.
 class BotCard {
   const BotCard({
     required this.kind,
     required this.entityId,
     required this.customerId,
+    this.conversationId,
     required this.customerName,
     required this.since,
     required this.actions,
@@ -80,6 +85,9 @@ class BotCard {
   /// The request, deposit or health form the decision is about.
   final String entityId;
   final String customerId;
+
+  /// The customer's conversation: the thread shows the card beside the messages.
+  final String? conversationId;
   final String? customerName;
   final DateTime since;
 
