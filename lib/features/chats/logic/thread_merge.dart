@@ -1,0 +1,50 @@
+import '../../../ui/app_messaging.dart' show MessageSender;
+import '../data/chat_models.dart';
+
+/// Puts a freshly loaded tail of a thread together with what is on screen, so a reload never loses anything:
+/// - messages before the page stay (pages loaded by scrolling up);
+/// - messages after the page stay (a reload that started before a newer one landed answers with older data);
+/// - messages made on this device stay at the end: a send still on its way, or one that failed and waits for
+///   "try again". A send the page already holds (same text from staff, not older than the send) is dropped,
+///   so it is not shown twice while its own answer is still coming.
+List<ChatMessage> mergeThreadPage(
+  List<ChatMessage> current,
+  List<ChatMessage> page,
+) {
+  if (page.isEmpty) return current;
+  final inPage = {for (final m in page) m.id};
+  final first = page.first.timestamp;
+  final last = page.last.timestamp;
+  final older = current.where(
+    (m) => !m.local && !inPage.contains(m.id) && m.timestamp.isBefore(first),
+  );
+  final newer = current.where(
+    (m) => !m.local && !inPage.contains(m.id) && m.timestamp.isAfter(last),
+  );
+  final locals = current.where(
+    (m) => m.local && !(m.sending && _arrived(m, page)),
+  );
+  return [...older, ...page, ...newer, ...locals];
+}
+
+bool _arrived(ChatMessage local, List<ChatMessage> page) => page.any(
+  (m) =>
+      m.sender == MessageSender.staff &&
+      m.body == local.body &&
+      !m.timestamp.isBefore(
+        local.timestamp.subtract(const Duration(minutes: 2)),
+      ),
+);
+
+/// Swaps a local message for the server's copy; when a reload already brought that copy, the local one just goes.
+List<ChatMessage> replaceLocal(
+  List<ChatMessage> current,
+  String localId,
+  ChatMessage replacement,
+) {
+  final already = current.any((m) => m.id == replacement.id);
+  return [
+    for (final m in current)
+      if (m.id != localId) m else if (!already) replacement,
+  ];
+}

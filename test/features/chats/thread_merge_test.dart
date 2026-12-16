@@ -1,0 +1,101 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:companion/features/chats/data/chat_models.dart';
+import 'package:companion/features/chats/logic/thread_merge.dart';
+import 'package:companion/ui/app_messaging.dart' show MessageSender;
+
+ChatMessage msg(
+  String id,
+  int minute, {
+  MessageSender sender = MessageSender.client,
+  String body = 'x',
+  DeliveryStatus? status,
+}) => ChatMessage(
+  id: id,
+  sender: sender,
+  body: body,
+  timestamp: DateTime.utc(2026, 12, 16, 10, minute),
+  status: status,
+);
+
+void main() {
+  group('mergeThreadPage', () {
+    test('keeps the older pages and takes the new tail', () {
+      final merged = mergeThreadPage(
+        [msg('a', 1), msg('b', 2), msg('c', 3)],
+        [msg('b', 2), msg('c', 3), msg('d', 4)],
+      );
+      expect(merged.map((m) => m.id), ['a', 'b', 'c', 'd']);
+    });
+
+    test('a reload that answers with older data does not drop a message that landed meanwhile', () {
+      final merged = mergeThreadPage(
+        [msg('b', 2), msg('c', 3), msg('d', 4)],
+        [msg('b', 2), msg('c', 3)],
+      );
+      expect(merged.map((m) => m.id), ['b', 'c', 'd']);
+    });
+
+    test('a failed send stays, with its try-again, after a reload', () {
+      final failed = msg(
+        'local-1',
+        5,
+        sender: MessageSender.staff,
+        body: 'hi',
+        status: DeliveryStatus.failed,
+      );
+      final merged = mergeThreadPage(
+        [msg('c', 3), failed],
+        [msg('c', 3), msg('d', 6)],
+      );
+      expect(merged.map((m) => m.id), ['c', 'd', 'local-1']);
+    });
+
+    test('a send on its way stays until the page holds it, then is not shown twice', () {
+      final sending = msg(
+        'local-1',
+        5,
+        sender: MessageSender.staff,
+        body: 'hi',
+        status: DeliveryStatus.sending,
+      );
+      expect(
+        mergeThreadPage([msg('c', 3), sending], [msg('c', 3)]).map((m) => m.id),
+        ['c', 'local-1'],
+      );
+      final arrived = msg(
+        'srv-9',
+        5,
+        sender: MessageSender.staff,
+        body: 'hi',
+        status: DeliveryStatus.sent,
+      );
+      expect(
+        mergeThreadPage(
+          [msg('c', 3), sending],
+          [msg('c', 3), arrived],
+        ).map((m) => m.id),
+        ['c', 'srv-9'],
+      );
+    });
+  });
+
+  group('replaceLocal', () {
+    test("swaps the local message for the server's copy", () {
+      final out = replaceLocal(
+        [msg('c', 3), msg('local-1', 5)],
+        'local-1',
+        msg('srv-9', 5),
+      );
+      expect(out.map((m) => m.id), ['c', 'srv-9']);
+    });
+
+    test('drops the local message when a reload already brought the copy', () {
+      final out = replaceLocal(
+        [msg('srv-9', 5), msg('local-1', 5)],
+        'local-1',
+        msg('srv-9', 5),
+      );
+      expect(out.map((m) => m.id), ['srv-9']);
+    });
+  });
+}

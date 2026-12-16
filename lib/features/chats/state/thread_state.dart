@@ -7,6 +7,7 @@ import '../../../core/live/live_events.dart';
 import '../../../ui/ui.dart';
 import '../data/chat_models.dart';
 import '../data/chats_repository.dart';
+import '../logic/thread_merge.dart';
 import '../logic/thread_view.dart';
 import 'chats_state.dart';
 
@@ -47,10 +48,9 @@ class ThreadState {
   );
 }
 
-final threadProvider =
-    AsyncNotifierProvider.family<ThreadController, ThreadState, String>(
-      ThreadController.new,
-    );
+/// Disposed when the thread is closed, which stops its 30-second net and its live listener.
+final threadProvider = AsyncNotifierProvider.autoDispose
+    .family<ThreadController, ThreadState, String>(ThreadController.new);
 
 class ThreadController extends AsyncNotifier<ThreadState> {
   ThreadController(this.id);
@@ -111,7 +111,13 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     final cur = state.value;
     if (cur == null || cur.busy) return;
     try {
-      await ref.read(chatListProvider.notifier).refresh();
+      // The summary and the messages load side by side, not one after the other.
+      final (_, page) = await (
+        ref.read(chatListProvider.notifier).refresh(),
+        _repo.messages(id),
+      ).wait;
+      if (!ref.mounted) return;
+      final latest = state.value ?? cur;
       final chat =
           ref
               .read(chatListProvider)
@@ -119,19 +125,18 @@ class ThreadController extends AsyncNotifier<ThreadState> {
               ?.chats
               .where((c) => c.id == id)
               .firstOrNull ??
-          cur.chat;
-      final page = await _repo.messages(id);
-      final older = cur.messages.where(
-        (m) =>
-            page.messages.isNotEmpty &&
-            m.timestamp.isBefore(page.messages.first.timestamp),
-      );
+          latest.chat;
       state = AsyncData(
-        cur.copyWith(chat: chat, messages: [...older, ...page.messages]),
+        latest.copyWith(
+          chat: chat,
+          messages: mergeThreadPage(latest.messages, page.messages),
+        ),
       );
       if (chat.unreadCount > 0) unawaited(_markSeen());
     } on AppError {
       // Keep what is shown; the next tick tries again.
+    } on ParallelWaitError<dynamic, dynamic> {
+      // One of the two loads failed: keep what is shown; the next tick tries again.
     }
   }
 
@@ -145,28 +150,33 @@ class ThreadController extends AsyncNotifier<ThreadState> {
         id,
         before: cur.messages.first.timestamp,
       );
+      if (!ref.mounted) return;
+      final latest = state.value ?? cur;
       state = AsyncData(
-        cur.copyWith(
-          messages: [...page.messages, ...cur.messages],
+        latest.copyWith(
+          messages: [...page.messages, ...latest.messages],
           hasMore: page.hasMore,
           loadingOlder: false,
         ),
       );
     } on AppError {
-      state = AsyncData(cur.copyWith(loadingOlder: false));
+      if (ref.mounted) {
+        state = AsyncData((state.value ?? cur).copyWith(loadingOlder: false));
+      }
     }
   }
 
-  /// Sends a text. The message shows at once as sent; a failure marks it failed and raises the banner.
+  /// Sends a text. The message shows at once with a clock, becomes the server's copy when it is accepted,
+  /// and stays (marked failed, with "try again") when it is not.
   Future<void> send(String text) async {
     final cur = state.value;
     if (cur == null) return;
     final pending = ChatMessage(
-      id: 'local-${DateTime.now().microsecondsSinceEpoch}',
+      id: '${ChatMessage.localIdPrefix}${DateTime.now().microsecondsSinceEpoch}',
       sender: MessageSender.staff,
       body: text,
       timestamp: DateTime.now(),
-      status: DeliveryStatus.sent,
+      status: DeliveryStatus.sending,
     );
     state = AsyncData(
       cur.copyWith(
@@ -176,6 +186,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     );
     try {
       final sent = await _repo.send(id, text);
+      if (!ref.mounted) return;
       _replace(pending.id, sent);
       ref
           .read(chatListProvider.notifier)
@@ -188,6 +199,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
             ),
           );
     } on AppError catch (e) {
+      if (!ref.mounted) return;
       _replace(
         pending.id,
         ChatMessage(
@@ -222,7 +234,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     if (cur == null) return;
     state = AsyncData(
       cur.copyWith(
-        messages: [for (final m in cur.messages) m.id == localId ? with_ : m],
+        messages: replaceLocal(cur.messages, localId, with_),
       ),
     );
   }
@@ -238,12 +250,15 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     try {
       await action(_repo);
       await ref.read(chatListProvider.notifier).refresh();
+      if (!ref.mounted) return null;
       final fresh = state.value ?? cur;
       state = AsyncData(fresh.copyWith(busy: false));
       await refresh();
       return null;
     } on AppError catch (e) {
-      state = AsyncData((state.value ?? cur).copyWith(busy: false));
+      if (ref.mounted) {
+        state = AsyncData((state.value ?? cur).copyWith(busy: false));
+      }
       return e.message;
     }
   }

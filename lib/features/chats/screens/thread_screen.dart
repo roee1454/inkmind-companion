@@ -238,7 +238,9 @@ class _Body extends ConsumerWidget {
 }
 
 /// The messages with a date separator per day, newest at the bottom; scrolling up loads older ones.
-class _Messages extends StatelessWidget {
+/// While someone reads further up, a new message neither moves what they read nor goes unnoticed: the list
+/// keeps its place and a "new messages" button takes them down.
+class _Messages extends StatefulWidget {
   const _Messages({
     required this.state,
     required this.now,
@@ -253,7 +255,49 @@ class _Messages extends StatelessWidget {
   final VoidCallback onTop;
 
   @override
+  State<_Messages> createState() => _MessagesState();
+}
+
+class _MessagesState extends State<_Messages> {
+  /// Further up than this from the newest message counts as reading back.
+  static const _awayFromBottom = 120.0;
+
+  final _scroll = ScrollController();
+  bool _unseen = false;
+
+  bool get _away => _scroll.hasClients && _scroll.position.pixels > _awayFromBottom;
+
+  @override
+  void didUpdateWidget(_Messages old) {
+    super.didUpdateWidget(old);
+    final before = old.state.messages.lastOrNull?.id;
+    final after = widget.state.messages.lastOrNull;
+    if (after == null || after.id == before || !_away) return;
+    // The list is reversed: a new message grows it at the bottom, under what is being read. Move by as much
+    // as it grew, after it is laid out, so the same lines stay in view.
+    final extent = _scroll.position.maxScrollExtent;
+    final pixels = _scroll.position.pixels;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!_scroll.hasClients) return;
+      _scroll.jumpTo(pixels + _scroll.position.maxScrollExtent - extent);
+    });
+    if (after.sender != MessageSender.staff && !_unseen) setState(() => _unseen = true);
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _toBottom() {
+    setState(() => _unseen = false);
+    _scroll.animateTo(0, duration: AppMotion.pageIn, curve: AppMotion.curve);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final state = widget.state;
     final entries = <Widget>[];
     DateTime? lastDay;
     for (final m in state.messages) {
@@ -262,47 +306,95 @@ class _Messages extends StatelessWidget {
       if (lastDay != day) {
         entries.add(
           Padding(
+            key: ValueKey('day-$day'),
             padding: const EdgeInsets.only(top: Space.md, bottom: Space.xs),
-            child: DaySeparator(dayLabel(m.timestamp, now)),
+            child: DaySeparator(dayLabel(m.timestamp, widget.now)),
           ),
         );
         lastDay = day;
       }
       entries.add(
         Padding(
+          // Keyed by message, so a reload keeps each bubble (and its loaded picture) instead of rebuilding it.
+          key: ValueKey(m.id),
           padding: const EdgeInsets.only(top: Space.sm),
-          child: ChatBubble(message: m, onRetry: () => onRetry(m)),
+          child: ChatBubble(message: m, onRetry: () => widget.onRetry(m)),
         ),
       );
     }
-    if (typing != null)
+    if (widget.typing != null)
       entries.add(
         Padding(
+          key: const ValueKey('typing'),
           padding: const EdgeInsets.only(top: Space.sm),
-          child: TypingIndicator(sender: typing!),
+          child: TypingIndicator(sender: widget.typing!),
         ),
       );
     if (state.loadingOlder)
       entries.add(
         const Padding(
+          key: ValueKey('loading-older'),
           padding: EdgeInsets.all(Space.md),
           child: Center(child: AppSpinner(size: SpinnerSize.small)),
         ),
       );
 
-    return NotificationListener<ScrollNotification>(
-      onNotification: (n) {
-        if (n.metrics.pixels >= n.metrics.maxScrollExtent - 80 && state.hasMore)
-          onTop();
-        return false;
-      },
-      child: ListView(
-        reverse: true,
-        padding: const EdgeInsets.symmetric(
-          horizontal: Space.lg,
-          vertical: Space.md,
+    return Stack(
+      children: [
+        NotificationListener<ScrollNotification>(
+          onNotification: (n) {
+            if (n.metrics.pixels >= n.metrics.maxScrollExtent - 80 && state.hasMore)
+              widget.onTop();
+            if (_unseen && n.metrics.pixels <= _awayFromBottom) setState(() => _unseen = false);
+            return false;
+          },
+          child: ListView(
+            controller: _scroll,
+            reverse: true,
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.lg,
+              vertical: Space.md,
+            ),
+            children: entries.reversed.toList(),
+          ),
         ),
-        children: entries.reversed.toList(),
+        if (_unseen)
+          PositionedDirectional(
+            bottom: Space.md,
+            end: Space.lg,
+            child: _NewMessagesButton(onTap: _toBottom),
+          ),
+      ],
+    );
+  }
+}
+
+/// "New messages" over the bottom of the thread, while reading further up.
+class _NewMessagesButton extends StatelessWidget {
+  const _NewMessagesButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Pressable(
+      onTap: onTap,
+      borderRadius: Radii.full,
+      semanticLabel: 'מעבר להודעות החדשות',
+      builder: (_, _) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
+        decoration: BoxDecoration(
+          color: c.actionPrimary,
+          borderRadius: Radii.circular(Radii.full),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('הודעות חדשות', style: AppText.caption.copyWith(color: c.textOnPrimary, fontWeight: FontWeight.w600)),
+            const SizedBox(width: Space.xs),
+            Icon(AppIcons.chevronDown, size: 16, color: c.textOnPrimary),
+          ],
+        ),
       ),
     );
   }
