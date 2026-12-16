@@ -9,6 +9,7 @@ import 'package:companion/features/chats/logic/thread_view.dart';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:companion/ui/app_voice.dart';
 import 'package:companion/core/api/api_client.dart';
 import 'package:companion/core/api/session_tokens.dart';
 import 'package:companion/core/config/app_config.dart';
@@ -52,6 +53,20 @@ void main() {
     expect(b.id, a.id);
     expect(a.clientId, 'id-1');
     expect((await r.messages('c3')).messages.length, before + 1);
+  });
+
+  test('a voice note goes up with its recording and comes back as a voice message (BC-070)', () async {
+    final r = repo();
+    await r.takeOver('c3');
+    final clip = VoiceClip(
+      audio: RecordedAudio(bytes: [1, 2, 3, 4], mimeType: 'audio/mp4', filename: 'voice.m4a'),
+      duration: const Duration(seconds: 3),
+      waveform: const [10, 20],
+    );
+    final sent = await r.sendVoice('c3', clip, clientId: 'voice-1');
+    expect(sent.isVoice, isTrue);
+    expect(sent.clientId, 'voice-1');
+    expect((await r.sendVoice('c3', clip, clientId: 'voice-1')).id, sent.id);
   });
 
   test('a picture sent with a caption comes back as a picture message, once per client id (BC-069)', () async {

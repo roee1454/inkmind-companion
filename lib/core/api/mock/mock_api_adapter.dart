@@ -375,6 +375,21 @@ class MockApiAdapter implements HttpClientAdapter {
             'mediaName': b['filename'],
             'mediaBytes': file['bytes'],
           });
+      case 'chats.voice':
+        await _loadChats();
+        final clientId = b['clientId'] as String?;
+        final already = (_messages[params['id']] ?? const []).where((m) => clientId != null && m['clientId'] == clientId).firstOrNull;
+        if (already != null) return already;
+        // Like the server: a request without its file is refused.
+        final file = (b['_file'] as Map?) ?? (throw _Problem('file_required'));
+        final m = _appendMessage(params['id']!, 'staff', '', type: 'audio', clientId: clientId)
+          ..addAll({
+            'mediaUrl': file['url'],
+            'mediaMime': file['mime'],
+            'audio': {'durationMs': 3000, 'waveform': List.filled(40, 50)},
+          });
+        _chats[params['id']]?['lastMessagePreview'] = 'הודעה קולית';
+        return m;
       case 'chats.seen':
         await _loadChats();
         final c = _chats[params['id']] ?? (throw _Problem('not_found'));

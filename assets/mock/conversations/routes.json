@@ -28,6 +28,12 @@
   },
   {
     "method": "POST",
+    "path": "/v1/conversations/{id}/voice-notes",
+    "status": 201,
+    "handler": "chats.voice"
+  },
+  {
+    "method": "POST",
     "path": "/v1/conversations/{id}/seen",
     "handler": "chats.seen"
   },
