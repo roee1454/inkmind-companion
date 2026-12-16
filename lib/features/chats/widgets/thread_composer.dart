@@ -25,13 +25,18 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
   static const _maxFiles = 10;
   final List<PickedAttachment> _files = [];
 
+  /// Where the last touch on the composer landed: the paperclip when it opens the picker, so the browser's menu opens
+  /// from there.
+  Offset? _touch;
+
   void _toast(String message) => AppToast.show(context, message, tone: FeedbackTone.danger);
 
   /// The paperclip opens the phone's own picker straight away; it already offers photos, camera and files.
   Future<void> _attach() async {
     final List<PickedAttachment> picked;
     try {
-      picked = await ref.read(attachmentPickerProvider).pick();
+      final t = _touch;
+      picked = await ref.read(attachmentPickerProvider).pick(anchor: t == null ? null : Rect.fromCircle(center: t, radius: 22));
     } on PlatformException {
       if (mounted) _toast('אין גישה לקבצים. אפשר לאשר אותה בהגדרות.');
       return;
@@ -81,14 +86,17 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
               ),
           ],
         ),
-      ComposerBar(
-        onSend: _send,
-        hint: widget.hint,
-        onAttach: _attach,
-        hasAttachments: _files.isNotEmpty,
-        // Files waiting to go hide the mic: the round button sends them.
-        voice: ref.watch(voiceCaptureProvider),
-        onVoice: ref.read(threadProvider(widget.chatId).notifier).sendVoice,
+      Listener(
+        onPointerDown: (e) => _touch = e.position,
+        child: ComposerBar(
+          onSend: _send,
+          hint: widget.hint,
+          onAttach: _attach,
+          hasAttachments: _files.isNotEmpty,
+          // Files waiting to go hide the mic: the round button sends them.
+          voice: ref.watch(voiceCaptureProvider),
+          onVoice: ref.read(threadProvider(widget.chatId).notifier).sendVoice,
+        ),
       ),
     ],
   );
