@@ -1,17 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../app/theme_mode.dart' show themePrefsProvider;
+import '../../../app/theme_mode.dart';
 import '../../../core/auth/passkeys/passkey_platform.dart';
 import '../../../core/auth/passkeys/passkey_service.dart';
 import 'submit_state.dart';
 import '../../../core/forms/submit_state.dart';
 
-/// Set on this device when the member answers "not now" to the offer, so signing in with the mail code stops asking.
-const biometricOfferDismissedKey = 'biometric_offer_dismissed';
-
-/// True right after a member's first sign-in (the owner creating the studio, a team member accepting an invitation) and after a
-/// mail-code sign-in by a member with no passkey who has not declined here: the router then shows the page that offers Face ID
-/// or a fingerprint, before anything else.
+/// True right after a member's very first sign-in (the owner creating the studio, a team member accepting an invitation):
+/// the router then shows the page that offers Face ID or a fingerprint once, before anything else. Other members get the
+/// sheet of `BiometricOfferGate` instead.
 final biometricOfferPendingProvider = NotifierProvider<BiometricOfferPending, bool>(BiometricOfferPending.new);
 
 class BiometricOfferPending extends Notifier<bool> {
@@ -21,14 +19,31 @@ class BiometricOfferPending extends Notifier<bool> {
   /// Called before the new session is adopted, so the router sees it in the same step.
   void offer() => state = true;
 
-  void done() => state = false;
-
-  /// "Not now": closes the offer and remembers it on this device.
-  void decline() {
-    ref.read(themePrefsProvider)?.setBool(biometricOfferDismissedKey, true);
+  void done() {
+    ref.read(biometricOfferStoreProvider).markSeen();
     state = false;
   }
 }
+
+/// Whether this device has already been offered Face ID or a fingerprint (or has it on). The sheet after a normal sign-in
+/// is asked once per device, so a "not now" is final; the settings page stays the way back.
+class BiometricOfferStore {
+  BiometricOfferStore(this._prefs);
+
+  static const _key = 'biometric_offer_seen';
+
+  final SharedPreferences? _prefs;
+  bool _memory = false;
+
+  bool get seen => _prefs?.getBool(_key) ?? _memory;
+
+  void markSeen() {
+    _memory = true;
+    _prefs?.setBool(_key, true);
+  }
+}
+
+final biometricOfferStoreProvider = Provider<BiometricOfferStore>((ref) => BiometricOfferStore(ref.watch(themePrefsProvider)));
 
 final biometricOfferFormProvider = NotifierProvider.autoDispose<BiometricOfferForm, SubmitState>(BiometricOfferForm.new);
 

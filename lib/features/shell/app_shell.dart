@@ -9,6 +9,7 @@ import '../../ui/ui.dart';
 import '../chats/state/chats_state.dart';
 import '../notifications/state/notifications_state.dart';
 import '../../core/routing/route_guard.dart';
+import '../auth/widgets/biometric_offer_gate.dart';
 import '../notifications/permission/notification_permission_gate.dart';
 import '../pwa/pwa_install_gate.dart';
 import 'destinations.dart';
@@ -25,7 +26,7 @@ class AppShell extends ConsumerWidget {
     final current = destinationFor(location);
     final unread = ref.watch(unreadTotalProvider);
     final unreadNotifications = ref.watch(unreadNotificationsProvider);
-    final content = PwaInstallGate(child: NotificationPermissionGate(child: LayoutBuilder(
+    final content = PwaInstallGate(child: NotificationPermissionGate(child: BiometricOfferGate(child: LayoutBuilder(
       builder: (context, box) {
         if (box.maxWidth >= Breakpoints.desktop) return _wide(context, ref, current);
         return Scaffold(
@@ -42,7 +43,7 @@ class AppShell extends ConsumerWidget {
           ),
         );
       },
-    )));
+    ))));
     // A page of the navigation other than the one the app opens on has no "back" of its own: the system back (Android back,
     // the browser's when there is no history) takes you to the landing page first and only leaves the app from there.
     // Pages with something under them (a thread, a settings page) pop within their own navigator before this is asked.
