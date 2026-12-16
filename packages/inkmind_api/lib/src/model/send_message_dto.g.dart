@@ -17,6 +17,7 @@ SendMessageDto _$SendMessageDtoFromJson(Map<String, dynamic> json) =>
               ? null
               : SendMessageDtoMediaData.fromJson(v as Map<String, dynamic>),
         ),
+        clientId: $checkedConvert('clientId', (v) => v as String?),
       );
       return val;
     });
@@ -26,4 +27,5 @@ Map<String, dynamic> _$SendMessageDtoToJson(SendMessageDto instance) =>
       'body': ?instance.body,
       'replyToWamid': ?instance.replyToWamid,
       'mediaData': ?instance.mediaData?.toJson(),
+      'clientId': ?instance.clientId,
     };

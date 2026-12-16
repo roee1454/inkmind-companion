@@ -24,6 +24,8 @@ class SendMessageDto {
      this.replyToWamid,
 
      this.mediaData,
+
+     this.clientId,
   });
 
   @JsonKey(
@@ -62,19 +64,33 @@ class SendMessageDto {
 
 
 
+  @JsonKey(
+    
+    name: r'clientId',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? clientId;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is SendMessageDto &&
       other.body == body &&
       other.replyToWamid == replyToWamid &&
-      other.mediaData == mediaData;
+      other.mediaData == mediaData &&
+      other.clientId == clientId;
 
     @override
     int get hashCode =>
         body.hashCode +
         (replyToWamid == null ? 0 : replyToWamid.hashCode) +
-        (mediaData == null ? 0 : mediaData.hashCode);
+        (mediaData == null ? 0 : mediaData.hashCode) +
+        clientId.hashCode;
 
   factory SendMessageDto.fromJson(Map<String, dynamic> json) => _$SendMessageDtoFromJson(json);
 

@@ -9,12 +9,14 @@ ChatMessage msg(
   MessageSender sender = MessageSender.client,
   String body = 'x',
   DeliveryStatus? status,
+  String? clientId,
 }) => ChatMessage(
   id: id,
   sender: sender,
   body: body,
   timestamp: DateTime.utc(2026, 12, 16, 10, minute),
   status: status,
+  clientId: clientId,
 );
 
 void main() {
@@ -118,6 +120,21 @@ void main() {
       final sending = msg('local-1', 5, sender: MessageSender.staff, body: 'hi', status: DeliveryStatus.sending);
       final out = upsertMessage([msg('a', 1), sending], msg('s1', 5, sender: MessageSender.staff, body: 'hi'));
       expect(out.map((m) => m.id), ['a', 's1']);
+    });
+  });
+
+  group('client ids', () {
+    test("the server's copy replaces the send with the same client id, even when an identical line was sent twice", () {
+      final first = msg('local-a', 5, sender: MessageSender.staff, body: 'hi', status: DeliveryStatus.sending, clientId: 'a');
+      final second = msg('local-b', 5, sender: MessageSender.staff, body: 'hi', status: DeliveryStatus.sending, clientId: 'b');
+      final out = upsertMessage([first, second], msg('s2', 5, sender: MessageSender.staff, body: 'hi', clientId: 'b'));
+      expect(out.map((m) => m.id), ['local-a', 's2']);
+    });
+
+    test('a send marked failed whose copy arrives after all is replaced, not shown twice', () {
+      final failed = msg('local-a', 5, sender: MessageSender.staff, body: 'hi', status: DeliveryStatus.failed, clientId: 'a');
+      expect(mergeThreadPage([failed], [msg('s1', 5, sender: MessageSender.staff, body: 'hi', clientId: 'a')]).map((m) => m.id), ['s1']);
+      expect(upsertMessage([failed], msg('s1', 5, sender: MessageSender.staff, body: 'hi', clientId: 'a')).map((m) => m.id), ['s1']);
     });
   });
 }

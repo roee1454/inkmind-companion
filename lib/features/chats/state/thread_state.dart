@@ -7,6 +7,7 @@ import '../../../core/live/live_stream.dart';
 import '../../../ui/ui.dart';
 import '../data/chat_models.dart';
 import '../data/chats_repository.dart';
+import '../logic/client_id.dart';
 import '../logic/thread_merge.dart';
 import '../logic/thread_view.dart';
 import 'chats_state.dart';
@@ -209,15 +210,18 @@ class ThreadController extends AsyncNotifier<ThreadState> {
 
   /// Sends a text. The message shows at once with a clock, becomes the server's copy when it is accepted,
   /// and stays (marked failed, with "try again") when it is not.
-  Future<void> send(String text) async {
+  /// [clientId] is given for "try again", so a send whose answer was lost is not sent twice.
+  Future<void> send(String text, {String? clientId}) async {
     final cur = state.value;
     if (cur == null) return;
+    final key = clientId ?? newClientId();
     final pending = ChatMessage(
-      id: '${ChatMessage.localIdPrefix}${DateTime.now().microsecondsSinceEpoch}',
+      id: '${ChatMessage.localIdPrefix}$key',
       sender: MessageSender.staff,
       body: text,
       timestamp: DateTime.now(),
       status: DeliveryStatus.sending,
+      clientId: key,
     );
     state = AsyncData(
       cur.copyWith(
@@ -226,7 +230,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
       ),
     );
     try {
-      final sent = await _repo.send(id, text);
+      final sent = await _repo.send(id, text, clientId: key);
       if (!ref.mounted) return;
       _replace(pending.id, sent);
       ref
@@ -250,6 +254,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
           timestamp: pending.timestamp,
           status: DeliveryStatus.failed,
           errorDetail: e.message,
+          clientId: key,
         ),
       );
     }
@@ -267,7 +272,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
         ],
       ),
     );
-    await send(failed.body);
+    await send(failed.body, clientId: failed.clientId);
   }
 
   void _replace(String localId, ChatMessage with_) {

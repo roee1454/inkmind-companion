@@ -49,6 +49,8 @@ class MessagesPageDtoOutputMessagesInner {
     required  this.whatsappMessageId,
 
     required  this.appointmentId,
+
+    required  this.clientId,
   });
 
   @JsonKey(
@@ -248,6 +250,18 @@ class MessagesPageDtoOutputMessagesInner {
 
 
 
+  @JsonKey(
+    
+    name: r'clientId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? clientId;
+
+
+
 
 
     @override
@@ -267,7 +281,8 @@ class MessagesPageDtoOutputMessagesInner {
       other.seen == seen &&
       other.mediaCategory == mediaCategory &&
       other.whatsappMessageId == whatsappMessageId &&
-      other.appointmentId == appointmentId;
+      other.appointmentId == appointmentId &&
+      other.clientId == clientId;
 
     @override
     int get hashCode =>
@@ -286,7 +301,8 @@ class MessagesPageDtoOutputMessagesInner {
         seen.hashCode +
         (mediaCategory == null ? 0 : mediaCategory.hashCode) +
         whatsappMessageId.hashCode +
-        (appointmentId == null ? 0 : appointmentId.hashCode);
+        (appointmentId == null ? 0 : appointmentId.hashCode) +
+        (clientId == null ? 0 : clientId.hashCode);
 
   factory MessagesPageDtoOutputMessagesInner.fromJson(Map<String, dynamic> json) => _$MessagesPageDtoOutputMessagesInnerFromJson(json);
 

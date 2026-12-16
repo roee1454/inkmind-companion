@@ -135,10 +135,15 @@ class ChatMessage {
     this.errorDetail,
     this.mediaCategory,
     this.senderName,
+    this.clientId,
   });
 
   final String id;
   final MessageSender sender;
+
+  /// The id this device gave its own send; the server keeps it, so the server's copy replaces exactly that send and a
+  /// retry of it is never sent twice.
+  final String? clientId;
 
   /// The staff member who sent it; null for the customer, the bot, and staff the server does not name.
   final String? senderName;

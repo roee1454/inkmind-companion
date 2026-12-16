@@ -40,6 +40,7 @@ Map<String, dynamic> _message(String id, String body, {String status = 'sent'}) 
   'mediaCategory': null,
   'whatsappMessageId': 'wamid.$id',
   'appointmentId': null,
+  'clientId': null,
 };
 
 void main() {

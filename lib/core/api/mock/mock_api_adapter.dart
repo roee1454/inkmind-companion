@@ -344,7 +344,9 @@ class MockApiAdapter implements HttpClientAdapter {
       case 'chats.template':
         await _loadChats();
         final body = name == 'chats.template' ? (b['renderedBody'] ?? '') : (b['body'] ?? '');
-        return _appendStaff(params['id']!, '$body', template: name == 'chats.template');
+        final clientId = b['clientId'] as String?;
+        final sent = (_messages[params['id']] ?? const []).where((m) => clientId != null && m['clientId'] == clientId).firstOrNull;
+        return sent ?? _appendStaff(params['id']!, '$body', template: name == 'chats.template', clientId: clientId);
       case 'chats.seen':
         await _loadChats();
         final c = _chats[params['id']] ?? (throw _Problem('not_found'));
@@ -450,7 +452,8 @@ class MockApiAdapter implements HttpClientAdapter {
     List<Map<String, dynamic>> list = [];
     try {
       final page = await _fresh('conversations/messages/$id.json') as Map<String, dynamic>;
-      list = (page['messages'] as List).cast<Map<String, dynamic>>();
+      // The stored files predate the client id of a send (BC-068): theirs is null.
+      list = [for (final m in (page['messages'] as List).cast<Map<String, dynamic>>()) {'clientId': null, ...m}];
     } catch (_) {
       // A conversation without a messages file starts empty.
     }
@@ -470,10 +473,10 @@ class MockApiAdapter implements HttpClientAdapter {
 
   static const Object _keep = Object();
 
-  Map<String, dynamic> _appendMessage(String id, String sender, String body, {String type = 'text'}) {
+  Map<String, dynamic> _appendMessage(String id, String sender, String body, {String type = 'text', String? clientId}) {
     final now = DateTime.now().toUtc().toIso8601String();
     final m = {
-      'id': 'local-${++_seq}',
+      'id': 'mock-${++_seq}',
       'direction': sender == 'customer' ? 'inbound' : 'outbound',
       'senderType': sender,
       'senderStaffId': sender == 'staff' ? 'st-mock' : null,
@@ -487,8 +490,9 @@ class MockApiAdapter implements HttpClientAdapter {
       'errorDetail': null,
       'seen': true,
       'mediaCategory': null,
-      'whatsappMessageId': 'wamid.local-$_seq',
+      'whatsappMessageId': 'wamid.mock-$_seq',
       'appointmentId': null,
+      'clientId': clientId,
     };
     (_messages[id] ??= []).add(m);
     final c = _chats[id];
@@ -500,9 +504,9 @@ class MockApiAdapter implements HttpClientAdapter {
     return m;
   }
 
-  Map<String, dynamic> _appendStaff(String id, String body, {bool template = false}) {
+  Map<String, dynamic> _appendStaff(String id, String body, {bool template = false, String? clientId}) {
     if (!_messages.containsKey(id)) _messages[id] = [];
-    return _appendMessage(id, 'staff', body, type: template ? 'template' : 'text');
+    return _appendMessage(id, 'staff', body, type: template ? 'template' : 'text', clientId: clientId);
   }
 
   ResponseBody _json(int status, Object? body) =>
