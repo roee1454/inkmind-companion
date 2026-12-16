@@ -11,8 +11,13 @@ class AuthInterceptor extends Interceptor {
   final Dio dio;
   final SessionTokens session;
 
-  /// `/v1/auth/*` is public except `/me`: a 401 there means wrong credentials or a dead token, not "refresh me".
-  static bool isPublic(String path) => path.startsWith('/v1/auth/') && !path.endsWith('/me');
+  /// `/v1/auth/*` is public except `/me` and the passkey routes that need a signed-in member (list, remove, register): a 401
+  /// on a public one means wrong credentials or a dead token, not "refresh me". Passkey sign-in (`login/*`) stays public.
+  static bool isPublic(String path) {
+    if (!path.startsWith('/v1/auth/') || path.endsWith('/me')) return false;
+    if (path.startsWith('/v1/auth/passkeys')) return path.startsWith('/v1/auth/passkeys/login/');
+    return true;
+  }
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {

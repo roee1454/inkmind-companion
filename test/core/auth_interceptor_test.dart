@@ -73,4 +73,16 @@ void main() {
     expect(s.adapter.sentHeaders[0]['Authorization'], 'Bearer old');
     expect(s.session.refreshCalls, 1);
   });
+
+  test('passkey list, register and remove carry the token; passkey sign-in does not', () async {
+    final s = _setup([(200, {}), (200, {}), (200, {}), (200, {})]);
+    await s.dio.get<dynamic>('/v1/auth/passkeys');
+    await s.dio.post<dynamic>('/v1/auth/passkeys/register/options');
+    await s.dio.delete<dynamic>('/v1/auth/passkeys/p1');
+    await s.dio.post<dynamic>('/v1/auth/passkeys/login/options');
+    expect(s.adapter.sentHeaders[0]['Authorization'], 'Bearer old');
+    expect(s.adapter.sentHeaders[1]['Authorization'], 'Bearer old');
+    expect(s.adapter.sentHeaders[2]['Authorization'], 'Bearer old');
+    expect(s.adapter.sentHeaders[3].containsKey('Authorization'), isFalse);
+  });
 }
