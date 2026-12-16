@@ -62,7 +62,7 @@ class _BiometricPermissionCardState extends ConsumerState<BiometricPermissionCar
   Widget build(BuildContext context) {
     final supported = ref.watch(passkeySupportedProvider);
     final name = biometricName();
-    const intro = 'כניסה לאפליקציה בלי קוד במייל. הזיהוי נעשה במכשיר, והשרת לא רואה את הפנים או טביעת האצבע.';
+    const intro = 'כניסה לאפליקציה בלי קוד במייל. הזיהוי נשאר במכשיר, אף גורם צד שלישי לא רואה את הפנים שלכם.';
 
     if (supported.value == false) {
       return const PermissionCard(
