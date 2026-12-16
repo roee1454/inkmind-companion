@@ -20,6 +20,7 @@ class SettingsPageFrame extends StatelessWidget {
     required this.body,
     this.actions = const [],
     this.showBack = true,
+    this.backTo = SettingsPaths.home,
     this.notice,
   });
 
@@ -31,6 +32,9 @@ class SettingsPageFrame extends StatelessWidget {
 
   /// Sub-pages of the settings go back to the list; a page of the navigation has nothing to go back to.
   final bool showBack;
+
+  /// Where back goes when the page was opened by address and has nothing to pop to.
+  final String backTo;
 
   /// A strip above the header row (offline).
   final Widget? notice;
@@ -46,7 +50,7 @@ class SettingsPageFrame extends StatelessWidget {
             maxWidth: 720,
             notice: notice,
             onBack: showBack
-                ? () => goBack(context, fallback: SettingsPaths.home)
+                ? () => goBack(context, fallback: backTo)
                 : null,
             tabs: [AppTabData(title)],
             index: 0,

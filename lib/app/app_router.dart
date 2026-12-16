@@ -158,9 +158,8 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
 /// The real screens that live outside the list's own builder (settings and the pages opened from it), else the destination's route.
 GoRoute _page(Destination d, GlobalKey<NavigatorState> rootKey) =>
     switch (d.path) {
-      Paths.settings => settingsRoute(),
+      Paths.settings => settingsRoute(rootKey),
       Paths.closures => closuresRoute(),
-      Paths.faq => faqRoute(),
       _ => _pageRoute(d, rootKey),
     };
 

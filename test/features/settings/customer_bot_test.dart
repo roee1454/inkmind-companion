@@ -2,35 +2,47 @@ import 'package:companion/core/auth/session.dart';
 import 'package:companion/features/settings/data/customer_bot_models.dart';
 import 'package:companion/features/settings/logic/customer_bot_format.dart';
 import 'package:companion/features/settings/settings_paths.dart';
-import 'package:companion/ui/ui.dart' show AppTextArea;
+import 'package:companion/features/team/widgets/team_sheet.dart';
+import 'package:companion/ui/ui.dart' show AppButton, StatusBadge;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/finders.dart';
 import 'settings_support.dart';
 
-Future<void> typeText(WidgetTester tester, String label, String value) =>
-    tester.enterText(
-      find
-          .descendant(
-            of: find.widgetWithText(AppTextArea, label),
-            matching: find.byType(EditableText),
-          )
-          .last,
-      value,
-    );
+/// The one field of the open sheet.
+final sheetInput = find.descendant(
+  of: find.byType(TeamSheetFrame),
+  matching: find.byType(EditableText),
+);
+
+/// Opens the row titled [title] (scrolling to it first) and lets its sheet come up.
+Future<void> openRow(WidgetTester tester, String title) async {
+  final target = find.text(title).first;
+  await tester.scrollUntilVisible(
+    target,
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await tester.ensureVisible(target);
+  await tester.pump();
+  await tester.tap(target);
+  await settleSettings(tester);
+}
+
+/// Presses the sheet's save button.
+Future<void> saveSheet(WidgetTester tester) async {
+  await tester.tap(
+    find.descendant(
+      of: find.byType(TeamSheetFrame),
+      matching: find.widgetWithText(AppButton, 'שמירה'),
+    ),
+  );
+  await settleSettings(tester);
+}
 
 void main() {
   group('the helpers', () {
-    test(
-      'hour lists come out ascending, and an entry that is not a number fails',
-      () {
-        expect(parseHourList('24, 6'), [6, 24]);
-        expect(parseHourList(''), isEmpty);
-        expect(parseHourList('12, ab'), isNull);
-      },
-    );
-
     test('whole numbers accept thousands separators and nothing else', () {
       expect(parseWhole('1,250'), 1250);
       expect(parseWhole(' 7 '), 7);
@@ -49,9 +61,9 @@ void main() {
     });
   });
 
-  group('the page', () {
+  group('the hub', () {
     testWidgets(
-      'shows the saved settings and keeps save hidden until something changed',
+      'shows the level, the seven steps and the background, with no save bar',
       (tester) async {
         await pumpSettings(
           tester,
@@ -60,14 +72,22 @@ void main() {
         );
         expect(find.text('רמת הבוט'), findsOneWidget);
         expect(find.text('בפיקוח'), findsOneWidget);
+        expect(find.text('1. פנייה ושאלות'), findsOneWidget);
         expect(button('שמירה'), findsNothing);
+        await tester.scrollUntilVisible(
+          find.text('כל ההודעות והתבניות'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('תזכורות לצוות'), findsOneWidget);
       },
     );
 
     testWidgets('an artist can read it but not change it', (tester) async {
+      final repo = FakeSettingsRepository();
       await pumpSettings(
         tester,
-        FakeSettingsRepository(),
+        repo,
         at: SettingsPaths.customerBot,
         role: StaffRole.staff,
       );
@@ -75,48 +95,120 @@ void main() {
         find.text('רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.'),
         findsOneWidget,
       );
-      expect(button('שמירה'), findsNothing);
-    });
-
-    testWidgets('switching the bot off sends only the level', (tester) async {
-      final repo = FakeSettingsRepository();
-      await pumpSettings(tester, repo, at: SettingsPaths.customerBot);
       await tester.tap(find.text('כבוי'));
-      await tester.pump();
-      await tapSave(tester);
       await settleSettings(tester);
-      expect(repo.calls.last, 'updateCustomerBot {botLevel: off}');
-      expect(repo.customerBotData.level, BotLevel.off);
+      expect(
+        repo.calls.where((c) => c.startsWith('updateCustomerBot')),
+        isEmpty,
+      );
     });
 
-    testWidgets(
-      'a wait that is not in range is refused before anything is sent',
-      (tester) async {
-        final repo = FakeSettingsRepository();
-        await pumpSettings(tester, repo, at: SettingsPaths.customerBot);
-        await type(tester, 'כמה זמן מועד נשאר משוריין', '999');
-        await tester.pump();
-        await tapSave(tester);
-        await settleSettings(tester);
-        expect(find.text('נא להזין מספר בין 1 ל-336'), findsOneWidget);
-        expect(
-          repo.calls.where((c) => c.startsWith('updateCustomerBot')),
-          isEmpty,
-        );
-      },
-    );
-
-    testWidgets('a nudge after the abandon is refused, as the server would', (
+    testWidgets('switching the bot off saves at once and sends only the level', (
       tester,
     ) async {
       final repo = FakeSettingsRepository();
       await pumpSettings(tester, repo, at: SettingsPaths.customerBot);
-      await type(tester, 'תזכורת ללקוח שלא ענה', '200');
-      await tester.pump();
-      await tapSave(tester);
+      await tester.tap(find.text('כבוי'));
       await settleSettings(tester);
+      expect(repo.calls.last, 'updateCustomerBot {botLevel: off}');
+      expect(repo.customerBotData.level, BotLevel.off);
+      expect(find.text('נשמר'), findsOneWidget);
+    });
+
+    testWidgets('a step row opens its own page', (tester) async {
+      final h = await pumpSettings(
+        tester,
+        FakeSettingsRepository(),
+        at: SettingsPaths.customerBot,
+      );
+      await openRow(tester, '3. שריון המועד');
+      expect(h.location, SettingsPaths.botStep(3));
+      expect(find.text('שלב 3 מתוך 7'), findsOneWidget);
+    });
+
+    testWidgets(
+      'the settings list links to the page and says how free the bot is',
+      (tester) async {
+        final h = await pumpSettings(tester, FakeSettingsRepository());
+        await tester.scrollUntilVisible(
+          find.text('בוט לקוחות'),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('בפיקוח'), findsOneWidget);
+        await tester.tap(find.text('בוט לקוחות'));
+        await settleSettings(tester);
+        expect(h.location, SettingsPaths.customerBot);
+      },
+    );
+  });
+
+  group('the steps', () {
+    for (var n = 1; n <= 7; n++) {
+      testWidgets('step $n opens with its settings, messages and preview', (
+        tester,
+      ) async {
+        await pumpSettings(
+          tester,
+          FakeSettingsRepository(),
+          at: SettingsPaths.botStep(n),
+        );
+        expect(find.text('שלב $n מתוך 7'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('כך זה נראה ללקוח'),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('כך זה נראה ללקוח'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('a step that does not exist goes back to the hub', (
+      tester,
+    ) async {
+      final h = await pumpSettings(
+        tester,
+        FakeSettingsRepository(),
+        at: '${SettingsPaths.customerBot}/step/9',
+      );
+      expect(h.location, SettingsPaths.customerBot);
+    });
+
+    testWidgets('payment instructions are saved from their sheet', (
+      tester,
+    ) async {
+      final repo = FakeSettingsRepository();
+      await pumpSettings(tester, repo, at: SettingsPaths.botDeposit);
+      await openRow(tester, 'איך משלמים');
+      await tester.enterText(sheetInput, 'ביט ל-050-1234567');
+      await saveSheet(tester);
+      expect(repo.calls.last, contains('payment=ביט ל-050-1234567'));
+      expect(repo.policyData.paymentInstructions, 'ביט ל-050-1234567');
+    });
+
+    testWidgets('an empty deposit clears it, and only that kind is sent', (
+      tester,
+    ) async {
+      final repo = FakeSettingsRepository();
+      await pumpSettings(tester, repo, at: SettingsPaths.botDeposit);
+      await openRow(tester, 'קעקוע');
+      await tester.enterText(sheetInput, '');
+      await saveSheet(tester);
+      expect(repo.calls.last, 'updateCustomerBot {depositSession: null}');
+      expect(repo.customerBotData.depositSession, isNull);
+    });
+
+    testWidgets('a deposit that is not a number is refused in the sheet', (
+      tester,
+    ) async {
+      final repo = FakeSettingsRepository();
+      await pumpSettings(tester, repo, at: SettingsPaths.botDeposit);
+      await openRow(tester, 'פגישת ייעוץ');
+      await tester.enterText(sheetInput, '0');
+      await saveSheet(tester);
       expect(
-        find.text('התזכורת ללקוח צריכה לצאת לפני שהבקשה ננטשת'),
+        find.text('נא להזין סכום בין 1 ל-100,000, או להשאיר ריק'),
         findsOneWidget,
       );
       expect(
@@ -124,53 +216,19 @@ void main() {
         isEmpty,
       );
     });
+  });
 
+  group('the messages', () {
     testWidgets(
-      'a deposit is sent for the kind that changed, and an empty one clears it',
+      'a placeholder the text does not take is refused, and only the edited text is sent',
       (tester) async {
         final repo = FakeSettingsRepository();
-        await pumpSettings(tester, repo, at: SettingsPaths.customerBot);
-        await type(tester, 'קעקוע', '');
-        await type(tester, 'פגישת ייעוץ', '150');
-        await tester.pump();
-        await tapSave(tester);
-        await settleSettings(tester);
-        expect(repo.customerBotData.depositSession, isNull);
-        expect(repo.customerBotData.depositConsultation, 150);
-        expect(repo.calls.last, contains('depositSession: null'));
-      },
-    );
-
-    testWidgets('the studio cancellation text is editable and sent alone', (
-      tester,
-    ) async {
-      final repo = FakeSettingsRepository();
-      await pumpSettings(tester, repo, at: SettingsPaths.customerBot);
-      await typeText(
-        tester,
-        'הסטודיו ביטל את התור',
-        'סליחה, התור ביום {weekday} בוטל',
-      );
-      await tester.pump();
-      await tapSave(tester);
-      await settleSettings(tester);
-      expect(
-        repo.calls.last,
-        'updateCustomerBot {botTexts: {studioCancelled: סליחה, התור ביום {weekday} בוטל}}',
-      );
-    });
-
-    testWidgets(
-      'only the text that changed is sent, and a placeholder the text does not take is refused',
-      (tester) async {
-        final repo = FakeSettingsRepository();
-        await pumpSettings(tester, repo, at: SettingsPaths.customerBot);
-        await typeText(tester, 'השריון פג', 'שוחרר {name}');
-        await tester.pump();
-        await tapSave(tester);
-        await settleSettings(tester);
+        await pumpSettings(tester, repo, at: SettingsPaths.botMessages);
+        await openRow(tester, 'השריון פג');
+        await tester.enterText(sheetInput, 'שוחרר {name}');
+        await saveSheet(tester);
         expect(
-          find.textContaining('המשתנה {name} לא קיים בטקסט הזה'),
+          find.textContaining('המשתנה {name} לא קיים בהודעה הזאת'),
           findsOneWidget,
         );
         expect(
@@ -178,10 +236,8 @@ void main() {
           isEmpty,
         );
 
-        await typeText(tester, 'השריון פג', 'המועד ביום {weekday} שוחרר');
-        await tester.pump();
-        await tapSave(tester);
-        await settleSettings(tester);
+        await tester.enterText(sheetInput, 'המועד ביום {weekday} שוחרר');
+        await saveSheet(tester);
         expect(
           repo.calls.last,
           'updateCustomerBot {botTexts: {holdExpired: המועד ביום {weekday} שוחרר}}',
@@ -189,21 +245,17 @@ void main() {
       },
     );
 
-    testWidgets(
-      'the settings list links to the page and says whether the bot is on',
-      (tester) async {
-        final repo = FakeSettingsRepository();
-        final h = await pumpSettings(tester, repo);
-        await tester.scrollUntilVisible(
-          find.text('בוט לקוחות'),
-          200,
-          scrollable: find.byType(Scrollable).first,
-        );
-        expect(find.text('פעיל'), findsOneWidget);
-        await tester.tap(find.text('בוט לקוחות'));
-        await settleSettings(tester);
-        expect(h.location, SettingsPaths.customerBot);
-      },
-    );
+    testWidgets('the templates tab lists them with whether Meta approved', (
+      tester,
+    ) async {
+      await pumpSettings(
+        tester,
+        FakeSettingsRepository(),
+        at: SettingsPaths.botMessages,
+      );
+      await tester.tap(find.textContaining('תבניות · '));
+      await settleSettings(tester);
+      expect(find.byType(StatusBadge), findsWidgets);
+    });
   });
 }

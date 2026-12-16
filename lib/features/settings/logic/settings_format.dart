@@ -1,6 +1,4 @@
-import '../../../ui/format.dart';
 import '../../team/logic/team_format.dart' show dayName, fullDate;
-import '../data/settings_models.dart';
 
 /// The words the settings pages use for numbers the server stores.
 
@@ -29,10 +27,6 @@ String validityLabel(int months) => switch (months) {
   24 => 'שנתיים',
   _ => '$months חודשים',
 };
-
-String depositLabel(StudioPolicy p) => p.depositRequired
-    ? 'מקדמה ‏₪${formatAmount(p.depositAmount ?? 0)}'
-    : 'ללא מקדמה';
 
 /// "יום שישי · 25 בדצמבר 2026".
 String closureDateLabel(DateTime d) =>
@@ -78,11 +72,3 @@ String whatsappSourceLabel(String source) => switch (source) {
   'conversation_turn_queue' => 'תור השיחות',
   _ => source,
 };
-
-String templateCategoryLabel(String category) =>
-    switch (category.toUpperCase()) {
-      'UTILITY' => 'שירות',
-      'MARKETING' => 'שיווק',
-      'AUTHENTICATION' => 'אימות',
-      _ => category,
-    };

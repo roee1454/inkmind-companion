@@ -26,7 +26,6 @@ const destinations = [
   Destination(path: Paths.notifications, label: 'התראות', icon: AppIcons.bell, tab: true),
   Destination(path: Paths.team, label: 'צוות', icon: AppIcons.team),
   Destination(path: Paths.closures, label: 'סגירות', icon: AppIcons.closures),
-  Destination(path: Paths.faq, label: 'שאלות נפוצות', icon: AppIcons.helpCircle),
   Destination(path: Paths.botCards, label: 'כרטיסי החלטה', icon: AppIcons.sparkle),
   Destination(path: Paths.waitlist, label: 'רשימת המתנה', icon: AppIcons.clock),
   Destination(path: Paths.settings, label: 'הגדרות', icon: AppIcons.settings),

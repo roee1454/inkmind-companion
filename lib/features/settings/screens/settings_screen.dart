@@ -9,7 +9,7 @@ import '../../../ui/ui.dart';
 import '../../notifications/permission/notification_permission_state.dart';
 import '../../team/logic/team_format.dart' show initialsOf, roleLabel;
 import '../data/settings_models.dart';
-import '../logic/settings_format.dart';
+import '../logic/customer_bot_format.dart' show botLevelLabel;
 import '../settings_paths.dart';
 import '../state/settings_state.dart';
 import 'notifications_settings_screen.dart' show notificationStatusBadge;
@@ -127,16 +127,27 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   onTap: () => context.push(SettingsPaths.calendar),
                 ),
+              ],
+            ),
+            SettingsGroup(
+              title: 'לקוחות',
+              children: [
                 SettingsNavRow(
                   icon: AppIcons.bot,
                   title: 'בוט לקוחות',
-                  subtitle: 'מי שעונה ללקוחות בוואטסאפ: רמה, שעות, זמנים, מקדמות וטקסטים',
+                  subtitle: 'רמה, שעות, הדרך של לקוח וההודעות',
                   status: customerBot.value == null
                       ? (customerBot.isLoading ? const StatusSkeleton() : null)
-                      : SettingsStateText(
-                          customerBot.value!.isOn ? 'פעיל' : 'כבוי',
-                        ),
+                      : policy.value != null && !_paymentDone(policy.value!)
+                      ? const StatusBadge(label: 'להשלמה', tone: StatusTone.warning, dot: false)
+                      : SettingsStateText(botLevelLabel(customerBot.value!.level)),
                   onTap: () => context.push(SettingsPaths.customerBot),
+                ),
+                SettingsNavRow(
+                  icon: AppIcons.users,
+                  title: 'מעקב לקוחות',
+                  subtitle: 'מתי פנייה או ייעוץ נחשבים אבודים, ומתי לקוח רדום',
+                  onTap: () => context.push(SettingsPaths.tracking),
                 ),
               ],
             ),
@@ -152,51 +163,6 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-            SettingsGroup(
-              title: 'מדיניות הסטודיו',
-              children: [
-                SettingsNavRow(
-                  icon: AppIcons.wallet,
-                  title: 'תשלום ומקדמה',
-                  subtitle: policy.value == null
-                      ? 'איך הלקוחות משלמים ומה גובה המקדמה'
-                      : depositLabel(policy.value!),
-                  status: _state(
-                    policy,
-                    done: _paymentDone,
-                    doneLabel: 'מוגדר',
-                  ),
-                  onTap: () => context.push(SettingsPaths.payments),
-                ),
-                SettingsNavRow(
-                  icon: AppIcons.fileText,
-                  title: 'ביטולים והצהרת בריאות',
-                  subtitle: policy.value == null
-                      ? 'מדיניות ביטול, טופס ותוקף'
-                      : cancellationLabel(
-                          policy.value!.cancellationCutoffHours,
-                        ),
-                  onTap: () => context.push(SettingsPaths.policy),
-                ),
-                SettingsNavRow(
-                  icon: AppIcons.folder,
-                  title: 'מדיניות פרויקטים',
-                  subtitle: 'תיקונים, החלמה ומעקב אחרי לקוחות',
-                  status: projectPolicy.value == null
-                      ? (projectPolicy.isLoading
-                            ? const StatusSkeleton()
-                            : null)
-                      : projectPolicy.value!.touchUpDecided
-                      ? null
-                      : const StatusBadge(
-                          label: 'להחלטה',
-                          tone: StatusTone.warning,
-                          dot: false,
-                        ),
-                  onTap: () => context.push(SettingsPaths.projects),
-                ),
-              ],
-            ),
             SettingsGroup(
               title: 'במכשיר הזה',
               children: [
@@ -240,9 +206,7 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  static bool _paymentDone(StudioPolicy p) =>
-      p.hasPaymentInstructions &&
-      (!p.depositRequired || (p.depositAmount ?? 0) > 0);
+  static bool _paymentDone(StudioPolicy p) => p.hasPaymentInstructions;
 
   /// The state of a setup item: a skeleton while loading, nothing when it failed (the banner above says so), plain text when
   /// it is in order and a badge when it is not.
@@ -286,7 +250,7 @@ List<_Todo> _todoOf({
     if (!calendar.requireValue.any((c) => c.staffId == viewer.id))
       const _Todo('יומן גוגל', SettingsPaths.calendar),
     if (!SettingsScreen._paymentDone(policy.requireValue))
-      const _Todo('תשלום ומקדמה', SettingsPaths.payments),
+      const _Todo('הוראות תשלום', SettingsPaths.botDeposit),
   ];
 }
 

@@ -150,6 +150,8 @@ class WhatsAppDetails {
 class WhatsAppTemplate {
   const WhatsAppTemplate({
     required this.id,
+    this.name = '',
+    this.language = 'he',
     required this.displayName,
     required this.category,
     required this.status,
@@ -157,6 +159,10 @@ class WhatsAppTemplate {
   });
 
   final String id;
+
+  /// The template's name on Meta (`hold_reminder`), the same for every language it is approved in.
+  final String name;
+  final String language;
   final String displayName;
   final String category;
   final String status;
