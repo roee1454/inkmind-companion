@@ -71,7 +71,7 @@ void main() {
       // The quote and the progress bar moved to the project's page.
       expect(find.descendant(of: c, matching: find.text('₪1,800–2,400')), findsNothing);
       expect(find.descendant(of: c, matching: find.byType(AppProgressBar)), findsNothing);
-      expect(find.descendant(of: c, matching: find.byIcon(AppIcons.chevronRight)), findsNothing);
+      expect(find.descendant(of: c, matching: find.byIcon(AppIcons.forward)), findsNothing);
     });
 
     testWidgets('every card has the same three lines, so a plain one is not much shorter than one with attention lines', (tester) async {

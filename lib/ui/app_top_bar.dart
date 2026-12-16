@@ -111,8 +111,7 @@ class _AppTopBarState extends State<AppTopBar> {
               if (widget.onBack != null)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(start: Space.xs),
-                  // chevron_left mirrors itself in right-to-left, so it points to the start of the line: back.
-                  child: AppIconButton(icon: AppIcons.chevronLeft, onPressed: widget.onBack, semanticLabel: 'חזרה'),
+                  child: AppIconButton(icon: AppIcons.back, onPressed: widget.onBack, semanticLabel: 'חזרה'),
                 ),
               Expanded(
                 child: Padding(

@@ -48,7 +48,7 @@ class ProjectPanel extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: Space.sm),
             child: Row(
               children: [
-                if (onBack != null) AppIconButton(icon: AppIcons.chevronLeft, onPressed: onBack, semanticLabel: 'חזרה'),
+                if (onBack != null) AppIconButton(icon: AppIcons.back, onPressed: onBack, semanticLabel: 'חזרה'),
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsetsDirectional.only(start: Space.sm),
@@ -332,7 +332,7 @@ class _CustomerTile extends StatelessWidget {
               ),
             ),
             Text('כרטיס לקוח', style: AppText.labelSmall.copyWith(color: c.textLink)),
-            Icon(AppIcons.chevronRight, color: c.iconSecondary),
+            Icon(AppIcons.forward, color: c.iconSecondary),
           ],
         ),
       ),

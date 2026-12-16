@@ -313,7 +313,7 @@ class _ProjectRow extends StatelessWidget {
             children: [
               Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textLink))),
               const SizedBox(width: Space.xs),
-              Icon(AppIcons.chevronRight, size: Sizes.iconSm, color: c.textLink),
+              Icon(AppIcons.forward, size: Sizes.iconSm, color: c.textLink),
             ],
           ),
         ),

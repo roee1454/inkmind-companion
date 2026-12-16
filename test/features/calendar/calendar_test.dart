@@ -109,9 +109,9 @@ void main() {
       final prev = tester.widget<CalNavButton>(nav('הקודם'));
       final next = tester.widget<CalNavButton>(nav('הבא'));
       expect(tester.getCenter(nav('הקודם')).dx, greaterThan(tester.getCenter(nav('הבא')).dx), reason: '$view: previous sits on the right');
-      // Both icons mirror in right-to-left, so the left chevron is drawn pointing right and the right chevron pointing left.
-      expect(prev.icon, AppIcons.chevronLeft, reason: '$view: previous');
-      expect(next.icon, AppIcons.chevronRight, reason: '$view: next');
+      // Both icons mirror in right-to-left, so "back" is drawn pointing right and "forward" pointing left.
+      expect(prev.icon, AppIcons.back, reason: '$view: previous');
+      expect(next.icon, AppIcons.forward, reason: '$view: next');
       expect(prev.icon.matchTextDirection && next.icon.matchTextDirection, isTrue, reason: 'the chevrons mirror with the text');
     }
   });

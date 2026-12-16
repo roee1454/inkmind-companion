@@ -256,7 +256,7 @@ class HealthCard extends StatelessWidget {
             const Spacer(),
             Text('הצג', style: AppText.labelMedium.copyWith(color: c.textSecondary)),
             const SizedBox(width: Space.xs),
-            Icon(AppIcons.forward(context), size: Sizes.iconMd, color: c.textTertiary),
+            Icon(AppIcons.forward, size: Sizes.iconMd, color: c.textTertiary),
           ],
         ),
       ),

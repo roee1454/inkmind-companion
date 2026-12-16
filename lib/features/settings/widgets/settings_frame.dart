@@ -395,7 +395,7 @@ class SettingsNavRow extends StatelessWidget {
           if (onTap != null) ...[
             const SizedBox(width: Space.sm),
             // chevron_right mirrors itself in right-to-left, so it points toward the end of the row (left in Hebrew).
-            Icon(AppIcons.chevronRight, color: c.iconSecondary),
+            Icon(AppIcons.forward, color: c.iconSecondary),
           ],
         ],
       ),

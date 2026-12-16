@@ -19,7 +19,7 @@ Future<NotificationAction?> showNotificationActions(
       AppOption(
         NotificationAction.open,
         n.isWhatsApp ? 'פתיחת השיחה' : 'פתיחה',
-        icon: AppIcons.forward(context),
+        icon: AppIcons.forward,
       ),
     if (!n.read)
       const AppOption(

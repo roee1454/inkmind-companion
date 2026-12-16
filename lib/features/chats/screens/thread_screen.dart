@@ -59,7 +59,7 @@ class ThreadScreen extends ConsumerWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(Space.sm),
                       child: AppIconButton(
-                        icon: AppIcons.forward(context),
+                        icon: AppIcons.back,
                         onPressed: () => goBack(context, fallback: Paths.chats),
                         semanticLabel: 'חזרה',
                       ),
