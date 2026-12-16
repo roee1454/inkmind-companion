@@ -8,7 +8,8 @@ import 'submit_state.dart';
 import '../../../core/forms/submit_state.dart';
 
 /// True right after a member's very first sign-in (the owner creating the studio, a team member accepting an invitation):
-/// the router then shows the page that offers Face ID or a fingerprint once, before anything else.
+/// the router then shows the page that offers Face ID or a fingerprint once, before anything else. Other members get the
+/// sheet of `BiometricOfferGate` instead.
 final biometricOfferPendingProvider = NotifierProvider<BiometricOfferPending, bool>(BiometricOfferPending.new);
 
 class BiometricOfferPending extends Notifier<bool> {

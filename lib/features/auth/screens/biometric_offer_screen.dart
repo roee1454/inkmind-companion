@@ -30,7 +30,7 @@ class BiometricOfferScreen extends ConsumerWidget {
     final busy = form.submitting;
     return AuthScaffold(
       title: 'כניסה מהירה עם $name',
-      subtitle: 'בפעם הבאה תיכנסו בלי לחכות לקוד במייל. הזיהוי נעשה במכשיר, והשרת לא רואה את הפנים או טביעת האצבע שלכם.',
+      subtitle: 'בפעם הבאה תיכנסו בלי לחכות לקוד במייל. הזיהוי נשאר במכשיר, אף גורם צד שלישי לא רואה את הפנים שלכם.',
       status: StatusIconTone.accent,
       statusIcon: AppIcons.fingerprint,
       actions: [
