@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/passkeys/passkey_repository.dart';
 import '../../../core/auth/passkeys/passkey_service.dart';
+import '../../auth/state/biometric_offer.dart';
 
 /// The signed-in member's passkeys (one per device they enabled Face ID or a fingerprint on).
 final passkeysProvider = AsyncNotifierProvider.autoDispose<PasskeysNotifier, List<Passkey>>(PasskeysNotifier.new);
@@ -17,6 +18,7 @@ class PasskeysNotifier extends AsyncNotifier<List<Passkey>> {
   /// Creates a passkey on this device. Throws what the platform or the server threw.
   Future<void> enable() async {
     final created = await ref.read(passkeyServiceProvider).register();
+    ref.read(biometricOfferStoreProvider).markSeen();
     state = AsyncData([created, ...?state.value]);
   }
 
