@@ -889,3 +889,74 @@ class ImageStrip extends StatelessWidget {
     );
   }
 }
+
+/// A file in a list (a payment receipt, a document): its picture or kind, a title and a line under it, and a tap
+/// that opens it. Sits among the rows of a card, like a [KeyValueRow].
+class FileRow extends StatelessWidget {
+  const FileRow({
+    super.key,
+    required this.title,
+    required this.onTap,
+    this.subtitle,
+    this.url,
+    this.mime,
+    this.trailing,
+  });
+
+  final String title;
+  final String? subtitle;
+
+  /// The picture's link, drawn as the thumbnail; without it the file's kind is shown.
+  final String? url;
+  final String? mime;
+  final Widget? trailing;
+  final VoidCallback onTap;
+
+  static const double thumb = 48;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final kind = MediaFileKind.of(mime);
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: subtitle == null ? title : '$title, $subtitle',
+      builder: (_, pressed) => AnimatedOpacity(
+        opacity: pressed ? 0.7 : 1,
+        duration: const Duration(milliseconds: 120),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.sm),
+          child: Row(
+            spacing: Space.md,
+            children: [
+              Container(
+                width: thumb,
+                height: thumb,
+                decoration: BoxDecoration(
+                  color: c.bgSubtle,
+                  borderRadius: Radii.circular(Radii.sm),
+                  border: Border.all(color: c.borderDefault),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: url != null
+                    ? AppImage(url: url, decodeWidth: thumb, semanticLabel: title)
+                    : Icon(kind.icon, size: 22, color: c.textBrand),
+              ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
+                    if (subtitle != null)
+                      Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
+                  ],
+                ),
+              ),
+              ?trailing,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

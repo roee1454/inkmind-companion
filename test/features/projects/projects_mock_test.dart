@@ -61,6 +61,16 @@ void main() {
       }
     });
 
+    test("a project carries the customer's inspiration pictures and receipts (BC-072)", () async {
+      final d = await mockProjectsRepository().details('p-1');
+      expect(d.inspiration.map((f) => f.name), ['השראה-1.jpg', 'השראה-2.jpg', 'סקיצה-מהלקוח.jpg']);
+      expect(d.inspiration.every((f) => f.isPicture && f.receivedAt != null), isTrue);
+      expect(d.receipts.single.payment?.amount, 500);
+      expect((await mockProjectsRepository().details('p-4')).inspiration, isEmpty);
+      expect(const ProjectFile(url: 'u', downloadUrl: 'u', name: 'חוזה.pdf').isPicture, isFalse);
+      expect(const ProjectFile(url: 'u', downloadUrl: 'u', name: 'x', mime: 'image/png').isPicture, isTrue);
+    });
+
     test('payments and the finance appointments come newest first', () async {
       final f = await mockProjectsRepository().finance('p-4');
       expect(f.payments.length, greaterThan(1));

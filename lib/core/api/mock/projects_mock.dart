@@ -270,6 +270,7 @@ class ProjectsMock {
       'attachable': attachable,
       'primaryStaffId': p.staffId,
       'reschedules': p.reschedules,
+      'files': p.files,
     };
   }
 
@@ -367,6 +368,8 @@ class _Project {
         'at': r['at'],
       });
     }
+    final f = (j['files'] as Map?)?.cast<String, dynamic>();
+    files = {'inspiration': f?['inspiration'] ?? const [], 'receipts': f?['receipts'] ?? const []};
     stage = _derive();
   }
 
@@ -383,6 +386,7 @@ class _Project {
       quoteSent = false,
       appointments = [],
       stageChangedAt = DateTime.now().toUtc().toIso8601String() {
+    files = {'inspiration': const [], 'receipts': const []};
     stage = _derive();
   }
 
@@ -408,6 +412,9 @@ class _Project {
   final List<_Appointment> appointments;
   final List<Map<String, dynamic>> payments = [];
   final List<Map<String, dynamic>> reschedules = [];
+
+  /// The customer's inspiration pictures and receipts (BC-072), as the server sends them.
+  late final Map<String, dynamic> files;
 
   bool get closed => lostAt != null || completedAt != null;
 

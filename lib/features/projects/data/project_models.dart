@@ -149,6 +149,8 @@ class ProjectDetail {
     this.quoteMax,
     this.estimatedSessions,
     this.primaryStaffId,
+    this.inspiration = const [],
+    this.receipts = const [],
   });
 
   final String id;
@@ -173,6 +175,12 @@ class ProjectDetail {
   final String? primaryStaffId;
   /// Newest first.
   final List<Reschedule> reschedules;
+
+  /// The customer's inspiration pictures for the piece, in the order they came (BC-072).
+  final List<ProjectFile> inspiration;
+
+  /// The payment receipts the customer sent for the project.
+  final List<ProjectFile> receipts;
 
   bool get closed => stage == 'completed' || stage == 'lost';
 }
@@ -231,4 +239,44 @@ class ProjectEdit {
   final int? quoteMin;
   final int? quoteMax;
   final int? estimatedSessions;
+}
+
+/// A file the customer sent for a project: links to show it and to save it under its name.
+class ProjectFile {
+  const ProjectFile({
+    required this.url,
+    required this.downloadUrl,
+    required this.name,
+    this.mime,
+    this.width,
+    this.height,
+    this.receivedAt,
+    this.payment,
+  });
+
+  final String url;
+  final String downloadUrl;
+  final String name;
+  final String? mime;
+  final int? width;
+  final int? height;
+  final DateTime? receivedAt;
+
+  /// For a receipt from the ledger: what it was sent for and where it stands.
+  final ProjectFilePayment? payment;
+
+  /// Drawn as a picture; anything else (a PDF receipt) opens outside the app.
+  bool get isPicture {
+    final m = mime;
+    if (m != null) return m.startsWith('image/');
+    final ext = name.split('.').last.toLowerCase();
+    return const {'jpg', 'jpeg', 'png', 'gif', 'webp', 'heic'}.contains(ext);
+  }
+}
+
+class ProjectFilePayment {
+  const ProjectFilePayment({required this.kind, required this.status, required this.amount});
+  final String kind;
+  final String status;
+  final int amount;
 }

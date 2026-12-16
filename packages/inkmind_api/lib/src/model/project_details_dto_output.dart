@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:inkmind_api/src/model/project_details_dto_output_files.dart';
 import 'package:inkmind_api/src/model/project_details_dto_output_other_projects_inner.dart';
 import 'package:inkmind_api/src/model/project_details_dto_output_customer.dart';
 import 'package:inkmind_api/src/model/project_details_dto_output_reschedules_inner.dart';
@@ -54,6 +55,8 @@ class ProjectDetailsDtoOutput {
     required  this.primaryStaffId,
 
     required  this.reschedules,
+
+    required  this.files,
   });
 
   @JsonKey(
@@ -256,6 +259,18 @@ class ProjectDetailsDtoOutput {
 
 
 
+  @JsonKey(
+    
+    name: r'files',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final ProjectDetailsDtoOutputFiles files;
+
+
+
 
 
     @override
@@ -275,7 +290,8 @@ class ProjectDetailsDtoOutput {
       other.otherProjects == otherProjects &&
       other.attachable == attachable &&
       other.primaryStaffId == primaryStaffId &&
-      other.reschedules == reschedules;
+      other.reschedules == reschedules &&
+      other.files == files;
 
     @override
     int get hashCode =>
@@ -294,7 +310,8 @@ class ProjectDetailsDtoOutput {
         otherProjects.hashCode +
         attachable.hashCode +
         (primaryStaffId == null ? 0 : primaryStaffId.hashCode) +
-        reschedules.hashCode;
+        reschedules.hashCode +
+        files.hashCode;
 
   factory ProjectDetailsDtoOutput.fromJson(Map<String, dynamic> json) => _$ProjectDetailsDtoOutputFromJson(json);
 

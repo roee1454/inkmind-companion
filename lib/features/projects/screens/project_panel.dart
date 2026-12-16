@@ -16,6 +16,7 @@ import '../modals/project_booking_sheet.dart';
 import '../modals/project_modals.dart';
 import '../state/projects_state.dart';
 import '../widgets/booking_widgets.dart';
+import '../widgets/project_files.dart';
 import '../widgets/project_widgets.dart';
 
 /// One project's panel: where it stands, what was agreed, what is owed, the appointments and the actions the server allows.
@@ -238,10 +239,23 @@ class _PanelBody extends ConsumerWidget {
               if (source != null) KeyValueRow(label: 'מקור הפנייה', value: source),
             ],
           ),
+          // The pictures come right after the summary: what the piece looks like is what the artist opens it for.
+          if (d.inspiration.isNotEmpty || !d.closed) ...[
+            section,
+            SectionHeader(title: d.inspiration.isEmpty ? 'תמונות השראה' : 'תמונות השראה (${d.inspiration.length})'),
+            const SizedBox(height: Space.sm),
+            ProjectInspiration(detail: d),
+          ],
           section,
           const SectionHeader(title: 'כספים'),
           const SizedBox(height: Space.sm),
           _FinanceBlock(projectId: d.id),
+          if (d.receipts.isNotEmpty) ...[
+            section,
+            SectionHeader(title: 'אסמכתאות (${d.receipts.length})'),
+            const SizedBox(height: Space.sm),
+            ProjectReceipts(detail: d),
+          ],
           if (!lost) ...[
             section,
             const SectionHeader(title: 'שלבי הפרויקט'),
