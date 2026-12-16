@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/routing/back_navigation.dart' show moreBack;
+import '../../../core/routing/route_guard.dart' show Paths;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
@@ -17,7 +19,8 @@ class WaitlistScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return SettingsPageFrame(
       title: 'רשימת המתנה',
-      showBack: false,
+      showBack: moreBack(context) != null,
+      backTo: Paths.landing,
       body: SectionView<List<WaitlistEntry>>(
         value: ref.watch(waitlistProvider),
         onRetry: () => ref.invalidate(waitlistProvider),

@@ -30,10 +30,11 @@ class AppShell extends ConsumerWidget {
         if (box.maxWidth >= Breakpoints.desktop) return _wide(context, ref, current);
         return Scaffold(
           body: navigationShell,
-          bottomNavigationBar: AppBottomNav(
+          // A page under "More" stands alone: no bottom bar, a back arrow in its own top bar.
+          bottomNavigationBar: current != null && !current.tab ? null : AppBottomNav(
             items: [
-              for (final d in tabDestinations) AppNavItem(icon: d.icon, label: d.label, count: _badge(d, unread, unreadNotifications)),
-              const AppNavItem(icon: AppIcons.more, label: 'עוד'),
+              for (final d in tabDestinations) AppNavItem(icon: d.icon, label: d.label, count: d.path == Paths.chats && unread > 0 ? unread : null),
+              AppNavItem(icon: AppIcons.more, label: 'עוד', count: unreadNotifications > 0 ? unreadNotifications : null),
             ],
             // The last branch holds every page under "More".
             index: navigationShell.currentIndex,
@@ -52,16 +53,6 @@ class AppShell extends ConsumerWidget {
       },
       child: content,
     );
-  }
-
-  /// The number on a tab of the bottom bar: unread conversations on the chats tab, unread notifications on the bell.
-  static int? _badge(Destination d, int unreadChats, int unreadNotifications) {
-    final n = switch (d.path) {
-      Paths.chats => unreadChats,
-      Paths.notifications => unreadNotifications,
-      _ => 0,
-    };
-    return n > 0 ? n : null;
   }
 
   Widget _wide(BuildContext context, WidgetRef ref, Destination? current) {

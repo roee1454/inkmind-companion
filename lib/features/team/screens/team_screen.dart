@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/routing/back_navigation.dart' show moreBack;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
@@ -95,6 +96,7 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
       body: Column(
         children: [
           AppTopBar(
+            onBack: moreBack(context),
             title: 'צוות',
             maxWidth: 720,
             notice: (snapshot?.offline ?? false)
