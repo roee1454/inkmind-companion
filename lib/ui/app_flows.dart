@@ -346,6 +346,7 @@ class _AppDotsState extends State<AppDots> with SingleTickerProviderStateMixin {
       ProgressTone.primary => c.actionPrimary,
       ProgressTone.accent => c.actionSecondary,
       ProgressTone.neutral => c.textTertiary,
+      ProgressTone.onPrimary => c.textOnPrimary,
     };
     return AnimatedBuilder(
       animation: _anim,

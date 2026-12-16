@@ -34,6 +34,18 @@ class MessageDtoOutput {
 
     required  this.mediaUrl,
 
+    required  this.mediaDownloadUrl,
+
+    required  this.mediaMime,
+
+    required  this.mediaName,
+
+    required  this.mediaBytes,
+
+    required  this.mediaWidth,
+
+    required  this.mediaHeight,
+
     required  this.status,
 
     required  this.timestamp,
@@ -149,6 +161,84 @@ class MessageDtoOutput {
 
 
   final String? mediaUrl;
+
+
+
+  @JsonKey(
+    
+    name: r'mediaDownloadUrl',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? mediaDownloadUrl;
+
+
+
+  @JsonKey(
+    
+    name: r'mediaMime',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? mediaMime;
+
+
+
+  @JsonKey(
+    
+    name: r'mediaName',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? mediaName;
+
+
+
+          // minimum: -9007199254740991
+          // maximum: 9007199254740991
+  @JsonKey(
+    
+    name: r'mediaBytes',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? mediaBytes;
+
+
+
+          // minimum: -9007199254740991
+          // maximum: 9007199254740991
+  @JsonKey(
+    
+    name: r'mediaWidth',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? mediaWidth;
+
+
+
+          // minimum: -9007199254740991
+          // maximum: 9007199254740991
+  @JsonKey(
+    
+    name: r'mediaHeight',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? mediaHeight;
 
 
 
@@ -274,6 +364,12 @@ class MessageDtoOutput {
       other.type == type &&
       other.body == body &&
       other.mediaUrl == mediaUrl &&
+      other.mediaDownloadUrl == mediaDownloadUrl &&
+      other.mediaMime == mediaMime &&
+      other.mediaName == mediaName &&
+      other.mediaBytes == mediaBytes &&
+      other.mediaWidth == mediaWidth &&
+      other.mediaHeight == mediaHeight &&
       other.status == status &&
       other.timestamp == timestamp &&
       other.replyToWamid == replyToWamid &&
@@ -294,6 +390,12 @@ class MessageDtoOutput {
         type.hashCode +
         body.hashCode +
         (mediaUrl == null ? 0 : mediaUrl.hashCode) +
+        (mediaDownloadUrl == null ? 0 : mediaDownloadUrl.hashCode) +
+        (mediaMime == null ? 0 : mediaMime.hashCode) +
+        (mediaName == null ? 0 : mediaName.hashCode) +
+        (mediaBytes == null ? 0 : mediaBytes.hashCode) +
+        (mediaWidth == null ? 0 : mediaWidth.hashCode) +
+        (mediaHeight == null ? 0 : mediaHeight.hashCode) +
         (status == null ? 0 : status.hashCode) +
         timestamp.hashCode +
         (replyToWamid == null ? 0 : replyToWamid.hashCode) +

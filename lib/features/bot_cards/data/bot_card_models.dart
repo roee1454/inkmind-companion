@@ -60,6 +60,15 @@ class BotCardDetails {
   final bool followUpAsked;
 }
 
+/// An inspiration picture of a request, full size, with a link that saves it under its name.
+class CardImage {
+  const CardImage({required this.url, required this.downloadUrl, required this.name});
+
+  final String url;
+  final String downloadUrl;
+  final String name;
+}
+
 /// One thing the new bot engine waits for staff to decide. A card is not stored on the server: it is a request, a
 /// deposit or a health form in a waiting state, so it disappears once somebody decides, here or in the conversation.
 class BotCard {
@@ -79,6 +88,7 @@ class BotCard {
     this.amount,
     this.receiptUrl,
     this.flagged,
+    this.referenceImages = const [],
   });
 
   final BotCardKind kind;
@@ -107,6 +117,9 @@ class BotCard {
   /// A deposit proof: what the customer says they paid, in shekels.
   final int? amount;
   final String? receiptUrl;
+
+  /// The inspiration pictures the customer sent for the request, in order (estimate and approval cards).
+  final List<CardImage> referenceImages;
 
   /// A health form that needs a look (the customer answered yes to something).
   final bool? flagged;

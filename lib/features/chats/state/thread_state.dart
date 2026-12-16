@@ -260,6 +260,60 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     }
   }
 
+  /// Sends a file, drawn at once from its bytes with the upload's progress; like a text it becomes the server's copy,
+  /// or stays marked failed with "try again", which sends it again under the same [clientId].
+  Future<void> sendAttachment(PickedAttachment file, {String caption = '', String? clientId}) async {
+    final cur = state.value;
+    if (cur == null) return;
+    final key = clientId ?? newClientId();
+    final pending = ChatMessage(
+      id: '${ChatMessage.localIdPrefix}$key',
+      sender: MessageSender.staff,
+      body: caption,
+      timestamp: DateTime.now(),
+      type: file.isPicture ? 'image' : 'document',
+      status: DeliveryStatus.sending,
+      clientId: key,
+      attachment: file,
+      progress: 0,
+    );
+    state = AsyncData(cur.copyWith(messages: [...cur.messages, pending], problems: ThreadProblems.none));
+    try {
+      final sent = await _repo.sendAttachment(
+        id,
+        file,
+        caption: caption,
+        clientId: key,
+        onProgress: (p) => _patchLocal(pending.id, (m) => m.copyWith(progress: p)),
+      );
+      if (!ref.mounted) return;
+      // The picture stays drawn from the bytes already here, instead of loading again from storage.
+      _replace(pending.id, sent.copyWith(attachment: file));
+      ref
+          .read(chatListProvider.notifier)
+          .patch(
+            id,
+            (c) => c.copyWith(
+              lastMessagePreview: caption.isNotEmpty ? caption : (sent.isImage ? 'תמונה' : file.name),
+              lastMessageAt: sent.timestamp,
+              lastMessageSender: MessageSender.staff,
+            ),
+          );
+    } on AppError catch (e) {
+      if (!ref.mounted) return;
+      _patchLocal(
+        pending.id,
+        (m) => m.copyWith(status: DeliveryStatus.failed, errorDetail: e.message, clearProgress: true),
+      );
+    }
+  }
+
+  void _patchLocal(String localId, ChatMessage Function(ChatMessage m) patch) {
+    final cur = state.value;
+    if (cur == null || !ref.mounted) return;
+    state = AsyncData(cur.copyWith(messages: [for (final m in cur.messages) m.id == localId ? patch(m) : m]));
+  }
+
   /// Sends a failed message again.
   Future<void> retry(ChatMessage failed) async {
     final cur = state.value;
@@ -272,7 +326,12 @@ class ThreadController extends AsyncNotifier<ThreadState> {
         ],
       ),
     );
-    await send(failed.body, clientId: failed.clientId);
+    final file = failed.attachment;
+    if (file != null) {
+      await sendAttachment(file, caption: failed.body, clientId: failed.clientId);
+    } else {
+      await send(failed.body, clientId: failed.clientId);
+    }
   }
 
   void _replace(String localId, ChatMessage with_) {

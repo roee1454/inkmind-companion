@@ -17,6 +17,8 @@ import '../state/bot_draft_state.dart';
 import '../state/thread_state.dart';
 import '../widgets/bot_draft_bar.dart';
 import '../widgets/chat_widgets.dart';
+import '../widgets/media_viewer.dart';
+import '../widgets/thread_composer.dart';
 
 /// One conversation: header, messages, the "what needs you" card and the composer.
 class ThreadScreen extends ConsumerWidget {
@@ -178,6 +180,8 @@ class _Body extends ConsumerWidget {
             typing: view.typing,
             onRetry: t.retry,
             onTop: t.loadOlder,
+            onOpenImage: (m) => openThreadPictures(context, ref, messages: state.messages, message: m),
+            onOpenLink: (url) => openMediaLink(ref, url),
           ),
         ),
         ThreadBotCards(conversationId: chatId, customerId: state.chat.customerId),
@@ -211,21 +215,10 @@ class _Body extends ConsumerWidget {
                 onReturnToBot: () =>
                     showResumeBotSheet(context, chat: state.chat),
               ),
-              ComposerBar(
-                onSend: t.send,
-                hint: view.footerHint,
-                onAttach: () => AppToast.show(
-                  context,
-                  'שליחת קבצים תתווסף בהמשך',
-                  tone: FeedbackTone.neutral,
-                ),
-              ),
+              ThreadComposer(chatId: chatId, hint: view.footerHint),
             ],
           ),
-          ThreadFooter.composerOnly => ComposerBar(
-            onSend: t.send,
-            hint: view.footerHint,
-          ),
+          ThreadFooter.composerOnly => ThreadComposer(chatId: chatId, hint: view.footerHint),
           ThreadFooter.disabled => ComposerBar(
             onSend: (_) {},
             hint: view.footerHint,
@@ -247,12 +240,16 @@ class _Messages extends StatefulWidget {
     required this.typing,
     required this.onRetry,
     required this.onTop,
+    required this.onOpenImage,
+    required this.onOpenLink,
   });
   final ThreadState state;
   final DateTime now;
   final MessageSender? typing;
   final ValueChanged<ChatMessage> onRetry;
   final VoidCallback onTop;
+  final ValueChanged<ChatMessage> onOpenImage;
+  final ValueChanged<String> onOpenLink;
 
   @override
   State<_Messages> createState() => _MessagesState();
@@ -318,7 +315,12 @@ class _MessagesState extends State<_Messages> {
           // Keyed by message, so a reload keeps each bubble (and its loaded picture) instead of rebuilding it.
           key: ValueKey(m.id),
           padding: const EdgeInsets.only(top: Space.sm),
-          child: ChatBubble(message: m, onRetry: () => widget.onRetry(m)),
+          child: ChatBubble(
+            message: m,
+            onRetry: () => widget.onRetry(m),
+            onOpenImage: () => widget.onOpenImage(m),
+            onOpenLink: widget.onOpenLink,
+          ),
         ),
       );
     }

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:dio/dio.dart';
 import 'package:inkmind_api/inkmind_api.dart';
 
 import '../../../core/api/api_providers.dart';
@@ -55,6 +56,33 @@ class ChatsRepository {
       )).data!,
     ),
   );
+
+  /// Sends a file (BC-069). The server decides from its bytes whether it goes as a picture, a video or a file.
+  /// [onProgress] gets 0 to 1 while it uploads; [clientId] makes the send safe to repeat, as for a text.
+  Future<ChatMessage> sendAttachment(
+    String id,
+    PickedAttachment file, {
+    String caption = '',
+    String? clientId,
+    void Function(double progress)? onProgress,
+  }) => guard(() async {
+    // A plain call: the generated client builds no body for a multipart route.
+    final r = await _api.dio.post<Object?>(
+      '/v1/conversations/$id/attachments',
+      data: FormData.fromMap({
+        'file': MultipartFile.fromBytes(file.bytes, filename: file.name, contentType: DioMediaType.parse(file.mime)),
+        'filename': file.name,
+        if (caption.trim().isNotEmpty) 'caption': caption.trim(),
+        'clientId': ?clientId,
+      }),
+      onSendProgress: onProgress == null
+          ? null
+          : (sent, total) {
+              if (total > 0) onProgress(sent / total);
+            },
+    );
+    return chatMessageFromJson((r.data! as Map).cast<String, dynamic>());
+  });
 
   Future<void> takeOver(String id) =>
       guard(() async => _actions.conversationActionsControllerTakeOver(id: id));
@@ -278,6 +306,17 @@ ChatMessage _message(MessagesPageDtoOutputMessagesInner m) => ChatMessage(
   timestamp: m.timestamp,
   type: m.type.value,
   mediaUrl: m.mediaUrl,
+  media: m.mediaUrl == null
+      ? null
+      : MessageMedia(
+          url: m.mediaUrl!,
+          downloadUrl: m.mediaDownloadUrl,
+          mime: m.mediaMime,
+          name: m.mediaName,
+          bytes: m.mediaBytes,
+          width: m.mediaWidth,
+          height: m.mediaHeight,
+        ),
   status: _deliveryOf(m.status?.value),
   errorDetail: m.errorDetail,
   mediaCategory: _categoryOf(m.mediaCategory?.value),
@@ -292,6 +331,17 @@ ChatMessage _messageOf(MessageDtoOutput m) => ChatMessage(
   timestamp: m.timestamp,
   type: m.type.value,
   mediaUrl: m.mediaUrl,
+  media: m.mediaUrl == null
+      ? null
+      : MessageMedia(
+          url: m.mediaUrl!,
+          downloadUrl: m.mediaDownloadUrl,
+          mime: m.mediaMime,
+          name: m.mediaName,
+          bytes: m.mediaBytes,
+          width: m.mediaWidth,
+          height: m.mediaHeight,
+        ),
   status: _deliveryOf(m.status?.value),
   errorDetail: m.errorDetail,
   mediaCategory: _categoryOf(m.mediaCategory?.value),

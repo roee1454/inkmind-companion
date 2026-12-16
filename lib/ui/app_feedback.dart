@@ -356,7 +356,8 @@ class ListRowSkeleton extends StatelessWidget {
   }
 }
 
-enum ProgressTone { primary, accent, neutral }
+/// [onPrimary] draws on a primary-colored surface, such as a staff message bubble.
+enum ProgressTone { primary, accent, neutral, onPrimary }
 
 class AppProgressBar extends StatelessWidget {
   const AppProgressBar({super.key, required this.value, this.thick = false, this.tone = ProgressTone.primary});
@@ -373,6 +374,7 @@ class AppProgressBar extends StatelessWidget {
       ProgressTone.primary => c.actionPrimary,
       ProgressTone.accent => c.actionSecondary,
       ProgressTone.neutral => c.textTertiary,
+      ProgressTone.onPrimary => c.textOnPrimary,
     };
     final h = thick ? 8.0 : 4.0;
     return ClipRRect(
@@ -381,7 +383,11 @@ class AppProgressBar extends StatelessWidget {
         height: h,
         child: Stack(
           children: [
-            Positioned.fill(child: ColoredBox(color: c.borderDefault)),
+            Positioned.fill(
+              child: ColoredBox(
+                color: tone == ProgressTone.onPrimary ? c.textOnPrimary.withValues(alpha: 0.25) : c.borderDefault,
+              ),
+            ),
             Positioned.fill(
               child: FractionallySizedBox(
                 alignment: AlignmentDirectional.centerStart,
@@ -456,6 +462,7 @@ class AppSpinner extends StatelessWidget {
       ProgressTone.primary => c.actionPrimary,
       ProgressTone.accent => c.actionSecondary,
       ProgressTone.neutral => c.textTertiary,
+      ProgressTone.onPrimary => c.textOnPrimary,
     };
     return SizedBox.square(
       dimension: size.dimension,

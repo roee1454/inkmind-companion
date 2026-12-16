@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/app_theme.dart';
 import '../../ui/ui.dart';
 import '../play_widgets.dart';
 
@@ -54,15 +55,26 @@ class FeedbackSection extends StatelessWidget {
             ],
           ),
         ),
-        const PlayDemo(
+        PlayDemo(
           label: 'פס התקדמות',
           child: Column(
             spacing: 16,
             children: [
-              AppProgressBar(value: 0.4),
-              AppProgressBar(value: 0.7, tone: ProgressTone.accent),
-              AppProgressBar(value: 0.55, thick: true),
-              AppProgressBar(value: 0.3, thick: true, tone: ProgressTone.neutral),
+              const AppProgressBar(value: 0.4),
+              const AppProgressBar(value: 0.7, tone: ProgressTone.accent),
+              const AppProgressBar(value: 0.55, thick: true),
+              const AppProgressBar(value: 0.3, thick: true, tone: ProgressTone.neutral),
+              // On a staff bubble: a file that is still uploading.
+              Builder(
+                builder: (context) => Container(
+                  padding: const EdgeInsets.all(Space.md),
+                  decoration: BoxDecoration(
+                    color: context.colors.actionPrimary,
+                    borderRadius: Radii.circular(Radii.md),
+                  ),
+                  child: const AppProgressBar(value: 0.45, tone: ProgressTone.onPrimary),
+                ),
+              ),
             ],
           ),
         ),

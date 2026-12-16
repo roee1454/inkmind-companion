@@ -138,6 +138,18 @@ class MockApiAdapter implements HttpClientAdapter {
     }
     final raw = options.data is String && (options.data as String).isNotEmpty ? jsonDecode(options.data as String) : options.data;
     final body = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+    // An upload: its text fields as the body, and the file as a `data:` link so the preview can draw a picture.
+    if (raw is FormData) {
+      for (final f in raw.fields) {
+        body[f.key] = f.value;
+      }
+      for (final f in raw.files) {
+        // Dio has already read the file to send it; a clone reads the bytes again.
+        final bytes = <int>[for (final chunk in await f.value.clone().finalize().toList()) ...chunk];
+        final mime = f.value.contentType?.mimeType ?? 'application/octet-stream';
+        body['_file'] = {'mime': mime, 'bytes': bytes.length, 'url': 'data:$mime;base64,${base64Encode(bytes)}'};
+      }
+    }
     try {
       for (final r in _routes) {
         if (r.method != method) continue;
@@ -347,6 +359,22 @@ class MockApiAdapter implements HttpClientAdapter {
         final clientId = b['clientId'] as String?;
         final sent = (_messages[params['id']] ?? const []).where((m) => clientId != null && m['clientId'] == clientId).firstOrNull;
         return sent ?? _appendStaff(params['id']!, '$body', template: name == 'chats.template', clientId: clientId);
+      case 'chats.attach':
+        await _loadChats();
+        final clientId = b['clientId'] as String?;
+        final already = (_messages[params['id']] ?? const []).where((m) => clientId != null && m['clientId'] == clientId).firstOrNull;
+        if (already != null) return already;
+        final file = (b['_file'] as Map?) ?? const {};
+        final mime = '${file['mime'] ?? 'application/octet-stream'}';
+        final picture = mime == 'image/jpeg' || mime == 'image/png';
+        return _appendMessage(params['id']!, 'staff', '${b['caption'] ?? ''}', type: picture ? 'image' : 'document', clientId: clientId)
+          ..addAll({
+            'mediaUrl': file['url'],
+            'mediaDownloadUrl': file['url'],
+            'mediaMime': mime,
+            'mediaName': b['filename'],
+            'mediaBytes': file['bytes'],
+          });
       case 'chats.seen':
         await _loadChats();
         final c = _chats[params['id']] ?? (throw _Problem('not_found'));
@@ -452,8 +480,8 @@ class MockApiAdapter implements HttpClientAdapter {
     List<Map<String, dynamic>> list = [];
     try {
       final page = await _fresh('conversations/messages/$id.json') as Map<String, dynamic>;
-      // The stored files predate the client id of a send (BC-068): theirs is null.
-      list = [for (final m in (page['messages'] as List).cast<Map<String, dynamic>>()) {'clientId': null, ...m}];
+      // The stored files predate the client id of a send (BC-068) and the file facts (BC-069): theirs are null.
+      list = [for (final m in (page['messages'] as List).cast<Map<String, dynamic>>()) {'clientId': null, ...noMediaFacts, ...m}];
     } catch (_) {
       // A conversation without a messages file starts empty.
     }
@@ -484,6 +512,7 @@ class MockApiAdapter implements HttpClientAdapter {
       'type': type,
       'body': body,
       'mediaUrl': null,
+      ...noMediaFacts,
       'status': sender == 'customer' ? null : 'sent',
       'timestamp': now,
       'replyToWamid': null,
@@ -521,6 +550,16 @@ class MockApiAdapter implements HttpClientAdapter {
   @override
   void close({bool force = false}) {}
 }
+
+/// The file fields of a message that has no file (BC-069).
+const Map<String, Object?> noMediaFacts = {
+  'mediaDownloadUrl': null,
+  'mediaMime': null,
+  'mediaName': null,
+  'mediaBytes': null,
+  'mediaWidth': null,
+  'mediaHeight': null,
+};
 
 class _Route {
   _Route({required this.method, required this.pattern, required this.status, required this.category, this.file, this.handler});

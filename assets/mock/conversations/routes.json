@@ -22,6 +22,12 @@
   },
   {
     "method": "POST",
+    "path": "/v1/conversations/{id}/attachments",
+    "status": 201,
+    "handler": "chats.attach"
+  },
+  {
+    "method": "POST",
     "path": "/v1/conversations/{id}/seen",
     "handler": "chats.seen"
   },

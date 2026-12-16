@@ -180,7 +180,8 @@ class DaySeparator extends StatelessWidget {
   }
 }
 
-/// Message input: attach, text, send. Send is active once there is text.
+/// Message input: attach, text, send. Send is active once there is text, or once files wait to be sent
+/// ([hasAttachments], shown above the bar in an [AttachmentTray]).
 class ComposerBar extends StatefulWidget {
   const ComposerBar({
     super.key,
@@ -188,12 +189,14 @@ class ComposerBar extends StatefulWidget {
     this.onAttach,
     this.hint = 'כתבו הודעה…',
     this.enabled = true,
+    this.hasAttachments = false,
   });
 
   final ValueChanged<String> onSend;
   final VoidCallback? onAttach;
   final String hint;
   final bool enabled;
+  final bool hasAttachments;
 
   @override
   State<ComposerBar> createState() => _ComposerBarState();
@@ -203,6 +206,7 @@ class _ComposerBarState extends State<ComposerBar> {
   final TextEditingController _controller = TextEditingController();
 
   bool get _hasText => _controller.text.trim().isNotEmpty;
+  bool get _ready => _hasText || widget.hasAttachments;
 
   @override
   void dispose() {
@@ -211,7 +215,7 @@ class _ComposerBarState extends State<ComposerBar> {
   }
 
   void _send() {
-    if (!_hasText) return;
+    if (!_ready) return;
     widget.onSend(_controller.text.trim());
     _controller.clear();
     setState(() {});
@@ -220,11 +224,12 @@ class _ComposerBarState extends State<ComposerBar> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final canSend = widget.enabled && _hasText;
+    final canSend = widget.enabled && _ready;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.bgSurface,
-        border: Border(top: BorderSide(color: c.borderDefault)),
+        // With a tray above, the bar continues it instead of drawing a line under it.
+        border: Border(top: BorderSide(color: widget.hasAttachments ? c.bgSurface : c.borderDefault)),
       ),
       child: SafeArea(
         top: false,
@@ -233,7 +238,11 @@ class _ComposerBarState extends State<ComposerBar> {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              AppIconButton(icon: AppIcons.paperclip, onPressed: widget.onAttach, semanticLabel: 'צירוף קובץ'),
+              AppIconButton(
+                icon: AppIcons.paperclip,
+                onPressed: widget.enabled ? widget.onAttach : null,
+                semanticLabel: 'צירוף קובץ',
+              ),
               const SizedBox(width: Space.sm),
               Expanded(
                 child: Container(
@@ -249,7 +258,11 @@ class _ComposerBarState extends State<ComposerBar> {
                     onChanged: (_) => setState(() {}),
                     cursorColor: c.borderFocus,
                     style: AppText.bodyMedium.copyWith(color: c.textPrimary),
-                    decoration: bareInputDecoration(widget.hint, c.textTertiary, AppText.bodyMedium),
+                    decoration: bareInputDecoration(
+                      widget.hasAttachments ? 'הוסיפו כיתוב…' : widget.hint,
+                      c.textTertiary,
+                      AppText.bodyMedium,
+                    ),
                   ),
                 ),
               ),

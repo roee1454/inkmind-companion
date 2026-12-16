@@ -9,6 +9,7 @@ import '../data/bot_card_models.dart';
 import '../data/bot_cards_repository.dart';
 import '../logic/bot_card_format.dart';
 import '../state/bot_cards_state.dart';
+import '../widgets/card_references.dart';
 
 /// Says what happened. The card that was decided leaves the list and takes its own context with it, so the message is
 /// shown by the page, which stays.
@@ -137,6 +138,10 @@ class _EstimateSheetState extends ConsumerState<EstimateSheet> {
           if (_error != null) ...[AppBanner(message: _error!, tone: FeedbackTone.danger), const SizedBox(height: Space.lg)],
           if (d?.description != null) ...[
             Text(d!.description!, style: AppText.bodyMedium.copyWith(color: c.textPrimary)),
+            const SizedBox(height: Space.lg),
+          ],
+          if (widget.card.referenceImages.isNotEmpty) ...[
+            CardReferences(card: widget.card),
             const SizedBox(height: Space.lg),
           ],
           const SheetLabel('טווח מחירים'),

@@ -164,6 +164,8 @@ accountInactive(r'account_inactive'),
 alreadyBootstrapped(r'already_bootstrapped'),
 @JsonValue(r'appointment_not_found')
 appointmentNotFound(r'appointment_not_found'),
+@JsonValue(r'attachment_too_large')
+attachmentTooLarge(r'attachment_too_large'),
 @JsonValue(r'closure_not_found')
 closureNotFound(r'closure_not_found'),
 @JsonValue(r'completion_requires_final_price')
