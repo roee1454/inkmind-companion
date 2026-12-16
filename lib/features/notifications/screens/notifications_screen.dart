@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/routing/back_navigation.dart' show moreBack;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -181,6 +182,7 @@ class NotificationsScreen extends ConsumerWidget {
       body: Column(
         children: [
           AppTopBar(
+            onBack: moreBack(context),
             title: 'התראות',
             maxWidth: 760,
             notice: (state?.offline ?? false) ? OfflineBar(onRetry: controller.refresh) : null,

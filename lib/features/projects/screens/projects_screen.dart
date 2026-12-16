@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/routing/back_navigation.dart' show moreBack;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -198,6 +199,7 @@ class _ListPane extends ConsumerWidget {
     return Column(
       children: [
         AppTopBar(
+            onBack: moreBack(context),
             title: 'פרויקטים',
           notice: offline
               ? Container(

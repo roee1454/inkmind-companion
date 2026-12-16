@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/routing/back_navigation.dart' show moreBack;
+import '../../../core/routing/route_guard.dart' show Paths;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
@@ -21,7 +23,8 @@ class ClosuresScreen extends ConsumerWidget {
     return SettingsPageFrame(
       title: 'ימי סגירה',
       // A page of the navigation, like the others: no back button; the system back goes to the landing page.
-      showBack: false,
+      showBack: moreBack(context) != null,
+      backTo: Paths.landing,
       actions: [
         if (admin) ...[
           AppIconButton(

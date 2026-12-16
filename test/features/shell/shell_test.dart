@@ -52,10 +52,10 @@ Finder page(Destination d) => switch (d.path) {
 
 void main() {
   group('the destination list', () {
-    test('has unique paths, four tabs and the rest under More', () {
+    test('has unique paths, two tabs and the rest under More', () {
       expect({for (final d in destinations) d.path}, hasLength(destinations.length));
-      expect(tabDestinations.map((d) => d.label), ['שיחות', 'יומן', 'לקוחות', 'התראות']);
-      expect(moreDestinations, hasLength(destinations.length - 4));
+      expect(tabDestinations.map((d) => d.label), ['שיחות', 'יומן']);
+      expect(moreDestinations, hasLength(destinations.length - 2));
     });
 
     test('a path under a destination belongs to it', () {
@@ -67,10 +67,10 @@ void main() {
   });
 
   group('phone', () {
-    testWidgets('shows the four tabs and More, conversations selected', (tester) async {
+    testWidgets('shows the two tabs and More, conversations selected', (tester) async {
       await signedIn(tester);
       final nav = tester.widget<AppBottomNav>(find.byType(AppBottomNav));
-      expect(nav.items.map((i) => i.label), ['שיחות', 'יומן', 'לקוחות', 'התראות', 'עוד']);
+      expect(nav.items.map((i) => i.label), ['שיחות', 'יומן', 'עוד']);
       expect(nav.index, 0);
       expect(find.byType(SideNavigation), findsNothing);
     });
@@ -93,7 +93,8 @@ void main() {
       await tester.tap(find.text('תשלומים'));
       await settle(tester);
       expect(app.location, '/payments');
-      expect(tester.widget<AppBottomNav>(find.byType(AppBottomNav)).index, 4);
+      expect(find.byType(AppBottomNav), findsNothing, reason: 'a page under More stands alone');
+      expect(find.bySemanticsLabel('חזרה'), findsOneWidget);
     });
   });
 
@@ -139,8 +140,8 @@ void main() {
       await tester.tap(find.bySemanticsLabel('חזרה'));
       await settle(tester);
       expect(app.location, '/settings');
-      expect(find.bySemanticsLabel('חזרה'), findsNothing, reason: 'the list itself is a page of the navigation');
-      expect(find.byType(AppBottomNav), findsOneWidget);
+      expect(find.bySemanticsLabel('חזרה'), findsOneWidget, reason: 'the list is a page under More: back arrow, no bar');
+      expect(find.byType(AppBottomNav), findsNothing);
     });
   });
 

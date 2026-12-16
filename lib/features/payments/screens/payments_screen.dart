@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/routing/back_navigation.dart' show moreBack;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
@@ -157,6 +158,7 @@ class _ListPane extends ConsumerWidget {
     return Column(
       children: [
         AppTopBar(
+            onBack: moreBack(context),
             title: 'תשלומים',
           notice: (state?.offline ?? false) ? const PaymentsOfflineBanner() : null,
           index: tab,

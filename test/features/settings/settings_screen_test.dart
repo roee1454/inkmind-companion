@@ -75,8 +75,8 @@ void main() {
         expect(title.dx, greaterThan(chevron.dx));
         expect(
           find.byIcon(AppIcons.back),
-          findsNothing,
-          reason: 'back arrows live on sub-pages only',
+          findsOneWidget,
+          reason: 'a page under More has a back arrow',
         );
       },
     );

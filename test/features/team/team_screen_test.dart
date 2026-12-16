@@ -47,7 +47,7 @@ void main() {
       expect(avatar.dx, greaterThan(name.dx));
       expect(name.dx, greaterThan(badge.dx));
       expect(badge.dx, greaterThan(chevron.dx), reason: 'the forward chevron closes the row on the left');
-      expect(find.byIcon(AppIcons.back), findsNothing);
+      expect(find.byIcon(AppIcons.back), findsOneWidget, reason: 'a page under More has a back arrow');
       expect(AppIcons.forward.matchTextDirection, isTrue, reason: 'the glyph flips itself, so in Hebrew it points left');
     });
 

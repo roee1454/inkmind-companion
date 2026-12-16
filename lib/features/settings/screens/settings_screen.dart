@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/routing/back_navigation.dart' show moreBack;
+import '../../../core/routing/route_guard.dart' show Paths;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,7 +53,8 @@ class SettingsScreen extends ConsumerWidget {
 
     return SettingsPageFrame(
       title: 'הגדרות',
-      showBack: false,
+      showBack: moreBack(context) != null,
+      backTo: Paths.landing,
       actions: const [_ThemeQuickToggle()],
       body: RefreshIndicator(
         onRefresh: () async {
