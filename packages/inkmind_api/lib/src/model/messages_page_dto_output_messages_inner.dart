@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:inkmind_api/src/model/message_dto_output_audio.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'messages_page_dto_output_messages_inner.g.dart';
@@ -33,6 +34,8 @@ class MessagesPageDtoOutputMessagesInner {
     required  this.body,
 
     required  this.mediaUrl,
+
+    required  this.audio,
 
     required  this.status,
 
@@ -149,6 +152,18 @@ class MessagesPageDtoOutputMessagesInner {
 
 
   final String? mediaUrl;
+
+
+
+  @JsonKey(
+    
+    name: r'audio',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final MessageDtoOutputAudio? audio;
 
 
 
@@ -274,6 +289,7 @@ class MessagesPageDtoOutputMessagesInner {
       other.type == type &&
       other.body == body &&
       other.mediaUrl == mediaUrl &&
+      other.audio == audio &&
       other.status == status &&
       other.timestamp == timestamp &&
       other.replyToWamid == replyToWamid &&
@@ -294,6 +310,7 @@ class MessagesPageDtoOutputMessagesInner {
         type.hashCode +
         body.hashCode +
         (mediaUrl == null ? 0 : mediaUrl.hashCode) +
+        (audio == null ? 0 : audio.hashCode) +
         (status == null ? 0 : status.hashCode) +
         timestamp.hashCode +
         (replyToWamid == null ? 0 : replyToWamid.hashCode) +

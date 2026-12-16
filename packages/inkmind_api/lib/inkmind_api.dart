@@ -114,6 +114,7 @@ export 'package:inkmind_api/src/model/invite_verify_result_dto_output.dart';
 export 'package:inkmind_api/src/model/invite_verify_result_dto_output_staff.dart';
 export 'package:inkmind_api/src/model/mark_lost_dto.dart';
 export 'package:inkmind_api/src/model/message_dto_output.dart';
+export 'package:inkmind_api/src/model/message_dto_output_audio.dart';
 export 'package:inkmind_api/src/model/messages_page_dto_output.dart';
 export 'package:inkmind_api/src/model/messages_page_dto_output_messages_inner.dart';
 export 'package:inkmind_api/src/model/moved_appointment_dto_output.dart';

@@ -107,6 +107,7 @@ Class | Method | HTTP request | Description
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerTakeOver**](doc/ConversationActionsApi.md#conversationactionscontrollertakeover) | **POST** /v1/conversations/{id}/take-over | Silence the bot without sending a message
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerTemplate**](doc/ConversationActionsApi.md#conversationactionscontrollertemplate) | **POST** /v1/conversations/{id}/template | Send an approved WhatsApp template to the conversation
 [*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**conversationActionsControllerUnblock**](doc/ConversationActionsApi.md#conversationactionscontrollerunblock) | **POST** /v1/conversations/{id}/unblock | Unblock the customer: the bot answers their next message (B-60)
+[*ConversationActionsApi*](doc/ConversationActionsApi.md) | [**voiceNotesControllerSend**](doc/ConversationActionsApi.md#voicenotescontrollersend) | **POST** /v1/conversations/{id}/voice-notes | Send a staff voice note and take the conversation over
 [*ConversationsApi*](doc/ConversationsApi.md) | [**conversationControlControllerSetBotLevel**](doc/ConversationsApi.md#conversationcontrolcontrollersetbotlevel) | **PUT** /v1/conversations/{id}/bot-level | Set this conversation&#39;s bot level, or null to follow the studio (new engine)
 [*ConversationsApi*](doc/ConversationsApi.md) | [**conversationControlControllerSetLanguage**](doc/ConversationsApi.md#conversationcontrolcontrollersetlanguage) | **PUT** /v1/conversations/{id}/language | Set the language the bot writes to this customer in (Hebrew or English); a later customer message in the other language changes it again
 [*ConversationsApi*](doc/ConversationsApi.md) | [**conversationsControllerList**](doc/ConversationsApi.md#conversationscontrollerlist) | **GET** /v1/conversations | 
@@ -270,6 +271,7 @@ Class | Method | HTTP request | Description
  - [InviteVerifyResultDtoOutputStaff](doc/InviteVerifyResultDtoOutputStaff.md)
  - [MarkLostDto](doc/MarkLostDto.md)
  - [MessageDtoOutput](doc/MessageDtoOutput.md)
+ - [MessageDtoOutputAudio](doc/MessageDtoOutputAudio.md)
  - [MessagesPageDtoOutput](doc/MessagesPageDtoOutput.md)
  - [MessagesPageDtoOutputMessagesInner](doc/MessagesPageDtoOutputMessagesInner.md)
  - [MovedAppointmentDtoOutput](doc/MovedAppointmentDtoOutput.md)
