@@ -2,6 +2,7 @@ import '../../support/finders.dart';
 
 import 'dart:async';
 
+import 'package:companion/core/auth/passkeys/passkey_service.dart';
 import 'package:companion/core/auth/session.dart';
 import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/core/platform/notification_permission.dart';
@@ -24,6 +25,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fakes.dart';
+import '../../support/passkey_fakes.dart';
 
 const _plainPolicy = StudioPolicy(
   paymentInstructions: 'ביט: 050-1234567',
@@ -644,6 +646,7 @@ Future<SettingsHarness> pumpSettings(
   bool settle = true,
   NotificationPermissionService? notifications,
   FakeDevTools? devTools,
+  FakePasskeys? passkeys,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -655,6 +658,8 @@ Future<SettingsHarness> pumpSettings(
       settingsViewerProvider.overrideWithValue(viewerOf(role: role)),
       devToolsRepositoryProvider.overrideWithValue(devTools ?? FakeDevTools()),
       urlOpenerProvider.overrideWithValue(opener),
+      passkeyPlatformProvider.overrideWithValue(passkeys ?? FakePasskeys(supported: false)),
+      passkeyRepositoryProvider.overrideWithValue(passkeys ?? FakePasskeys(supported: false)),
       if (notifications != null)
         notificationPermissionServiceProvider.overrideWithValue(notifications),
     ],

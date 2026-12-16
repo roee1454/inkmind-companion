@@ -13,10 +13,11 @@ import 'screens/closures_screen.dart';
 import 'screens/customer_bot_screen.dart';
 import 'screens/customer_tracking_screen.dart';
 import 'screens/faq_screen.dart';
-import 'screens/notifications_settings_screen.dart';
+import 'screens/permissions_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/studio_screen.dart';
 import 'screens/whatsapp_screen.dart';
+import 'settings_paths.dart';
 
 /// `/settings` and the pages under it. The list is a page of the navigation (the bottom bar stays, "More" selected); every
 /// page opened from it has a back arrow and opens over the whole screen, without the bar ([rootKey]).
@@ -49,10 +50,11 @@ GoRoute settingsRoute(GlobalKey<NavigatorState> rootKey) => GoRoute(
       ],
     ),
     GoRoute(
-      path: 'notifications',
+      path: 'permissions',
       parentNavigatorKey: rootKey,
-      builder: (_, _) => const NotificationsSettingsScreen(),
+      builder: (_, _) => const PermissionsScreen(),
     ),
+    GoRoute(path: 'notifications', redirect: (_, _) => SettingsPaths.permissions),
     GoRoute(path: 'ai', parentNavigatorKey: rootKey, builder: (_, _) => const AiConnectionsScreen()),
   ],
 );

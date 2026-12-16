@@ -5,6 +5,7 @@ import '../api/api_providers.dart';
 import '../api/session_tokens.dart';
 import '../errors/app_error.dart';
 import 'auth_repository.dart';
+import 'passkeys/passkey_service.dart';
 import 'session.dart';
 import 'token_store.dart';
 
@@ -60,6 +61,9 @@ class SessionController extends Notifier<SessionState> {
 
   Future<void> signInWithCode({required String email, required String code}) async =>
       adopt(await _auth.verifyCode(email: email, code: code));
+
+  /// Signs in with a passkey (Face ID, a fingerprint or the screen lock). Throws when the person cancels.
+  Future<void> signInWithPasskey() async => adopt(await ref.read(passkeyServiceProvider).signIn());
 
   /// Takes a session another flow produced (first-owner setup, invite acceptance).
   Future<void> adopt(AuthSession session) async {

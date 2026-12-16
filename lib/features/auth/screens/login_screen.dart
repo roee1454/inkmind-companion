@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/auth/passkeys/passkey_service.dart';
 import '../../../core/auth/session.dart';
+import '../../settings/widgets/biometric_permission_card.dart' show biometricName;
 import '../../../core/auth/session_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
@@ -125,6 +127,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ],
       actions: [
         AppButton(label: busy ? 'שולחים…' : 'שליחת קוד', expand: true, loading: busy, onPressed: busy ? null : _sendCode),
+        if (ref.watch(passkeySupportedProvider).value == true)
+          AppButton(
+            label: 'כניסה עם ${biometricName()}',
+            icon: AppIcons.fingerprint,
+            style: AppButtonStyle.tertiary,
+            expand: true,
+            onPressed: busy ? null : notifier.signInWithPasskey,
+          ),
         const MockPresetPicker(),
       ],
     );

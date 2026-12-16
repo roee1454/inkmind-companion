@@ -20,6 +20,9 @@ abstract final class SettingsPaths {
 
   /// One step of the customer's way through the bot, 1 to 7.
   static String botStep(int n) => '$customerBot/step/$n';
+  static const permissions = '${Paths.settings}/permissions';
+
+  /// The old address of the notifications page; it opens [permissions].
   static const notifications = '${Paths.settings}/notifications';
   static const ai = '${Paths.settings}/ai';
 
@@ -34,6 +37,7 @@ abstract final class SettingsPaths {
     botStaff,
     botMessages,
     botFaq,
+    permissions,
     notifications,
     ai,
   ];
