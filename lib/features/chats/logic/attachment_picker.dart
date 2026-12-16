@@ -3,56 +3,48 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 
 import '../data/chat_models.dart';
-
-/// Where staff pick what to send.
-enum AttachmentSource { photos, camera, files }
+import 'shrink/picture_shrink_io.dart' if (dart.library.js_interop) 'shrink/picture_shrink_web.dart';
 
 /// The largest file the server sends (BC-069); a bigger one is refused here, before it uploads.
 const attachmentMaxBytes = 25 * 1024 * 1024;
 
 /// Photos are scaled to at most this many pixels on the long side and saved as JPEG at [_quality]: sharp enough to
 /// zoom into on a phone, and small enough (about 1 MB) to go to WhatsApp as a picture rather than a file.
-const _maxSide = 2560.0;
+const _maxSide = 2560;
 const _quality = 85;
 
 /// Opens the system picker. A seam, so widget tests pick without a platform.
 abstract interface class AttachmentPicker {
   /// The files picked, in order; empty when the person cancelled.
-  Future<List<PickedAttachment>> pick(AttachmentSource source);
+  Future<List<PickedAttachment>> pick();
 }
 
+/// The phone's own picker, with no menu of ours before it: on an iPhone it offers the photo library, the camera and
+/// files by itself, and Android opens its file picker with the gallery in it (owner, 2026-12-16).
 class SystemAttachmentPicker implements AttachmentPicker {
   const SystemAttachmentPicker();
 
   @override
-  Future<List<PickedAttachment>> pick(AttachmentSource source) async {
-    switch (source) {
-      case AttachmentSource.photos:
-        final files = await ImagePicker().pickMultiImage(maxWidth: _maxSide, maxHeight: _maxSide, imageQuality: _quality, limit: 10);
-        return [for (final f in files) await _fromXFile(f)];
-      case AttachmentSource.camera:
-        final f = await ImagePicker().pickImage(source: ImageSource.camera, maxWidth: _maxSide, maxHeight: _maxSide, imageQuality: _quality);
-        return f == null ? const [] : [await _fromXFile(f)];
-      case AttachmentSource.files:
-        final files = await FilePicker.pickFiles();
-        return [
-          for (final f in files)
-            await _describe((await f.readAsBytes()), f.name, null),
-        ];
-    }
+  Future<List<PickedAttachment>> pick() async {
+    final files = await FilePicker.pickFiles(compressionQuality: _quality);
+    return [for (final f in files) await _describe(await f.readAsBytes(), f.name)];
   }
-
-  Future<PickedAttachment> _fromXFile(XFile f) async => _describe(await f.readAsBytes(), f.name, f.mimeType);
 }
 
 /// A picked file with its content type, from its first bytes where they tell, else from its name; a picture also gets
 /// its width and height, so its bubble has the right shape while it uploads.
-Future<PickedAttachment> _describe(List<int> raw, String name, String? mime) async {
-  final bytes = raw is Uint8List ? raw : Uint8List.fromList(raw);
-  final type = sniffMime(bytes) ?? mime ?? mimeOfName(name);
+Future<PickedAttachment> _describe(List<int> raw, String name) async {
+  var bytes = raw is Uint8List ? raw : Uint8List.fromList(raw);
+  var type = sniffMime(bytes) ?? mimeOfName(name);
+  if (type.startsWith('image/') && type != 'image/gif') {
+    final smaller = await shrinkPicture(bytes, type, maxSide: _maxSide, quality: _quality / 100);
+    if (smaller != null) {
+      bytes = smaller;
+      type = 'image/jpeg';
+    }
+  }
   int? width, height;
   if (type == 'image/jpeg' || type == 'image/png' || type == 'image/gif' || type == 'image/webp') {
     try {

@@ -27,23 +27,13 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
 
   void _toast(String message) => AppToast.show(context, message, tone: FeedbackTone.danger);
 
-  Future<void> _attach() => showAppActionSheet(
-    context,
-    entries: [
-      AppMenuEntry(label: 'תמונות', icon: AppIcons.image, onSelected: () => _pick(AttachmentSource.photos)),
-      AppMenuEntry(label: 'צילום', icon: AppIcons.camera, onSelected: () => _pick(AttachmentSource.camera)),
-      AppMenuEntry(label: 'קובץ', icon: AppIcons.file, onSelected: () => _pick(AttachmentSource.files)),
-    ],
-  );
-
-  Future<void> _pick(AttachmentSource source) async {
+  /// The paperclip opens the phone's own picker straight away; it already offers photos, camera and files.
+  Future<void> _attach() async {
     final List<PickedAttachment> picked;
     try {
-      picked = await ref.read(attachmentPickerProvider).pick(source);
+      picked = await ref.read(attachmentPickerProvider).pick();
     } on PlatformException {
-      if (mounted) {
-        _toast(source == AttachmentSource.camera ? 'אין גישה למצלמה. אפשר לאשר אותה בהגדרות.' : 'אין גישה לקבצים. אפשר לאשר אותה בהגדרות.');
-      }
+      if (mounted) _toast('אין גישה לקבצים. אפשר לאשר אותה בהגדרות.');
       return;
     }
     if (!mounted || picked.isEmpty) return;
