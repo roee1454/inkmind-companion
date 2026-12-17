@@ -161,7 +161,7 @@ class CalendarView extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
           child: IntegrationCard(
             brandAsset: 'assets/brands/google_calendar.svg',
-            title: 'יומן גוגל',
+            title: 'היומן שלי',
             description: description,
             detail: status == IntegrationStatus.connected && email != null
                 ? LtrText(
