@@ -39,7 +39,7 @@ class MockPresetPicker extends ConsumerWidget {
         label: 'נתוני דמו: $id',
         style: AppButtonStyle.tertiary,
         size: AppButtonSize.small,
-        onPressed: () => showModalBottomSheet<void>(
+        onPressed: () => showAdaptiveSheet<void>(
           context: context,
           isScrollControlled: true,
           builder: (_) => _PresetSheet(selected: id),

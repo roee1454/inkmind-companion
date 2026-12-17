@@ -140,6 +140,49 @@ const double kSheetMaxHeightFactor = 0.85;
 BoxConstraints sheetConstraints(BuildContext context) =>
     BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor);
 
+/// A bottom sheet on a phone; on a computer the same content opens as a dialog in the middle of the window, which fades
+/// in, because a panel rising from the bottom edge of a wide window is a phone's movement, not the web's.
+Future<T?> showAdaptiveSheet<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool useRootNavigator = false,
+  bool isScrollControlled = false,
+  bool useSafeArea = false,
+  BoxConstraints? constraints,
+  Color? backgroundColor,
+}) {
+  if (!AppMotion.isWide(context)) {
+    return showModalBottomSheet<T>(
+      context: context,
+      useRootNavigator: useRootNavigator,
+      isScrollControlled: isScrollControlled,
+      useSafeArea: useSafeArea,
+      constraints: constraints,
+      backgroundColor: backgroundColor,
+      builder: builder,
+    );
+  }
+  final c = context.colors;
+  final maxHeight = MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor;
+  return showDialog<T>(
+    context: context,
+    useRootNavigator: useRootNavigator,
+    barrierColor: c.bgOverlay,
+    builder: (dialogContext) => Dialog(
+      backgroundColor: backgroundColor ?? c.bgSurface,
+      surfaceTintColor: Colors.transparent,
+      insetPadding: const EdgeInsets.all(Space.xl),
+      shape: RoundedRectangleBorder(borderRadius: Radii.circular(Radii.xl)),
+      clipBehavior: Clip.antiAlias,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: 560, maxHeight: maxHeight),
+        // The sheets' content leaves room for a drag handle at the top; a dialog has none.
+        child: Padding(padding: const EdgeInsets.only(top: Space.md), child: builder(dialogContext)),
+      ),
+    ),
+  );
+}
+
 /// [title] may be null for a sheet that needs no header (just the drag handle and the body).
 Future<T?> showAppSheet<T>(
   BuildContext context, {
@@ -149,7 +192,7 @@ Future<T?> showAppSheet<T>(
   Widget? footer,
 }) {
   final c = context.colors;
-  return showModalBottomSheet<T>(
+  return showAdaptiveSheet<T>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,

@@ -323,7 +323,7 @@ Future<T?> showAppPickerSheet<T>(
   String confirmLabel = 'אישור',
   String cancelLabel = 'ביטול',
 }) {
-  return showModalBottomSheet<T>(
+  return showAdaptiveSheet<T>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
