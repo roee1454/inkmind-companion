@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -223,9 +224,11 @@ enum IntegrationStatus { notConnected, waiting, connected, failed }
 class IntegrationCard extends StatelessWidget {
   const IntegrationCard({
     super.key,
-    required this.icon,
+    this.icon,
+    this.brandAsset,
     required this.title,
-    required this.description,
+    this.description,
+    this.detail,
     required this.status,
     this.benefits = const [],
     this.errorMessage,
@@ -233,9 +236,18 @@ class IntegrationCard extends StatelessWidget {
     this.showAction = true,
   });
 
-  final IconData icon;
+  /// A line icon on a tinted disc, for a service without a brand mark.
+  final IconData? icon;
+
+  /// The service's own logo (an SVG asset), shown at full colour on a plain tile.
+  final String? brandAsset;
   final String title;
-  final String description;
+
+  /// One quiet line under the title; left out when the title and status already say it.
+  final String? description;
+
+  /// Extra content under the title, e.g. the linked account.
+  final Widget? detail;
   final IntegrationStatus status;
 
   /// False for a service the app can only report on (WhatsApp is connected on the server): no connect or disconnect button.
@@ -276,19 +288,34 @@ class IntegrationCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-                child: Icon(icon, color: c.textBrand),
-              ),
+              if (brandAsset != null)
+                Container(
+                  width: 52,
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: c.bgSurface,
+                    borderRadius: Radii.circular(Radii.md),
+                    border: Border.all(color: c.borderDefault),
+                  ),
+                  child: SvgPicture.asset(brandAsset!, width: 32, height: 32, semanticsLabel: title),
+                )
+              else
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
+                  child: Icon(icon, color: c.textBrand),
+                ),
               const SizedBox(width: Space.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
-                    Text(description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    if (description != null)
+                      Text(description!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    if (detail != null) detail!,
                   ],
                 ),
               ),
