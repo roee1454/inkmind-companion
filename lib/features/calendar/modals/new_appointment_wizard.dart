@@ -149,7 +149,7 @@ class _NewState extends ConsumerState<NewAppointmentSheet> {
       footer: SheetActions(
         primaryLabel: last ? 'קביעת תור' : 'המשך',
         onPrimary: _busy ? null : (last ? () => _submit(conflict) : _next),
-        secondaryLabel: typing ? null : (_index == 0 ? 'ביטול' : 'חזרה'),
+        secondaryLabel: _index == 0 ? 'ביטול' : 'חזרה',
         onSecondary: () => _index == 0 ? Navigator.pop(context) : _go(_index - 1),
       ),
     );
