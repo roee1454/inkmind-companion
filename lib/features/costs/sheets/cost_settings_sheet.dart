@@ -1,0 +1,116 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/errors/app_error.dart';
+import '../../../core/forms/submit_state.dart';
+import '../../../theme/app_theme.dart';
+import '../../../ui/ui.dart';
+import '../../team/widgets/team_sheet.dart';
+import '../../settings/widgets/settings_frame.dart' show SwitchRow;
+import '../data/cost_models.dart';
+import '../logic/costs_format.dart';
+import '../state/costs_state.dart';
+
+Future<void> showCostSettingsSheet(BuildContext context, CostSettings current, String currency) =>
+    showTeamSheet<void>(context, (_) => CostSettingsSheet(current: current, currency: currency));
+
+/// The monthly ceilings of Claude and WhatsApp, the dollar's rate, and Groq's plan. A ceiling of 0 is none.
+class CostSettingsSheet extends ConsumerStatefulWidget {
+  const CostSettingsSheet({super.key, required this.current, required this.currency});
+
+  final CostSettings current;
+  final String currency;
+
+  @override
+  ConsumerState<CostSettingsSheet> createState() => _CostSettingsSheetState();
+}
+
+class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
+  late int? _claude = widget.current.claudeBudget == 0 ? null : widget.current.claudeBudget;
+  late int? _whatsapp = widget.current.whatsappBudget == 0 ? null : widget.current.whatsappBudget;
+  late final _rate = TextEditingController(text: _rateText(widget.current.usdRate));
+  late bool _groqPaid = widget.current.groqPaidPlan;
+  SubmitState _submit = const SubmitState();
+
+  static String _rateText(double r) => r.toStringAsFixed(4).replaceFirst(RegExp(r'\.?0+$'), '');
+
+  @override
+  void dispose() {
+    _rate.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final rate = double.tryParse(_rate.text.trim());
+    if (rate == null || rate <= 0) {
+      return setState(() => _submit = const SubmitState(fieldErrors: {'rate': 'נא להזין שער חיובי, למשל 3.6'}));
+    }
+    setState(() => _submit = const SubmitState(submitting: true));
+    try {
+      await ref
+          .read(costsProvider.notifier)
+          .saveSettings(CostSettings(claudeBudget: _claude ?? 0, whatsappBudget: _whatsapp ?? 0, usdRate: rate, groqPaidPlan: _groqPaid));
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      AppToast.show(context, 'התקציבים נשמרו');
+    } on AppError catch (e) {
+      if (mounted) setState(() => _submit = stateAfterFailure(e));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final busy = _submit.submitting;
+    final symbol = currencySymbol(widget.currency);
+    return TeamSheetFrame(
+      title: 'תקציבים ושער',
+      subtitle: 'הדף מתריע כשהחודש מתקרב לתקציב או צפוי לעבור אותו.',
+      onClose: () => Navigator.of(context).pop(),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.lg,
+        children: [
+          if (_submit.error != null) AppBanner(message: _submit.error!.message, tone: FeedbackTone.danger),
+          AppAmountField(
+            label: 'תקציב חודשי ל-Claude',
+            helper: 'ריק: בלי תקציב',
+            symbol: symbol,
+            value: _claude,
+            enabled: !busy,
+            onChanged: (v) => _claude = v,
+          ),
+          AppAmountField(
+            label: 'תקציב חודשי ל-WhatsApp',
+            helper: 'ריק: בלי תקציב',
+            symbol: symbol,
+            value: _whatsapp,
+            enabled: !busy,
+            onChanged: (v) => _whatsapp = v,
+          ),
+          AppTextField(
+            label: 'שער הדולר',
+            hint: '3.6',
+            helper: 'כמה $symbol הם דולר אחד. Anthropic מחייבת בדולרים.',
+            controller: _rate,
+            enabled: !busy,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            errorText: _submit.fieldErrors['rate'],
+            textInputAction: TextInputAction.done,
+          ),
+          SwitchRow(
+            title: 'Groq בתוכנית בתשלום',
+            description: 'כבוי: התמלול בתוכנית החינמית, והדף מראה את המגבלות שלה במקום מחיר.',
+            value: _groqPaid,
+            onChanged: busy ? null : (v) => setState(() => _groqPaid = v),
+          ),
+        ],
+      ),
+      footer: SheetActions(
+        primaryLabel: busy ? 'שומרים…' : 'שמירה',
+        onPrimary: busy ? null : _save,
+        secondaryLabel: 'ביטול',
+        onSecondary: busy ? null : () => Navigator.of(context).pop(),
+      ),
+    );
+  }
+}

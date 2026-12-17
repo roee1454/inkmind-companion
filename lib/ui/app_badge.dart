@@ -4,6 +4,15 @@ import '../theme/app_theme.dart';
 
 enum StatusTone { neutral, info, success, warning, danger }
 
+/// The background and the text colour of [tone], shared by every mark of a status (a badge, a tab's dot).
+(Color, Color) statusToneColors(AppColors c, StatusTone tone) => switch (tone) {
+  StatusTone.neutral => (c.bgSubtle, c.textSecondary),
+  StatusTone.info => (c.bgAccentSubtle, c.textLink),
+  StatusTone.success => (c.bgSuccessSubtle, c.textSuccess),
+  StatusTone.warning => (c.bgWarningSubtle, c.textWarning),
+  StatusTone.danger => (c.bgDangerSubtle, c.textDanger),
+};
+
 /// Small coloured pill with the state of something (appointment, payment).
 class StatusBadge extends StatelessWidget {
   const StatusBadge({super.key, required this.label, this.tone = StatusTone.neutral, this.dot = true});
@@ -15,13 +24,7 @@ class StatusBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final (Color bg, Color fg) = switch (tone) {
-      StatusTone.neutral => (c.bgSubtle, c.textSecondary),
-      StatusTone.info => (c.bgAccentSubtle, c.textLink),
-      StatusTone.success => (c.bgSuccessSubtle, c.textSuccess),
-      StatusTone.warning => (c.bgWarningSubtle, c.textWarning),
-      StatusTone.danger => (c.bgDangerSubtle, c.textDanger),
-    };
+    final (Color bg, Color fg) = statusToneColors(c, tone);
     return Container(
       height: 24,
       padding: const EdgeInsets.symmetric(horizontal: 10),

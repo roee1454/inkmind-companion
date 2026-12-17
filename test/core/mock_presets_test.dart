@@ -70,6 +70,10 @@ void main() {
         await c.api.getWhatsappApi().whatsAppDiagnosticsControllerErrorLog();
         await c.api.getSettingsApi().projectPolicyControllerGet();
         if (info.id != 'settings_problems') await c.api.getClosuresApi().closuresControllerHolidays();
+        final costs = c.api.getCostsApi();
+        await costs.costsControllerMonthly();
+        await costs.costsControllerMonthly(month: _monthKey(DateTime.now().month == 1 ? DateTime(DateTime.now().year - 1, 12) : DateTime(DateTime.now().year, DateTime.now().month - 1)));
+        await costs.costsControllerRefresh();
 
         final board = PipelineDtoOutput.fromJson(await getMap(c, '/v1/projects/pipeline'));
         for (final p in board.projects) {
@@ -90,6 +94,27 @@ void main() {
       }
     }
   }, timeout: const Timeout(Duration(minutes: 3)));
+
+  test('costs: the page opens on the current month, keeps saved budgets and refuses a month that has not begun', () async {
+    final c = await signedIn('standard');
+    final costs = c.api.getCostsApi();
+    final now = (await costs.costsControllerMonthly()).data!;
+    expect(now.month, _monthKey(DateTime.now()));
+    expect(now.today, DateTime.now().day);
+    expect(now.providers.map((p) => p.provider.value), ['claude', 'whatsapp', 'groq']);
+    for (final p in now.providers) {
+      expect(p.daily, hasLength(DateTime.now().day), reason: p.provider.value);
+    }
+    final saved = (await costs.costsControllerUpdateSettings(
+      costSettingsDto: CostSettingsDto(claudeBudget: 600, whatsappBudget: 0, usdRate: 3.7, groqPaidPlan: false),
+    )).data!;
+    expect(saved.claudeBudget, 600);
+    final after = (await costs.costsControllerMonthly()).data!;
+    expect(after.providers.firstWhere((p) => p.provider.value == 'whatsapp').budget, isNull);
+    expect(after.total.budget, 600);
+    final next = DateTime(DateTime.now().year, DateTime.now().month + 1);
+    await expectLater(costs.costsControllerMonthly(month: _monthKey(next)), throwsA(isA<DioException>()));
+  });
 
   test('the same preset always generates the same studio', () async {
     Future<List<String>> names() async {
@@ -316,3 +341,5 @@ void main() {
     expect(codes, [200, 200, 503, 200, 200, 503]);
   });
 }
+
+String _monthKey(DateTime d) => '${d.year}-${d.month.toString().padLeft(2, '0')}';

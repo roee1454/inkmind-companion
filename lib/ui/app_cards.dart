@@ -455,3 +455,36 @@ class DayHoursRow extends StatelessWidget {
     );
   }
 }
+
+/// A service's logo on a small bordered tile, in its own colours; [tint] colours a one-colour mark (Claude's).
+/// The marks are trademarks of their owners and only say which service a figure belongs to.
+class BrandTile extends StatelessWidget {
+  const BrandTile({super.key, required this.asset, required this.label, this.tint, this.size = 40});
+
+  final String asset;
+  final String label;
+  final Color? tint;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: c.bgSurface,
+        borderRadius: Radii.circular(Radii.sm),
+        border: Border.all(color: c.borderDefault),
+      ),
+      child: SvgPicture.asset(
+        asset,
+        width: size * 0.55,
+        height: size * 0.55,
+        semanticsLabel: label,
+        colorFilter: tint == null ? null : ColorFilter.mode(tint!, BlendMode.srcIn),
+      ),
+    );
+  }
+}

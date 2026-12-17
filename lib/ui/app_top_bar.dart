@@ -5,7 +5,7 @@ import 'app_badge.dart';
 import 'app_button.dart' show AppIconButton;
 import 'app_icons.dart';
 import 'app_menu.dart';
-import 'app_tabs.dart' show AppTabData;
+import 'app_tabs.dart' show AppTabData, TabToneDot;
 import 'app_text_field.dart' show AppSearchField;
 import 'pressable.dart';
 
@@ -220,6 +220,7 @@ class _Tab extends StatelessWidget {
           children: [
             Flexible(child: Text(data.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: selected ? c.textBrand : c.textSecondary))),
             if (data.count != null) ...[const SizedBox(width: 4), CountBadge(data.count!)],
+            if (data.tone != null) ...[const SizedBox(width: 6), TabToneDot(data.tone!)],
           ],
         ),
       ),
@@ -238,30 +239,13 @@ class _FilterMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final current = tabs[index];
-    return AppMenuButton(
+    return AppMenuPill(
+      label: _text(current),
+      semanticLabel: 'סינון: ${current.label}',
       entries: [
         for (var i = 0; i < tabs.length; i++) AppMenuEntry(label: _text(tabs[i]), onSelected: () => onChanged(i), icon: i == index ? AppIcons.check : null),
       ],
-      builder: (context, toggle) => Pressable(
-        onTap: toggle,
-        borderRadius: Radii.full,
-        semanticLabel: 'סינון: ${current.label}',
-        builder: (_, _) => Container(
-          height: 34,
-          padding: const EdgeInsetsDirectional.only(start: Space.md, end: Space.sm),
-          decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.full)),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(child: Text(_text(current), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textBrand))),
-              const SizedBox(width: 2),
-              Icon(AppIcons.chevronDown, size: 18, color: c.textBrand),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

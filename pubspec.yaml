@@ -107,6 +107,7 @@ flutter:
     - assets/mock/projects/
     - assets/mock/notifications/
     - assets/mock/setup/
+    - assets/mock/costs/
     - assets/mock/presets/
     - assets/brands/
 

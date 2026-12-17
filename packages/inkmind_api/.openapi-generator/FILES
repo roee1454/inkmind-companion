@@ -12,6 +12,7 @@ lib/src/api/bot_cards_api.dart
 lib/src/api/closures_api.dart
 lib/src/api/conversation_actions_api.dart
 lib/src/api/conversations_api.dart
+lib/src/api/costs_api.dart
 lib/src/api/customers_api.dart
 lib/src/api/dev_tools_api.dart
 lib/src/api/devices_api.dart
@@ -83,6 +84,16 @@ lib/src/model/connection_status_dto_output.dart
 lib/src/model/conversation_dto_output.dart
 lib/src/model/conversation_language_dto.dart
 lib/src/model/conversation_language_dto_output.dart
+lib/src/model/cost_settings_dto.dart
+lib/src/model/cost_settings_dto_output.dart
+lib/src/model/costs_month_dto_output.dart
+lib/src/model/costs_month_dto_output_providers_inner.dart
+lib/src/model/costs_month_dto_output_providers_inner_allowances_inner.dart
+lib/src/model/costs_month_dto_output_providers_inner_daily_inner.dart
+lib/src/model/costs_month_dto_output_providers_inner_error.dart
+lib/src/model/costs_month_dto_output_providers_inner_lines_inner.dart
+lib/src/model/costs_month_dto_output_settings.dart
+lib/src/model/costs_month_dto_output_total.dart
 lib/src/model/create_access_token_dto.dart
 lib/src/model/create_appointment_dto.dart
 lib/src/model/create_closure_dto.dart

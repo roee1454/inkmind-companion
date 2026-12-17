@@ -123,6 +123,9 @@ Class | Method | HTTP request | Description
 [*ConversationsApi*](doc/ConversationsApi.md) | [**conversationsControllerSeen**](doc/ConversationsApi.md#conversationscontrollerseen) | **POST** /v1/conversations/{id}/seen | 
 [*ConversationsApi*](doc/ConversationsApi.md) | [**conversationsControllerUnseenCount**](doc/ConversationsApi.md#conversationscontrollerunseencount) | **GET** /v1/conversations/unseen-count | 
 [*ConversationsApi*](doc/ConversationsApi.md) | [**messageMediaControllerMedia**](doc/ConversationsApi.md#messagemediacontrollermedia) | **GET** /v1/messages/{id}/media | 
+[*CostsApi*](doc/CostsApi.md) | [**costsControllerMonthly**](doc/CostsApi.md#costscontrollermonthly) | **GET** /v1/costs/monthly | 
+[*CostsApi*](doc/CostsApi.md) | [**costsControllerRefresh**](doc/CostsApi.md#costscontrollerrefresh) | **POST** /v1/costs/refresh | 
+[*CostsApi*](doc/CostsApi.md) | [**costsControllerUpdateSettings**](doc/CostsApi.md#costscontrollerupdatesettings) | **PUT** /v1/costs/settings | 
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerCreate**](doc/CustomersApi.md#customerscontrollercreate) | **POST** /v1/customers | 
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerGet**](doc/CustomersApi.md#customerscontrollerget) | **GET** /v1/customers/{id} | 
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerList**](doc/CustomersApi.md#customerscontrollerlist) | **GET** /v1/customers | Customers the signed-in member may see (admins: all; artists: their own conversations and appointments)
@@ -246,6 +249,16 @@ Class | Method | HTTP request | Description
  - [ConversationDtoOutput](doc/ConversationDtoOutput.md)
  - [ConversationLanguageDto](doc/ConversationLanguageDto.md)
  - [ConversationLanguageDtoOutput](doc/ConversationLanguageDtoOutput.md)
+ - [CostSettingsDto](doc/CostSettingsDto.md)
+ - [CostSettingsDtoOutput](doc/CostSettingsDtoOutput.md)
+ - [CostsMonthDtoOutput](doc/CostsMonthDtoOutput.md)
+ - [CostsMonthDtoOutputProvidersInner](doc/CostsMonthDtoOutputProvidersInner.md)
+ - [CostsMonthDtoOutputProvidersInnerAllowancesInner](doc/CostsMonthDtoOutputProvidersInnerAllowancesInner.md)
+ - [CostsMonthDtoOutputProvidersInnerDailyInner](doc/CostsMonthDtoOutputProvidersInnerDailyInner.md)
+ - [CostsMonthDtoOutputProvidersInnerError](doc/CostsMonthDtoOutputProvidersInnerError.md)
+ - [CostsMonthDtoOutputProvidersInnerLinesInner](doc/CostsMonthDtoOutputProvidersInnerLinesInner.md)
+ - [CostsMonthDtoOutputSettings](doc/CostsMonthDtoOutputSettings.md)
+ - [CostsMonthDtoOutputTotal](doc/CostsMonthDtoOutputTotal.md)
  - [CreateAccessTokenDto](doc/CreateAccessTokenDto.md)
  - [CreateAppointmentDto](doc/CreateAppointmentDto.md)
  - [CreateClosureDto](doc/CreateClosureDto.md)

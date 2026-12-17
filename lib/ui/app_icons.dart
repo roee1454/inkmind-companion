@@ -67,6 +67,9 @@ abstract final class AppIcons {
   static const IconData userBlock = Icons.block_rounded;
   static const IconData users = Icons.group_outlined;
   static const IconData wallet = Icons.account_balance_wallet_outlined;
+  static const IconData receipt = Icons.receipt_long_outlined;
+  static const IconData trendUp = Icons.trending_up_rounded;
+  static const IconData trendDown = Icons.trending_down_rounded;
   static const IconData price = Icons.sell_outlined;
   static const IconData health = Icons.favorite_border_rounded;
   static const IconData deposit = Icons.currency_exchange_rounded;

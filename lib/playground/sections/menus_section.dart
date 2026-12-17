@@ -43,6 +43,20 @@ class _MenusSectionState extends State<MenusSection> {
           ),
         ),
         PlayDemo(
+          label: 'בורר בגלולה (למשל חודש)',
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppMenuPill(
+              label: 'דצמבר 2026',
+              semanticLabel: 'בחירת חודש',
+              entries: [
+                for (final m in const ['דצמבר 2026', 'נובמבר 2026', 'אוקטובר 2026'])
+                  AppMenuEntry(label: m, onSelected: () => setState(() => _last = m)),
+              ],
+            ),
+          ),
+        ),
+        PlayDemo(
           label: 'גיליון פעולות',
           child: AppButton(
             label: 'פתיחת גיליון פעולות',

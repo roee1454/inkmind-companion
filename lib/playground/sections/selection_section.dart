@@ -17,6 +17,7 @@ class _SelectionSectionState extends State<SelectionSection> {
   final Set<String> _chips = {'קעקוע קטן'};
   int _segment = 0;
   int _tab = 0;
+  int _toneTab = 1;
   int _nav = 1;
 
   @override
@@ -81,6 +82,19 @@ class _SelectionSectionState extends State<SelectionSection> {
             tabs: const [AppTabData('היום'), AppTabData('שבוע'), AppTabData('הודעות', count: 3)],
             index: _tab,
             onChanged: (i) => setState(() => _tab = i),
+          ),
+        ),
+        PlayDemo(
+          label: 'טאבים עם נקודת סטטוס',
+          child: AppTabs(
+            tabs: const [
+              AppTabData('סיכום'),
+              AppTabData('Claude', tone: StatusTone.warning),
+              AppTabData('WhatsApp', tone: StatusTone.danger),
+              AppTabData('Groq'),
+            ],
+            index: _toneTab,
+            onChanged: (i) => setState(() => _toneTab = i),
           ),
         ),
         PlayDemo(
