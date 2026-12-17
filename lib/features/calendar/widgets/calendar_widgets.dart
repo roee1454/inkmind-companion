@@ -193,9 +193,9 @@ class CalCompactTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => EventBlock(
     title: appt.forWhom,
     subtitle: appt.projectLine(ref.watch(projectTitlesProvider)[appt.projectId]),
-    time: appt.startText,
+    time: appt.plainRange,
     status: appt.status.eventStatus,
-    compact: true,
+    statusLabel: appt.status.label,
     onTap: onTap,
   );
 }
