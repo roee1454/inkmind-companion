@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_button.dart';
+import 'app_icons.dart';
 import 'app_overlays.dart';
 import 'pressable.dart';
 
@@ -166,44 +167,100 @@ class _AppMenuButtonState extends State<AppMenuButton> {
   }
 }
 
-/// Bottom sheet listing actions, with a close button pinned underneath.
+/// Bottom sheet listing actions: a title, one row per action (icon in a soft tile, label, chevron), a destructive action set
+/// apart at the end, and a close button pinned underneath.
 Future<void> showAppActionSheet(
   BuildContext context, {
   required List<AppMenuEntry> entries,
+  String? title,
+  String? subtitle,
   String closeLabel = 'סגירה',
 }) {
-  return showAdaptiveSheet<void>(
-    context: context,
-    useRootNavigator: true,
-    builder: (sheetContext) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final e in entries)
-            AppMenuItem(
-              entry: e,
-              height: 56,
-              onTap: () {
-                Navigator.of(sheetContext).pop();
-                e.onSelected();
-              },
-            ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.lg,
-              Space.sm,
-              Space.lg,
-              Space.lg,
-            ),
-            child: AppButton(
-              label: closeLabel,
-              style: AppButtonStyle.secondary,
-              expand: true,
-              onPressed: () => Navigator.of(sheetContext).pop(),
-            ),
-          ),
-        ],
+  return showAppSheet<void>(
+    context,
+    title: title,
+    subtitle: subtitle,
+    body: Builder(
+      builder: (sheetContext) {
+        final c = sheetContext.colors;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < entries.length; i++) ...[
+              if (entries[i].danger && i > 0)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                  child: Container(height: 1, color: c.borderDefault),
+                ),
+              _ActionRow(
+                entry: entries[i],
+                onTap: () {
+                  Navigator.of(sheetContext, rootNavigator: true).pop();
+                  entries[i].onSelected();
+                },
+              ),
+            ],
+          ],
+        );
+      },
+    ),
+    footer: Builder(
+      builder: (sheetContext) => AppButton(
+        label: closeLabel,
+        style: AppButtonStyle.secondary,
+        expand: true,
+        onPressed: () => Navigator.of(sheetContext, rootNavigator: true).pop(),
       ),
     ),
   );
+}
+
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({required this.entry, required this.onTap});
+
+  final AppMenuEntry entry;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final color = !entry.enabled
+        ? c.textDisabled
+        : entry.danger
+        ? c.textDanger
+        : c.textPrimary;
+    return Pressable(
+      onTap: entry.enabled ? onTap : null,
+      borderRadius: Radii.md,
+      semanticLabel: entry.label,
+      builder: (_, pressed) => Container(
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),
+        decoration: BoxDecoration(
+          color: pressed ? c.bgSubtle : Colors.transparent,
+          borderRadius: Radii.circular(Radii.md),
+        ),
+        child: Row(
+          children: [
+            if (entry.icon != null) ...[
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: entry.danger ? c.bgDangerSubtle : c.bgSubtle,
+                  borderRadius: Radii.circular(Radii.md),
+                ),
+                child: Icon(entry.icon, size: 22, color: entry.danger || !entry.enabled ? color : c.iconPrimary),
+              ),
+              const SizedBox(width: Space.md),
+            ],
+            Expanded(
+              child: Text(entry.label, style: AppText.bodyMedium.copyWith(color: color)),
+            ),
+            if (!entry.danger) Icon(AppIcons.forward, size: 20, color: c.iconSecondary),
+          ],
+        ),
+      ),
+    );
+  }
 }
