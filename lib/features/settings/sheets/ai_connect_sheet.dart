@@ -145,7 +145,7 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
 
 /// The text to paste, as it will run: left to right, selectable, never wrapped mid-word by the right-to-left page.
 class AiCommandBlock extends StatelessWidget {
-  const AiCommandBlock({required this.command});
+  const AiCommandBlock({super.key, required this.command});
 
   final String command;
 
@@ -176,7 +176,7 @@ class AiCommandBlock extends StatelessWidget {
 
 /// One numbered step of the instructions.
 class AiStepRow extends StatelessWidget {
-  const AiStepRow({required this.number, required this.text});
+  const AiStepRow({super.key, required this.number, required this.text});
 
   final int number;
   final String text;

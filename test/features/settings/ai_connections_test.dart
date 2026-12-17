@@ -92,8 +92,9 @@ void main() {
         FakeSettingsRepository(),
         at: SettingsPaths.ai,
       );
-      expect(find.text('Claude'), findsOneWidget);
-      expect(find.text('ChatGPT'), findsOneWidget);
+      // Claude and ChatGPT are offered twice: as a chat app and on the command line.
+      expect(find.text('Claude'), findsNWidgets(2));
+      expect(find.text('ChatGPT'), findsNWidgets(2));
       expect(find.text('Gemini'), findsOneWidget);
       expect(find.text('אחר'), findsOneWidget);
       expect(find.textContaining('עוד לא חיברתם עוזר'), findsOneWidget);
@@ -119,7 +120,7 @@ void main() {
           ),
         );
         await pumpSettings(tester, repo, at: SettingsPaths.ai);
-        await tester.tap(find.text('Claude'));
+        await tester.tap(find.text('Claude').last);
         await settleSettings(tester);
         await tester.tap(button('יצירת גישה'));
         await settleSettings(tester);
@@ -136,6 +137,18 @@ void main() {
         expect(copied, contains('Bearer ink_secret'));
       },
     );
+
+    testWidgets('a chat app is connected with an address, without making an access', (
+      tester,
+    ) async {
+      final repo = FakeSettingsRepository();
+      await pumpSettings(tester, repo, at: SettingsPaths.ai);
+      await tester.tap(find.text('Claude').first);
+      await settleSettings(tester);
+      expect(find.textContaining('/v1/mcp'), findsOneWidget);
+      expect(find.text('העתקת הכתובת'), findsOneWidget);
+      expect(repo.calls.where((c) => c.startsWith('createAccessToken')), isEmpty);
+    });
 
     testWidgets('a live access can be cut off after a confirmation', (
       tester,
