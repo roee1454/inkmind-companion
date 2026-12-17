@@ -129,8 +129,8 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
             ),
           ),
           for (final (i, step) in agent.steps.indexed)
-            _StepRow(number: i + 1, text: step),
-          _CommandBlock(command: command),
+            AiStepRow(number: i + 1, text: step),
+          AiCommandBlock(command: command),
         ],
       ),
       footer: SheetActions(
@@ -144,8 +144,8 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
 }
 
 /// The text to paste, as it will run: left to right, selectable, never wrapped mid-word by the right-to-left page.
-class _CommandBlock extends StatelessWidget {
-  const _CommandBlock({required this.command});
+class AiCommandBlock extends StatelessWidget {
+  const AiCommandBlock({required this.command});
 
   final String command;
 
@@ -175,8 +175,8 @@ class _CommandBlock extends StatelessWidget {
 }
 
 /// One numbered step of the instructions.
-class _StepRow extends StatelessWidget {
-  const _StepRow({required this.number, required this.text});
+class AiStepRow extends StatelessWidget {
+  const AiStepRow({required this.number, required this.text});
 
   final int number;
   final String text;

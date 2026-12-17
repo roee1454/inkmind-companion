@@ -8,6 +8,7 @@ import '../../../ui/ui.dart';
 import '../data/settings_models.dart';
 import '../logic/ai_agents.dart';
 import '../logic/settings_format.dart';
+import '../sheets/ai_chat_connect_sheet.dart';
 import '../sheets/ai_connect_sheet.dart';
 import '../state/settings_state.dart';
 import '../widgets/settings_frame.dart';
@@ -33,6 +34,7 @@ class AiConnectionsScreen extends ConsumerWidget {
                 child: AiConnectionsView(
                   tokens: tokens,
                   onConnect: (a) => showAiConnectSheet(context, a),
+                  onConnectChat: (a) => showAiChatConnectSheet(context, a),
                   onRevoke: (t) => _revoke(context, ref, t),
                 ),
               ),
@@ -74,12 +76,14 @@ class AiConnectionsView extends StatelessWidget {
     super.key,
     required this.tokens,
     required this.onConnect,
+    required this.onConnectChat,
     required this.onRevoke,
     this.now,
   });
 
   final List<AccessToken> tokens;
   final void Function(AiAgent agent) onConnect;
+  final void Function(AiAgent agent) onConnectChat;
   final void Function(AccessToken token) onRevoke;
 
   /// For tests; the clock otherwise.
@@ -103,7 +107,21 @@ class AiConnectionsView extends StatelessWidget {
           ),
         ),
         SettingsGroup(
-          title: 'חיבור עוזר',
+          title: 'אפליקציית צ׳אט',
+          footer: 'הדרך הפשוטה: נותנים לעוזר כתובת ומתחברים עם האימייל. בלי טרמינל ובלי להעתיק גישה.',
+          children: [
+            for (final a in AiAgent.values.where((a) => a.hasChatApp))
+              SettingsNavRow(
+                leading: _AgentMark(a),
+                title: a.label,
+                subtitle: 'באפליקציה או באתר',
+                status: const SettingsStateText('חיבור'),
+                onTap: () => onConnectChat(a),
+              ),
+          ],
+        ),
+        SettingsGroup(
+          title: 'שורת פקודה',
           footer: 'הגישה מוצגת פעם אחת, יחד עם ההוראות לחיבור. החיבור הוא דרך שורת הפקודה של כל עוזר (Claude Code, Codex, Gemini CLI).',
           children: [
             for (final a in AiAgent.values)
