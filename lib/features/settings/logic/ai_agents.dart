@@ -44,6 +44,26 @@ enum AiAgent {
     ],
   };
 
+  /// Whether the assistant has a chat app (not only a command line) that connects by signing in.
+  bool get hasChatApp => this == AiAgent.claude || this == AiAgent.chatgpt;
+
+  /// The steps in the chat app: add a custom connector with the server address, then sign in. No access is pasted.
+  List<String> get chatSteps => switch (this) {
+    AiAgent.claude => const [
+      'פתחו את Claude (באתר claude.ai או באפליקציה) והיכנסו להגדרות, ל"מחברים" (Connectors).',
+      'בחרו להוסיף מחבר מותאם אישית והדביקו את הכתובת שהעתקתם.',
+      'לחצו "התחברות", היכנסו עם האימייל שלכם והזינו את הקוד שנשלח אליכם, ואשרו את הגישה.',
+      'שאלו, למשל: "אילו תורים יש לי מחר?"',
+    ],
+    AiAgent.chatgpt => const [
+      'פתחו את ChatGPT באתר והיכנסו להגדרות, ל"חיבורים" (Connectors).',
+      'הוסיפו חיבור מותאם אישית (MCP) והדביקו את הכתובת שהעתקתם.',
+      'כשתתבקשו, היכנסו עם האימייל שלכם והזינו את הקוד שנשלח אליכם, ואשרו את הגישה.',
+      'שאלו, למשל: "אילו תורים יש לי מחר?"',
+    ],
+    _ => const [],
+  };
+
   /// What the access is called in the list: who it was made for, and when.
   String tokenName(DateTime now) =>
       '$label · ${now.day}.${now.month}.${now.year % 100}';
