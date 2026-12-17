@@ -1,7 +1,10 @@
+import 'dart:convert' show utf8;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/contacts/vcard.dart';
 import '../../../core/errors/app_error.dart';
+import '../../../core/platform/device_apis.dart';
 import '../../../core/platform/url_opener.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
@@ -13,6 +16,7 @@ import '../logic/chat_format.dart';
 import '../logic/thread_view.dart';
 import '../state/chats_state.dart';
 import '../state/thread_state.dart';
+import '../logic/pick/system_files_io.dart' if (dart.library.js_interop) '../logic/pick/system_files_web.dart';
 import 'sheet_frame.dart';
 
 // The conversation modals. Sheets: resume bot, template, new conversation, gallery, overflow, bot level, pause.
@@ -385,6 +389,31 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
       RegExp(r'^0?5\d[- ]?\d{7}$|^\+?972[- ]?5\d[- ]?\d{7}$')
           .hasMatch(s.trim());
 
+  /// Fills the name and the phone from the phone's contact list where the browser has a picker (Chrome on Android), and from a
+  /// shared contact file (.vcf) elsewhere: iOS Safari has no contact picker.
+  Future<void> _pickContact() async {
+    PickedContact? contact;
+    try {
+      if (ref.read(deviceApisProvider).canPickContact) {
+        contact = await ref.read(deviceApisProvider).pickContact();
+      } else {
+        final files = await pickSystemFiles(quality: 100);
+        if (files.isEmpty) return;
+        contact = parseVCard(utf8.decode(files.first.bytes, allowMalformed: true));
+        if (contact == null && mounted) setState(() => _error = 'בקובץ אין מספר טלפון. בחרו קובץ איש קשר (vCard).');
+      }
+    } on Object {
+      return;
+    }
+    if (contact == null || !mounted) return;
+    setState(() {
+      _error = null;
+      _phoneError = null;
+      if (contact!.name.isNotEmpty) _name.text = contact.name;
+      _phone.text = contact.phone;
+    });
+  }
+
   void _next() {
     if (_tab == 0) {
       final cu = _customer;
@@ -524,6 +553,14 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
                 },
               ),
             ] else ...[
+              AppButton(
+                label: ref.read(deviceApisProvider).canPickContact ? 'בחירה מאנשי הקשר' : 'ייבוא מקובץ איש קשר (vCard)',
+                icon: AppIcons.contacts,
+                style: AppButtonStyle.secondary,
+                expand: true,
+                onPressed: _pickContact,
+              ),
+              const SizedBox(height: Space.md),
               AppTextField(
                 label: 'שם מלא של הלקוח/ה *',
                 hint: 'למשל: דניאל כהן',

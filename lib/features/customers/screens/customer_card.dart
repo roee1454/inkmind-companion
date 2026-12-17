@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/platform/device_apis.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../chats/modals/chat_modals.dart' show showNewConversationSheet;
@@ -131,6 +132,16 @@ class _CardBody extends ConsumerWidget {
                   ),
                 ],
               ),
+              if (ref.watch(deviceApisProvider).canShare) ...[
+                const SizedBox(height: Space.sm),
+                AppButton(
+                  label: 'שיתוף פרטי הלקוח',
+                  icon: AppIcons.share,
+                  style: AppButtonStyle.tertiary,
+                  expand: true,
+                  onPressed: () => ref.read(deviceApisProvider).share(title: customer.name, text: '${customer.name}\n${phoneDisplay(customer.phone)}'),
+                ),
+              ],
               const SizedBox(height: Space.lg),
               CardBlock(
                 title: 'פרטים',
