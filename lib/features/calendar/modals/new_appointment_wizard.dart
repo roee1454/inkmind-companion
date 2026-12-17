@@ -138,9 +138,9 @@ class _NewState extends ConsumerState<NewAppointmentSheet> {
       title: 'תור חדש',
       fixedHeight: true,
       scrollKey: ValueKey(_step),
-      header: _WizardHeader(steps: [for (final s in _steps) s.title], index: _index, hint: _step.hint),
+      header: _WizardHeader(steps: [for (final s in _steps) s.title], index: _index, hint: _step.hint, context: _context(artist)),
       body: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 180),
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
         child: KeyedSubtree(key: ValueKey(_step), child: _page(context, _step, staff, artist, conflict)),
       ),
       footer: SheetActions(
@@ -151,6 +151,13 @@ class _NewState extends ConsumerState<NewAppointmentSheet> {
       ),
     );
   }
+
+  /// What was chosen on earlier pages, kept in sight so nothing has to be remembered from one page to the next.
+  String? _context(CalStaff? artist) => switch (_step) {
+    _Step.who || _Step.price || _Step.review => null,
+    _Step.schedule => _customer?.name,
+    _Step.time => [?artist?.name, shortDate(_day), duration(_length)].join(' · '),
+  };
 
   Widget _page(BuildContext context, _Step step, List<CalStaff> staff, CalStaff? artist, String? conflict) {
     final c = context.colors;
@@ -254,21 +261,21 @@ class _NewState extends ConsumerState<NewAppointmentSheet> {
 
 /// Title, a segment per page (done and current filled) and the name of the current page.
 class _WizardHeader extends StatelessWidget {
-  const _WizardHeader({required this.steps, required this.index, required this.hint});
+  const _WizardHeader({required this.steps, required this.index, required this.hint, this.context});
   final List<String> steps;
   final int index;
   final String hint;
 
+  /// Earlier choices shown under the hint.
+  final String? context;
+
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
+  Widget build(BuildContext buildContext) {
+    final c = buildContext.colors;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Row(children: [
-        Expanded(child: Text('תור חדש', style: AppText.titleMedium.copyWith(color: c.textPrimary))),
-        Text('${index + 1} מתוך ${steps.length}', style: AppText.labelSmall.copyWith(color: c.textTertiary)),
-      ]),
-      const SizedBox(height: Space.md),
-      Row(children: [
+      Text('תור חדש', style: AppText.labelMedium.copyWith(color: c.textTertiary)),
+      const SizedBox(height: Space.sm),
+      Semantics(label: 'שלב ${index + 1} מתוך ${steps.length}', excludeSemantics: true, child: Row(children: [
         for (var i = 0; i < steps.length; i++) ...[
           if (i > 0) const SizedBox(width: Space.xs),
           Expanded(
@@ -279,13 +286,14 @@ class _WizardHeader extends StatelessWidget {
             ),
           ),
         ],
-      ]),
+      ])),
       const SizedBox(height: Space.md),
       Semantics(
         header: true,
         child: Text(steps[index], style: AppText.titleSmall.copyWith(color: c.textPrimary)),
       ),
       Text(hint, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+      if (context != null) Padding(padding: const EdgeInsets.only(top: Space.xs), child: Text(context!, style: AppText.labelSmall.copyWith(color: c.textBrand))),
     ]);
   }
 }
