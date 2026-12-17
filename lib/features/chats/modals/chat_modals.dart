@@ -714,6 +714,7 @@ Future<void> showThreadOverflow(
   final windowClosed = !chat.windowOpen(DateTime.now());
   return showAppActionSheet(
     context,
+    title: chat.customerName,
     entries: [
       AppMenuEntry(
         label: 'תמונות ומסמכים',
