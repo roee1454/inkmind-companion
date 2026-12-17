@@ -108,7 +108,7 @@ void main() {
     expect(find.byType(SlideTransition), findsNWidgets(2));
     expect(find.byType(FadeTransition), findsNothing);
     expect(phone, isA<SlideTransition>());
-    final wide = await built(const Size(1280, 800));
+    await built(const Size(1280, 800));
     expect(find.byType(FadeTransition), findsOneWidget);
     expect(find.byType(SlideTransition), findsOneWidget);
   });
