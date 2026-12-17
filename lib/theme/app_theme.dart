@@ -4,12 +4,14 @@ import 'app_colors.dart';
 import 'app_motion.dart';
 import 'app_tokens.dart';
 import 'app_typography.dart';
+import 'tactile_motion_config.dart';
 
 export 'app_colors.dart';
 export 'app_motion.dart';
 export 'app_tokens.dart';
 export 'app_typography.dart';
 export 'palette.dart';
+export 'tactile_motion_config.dart';
 
 extension AppThemeContext on BuildContext {
   AppColors get colors => Theme.of(this).extension<AppColors>()!;
@@ -72,7 +74,7 @@ abstract final class AppTheme {
       dividerColor: c.borderDefault,
       splashFactory: NoSplash.splashFactory,
       pageTransitionsTheme: AppMotion.pageTransitions,
-      extensions: [c],
+      extensions: [c, TactileMotionConfig.balanced],
       dividerTheme: DividerThemeData(color: c.borderDefault, thickness: 1, space: 1),
       appBarTheme: AppBarTheme(
         backgroundColor: c.bgSurface,

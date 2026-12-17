@@ -12,6 +12,7 @@ import 'sections/foundations_section.dart';
 import 'sections/inputs_section.dart';
 import 'sections/menus_section.dart';
 import 'sections/messaging_section.dart';
+import 'sections/motion_section.dart';
 import 'sections/navigation_section.dart';
 import 'sections/overlays_section.dart';
 import 'sections/pickers_section.dart';
@@ -26,7 +27,7 @@ class _PlayPage {
 }
 
 const _pages = [
-  _PlayPage('יסודות', AppIcons.sliders, [FoundationsSection(), ButtonsSection()]),
+  _PlayPage('יסודות', AppIcons.sliders, [FoundationsSection(), ButtonsSection(), MotionSection()]),
   _PlayPage('קלט', AppIcons.edit, [InputsSection(), SelectionSection(), PickersSection()]),
   _PlayPage('תצוגה', AppIcons.fileText, [DisplaySection(), DataSection(), CardsSection(), ActionItemsSection()]),
   _PlayPage('משוב', AppIcons.bell, [FeedbackSection(), MenusSection(), OverlaysSection()]),
