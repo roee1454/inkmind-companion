@@ -12,6 +12,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../notifications/permission/notification_permission_state.dart';
 import '../../team/logic/team_format.dart' show initialsOf, roleLabel;
+import '../../team/state/team_state.dart' show myAvatarUrlProvider;
 import '../data/settings_models.dart';
 import '../logic/customer_bot_format.dart' show botLevelLabel;
 import '../settings_paths.dart';
@@ -73,7 +74,7 @@ class SettingsScreen extends ConsumerWidget {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: Space.xxl),
           children: [
-            _Account(viewer: viewer),
+            _Account(viewer: viewer, avatarUrl: ref.watch(myAvatarUrlProvider).value),
             if (failed.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(
@@ -316,9 +317,10 @@ class _TodoCard extends StatelessWidget {
 
 /// Who is signed in: the person, not a card. Name, then what they are in the studio, then the address.
 class _Account extends StatelessWidget {
-  const _Account({required this.viewer});
+  const _Account({required this.viewer, required this.avatarUrl});
 
   final SettingsViewer viewer;
+  final String? avatarUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -331,6 +333,7 @@ class _Account extends StatelessWidget {
           AppAvatar(
             size: AvatarSize.large,
             initials: viewer.name == null ? null : initialsOf(viewer.name!),
+            image: avatarUrl == null ? null : NetworkImage(avatarUrl!),
           ),
           const SizedBox(width: Space.md),
           Expanded(

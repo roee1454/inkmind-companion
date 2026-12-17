@@ -8,6 +8,7 @@ import '../../theme/app_theme.dart';
 import '../../ui/ui.dart';
 import '../chats/state/chats_state.dart';
 import '../notifications/state/notifications_state.dart';
+import '../team/state/team_state.dart';
 import '../../core/routing/route_guard.dart';
 import '../auth/widgets/biometric_offer_gate.dart';
 import '../notifications/permission/notification_permission_gate.dart';
@@ -59,6 +60,7 @@ class AppShell extends ConsumerWidget {
   Widget _wide(BuildContext context, WidgetRef ref, Destination? current) {
     final session = ref.watch(sessionProvider);
     final staff = session is SignedIn ? session.staff : null;
+    final avatarUrl = ref.watch(myAvatarUrlProvider).value;
     return Scaffold(
       body: Row(
         children: [
@@ -69,6 +71,7 @@ class AppShell extends ConsumerWidget {
             profileName: staff?.name,
             profileRole: staff == null ? null : _roleLabel(staff.role),
             profileInitials: staff == null ? null : _initials(staff.name),
+            profileImage: avatarUrl == null ? null : NetworkImage(avatarUrl),
           ),
           Container(width: 1, color: context.colors.borderDefault),
           Expanded(child: navigationShell),

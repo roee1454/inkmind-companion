@@ -10,6 +10,17 @@ import '../logic/team_format.dart';
 // A failed first load shows its own retry button, so Riverpod must not keep retrying behind it.
 final teamListProvider = AsyncNotifierProvider<TeamController, TeamSnapshot>(TeamController.new, retry: (_, _) => null);
 
+/// The signed-in member's own picture: their Google account's while it is connected, otherwise none (initials show).
+final myAvatarUrlProvider = FutureProvider.autoDispose<String?>((ref) async {
+  final session = ref.watch(sessionProvider);
+  if (session is! SignedIn) return null;
+  try {
+    return (await ref.read(teamRepositoryProvider).get(session.staff.id)).avatarUrl;
+  } on AppError {
+    return null;
+  }
+});
+
 class TeamController extends AsyncNotifier<TeamSnapshot> {
   @override
   Future<TeamSnapshot> build() async => TeamSnapshot(members: _sorted(await ref.read(teamRepositoryProvider).list()));
