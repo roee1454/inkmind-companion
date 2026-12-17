@@ -33,7 +33,7 @@ class CalSheetFrame extends StatelessWidget {
           Flexible(fit: fixedHeight ? FlexFit.tight : FlexFit.loose, child: SingleChildScrollView(key: scrollKey, padding: const EdgeInsets.all(Space.lg), child: body)),
           if (footer != null) ...[
             Container(height: 1, color: c.borderDefault),
-            Padding(padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.lg + MediaQuery.viewPaddingOf(context).bottom), child: footer),
+            Padding(padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.lg + (MediaQuery.viewInsetsOf(context).bottom > 0 ? 0 : MediaQuery.viewPaddingOf(context).bottom)), child: footer),
           ],
         ]),
       ),

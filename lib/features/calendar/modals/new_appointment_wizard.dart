@@ -133,12 +133,15 @@ class _NewState extends ConsumerState<NewAppointmentSheet> {
     final artist = data?.staffById(_staffId);
     final conflict = data == null || _minutes == null || _staffId == null ? null : conflictReason(data, _day, _staffId!, _minutes!, _length);
     final last = _index == _steps.length - 1;
+    // With the keyboard open the sheet has little room left: keep only the progress and the page name on top and the
+    // main button at the bottom, so the field being typed in stays visible.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return CalSheetFrame(
       title: 'תור חדש',
       fixedHeight: true,
       scrollKey: ValueKey(_step),
-      header: _WizardHeader(steps: [for (final s in _steps) s.title], index: _index, hint: _step.hint, context: _context(artist)),
+      header: _WizardHeader(steps: [for (final s in _steps) s.title], index: _index, hint: _step.hint, context: _context(artist), compact: typing),
       body: AnimatedSwitcher(
         duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
         child: KeyedSubtree(key: ValueKey(_step), child: _page(context, _step, staff, artist, conflict)),
@@ -261,7 +264,7 @@ class _NewState extends ConsumerState<NewAppointmentSheet> {
 
 /// Title, a segment per page (done and current filled) and the name of the current page.
 class _WizardHeader extends StatelessWidget {
-  const _WizardHeader({required this.steps, required this.index, required this.hint, this.context});
+  const _WizardHeader({required this.steps, required this.index, required this.hint, this.context, this.compact = false});
   final List<String> steps;
   final int index;
   final String hint;
@@ -269,12 +272,17 @@ class _WizardHeader extends StatelessWidget {
   /// Earlier choices shown under the hint.
   final String? context;
 
+  /// Only the progress bar and the page name.
+  final bool compact;
+
   @override
   Widget build(BuildContext buildContext) {
     final c = buildContext.colors;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('תור חדש', style: AppText.labelMedium.copyWith(color: c.textTertiary)),
-      const SizedBox(height: Space.sm),
+      if (!compact) ...[
+        Text('תור חדש', style: AppText.labelMedium.copyWith(color: c.textTertiary)),
+        const SizedBox(height: Space.sm),
+      ],
       Semantics(label: 'שלב ${index + 1} מתוך ${steps.length}', excludeSemantics: true, child: Row(children: [
         for (var i = 0; i < steps.length; i++) ...[
           if (i > 0) const SizedBox(width: Space.xs),
@@ -287,13 +295,13 @@ class _WizardHeader extends StatelessWidget {
           ),
         ],
       ])),
-      const SizedBox(height: Space.md),
+      SizedBox(height: compact ? Space.sm : Space.md),
       Semantics(
         header: true,
         child: Text(steps[index], style: AppText.titleSmall.copyWith(color: c.textPrimary)),
       ),
-      Text(hint, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-      if (context != null) Padding(padding: const EdgeInsets.only(top: Space.xs), child: Text(context!, style: AppText.labelSmall.copyWith(color: c.textBrand))),
+      if (!compact) Text(hint, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+      if (!compact && context != null) Padding(padding: const EdgeInsets.only(top: Space.xs), child: Text(context!, style: AppText.labelSmall.copyWith(color: c.textBrand))),
     ]);
   }
 }

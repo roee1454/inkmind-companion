@@ -67,7 +67,9 @@ class SheetActions extends StatelessWidget {
       style: destructive ? AppButtonStyle.danger : AppButtonStyle.primary,
       expand: true,
     );
-    final secondary = secondaryLabel == null
+    // With the keyboard open a sheet has little room: only the main button stays, the rest returns with the keyboard down.
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final secondary = secondaryLabel == null || typing
         ? null
         : AppButton(
             label: secondaryLabel!,
