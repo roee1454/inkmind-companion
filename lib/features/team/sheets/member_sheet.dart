@@ -168,7 +168,6 @@ class MemberDetails extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final hours = weekHours(member.workHours);
-    final bio = member.bio?.trim() ?? '';
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -213,11 +212,6 @@ class MemberDetails extends StatelessWidget {
         KeyValueRow(label: 'טלפון', valueWidget: member.phone == null ? _muted(context, 'לא הוזן') : _ltr(context, member.phone!)),
         KeyValueRow(label: 'תיק עבודות', valueWidget: member.portfolioUrl == null ? _muted(context, 'לא הוזן') : _ltr(context, member.portfolioUrl!)),
         KeyValueRow(label: 'חבר מאז', value: monthYear(member.createdAt)),
-        if (bio.isNotEmpty) ...[
-          const SizedBox(height: Space.md),
-          const SectionHeader(title: 'אודות'),
-          Text(bio, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
-        ],
         const SizedBox(height: Space.md),
         SectionHeader(title: 'שעות עבודה', actionLabel: onEditHours == null ? null : 'עריכה', onAction: onEditHours),
         if (hours.isEmpty)

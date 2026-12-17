@@ -19,7 +19,6 @@ TeamMember member(
   bool active = true,
   bool invited = false,
   String? phone = '052-1112233',
-  String? bio,
   bool calendar = false,
   List<WorkWindow> hours = const [],
 }) => TeamMember(
@@ -30,7 +29,6 @@ TeamMember member(
   role: role,
   active: active,
   portfolioUrl: 'https://inkmindtattoos.com',
-  bio: bio,
   avatarUrl: null,
   workHours: hours,
   invitePending: invited,
@@ -43,7 +41,7 @@ WorkWindow window(int day, int from, int to) => WorkWindow(dayOfWeek: day, start
 
 /// The studio as the tests see it: an owner, an admin, two staff (one switched off) and one invite waiting.
 List<TeamMember> sampleTeam() => [
-  member('owner', 'רואי חיילי', role: StaffRole.owner, calendar: true, hours: [window(0, 10, 19), window(1, 10, 19)], bio: 'אמן קעקועים ובעלי הסטודיו'),
+  member('owner', 'רואי חיילי', role: StaffRole.owner, calendar: true, hours: [window(0, 10, 19), window(1, 10, 19)]),
   member('admin', 'יובל אברהם', role: StaffRole.admin, calendar: true),
   member('michal', 'מיכל לוי', calendar: true),
   member('noam', 'נועם דור', active: false),
@@ -77,8 +75,8 @@ class FakeTeamRepository implements TeamRepository {
   Future<TeamMember> get(String id) async => members.firstWhere((m) => m.id == id);
 
   @override
-  Future<TeamMember> update(String id, {String? name, String? phone, String? portfolioUrl, String? bio, StaffRole? role, bool? active, List<WorkWindow>? workHours}) async {
-    calls.add('update $id name=$name phone=$phone portfolio=$portfolioUrl bio=$bio role=${role?.name} active=$active${workHours == null ? '' : ' hours=${workHours.map((w) => '${w.dayOfWeek}:${WorkWindow.format(w.start)}-${WorkWindow.format(w.end)}').join(',')}'}');
+  Future<TeamMember> update(String id, {String? name, String? phone, String? portfolioUrl, StaffRole? role, bool? active, List<WorkWindow>? workHours}) async {
+    calls.add('update $id name=$name phone=$phone portfolio=$portfolioUrl role=${role?.name} active=$active${workHours == null ? '' : ' hours=${workHours.map((w) => '${w.dayOfWeek}:${WorkWindow.format(w.start)}-${WorkWindow.format(w.end)}').join(',')}'}');
     final m = members.firstWhere((m) => m.id == id);
     final leaves = m.role == StaffRole.owner && m.active && ((role ?? m.role) != StaffRole.owner || active == false);
     if (leaves && !members.any((o) => o.id != id && o.role == StaffRole.owner && o.active)) {
@@ -92,7 +90,6 @@ class FakeTeamRepository implements TeamRepository {
       role: role ?? m.role,
       active: active ?? m.active,
       portfolioUrl: portfolioUrl ?? m.portfolioUrl,
-      bio: bio ?? m.bio,
       avatarUrl: m.avatarUrl,
       workHours: workHours ?? m.workHours,
       invitePending: m.invitePending,
@@ -116,7 +113,6 @@ class FakeTeamRepository implements TeamRepository {
       role: role,
       active: true,
       portfolioUrl: null,
-      bio: null,
       avatarUrl: null,
       workHours: const [],
       invitePending: true,

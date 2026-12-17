@@ -78,11 +78,9 @@ void main() {
     expect((await failure(() => r.remove('mock-staff-4'))).code, 'not_found');
   });
 
-  test('editing saves the details and the bio can be cleared', () async {
+  test('editing saves the details', () async {
     final r = repo();
-    var m = await r.update('mock-staff-3', name: 'מיכל לוי־כהן', phone: '054-9998877', bio: 'אמנית קעקועים');
-    expect([m.name, m.phone, m.bio], ['מיכל לוי־כהן', '054-9998877', 'אמנית קעקועים']);
-    m = await r.update('mock-staff-3', bio: '');
-    expect(m.bio, '');
+    var m = await r.update('mock-staff-3', name: 'מיכל לוי־כהן', phone: '054-9998877');
+    expect([m.name, m.phone], ['מיכל לוי־כהן', '054-9998877']);
   });
 }

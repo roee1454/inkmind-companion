@@ -308,7 +308,7 @@ void main() {
       await type(tester, 'טלפון', '054-9998877');
       await tester.tap(button('שמירה'));
       await settleTeam(tester);
-      expect(repo.calls.last, 'update michal name=null phone=054-9998877 portfolio=null bio=null role=null active=null');
+      expect(repo.calls.last, 'update michal name=null phone=054-9998877 portfolio=null role=null active=null');
       expect(find.text('הפרטים נשמרו'), findsOneWidget);
     });
 
