@@ -15,7 +15,7 @@ abstract final class AppMotion {
   static const pageIn = Duration(milliseconds: 300);
   static const pageOut = Duration(milliseconds: 260);
   static const tab = Duration(milliseconds: 180);
-  static const curve = Curves.easeOutCubic;
+  static const curve = Curves.easeOutQuart;
   static const reverseCurve = Curves.easeInCubic;
 
   /// A screen as wide as a computer's window gets the desktop set of movements.
@@ -66,14 +66,47 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
     }
     final dir = Directionality.of(context);
     final below = CurvedAnimation(parent: secondaryAnimation, curve: AppMotion.curve, reverseCurve: AppMotion.reverseCurve);
-    // Offsets are mirrored by [textDirection]: +x is the end edge, the left side in Hebrew.
+    // The way iOS does it: the new page slides over the old one with a soft shadow on its edge, while the old one drifts
+    // a third of the way and darkens a little. Offsets are mirrored by [textDirection]: +x is the end edge (left in Hebrew).
+    final towardBelow = dir == TextDirection.rtl ? 1.0 : -1.0;
     return SlideTransition(
       textDirection: dir,
-      position: Tween(begin: Offset.zero, end: const Offset(-0.18, 0)).animate(below),
-      child: SlideTransition(
-        textDirection: dir,
-        position: Tween(begin: const Offset(1, 0), end: Offset.zero).animate(incoming),
-        child: child,
+      position: Tween(begin: Offset.zero, end: const Offset(-0.3, 0)).animate(below),
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          SlideTransition(
+            textDirection: dir,
+            position: Tween(begin: const Offset(1, 0), end: Offset.zero).animate(incoming),
+            child: Stack(
+              clipBehavior: Clip.none,
+              fit: StackFit.passthrough,
+              children: [
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: FadeTransition(
+                      opacity: incoming,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          boxShadow: [BoxShadow(color: const Color(0x33000000), blurRadius: 18, offset: Offset(8 * towardBelow, 0))],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                child,
+              ],
+            ),
+          ),
+          Positioned.fill(
+            child: IgnorePointer(
+              child: FadeTransition(
+                opacity: Tween(begin: 0.0, end: 0.12).animate(below),
+                child: const ColoredBox(color: Color(0xFF000000)),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
