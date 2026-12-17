@@ -1,3 +1,4 @@
+import 'dart:ui' show FontFeature;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -124,8 +125,9 @@ String _initialsOf(String name) {
 
 enum EventStatus { confirmed, pending, cancelled, closure }
 
-/// Appointment or closure on the calendar grid. Compact is one line, regular
-/// shows the service too.
+/// Appointment or closure on the calendar. Time sits in its own leading column
+/// (start large, end quiet), a short rounded bar carries the status colour and
+/// the card itself stays a calm surface. Compact is one line shorter.
 class EventBlock extends StatelessWidget {
   const EventBlock({
     super.key,
@@ -133,83 +135,99 @@ class EventBlock extends StatelessWidget {
     required this.time,
     required this.status,
     this.subtitle,
+    this.statusLabel,
     this.compact = false,
     this.onTap,
   });
 
   final String title;
+
+  /// "10:00" or "10:00 – 11:30" (or "כל היום").
   final String time;
   final EventStatus status;
   final String? subtitle;
+
+  /// Small tinted label at the trailing edge (the calendar passes the server's label).
+  final String? statusLabel;
   final bool compact;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final (Color bg, Color bar) = switch (status) {
-      EventStatus.confirmed => (c.bgSuccessSubtle, c.textSuccess),
-      EventStatus.pending => (c.bgWarningSubtle, c.textWarning),
-      EventStatus.cancelled => (c.bgSubtle, c.textTertiary),
-      EventStatus.closure => (Colors.transparent, c.borderStrong),
+    final (Color tint, Color bar, Color ink) = switch (status) {
+      EventStatus.confirmed => (c.bgSuccessSubtle, c.textSuccess, c.textSuccess),
+      EventStatus.pending => (c.bgWarningSubtle, c.textWarning, c.textWarning),
+      EventStatus.cancelled => (c.bgSubtle, c.borderStrong, c.textTertiary),
+      EventStatus.closure => (Colors.transparent, c.borderStrong, c.textSecondary),
     };
+    final closure = status == EventStatus.closure;
     final cancelled = status == EventStatus.cancelled;
-    final titleStyle = AppText.labelMedium.copyWith(
+    final parts = time.split(RegExp(r'\s*[–-]\s*'));
+    final start = parts.first;
+    final end = parts.length > 1 ? parts.last : null;
+    final titleStyle = AppText.labelLarge.copyWith(
       color: cancelled ? c.textTertiary : c.textPrimary,
       decoration: cancelled ? TextDecoration.lineThrough : null,
     );
-    final timeText = Directionality(
-      textDirection: TextDirection.ltr,
-      child: Text(time, style: AppText.caption.copyWith(color: c.textSecondary)),
+    final timeColumn = SizedBox(
+      width: 56,
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(start, maxLines: 1, style: AppText.labelLarge.copyWith(color: cancelled ? c.textTertiary : c.textPrimary, fontFeatures: const [FontFeature.tabularFigures()])),
+            if (end != null && !compact)
+              Text(end, maxLines: 1, style: AppText.caption.copyWith(color: c.textTertiary, fontFeatures: const [FontFeature.tabularFigures()])),
+          ],
+        ),
+      ),
     );
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.md,
       semanticLabel: '$title $time',
-      builder: (_, _) => Container(
+      builder: (_, pressed) => Container(
         decoration: BoxDecoration(
-          color: bg,
+          color: pressed ? c.bgSubtle : c.bgSurface,
           borderRadius: Radii.circular(Radii.md),
-          border: status == EventStatus.closure ? Border.all(color: c.borderStrong) : null,
+          border: Border.all(color: closure ? c.borderStrong : c.borderDefault),
         ),
-        clipBehavior: Clip.antiAlias,
-        constraints: BoxConstraints(minHeight: compact ? 42 : 86),
+        constraints: BoxConstraints(minHeight: compact ? 52 : 68),
+        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm + 2),
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(width: 4, color: bar),
+              timeColumn,
+              Container(
+                width: 4,
+                margin: const EdgeInsetsDirectional.only(end: Space.md),
+                decoration: BoxDecoration(color: bar, borderRadius: Radii.circular(2)),
+              ),
               Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.md - 4, vertical: Space.sm),
-                  child: compact
-                      ? Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Row(
-                              children: [
-                                Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle)),
-                                const SizedBox(width: Space.sm),
-                                timeText,
-                              ],
-                            ),
-                            if (subtitle != null)
-                              Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
-                          ],
-                        )
-                      : Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
-                            timeText,
-                            if (subtitle != null)
-                              Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
-                          ],
-                        ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
+                    if (subtitle != null && subtitle!.isNotEmpty)
+                      Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  ],
                 ),
               ),
+              if (statusLabel != null && !closure)
+                Align(
+                  alignment: Alignment.center,
+                  child: Container(
+                    margin: const EdgeInsetsDirectional.only(start: Space.sm),
+                    padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 2),
+                    decoration: BoxDecoration(color: tint, borderRadius: Radii.circular(Radii.sm)),
+                    child: Text(statusLabel!, style: AppText.caption.copyWith(color: ink, fontWeight: FontWeight.w600)),
+                  ),
+                ),
             ],
           ),
         ),
