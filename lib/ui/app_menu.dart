@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_button.dart';
+import 'app_overlays.dart';
 import 'pressable.dart';
 
 /// One action in a menu or action sheet.
@@ -171,7 +172,7 @@ Future<void> showAppActionSheet(
   required List<AppMenuEntry> entries,
   String closeLabel = 'סגירה',
 }) {
-  return showModalBottomSheet<void>(
+  return showAdaptiveSheet<void>(
     context: context,
     useRootNavigator: true,
     builder: (sheetContext) => SafeArea(

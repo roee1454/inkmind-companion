@@ -64,7 +64,7 @@ class SheetFrame extends StatelessWidget {
 Future<T?> showSheet<T>(
   BuildContext context,
   Widget Function(BuildContext) builder,
-) => showModalBottomSheet<T>(
+) => showAdaptiveSheet<T>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,

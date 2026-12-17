@@ -35,7 +35,7 @@ class CalSheetFrame extends StatelessWidget {
 }
 
 Future<T?> showCalSheet<T>(BuildContext context, Widget sheet) =>
-    showModalBottomSheet<T>(context: context, isScrollControlled: true, useSafeArea: true, useRootNavigator: true, constraints: sheetConstraints(context), builder: (_) => sheet);
+    showAdaptiveSheet<T>(context: context, isScrollControlled: true, useSafeArea: true, useRootNavigator: true, constraints: sheetConstraints(context), builder: (_) => sheet);
 
 /// A label above a group of controls inside a sheet.
 class CalFieldLabel extends StatelessWidget {

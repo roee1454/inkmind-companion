@@ -1,5 +1,6 @@
 import 'package:companion/app/app_router.dart';
 import 'package:companion/theme/app_motion.dart';
+import 'package:companion/features/shell/widgets/fading_branches.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -58,21 +59,23 @@ void main() {
     expect(router.canPop(), isFalse);
   });
 
-  testWidgets('every tab fades the same way and keeps its own page alive', (tester) async {
+  testWidgets('every tab keeps its own page alive, one in front', (tester) async {
     await signedIn(tester);
-    final fades = tester.widgetList<AnimatedOpacity>(find.byType(AnimatedOpacity)).where((o) => o.duration == AppMotion.tab);
-    expect(fades.where((o) => o.opacity == 1), hasLength(1), reason: 'one tab is in front');
-    expect(fades.where((o) => o.opacity == 0), hasLength(2), reason: 'the other tab and More wait behind it');
+    final branches = tester.widgetList<Offstage>(find.byKey(const ValueKey('tab-branch'))).toList();
+    expect(branches.where((o) => !o.offstage), hasLength(1), reason: 'one tab is in front');
+    expect(branches.where((o) => o.offstage), hasLength(2), reason: 'the other tab and More wait behind it');
   });
 
-  testWidgets('tapping a tab shows its page and hides the one it replaces', (tester) async {
+  testWidgets('tapping a tab slides its page in and hides the one it replaces', (tester) async {
     await signedIn(tester);
     for (final label in ['יומן', 'שיחות']) {
       await tester.tap(find.descendant(of: find.byType(AppBottomNav), matching: find.text(label)).first);
+      await tester.pump(const Duration(milliseconds: 100));
+      final moving = tester.widgetList<Offstage>(find.byKey(const ValueKey('tab-branch'))).where((o) => !o.offstage);
+      expect(moving, hasLength(2), reason: 'both pages are on screen while sliding');
       await next(tester);
-      // The fade-out of the page that left must finish: a frozen one would stay painted over the new page.
-      final painted = tester.renderObjectList<RenderAnimatedOpacity>(find.byType(AnimatedOpacity)).where((r) => r.opacity.value > 0);
-      expect(painted, hasLength(1), reason: 'only $label is painted after it opens');
+      final left = tester.widgetList<Offstage>(find.byKey(const ValueKey('tab-branch'))).where((o) => !o.offstage);
+      expect(left, hasLength(1), reason: 'only $label is painted after it opens');
     }
   });
 

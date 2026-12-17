@@ -9,12 +9,12 @@ import 'app_tokens.dart';
 ///   which is the left in a right-to-left layout, and slides back out on back. The page below moves a little the other way.
 /// * On a wide screen (a computer) nothing slides across the whole window: a page fades in with a small rise, quickly.
 /// * A step the browser took itself (its back button, an edge swipe) is not animated again: the browser did that already.
-/// * Switching between tabs fades the new page in over the old one on a phone and is instant on a computer.
-/// * Sheets and dialogs keep Material's own rise and fade, the same on every platform.
+/// * Switching tabs on a phone slides the content sideways, the way the tabs are laid out; on a computer it is instant.
+/// * Sheets rise from the bottom on a phone; on a computer they open as a centred dialog that fades (see showAdaptiveSheet).
 abstract final class AppMotion {
   static const pageIn = Duration(milliseconds: 300);
   static const pageOut = Duration(milliseconds: 260);
-  static const tab = Duration(milliseconds: 180);
+  static const tab = Duration(milliseconds: 260);
   static const curve = Curves.easeOutQuart;
   static const reverseCurve = Curves.easeInCubic;
 

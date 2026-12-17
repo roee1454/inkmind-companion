@@ -26,7 +26,7 @@ class SetupChip extends ConsumerWidget {
   }
 }
 
-Future<void> showSetupSheet(BuildContext context) => showModalBottomSheet<void>(
+Future<void> showSetupSheet(BuildContext context) => showAdaptiveSheet<void>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,

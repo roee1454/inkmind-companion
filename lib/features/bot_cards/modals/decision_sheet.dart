@@ -36,7 +36,7 @@ class OpenCustomer extends DecisionChoice {
 
 /// Everything needed to decide one card: who, the facts, the picture, every action the server offers.
 Future<DecisionChoice?> showDecisionSheet(BuildContext context, Decision d, {bool inConversation = false}) =>
-    showModalBottomSheet<DecisionChoice>(
+    showAdaptiveSheet<DecisionChoice>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,

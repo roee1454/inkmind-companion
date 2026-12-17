@@ -13,7 +13,7 @@ import '../screens/debt_detail.dart';
 import '../state/payments_state.dart';
 
 /// A project's money in a bottom sheet (phone).
-Future<void> showDebtSheet(BuildContext context, DebtRow debt) => showModalBottomSheet<void>(
+Future<void> showDebtSheet(BuildContext context, DebtRow debt) => showAdaptiveSheet<void>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,

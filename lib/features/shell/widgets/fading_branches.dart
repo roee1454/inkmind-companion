@@ -1,14 +1,12 @@
-import 'dart:async';
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
 
 /// The tabs' pages kept alive side by side (so each keeps its scroll and its stack).
 ///
-/// On a phone the page in front fades in over the one it replaces, which stays fully visible until the fade is done (two
-/// pages fading at once dips through the background, which looked like a flicker). On a computer the switch is instant.
-/// Opening a page from a tab slides on a phone and fades on a computer (see [AppMotion]).
+/// On a phone switching tabs slides the content sideways, towards the side where the chosen tab sits in the bar, and the
+/// page that leaves slides out the other way. On a computer the switch is instant (no sliding across a wide window).
+/// Opening a page from a tab is a different movement (see [AppMotion]).
 class FadingBranches extends StatefulWidget {
   const FadingBranches({super.key, required this.currentIndex, required this.children});
 
@@ -19,77 +17,90 @@ class FadingBranches extends StatefulWidget {
   State<FadingBranches> createState() => _FadingBranchesState();
 }
 
-class _FadingBranchesState extends State<FadingBranches> {
+class _FadingBranchesState extends State<FadingBranches> with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(vsync: this, duration: AppMotion.tab);
+  late final CurvedAnimation _curved = CurvedAnimation(parent: _controller, curve: AppMotion.curve);
   int? _leaving;
-  Timer? _timer;
+  double _sign = 1;
 
   @override
   void didUpdateWidget(FadingBranches old) {
     super.didUpdateWidget(old);
     if (old.currentIndex == widget.currentIndex) return;
-    // The page that just left stays solid under the arriving one until that one is opaque.
+    if (AppMotion.isWide(context)) {
+      _leaving = null;
+      _controller.value = 1;
+      return;
+    }
+    // A higher tab sits further towards the end of the bar, so its page comes in from the end edge.
     _leaving = old.currentIndex;
-    _timer?.cancel();
-    _timer = Timer(AppMotion.tab, () {
+    _sign = widget.currentIndex > old.currentIndex ? 1 : -1;
+    _controller.forward(from: 0).whenComplete(() {
       if (mounted) setState(() => _leaving = null);
     });
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
+    _curved.dispose();
+    _controller.dispose();
     super.dispose();
+  }
+
+  Animation<Offset> _offset(int i) {
+    if (i == widget.currentIndex && _leaving != null) {
+      return Tween(begin: Offset(_sign, 0), end: Offset.zero).animate(_curved);
+    }
+    if (i == _leaving) return Tween(begin: Offset.zero, end: Offset(-_sign, 0)).animate(_curved);
+    return const AlwaysStoppedAnimation(Offset.zero);
   }
 
   @override
   Widget build(BuildContext context) {
-    final wide = AppMotion.isWide(context);
-    final current = widget.currentIndex;
-    final order = [
-      for (var i = 0; i < widget.children.length; i++)
-        if (i != current && i != _leaving) i,
-      if (_leaving != null && _leaving != current) _leaving!,
-      current,
-    ];
-    // Keyed by position, so reordering which page is on top never rebuilds a tab's pages.
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        for (final i in order)
-          KeyedSubtree(
-            key: ValueKey(i),
-            child: _Branch(
-              active: i == current,
-              holding: i == _leaving,
-              instant: wide,
+    final dir = Directionality.of(context);
+    // Same widget chain for every page whether it moves or not, so a tab's pages are never rebuilt by switching.
+    return ClipRect(
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          for (var i = 0; i < widget.children.length; i++)
+            _Branch(
+              key: ValueKey(i),
+              shown: i == widget.currentIndex || i == _leaving,
+              active: i == widget.currentIndex,
+              position: _offset(i),
+              textDirection: dir,
               child: widget.children[i],
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
 
 class _Branch extends StatelessWidget {
-  const _Branch({required this.active, required this.holding, required this.instant, required this.child});
+  const _Branch({super.key, required this.shown, required this.active, required this.position, required this.textDirection, required this.child});
 
+  final bool shown;
   final bool active;
-  final bool holding;
-  final bool instant;
+  final Animation<Offset> position;
+  final TextDirection textDirection;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    // The page that left is only paused (and hidden) once it is out of the way; its own ticker keeps running while it holds.
-    return IgnorePointer(
-      ignoring: !active,
-      child: ExcludeSemantics(
-        excluding: !active,
-        child: AnimatedOpacity(
-          opacity: active || holding ? 1 : 0,
-          duration: instant ? Duration.zero : AppMotion.tab,
-          curve: AppMotion.curve,
-          child: TickerMode(enabled: active || holding, child: child),
+    // A hidden page is not painted but keeps its state; the one leaving keeps ticking until it is out of the way.
+    return Offstage(
+      key: const ValueKey('tab-branch'),
+      offstage: !shown,
+      child: IgnorePointer(
+        ignoring: !active,
+        child: ExcludeSemantics(
+          excluding: !active,
+          child: TickerMode(
+            enabled: shown,
+            child: SlideTransition(position: position, textDirection: textDirection, child: child),
+          ),
         ),
       ),
     );
