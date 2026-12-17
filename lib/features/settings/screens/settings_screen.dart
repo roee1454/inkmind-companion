@@ -130,6 +130,13 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                   onTap: () => context.push(SettingsPaths.calendar),
                 ),
+                if (viewer.isAdmin)
+                  SettingsNavRow(
+                    icon: AppIcons.link,
+                    title: 'עוזרי AI',
+                    subtitle: 'Claude, ChatGPT ו-Gemini עם גישה לנתוני הסטודיו',
+                    onTap: () => context.push(SettingsPaths.ai),
+                  ),
               ],
             ),
             SettingsGroup(
@@ -154,18 +161,6 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            if (viewer.isAdmin)
-              SettingsGroup(
-                title: 'עוזרי AI',
-                children: [
-                  SettingsNavRow(
-                    icon: AppIcons.link,
-                    title: 'חיבור עוזרי AI',
-                    subtitle: 'Claude, ChatGPT ו-Gemini עם גישה לנתוני הסטודיו',
-                    onTap: () => context.go(SettingsPaths.ai),
-                  ),
-                ],
-              ),
             SettingsGroup(
               title: 'במכשיר הזה',
               children: [
