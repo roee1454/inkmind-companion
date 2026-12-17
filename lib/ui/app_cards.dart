@@ -126,8 +126,8 @@ String _initialsOf(String name) {
 enum EventStatus { confirmed, pending, cancelled, closure }
 
 /// Appointment or closure on the calendar. Time sits in its own leading column
-/// (start large, end quiet), a short rounded bar carries the status colour and
-/// the card itself stays a calm surface. Compact is one line shorter.
+/// (start large, end quiet), a tinted label carries the status and the card
+/// itself stays a calm surface. Compact is one line shorter.
 class EventBlock extends StatelessWidget {
   const EventBlock({
     super.key,
@@ -155,11 +155,11 @@ class EventBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final (Color tint, Color bar, Color ink) = switch (status) {
-      EventStatus.confirmed => (c.bgSuccessSubtle, c.textSuccess, c.textSuccess),
-      EventStatus.pending => (c.bgWarningSubtle, c.textWarning, c.textWarning),
-      EventStatus.cancelled => (c.bgSubtle, c.borderStrong, c.textTertiary),
-      EventStatus.closure => (Colors.transparent, c.borderStrong, c.textSecondary),
+    final (Color tint, Color ink) = switch (status) {
+      EventStatus.confirmed => (c.bgSuccessSubtle, c.textSuccess),
+      EventStatus.pending => (c.bgWarningSubtle, c.textWarning),
+      EventStatus.cancelled => (c.bgSubtle, c.textTertiary),
+      EventStatus.closure => (Colors.transparent, c.textSecondary),
     };
     final closure = status == EventStatus.closure;
     final cancelled = status == EventStatus.cancelled;
@@ -202,11 +202,7 @@ class EventBlock extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               timeColumn,
-              Container(
-                width: 4,
-                margin: const EdgeInsetsDirectional.only(end: Space.md),
-                decoration: BoxDecoration(color: bar, borderRadius: Radii.circular(2)),
-              ),
+              const SizedBox(width: Space.md),
               Expanded(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
