@@ -1,16 +1,20 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/platform/device_apis.dart';
+import '../../../core/platform/microphone_permission.dart';
 import '../../../core/platform/notification_permission.dart';
 import '../../notifications/permission/notification_permission_state.dart';
 import '../widgets/biometric_permission_card.dart';
 import '../widgets/keep_awake_card.dart';
 import '../widgets/microphone_permission_card.dart';
 import '../widgets/notification_permission_card.dart';
+import '../../../theme/app_theme.dart';
+import '../../../ui/ui.dart';
 import '../widgets/settings_frame.dart';
 
-/// Everything this device lets the app do, in one page: notifications, microphone and biometric sign-in. A new permission is one more
-/// `PermissionCard` in the list below.
+/// Everything this device lets the app do, in one page: what it may show and record, and how you sign in. Rows of the same
+/// kind as the settings list, so a new permission is one more `PermissionRow` in a group below.
 class PermissionsScreen extends ConsumerWidget {
   const PermissionsScreen({super.key});
 
@@ -21,16 +25,29 @@ class PermissionsScreen extends ConsumerWidget {
       title: 'הרשאות',
       body: SettingsForm(
         children: [
-          SectionView<NotificationPermission>(
-            value: notifications,
-            onRetry: ref.read(notificationPermissionProvider.notifier).refresh,
-            skeleton: const FormSkeleton(fields: 2),
-            builder: (context, status) =>
-                NotificationPermissionCard(status: status),
+          SettingsGroup(
+            title: 'במכשיר הזה',
+            margin: EdgeInsets.zero,
+            footer: 'ההרשאות האלה נקבעות לכל מכשיר ודפדפן בנפרד.',
+            children: [
+              SectionView<NotificationPermission>(
+                value: notifications,
+                onRetry: ref.read(notificationPermissionProvider.notifier).refresh,
+                skeleton: const Padding(
+                  padding: EdgeInsets.all(Space.lg),
+                  child: AppSkeleton(height: Sizes.controlMd, radius: Radii.md),
+                ),
+                builder: (context, status) => NotificationPermissionCard(status: status),
+              ),
+              if (ref.watch(microphonePermissionProvider).hasValue) const MicrophonePermissionCard(),
+              if (ref.watch(deviceApisProvider).canKeepAwake) const KeepAwakeCard(),
+            ],
           ),
-          const MicrophonePermissionCard(),
-          const KeepAwakeCard(),
-          const BiometricPermissionCard(),
+          const SettingsGroup(
+            title: 'כניסה לחשבון',
+            margin: EdgeInsets.zero,
+            children: [BiometricPermissionCard()],
+          ),
         ],
       ),
     );

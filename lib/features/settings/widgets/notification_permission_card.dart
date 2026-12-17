@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/platform/notification_permission.dart';
 import '../../../ui/ui.dart';
 import '../../notifications/permission/notification_permission_state.dart';
-import 'permission_card.dart';
+import 'permission_row.dart';
 
 /// What the badge on the permission cards and the settings list say for each notification state.
 ({String label, StatusTone tone})? notificationStatusBadge(NotificationPermission? p) => switch (p) {
@@ -54,26 +54,26 @@ class _NotificationPermissionCardState extends ConsumerState<NotificationPermiss
     final (String title, String text) = switch (status) {
       NotificationPermission.granted => (
         'התראות',
-        'פעילות במכשיר הזה: הודעות חדשות מלקוחות, תורים שנקבעו, שונו או בוטלו ועדכונים על הסטודיו. ההרשאה נקבעת לכל מכשיר ודפדפן בנפרד.',
+        'הודעות חדשות מלקוחות, תורים שנקבעו, שונו או בוטלו ועדכונים על הסטודיו.',
       ),
-      NotificationPermission.undecided => ('התראות', 'הפעילו כדי לראות הודעות ותורים חדשים ברגע שהם מגיעים. ההרשאה נקבעת לכל מכשיר ודפדפן בנפרד.'),
+      NotificationPermission.undecided => ('התראות', 'כדי לראות הודעות ותורים חדשים ברגע שהם מגיעים.'),
       NotificationPermission.blocked => (
         'התראות',
         kIsWeb
-            ? 'הדפדפן חוסם התראות מהאתר הזה. אפשר להפעיל אותן בהגדרות האתר (סמל המנעול ליד הכתובת), ובאייפון בהגדרות ← התראות.'
+            ? 'הדפדפן חוסם התראות מהאתר הזה. אפשר להפעיל אותן בהגדרות האתר (סמל המנעול ליד הכתובת), ובאייפון בהגדרות הטלפון, תחת התראות.'
             : 'ההתראות כבויות לאפליקציה בהגדרות המכשיר. אפשר להפעיל אותן שם.',
       ),
       NotificationPermission.installFirst => (
         'התראות',
-        'כדי לקבל התראות באייפון צריך להתקין את האפליקציה: ב-Safari לחצו על כפתור השיתוף ובחרו ״הוספה למסך הבית״, ופתחו את האפליקציה משם. נדרש iOS 16.4 ומעלה.',
+        'באייפון צריך קודם להתקין את האפליקציה: ב-Safari לחצו על השיתוף, בחרו ״הוספה למסך הבית״ ופתחו אותה משם. נדרש iOS 16.4 ומעלה.',
       ),
       NotificationPermission.unsupported => ('התראות', 'הדפדפן או המכשיר לא מאפשרים להציג התראות מהאפליקציה.'),
     };
-    return PermissionCard(
+    return PermissionRow(
       icon: AppIcons.bell,
       title: title,
       text: text,
-      badge: notificationStatusBadge(status),
+      state: notificationStatusBadge(status),
       children: [
         if (status == NotificationPermission.undecided)
           AppButton(label: 'הפעלת התראות', icon: AppIcons.bell, expand: true, loading: _busy, onPressed: _enable),

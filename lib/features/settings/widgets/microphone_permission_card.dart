@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/platform/microphone_permission.dart';
 import '../../../ui/ui.dart';
-import 'permission_card.dart';
+import 'permission_row.dart';
 
 const _webTip =
-    'באייפון, Safari עשוי לשאול שוב בכל פתיחה של האפליקציה. כדי שלא ישאל: בהגדרות ← אפליקציות ← Safari ← מיקרופון, בחרו ״אפשר״, '
-    'או בדפדפן: aA ← הגדרות אתר ← מיקרופון ← ״אפשר״. אחרי זה הכפתור למעלה יראה ״פעיל״.';
+    'באייפון, Safari עשוי לשאול שוב בכל פתיחה של האפליקציה. כדי שלא ישאל: בהגדרות הטלפון בחרו אפליקציות, Safari, מיקרופון, ואז ״אפשר״. '
+    'או בדפדפן עצמו: לחצו על aA, בחרו הגדרות אתר, מיקרופון, ״אפשר״.';
 
 /// Whether this device lets the app record voice notes without asking each time. The permission is the device's (or the
 /// browser's), so the card reads it, asks once from a button, and otherwise explains where to change it.
@@ -78,11 +78,11 @@ class _MicrophonePermissionCardState
       ({String label, StatusTone tone}) badge,
     ) = switch (status) {
       MicrophonePermission.granted => (
-        'מאושר במכשיר הזה: אפשר להקליט הודעות קוליות בלי שהמכשיר ישאל כל פעם.',
+        'אפשר להקליט הודעות קוליות בלי שהמכשיר ישאל כל פעם.',
         (label: 'מאושר', tone: StatusTone.success),
       ),
       MicrophonePermission.undecided => (
-        'נדרש להקלטת הודעות קוליות ללקוחות. אשרו פעם אחת כדי שההקלטה תתחיל מיד.',
+        'נדרש כדי להקליט הודעות קוליות ללקוחות. מאשרים פעם אחת.',
         (label: 'כבוי', tone: StatusTone.warning),
       ),
       MicrophonePermission.blocked => (
@@ -96,13 +96,13 @@ class _MicrophonePermissionCardState
         (label: 'לא נתמך', tone: StatusTone.neutral),
       ),
     };
-    return PermissionCard(
+    return PermissionRow(
       icon: AppIcons.mic,
       title: 'מיקרופון ואודיו',
-      text: kIsWeb && status != MicrophonePermission.unsupported
-          ? '$text\n\n$_webTip'
-          : text,
-      badge: badge,
+      text: text,
+      state: badge,
+      help: kIsWeb && status != MicrophonePermission.unsupported ? _webTip : null,
+      helpLabel: 'שואל שוב ושוב?',
       children: [
         if (status == MicrophonePermission.undecided)
           AppButton(

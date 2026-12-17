@@ -111,7 +111,7 @@ void main() {
     'an iPhone outside the home screen is told to install the app first',
     (tester) async {
       await open(tester, NotificationPermission.installFirst);
-      expect(find.textContaining('צריך להתקין את האפליקציה'), findsOneWidget);
+      expect(find.textContaining('קודם להתקין את האפליקציה'), findsOneWidget);
       expect(find.widgetWithText(AppButton, 'הפעלת התראות'), findsNothing);
     },
   );
