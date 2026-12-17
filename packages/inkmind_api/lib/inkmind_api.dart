@@ -86,6 +86,7 @@ export 'package:inkmind_api/src/model/conversation_language_dto_output.dart';
 export 'package:inkmind_api/src/model/cost_settings_dto.dart';
 export 'package:inkmind_api/src/model/cost_settings_dto_output.dart';
 export 'package:inkmind_api/src/model/costs_month_dto_output.dart';
+export 'package:inkmind_api/src/model/costs_month_dto_output_exchange_rate.dart';
 export 'package:inkmind_api/src/model/costs_month_dto_output_providers_inner.dart';
 export 'package:inkmind_api/src/model/costs_month_dto_output_providers_inner_allowances_inner.dart';
 export 'package:inkmind_api/src/model/costs_month_dto_output_providers_inner_daily_inner.dart';

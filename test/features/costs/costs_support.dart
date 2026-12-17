@@ -68,7 +68,7 @@ class FakeCostsRepository implements CostsRepository {
 
   @override
   Future<CostSettings> saveSettings(CostSettings s) async {
-    calls.add('save ${s.claudeBudget} ${s.whatsappBudget} ${s.usdRate} ${s.groqPaidPlan}');
+    calls.add('save ${s.claudeBudget} ${s.whatsappBudget} ${s.usdRate} ${s.usdRateAuto} ${s.groqPaidPlan}');
     return s;
   }
 }

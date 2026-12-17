@@ -414,10 +414,16 @@
       ]
     }
   ],
+  "exchangeRate": {
+    "value": 3.363,
+    "source": "boi",
+    "date": "2026-12-17"
+  },
   "settings": {
     "claudeBudget": 480,
     "whatsappBudget": 30,
     "usdRate": 3.6,
+    "usdRateAuto": true,
     "groqPaidPlan": false
   }
 }

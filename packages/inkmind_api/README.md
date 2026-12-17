@@ -252,6 +252,7 @@ Class | Method | HTTP request | Description
  - [CostSettingsDto](doc/CostSettingsDto.md)
  - [CostSettingsDtoOutput](doc/CostSettingsDtoOutput.md)
  - [CostsMonthDtoOutput](doc/CostsMonthDtoOutput.md)
+ - [CostsMonthDtoOutputExchangeRate](doc/CostsMonthDtoOutputExchangeRate.md)
  - [CostsMonthDtoOutputProvidersInner](doc/CostsMonthDtoOutputProvidersInner.md)
  - [CostsMonthDtoOutputProvidersInnerAllowancesInner](doc/CostsMonthDtoOutputProvidersInnerAllowancesInner.md)
  - [CostsMonthDtoOutputProvidersInnerDailyInner](doc/CostsMonthDtoOutputProvidersInnerDailyInner.md)

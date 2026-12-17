@@ -1,11 +1,13 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
 
-/// Cards side by side that snap one at a time, with the next card peeking at the edge. The carousel is as tall as the
-/// card in front and eases between heights while it moves, so a short card leaves no gap above what follows.
+/// Cards side by side that snap one at a time, with the next card peeking at the edge. Every card is as tall as the
+/// tallest one, so the row reads as one set and nothing below it moves while swiping.
 ///
 /// [index] and [onChanged] keep it in step with the tabs: a swipe reports the new card, and a tab moves the carousel.
 class CostsCarousel extends StatefulWidget {
@@ -23,10 +25,9 @@ class _CostsCarouselState extends State<CostsCarousel> {
   PageController? _controller;
   double? _fraction;
   late List<double> _heights = List.filled(widget.children.length, 0);
-  double _page = 0;
 
-  /// The space between two cards, and the inset of the first one from the screen's edge (which keeps the system's back
-  /// swipe free on iPhone).
+  /// The space between two cards, and the inset of the first and last ones from the screen's edge (which keeps the
+  /// system's back swipe free on iPhone).
   static const _gap = Space.md;
   static const _peek = 28.0;
 
@@ -51,12 +52,7 @@ class _CostsCarouselState extends State<CostsCarousel> {
     if (_controller == null || _fraction != fraction) {
       _controller?.dispose();
       _fraction = fraction;
-      _page = widget.index.toDouble();
-      _controller = PageController(viewportFraction: fraction, initialPage: widget.index)
-        ..addListener(() {
-          final p = _controller!.page;
-          if (p != null && p != _page) setState(() => _page = p);
-        });
+      _controller = PageController(viewportFraction: fraction, initialPage: widget.index);
     }
     return _controller!;
   }
@@ -68,40 +64,53 @@ class _CostsCarouselState extends State<CostsCarousel> {
     });
   }
 
-  double get _height {
-    final lo = _page.floor().clamp(0, _heights.length - 1);
-    final hi = _page.ceil().clamp(0, _heights.length - 1);
-    final t = _page - _page.floor();
-    final h = _heights[lo] + (_heights[hi] - _heights[lo]) * t;
-    return h > 0 ? h : 320;
-  }
+  EdgeInsetsDirectional _padding(int i) => EdgeInsetsDirectional.only(
+    start: i == 0 ? Space.lg : _gap / 2,
+    end: i == widget.children.length - 1 ? Space.lg : _gap / 2,
+  );
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, box) {
         final controller = _controllerFor(box.maxWidth);
-        return SizedBox(
-          height: _height,
-          child: PageView.builder(
-            controller: controller,
-            padEnds: false,
-            itemCount: widget.children.length,
-            onPageChanged: widget.onChanged,
-            itemBuilder: (context, i) => Padding(
-              // The first and last cards keep the screen inset at their outer edge; the last one rests at the end edge.
-              padding: EdgeInsetsDirectional.only(
-                start: i == 0 ? Space.lg : _gap / 2,
-                end: i == widget.children.length - 1 ? Space.lg : _gap / 2,
-              ),
-              child: OverflowBox(
-                alignment: Alignment.topCenter,
-                minHeight: 0,
-                maxHeight: double.infinity,
-                child: _Measure(onSize: (h) => _measured(i, h), child: widget.children[i]),
+        final pageWidth = box.maxWidth - _peek;
+        final tallest = _heights.fold<double>(0, math.max);
+        final height = tallest > 0 ? tallest : 320.0;
+        return Stack(
+          children: [
+            // Every card laid out once at its own width, never shown: the pages a swipe has not built yet still count
+            // toward the tallest.
+            Offstage(
+              child: Column(
+                children: [
+                  for (var i = 0; i < widget.children.length; i++)
+                    SizedBox(
+                      width: pageWidth - _padding(i).horizontal,
+                      child: _Measure(onSize: (h) => _measured(i, h), child: widget.children[i]),
+                    ),
+                ],
               ),
             ),
-          ),
+            SizedBox(
+              height: height,
+              child: PageView.builder(
+                controller: controller,
+                padEnds: false,
+                itemCount: widget.children.length,
+                onPageChanged: widget.onChanged,
+                itemBuilder: (context, i) => Padding(
+                  padding: _padding(i),
+                  child: OverflowBox(
+                    alignment: Alignment.topCenter,
+                    minHeight: height,
+                    maxHeight: double.infinity,
+                    child: widget.children[i],
+                  ),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );

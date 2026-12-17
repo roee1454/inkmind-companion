@@ -87,6 +87,7 @@ lib/src/model/conversation_language_dto_output.dart
 lib/src/model/cost_settings_dto.dart
 lib/src/model/cost_settings_dto_output.dart
 lib/src/model/costs_month_dto_output.dart
+lib/src/model/costs_month_dto_output_exchange_rate.dart
 lib/src/model/costs_month_dto_output_providers_inner.dart
 lib/src/model/costs_month_dto_output_providers_inner_allowances_inner.dart
 lib/src/model/costs_month_dto_output_providers_inner_daily_inner.dart

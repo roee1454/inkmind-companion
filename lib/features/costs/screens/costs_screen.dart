@@ -57,7 +57,7 @@ class CostsScreen extends ConsumerWidget {
                 AppIconButton(
                   icon: AppIcons.sliders,
                   semanticLabel: 'תקציבים ושער',
-                  onPressed: () => showCostSettingsSheet(context, month.settings, month.currency),
+                  onPressed: () => showCostSettingsSheet(context, month),
                 ),
             ],
           ),
@@ -109,7 +109,7 @@ List<Widget> _cards(BuildContext context, WidgetRef ref, CostsMonth month, DateT
     month: month,
     now: now,
     onOpen: (p) => ref.read(costsCardIndexProvider.notifier).set(CostProvider.values.indexOf(p) + 1),
-    onSetBudget: () => showCostSettingsSheet(context, month.settings, month.currency),
+    onSetBudget: () => showCostSettingsSheet(context, month),
   ),
   for (final p in month.providers) ProviderCard(provider: p, month: month, now: now),
 ];
@@ -210,9 +210,12 @@ class _SyncLine extends ConsumerWidget {
         children: [
           Expanded(
             child: Text(
-              oldest == null
-                  ? 'Groq מחושב מההודעות הקוליות בכל טעינה.'
-                  : 'עודכן ${syncedLabel(oldest, now)}. Claude ו-WhatsApp מתעדכנים פעם בשעה; Groq מחושב בכל טעינה.',
+              [
+                oldest == null
+                    ? 'Groq מחושב מההודעות הקוליות בכל טעינה.'
+                    : 'עודכן ${syncedLabel(oldest, now)}. Claude ו-WhatsApp מתעדכנים פעם בשעה; Groq מחושב בכל טעינה.',
+                if (month.exchangeRate != null) rateLine(month.exchangeRate!, month.currency, auto: month.settings.usdRateAuto),
+              ].join('\n'),
               style: AppText.caption.copyWith(color: c.textTertiary),
             ),
           ),

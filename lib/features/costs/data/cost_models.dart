@@ -100,12 +100,38 @@ class ProviderCost {
 }
 
 class CostSettings {
-  const CostSettings({required this.claudeBudget, required this.whatsappBudget, required this.usdRate, required this.groqPaidPlan});
+  const CostSettings({
+    required this.claudeBudget,
+    required this.whatsappBudget,
+    required this.usdRate,
+    required this.usdRateAuto,
+    required this.groqPaidPlan,
+  });
 
   final int claudeBudget;
   final int whatsappBudget;
+
+  /// The saved rate: the one used when [usdRateAuto] is off, or no public source answers.
   final double usdRate;
+
+  /// Take the rate of the day from the Bank of Israel.
+  final bool usdRateAuto;
   final bool groqPaidPlan;
+}
+
+/// Where the page's dollar rate came from.
+enum RateSource { boi, ecb, manual }
+
+/// The dollar rate behind every converted figure on the page.
+class ExchangeRate {
+  const ExchangeRate({required this.value, required this.source, this.date});
+
+  /// Studio currency per US dollar.
+  final double value;
+  final RateSource source;
+
+  /// The day the source published it; null for the saved rate.
+  final DateTime? date;
 }
 
 class CostsTotal {
@@ -130,6 +156,7 @@ class CostsMonth {
     required this.providers,
     required this.settings,
     this.today,
+    this.exchangeRate,
   });
 
   /// `YYYY-MM`.
@@ -143,6 +170,9 @@ class CostsMonth {
   final CostsTotal total;
   final List<ProviderCost> providers;
   final CostSettings settings;
+
+  /// Null when the studio counts in dollars.
+  final ExchangeRate? exchangeRate;
 
   ProviderCost of(CostProvider p) => providers.firstWhere((x) => x.provider == p);
 
@@ -162,10 +192,22 @@ class CostsMonth {
       previousToDate: d.total.previousToDate,
     ),
     providers: [for (final p in d.providers) _provider(p)],
+    exchangeRate: d.exchangeRate == null
+        ? null
+        : ExchangeRate(
+            value: d.exchangeRate!.value.toDouble(),
+            source: switch (d.exchangeRate!.source_.value) {
+              'boi' => RateSource.boi,
+              'ecb' => RateSource.ecb,
+              _ => RateSource.manual,
+            },
+            date: d.exchangeRate!.date,
+          ),
     settings: CostSettings(
       claudeBudget: d.settings.claudeBudget,
       whatsappBudget: d.settings.whatsappBudget,
       usdRate: d.settings.usdRate.toDouble(),
+      usdRateAuto: d.settings.usdRateAuto,
       groqPaidPlan: d.settings.groqPaidPlan,
     ),
   );
@@ -175,6 +217,7 @@ CostSettings costSettingsFromDto(CostSettingsDtoOutput d) => CostSettings(
   claudeBudget: d.claudeBudget,
   whatsappBudget: d.whatsappBudget,
   usdRate: d.usdRate.toDouble(),
+  usdRateAuto: d.usdRateAuto,
   groqPaidPlan: d.groqPaidPlan,
 );
 

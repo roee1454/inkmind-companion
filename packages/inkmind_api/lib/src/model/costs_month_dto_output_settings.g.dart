@@ -15,6 +15,7 @@ CostsMonthDtoOutputSettings _$CostsMonthDtoOutputSettingsFromJson(
       'claudeBudget',
       'whatsappBudget',
       'usdRate',
+      'usdRateAuto',
       'groqPaidPlan',
     ],
   );
@@ -25,6 +26,7 @@ CostsMonthDtoOutputSettings _$CostsMonthDtoOutputSettingsFromJson(
       (v) => (v as num).toInt(),
     ),
     usdRate: $checkedConvert('usdRate', (v) => v as num),
+    usdRateAuto: $checkedConvert('usdRateAuto', (v) => v as bool),
     groqPaidPlan: $checkedConvert('groqPaidPlan', (v) => v as bool),
   );
   return val;
@@ -36,5 +38,6 @@ Map<String, dynamic> _$CostsMonthDtoOutputSettingsToJson(
   'claudeBudget': instance.claudeBudget,
   'whatsappBudget': instance.whatsappBudget,
   'usdRate': instance.usdRate,
+  'usdRateAuto': instance.usdRateAuto,
   'groqPaidPlan': instance.groqPaidPlan,
 };

@@ -11,15 +11,20 @@ import '../data/cost_models.dart';
 import '../logic/costs_format.dart';
 import '../state/costs_state.dart';
 
-Future<void> showCostSettingsSheet(BuildContext context, CostSettings current, String currency) =>
-    showTeamSheet<void>(context, (_) => CostSettingsSheet(current: current, currency: currency));
+Future<void> showCostSettingsSheet(BuildContext context, CostsMonth month) => showTeamSheet<void>(
+  context,
+  (_) => CostSettingsSheet(current: month.settings, currency: month.currency, rate: month.exchangeRate),
+);
 
 /// The monthly ceilings of Claude and WhatsApp, the dollar's rate, and Groq's plan. A ceiling of 0 is none.
 class CostSettingsSheet extends ConsumerStatefulWidget {
-  const CostSettingsSheet({super.key, required this.current, required this.currency});
+  const CostSettingsSheet({super.key, required this.current, required this.currency, this.rate});
 
   final CostSettings current;
   final String currency;
+
+  /// The rate the page used; null when the studio counts in dollars.
+  final ExchangeRate? rate;
 
   @override
   ConsumerState<CostSettingsSheet> createState() => _CostSettingsSheetState();
@@ -29,6 +34,7 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
   late int? _claude = widget.current.claudeBudget == 0 ? null : widget.current.claudeBudget;
   late int? _whatsapp = widget.current.whatsappBudget == 0 ? null : widget.current.whatsappBudget;
   late final _rate = TextEditingController(text: _rateText(widget.current.usdRate));
+  late bool _rateAuto = widget.current.usdRateAuto;
   late bool _groqPaid = widget.current.groqPaidPlan;
   SubmitState _submit = const SubmitState();
 
@@ -49,7 +55,15 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
     try {
       await ref
           .read(costsProvider.notifier)
-          .saveSettings(CostSettings(claudeBudget: _claude ?? 0, whatsappBudget: _whatsapp ?? 0, usdRate: rate, groqPaidPlan: _groqPaid));
+          .saveSettings(
+            CostSettings(
+              claudeBudget: _claude ?? 0,
+              whatsappBudget: _whatsapp ?? 0,
+              usdRate: rate,
+              usdRateAuto: _rateAuto,
+              groqPaidPlan: _groqPaid,
+            ),
+          );
       if (!mounted) return;
       Navigator.of(context).pop();
       AppToast.show(context, 'התקציבים נשמרו');
@@ -87,10 +101,20 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
             enabled: !busy,
             onChanged: (v) => _whatsapp = v,
           ),
+          SwitchRow(
+            title: 'שער דולר יומי',
+            description: _rateAuto && widget.rate != null && widget.rate!.source != RateSource.manual
+                ? 'השער היציג של בנק ישראל, מתעדכן כל יום. עכשיו: ${rateLine(widget.rate!, widget.currency, auto: true)}.'
+                : 'השער היציג של בנק ישראל, מתעדכן כל יום. כבוי: הדף משתמש בשער שתכתבו כאן.',
+            value: _rateAuto,
+            onChanged: busy ? null : (v) => setState(() => _rateAuto = v),
+          ),
           AppTextField(
-            label: 'שער הדולר',
+            label: _rateAuto ? 'שער גיבוי' : 'שער הדולר',
             hint: '3.6',
-            helper: 'כמה $symbol הם דולר אחד. Anthropic מחייבת בדולרים.',
+            helper: _rateAuto
+                ? 'משמש רק אם בנק ישראל לא עונה. כמה $symbol הם דולר אחד.'
+                : 'כמה $symbol הם דולר אחד. Anthropic מחייבת בדולרים.',
             controller: _rate,
             enabled: !busy,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),

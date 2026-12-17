@@ -14,6 +14,7 @@ CostSettingsDto _$CostSettingsDtoFromJson(Map<String, dynamic> json) =>
           'claudeBudget',
           'whatsappBudget',
           'usdRate',
+          'usdRateAuto',
           'groqPaidPlan',
         ],
       );
@@ -27,6 +28,7 @@ CostSettingsDto _$CostSettingsDtoFromJson(Map<String, dynamic> json) =>
           (v) => (v as num).toInt(),
         ),
         usdRate: $checkedConvert('usdRate', (v) => v as num),
+        usdRateAuto: $checkedConvert('usdRateAuto', (v) => v as bool),
         groqPaidPlan: $checkedConvert('groqPaidPlan', (v) => v as bool),
       );
       return val;
@@ -37,5 +39,6 @@ Map<String, dynamic> _$CostSettingsDtoToJson(CostSettingsDto instance) =>
       'claudeBudget': instance.claudeBudget,
       'whatsappBudget': instance.whatsappBudget,
       'usdRate': instance.usdRate,
+      'usdRateAuto': instance.usdRateAuto,
       'groqPaidPlan': instance.groqPaidPlan,
     };

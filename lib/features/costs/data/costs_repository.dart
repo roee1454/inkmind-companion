@@ -26,6 +26,7 @@ class CostsRepository {
         claudeBudget: s.claudeBudget,
         whatsappBudget: s.whatsappBudget,
         usdRate: s.usdRate,
+        usdRateAuto: s.usdRateAuto,
         groqPaidPlan: s.groqPaidPlan,
       ),
     );

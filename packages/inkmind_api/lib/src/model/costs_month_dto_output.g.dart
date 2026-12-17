@@ -18,6 +18,7 @@ CostsMonthDtoOutput _$CostsMonthDtoOutputFromJson(Map<String, dynamic> json) =>
           'elapsedDays',
           'total',
           'providers',
+          'exchangeRate',
           'settings',
         ],
       );
@@ -41,6 +42,14 @@ CostsMonthDtoOutput _$CostsMonthDtoOutputFromJson(Map<String, dynamic> json) =>
               )
               .toList(),
         ),
+        exchangeRate: $checkedConvert(
+          'exchangeRate',
+          (v) => v == null
+              ? null
+              : CostsMonthDtoOutputExchangeRate.fromJson(
+                  v as Map<String, dynamic>,
+                ),
+        ),
         settings: $checkedConvert(
           'settings',
           (v) =>
@@ -60,5 +69,6 @@ Map<String, dynamic> _$CostsMonthDtoOutputToJson(
   'elapsedDays': instance.elapsedDays,
   'total': instance.total.toJson(),
   'providers': instance.providers.map((e) => e.toJson()).toList(),
+  'exchangeRate': instance.exchangeRate?.toJson(),
   'settings': instance.settings.toJson(),
 };

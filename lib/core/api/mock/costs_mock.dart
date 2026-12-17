@@ -6,7 +6,8 @@
 ///   windows;
 /// - a month that has not begun answers `cost_month_in_future`, like the server.
 ///
-/// The settings (budgets, the dollar rate, Groq's plan) live for the life of the app.
+/// The settings (budgets, the dollar rate, Groq's plan) live for the life of the app. The seed's exchange rate stands
+/// for the Bank of Israel's; with the daily rate switched off the page shows the saved one.
 class CostsMock {
   CostsMock(this._fresh);
 
@@ -118,6 +119,10 @@ class CostsMock {
         'previousToDate': running ? total['previousToDate'] : null,
       },
       'providers': providers,
+      // The seed's rate stands for the Bank of Israel's of the day; switched off, the saved one is used.
+      'exchangeRate': s['usdRateAuto'] == true
+          ? {...seed['exchangeRate'] as Map<String, dynamic>, 'date': '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}'}
+          : {'value': s['usdRate'], 'source': 'manual', 'date': null},
       'settings': s,
     };
   }

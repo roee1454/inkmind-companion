@@ -48,6 +48,7 @@ import 'package:inkmind_api/src/model/conversation_language_dto_output.dart';
 import 'package:inkmind_api/src/model/cost_settings_dto.dart';
 import 'package:inkmind_api/src/model/cost_settings_dto_output.dart';
 import 'package:inkmind_api/src/model/costs_month_dto_output.dart';
+import 'package:inkmind_api/src/model/costs_month_dto_output_exchange_rate.dart';
 import 'package:inkmind_api/src/model/costs_month_dto_output_providers_inner.dart';
 import 'package:inkmind_api/src/model/costs_month_dto_output_providers_inner_allowances_inner.dart';
 import 'package:inkmind_api/src/model/costs_month_dto_output_providers_inner_daily_inner.dart';
@@ -294,6 +295,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CostSettingsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CostsMonthDtoOutput':
           return CostsMonthDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CostsMonthDtoOutputExchangeRate':
+          return CostsMonthDtoOutputExchangeRate.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CostsMonthDtoOutputProvidersInner':
           return CostsMonthDtoOutputProvidersInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CostsMonthDtoOutputProvidersInnerAllowancesInner':

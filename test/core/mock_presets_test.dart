@@ -106,12 +106,13 @@ void main() {
       expect(p.daily, hasLength(DateTime.now().day), reason: p.provider.value);
     }
     final saved = (await costs.costsControllerUpdateSettings(
-      costSettingsDto: CostSettingsDto(claudeBudget: 600, whatsappBudget: 0, usdRate: 3.7, groqPaidPlan: false),
+      costSettingsDto: CostSettingsDto(claudeBudget: 600, whatsappBudget: 0, usdRate: 3.7, usdRateAuto: false, groqPaidPlan: false),
     )).data!;
     expect(saved.claudeBudget, 600);
     final after = (await costs.costsControllerMonthly()).data!;
     expect(after.providers.firstWhere((p) => p.provider.value == 'whatsapp').budget, isNull);
     expect(after.total.budget, 600);
+    expect(after.exchangeRate?.value, 3.7);
     final next = DateTime(DateTime.now().year, DateTime.now().month + 1);
     await expectLater(costs.costsControllerMonthly(month: _monthKey(next)), throwsA(isA<DioException>()));
   });

@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:inkmind_api/src/model/costs_month_dto_output_exchange_rate.dart';
 import 'package:inkmind_api/src/model/costs_month_dto_output_settings.dart';
 import 'package:inkmind_api/src/model/costs_month_dto_output_total.dart';
 import 'package:inkmind_api/src/model/costs_month_dto_output_providers_inner.dart';
@@ -34,6 +35,8 @@ class CostsMonthDtoOutput {
     required  this.total,
 
     required  this.providers,
+
+    required  this.exchangeRate,
 
     required  this.settings,
   });
@@ -128,6 +131,18 @@ class CostsMonthDtoOutput {
 
   @JsonKey(
     
+    name: r'exchangeRate',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final CostsMonthDtoOutputExchangeRate? exchangeRate;
+
+
+
+  @JsonKey(
+    
     name: r'settings',
     required: true,
     includeIfNull: false,
@@ -149,6 +164,7 @@ class CostsMonthDtoOutput {
       other.elapsedDays == elapsedDays &&
       other.total == total &&
       other.providers == providers &&
+      other.exchangeRate == exchangeRate &&
       other.settings == settings;
 
     @override
@@ -160,6 +176,7 @@ class CostsMonthDtoOutput {
         elapsedDays.hashCode +
         total.hashCode +
         providers.hashCode +
+        (exchangeRate == null ? 0 : exchangeRate.hashCode) +
         settings.hashCode;
 
   factory CostsMonthDtoOutput.fromJson(Map<String, dynamic> json) => _$CostsMonthDtoOutputFromJson(json);

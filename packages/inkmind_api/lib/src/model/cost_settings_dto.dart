@@ -24,6 +24,8 @@ class CostSettingsDto {
 
     required  this.usdRate,
 
+    required  this.usdRateAuto,
+
     required  this.groqPaidPlan,
   });
 
@@ -71,6 +73,18 @@ class CostSettingsDto {
 
   @JsonKey(
     
+    name: r'usdRateAuto',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool usdRateAuto;
+
+
+
+  @JsonKey(
+    
     name: r'groqPaidPlan',
     required: true,
     includeIfNull: false,
@@ -88,6 +102,7 @@ class CostSettingsDto {
       other.claudeBudget == claudeBudget &&
       other.whatsappBudget == whatsappBudget &&
       other.usdRate == usdRate &&
+      other.usdRateAuto == usdRateAuto &&
       other.groqPaidPlan == groqPaidPlan;
 
     @override
@@ -95,6 +110,7 @@ class CostSettingsDto {
         claudeBudget.hashCode +
         whatsappBudget.hashCode +
         usdRate.hashCode +
+        usdRateAuto.hashCode +
         groqPaidPlan.hashCode;
 
   factory CostSettingsDto.fromJson(Map<String, dynamic> json) => _$CostSettingsDtoFromJson(json);

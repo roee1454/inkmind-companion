@@ -180,3 +180,19 @@ String providerStatusLine(ProviderCost p, DateTime now) => switch (p.status) {
 
 /// "3,460 שנ׳" for seconds on the chart's scale; shekels elsewhere.
 String secondsLabel(num v) => '${formatAmount(v.round())} שנ׳';
+
+/// "3.363 ₪" for one dollar: rates are read to the third decimal, as the Bank of Israel publishes them.
+String rateValue(double v, String currency) =>
+    '${v.toStringAsFixed(3).replaceFirst(RegExp(r'0+$'), '').replaceFirst(RegExp(r'\.$'), '')} ${currencySymbol(currency)}';
+
+/// "דולר = 3.363 ₪ · בנק ישראל, 17.12": which rate converted the page, and from where.
+String rateLine(ExchangeRate r, String currency, {required bool auto}) {
+  final value = 'דולר = ${rateValue(r.value, currency)}';
+  final d = r.date;
+  final day = d == null ? '' : ', ${d.day}.${d.month}';
+  return switch (r.source) {
+    RateSource.boi => '$value · בנק ישראל$day',
+    RateSource.ecb => '$value · הבנק המרכזי האירופי$day',
+    RateSource.manual => auto ? '$value · השער השמור (השער היומי לא נמשך)' : '$value · שער ידני',
+  };
+}

@@ -1,6 +1,7 @@
 import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/features/costs/data/cost_models.dart';
 import 'package:companion/features/costs/logic/costs_format.dart';
+import 'package:companion/features/costs/widgets/cost_card_parts.dart';
 import 'package:companion/features/costs/widgets/provider_card.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
@@ -54,6 +55,16 @@ void main() {
       expect(attentionOf(m.of(CostProvider.groq)), isNull);
     });
 
+    test('the page says which dollar rate converted it', () {
+      final m = seedMonth();
+      expect(rateLine(m.exchangeRate!, 'ILS', auto: true), 'דולר = 3.363 ₪ · בנק ישראל, 17.12');
+      expect(rateLine(const ExchangeRate(value: 3.6, source: RateSource.manual), 'ILS', auto: false), 'דולר = 3.6 ₪ · שער ידני');
+      expect(
+        rateLine(const ExchangeRate(value: 3.6, source: RateSource.manual), 'ILS', auto: true),
+        'דולר = 3.6 ₪ · השער השמור (השער היומי לא נמשך)',
+      );
+    });
+
     test('the last twelve months can be picked, newest first', () {
       final months = pickableMonths(DateTime(2026, 2, 10));
       expect(months, hasLength(12));
@@ -81,6 +92,19 @@ void main() {
       expect(find.textContaining('ל-Groq אין נתוני חיוב'), findsOneWidget);
       expect(find.text('בקשות היום'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('every card in the carousel is as tall as the tallest', (tester) async {
+      await pumpCosts(tester, FakeCostsRepository(seedMonth()));
+      final pages = find.descendant(of: find.byType(PageView), matching: find.byType(CostCardFrame));
+      final heights = {for (final e in pages.evaluate()) (e.renderObject! as RenderBox).size.height};
+      expect(pages.evaluate().length, greaterThanOrEqualTo(2));
+      expect(heights, hasLength(1));
+      // The tallest is the Claude card, built off screen too.
+      await tester.tap(find.text('Groq').first);
+      await settle(tester);
+      final after = {for (final e in pages.evaluate()) (e.renderObject! as RenderBox).size.height};
+      expect(after, heights);
     });
 
     testWidgets('on a desktop every card is on the page at once', (tester) async {
@@ -116,7 +140,7 @@ void main() {
       );
       await tester.tap(button('שמירה'));
       await settle(tester);
-      expect(repo.calls, contains('save 600 30 3.6 false'));
+      expect(repo.calls, contains('save 600 30 3.6 true false'));
       expect(repo.calls.where((c) => c.startsWith('month')), hasLength(2));
     });
 
