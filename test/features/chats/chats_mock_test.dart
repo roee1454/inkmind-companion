@@ -150,5 +150,8 @@ void main() {
 
   test('templates are the approved ones only', () async {
     expect((await repo().templates()).length, 3);
+    final names = (await repo().templates(language: ChatLanguage.en)).where((t) => t.name == 'follow_up');
+    expect(names.length, 1, reason: 'one template per name, not one per language');
+    expect(names.single.languageCode, 'en');
   });
 }

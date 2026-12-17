@@ -256,6 +256,10 @@ void main() {
       await tester.tap(find.textContaining('תבניות · '));
       await settleSettings(tester);
       expect(find.byType(StatusBadge), findsWidgets);
+      // The names come from the server's catalog, one per template, approved or not.
+      expect(find.text('תזכורת לשריון'), findsOneWidget);
+      expect(find.text('תזכורת אחרי שקט'), findsOneWidget);
+      expect(find.text('לא אושרה'), findsOneWidget);
     });
   });
 }

@@ -197,7 +197,8 @@ class SettingsRepository {
   Future<WhatsAppOverview> whatsapp({required bool admin}) => guard(() async {
     final api = _api.getWhatsappApi();
     final status = (await api.whatsAppStaffControllerStatus()).data!;
-    final templates = (await api.whatsAppStaffControllerList()).data!.templates;
+    final listed = (await api.whatsAppStaffControllerList()).data!;
+    final templates = listed.templates;
     WhatsAppDetails? details;
     var errors = <WhatsAppError>[];
     if (admin) {
@@ -236,6 +237,17 @@ class SettingsRepository {
             category: t.category,
             status: t.status,
             bodyText: t.bodyText,
+            step: t.step,
+          ),
+      ],
+      catalog: [
+        for (final c in listed.catalog)
+          BotTemplate(
+            name: c.name,
+            label: c.displayName,
+            when: c.description,
+            step: c.step,
+            approvedLanguages: c.approvedLanguages.toList(),
           ),
       ],
       details: details,

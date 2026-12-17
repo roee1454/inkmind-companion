@@ -137,9 +137,14 @@ Future<bool?> showSendTemplateSheet(
   BuildContext context, {
   required String chatId,
   required String customerName,
+  ChatLanguage language = ChatLanguage.he,
 }) => showSheet<bool>(
   context,
-  (_) => SendTemplateSheet(chatId: chatId, customerName: customerName),
+  (_) => SendTemplateSheet(
+    chatId: chatId,
+    customerName: customerName,
+    language: language,
+  ),
 );
 
 class SendTemplateSheet extends ConsumerStatefulWidget {
@@ -147,9 +152,11 @@ class SendTemplateSheet extends ConsumerStatefulWidget {
     super.key,
     required this.chatId,
     required this.customerName,
+    this.language = ChatLanguage.he,
   });
   final String chatId;
   final String customerName;
+  final ChatLanguage language;
   @override
   ConsumerState<SendTemplateSheet> createState() => _SendTemplateState();
 }
@@ -157,7 +164,7 @@ class SendTemplateSheet extends ConsumerStatefulWidget {
 class _SendTemplateState extends ConsumerState<SendTemplateSheet> {
   late final Future<List<MessageTemplate>> _templates = ref
       .read(chatsRepositoryProvider)
-      .templates();
+      .templates(language: widget.language);
   MessageTemplate? _picked;
   List<TextEditingController> _params = [];
   bool _busy = false;
@@ -246,7 +253,7 @@ class _SendTemplateState extends ConsumerState<SendTemplateSheet> {
               for (final x in list)
                 _OptionTile(
                   title: x.displayName,
-                  subtitle: x.name,
+                  subtitle: x.description,
                   selected: t?.name == x.name,
                   onTap: () => _pick(x),
                 ),
@@ -636,7 +643,7 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
                     for (final t in list)
                       _OptionTile(
                         title: t.displayName,
-                        subtitle: t.name,
+                        subtitle: t.description,
                         selected: _picked?.name == t.name,
                         onTap: () => setState(() => _picked = t),
                       ),
@@ -766,6 +773,7 @@ Future<void> showThreadOverflow(
             context,
             chatId: chat.id,
             customerName: chat.customerName,
+            language: chat.language,
           ),
         ),
       AppMenuEntry(

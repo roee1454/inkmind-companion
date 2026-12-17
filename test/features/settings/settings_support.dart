@@ -361,7 +361,8 @@ class FakeSettingsRepository implements SettingsRepository {
           ? const [
               WhatsAppTemplate(
                 id: 't1',
-                displayName: 'תזכורת לתור',
+                name: 'hold_reminder',
+                displayName: 'תזכורת לשריון',
                 category: 'UTILITY',
                 status: 'APPROVED',
                 bodyText: 'שלום {{1}}',
@@ -372,6 +373,24 @@ class FakeSettingsRepository implements SettingsRepository {
                 category: 'MARKETING',
                 status: 'REJECTED',
                 bodyText: 'מבצע',
+              ),
+            ]
+          : const [],
+      catalog: whatsappConfigured
+          ? const [
+              BotTemplate(
+                name: 'booking_nudge',
+                label: 'תזכורת אחרי שקט',
+                when: 'כשהלקוח לא ענה בזמן שנקבע.',
+                step: 1,
+                approvedLanguages: [],
+              ),
+              BotTemplate(
+                name: 'hold_reminder',
+                label: 'תזכורת לשריון',
+                when: 'במקום ההודעה הקבועה, אחרי 24 שעות שקט.',
+                step: 3,
+                approvedLanguages: ['he', 'en'],
               ),
             ]
           : const [],

@@ -147,6 +147,34 @@ class WhatsAppDetails {
   final bool hasVerifyToken;
 }
 
+/// A template the bot sends, as the server's one catalog describes it: the same name, wording of its purpose and step on
+/// every screen. `approvedLanguages` says which languages Meta approved it in (empty while it is missing).
+class BotTemplate {
+  const BotTemplate({
+    required this.name,
+    required this.label,
+    required this.when,
+    required this.step,
+    required this.approvedLanguages,
+  });
+
+  final String name;
+  final String label;
+  final String when;
+  final int? step;
+  final List<String> approvedLanguages;
+
+  bool get approved => approvedLanguages.isNotEmpty;
+
+  /// The approved Hebrew copy on Meta, or null while it is not approved (Meta lists only approved ones).
+  WhatsAppTemplate? approvedIn(List<WhatsAppTemplate> approved) {
+    for (final t in approved) {
+      if (t.name == name && t.language.startsWith('he') && t.approved) return t;
+    }
+    return null;
+  }
+}
+
 class WhatsAppTemplate {
   const WhatsAppTemplate({
     required this.id,
@@ -156,9 +184,13 @@ class WhatsAppTemplate {
     required this.category,
     required this.status,
     required this.bodyText,
+    this.step,
   });
 
   final String id;
+
+  /// The step of the customer's journey (1 to 7) the template belongs to, null for one only staff send.
+  final int? step;
 
   /// The template's name on Meta (`hold_reminder`), the same for every language it is approved in.
   final String name;
@@ -200,12 +232,16 @@ class WhatsAppOverview {
   const WhatsAppOverview({
     required this.status,
     required this.templates,
+    this.catalog = const [],
     this.details,
     this.errors = const [],
   });
 
   final WhatsAppStatus status;
   final List<WhatsAppTemplate> templates;
+
+  /// Every template the bot sends, once, approved or not.
+  final List<BotTemplate> catalog;
   final WhatsAppDetails? details;
   final List<WhatsAppError> errors;
 }

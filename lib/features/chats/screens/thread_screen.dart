@@ -124,6 +124,7 @@ class _Body extends ConsumerWidget {
           context,
           chatId: chatId,
           customerName: state.chat.customerName,
+          language: state.chat.language,
         );
       case PanelAction.takeOver:
       case PanelAction.talkToCustomer:

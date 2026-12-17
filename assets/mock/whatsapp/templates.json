@@ -2,7 +2,7 @@
   "templates": [
     {
       "id": "t1",
-      "name": "appointment_reminder",
+      "name": "appointment_reminder_3d",
       "displayName": "תזכורת לתור",
       "description": "תזכורת לפני תור",
       "language": "he",
@@ -20,7 +20,8 @@
           "label": "מועד",
           "placeholder": "{{2}}"
         }
-      ]
+      ],
+      "step": 5
     },
     {
       "id": "t2",
@@ -37,7 +38,26 @@
           "label": "שם הלקוח",
           "placeholder": "{{1}}"
         }
-      ]
+      ],
+      "step": null
+    },
+    {
+      "id": "t2en",
+      "name": "follow_up",
+      "displayName": "חזרה ללקוח",
+      "description": "חזרה אחרי שיחה",
+      "language": "en",
+      "category": "UTILITY",
+      "status": "APPROVED",
+      "bodyText": "Hi {{1}}, are you still thinking about booking? Reply here anytime.",
+      "params": [
+        {
+          "index": 1,
+          "label": "שם הלקוח",
+          "placeholder": "{{1}}"
+        }
+      ],
+      "step": null
     },
     {
       "id": "t3",
@@ -54,7 +74,8 @@
           "label": "שם הלקוח",
           "placeholder": "{{1}}"
         }
-      ]
+      ],
+      "step": null
     },
     {
       "id": "t4",
@@ -65,8 +86,27 @@
       "category": "MARKETING",
       "status": "REJECTED",
       "bodyText": "מבצע",
-      "params": []
+      "params": [],
+      "step": null
     }
   ],
-  "hasApprovedTemplates": true
+  "hasApprovedTemplates": true,
+  "catalog": [
+    {
+      "name": "appointment_reminder_3d",
+      "displayName": "תזכורת, 3 ימים לפני",
+      "description": "ב-10:00, שלושה ימים לפני התור.",
+      "step": 5,
+      "approvedLanguages": [
+        "he"
+      ]
+    },
+    {
+      "name": "booking_nudge",
+      "displayName": "תזכורת אחרי שקט",
+      "description": "כשהלקוח לא ענה בזמן שנקבע.",
+      "step": 1,
+      "approvedLanguages": []
+    }
+  ]
 }

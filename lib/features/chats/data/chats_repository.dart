@@ -213,20 +213,31 @@ class ChatsRepository {
     ),
   );
 
-  Future<List<MessageTemplate>> templates() => guard(() async {
+  /// The approved templates, one per name: in the conversation's language when Meta approved it in that one, otherwise
+  /// in Hebrew. Their names and descriptions come from the server's one template catalog, the same the bot settings show.
+  Future<List<MessageTemplate>> templates({
+    ChatLanguage language = ChatLanguage.he,
+  }) => guard(() async {
     final res =
         (await _api.getWhatsappApi().whatsAppStaffControllerList()).data!;
-    return [
-      for (final t in res.templates)
-        if (t.status.toUpperCase() == 'APPROVED')
-          MessageTemplate(
-            name: t.name,
-            displayName: t.displayName,
-            bodyText: t.bodyText,
-            languageCode: t.language,
-            params: [for (final p in t.params) p.label],
-          ),
-    ];
+    final byName = <String, MessageTemplate>{};
+    for (final t in res.templates) {
+      if (t.status.toUpperCase() != 'APPROVED') continue;
+      final picked = MessageTemplate(
+        name: t.name,
+        displayName: t.displayName,
+        description: t.description,
+        bodyText: t.bodyText,
+        languageCode: t.language,
+        params: [for (final p in t.params) p.label],
+      );
+      final have = byName[t.name];
+      final wanted = t.language.startsWith(language.wire);
+      if (have == null || (wanted && !have.languageCode.startsWith(language.wire))) {
+        byName[t.name] = picked;
+      }
+    }
+    return byName.values.toList();
   });
 
   /// Opens a conversation with a template, for a customer that has no open window. Returns the new conversation id.

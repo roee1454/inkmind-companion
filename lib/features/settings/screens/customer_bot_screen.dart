@@ -26,7 +26,7 @@ class CustomerBotScreen extends ConsumerWidget {
       backTo: SettingsPaths.home,
       builder: (context, data, canEdit) {
         final bot = data.bot;
-        final pending = pendingTemplates(data.templates);
+        final pending = pendingTemplates(data);
         final upcoming = closures == null ? null : _upcoming(closures.map((c) => (c.date, c.isRecurring)));
         return ListView(
           padding: const EdgeInsets.only(bottom: Space.xxl),
@@ -75,7 +75,7 @@ class CustomerBotScreen extends ConsumerWidget {
                 SettingsNavRow(
                   icon: AppIcons.fileText,
                   title: 'כל ההודעות והתבניות',
-                  subtitle: '${BotTextKey.values.length} קבועות · ${BotTemplate.values.length} תבניות',
+                  subtitle: '${BotTextKey.values.length} קבועות · ${data.catalog?.length ?? '…'} תבניות',
                   status: pending == null || pending == 0
                       ? null
                       : StatusBadge(label: '$pending לא אושרו', tone: StatusTone.warning, dot: false),

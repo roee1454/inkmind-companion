@@ -165,7 +165,7 @@ class SetupMock {
       case 'setup.whatsappStatus':
         return {'configured': _whatsapp};
       case 'setup.templates':
-        return _whatsapp ? template : {'templates': [], 'hasApprovedTemplates': false};
+        return _whatsapp ? template : {'templates': [], 'hasApprovedTemplates': false, 'catalog': []};
       case 'setup.waSettings':
         return {
           'phoneNumberId': _whatsapp ? '1012345678901234' : '',
