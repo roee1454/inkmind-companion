@@ -45,6 +45,17 @@ import 'package:inkmind_api/src/model/connection_status_dto_output.dart';
 import 'package:inkmind_api/src/model/conversation_dto_output.dart';
 import 'package:inkmind_api/src/model/conversation_language_dto.dart';
 import 'package:inkmind_api/src/model/conversation_language_dto_output.dart';
+import 'package:inkmind_api/src/model/cost_settings_dto.dart';
+import 'package:inkmind_api/src/model/cost_settings_dto_output.dart';
+import 'package:inkmind_api/src/model/costs_month_dto_output.dart';
+import 'package:inkmind_api/src/model/costs_month_dto_output_exchange_rate.dart';
+import 'package:inkmind_api/src/model/costs_month_dto_output_providers_inner.dart';
+import 'package:inkmind_api/src/model/costs_month_dto_output_providers_inner_allowances_inner.dart';
+import 'package:inkmind_api/src/model/costs_month_dto_output_providers_inner_daily_inner.dart';
+import 'package:inkmind_api/src/model/costs_month_dto_output_providers_inner_error.dart';
+import 'package:inkmind_api/src/model/costs_month_dto_output_providers_inner_lines_inner.dart';
+import 'package:inkmind_api/src/model/costs_month_dto_output_settings.dart';
+import 'package:inkmind_api/src/model/costs_month_dto_output_total.dart';
 import 'package:inkmind_api/src/model/create_access_token_dto.dart';
 import 'package:inkmind_api/src/model/create_appointment_dto.dart';
 import 'package:inkmind_api/src/model/create_closure_dto.dart';
@@ -278,6 +289,28 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ConversationLanguageDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConversationLanguageDtoOutput':
           return ConversationLanguageDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CostSettingsDto':
+          return CostSettingsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CostSettingsDtoOutput':
+          return CostSettingsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CostsMonthDtoOutput':
+          return CostsMonthDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CostsMonthDtoOutputExchangeRate':
+          return CostsMonthDtoOutputExchangeRate.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CostsMonthDtoOutputProvidersInner':
+          return CostsMonthDtoOutputProvidersInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CostsMonthDtoOutputProvidersInnerAllowancesInner':
+          return CostsMonthDtoOutputProvidersInnerAllowancesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CostsMonthDtoOutputProvidersInnerDailyInner':
+          return CostsMonthDtoOutputProvidersInnerDailyInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CostsMonthDtoOutputProvidersInnerError':
+          return CostsMonthDtoOutputProvidersInnerError.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CostsMonthDtoOutputProvidersInnerLinesInner':
+          return CostsMonthDtoOutputProvidersInnerLinesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CostsMonthDtoOutputSettings':
+          return CostsMonthDtoOutputSettings.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CostsMonthDtoOutputTotal':
+          return CostsMonthDtoOutputTotal.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateAccessTokenDto':
           return CreateAccessTokenDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CreateAppointmentDto':

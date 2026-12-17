@@ -1,0 +1,20 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/costs/monthly",
+    "file": "monthly.json",
+    "handler": "costs.monthly"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/costs/refresh",
+    "file": "monthly.json",
+    "handler": "costs.refresh"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/costs/settings",
+    "file": "monthly.json",
+    "handler": "costs.settings"
+  }
+]

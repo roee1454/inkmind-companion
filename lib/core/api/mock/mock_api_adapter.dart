@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
 import 'calendar_mock.dart';
+import 'costs_mock.dart';
 import 'customers_mock.dart';
 import 'notifications_mock.dart';
 import 'projects_mock.dart';
@@ -54,6 +55,7 @@ class MockApiAdapter implements HttpClientAdapter {
   late final _calendarMock = CalendarMock(_fresh, _projectsMock);
   late final _projectsMock = ProjectsMock(_fresh);
   late final _notificationsMock = NotificationsMock(_fresh);
+  late final _costsMock = CostsMock(_fresh);
   late final _setupMock = SetupMock(preset.setup);
 
   /// Completes when the preset and the seed data are loaded. Tests call it to read [preset] before the first request.
@@ -200,6 +202,13 @@ class MockApiAdapter implements HttpClientAdapter {
       try {
         return await _notificationsMock.handle(name, b, params);
       } on NotificationsMockProblem catch (p) {
+        throw _Problem(p.file);
+      }
+    }
+    if (name.startsWith('costs.')) {
+      try {
+        return await _costsMock.handle(name, b, params);
+      } on CostsMockProblem catch (p) {
         throw _Problem(p.file);
       }
     }

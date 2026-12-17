@@ -264,3 +264,41 @@ class _ActionRow extends StatelessWidget {
     );
   }
 }
+
+/// A choice in a header, shown as a pill with its current value that opens the list: a filter beside a title, the month
+/// of a report.
+class AppMenuPill extends StatelessWidget {
+  const AppMenuPill({super.key, required this.label, required this.entries, required this.semanticLabel});
+
+  final String label;
+  final List<AppMenuEntry> entries;
+  final String semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return AppMenuButton(
+      entries: entries,
+      builder: (context, toggle) => Pressable(
+        onTap: toggle,
+        borderRadius: Radii.full,
+        semanticLabel: semanticLabel,
+        builder: (_, _) => Container(
+          height: 34,
+          padding: const EdgeInsetsDirectional.only(start: Space.md, end: Space.sm),
+          decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.full)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textBrand)),
+              ),
+              const SizedBox(width: 2),
+              Icon(AppIcons.chevronDown, size: 18, color: c.textBrand),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

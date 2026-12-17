@@ -66,6 +66,7 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
       'consultation_not_closable',
   ProblemDetailsDtoCodeEnum.conversationNotFound: 'conversation_not_found',
   ProblemDetailsDtoCodeEnum.conversationBlocked: 'conversation_blocked',
+  ProblemDetailsDtoCodeEnum.costMonthInFuture: 'cost_month_in_future',
   ProblemDetailsDtoCodeEnum.pauseInPast: 'pause_in_past',
   ProblemDetailsDtoCodeEnum.botSettingsInvalid: 'bot_settings_invalid',
   ProblemDetailsDtoCodeEnum.botCardNotOpen: 'bot_card_not_open',

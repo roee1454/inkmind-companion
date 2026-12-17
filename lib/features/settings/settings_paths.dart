@@ -26,6 +26,9 @@ abstract final class SettingsPaths {
   static const notifications = '${Paths.settings}/notifications';
   static const ai = '${Paths.settings}/ai';
 
+  /// What the studio pays each month for Claude, WhatsApp messages and voice transcription. Owners and admins only.
+  static const costs = '${Paths.settings}/costs';
+
   /// Every page that answers to a settings address.
   static const subPages = [
     studio,
@@ -40,5 +43,6 @@ abstract final class SettingsPaths {
     permissions,
     notifications,
     ai,
+    costs,
   ];
 }

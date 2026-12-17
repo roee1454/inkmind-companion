@@ -1,0 +1,429 @@
+{
+  "month": "2026-12",
+  "currency": "ILS",
+  "daysInMonth": 31,
+  "today": 17,
+  "elapsedDays": 16.6,
+  "total": {
+    "amount": 314,
+    "budget": 510,
+    "forecast": 586,
+    "budgetState": "warn",
+    "previousToDate": 268
+  },
+  "providers": [
+    {
+      "provider": "claude",
+      "status": "ok",
+      "estimated": false,
+      "syncedAt": "@now-12m",
+      "error": null,
+      "amount": 280,
+      "budget": 480,
+      "forecast": 523,
+      "budgetState": "warn",
+      "overSince": null,
+      "projectedOverOn": "2026-12-29",
+      "lines": [
+        {
+          "key": "output",
+          "label": "טוקני פלט",
+          "detail": "Sonnet 5.5 · Haiku 5.5",
+          "amount": 168
+        },
+        {
+          "key": "input",
+          "label": "טוקני קלט",
+          "detail": "Sonnet 5.5 · Haiku 5.5",
+          "amount": 61
+        },
+        {
+          "key": "cache_write",
+          "label": "כתיבה ל-cache",
+          "detail": "Sonnet 5.5",
+          "amount": 29
+        },
+        {
+          "key": "cache_read",
+          "label": "קריאה מ-cache",
+          "detail": "Sonnet 5.5",
+          "amount": 14
+        },
+        {
+          "key": "tools",
+          "label": "כלים",
+          "detail": null,
+          "amount": 8
+        }
+      ],
+      "allowances": [],
+      "daily": [
+        {
+          "day": 1,
+          "amount": 9.49,
+          "volume": 0
+        },
+        {
+          "day": 2,
+          "amount": 22.6,
+          "volume": 0
+        },
+        {
+          "day": 3,
+          "amount": 13.61,
+          "volume": 0
+        },
+        {
+          "day": 4,
+          "amount": 12.49,
+          "volume": 0
+        },
+        {
+          "day": 5,
+          "amount": 19.88,
+          "volume": 0
+        },
+        {
+          "day": 6,
+          "amount": 10.75,
+          "volume": 0
+        },
+        {
+          "day": 7,
+          "amount": 14.18,
+          "volume": 0
+        },
+        {
+          "day": 8,
+          "amount": 20.2,
+          "volume": 0
+        },
+        {
+          "day": 9,
+          "amount": 20.24,
+          "volume": 0
+        },
+        {
+          "day": 10,
+          "amount": 17.22,
+          "volume": 0
+        },
+        {
+          "day": 11,
+          "amount": 19.24,
+          "volume": 0
+        },
+        {
+          "day": 12,
+          "amount": 18.55,
+          "volume": 0
+        },
+        {
+          "day": 13,
+          "amount": 14.79,
+          "volume": 0
+        },
+        {
+          "day": 14,
+          "amount": 12.94,
+          "volume": 0
+        },
+        {
+          "day": 15,
+          "amount": 14.82,
+          "volume": 0
+        },
+        {
+          "day": 16,
+          "amount": 19.57,
+          "volume": 0
+        },
+        {
+          "day": 17,
+          "amount": 19.43,
+          "volume": 0
+        }
+      ]
+    },
+    {
+      "provider": "whatsapp",
+      "status": "ok",
+      "estimated": false,
+      "syncedAt": "@now-12m",
+      "error": null,
+      "amount": 34,
+      "budget": 30,
+      "forecast": 63,
+      "budgetState": "over",
+      "overSince": "2026-12-16",
+      "projectedOverOn": null,
+      "lines": [
+        {
+          "key": "service",
+          "label": "הודעות שירות",
+          "detail": "860 הודעות · בחינם",
+          "amount": 0
+        },
+        {
+          "key": "utility",
+          "label": "הודעות Utility",
+          "detail": "1,780 הודעות",
+          "amount": 34
+        },
+        {
+          "key": "marketing",
+          "label": "הודעות שיווק",
+          "detail": null,
+          "amount": null
+        }
+      ],
+      "allowances": [
+        {
+          "key": "free_service",
+          "label": "הודעות שירות בחינם",
+          "used": 860,
+          "limit": 1000,
+          "unit": "messages",
+          "state": "warn",
+          "resetsAt": "2027-01-01T00:00:00.000Z"
+        }
+      ],
+      "daily": [
+        {
+          "day": 1,
+          "amount": 1.25,
+          "volume": 123
+        },
+        {
+          "day": 2,
+          "amount": 2.23,
+          "volume": 143
+        },
+        {
+          "day": 3,
+          "amount": 1.89,
+          "volume": 161
+        },
+        {
+          "day": 4,
+          "amount": 2.6,
+          "volume": 142
+        },
+        {
+          "day": 5,
+          "amount": 2.42,
+          "volume": 230
+        },
+        {
+          "day": 6,
+          "amount": 0.58,
+          "volume": 110
+        },
+        {
+          "day": 7,
+          "amount": 1.97,
+          "volume": 202
+        },
+        {
+          "day": 8,
+          "amount": 2.6,
+          "volume": 222
+        },
+        {
+          "day": 9,
+          "amount": 2.24,
+          "volume": 110
+        },
+        {
+          "day": 10,
+          "amount": 2.17,
+          "volume": 139
+        },
+        {
+          "day": 11,
+          "amount": 2.07,
+          "volume": 179
+        },
+        {
+          "day": 12,
+          "amount": 2.59,
+          "volume": 172
+        },
+        {
+          "day": 13,
+          "amount": 1.8,
+          "volume": 92
+        },
+        {
+          "day": 14,
+          "amount": 1.75,
+          "volume": 129
+        },
+        {
+          "day": 15,
+          "amount": 1.69,
+          "volume": 226
+        },
+        {
+          "day": 16,
+          "amount": 2.47,
+          "volume": 110
+        },
+        {
+          "day": 17,
+          "amount": 1.68,
+          "volume": 150
+        }
+      ]
+    },
+    {
+      "provider": "groq",
+      "status": "ok",
+      "estimated": true,
+      "syncedAt": "@now-1m",
+      "error": null,
+      "amount": 0,
+      "budget": null,
+      "forecast": 0,
+      "budgetState": "none",
+      "overSince": null,
+      "projectedOverOn": null,
+      "lines": [
+        {
+          "key": "voice_notes",
+          "label": "הודעות קוליות שתומללו",
+          "detail": "146 הודעות · 212 דקות",
+          "amount": 0
+        }
+      ],
+      "allowances": [
+        {
+          "key": "audio_hour",
+          "label": "אודיו בשעה האחרונה",
+          "used": 240,
+          "limit": 1800,
+          "unit": "seconds",
+          "state": "ok",
+          "resetsAt": null
+        },
+        {
+          "key": "audio_day",
+          "label": "אודיו היום",
+          "used": 1620,
+          "limit": 7200,
+          "unit": "seconds",
+          "state": "ok",
+          "resetsAt": "@now+7h"
+        },
+        {
+          "key": "requests_day",
+          "label": "בקשות היום",
+          "used": 14,
+          "limit": 100,
+          "unit": "requests",
+          "state": "ok",
+          "resetsAt": "@now+7h"
+        }
+      ],
+      "daily": [
+        {
+          "day": 1,
+          "amount": 0,
+          "volume": 651
+        },
+        {
+          "day": 2,
+          "amount": 0,
+          "volume": 898
+        },
+        {
+          "day": 3,
+          "amount": 0,
+          "volume": 1098
+        },
+        {
+          "day": 4,
+          "amount": 0,
+          "volume": 782
+        },
+        {
+          "day": 5,
+          "amount": 0,
+          "volume": 513
+        },
+        {
+          "day": 6,
+          "amount": 0,
+          "volume": 441
+        },
+        {
+          "day": 7,
+          "amount": 0,
+          "volume": 604
+        },
+        {
+          "day": 8,
+          "amount": 0,
+          "volume": 666
+        },
+        {
+          "day": 9,
+          "amount": 0,
+          "volume": 712
+        },
+        {
+          "day": 10,
+          "amount": 0,
+          "volume": 642
+        },
+        {
+          "day": 11,
+          "amount": 0,
+          "volume": 795
+        },
+        {
+          "day": 12,
+          "amount": 0,
+          "volume": 859
+        },
+        {
+          "day": 13,
+          "amount": 0,
+          "volume": 308
+        },
+        {
+          "day": 14,
+          "amount": 0,
+          "volume": 1084
+        },
+        {
+          "day": 15,
+          "amount": 0,
+          "volume": 738
+        },
+        {
+          "day": 16,
+          "amount": 0,
+          "volume": 1051
+        },
+        {
+          "day": 17,
+          "amount": 0,
+          "volume": 878
+        }
+      ]
+    }
+  ],
+  "exchangeRate": {
+    "value": 3.363,
+    "source": "boi",
+    "date": "2026-12-17"
+  },
+  "settings": {
+    "claudeBudget": 480,
+    "whatsappBudget": 30,
+    "usdRate": 3.6,
+    "usdRateAuto": true,
+    "groqPaidPlan": false
+  }
+}

@@ -5,10 +5,27 @@ import 'app_badge.dart';
 import 'pressable.dart';
 
 class AppTabData {
-  const AppTabData(this.label, {this.count});
+  const AppTabData(this.label, {this.count, this.tone});
 
   final String label;
   final int? count;
+
+  /// A dot after the label when the tab's content needs attention (warning, danger); null for none.
+  final StatusTone? tone;
+}
+
+/// The 7px dot of a tab whose content needs attention.
+class TabToneDot extends StatelessWidget {
+  const TabToneDot(this.tone, {super.key});
+
+  final StatusTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final (_, fg) = statusToneColors(context.colors, tone);
+    final color = tone == StatusTone.warning && Theme.of(context).brightness == Brightness.light ? Palette.amber500 : fg;
+    return Container(width: 7, height: 7, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
+  }
 }
 
 /// Underlined top tabs; the tabs share the width equally.
@@ -43,15 +60,23 @@ class AppTabs extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Text(
-                              tabs[i].label,
-                              style: AppText.labelLarge.copyWith(
-                                color: i == index ? c.textBrand : c.textSecondary,
+                            Flexible(
+                              child: Text(
+                                tabs[i].label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.labelLarge.copyWith(
+                                  color: i == index ? c.textBrand : c.textSecondary,
+                                ),
                               ),
                             ),
                             if (tabs[i].count != null) ...[
                               const SizedBox(width: 6),
                               CountBadge(tabs[i].count!),
+                            ],
+                            if (tabs[i].tone != null) ...[
+                              const SizedBox(width: 6),
+                              TabToneDot(tabs[i].tone!),
                             ],
                           ],
                         ),

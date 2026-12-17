@@ -52,6 +52,7 @@ abstract final class Palette {
   static const Color green700 = Color(0xFF1E7A4B);
   static const Color green900 = Color(0xFF0F3322);
   static const Color amber100 = Color(0xFFFCEBC8);
+  static const Color amber300 = Color(0xFFF2C26B);
   static const Color amber500 = Color(0xFFB7791F);
   static const Color amber900 = Color(0xFF3B2A08);
   static const Color scrim40 = Color(0x660B1220);

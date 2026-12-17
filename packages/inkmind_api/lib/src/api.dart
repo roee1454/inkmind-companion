@@ -14,6 +14,7 @@ import 'package:inkmind_api/src/api/bot_cards_api.dart';
 import 'package:inkmind_api/src/api/closures_api.dart';
 import 'package:inkmind_api/src/api/conversation_actions_api.dart';
 import 'package:inkmind_api/src/api/conversations_api.dart';
+import 'package:inkmind_api/src/api/costs_api.dart';
 import 'package:inkmind_api/src/api/customers_api.dart';
 import 'package:inkmind_api/src/api/dev_tools_api.dart';
 import 'package:inkmind_api/src/api/devices_api.dart';
@@ -124,6 +125,12 @@ class InkmindApi {
   /// by doing that all interceptors will not be executed
   ConversationsApi getConversationsApi() {
     return ConversationsApi(dio);
+  }
+
+  /// Get CostsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  CostsApi getCostsApi() {
+    return CostsApi(dio);
   }
 
   /// Get CustomersApi instance, base route and serializer can be overridden by a given but be careful,

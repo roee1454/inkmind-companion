@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/routing/route_guard.dart';
+import '../costs/screens/costs_screen.dart';
 import 'logic/bot_journey.dart';
 import 'screens/ai_connections_screen.dart';
 import 'screens/bot_hours_screen.dart';
@@ -56,6 +57,7 @@ GoRoute settingsRoute(GlobalKey<NavigatorState> rootKey) => GoRoute(
     ),
     GoRoute(path: 'notifications', redirect: (_, _) => SettingsPaths.permissions),
     GoRoute(path: 'ai', parentNavigatorKey: rootKey, builder: (_, _) => const AiConnectionsScreen()),
+    GoRoute(path: 'costs', parentNavigatorKey: rootKey, builder: (_, _) => const CostsScreen()),
   ],
 );
 

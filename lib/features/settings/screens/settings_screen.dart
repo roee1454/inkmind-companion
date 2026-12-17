@@ -142,6 +142,13 @@ class SettingsScreen extends ConsumerWidget {
                     subtitle: 'Claude, ChatGPT ו-Gemini עם גישה לנתוני הסטודיו',
                     onTap: () => context.push(SettingsPaths.ai),
                   ),
+                if (viewer.isAdmin)
+                  SettingsNavRow(
+                    icon: AppIcons.receipt,
+                    title: 'עלויות חודשיות',
+                    subtitle: 'Claude, הודעות וואטסאפ ותמלול קולי מול התקציב',
+                    onTap: () => context.push(SettingsPaths.costs),
+                  ),
               ],
             ),
             SettingsGroup(

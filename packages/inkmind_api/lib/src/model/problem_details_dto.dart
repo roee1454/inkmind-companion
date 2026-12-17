@@ -180,6 +180,8 @@ consultationNotClosable(r'consultation_not_closable'),
 conversationNotFound(r'conversation_not_found'),
 @JsonValue(r'conversation_blocked')
 conversationBlocked(r'conversation_blocked'),
+@JsonValue(r'cost_month_in_future')
+costMonthInFuture(r'cost_month_in_future'),
 @JsonValue(r'pause_in_past')
 pauseInPast(r'pause_in_past'),
 @JsonValue(r'bot_settings_invalid')
