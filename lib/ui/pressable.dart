@@ -1,9 +1,29 @@
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'motion/tactile_physics.dart';
+import 'motion/tactile_spring_wrapper.dart';
+
+/// How a [Pressable] moves under the finger.
+enum PressMotion {
+  /// Squeezes, leans toward the finger and springs back (buttons, chips, cards, icon buttons).
+  spring,
+
+  /// Only squeezes (things that should not drift, such as a field that opens a picker).
+  squeeze,
+
+  /// Stays still; the pressed colour is the only feedback (rows that span a list, items of a bar that moves its own
+  /// indicator).
+  none,
+}
 
 /// Tap target with pressed and keyboard-focus states, used by every
 /// interactive component so they share one behaviour on touch, mouse and keys.
+///
+/// A press is physical (see [TactileSpringWrapper] and [motion]) and works the way iOS buttons do: letting go anywhere
+/// over the target, or a little outside it, is a tap, even after the finger moved; dragging well away cancels it; a
+/// scroll or a sheet drag that takes the gesture cancels it too. A tap that takes effect gives a light haptic tick.
 class Pressable extends StatefulWidget {
   const Pressable({
     super.key,
@@ -12,6 +32,7 @@ class Pressable extends StatefulWidget {
     this.borderRadius = Radii.md,
     this.semanticLabel,
     this.isButton = true,
+    this.motion = PressMotion.spring,
   });
 
   final Widget Function(BuildContext context, bool pressed) builder;
@@ -19,6 +40,7 @@ class Pressable extends StatefulWidget {
   final double borderRadius;
   final String? semanticLabel;
   final bool isButton;
+  final PressMotion motion;
 
   @override
   State<Pressable> createState() => _PressableState();
@@ -34,9 +56,30 @@ class _PressableState extends State<Pressable> {
     if (_pressed != v) setState(() => _pressed = v);
   }
 
+  void _tapUp(TapUpDetails details) {
+    _set(false);
+    final box = context.findRenderObject();
+    if (box is! RenderBox) return;
+    final margin = TactileMotionConfig.of(context).pressCancelMargin;
+    if (!(Offset.zero & box.size).inflate(margin).contains(details.localPosition)) return;
+    if (widget.motion != PressMotion.none) TactileHaptics.impact();
+    widget.onTap?.call();
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    Widget content = DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: Radii.circular(widget.borderRadius),
+        border: _focused ? Border.all(color: c.borderFocus, width: Strokes.thick) : null,
+      ),
+      child: widget.builder(context, _pressed),
+    );
+    if (widget.motion != PressMotion.none) {
+      content = TactileSpringWrapper(enabled: _enabled, follow: widget.motion == PressMotion.spring, child: content);
+    }
     return Semantics(
       button: widget.isButton,
       enabled: _enabled,
@@ -51,20 +94,21 @@ class _PressableState extends State<Pressable> {
             return null;
           }),
         },
-        child: GestureDetector(
+        child: RawGestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: _enabled ? (_) => _set(true) : null,
-          onTapUp: _enabled ? (_) => _set(false) : null,
-          onTapCancel: _enabled ? () => _set(false) : null,
-          onTap: widget.onTap,
-          child: DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              borderRadius: Radii.circular(widget.borderRadius),
-              border: _focused ? Border.all(color: c.borderFocus, width: Strokes.thick) : null,
-            ),
-            child: widget.builder(context, _pressed),
-          ),
+          gestures: {
+            if (_enabled)
+              TapGestureRecognizer: GestureRecognizerFactoryWithHandlers<TapGestureRecognizer>(
+                // No slop: moving the finger does not cancel the tap. Only another recognizer (a scroll, a drag)
+                // winning the arena does, and [_tapUp] ignores a release far outside the target.
+                () => TapGestureRecognizer(preAcceptSlopTolerance: null, postAcceptSlopTolerance: null, debugOwner: this),
+                (r) => r
+                  ..onTapDown = ((_) => _set(true))
+                  ..onTapUp = _tapUp
+                  ..onTapCancel = (() => _set(false)),
+              ),
+          },
+          child: content,
         ),
       ),
     );

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_button.dart';
 import 'app_icons.dart';
+import 'motion/elastic_sheet.dart';
 import 'pressable.dart';
 
 /// Title (and optional subtitle) at the top of a sheet or dialog.
@@ -142,7 +143,7 @@ const double kSheetMaxHeightFactor = 0.85;
 BoxConstraints sheetConstraints(BuildContext context) =>
     BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor);
 
-/// A bottom sheet on a phone; on a computer the same content opens as a dialog in the middle of the window, which fades
+/// A bottom sheet on a phone (dragged, flung and sprung by [showElasticSheet]); on a computer the same content opens as a dialog in the middle of the window, which fades
 /// in, because a panel rising from the bottom edge of a wide window is a phone's movement, not the web's.
 Future<T?> showAdaptiveSheet<T>({
   required BuildContext context,
@@ -154,7 +155,7 @@ Future<T?> showAdaptiveSheet<T>({
   Color? backgroundColor,
 }) {
   if (!AppMotion.isWide(context)) {
-    return showModalBottomSheet<T>(
+    return showElasticSheet<T>(
       context: context,
       useRootNavigator: useRootNavigator,
       isScrollControlled: isScrollControlled,

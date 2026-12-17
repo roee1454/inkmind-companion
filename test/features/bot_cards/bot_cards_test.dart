@@ -243,7 +243,7 @@ void main() {
       await pumpCards(tester, FakeBotCardsRepository([settlementCard()]));
       await tester.tap(find.text('אורי שחר'));
       await settleCards(tester);
-      Finder inSheet(String label) => find.descendant(of: find.byType(BottomSheet), matching: button(label));
+      Finder inSheet(String label) => find.descendant(of: find.byType(ElasticSheetWrapper), matching: button(label));
       expect(inSheet('זיכוי לתור הבא'), findsOneWidget);
       expect(inSheet('להחזיר את המקדמה'), findsOneWidget);
       expect(inSheet('המקדמה לא מוחזרת'), findsOneWidget);

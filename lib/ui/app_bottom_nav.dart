@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
+import 'motion/scrubbable_nav_wrapper.dart';
 import 'pressable.dart';
 
 class AppNavItem {
@@ -13,7 +14,8 @@ class AppNavItem {
   final bool dot;
 }
 
-/// Phone navigation: icon in an indicator pill with a label under it.
+/// Phone navigation: icon in an indicator pill with a label under it. The pill is one shared indicator that can be
+/// scrubbed across the items (see [ScrubbableNavWrapper]).
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({super.key, required this.items, required this.index, required this.onChanged});
 
@@ -40,9 +42,17 @@ class AppBottomNav extends StatelessWidget {
       // home-indicator inset (at least Space.xs), so there is no empty band under the nav.
       child: Padding(
         padding: EdgeInsets.only(bottom: (MediaQuery.viewPaddingOf(context).bottom * 0.5).clamp(Space.xs, 24.0)),
-        child: Padding(
-          padding: EdgeInsets.zero,
-          child: Row(
+        child: ScrubbableNavWrapper(
+          itemCount: items.length,
+          selectedIndex: index,
+          onSelected: onChanged,
+          indicatorWidth: 64,
+          indicatorHeight: 32,
+          indicatorTop: Space.md,
+          indicator: DecoratedBox(
+            decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.full)),
+          ),
+          builder: (context, current) => Row(
             children: [
               for (var i = 0; i < items.length; i++)
                 Expanded(
@@ -50,7 +60,8 @@ class AppBottomNav extends StatelessWidget {
                     onTap: () => onChanged(i),
                     borderRadius: Radii.lg,
                     semanticLabel: items[i].label,
-                    builder: (_, _) => _NavButton(item: items[i], selected: i == index),
+                    motion: PressMotion.none,
+                    builder: (_, _) => _NavButton(item: items[i], selected: i == current),
                   ),
                 ),
             ],
@@ -80,17 +91,8 @@ class _NavButton extends StatelessWidget {
             clipBehavior: Clip.none,
             alignment: Alignment.center,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 140),
-                width: 64,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: selected ? c.bgAccentSubtle : Colors.transparent,
-                  borderRadius: Radii.circular(Radii.full),
-                ),
-                child: Icon(item.icon, color: color),
-              ),
+              // The pill behind the icon is the bar's shared indicator.
+              SizedBox(width: 64, height: 32, child: Icon(item.icon, color: color)),
               if (item.count != null)
                 PositionedDirectional(top: -2, end: 8, child: CountBadge(item.count!))
               else if (item.dot)

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_button.dart';
 import 'app_icons.dart';
+import 'motion/tactile_toast_wrapper.dart';
 import 'pressable.dart';
 
 enum FeedbackTone { neutral, info, success, warning, danger }
@@ -17,8 +18,8 @@ IconData _toneIcon(FeedbackTone tone) => switch (tone) {
   FeedbackTone.neutral => AppIcons.info,
 };
 
-/// Transient message at the top edge of the screen, below the status bar. It slides down and fades in,
-/// and leaves the same way: after a few seconds, on a swipe up, or when its action is tapped.
+/// Transient message at the top edge of the screen, below the status bar. It drops in on a spring and leaves after a
+/// few seconds, on a swipe up or sideways (see [TactileToastWrapper]), or when its action is tapped.
 abstract final class AppToast {
   static _ToastHandle? _current;
 
@@ -85,38 +86,35 @@ class _ToastView extends StatefulWidget {
   State<_ToastView> createState() => _ToastViewState();
 }
 
-class _ToastViewState extends State<_ToastView> with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 280),
-    reverseDuration: const Duration(milliseconds: 200),
-  );
-  late final Animation<double> _curve = CurvedAnimation(parent: _controller, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+class _ToastViewState extends State<_ToastView> {
+  final _motion = TactileToastController();
   Timer? _timer;
-  double _drag = 0;
   bool _leaving = false;
 
   @override
   void initState() {
     super.initState();
     widget.handle._dismiss = _leave;
-    _controller.forward();
     _timer = Timer(widget.duration, _leave);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
-    _controller.dispose();
     super.dispose();
   }
 
-  Future<void> _leave() async {
+  void _leave() {
     if (_leaving || !mounted) return;
     _leaving = true;
     _timer?.cancel();
-    await _controller.reverse();
-    if (mounted) widget.onGone();
+    _motion.dismiss();
+  }
+
+  // A finger on the toast holds it; letting go (when it springs back) starts the clock again.
+  void _hold(bool held) {
+    _timer?.cancel();
+    if (!held && !_leaving) _timer = Timer(widget.duration, _leave);
   }
 
   @override
@@ -131,58 +129,52 @@ class _ToastViewState extends State<_ToastView> with SingleTickerProviderStateMi
         alignment: Alignment.topCenter,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560),
-          child: AnimatedBuilder(
-            animation: _curve,
-            builder: (_, child) => Opacity(
-              opacity: _curve.value.clamp(0.0, 1.0),
-              child: Transform.translate(offset: Offset(0, -(1 - _curve.value) * 48 + _drag), child: child),
-            ),
-            child: GestureDetector(
-              onVerticalDragUpdate: (d) => setState(() => _drag = (_drag + d.delta.dy).clamp(-120.0, 0.0)),
-              onVerticalDragEnd: (d) {
-                if (_drag < -24 || d.velocity.pixelsPerSecond.dy < -300) {
-                  _leave();
-                } else {
-                  setState(() => _drag = 0);
-                }
-              },
-              child: Material(
-                type: MaterialType.transparency,
-                child: Semantics(
-                  liveRegion: true,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14),
-                    decoration: BoxDecoration(
-                      color: c.actionPrimary,
-                      borderRadius: Radii.circular(Radii.md),
-                      boxShadow: [BoxShadow(color: const Color(0xFF0A1F4D).withValues(alpha: 0.28), offset: const Offset(0, 6), blurRadius: 18)],
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(_toneIcon(widget.tone), color: c.textOnPrimary),
-                        const SizedBox(width: Space.md),
-                        Expanded(child: Text(widget.message, style: AppText.bodyMedium.copyWith(color: c.textOnPrimary))),
-                        if (widget.actionLabel != null)
-                          Pressable(
-                            borderRadius: Radii.sm,
-                            onTap: () {
-                              _leave();
-                              widget.onAction?.call();
-                            },
-                            builder: (_, _) => Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),
-                              child: Text(
-                                widget.actionLabel!,
-                                style: AppText.labelMedium.copyWith(
-                                  color: c.textOnPrimary,
-                                  decoration: TextDecoration.underline,
-                                  decorationColor: c.textOnPrimary,
-                                ),
+          child: TactileToastWrapper(
+            controller: _motion,
+            onHoldChanged: _hold,
+            onDismissed: () {
+              _leaving = true;
+              _timer?.cancel();
+              widget.onGone();
+            },
+            child: Material(
+              type: MaterialType.transparency,
+              child: Semantics(
+                liveRegion: true,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: c.actionPrimary,
+                    borderRadius: Radii.circular(Radii.md),
+                    boxShadow: [BoxShadow(color: const Color(0xFF0A1F4D).withValues(alpha: 0.28), offset: const Offset(0, 6), blurRadius: 18)],
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(_toneIcon(widget.tone), color: c.textOnPrimary),
+                      const SizedBox(width: Space.md),
+                      Expanded(
+                        child: Text(widget.message, style: AppText.bodyMedium.copyWith(color: c.textOnPrimary)),
+                      ),
+                      if (widget.actionLabel != null)
+                        Pressable(
+                          borderRadius: Radii.sm,
+                          onTap: () {
+                            _leave();
+                            widget.onAction?.call();
+                          },
+                          builder: (_, _) => Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),
+                            child: Text(
+                              widget.actionLabel!,
+                              style: AppText.labelMedium.copyWith(
+                                color: c.textOnPrimary,
+                                decoration: TextDecoration.underline,
+                                decorationColor: c.textOnPrimary,
                               ),
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                 ),
               ),
