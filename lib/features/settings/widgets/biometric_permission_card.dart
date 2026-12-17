@@ -9,8 +9,7 @@ import '../../../core/api/problem_mapper.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../state/passkeys_state.dart';
-import 'permission_card.dart';
-import 'settings_frame.dart' show FormSkeleton;
+import 'permission_row.dart';
 
 /// What the sign-in method is called on this device: Face ID on an iPhone, a fingerprint on Android, otherwise the generic
 /// name (a browser may use either).
@@ -62,21 +61,21 @@ class _BiometricPermissionCardState extends ConsumerState<BiometricPermissionCar
   Widget build(BuildContext context) {
     final supported = ref.watch(passkeySupportedProvider);
     final name = biometricName();
-    const intro = 'כניסה לאפליקציה בלי קוד במייל. הזיהוי נשאר במכשיר, אף גורם צד שלישי לא רואה את הפנים שלכם.';
+    const intro = 'כניסה לאפליקציה בלי קוד במייל. הזיהוי נשאר במכשיר ואף אחד אחר לא רואה אותו.';
 
     if (supported.value == false) {
-      return const PermissionCard(
+      return const PermissionRow(
         icon: AppIcons.fingerprint,
         title: 'אימות ביומטרי',
-        text: 'המכשיר או הדפדפן הזה לא תומכים בכניסה עם זיהוי ביומטרי. אפשר להפעיל אותה ממכשיר אחר, והכניסה בקוד במייל ממשיכה לעבוד.',
-        badge: (label: 'לא נתמך', tone: StatusTone.neutral),
+        text: 'המכשיר או הדפדפן הזה לא תומכים בזיהוי ביומטרי. הכניסה בקוד במייל ממשיכה לעבוד.',
+        state: (label: 'לא נתמך', tone: StatusTone.neutral),
       );
     }
 
     final passkeys = ref.watch(passkeysProvider);
     final list = passkeys.value;
     if (list == null) {
-      return PermissionCard(
+      return PermissionRow(
         icon: AppIcons.fingerprint,
         title: 'אימות ביומטרי',
         text: passkeys.hasError ? 'לא הצלחנו לטעון את המכשירים. נסו שוב.' : intro,
@@ -89,16 +88,16 @@ class _BiometricPermissionCardState extends ConsumerState<BiometricPermissionCar
               onPressed: () => ref.invalidate(passkeysProvider),
             )
           else
-            const FormSkeleton(fields: 1),
+            const AppSkeleton(height: Sizes.controlMd, radius: Radii.md),
         ],
       );
     }
 
-    return PermissionCard(
+    return PermissionRow(
       icon: AppIcons.fingerprint,
       title: 'אימות ביומטרי',
-      text: list.isEmpty ? intro : '$intro כל מכשיר שהופעל בו מופיע כאן, ואפשר להסיר אותו.',
-      badge: list.isEmpty ? (label: 'כבוי', tone: StatusTone.neutral) : (label: 'פעיל', tone: StatusTone.success),
+      text: list.isEmpty ? intro : 'המכשירים שהופעלו מופיעים כאן, ואפשר להסיר כל אחד.',
+      state: list.isEmpty ? (label: 'כבוי', tone: StatusTone.neutral) : (label: 'פעיל', tone: StatusTone.success),
       children: [
         for (final passkey in list) _DeviceRow(passkey: passkey, onRemove: () => _remove(passkey)),
         AppButton(
