@@ -13,7 +13,7 @@ import '../widgets/team_sheet.dart';
 Future<bool?> showEditMemberSheet(BuildContext context, TeamMember member) =>
     showTeamSheet<bool>(context, (_) => EditMemberSheet(member: member));
 
-/// The details a member keeps about themselves (admins may edit anyone): name, phone, portfolio link and a short bio.
+/// The details a member keeps about themselves (admins may edit anyone): name, phone and portfolio link.
 /// E-mail is the sign-in identity, so it is not offered; role and status are changed from the details sheet.
 class EditMemberSheet extends ConsumerStatefulWidget {
   const EditMemberSheet({super.key, required this.member});
@@ -28,7 +28,6 @@ class _EditMemberSheetState extends ConsumerState<EditMemberSheet> {
   late final _name = TextEditingController(text: widget.member.name);
   late final _phone = TextEditingController(text: widget.member.phone ?? '');
   late final _portfolio = TextEditingController(text: widget.member.portfolioUrl ?? '');
-  late final _bio = TextEditingController(text: widget.member.bio ?? '');
   SubmitState _submit = const SubmitState();
 
   @override
@@ -36,7 +35,6 @@ class _EditMemberSheetState extends ConsumerState<EditMemberSheet> {
     _name.dispose();
     _phone.dispose();
     _portfolio.dispose();
-    _bio.dispose();
     super.dispose();
   }
 
@@ -57,12 +55,10 @@ class _EditMemberSheetState extends ConsumerState<EditMemberSheet> {
     final name = _changed(_name, m.name);
     final phone = _changed(_phone, m.phone);
     final portfolio = _changed(_portfolio, m.portfolioUrl);
-    // The bio is the one field that may be emptied: an empty text clears it on the server.
-    final bio = _bio.text.trim() == (m.bio ?? '') ? null : _bio.text.trim();
-    if (name == null && phone == null && portfolio == null && bio == null) return Navigator.of(context).pop(false);
+    if (name == null && phone == null && portfolio == null) return Navigator.of(context).pop(false);
     setState(() => _submit = const SubmitState(submitting: true));
     try {
-      await ref.read(teamListProvider.notifier).save(m.id, name: name, phone: phone, portfolioUrl: portfolio, bio: bio);
+      await ref.read(teamListProvider.notifier).save(m.id, name: name, phone: phone, portfolioUrl: portfolio);
       if (!mounted) return;
       Navigator.of(context).pop(true);
       AppToast.show(context, 'הפרטים נשמרו');
@@ -118,7 +114,6 @@ class _EditMemberSheetState extends ConsumerState<EditMemberSheet> {
             textInputAction: TextInputAction.next,
             onChanged: (_) => _clear('portfolioUrl'),
           ),
-          AppTextArea(label: 'אודות', hint: 'כמה מילים על הסגנון והניסיון', controller: _bio, enabled: !busy),
         ],
       ),
       footer: SheetActions(

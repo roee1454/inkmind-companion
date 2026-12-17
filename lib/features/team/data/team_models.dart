@@ -17,7 +17,6 @@ class TeamMember {
     required this.role,
     required this.active,
     required this.portfolioUrl,
-    required this.bio,
     required this.avatarUrl,
     required this.workHours,
     required this.invitePending,
@@ -33,7 +32,6 @@ class TeamMember {
   final StaffRole role;
   final bool active;
   final String? portfolioUrl;
-  final String? bio;
 
   /// A time-limited link; the member is fetched again when it expires.
   final String? avatarUrl;
@@ -64,7 +62,6 @@ class TeamMember {
     role: role,
     active: active,
     portfolioUrl: portfolioUrl,
-    bio: bio,
     avatarUrl: avatarUrl,
     workHours: workHours,
     invitePending: invitePending,

@@ -161,7 +161,6 @@ void main() {
       expect(find.text('יום ראשון'), findsOneWidget);
       expect(find.text('יום שני'), findsOneWidget);
       expect(find.text('10:00–19:00'), findsNWidgets(2));
-      expect(find.text('אמן קעקועים ובעלי הסטודיו'), findsOneWidget);
       expect(find.text('החשבון שלי'), findsOneWidget);
       expect(find.text('ניהול'), findsNothing, reason: 'nobody manages their own role from here');
     });
@@ -308,7 +307,7 @@ void main() {
       await type(tester, 'טלפון', '054-9998877');
       await tester.tap(button('שמירה'));
       await settleTeam(tester);
-      expect(repo.calls.last, 'update michal name=null phone=054-9998877 portfolio=null bio=null role=null active=null');
+      expect(repo.calls.last, 'update michal name=null phone=054-9998877 portfolio=null role=null active=null');
       expect(find.text('הפרטים נשמרו'), findsOneWidget);
     });
 
