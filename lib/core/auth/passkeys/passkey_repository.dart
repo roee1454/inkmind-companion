@@ -43,8 +43,9 @@ class PasskeyRepository {
   });
 
   /// The challenge id and the options to hand to the platform.
-  Future<({String challengeId, Map<String, dynamic> options})> loginOptions() => guard(() async {
-    final data = (await _dio.post<Map<String, dynamic>>('/v1/auth/passkeys/login/options')).data!;
+  /// With [credentialId], the passkey this device made, the options name it so the system goes straight to the biometric.
+  Future<({String challengeId, Map<String, dynamic> options})> loginOptions({String? credentialId}) => guard(() async {
+    final data = (await _dio.post<Map<String, dynamic>>('/v1/auth/passkeys/login/options', data: {'credentialId': ?credentialId})).data!;
     return (challengeId: data['challengeId'] as String, options: (data['options'] as Map).cast<String, dynamic>());
   });
 

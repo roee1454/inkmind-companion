@@ -16,6 +16,8 @@ class FakePasskeys implements PasskeyPlatform, PasskeyRepository {
 
   /// Makes the list fail, as an unreachable server would.
   bool failList = false;
+  /// The credential id each sign-in asked for (null: none named).
+  final loginCredentialIds = <String?>[];
   int created = 0;
   int signedIn = 0;
 
@@ -46,7 +48,10 @@ class FakePasskeys implements PasskeyPlatform, PasskeyRepository {
   }
 
   @override
-  Future<({String challengeId, Map<String, dynamic> options})> loginOptions() async => (challengeId: 'ch', options: <String, dynamic>{});
+  Future<({String challengeId, Map<String, dynamic> options})> loginOptions({String? credentialId}) async {
+    loginCredentialIds.add(credentialId);
+    return (challengeId: 'ch', options: <String, dynamic>{});
+  }
 
   @override
   Future<AuthSession> loginVerify({required String challengeId, required Map<String, dynamic> response}) async {
