@@ -52,10 +52,10 @@ Finder page(Destination d) => switch (d.path) {
 
 void main() {
   group('the destination list', () {
-    test('has unique paths, two tabs and the rest under More', () {
+    test('has unique paths, three tabs and the rest under More', () {
       expect({for (final d in destinations) d.path}, hasLength(destinations.length));
-      expect(tabDestinations.map((d) => d.label), ['שיחות', 'יומן']);
-      expect(moreDestinations, hasLength(destinations.length - 2));
+      expect(tabDestinations.map((d) => d.label), ['שיחות', 'יומן', 'פרויקטים']);
+      expect(moreDestinations, hasLength(destinations.length - 3));
     });
 
     test('a path under a destination belongs to it', () {
@@ -67,10 +67,10 @@ void main() {
   });
 
   group('phone', () {
-    testWidgets('shows the two tabs and More, conversations selected', (tester) async {
+    testWidgets('shows the three tabs and More, conversations selected', (tester) async {
       await signedIn(tester);
       final nav = tester.widget<AppBottomNav>(find.byType(AppBottomNav));
-      expect(nav.items.map((i) => i.label), ['שיחות', 'יומן', 'עוד']);
+      expect(nav.items.map((i) => i.label), ['שיחות', 'יומן', 'פרויקטים', 'עוד']);
       expect(nav.index, 0);
       expect(find.byType(SideNavigation), findsNothing);
     });
