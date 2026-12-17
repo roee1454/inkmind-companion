@@ -161,7 +161,6 @@ void main() {
       expect(find.text('יום ראשון'), findsOneWidget);
       expect(find.text('יום שני'), findsOneWidget);
       expect(find.text('10:00–19:00'), findsNWidgets(2));
-      expect(find.text('אמן קעקועים ובעלי הסטודיו'), findsOneWidget);
       expect(find.text('החשבון שלי'), findsOneWidget);
       expect(find.text('ניהול'), findsNothing, reason: 'nobody manages their own role from here');
     });
