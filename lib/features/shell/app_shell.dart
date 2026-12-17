@@ -14,6 +14,7 @@ import '../auth/widgets/biometric_offer_gate.dart';
 import '../notifications/permission/notification_permission_gate.dart';
 import '../pwa/pwa_install_gate.dart';
 import 'destinations.dart';
+import 'widgets/more_sheet.dart';
 import 'device_apis_sync.dart';
 
 /// The frame around every signed-in page: a bottom bar on phones, a side navigation from 1024 px wide.
@@ -41,7 +42,7 @@ class AppShell extends ConsumerWidget {
             ],
             // The last branch holds every page under "More".
             index: navigationShell.currentIndex,
-            onChanged: (i) => i < tabDestinations.length ? context.go(tabDestinations[i].path) : _openMore(context),
+            onChanged: (i) => i < tabDestinations.length ? context.go(tabDestinations[i].path) : _openMore(context, unreadNotifications),
           ),
         );
       },
@@ -81,12 +82,8 @@ class AppShell extends ConsumerWidget {
     );
   }
 
-  Future<void> _openMore(BuildContext context) async {
-    final picked = await showAppOptionsSheet<Destination>(
-      context,
-      selected: destinationFor(location),
-      options: [for (final d in moreDestinations) AppOption(d, d.label, icon: d.icon)],
-    );
+  Future<void> _openMore(BuildContext context, int unreadNotifications) async {
+    final picked = await showMoreSheet(context, selected: destinationFor(location), unreadNotifications: unreadNotifications);
     if (picked != null && context.mounted) context.go(picked.path);
   }
 
