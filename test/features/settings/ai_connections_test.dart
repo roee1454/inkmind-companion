@@ -168,6 +168,8 @@ void main() {
       );
       await pumpSettings(tester, repo, at: SettingsPaths.ai);
       await tester.scrollUntilVisible(find.text('Gemini · 1.12.26'), 200);
+      await tester.ensureVisible(find.text('Gemini · 1.12.26'));
+      await settleSettings(tester);
       expect(find.text('Gemini · 1.12.26'), findsOneWidget);
       await tester.tap(find.text('Gemini · 1.12.26'));
       await settleSettings(tester);
