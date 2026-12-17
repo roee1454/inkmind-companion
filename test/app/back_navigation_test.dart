@@ -81,4 +81,35 @@ void main() {
     expect(builders.values.map((b) => b.runtimeType).toSet(), {AppPageTransitionsBuilder});
     expect(builders.keys.toSet(), TargetPlatform.values.toSet());
   });
+
+  testWidgets('a phone slides a page in from the end edge, a computer only fades it with a small rise', (tester) async {
+    Future<Widget> built(Size size) async {
+      late Widget out;
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(Directionality(
+        textDirection: TextDirection.rtl,
+        child: MediaQuery(
+          data: MediaQueryData(size: size),
+          child: Builder(builder: (context) {
+            final route = PageRouteBuilder<void>(pageBuilder: (_, _, _) => const SizedBox());
+            out = const AppPageTransitionsBuilder().buildTransitions<void>(
+              route, context, const AlwaysStoppedAnimation(0.3), const AlwaysStoppedAnimation(0), const SizedBox(),
+            );
+            return out;
+          }),
+        ),
+      ));
+      return out;
+    }
+
+    final phone = await built(const Size(390, 844));
+    expect(find.byType(SlideTransition), findsNWidgets(2));
+    expect(find.byType(FadeTransition), findsNothing);
+    expect(phone, isA<SlideTransition>());
+    final wide = await built(const Size(1280, 800));
+    expect(find.byType(FadeTransition), findsOneWidget);
+    expect(find.byType(SlideTransition), findsOneWidget);
+  });
 }
