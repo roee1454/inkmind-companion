@@ -13,6 +13,7 @@ import '../logic/calendar_slots.dart';
 import '../modals/calendar_filter_sheet.dart';
 import '../modals/calendar_sheet_frame.dart';
 import '../modals/calendar_sheets.dart';
+import '../modals/new_appointment_wizard.dart';
 import '../state/calendar_state.dart';
 import '../widgets/calendar_widgets.dart';
 

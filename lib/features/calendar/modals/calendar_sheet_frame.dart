@@ -5,7 +5,7 @@ import '../../../ui/ui.dart';
 
 /// The layout of `showAppSheet` for sheets that keep their own state (a form whose footer button depends on it).
 class CalSheetFrame extends StatelessWidget {
-  const CalSheetFrame({super.key, required this.title, this.subtitle, required this.body, this.footer, this.header});
+  const CalSheetFrame({super.key, required this.title, this.subtitle, required this.body, this.footer, this.header, this.fixedHeight = false, this.scrollKey});
   final String title;
 
   /// Replaces the title and subtitle when a sheet needs its own top.
@@ -14,16 +14,23 @@ class CalSheetFrame extends StatelessWidget {
   final Widget body;
   final Widget? footer;
 
+  /// The sheet always takes the full allowed height instead of the height of its content, so a sheet that swaps its
+  /// content (a wizard) does not jump. The body scrolls inside it.
+  final bool fixedHeight;
+
+  /// Changes when the body is a different page, so the scroll position starts from the top.
+  final Key? scrollKey;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
       child: KeyboardAnchored(
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
+        child: Column(mainAxisSize: fixedHeight ? MainAxisSize.max : MainAxisSize.min, children: [
           Padding(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg), child: header ?? SheetHeader(title: title, subtitle: subtitle)),
           Container(height: 1, color: c.borderDefault),
-          Flexible(child: SingleChildScrollView(padding: const EdgeInsets.all(Space.lg), child: body)),
+          Flexible(fit: fixedHeight ? FlexFit.tight : FlexFit.loose, child: SingleChildScrollView(key: scrollKey, padding: const EdgeInsets.all(Space.lg), child: body)),
           if (footer != null) ...[
             Container(height: 1, color: c.borderDefault),
             Padding(padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.lg + MediaQuery.viewPaddingOf(context).bottom), child: footer),
