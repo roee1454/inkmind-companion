@@ -5,7 +5,11 @@ import 'dart:async';
 import 'package:companion/core/auth/passkeys/passkey_service.dart';
 import 'package:companion/core/auth/session.dart';
 import 'package:companion/core/errors/app_error.dart';
+import 'package:companion/core/platform/microphone_permission.dart';
 import 'package:companion/core/platform/notification_permission.dart';
+
+import '../notifications/notification_permission_fake.dart' show FakeMicrophone;
+
 import 'package:companion/core/platform/url_opener.dart';
 import 'package:companion/features/settings/data/customer_bot_models.dart';
 import 'package:companion/features/settings/data/settings_models.dart';
@@ -647,6 +651,7 @@ Future<SettingsHarness> pumpSettings(
   NotificationPermissionService? notifications,
   FakeDevTools? devTools,
   FakePasskeys? passkeys,
+  MicrophonePermissionService? microphone,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -658,10 +663,17 @@ Future<SettingsHarness> pumpSettings(
       settingsViewerProvider.overrideWithValue(viewerOf(role: role)),
       devToolsRepositoryProvider.overrideWithValue(devTools ?? FakeDevTools()),
       urlOpenerProvider.overrideWithValue(opener),
-      passkeyPlatformProvider.overrideWithValue(passkeys ?? FakePasskeys(supported: false)),
-      passkeyRepositoryProvider.overrideWithValue(passkeys ?? FakePasskeys(supported: false)),
+      passkeyPlatformProvider.overrideWithValue(
+        passkeys ?? FakePasskeys(supported: false),
+      ),
+      passkeyRepositoryProvider.overrideWithValue(
+        passkeys ?? FakePasskeys(supported: false),
+      ),
       if (notifications != null)
         notificationPermissionServiceProvider.overrideWithValue(notifications),
+      microphonePermissionServiceProvider.overrideWithValue(
+        microphone ?? FakeMicrophone(MicrophonePermission.granted),
+      ),
     ],
   );
   addTearDown(container.dispose);

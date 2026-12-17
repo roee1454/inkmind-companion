@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/routing/back_navigation.dart' show moreBack;
 import '../../../core/routing/route_guard.dart' show Paths;
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,7 +16,8 @@ import '../data/settings_models.dart';
 import '../logic/customer_bot_format.dart' show botLevelLabel;
 import '../settings_paths.dart';
 import '../state/settings_state.dart';
-import '../widgets/notification_permission_card.dart' show notificationStatusBadge;
+import '../widgets/notification_permission_card.dart'
+    show notificationStatusBadge;
 import '../widgets/settings_frame.dart';
 import 'dev_tools_group.dart';
 
@@ -149,8 +152,14 @@ class SettingsScreen extends ConsumerWidget {
                   status: customerBot.value == null
                       ? (customerBot.isLoading ? const StatusSkeleton() : null)
                       : policy.value != null && !_paymentDone(policy.value!)
-                      ? const StatusBadge(label: 'להשלמה', tone: StatusTone.warning, dot: false)
-                      : SettingsStateText(botLevelLabel(customerBot.value!.level)),
+                      ? const StatusBadge(
+                          label: 'להשלמה',
+                          tone: StatusTone.warning,
+                          dot: false,
+                        )
+                      : SettingsStateText(
+                          botLevelLabel(customerBot.value!.level),
+                        ),
                   onTap: () => context.push(SettingsPaths.customerBot),
                 ),
                 SettingsNavRow(
@@ -167,7 +176,7 @@ class SettingsScreen extends ConsumerWidget {
                 SettingsNavRow(
                   icon: AppIcons.bell,
                   title: 'הרשאות',
-                  subtitle: 'התראות ואימות ביומטרי במכשיר הזה',
+                  subtitle: 'התראות, מיקרופון ואימות ביומטרי במכשיר הזה',
                   status: notificationBadge == null
                       ? null
                       : notificationBadge.tone == StatusTone.success
