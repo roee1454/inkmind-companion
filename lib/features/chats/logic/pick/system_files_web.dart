@@ -5,13 +5,15 @@ import 'dart:ui' show Rect;
 
 import 'package:web/web.dart' as web;
 
-/// The browser's own picker, from a file input laid over [anchor] (the paperclip). Safari on iOS opens its menu from
-/// where the input is; a hidden input (what file_picker uses) has no place, so the menu grew out of a glass blob in
-/// the middle of the screen and sat over the composer.
+/// The browser's own picker, from a file input laid over [anchor] (the paperclip). Safari on iOS grows its menu out of
+/// a picture of the input; for an input it does not paint (hidden, or opacity 0) it has no picture and grows the menu
+/// out of a glass blob in the middle of the screen. So the input is painted, on top, with nothing in it to see.
 Future<List<({Uint8List bytes, String name})>> pickSystemFiles({Rect? anchor, required int quality}) {
+  _addStyle();
   final input = web.HTMLInputElement()
     ..type = 'file'
-    ..multiple = true;
+    ..multiple = true
+    ..className = _inputClass;
   final r = anchor ?? Rect.fromLTWH(web.window.innerWidth - 56.0, web.window.innerHeight - 56.0, 44, 44);
   input.style
     ..position = 'fixed'
@@ -19,9 +21,8 @@ Future<List<({Uint8List bytes, String name})>> pickSystemFiles({Rect? anchor, re
     ..top = '${r.top}px'
     ..width = '${r.width}px'
     ..height = '${r.height}px'
-    ..opacity = '0'
     ..pointerEvents = 'none'
-    ..zIndex = '-1';
+    ..zIndex = '2147483647';
   final done = Completer<List<({Uint8List bytes, String name})>>();
 
   Future<void> read() async {
@@ -50,4 +51,18 @@ Future<List<({Uint8List bytes, String name})>> pickSystemFiles({Rect? anchor, re
   web.document.body!.appendChild(input);
   input.click();
   return done.future;
+}
+
+const _inputClass = 'inkmind-file-input';
+
+/// The file input draws a button and the chosen file's name; both are made see-through, the input itself stays painted.
+void _addStyle() {
+  if (web.document.getElementById('$_inputClass-style') != null) return;
+  final style = web.HTMLStyleElement()
+    ..id = '$_inputClass-style'
+    ..textContent = '.$_inputClass{margin:0;padding:0;border:0;background:transparent;color:transparent;font-size:0;'
+        'overflow:hidden;-webkit-appearance:none;appearance:none}'
+        '.$_inputClass::file-selector-button,.$_inputClass::-webkit-file-upload-button{opacity:0;border:0;'
+        'background:transparent;color:transparent;width:100%;height:100%}';
+  web.document.head!.appendChild(style);
 }
