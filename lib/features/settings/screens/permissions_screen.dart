@@ -4,10 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/platform/notification_permission.dart';
 import '../../notifications/permission/notification_permission_state.dart';
 import '../widgets/biometric_permission_card.dart';
+import '../widgets/microphone_permission_card.dart';
 import '../widgets/notification_permission_card.dart';
 import '../widgets/settings_frame.dart';
 
-/// Everything this device lets the app do, in one page: notifications and biometric sign-in. A new permission is one more
+/// Everything this device lets the app do, in one page: notifications, microphone and biometric sign-in. A new permission is one more
 /// `PermissionCard` in the list below.
 class PermissionsScreen extends ConsumerWidget {
   const PermissionsScreen({super.key});
@@ -23,8 +24,10 @@ class PermissionsScreen extends ConsumerWidget {
             value: notifications,
             onRetry: ref.read(notificationPermissionProvider.notifier).refresh,
             skeleton: const FormSkeleton(fields: 2),
-            builder: (context, status) => NotificationPermissionCard(status: status),
+            builder: (context, status) =>
+                NotificationPermissionCard(status: status),
           ),
+          const MicrophonePermissionCard(),
           const BiometricPermissionCard(),
         ],
       ),
