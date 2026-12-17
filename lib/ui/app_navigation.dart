@@ -134,6 +134,7 @@ class SideNavigation extends StatelessWidget {
     this.profileName,
     this.profileRole,
     this.profileInitials,
+    this.profileImage,
     this.width = 240,
   });
 
@@ -143,6 +144,7 @@ class SideNavigation extends StatelessWidget {
   final String? profileName;
   final String? profileRole;
   final String? profileInitials;
+  final ImageProvider? profileImage;
   final double width;
 
   @override
@@ -171,7 +173,7 @@ class SideNavigation extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.xs),
               child: Row(
                 children: [
-                  AppAvatar(initials: profileInitials),
+                  AppAvatar(initials: profileInitials, image: profileImage),
                   const SizedBox(width: Space.md),
                   Expanded(
                     child: Column(
