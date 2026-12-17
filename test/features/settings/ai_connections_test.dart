@@ -97,7 +97,10 @@ void main() {
       expect(find.text('ChatGPT'), findsNWidgets(2));
       expect(find.text('Gemini'), findsOneWidget);
       expect(find.text('אחר'), findsOneWidget);
-      expect(find.textContaining('עוד לא חיברתם עוזר'), findsOneWidget);
+      expect(
+        find.textContaining('עוד לא חיברתם עוזר', skipOffstage: false),
+        findsOneWidget,
+      );
     });
 
     testWidgets(
@@ -164,6 +167,7 @@ void main() {
         ],
       );
       await pumpSettings(tester, repo, at: SettingsPaths.ai);
+      await tester.scrollUntilVisible(find.text('Gemini · 1.12.26'), 200);
       expect(find.text('Gemini · 1.12.26'), findsOneWidget);
       await tester.tap(find.text('Gemini · 1.12.26'));
       await settleSettings(tester);
