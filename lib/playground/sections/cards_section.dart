@@ -131,7 +131,7 @@ class _CardsSectionState extends State<CardsSection> {
             spacing: 12,
             children: [
               IntegrationCard(
-                icon: AppIcons.calendar,
+                brandAsset: 'assets/brands/google_calendar.svg',
                 title: 'יומן גוגל',
                 description: 'התורים מופיעים ביומן שלך',
                 status: IntegrationStatus.notConnected,

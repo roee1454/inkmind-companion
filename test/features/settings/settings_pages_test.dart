@@ -172,13 +172,13 @@ void main() {
       (tester) async {
         final repo = FakeSettingsRepository();
         final h = await pumpSettings(tester, repo, at: SettingsPaths.calendar);
-        await tester.tap(button('חיבור היומן שלי'));
+        await tester.tap(button('חיבור יומן גוגל'));
         await settleSettings(tester);
         expect(
           h.opener.opened.single.toString(),
           startsWith('https://accounts.google.test/auth'),
         );
-        expect(find.text('ממתין לאישור בחלון של גוגל.'), findsOneWidget);
+        expect(find.text('ממתין לאישור בחלון של גוגל'), findsOneWidget);
       },
     );
 
@@ -195,7 +195,7 @@ void main() {
         },
       );
       await pumpSettings(tester, repo, at: SettingsPaths.calendar);
-      await tester.tap(button('חיבור היומן שלי'));
+      await tester.tap(button('חיבור יומן גוגל'));
       await settleSettings(tester);
       expect(find.text('חיבור יומן גוגל עדיין לא הוגדר בשרת.'), findsWidgets);
     });
@@ -215,7 +215,7 @@ void main() {
       );
       await pumpSettings(tester, repo, at: SettingsPaths.calendar);
       expect(find.textContaining('dana@gmail.com'), findsWidgets);
-      await tester.tap(button('ניתוק'));
+      await tester.tap(button('ניתוק היומן'));
       await settleSettings(tester);
       expect(find.text('ניתוק היומן שלי'), findsOneWidget);
       await tester.tap(button('ניתוק').last);
