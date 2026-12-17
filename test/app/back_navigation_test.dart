@@ -62,7 +62,7 @@ void main() {
     await signedIn(tester);
     final branches = tester.widgetList<Offstage>(find.byKey(const ValueKey('tab-branch'))).toList();
     expect(branches.where((o) => !o.offstage), hasLength(1), reason: 'one tab is in front');
-    expect(branches.where((o) => o.offstage), hasLength(2), reason: 'the other tab and More wait behind it');
+    expect(branches.where((o) => o.offstage), hasLength(3), reason: 'the other two tabs and More wait behind it');
   });
 
   testWidgets('tapping a tab slides its page in and hides the one it replaces', (tester) async {
