@@ -20,7 +20,7 @@ class AppAccordionSection {
 }
 
 /// Full-width stacked rows that open and close in place: a title, a one-line summary of what is chosen and a chevron.
-/// Rows are separated by hairlines and have no card around them, so the accordion fits a sheet or a drawer edge to
+/// Rows are separated by hairlines and have no card around them, so the accordion fits a sheet or a sheet edge to
 /// edge. By default one row is open at a time; [allowMultiple] lets several stay open.
 class AppAccordion extends StatefulWidget {
   const AppAccordion({

@@ -67,7 +67,7 @@ class CalendarFocusController extends Notifier<CalendarFocus> {
   }
 }
 
-/// Status, price and project filters from the filter drawer; the artist filter is [CalendarFocus.staffId].
+/// Status, price and project filters from the filter sheet; the artist filter is [CalendarFocus.staffId].
 final calendarFiltersProvider = NotifierProvider<CalendarFiltersController, CalendarFilters>(CalendarFiltersController.new);
 
 class CalendarFiltersController extends Notifier<CalendarFilters> {

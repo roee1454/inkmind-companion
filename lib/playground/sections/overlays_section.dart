@@ -89,23 +89,6 @@ class _OverlaysSectionState extends State<OverlaysSection> {
           ),
         ),
         PlayDemo(
-          label: 'מגירה מהצד (סינון היומן)',
-          child: AppButton(
-            label: 'פתיחת מגירה',
-            style: AppButtonStyle.secondary,
-            onPressed: () => showAppDrawer<void>(
-              context,
-              title: 'סינון',
-              subtitle: 'בחירה מרובה בכל סעיף',
-              builder: (_) => const AppAccordion(sections: [
-                AppAccordionSection(title: 'אמן', child: Text('כל האמנים')),
-                AppAccordionSection(title: 'סטטוס', child: Text('אושר, ממתין')),
-              ]),
-              footerBuilder: (c) => AppButton(label: 'הצגת תוצאות', expand: true, onPressed: () => Navigator.of(c).pop()),
-            ),
-          ),
-        ),
-        PlayDemo(
           label: 'בוחר תאריך ושעה (גלגלות)',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
