@@ -10,14 +10,14 @@ import '../../onboarding/widgets/setup_banner.dart';
 import '../data/calendar_models.dart';
 import '../logic/calendar_format.dart';
 import '../logic/calendar_slots.dart';
-import '../modals/calendar_filter_drawer.dart';
+import '../modals/calendar_filter_sheet.dart';
 import '../modals/calendar_sheet_frame.dart';
 import '../modals/calendar_sheets.dart';
 import '../state/calendar_state.dart';
 import '../widgets/calendar_widgets.dart';
 
 /// The calendar tab: appointments, time blocks and closures of the studio by month, week or day. The filter icon in the header
-/// opens a drawer to filter by artist, status, price and project.
+/// opens a sheet to filter by artist, status, price and project.
 class CalendarScreen extends ConsumerWidget {
   const CalendarScreen({super.key});
 
@@ -101,7 +101,7 @@ class CalendarScreen extends ConsumerWidget {
               AppIconButton(
                 icon: AppIcons.filter,
                 badge: filtered,
-                onPressed: loaded == null ? null : () => showCalendarFilterDrawer(context),
+                onPressed: loaded == null ? null : () => showCalendarFilterSheet(context),
                 semanticLabel: filtered ? 'סינון (פעיל)' : 'סינון',
               ),
               AppMenuButton(
@@ -196,7 +196,7 @@ class CalendarScreen extends ConsumerWidget {
                           filters: filters,
                           artist: data.staffById(focus.staffId)?.firstName,
                           onClear: ref.read(calendarFiltersProvider.notifier).clearAll,
-                          onOpen: () => showCalendarFilterDrawer(context),
+                          onOpen: () => showCalendarFilterSheet(context),
                         ),
                         const SizedBox(height: Space.sm),
                       ],

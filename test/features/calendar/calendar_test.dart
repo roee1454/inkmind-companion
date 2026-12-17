@@ -94,7 +94,7 @@ void main() {
     expect(find.text('חסימת זמן'), findsOneWidget);
     await tester.tapAt(const Offset(200, 500));
     await tester.pumpAndSettle();
-    // The artist filter moved into the header: an icon that opens the filter drawer.
+    // The artist filter moved into the header: an icon that opens the filter sheet.
     expect(find.text('כל האמנים'), findsNothing);
     expect(find.bySemanticsLabel('סינון'), findsOneWidget);
     expect(Directionality.of(tester.element(find.text('חודש').first)), TextDirection.rtl);
@@ -102,7 +102,7 @@ void main() {
     expect(tester.getCenter(find.text('חודש').first).dx, greaterThan(tester.getCenter(find.bySemanticsLabel('הוספה')).dx));
   });
 
-  testWidgets('the filter icon opens a drawer of accordions that narrows the calendar', (tester) async {
+  testWidgets('the filter icon opens a sheet of accordions that narrows the calendar', (tester) async {
     final c = container();
     await pumpCalendar(tester, c);
     await tester.tap(find.bySemanticsLabel('סינון'));

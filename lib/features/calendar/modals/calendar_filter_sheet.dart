@@ -9,13 +9,14 @@ import '../logic/calendar_filter.dart';
 import '../logic/calendar_format.dart';
 import '../state/calendar_state.dart';
 
-/// Opens the calendar's filter drawer: accordions for artist, status, price and project.
-Future<void> showCalendarFilterDrawer(BuildContext context) => showAppDrawer<void>(
+/// Opens the calendar's filter sheet (a bottom sheet on a phone, a dialog on a computer): accordions for artist, status,
+/// price and project.
+Future<void> showCalendarFilterSheet(BuildContext context) => showAppSheet<void>(
   context,
   title: 'סינון היומן',
   subtitle: 'בחירה מרובה בכל סעיף, בלי בחירה מוצג הכל',
-  builder: (_) => const CalendarFilterBody(),
-  footerBuilder: (_) => const CalendarFilterFooter(),
+  body: const CalendarFilterBody(),
+  footer: const CalendarFilterFooter(),
 );
 
 /// How many appointments the current day, week or month shows with the filters on.

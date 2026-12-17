@@ -7,7 +7,6 @@ export 'app_button.dart';
 export 'app_code_field.dart';
 export 'app_cards.dart';
 export 'app_controls.dart';
-export 'app_drawer.dart';
 export 'app_feedback.dart';
 export 'app_field.dart';
 export 'app_flows.dart';
