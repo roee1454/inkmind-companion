@@ -10,12 +10,14 @@ import '../../onboarding/widgets/setup_banner.dart';
 import '../data/calendar_models.dart';
 import '../logic/calendar_format.dart';
 import '../logic/calendar_slots.dart';
+import '../modals/calendar_filter_drawer.dart';
 import '../modals/calendar_sheet_frame.dart';
 import '../modals/calendar_sheets.dart';
 import '../state/calendar_state.dart';
 import '../widgets/calendar_widgets.dart';
 
-/// The calendar tab: appointments, time blocks and closures of the studio by month, week or day, filtered by artist.
+/// The calendar tab: appointments, time blocks and closures of the studio by month, week or day. The filter icon in the header
+/// opens a drawer to filter by artist, status, price and project.
 class CalendarScreen extends ConsumerWidget {
   const CalendarScreen({super.key});
 
@@ -25,7 +27,11 @@ class CalendarScreen extends ConsumerWidget {
     final focus = ref.watch(calendarFocusProvider);
     final focusCtl = ref.read(calendarFocusProvider.notifier);
     final async = ref.watch(calendarDataProvider);
-    final data = async.value;
+    final loaded = async.value;
+    final filters = ref.watch(calendarFiltersProvider);
+    // Every view below reads the filtered data; the filters never touch what is loaded.
+    final data = loaded == null ? null : filters.apply(loaded);
+    final filtered = filters.active || focus.staffId != null;
     final today = dateOnly(ref.read(calendarClockProvider)());
 
     void newAppt() => showCalSheet<void>(
@@ -92,6 +98,12 @@ class CalendarScreen extends ConsumerWidget {
             ],
             actions: [
               const SetupChip(),
+              AppIconButton(
+                icon: AppIcons.filter,
+                badge: filtered,
+                onPressed: loaded == null ? null : () => showCalendarFilterDrawer(context),
+                semanticLabel: filtered ? 'סינון (פעיל)' : 'סינון',
+              ),
               AppMenuButton(
                 entries: [
                   AppMenuEntry(
@@ -179,15 +191,18 @@ class CalendarScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: Space.md),
                       ],
-                      if (data != null)
-                        CalArtistChips(
-                          staff: data.staff,
-                          selected: focus.staffId,
-                          onSelect: focusCtl.setArtist,
+                      if (data != null && filtered) ...[
+                        CalFilterSummary(
+                          filters: filters,
+                          artist: data.staffById(focus.staffId)?.firstName,
+                          onClear: ref.read(calendarFiltersProvider.notifier).clearAll,
+                          onOpen: () => showCalendarFilterDrawer(context),
                         ),
-                      ..._banners(context, ref, data),
+                        const SizedBox(height: Space.sm),
+                      ],
+                      ..._banners(context, ref, loaded),
                       const SizedBox(height: Space.sm),
-                      ..._body(context, ref, async, focus, today),
+                      ..._body(context, ref, async, data, focus, today),
                     ],
                   ),
                 ),
@@ -258,10 +273,11 @@ class CalendarScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
     AsyncValue<CalendarData> async,
+    CalendarData? shown,
     CalendarFocus focus,
     DateTime today,
   ) {
-    final data = async.value;
+    final data = shown;
     if (data == null) {
       if (async.hasError) {
         final network =

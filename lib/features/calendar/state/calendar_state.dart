@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/errors/app_error.dart';
 import '../data/calendar_models.dart';
 import '../data/calendar_repository.dart';
+import '../logic/calendar_filter.dart';
 import '../logic/calendar_format.dart';
 
 /// Month / week / day.
@@ -63,6 +64,26 @@ class CalendarFocusController extends Notifier<CalendarFocus> {
         final lastDay = DateTime(m.year, m.month + 1, 0).day;
         state = state.copyWith(month: m, day: DateTime(m.year, m.month, state.day.day.clamp(1, lastDay)));
     }
+  }
+}
+
+/// Status, price and project filters from the filter drawer; the artist filter is [CalendarFocus.staffId].
+final calendarFiltersProvider = NotifierProvider<CalendarFiltersController, CalendarFilters>(CalendarFiltersController.new);
+
+class CalendarFiltersController extends Notifier<CalendarFilters> {
+  @override
+  CalendarFilters build() => const CalendarFilters();
+
+  static Set<T> _flip<T>(Set<T> set, T v) => set.contains(v) ? ({...set}..remove(v)) : {...set, v};
+
+  void toggleStatus(ApptStatus s) => state = state.copyWith(statuses: _flip(state.statuses, s));
+  void togglePrice(PriceBand b) => state = state.copyWith(prices: _flip(state.prices, b));
+  void toggleProject(String id) => state = state.copyWith(projectIds: _flip(state.projectIds, id));
+
+  /// Clears every filter, the artist too.
+  void clearAll() {
+    state = const CalendarFilters();
+    ref.read(calendarFocusProvider.notifier).setArtist(null);
   }
 }
 
