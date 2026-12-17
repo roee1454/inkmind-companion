@@ -120,7 +120,7 @@ class _CalendarSettingsScreenState extends ConsumerState<CalendarSettingsScreen>
   }
 }
 
-/// The page without any loading of its own.
+/// The page without any loading of its own: the connection, what it does, the team (admins) and the one action.
 class CalendarView extends StatelessWidget {
   const CalendarView({
     super.key,
@@ -143,87 +143,88 @@ class CalendarView extends StatelessWidget {
   final VoidCallback? onAction;
   final ValueChanged<CalendarConnection>? onDisconnectOther;
 
+  static const _benefits = [
+    'תורים חדשים מופיעים ביומן אוטומטית',
+    'שינוי או ביטול מתעדכנים בזמן אמת',
+  ];
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final description = switch (status) {
-      IntegrationStatus.notConnected => 'התורים שלך יופיעו ביומן הגוגל שלך.',
-      IntegrationStatus.waiting => 'ממתין לאישור בחלון של גוגל.',
-      IntegrationStatus.connected =>
-        email == null ? 'התורים שלך מסונכרנים ליומן גוגל.' : null,
-      IntegrationStatus.failed => 'לא הצלחנו להתחבר.',
+    final connected = status == IntegrationStatus.connected;
+    final (String statusLabel, StatusTone tone) = switch (status) {
+      IntegrationStatus.notConnected => ('לא מחובר', StatusTone.neutral),
+      IntegrationStatus.waiting => ('ממתין לאישור', StatusTone.warning),
+      IntegrationStatus.connected => ('מחובר', StatusTone.success),
+      IntegrationStatus.failed => ('החיבור נכשל', StatusTone.danger),
+    };
+    final subtitle = switch (status) {
+      IntegrationStatus.notConnected => 'התורים שלך יופיעו ביומן הגוגל שלך',
+      IntegrationStatus.waiting => 'ממתין לאישור בחלון של גוגל',
+      IntegrationStatus.connected => email ?? 'התורים שלך מסונכרנים',
+      IntegrationStatus.failed => 'לא הצלחנו להתחבר',
+    };
+    final (String actionLabel, AppButtonStyle actionStyle, IconData actionIcon) = switch (status) {
+      IntegrationStatus.notConnected => ('חיבור יומן גוגל', AppButtonStyle.primary, AppIcons.link),
+      IntegrationStatus.waiting => ('בדיקת החיבור', AppButtonStyle.secondary, AppIcons.refresh),
+      IntegrationStatus.connected => ('ניתוק היומן', AppButtonStyle.secondary, AppIcons.logout),
+      IntegrationStatus.failed => ('ניסיון חוזר', AppButtonStyle.primary, AppIcons.refresh),
     };
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: Space.xxl),
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-          child: IntegrationCard(
-            brandAsset: 'assets/brands/google_calendar.svg',
-            title: 'היומן שלי',
-            description: description,
-            detail: status == IntegrationStatus.connected && email != null
-                ? LtrText(
-                    email!,
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
-                  )
-                : null,
-            status: status,
-            benefits: const [
-              'תורים חדשים מופיעים ביומן אוטומטית',
-              'שינוי או ביטול מתעדכנים בזמן אמת',
-            ],
-            errorMessage: error,
-            onAction: onAction,
-          ),
+        SettingsGroup(
+          margin: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+          children: [
+            AppListRow(
+              title: 'היומן שלי',
+              subtitle: subtitle,
+              showDivider: false,
+              leading: const BrandTile(asset: 'assets/brands/google_calendar.svg', label: 'יומן גוגל'),
+              trailing: StatusBadge(label: statusLabel, tone: tone, dot: false),
+            ),
+          ],
         ),
-        if (status == IntegrationStatus.connected)
+        if (status == IntegrationStatus.failed && error != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Space.lg + Space.xs,
-              Space.sm,
-              Space.lg,
-              0,
-            ),
-            child: Text(
-              'ניתוק מפסיק את הסנכרון ומבטל את ההרשאה שנתת לגוגל.',
-              style: AppText.bodySmall.copyWith(color: c.textSecondary),
-            ),
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
+            child: AppBanner(message: error!, tone: FeedbackTone.danger),
           ),
+        SettingsGroup(
+          title: connected ? 'מה מסונכרן' : 'מה תקבלו',
+          inset: true,
+          children: [
+            for (final b in _benefits)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Space.md),
+                child: Row(
+                  children: [
+                    Icon(AppIcons.check, size: 20, color: c.textSuccess),
+                    const SizedBox(width: Space.sm),
+                    Expanded(child: Text(b, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
+                  ],
+                ),
+              ),
+          ],
+        ),
         if (onDisconnectOther != null)
-          if (others.isEmpty)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.lg,
-                Space.xl,
-                Space.lg,
-                0,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: Space.xs,
-                children: [
-                  const SectionHeader(title: 'יומנים של הצוות'),
-                  Text(
-                    'אף איש צוות אחר עוד לא חיבר יומן.',
-                    style: AppText.bodyMedium.copyWith(color: c.textSecondary),
-                  ),
-                ],
-              ),
-            )
-          else
-            SettingsGroup(
-              title: 'יומנים של הצוות · ${others.length}',
-              children: [
+          SettingsGroup(
+            title: others.isEmpty ? 'יומנים של הצוות' : 'יומנים של הצוות · ${others.length}',
+            children: [
+              if (others.isEmpty)
+                const AppEmptyState(
+                  icon: AppIcons.users,
+                  title: 'אף איש צוות עוד לא חיבר יומן',
+                  description: 'כשחברי צוות יחברו, הם יופיעו כאן ואפשר יהיה לנתק אותם.',
+                )
+              else
                 for (final o in others)
                   AppListRow(
                     title: o.staffName ?? o.email ?? '',
                     subtitle: 'מחובר מאז ${fullDate(o.connectedAt)}',
                     showDivider: false,
-                    leading: AppAvatar(
-                      initials: initialsOf(o.staffName ?? o.email ?? ''),
-                    ),
+                    leading: AppAvatar(initials: initialsOf(o.staffName ?? o.email ?? '')),
                     trailing: AppButton(
                       label: 'ניתוק',
                       style: AppButtonStyle.tertiary,
@@ -231,8 +232,24 @@ class CalendarView extends StatelessWidget {
                       onPressed: () => onDisconnectOther!(o),
                     ),
                   ),
-              ],
-            ),
+            ],
+          ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.sm,
+            children: [
+              AppButton(label: actionLabel, icon: actionIcon, style: actionStyle, expand: true, onPressed: onAction),
+              if (connected)
+                Text(
+                  'ניתוק מפסיק את הסנכרון ומבטל את ההרשאה שנתת לגוגל.',
+                  textAlign: TextAlign.center,
+                  style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }

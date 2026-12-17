@@ -220,6 +220,31 @@ class EventBlock extends StatelessWidget {
 
 enum IntegrationStatus { notConnected, waiting, connected, failed }
 
+/// A service's own logo (full-colour SVG) on a plain bordered tile, so the brand reads as itself and not as one of our icons.
+class BrandTile extends StatelessWidget {
+  const BrandTile({super.key, required this.asset, required this.label, this.size = 52});
+
+  final String asset;
+  final String label;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: c.bgSurface,
+        borderRadius: Radii.circular(Radii.md),
+        border: Border.all(color: c.borderDefault),
+      ),
+      child: SvgPicture.asset(asset, width: size * 0.62, height: size * 0.62, semanticsLabel: label),
+    );
+  }
+}
+
 /// A connected service (Google Calendar, WhatsApp) with its state and action.
 class IntegrationCard extends StatelessWidget {
   const IntegrationCard({
@@ -289,17 +314,7 @@ class IntegrationCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (brandAsset != null)
-                Container(
-                  width: 52,
-                  height: 52,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: c.bgSurface,
-                    borderRadius: Radii.circular(Radii.md),
-                    border: Border.all(color: c.borderDefault),
-                  ),
-                  child: SvgPicture.asset(brandAsset!, width: 32, height: 32, semanticsLabel: title),
-                )
+                BrandTile(asset: brandAsset!, label: title)
               else
                 Container(
                   width: 48,
