@@ -282,10 +282,14 @@ class MessageTemplate {
     required this.displayName,
     required this.bodyText,
     required this.params,
+    this.description = '',
     this.languageCode = 'he',
   });
   final String name;
   final String displayName;
+
+  /// When the template is sent, from the server's one catalog.
+  final String description;
   final String bodyText;
   final List<String> params;
   final String languageCode;

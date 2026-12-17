@@ -26,7 +26,7 @@ class BotStepScreen extends ConsumerWidget {
     builder: (context, data, canEdit) {
       final next = BotStep.ofNumber(step.number + 1);
       final s = BotStepSettings(context: context, ref: ref, data: data, canEdit: canEdit);
-      final hasMessages = step.texts.isNotEmpty || step.templates.isNotEmpty;
+      final hasMessages = step.texts.isNotEmpty || step.templatesIn(data.catalog ?? const []).isNotEmpty;
       return ListView(
         padding: const EdgeInsets.only(bottom: Space.xxl),
         children: [
@@ -37,12 +37,12 @@ class BotStepScreen extends ConsumerWidget {
           if (hasMessages)
             SettingsGroup(
               title: 'ההודעות בשלב הזה',
-              footer: step.templates.isEmpty
+              footer: step.templatesIn(data.catalog ?? const []).isEmpty
                   ? 'לחיצה על הודעה פותחת אותה לעריכה.'
                   : 'לחיצה על הודעה קבועה פותחת אותה לעריכה. תבנית וואטסאפ לקריאה בלבד, כי שינוי נוסח עובר אישור מחדש במטא.',
               children: [
                 for (final t in step.texts) textRow(context, ref, t, data, canEdit),
-                for (final t in step.templates) templateRow(context, t, data),
+                for (final t in step.templatesIn(data.catalog ?? const [])) templateRow(context, t, data),
               ],
             ),
           Padding(

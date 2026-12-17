@@ -7,6 +7,8 @@ import 'package:inkmind_api/src/model/affected_dto_output.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output_project_balance.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output_project_position.dart';
+import 'package:inkmind_api/src/model/approve_dto.dart';
+import 'package:inkmind_api/src/model/approve_result_dto_output.dart';
 import 'package:inkmind_api/src/model/bootstrap_dto.dart';
 import 'package:inkmind_api/src/model/bootstrap_status_dto_output.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto.dart';
@@ -88,6 +90,15 @@ import 'package:inkmind_api/src/model/notification_selector_dto.dart';
 import 'package:inkmind_api/src/model/ok_dto_output.dart';
 import 'package:inkmind_api/src/model/onboarding_gap_dto_output.dart';
 import 'package:inkmind_api/src/model/open_project_dto_output.dart';
+import 'package:inkmind_api/src/model/passkey_dto_output.dart';
+import 'package:inkmind_api/src/model/passkey_list_dto_output.dart';
+import 'package:inkmind_api/src/model/passkey_list_dto_output_items_inner.dart';
+import 'package:inkmind_api/src/model/passkey_login_options_dto_output.dart';
+import 'package:inkmind_api/src/model/passkey_login_options_request_dto.dart';
+import 'package:inkmind_api/src/model/passkey_login_verify_dto.dart';
+import 'package:inkmind_api/src/model/passkey_login_verify_dto_response.dart';
+import 'package:inkmind_api/src/model/passkey_register_options_dto_output.dart';
+import 'package:inkmind_api/src/model/passkey_register_verify_dto.dart';
 import 'package:inkmind_api/src/model/pause_bot_dto.dart';
 import 'package:inkmind_api/src/model/pending_bot_draft_dto_output.dart';
 import 'package:inkmind_api/src/model/pending_bot_draft_dto_output_draft.dart';
@@ -126,6 +137,7 @@ import 'package:inkmind_api/src/model/start_with_template_dto.dart';
 import 'package:inkmind_api/src/model/start_with_template_result_dto_output.dart';
 import 'package:inkmind_api/src/model/studio_settings_dto_output.dart';
 import 'package:inkmind_api/src/model/templates_dto_output.dart';
+import 'package:inkmind_api/src/model/templates_dto_output_catalog_inner.dart';
 import 'package:inkmind_api/src/model/templates_dto_output_templates_inner.dart';
 import 'package:inkmind_api/src/model/templates_dto_output_templates_inner_params_inner.dart';
 import 'package:inkmind_api/src/model/test_connection_dto_output.dart';
@@ -190,6 +202,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AppointmentDtoOutputProjectBalance.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AppointmentDtoOutputProjectPosition':
           return AppointmentDtoOutputProjectPosition.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ApproveDto':
+          return ApproveDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ApproveResultDtoOutput':
+          return ApproveResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BootstrapDto':
           return BootstrapDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BootstrapStatusDtoOutput':
@@ -352,6 +368,24 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OnboardingGapDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OpenProjectDtoOutput':
           return OpenProjectDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PasskeyDtoOutput':
+          return PasskeyDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PasskeyListDtoOutput':
+          return PasskeyListDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PasskeyListDtoOutputItemsInner':
+          return PasskeyListDtoOutputItemsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PasskeyLoginOptionsDtoOutput':
+          return PasskeyLoginOptionsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PasskeyLoginOptionsRequestDto':
+          return PasskeyLoginOptionsRequestDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PasskeyLoginVerifyDto':
+          return PasskeyLoginVerifyDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PasskeyLoginVerifyDtoResponse':
+          return PasskeyLoginVerifyDtoResponse.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PasskeyRegisterOptionsDtoOutput':
+          return PasskeyRegisterOptionsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'PasskeyRegisterVerifyDto':
+          return PasskeyRegisterVerifyDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PauseBotDto':
           return PauseBotDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PendingBotDraftDtoOutput':
@@ -428,6 +462,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StudioSettingsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TemplatesDtoOutput':
           return TemplatesDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TemplatesDtoOutputCatalogInner':
+          return TemplatesDtoOutputCatalogInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TemplatesDtoOutputTemplatesInner':
           return TemplatesDtoOutputTemplatesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TemplatesDtoOutputTemplatesInnerParamsInner':

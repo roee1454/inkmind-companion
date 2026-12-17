@@ -48,9 +48,10 @@ class BotStepPreview extends StatelessWidget {
   Widget _customer(String text, String time) => MessageBubble(text: text, sender: MessageSender.client, time: time);
 
   /// The approved template filled, or a note that Meta has not approved it yet. Nothing while the line is unknown.
-  Widget? _template(BotTemplate t) {
+  Widget? _template(String name) {
     final templates = data.templates;
-    if (templates == null) return null;
+    final t = data.catalog?.where((c) => c.name == name).firstOrNull;
+    if (templates == null || t == null) return null;
     final approved = t.approvedIn(templates);
     if (approved == null) {
       return AppBanner(message: 'התבנית "${t.label}" עוד לא אושרה במטא.', tone: FeedbackTone.warning);
@@ -72,7 +73,7 @@ class BotStepPreview extends StatelessWidget {
           _customer(faq?.question ?? 'היי, אפשר לשאול משהו?', '18:40'),
           _phrased(faq?.answer ?? 'בטח, במה אפשר לעזור?', '18:40'),
           DaySeparator('אחרי ${botHours(b.requestNudgeHours)} בלי תשובה'),
-          ?_template(BotTemplate.nudge),
+          ?_template(BotTemplateName.nudge),
           DaySeparator('אחרי ${botHours(b.requestAbandonHours)} הבקשה נסגרת בשקט'),
         ];
       case BotStep.slot:
@@ -128,9 +129,9 @@ class BotStepPreview extends StatelessWidget {
       case BotStep.after:
         return [
           DaySeparator('אחרי ${botDays(data.project.healingPeriodDays ?? 21)}, כשיש עוד סשן בפרויקט'),
-          ?_template(BotTemplate.nextSession),
+          ?_template(BotTemplateName.nextSession),
           const DaySeparator('3 ימים אחרי הסשן האחרון'),
-          ?_template(BotTemplate.review),
+          ?_template(BotTemplateName.review),
         ];
     }
   }

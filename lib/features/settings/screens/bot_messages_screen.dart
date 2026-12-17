@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/customer_bot_models.dart';
+import '../data/settings_models.dart';
 import '../logic/bot_journey.dart';
 import '../settings_paths.dart';
 import '../sheets/bot_sheets.dart';
@@ -33,7 +34,7 @@ class _BotMessagesScreenState extends ConsumerState<BotMessagesScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
           child: AppSegmentedControl(
-            options: ['קבועות · ${BotTextKey.values.length}', 'תבניות · ${BotTemplate.values.length}'],
+            options: ['קבועות · ${BotTextKey.values.length}', 'תבניות · ${data.catalog?.length ?? '…'}'],
             selectedIndex: _templates ? 1 : 0,
             onChanged: (i) => setState(() => _templates = i == 1),
           ),
@@ -44,11 +45,11 @@ class _BotMessagesScreenState extends ConsumerState<BotMessagesScreen> {
               : 'הודעות שנשלחות כמו שהן. כל השאר הבוט מנסח בעצמו.',
         ),
         for (final step in BotStep.values)
-          if (_templates ? step.templates.isNotEmpty : step.texts.isNotEmpty)
+          if (_templates ? step.templatesIn(data.catalog ?? const []).isNotEmpty : step.texts.isNotEmpty)
             SettingsGroup(
               title: '${step.number}. ${step.title}',
               children: _templates
-                  ? [for (final t in step.templates) templateRow(context, t, data)]
+                  ? [for (final t in step.templatesIn(data.catalog ?? const [])) templateRow(context, t, data)]
                   : [for (final t in step.texts) textRow(context, ref, t, data, canEdit)],
             ),
       ],

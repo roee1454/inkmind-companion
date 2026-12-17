@@ -37,10 +37,10 @@ enum BotStep {
       if (stepOfText(t) == this) t,
   ];
 
-  /// The WhatsApp templates the bot sends in this step (after 24 hours of silence a template replaces a free message).
-  List<BotTemplate> get templates => [
-    for (final t in BotTemplate.values)
-      if (t.step == this) t,
+  /// The templates of the server catalog that belong to this step.
+  List<BotTemplate> templatesIn(List<BotTemplate> catalog) => [
+    for (final t in catalog)
+      if (t.step == number) t,
   ];
 }
 
@@ -52,33 +52,11 @@ BotStep stepOfText(BotTextKey t) => switch (t) {
   BotTextKey.studioCancelled => BotStep.cancel,
 };
 
-/// The Meta templates the bot engine sends (server `ENGINE_TEMPLATES`), by their name on Meta.
-enum BotTemplate {
-  nudge('booking_nudge', 'תזכורת אחרי שקט', 'כשהלקוח לא ענה בזמן שנקבע.', BotStep.inquiry),
-  waitlistOffer('waitlist_slot_held', 'הצעת מועד מרשימת ההמתנה', 'כשהתפנה מועד שמתאים לבקשה.', BotStep.slot),
-  waitlistRemoved('waitlist_request_closed', 'יצא מרשימת ההמתנה', 'אחרי שתי הצעות שלא נענו.', BotStep.slot),
-  waitlistExpired('waitlist_request_ended', 'ההמתנה נגמרה', 'כשתקופת ההמתנה עברה בלי מועד.', BotStep.slot),
-  holdReminder('hold_reminder', 'תזכורת לשריון', 'במקום ההודעה הקבועה, אחרי 24 שעות שקט.', BotStep.hold),
-  holdExpired('hold_released', 'השריון פג', 'במקום ההודעה הקבועה, אחרי 24 שעות שקט.', BotStep.hold),
-  reminder3d('appointment_reminder_3d', 'תזכורת, 3 ימים לפני', 'ב-10:00, שלושה ימים לפני התור.', BotStep.booked),
-  reminder1d('appointment_reminder_1d', 'תזכורת, יום לפני', 'ב-10:00, יום לפני התור.', BotStep.booked),
-  nextSession('healing_check_next_session', 'בדיקת החלמה', 'בסוף ההחלמה, כשיש עוד סשן בפרויקט.', BotStep.after),
-  review('review_request', 'בקשת ביקורת', 'שלושה ימים אחרי הסשן האחרון.', BotStep.after);
-
-  const BotTemplate(this.name, this.label, this.when, this.step);
-
-  final String name;
-  final String label;
-  final String when;
-  final BotStep step;
-
-  /// The approved Hebrew copy on Meta, or null while it is not approved (Meta lists only approved ones).
-  WhatsAppTemplate? approvedIn(List<WhatsAppTemplate> approved) {
-    for (final t in approved) {
-      if (t.name == name && t.language.startsWith('he') && t.approved) return t;
-    }
-    return null;
-  }
+/// The names on Meta of the templates the preview fills with sample values.
+abstract final class BotTemplateName {
+  static const nudge = 'booking_nudge';
+  static const nextSession = 'healing_check_next_session';
+  static const review = 'review_request';
 }
 
 /// Values the preview fills a text with: a customer, a day five days from now at noon, and the settings themselves.
@@ -124,13 +102,14 @@ class BotSample {
 
   /// A template body with its `{{n}}` parameters filled the way the server fills them.
   String fillTemplate(BotTemplate t, String body) {
-    final params = switch (t) {
-      BotTemplate.reminder3d => [customer, '$weekday $date', time, artist],
-      BotTemplate.reminder1d => [customer, time, artist],
-      BotTemplate.holdReminder => [customer, '$weekday $date', time, '$hoursLeft'],
-      BotTemplate.holdExpired => [customer, '$weekday $date'],
-      BotTemplate.waitlistOffer => [customer, '$weekday $date', time],
-      BotTemplate.review => [customer, (reviewLink ?? '').trim().isEmpty ? '(קישור לביקורת)' : reviewLink!.trim()],
+    final day = '$weekday $date';
+    final params = switch (t.name) {
+      'appointment_reminder_3d' => [customer, day, time, artist],
+      'appointment_reminder_1d' => [customer, time, artist],
+      'hold_reminder' => [customer, day, time, '$hoursLeft'],
+      'hold_released' => [customer, day],
+      'waitlist_slot_held' => [customer, day, time],
+      'review_request' => [customer, (reviewLink ?? '').trim().isEmpty ? '(קישור לביקורת)' : reviewLink!.trim()],
       _ => [customer],
     };
     return body.replaceAllMapped(RegExp(r'\{\{(\d+)\}\}'), (m) {

@@ -83,6 +83,12 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**authControllerRequestCode**](doc/AuthApi.md#authcontrollerrequestcode) | **POST** /v1/auth/code | Mail a sign-in code
 [*AuthApi*](doc/AuthApi.md) | [**authControllerVerifyCode**](doc/AuthApi.md#authcontrollerverifycode) | **POST** /v1/auth/code/verify | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerVerifyInvite**](doc/AuthApi.md#authcontrollerverifyinvite) | **POST** /v1/auth/invite/verify | 
+[*AuthApi*](doc/AuthApi.md) | [**passkeysControllerList**](doc/AuthApi.md#passkeyscontrollerlist) | **GET** /v1/auth/passkeys | 
+[*AuthApi*](doc/AuthApi.md) | [**passkeysControllerLoginOptions**](doc/AuthApi.md#passkeyscontrollerloginoptions) | **POST** /v1/auth/passkeys/login/options | 
+[*AuthApi*](doc/AuthApi.md) | [**passkeysControllerLoginVerify**](doc/AuthApi.md#passkeyscontrollerloginverify) | **POST** /v1/auth/passkeys/login/verify | 
+[*AuthApi*](doc/AuthApi.md) | [**passkeysControllerRegisterOptions**](doc/AuthApi.md#passkeyscontrollerregisteroptions) | **POST** /v1/auth/passkeys/register/options | 
+[*AuthApi*](doc/AuthApi.md) | [**passkeysControllerRegisterVerify**](doc/AuthApi.md#passkeyscontrollerregisterverify) | **POST** /v1/auth/passkeys/register/verify | 
+[*AuthApi*](doc/AuthApi.md) | [**passkeysControllerRevoke**](doc/AuthApi.md#passkeyscontrollerrevoke) | **DELETE** /v1/auth/passkeys/{id} | 
 [*BotCardsApi*](doc/BotCardsApi.md) | [**botCardsControllerAct**](doc/BotCardsApi.md#botcardscontrolleract) | **POST** /v1/bot-cards/{kind}/{id} | Decide a card
 [*BotCardsApi*](doc/BotCardsApi.md) | [**botCardsControllerList**](doc/BotCardsApi.md#botcardscontrollerlist) | **GET** /v1/bot-cards | The decision cards waiting for staff, oldest first
 [*ClosuresApi*](doc/ClosuresApi.md) | [**closuresControllerCloseHoliday**](doc/ClosuresApi.md#closurescontrollercloseholiday) | **POST** /v1/closures/holidays/{key} | Close the studio for a holiday every year: one closure per day of the next ten years, and more as years pass. Closing it again adds nothing
@@ -202,6 +208,8 @@ Class | Method | HTTP request | Description
  - [AppointmentDtoOutput](doc/AppointmentDtoOutput.md)
  - [AppointmentDtoOutputProjectBalance](doc/AppointmentDtoOutputProjectBalance.md)
  - [AppointmentDtoOutputProjectPosition](doc/AppointmentDtoOutputProjectPosition.md)
+ - [ApproveDto](doc/ApproveDto.md)
+ - [ApproveResultDtoOutput](doc/ApproveResultDtoOutput.md)
  - [BootstrapDto](doc/BootstrapDto.md)
  - [BootstrapStatusDtoOutput](doc/BootstrapStatusDtoOutput.md)
  - [BotCardDecisionDto](doc/BotCardDecisionDto.md)
@@ -283,6 +291,15 @@ Class | Method | HTTP request | Description
  - [OkDtoOutput](doc/OkDtoOutput.md)
  - [OnboardingGapDtoOutput](doc/OnboardingGapDtoOutput.md)
  - [OpenProjectDtoOutput](doc/OpenProjectDtoOutput.md)
+ - [PasskeyDtoOutput](doc/PasskeyDtoOutput.md)
+ - [PasskeyListDtoOutput](doc/PasskeyListDtoOutput.md)
+ - [PasskeyListDtoOutputItemsInner](doc/PasskeyListDtoOutputItemsInner.md)
+ - [PasskeyLoginOptionsDtoOutput](doc/PasskeyLoginOptionsDtoOutput.md)
+ - [PasskeyLoginOptionsRequestDto](doc/PasskeyLoginOptionsRequestDto.md)
+ - [PasskeyLoginVerifyDto](doc/PasskeyLoginVerifyDto.md)
+ - [PasskeyLoginVerifyDtoResponse](doc/PasskeyLoginVerifyDtoResponse.md)
+ - [PasskeyRegisterOptionsDtoOutput](doc/PasskeyRegisterOptionsDtoOutput.md)
+ - [PasskeyRegisterVerifyDto](doc/PasskeyRegisterVerifyDto.md)
  - [PauseBotDto](doc/PauseBotDto.md)
  - [PendingBotDraftDtoOutput](doc/PendingBotDraftDtoOutput.md)
  - [PendingBotDraftDtoOutputDraft](doc/PendingBotDraftDtoOutputDraft.md)
@@ -321,6 +338,7 @@ Class | Method | HTTP request | Description
  - [StartWithTemplateResultDtoOutput](doc/StartWithTemplateResultDtoOutput.md)
  - [StudioSettingsDtoOutput](doc/StudioSettingsDtoOutput.md)
  - [TemplatesDtoOutput](doc/TemplatesDtoOutput.md)
+ - [TemplatesDtoOutputCatalogInner](doc/TemplatesDtoOutputCatalogInner.md)
  - [TemplatesDtoOutputTemplatesInner](doc/TemplatesDtoOutputTemplatesInner.md)
  - [TemplatesDtoOutputTemplatesInnerParamsInner](doc/TemplatesDtoOutputTemplatesInnerParamsInner.md)
  - [TestConnectionDtoOutput](doc/TestConnectionDtoOutput.md)

@@ -20,6 +20,7 @@ TemplatesDtoOutputTemplatesInner _$TemplatesDtoOutputTemplatesInnerFromJson(
           'language',
           'category',
           'status',
+          'step',
           'bodyText',
           'params',
         ],
@@ -32,6 +33,7 @@ TemplatesDtoOutputTemplatesInner _$TemplatesDtoOutputTemplatesInnerFromJson(
         language: $checkedConvert('language', (v) => v as String),
         category: $checkedConvert('category', (v) => v as String),
         status: $checkedConvert('status', (v) => v as String),
+        step: $checkedConvert('step', (v) => (v as num?)?.toInt()),
         bodyText: $checkedConvert('bodyText', (v) => v as String),
         params: $checkedConvert(
           'params',
@@ -57,6 +59,7 @@ Map<String, dynamic> _$TemplatesDtoOutputTemplatesInnerToJson(
   'language': instance.language,
   'category': instance.category,
   'status': instance.status,
+  'step': instance.step,
   'bodyText': instance.bodyText,
   'params': instance.params.map((e) => e.toJson()).toList(),
 };

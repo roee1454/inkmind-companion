@@ -33,6 +33,8 @@ class TemplatesDtoOutputTemplatesInner {
 
     required  this.status,
 
+    required  this.step,
+
     required  this.bodyText,
 
     required  this.params,
@@ -122,6 +124,20 @@ class TemplatesDtoOutputTemplatesInner {
 
 
 
+          // minimum: -9007199254740991
+          // maximum: 9007199254740991
+  @JsonKey(
+    
+    name: r'step',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final int? step;
+
+
+
   @JsonKey(
     
     name: r'bodyText',
@@ -157,6 +173,7 @@ class TemplatesDtoOutputTemplatesInner {
       other.language == language &&
       other.category == category &&
       other.status == status &&
+      other.step == step &&
       other.bodyText == bodyText &&
       other.params == params;
 
@@ -169,6 +186,7 @@ class TemplatesDtoOutputTemplatesInner {
         language.hashCode +
         category.hashCode +
         status.hashCode +
+        (step == null ? 0 : step.hashCode) +
         bodyText.hashCode +
         params.hashCode;
 

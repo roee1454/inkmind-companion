@@ -216,6 +216,8 @@ fileTooLarge(r'file_too_large'),
 finalPriceRequired(r'final_price_required'),
 @JsonValue(r'forbidden')
 forbidden(r'forbidden'),
+@JsonValue(r'oauth_client_invalid')
+oauthClientInvalid(r'oauth_client_invalid'),
 @JsonValue(r'mcp_disabled')
 mcpDisabled(r'mcp_disabled'),
 @JsonValue(r'google_not_configured')
@@ -268,6 +270,14 @@ projectNotFound(r'project_not_found'),
 quoteRangeInvalid(r'quote_range_invalid'),
 @JsonValue(r'refresh_token_required')
 refreshTokenRequired(r'refresh_token_required'),
+@JsonValue(r'passkeys_not_configured')
+passkeysNotConfigured(r'passkeys_not_configured'),
+@JsonValue(r'passkey_challenge_invalid')
+passkeyChallengeInvalid(r'passkey_challenge_invalid'),
+@JsonValue(r'passkey_invalid')
+passkeyInvalid(r'passkey_invalid'),
+@JsonValue(r'passkey_not_found')
+passkeyNotFound(r'passkey_not_found'),
 @JsonValue(r'refresh_invalid')
 refreshInvalid(r'refresh_invalid'),
 @JsonValue(r'session_already_closed')

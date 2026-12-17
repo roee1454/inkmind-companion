@@ -20,6 +20,7 @@ class BotPageData {
     required this.policy,
     required this.project,
     required this.templates,
+    required this.catalog,
     required this.faq,
   });
 
@@ -29,6 +30,9 @@ class BotPageData {
 
   /// Null while the WhatsApp line has not answered (or failed): no template badge is shown then.
   final List<WhatsAppTemplate>? templates;
+
+  /// Every template the bot sends (the server's one catalog); null with `templates`.
+  final List<BotTemplate>? catalog;
   final List<FaqEntry>? faq;
 
   BotSample get sample => BotSample(
@@ -44,7 +48,7 @@ AsyncValue<BotPageData> watchBotPage(WidgetRef ref) {
   final bot = ref.watch(customerBotProvider);
   final policy = ref.watch(policyProvider);
   final project = ref.watch(projectPolicyProvider);
-  final templates = ref.watch(whatsappProvider).value?.templates;
+  final whatsapp = ref.watch(whatsappProvider).value;
   final faq = ref.watch(faqProvider).value;
   for (final v in [bot, policy, project]) {
     if (!v.hasValue && v.hasError) return AsyncError(v.error!, v.stackTrace ?? StackTrace.empty);
@@ -55,7 +59,8 @@ AsyncValue<BotPageData> watchBotPage(WidgetRef ref) {
       bot: bot.requireValue,
       policy: policy.requireValue,
       project: project.requireValue,
-      templates: templates,
+      templates: whatsapp?.templates,
+      catalog: whatsapp?.catalog,
       faq: faq,
     ),
   );
@@ -228,9 +233,9 @@ Widget? templateBadge(BotTemplate t, List<WhatsAppTemplate>? templates) {
 }
 
 /// Templates of the whole journey that Meta has not approved yet (null while unknown).
-int? pendingTemplates(List<WhatsAppTemplate>? templates) => templates == null
+int? pendingTemplates(BotPageData data) => data.templates == null || data.catalog == null
     ? null
-    : BotTemplate.values.where((t) => t.approvedIn(templates) == null).length;
+    : data.catalog!.where((t) => t.approvedIn(data.templates!) == null).length;
 
 /// A page of the bot settings: the frame, and the body once everything it reads has come.
 class BotPage extends ConsumerWidget {
