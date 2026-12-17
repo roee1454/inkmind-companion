@@ -57,6 +57,9 @@ abstract final class AppIcons {
   static const IconData lock = Icons.lock_outline_rounded;
   static const IconData play = Icons.play_arrow_rounded;
   static const IconData pause = Icons.pause_rounded;
+  static const IconData sun = Icons.light_mode_outlined;
+  static const IconData share = Icons.ios_share_rounded;
+  static const IconData contacts = Icons.contacts_outlined;
   static const IconData sparkle = Icons.auto_awesome_outlined;
   static const IconData sliders = Icons.tune_rounded;
   static const IconData trash = Icons.delete_outline_rounded;
