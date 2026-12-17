@@ -6,6 +6,7 @@ import 'package:companion/core/auth/session_controller.dart';
 import 'package:companion/core/config/app_config.dart';
 import 'package:companion/features/onboarding/data/onboarding_repository.dart';
 import 'package:companion/features/calendar/data/calendar_models.dart';
+import 'package:companion/features/calendar/logic/calendar_filter.dart';
 import 'package:companion/features/calendar/logic/calendar_format.dart';
 import 'package:companion/features/calendar/screens/calendar_screen.dart';
 import 'package:companion/features/calendar/state/calendar_state.dart';
@@ -93,10 +94,47 @@ void main() {
     expect(find.text('חסימת זמן'), findsOneWidget);
     await tester.tapAt(const Offset(200, 500));
     await tester.pumpAndSettle();
-    expect(find.text('כל האמנים'), findsOneWidget);
+    // The artist filter moved into the header: an icon that opens the filter drawer.
+    expect(find.text('כל האמנים'), findsNothing);
+    expect(find.bySemanticsLabel('סינון'), findsOneWidget);
     expect(Directionality.of(tester.element(find.text('חודש').first)), TextDirection.rtl);
     // The views are at the start (right) and the actions at the end (left).
     expect(tester.getCenter(find.text('חודש').first).dx, greaterThan(tester.getCenter(find.bySemanticsLabel('הוספה')).dx));
+  });
+
+  testWidgets('the filter icon opens a drawer of accordions that narrows the calendar', (tester) async {
+    final c = container();
+    await pumpCalendar(tester, c);
+    await tester.tap(find.bySemanticsLabel('סינון'));
+    await tester.pumpAndSettle();
+    for (final t in ['אמן', 'סטטוס', 'מחיר', 'פרויקט']) {
+      expect(find.text(t), findsOneWidget, reason: t);
+    }
+    // Closed rows say "הכל"; opening status shows its chips and picking one filters.
+    await tester.tap(find.text('סטטוס'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('בוטל'));
+    await tester.pumpAndSettle();
+    expect(c.read(calendarFiltersProvider).statuses, {ApptStatus.cancelled});
+    // Clearing resets everything.
+    await tester.tap(find.text('ניקוי כל הסינונים'));
+    await tester.pumpAndSettle();
+    expect(c.read(calendarFiltersProvider).active, isFalse);
+  });
+
+  test('filters keep only the appointments that match every chosen group', () {
+    Appointment a(String id, ApptStatus st, {int? price, String? project}) => Appointment(
+      id: id, customerId: 'c', staffId: 's', staffName: 'ס', clientName: 'ל', clientPhone: null,
+      start: DateTime(2026, 12, 17, 10), minutes: 60, kind: ApptKind.session, status: st, finalPrice: price, projectId: project);
+    final data = CalendarData(
+      appointments: [a('1', ApptStatus.confirmed, price: 400, project: 'p1'), a('2', ApptStatus.pending, price: 2000, project: 'p2'), a('3', ApptStatus.pending)],
+      blocks: const [], closures: const [], staff: const []);
+    List<String> ids(CalendarFilters f) => [for (final x in f.apply(data).appointments) x.id];
+    expect(ids(const CalendarFilters()), ['1', '2', '3']);
+    expect(ids(const CalendarFilters(statuses: {ApptStatus.pending})), ['2', '3']);
+    expect(ids(const CalendarFilters(prices: {PriceBand.upTo500, PriceBand.none})), ['1', '3']);
+    expect(ids(const CalendarFilters(projectIds: {'p2'})), ['2']);
+    expect(ids(const CalendarFilters(statuses: {ApptStatus.pending}, prices: {PriceBand.from1500})), ['2']);
   });
 
   testWidgets('previous is on the right and points right, next is on the left and points left, in every view', (tester) async {

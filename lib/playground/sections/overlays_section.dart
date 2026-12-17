@@ -67,6 +67,45 @@ class _OverlaysSectionState extends State<OverlaysSection> {
           ),
         ),
         PlayDemo(
+          label: 'אקורדיון רוחבי: שורות מלאות, תקציר הבחירה וספירה',
+          padded: false,
+          child: AppAccordion(
+            allowMultiple: true,
+            initiallyOpen: const {0},
+            sections: [
+              AppAccordionSection(
+                title: 'סטטוס',
+                count: 2,
+                summary: 'אושר, ממתין',
+                child: Wrap(spacing: 8, runSpacing: 8, children: const [
+                  AppChip(label: 'אושר', selected: true),
+                  AppChip(label: 'ממתין', selected: true),
+                  AppChip(label: 'הושלם'),
+                ]),
+              ),
+              const AppAccordionSection(title: 'מחיר', child: Text('עד ₪500, ₪500 - ₪1,500')),
+              const AppAccordionSection(title: 'פרויקט', child: Text('בחירת פרויקטים')),
+            ],
+          ),
+        ),
+        PlayDemo(
+          label: 'מגירה מהצד (סינון היומן)',
+          child: AppButton(
+            label: 'פתיחת מגירה',
+            style: AppButtonStyle.secondary,
+            onPressed: () => showAppDrawer<void>(
+              context,
+              title: 'סינון',
+              subtitle: 'בחירה מרובה בכל סעיף',
+              builder: (_) => const AppAccordion(sections: [
+                AppAccordionSection(title: 'אמן', child: Text('כל האמנים')),
+                AppAccordionSection(title: 'סטטוס', child: Text('אושר, ממתין')),
+              ]),
+              footerBuilder: (c) => AppButton(label: 'הצגת תוצאות', expand: true, onPressed: () => Navigator.of(c).pop()),
+            ),
+          ),
+        ),
+        PlayDemo(
           label: 'בוחר תאריך ושעה (גלגלות)',
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -5,6 +5,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/calendar_models.dart';
 import '../../projects/state/projects_state.dart' show projectTitlesProvider;
+import '../logic/calendar_filter.dart';
 import '../logic/calendar_format.dart';
 
 Color _dot(AppColors c, ApptStatus s) => switch (s) {
@@ -83,29 +84,45 @@ class CalDayStrip extends StatelessWidget {
   }
 }
 
-/// "כל האמנים" + one chip per artist.
-class CalArtistChips extends StatelessWidget {
-  const CalArtistChips({super.key, required this.staff, required this.selected, required this.onSelect});
-  final List<CalStaff> staff;
+/// One line under the header while filters are on: what is filtered, tap to change, and a clear button.
+class CalFilterSummary extends StatelessWidget {
+  const CalFilterSummary({super.key, required this.filters, required this.artist, required this.onClear, required this.onOpen});
+  final CalendarFilters filters;
 
-  /// Null = everyone.
-  final String? selected;
-  final ValueChanged<String?> onSelect;
-
-  String _label(CalStaff s) => staff.where((o) => o.firstName == s.firstName).length > 1 ? s.name : s.firstName;
+  /// First name of the chosen artist; null = all.
+  final String? artist;
+  final VoidCallback onClear;
+  final VoidCallback onOpen;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: 48,
-    child: ListView(
-      scrollDirection: Axis.horizontal,
-      children: [
-        Padding(padding: const EdgeInsetsDirectional.only(end: Space.sm), child: Center(child: AppChip(label: 'כל האמנים', selected: selected == null, onSelected: (_) => onSelect(null)))),
-        for (final s in staff)
-          Padding(padding: const EdgeInsetsDirectional.only(end: Space.sm), child: Center(child: AppChip(label: _label(s), selected: selected == s.id, onSelected: (_) => onSelect(s.id)))),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final parts = [
+      ?artist,
+      for (final s in ApptStatus.values) if (filters.statuses.contains(s)) s.label,
+      for (final b in PriceBand.values) if (filters.prices.contains(b)) b.label,
+      if (filters.projectIds.isNotEmpty) filters.projectIds.length == 1 ? 'פרויקט אחד' : '${filters.projectIds.length} פרויקטים',
+    ];
+    return Container(
+      padding: const EdgeInsetsDirectional.only(start: Space.md, end: Space.xs),
+      decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.md)),
+      child: Row(children: [
+        Icon(AppIcons.filter, size: 18, color: c.textBrand),
+        const SizedBox(width: Space.sm),
+        Expanded(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onOpen,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: Space.md),
+              child: Text(parts.join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textBrand)),
+            ),
+          ),
+        ),
+        AppIconButton(icon: AppIcons.close, onPressed: onClear, semanticLabel: 'ניקוי הסינון'),
+      ]),
+    );
+  }
 }
 
 /// Appointment row: the appointment card plus small flags underneath.
