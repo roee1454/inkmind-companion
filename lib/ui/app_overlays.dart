@@ -176,7 +176,8 @@ Future<T?> showAdaptiveSheet<T>({
       clipBehavior: Clip.antiAlias,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 560, maxHeight: maxHeight),
-        child: builder(dialogContext),
+        // The sheets' content leaves room for a drag handle at the top; a dialog has none.
+        child: Padding(padding: const EdgeInsets.only(top: Space.md), child: builder(dialogContext)),
       ),
     ),
   );
