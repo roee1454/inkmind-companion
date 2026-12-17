@@ -83,11 +83,8 @@ class _WhatsAppViewState extends State<WhatsAppView> {
             spacing: Space.md,
             children: [
               IntegrationCard(
-                icon: AppIcons.phone,
+                brandAsset: 'assets/brands/whatsapp.svg',
                 title: 'וואטסאפ עסקי',
-                description: configured
-                    ? 'הלקוחות כותבים לסטודיו והשיחות מגיעות לאפליקציה.'
-                    : 'הקו של הסטודיו עדיין לא מחובר לשרת.',
                 status: configured
                     ? IntegrationStatus.connected
                     : IntegrationStatus.notConnected,

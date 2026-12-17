@@ -150,9 +150,7 @@ class CalendarView extends StatelessWidget {
       IntegrationStatus.notConnected => 'התורים שלך יופיעו ביומן הגוגל שלך.',
       IntegrationStatus.waiting => 'ממתין לאישור בחלון של גוגל.',
       IntegrationStatus.connected =>
-        email == null
-            ? 'התורים שלך מסונכרנים ליומן גוגל.'
-            : 'התורים שלך מסונכרנים ליומן של $email.',
+        email == null ? 'התורים שלך מסונכרנים ליומן גוגל.' : null,
       IntegrationStatus.failed => 'לא הצלחנו להתחבר.',
     };
     return ListView(
@@ -162,9 +160,15 @@ class CalendarView extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
           child: IntegrationCard(
-            icon: AppIcons.calendar,
-            title: 'היומן שלי',
+            brandAsset: 'assets/brands/google_calendar.svg',
+            title: 'יומן גוגל',
             description: description,
+            detail: status == IntegrationStatus.connected && email != null
+                ? LtrText(
+                    email!,
+                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                  )
+                : null,
             status: status,
             benefits: const [
               'תורים חדשים מופיעים ביומן אוטומטית',
