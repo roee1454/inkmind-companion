@@ -1,6 +1,5 @@
 import 'package:companion/app/app_router.dart';
 import 'package:companion/theme/app_motion.dart';
-import 'package:companion/features/shell/widgets/fading_branches.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
