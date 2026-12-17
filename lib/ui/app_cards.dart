@@ -221,11 +221,13 @@ class EventBlock extends StatelessWidget {
 enum IntegrationStatus { notConnected, waiting, connected, failed }
 
 /// A service's own logo (full-colour SVG) on a plain bordered tile, so the brand reads as itself and not as one of our icons.
+/// [tint] colours a one-colour mark (Claude's).
 class BrandTile extends StatelessWidget {
-  const BrandTile({super.key, required this.asset, required this.label, this.size = 52});
+  const BrandTile({super.key, required this.asset, required this.label, this.tint, this.size = 52});
 
   final String asset;
   final String label;
+  final Color? tint;
   final double size;
 
   @override
@@ -240,7 +242,13 @@ class BrandTile extends StatelessWidget {
         borderRadius: Radii.circular(Radii.md),
         border: Border.all(color: c.borderDefault),
       ),
-      child: SvgPicture.asset(asset, width: size * 0.62, height: size * 0.62, semanticsLabel: label),
+      child: SvgPicture.asset(
+        asset,
+        width: size * 0.62,
+        height: size * 0.62,
+        semanticsLabel: label,
+        colorFilter: tint == null ? null : ColorFilter.mode(tint!, BlendMode.srcIn),
+      ),
     );
   }
 }
@@ -466,39 +474,6 @@ class DayHoursRow extends StatelessWidget {
                 : Text('סגור', style: AppText.bodyMedium.copyWith(color: c.textTertiary)),
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// A service's logo on a small bordered tile, in its own colours; [tint] colours a one-colour mark (Claude's).
-/// The marks are trademarks of their owners and only say which service a figure belongs to.
-class BrandTile extends StatelessWidget {
-  const BrandTile({super.key, required this.asset, required this.label, this.tint, this.size = 40});
-
-  final String asset;
-  final String label;
-  final Color? tint;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: Radii.circular(Radii.sm),
-        border: Border.all(color: c.borderDefault),
-      ),
-      child: SvgPicture.asset(
-        asset,
-        width: size * 0.55,
-        height: size * 0.55,
-        semanticsLabel: label,
-        colorFilter: tint == null ? null : ColorFilter.mode(tint!, BlendMode.srcIn),
       ),
     );
   }

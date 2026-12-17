@@ -81,7 +81,7 @@ class ProviderHeader extends StatelessWidget {
     final badge = _badge();
     return Row(
       children: [
-        BrandTile(asset: providerAsset(p), label: providerName(p), tint: p == CostProvider.claude ? claudeCoral : null),
+        BrandTile(asset: providerAsset(p), label: providerName(p), tint: p == CostProvider.claude ? claudeCoral : null, size: 40),
         const SizedBox(width: Space.md),
         Expanded(
           child: Column(
