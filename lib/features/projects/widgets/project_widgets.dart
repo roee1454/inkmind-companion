@@ -66,7 +66,7 @@ class ProjectCard extends StatelessWidget {
               child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AppAvatar(initials: rowInitials(p.customerName), size: AvatarSize.medium),
+            AppAvatar(initials: rowInitials(p.customerName), colorKey: p.customerName, size: AvatarSize.medium),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(
@@ -253,7 +253,7 @@ class LeadTile extends StatelessWidget {
     return AppListRow(
       title: name,
       subtitle: [if (lead.name?.trim().isNotEmpty == true) _phone(lead.phone), ?sourceText].join(' · '),
-      leading: AppAvatar(initials: rowInitials(lead.name)),
+      leading: AppAvatar(initials: rowInitials(lead.name), colorKey: lead.name),
       trailing: Text(agoText(lead.updatedAt), style: AppText.caption.copyWith(color: c.textTertiary)),
       showChevron: true,
       onTap: onTap,

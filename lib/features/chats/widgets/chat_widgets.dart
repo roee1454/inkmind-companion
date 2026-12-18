@@ -50,7 +50,7 @@ class ChatRow extends StatelessWidget {
       leading: Stack(
         clipBehavior: Clip.none,
         children: [
-          AppAvatar(initials: initialsOf(chat.customerName)),
+          AppAvatar(initials: initialsOf(chat.customerName), colorKey: chat.customerName),
           if (chat.needsStaff || chat.draftWaiting || cardWaiting)
             PositionedDirectional(
               top: -2,
@@ -112,6 +112,7 @@ class ThreadHeader extends StatelessWidget {
           const SizedBox(width: Space.xs),
           AppAvatar(
             initials: initialsOf(chat.customerName),
+            colorKey: chat.customerName,
             size: AvatarSize.medium,
           ),
           const SizedBox(width: Space.md),

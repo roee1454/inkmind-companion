@@ -119,6 +119,7 @@ class NotificationRow extends StatelessWidget {
                         n.isWhatsApp
                             ? AppAvatar(
                                 initials: _initials(n.title),
+                                colorKey: n.title,
                                 size: AvatarSize.medium,
                               )
                             : NotificationIcon(n.type, link: n.link),

@@ -25,4 +25,5 @@ MarkTone decisionTone(DecisionType t) => switch (t) {
 };
 
 /// The customer's initials with the decision type's mark on the corner.
-Widget decisionAvatar(String initials, DecisionType t) => MarkedAvatar(initials: initials, icon: decisionIcon(t), tone: decisionTone(t));
+Widget decisionAvatar(String initials, DecisionType t, {String? colorKey}) =>
+    MarkedAvatar(initials: initials, icon: decisionIcon(t), tone: decisionTone(t), colorKey: colorKey);

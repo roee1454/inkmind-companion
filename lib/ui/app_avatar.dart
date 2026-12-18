@@ -12,6 +12,36 @@ enum AvatarSize {
   final double dimension;
 }
 
+/// Soft background + readable text pairs for per-customer avatar colours.
+/// Each hue has a light-mode pair and a dark-mode pair.
+class _AvatarHue {
+  const _AvatarHue(this.lightBg, this.lightFg, this.darkBg, this.darkFg);
+  final Color lightBg;
+  final Color lightFg;
+  final Color darkBg;
+  final Color darkFg;
+}
+
+const _avatarHues = <_AvatarHue>[
+  _AvatarHue(Color(0xFFDCE7F7), Color(0xFF1B3A6B), Color(0xFF1E3A5F), Color(0xFFBFD4F2)), // blue
+  _AvatarHue(Color(0xFFD7F0E3), Color(0xFF14532D), Color(0xFF14412B), Color(0xFFB7E4C9)), // green
+  _AvatarHue(Color(0xFFFDE9C4), Color(0xFF7A4A06), Color(0xFF4A3510), Color(0xFFF6D597)), // amber
+  _AvatarHue(Color(0xFFFAD9DF), Color(0xFF8A1F3A), Color(0xFF4F1E2B), Color(0xFFF3BCC8)), // rose
+  _AvatarHue(Color(0xFFE6DCF8), Color(0xFF4A2B86), Color(0xFF38275C), Color(0xFFD3C3F2)), // violet
+  _AvatarHue(Color(0xFFD2EFF1), Color(0xFF0F5560), Color(0xFF123F45), Color(0xFFB0E1E6)), // teal
+  _AvatarHue(Color(0xFFFFE0CF), Color(0xFF8A3A10), Color(0xFF5A2E18), Color(0xFFF8C6A9)), // orange
+  _AvatarHue(Color(0xFFE0E6F8), Color(0xFF2F3E8C), Color(0xFF2A3263), Color(0xFFC6D0F3)), // indigo
+];
+
+/// Stable (same on every run and device) hue pick for [key].
+_AvatarHue _hueFor(String key) {
+  var h = 0x811C9DC5; // FNV-1a
+  for (final unit in key.codeUnits) {
+    h = ((h ^ unit) * 0x01000193) & 0x7FFFFFFF;
+  }
+  return _avatarHues[h % _avatarHues.length];
+}
+
 class AppAvatar extends StatelessWidget {
   const AppAvatar({
     super.key,
@@ -19,6 +49,7 @@ class AppAvatar extends StatelessWidget {
     this.image,
     this.size = AvatarSize.medium,
     this.ring = false,
+    this.colorKey,
   });
 
   /// One or two letters. Ignored when [image] is set.
@@ -29,9 +60,17 @@ class AppAvatar extends StatelessWidget {
   /// Surface-coloured outline, used when avatars overlap.
   final bool ring;
 
+  /// When set, the initials circle gets a colour picked from this key, so the
+  /// same customer always has the same colour. Pass the customer id (or name).
+  /// Leave null for staff and the signed-in user, who keep the brand colour.
+  final String? colorKey;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final key = colorKey?.trim();
+    final hue = key == null || key.isEmpty ? null : _hueFor(key);
     final style = switch (size) {
       AvatarSize.small => AppText.labelSmall,
       AvatarSize.medium => AppText.labelMedium,
@@ -45,7 +84,11 @@ class AppAvatar extends StatelessWidget {
       alignment: Alignment.center,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: hasImage || placeholder ? c.bgSubtle : c.bgAccentSubtle,
+        color: hasImage || placeholder
+            ? c.bgSubtle
+            : hue == null
+            ? c.bgAccentSubtle
+            : (dark ? hue.darkBg : hue.lightBg),
         image: hasImage ? DecorationImage(image: image!, fit: BoxFit.cover) : null,
         border: ring ? Border.all(color: c.bgSurface, width: 2) : null,
       ),
@@ -53,7 +96,7 @@ class AppAvatar extends StatelessWidget {
           ? null
           : placeholder
           ? Icon(AppIcons.user, size: size.dimension / 2, color: c.iconSecondary)
-          : Text(initials!, style: style.copyWith(color: c.textBrand)),
+          : Text(initials!, style: style.copyWith(color: hue == null ? c.textBrand : (dark ? hue.darkFg : hue.lightFg))),
     );
   }
 }

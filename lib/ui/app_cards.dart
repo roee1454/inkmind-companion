@@ -96,7 +96,7 @@ class AppointmentCard extends StatelessWidget {
             ),
             Row(
               children: [
-                AppAvatar(initials: initials ?? _initialsOf(clientName)),
+                AppAvatar(initials: initials ?? _initialsOf(clientName), colorKey: clientName),
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Column(

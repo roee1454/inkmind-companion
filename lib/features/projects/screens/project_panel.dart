@@ -334,7 +334,7 @@ class _CustomerTile extends StatelessWidget {
         decoration: BoxDecoration(color: pressed ? c.bgSubtle : c.bgSurface, borderRadius: Radii.circular(Radii.lg), border: Border.all(color: c.borderDefault)),
         child: Row(
           children: [
-            AppAvatar(initials: rowInitials(detail.customerName)),
+            AppAvatar(initials: rowInitials(detail.customerName), colorKey: detail.customerName),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(

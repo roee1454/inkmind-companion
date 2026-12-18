@@ -148,7 +148,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
       title: 'פרטי התור',
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          AppAvatar(initials: a.initials, size: AvatarSize.large),
+          AppAvatar(initials: a.initials, colorKey: a.clientName, size: AvatarSize.large),
           const SizedBox(width: Space.md),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -650,7 +650,7 @@ class _CalCustomerPickerState extends ConsumerState<CalCustomerPicker> {
                     AppListRow(
                       title: cu.name,
                       subtitle: cu.phone,
-                      leading: AppAvatar(initials: initialsOf(cu.name)),
+                      leading: AppAvatar(initials: initialsOf(cu.name), colorKey: cu.name),
                       onTap: () => Navigator.pop(context, cu),
                     ),
                 ]),
