@@ -213,6 +213,62 @@ void main() {
       expect(tester.getCenter(pill()).dx, closeTo(home, 1));
     });
 
+    testWidgets('the indicator follows the finger 1:1 while held', (tester) async {
+      final index = ValueNotifier(0);
+      await tester.pumpWidget(_app(nav(index)));
+      Finder pill() => find.descendant(of: find.byType(ScrubbableNavWrapper), matching: find.byType(DecoratedBox)).first;
+      final from = tester.getCenter(find.text('שיחות'));
+      final to = tester.getCenter(find.text('יומן'));
+      final gesture = await tester.startGesture(from);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      for (var i = 1; i <= 10; i++) {
+        await gesture.moveTo(Offset.lerp(from, to, i / 10 * 0.6)!);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      // Still held, between the two items: the indicator sits under the finger, not on an item.
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(tester.getCenter(pill()).dx, closeTo(Offset.lerp(from, to, 0.6)!.dx, 1.5));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(index.value, 1);
+      expect(tester.getCenter(pill()).dx, closeTo(to.dx, 1));
+    });
+
+    testWidgets('the filters under a screen title can be tapped and scrubbed', (tester) async {
+      final index = ValueNotifier(0);
+      await tester.pumpWidget(
+        _app(
+          Align(
+            alignment: Alignment.topCenter,
+            child: ValueListenableBuilder<int>(
+              valueListenable: index,
+              builder: (_, i, _) => AppTopBar(
+                title: 'שיחות',
+                tabs: const [AppTabData('הכל'), AppTabData('בוט'), AppTabData('צוות'), AppTabData('סגורות')],
+                index: i,
+                onChanged: (v) => index.value = v,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('צוות'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(index.value, 2);
+      final from = tester.getCenter(find.text('צוות'));
+      final to = tester.getCenter(find.text('סגורות'));
+      final gesture = await tester.startGesture(from);
+      for (var i = 1; i <= 10; i++) {
+        await gesture.moveTo(Offset.lerp(from, to, i / 10)!);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pump(const Duration(milliseconds: 200));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(index.value, 3);
+    });
+
     testWidgets('the segmented control picks what it is tapped on', (tester) async {
       var picked = 0;
       await tester.pumpWidget(_app(Center(child: AppSegmentedControl(options: const ['רשימה', 'שבוע', 'חודש'], selectedIndex: 0, onChanged: (i) => picked = i))));

@@ -9,11 +9,10 @@ import 'tactile_physics.dart';
 
 /// A row of equal items (bottom bar, segmented control, tabs) that can be tapped, or pressed and scrubbed across.
 ///
-/// One indicator sits behind the items and moves like a liquid: each of its two edges has its own spring, the leading
-/// edge stiffer than the trailing one, so it stretches in the direction of travel and gathers when it stops. It
-/// follows the finger at once, resists past the first and last item, grows a little under the finger, gives a
-/// selection tick on every item it crosses and a light tick when it locks onto the item it is released over (with a
-/// little of the release speed carried, so a flick lands one further).
+/// One indicator sits behind the items and follows the finger 1:1: on a press it slides under the finger, then moves
+/// with it, stretching with the finger's speed and gathering when it stops. It resists past the first and last item,
+/// grows a little under the finger, gives a selection tick on every item it crosses and a light tick when it springs
+/// onto the item it is released over, keeping the release speed (a flick lands one further).
 ///
 /// The wrapper owns the pointer: the items are drawn by [builder] with the index to show as current (the one under
 /// the finger while scrubbing), and their own tap handlers only serve the keyboard and screen readers.
@@ -73,11 +72,14 @@ class ScrubbableNavWrapper extends StatefulWidget {
 }
 
 class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with TickerProviderStateMixin {
-  // Edges and finger positions are in item widths along the row, from its left: slot s spans [s, s + 1].
-  late final _left = SpringValue(this);
-  late final _right = SpringValue(this);
+  // Positions are in item widths along the row, from its left: slot s spans [s, s + 1].
+  late final _centre = SpringValue(this);
+  // How far the indicator still lags behind the finger after a press; springs to 0, so it slides under the finger.
+  late final _lag = SpringValue(this);
+  // The stretch from the finger's speed while it is held.
+  late final _stretch = SpringValue(this);
   late final _lift = SpringValue(this, 1);
-  late final Listenable _motion = Listenable.merge([_left.controller, _right.controller, _lift.controller]);
+  late final Listenable _motion = Listenable.merge([_centre.controller, _lag.controller, _stretch.controller, _lift.controller]);
   late final ValueNotifier<int> _current = ValueNotifier(widget.selectedIndex);
   final _velocity = SmoothedVelocity();
   late TactileMotionConfig _config;
@@ -88,6 +90,7 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
   double _halfWidth = 0.5;
   bool _placed = false;
   Timer? _settleCheck;
+  Timer? _still;
 
   @override
   void didChangeDependencies() {
@@ -104,8 +107,10 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
   @override
   void dispose() {
     _settleCheck?.cancel();
-    _left.dispose();
-    _right.dispose();
+    _still?.cancel();
+    _centre.dispose();
+    _lag.dispose();
+    _stretch.dispose();
     _lift.dispose();
     _current.dispose();
     super.dispose();
@@ -117,7 +122,9 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
 
   int _indexAt(double units) => _slotOf((units.floor()).clamp(0, widget.itemCount - 1));
 
-  double _centre(int index) => _slotOf(index) + 0.5;
+  double _centreOf(int index) => _slotOf(index) + 0.5;
+
+  bool get _reduced => _config.navStretch == 0;
 
   /// The finger's place in item widths, with rubber-band resistance past the centres of the end items.
   double _fingerUnits(Offset local) {
@@ -129,36 +136,33 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
     return x;
   }
 
-  void _place(int index) {
-    final c = _centre(index);
-    _left.value = c - _halfWidth;
-    _right.value = c + _halfWidth;
+  /// Puts the indicator under the finger, 1:1. With reduced motion it steps from item to item instead.
+  void _follow(double units) {
+    _centre.value = _reduced ? _centreOf(_indexAt(units)) : units;
   }
 
-  /// Both edges chase the finger; the edge in front is stiffer, so the indicator stretches toward where it goes.
-  void _chase(double units, double velocity) {
-    final reduced = _config.navStretch == 0;
-    if (reduced) {
-      _place(_indexAt(units));
-      return;
-    }
-    final towardRight = velocity >= 0;
-    final lead = _config.spring(stiffnessFactor: _config.navLeadStiffness, minDampingRatio: 0.72);
-    final trail = _config.spring(stiffnessFactor: _config.navTrailStiffness, minDampingRatio: 0.72);
-    _left.springTo(units - _halfWidth, towardRight ? trail : lead);
-    _right.springTo(units + _halfWidth, towardRight ? lead : trail);
+  /// Stretches the indicator with the finger's speed, and lets it gather once the finger stops.
+  void _stretchTo(double speed) {
+    if (_reduced) return;
+    final target = (speed.abs() / _config.stretchVelocity).clamp(0.0, _config.navStretch);
+    _stretch.springTo(target, _config.spring(stiffnessFactor: 2.4, minDampingRatio: 0.8));
+    _still?.cancel();
+    _still = Timer(const Duration(milliseconds: 60), () {
+      if (mounted) _stretch.springTo(0, _config.spring(stiffnessFactor: 1.6, minDampingRatio: 0.8));
+    });
   }
 
-  void _settle(int index) {
+  void _settle(int index, {double velocity = 0}) {
     _current.value = index;
+    _still?.cancel();
     _lift.springTo(1, _config.spring(stiffnessFactor: 1.6));
+    _stretch.springTo(0, _config.spring(stiffnessFactor: 1.6, minDampingRatio: 0.8));
     if (!_placed) return;
-    final c = _centre(index);
-    final towardRight = c > (_left.value + _right.value) / 2;
-    final fast = _config.spring(stiffnessFactor: 1.8, minDampingRatio: 0.62);
-    final slow = _config.spring(minDampingRatio: 0.62);
-    _left.springTo(c - _halfWidth, towardRight ? slow : fast);
-    _right.springTo(c + _halfWidth, towardRight ? fast : slow);
+    // Fold the remaining lag into the position, then spring home keeping the release speed.
+    final from = _centre.value + _lag.value;
+    _lag.value = 0;
+    _centre.value = from;
+    _centre.springTo(_centreOf(index), _config.spring(stiffnessFactor: _config.navSettleStiffness), velocity: velocity);
   }
 
   void _down(PointerDownEvent e) {
@@ -170,7 +174,15 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
     final units = _finger = _fingerUnits(e.localPosition);
     _current.value = _indexAt(units);
     if (widget.lift) _lift.springTo(_config.navLift, _config.spring(stiffnessFactor: 2, minDampingRatio: 0.7));
-    _chase(units, 0);
+    final was = _centre.value + _lag.value;
+    _centre.stop();
+    _follow(units);
+    if (_reduced) {
+      _lag.value = 0;
+    } else {
+      _lag.value = was - _centre.value;
+      _lag.springTo(0, _config.spring(stiffnessFactor: _config.navCatchUpStiffness, minDampingRatio: 1));
+    }
   }
 
   void _move(PointerMoveEvent e) {
@@ -187,17 +199,19 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
       _current.value = index;
       TactileHaptics.selection();
     }
-    _chase(units, _velocity.value.dx);
+    _follow(units);
+    _stretchTo(_velocity.value.dx);
   }
 
   void _up(PointerUpEvent e) {
     if (e.pointer != _pointer) return;
     _pointer = null;
+    final speed = _velocity.value.dx;
     // The item under the finger, carried on by a little of the release speed: a flick lands one further.
-    final projected = _finger + _velocity.value.dx / _itemWidth * _config.navProjectionTime;
+    final projected = _finger + speed / _itemWidth * _config.navProjectionTime;
     final index = _indexAt(projected.clamp(0, widget.itemCount - 0.001));
     TactileHaptics.impact();
-    _settle(index);
+    _settle(index, velocity: _reduced ? 0 : speed / _itemWidth);
     if (index != widget.selectedIndex) widget.onSelected(index);
     // A pick the parent ignored (it opened something instead) sends the indicator home.
     _settleCheck?.cancel();
@@ -221,12 +235,11 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
         _itemWidth = itemWidth;
         _halfWidth = half;
         if (_pointer == null) {
-          _left.stop();
-          _right.stop();
+          _centre.stop();
+          _lag.stop();
           // Laying out: write the controllers without notifying, so nothing rebuilds during build.
-          final c = _centre(_current.value);
-          _left.controller.value = c - half;
-          _right.controller.value = c + half;
+          _centre.controller.value = _centreOf(_current.value);
+          _lag.controller.value = 0;
         }
         _placed = true;
       }
@@ -259,15 +272,12 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
 
   Widget _indicator(Widget child) {
     final restWidth = _halfWidth * 2 * _itemWidth;
-    var left = widget.padding.left + _left.value * _itemWidth;
-    var width = (_right.value - _left.value) * _itemWidth;
-    // Never wider than the stretch allows, never thinner than half its rest width.
-    final maxWidth = restWidth * (1 + math.max(_config.navStretch, 0.0)) + 0.001;
-    if (width > maxWidth) {
-      left += (width - maxWidth) / 2;
-      width = maxWidth;
-    }
-    width = math.max(width, restWidth * 0.5);
+    // Held: stretched by the finger's speed. Let go: by its own speed on the way home.
+    final stretch = _pointer != null
+        ? _stretch.value
+        : math.max(_stretch.value, (_centre.velocity.abs() * _itemWidth / _config.stretchVelocity).clamp(0.0, math.max(_config.navStretch, 0.0)));
+    final width = restWidth * (1 + stretch);
+    final left = widget.padding.left + (_centre.value + _lag.value) * _itemWidth - width / 2;
     final squash = math.pow(restWidth / width, 0.45).toDouble().clamp(0.75, 1.2);
     final lift = _lift.value;
     final body = SizedBox(

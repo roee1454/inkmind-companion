@@ -22,8 +22,8 @@ class TactileMotionConfig extends ThemeExtension<TactileMotionConfig> {
     this.pressCancelMargin = 24,
     this.navStretch = 0.38,
     this.navLift = 1.1,
-    this.navLeadStiffness = 3.2,
-    this.navTrailStiffness = 0.9,
+    this.navCatchUpStiffness = 2.2,
+    this.navSettleStiffness = 1.3,
     this.navEdgeOverdrag = 22,
     this.navProjectionTime = 0.07,
     this.sheetOverdrag = 56,
@@ -67,12 +67,13 @@ class TactileMotionConfig extends ThemeExtension<TactileMotionConfig> {
   final double pressCancelMargin;
 
   /// Bottom bar, segmented control, tabs: how much the indicator may stretch (0.38 = 38% wider), how much it grows
-  /// under the finger, the stiffness of its leading and trailing edges relative to [stiffness], how far (px) it may be
-  /// pulled past the first or last item, and how many seconds of release velocity pick the item it lands on.
+  /// under the finger, how fast it slides under the finger on a press and springs onto an item on release (relative to
+  /// [stiffness]), how far (px) it may be pulled past the first or last item, and how many seconds of release velocity
+  /// pick the item it lands on.
   final double navStretch;
   final double navLift;
-  final double navLeadStiffness;
-  final double navTrailStiffness;
+  final double navCatchUpStiffness;
+  final double navSettleStiffness;
   final double navEdgeOverdrag;
   final double navProjectionTime;
 
@@ -141,8 +142,8 @@ class TactileMotionConfig extends ThemeExtension<TactileMotionConfig> {
     double? pressCancelMargin,
     double? navStretch,
     double? navLift,
-    double? navLeadStiffness,
-    double? navTrailStiffness,
+    double? navCatchUpStiffness,
+    double? navSettleStiffness,
     double? navEdgeOverdrag,
     double? navProjectionTime,
     double? sheetOverdrag,
@@ -168,8 +169,8 @@ class TactileMotionConfig extends ThemeExtension<TactileMotionConfig> {
     pressCancelMargin: pressCancelMargin ?? this.pressCancelMargin,
     navStretch: navStretch ?? this.navStretch,
     navLift: navLift ?? this.navLift,
-    navLeadStiffness: navLeadStiffness ?? this.navLeadStiffness,
-    navTrailStiffness: navTrailStiffness ?? this.navTrailStiffness,
+    navCatchUpStiffness: navCatchUpStiffness ?? this.navCatchUpStiffness,
+    navSettleStiffness: navSettleStiffness ?? this.navSettleStiffness,
     navEdgeOverdrag: navEdgeOverdrag ?? this.navEdgeOverdrag,
     navProjectionTime: navProjectionTime ?? this.navProjectionTime,
     sheetOverdrag: sheetOverdrag ?? this.sheetOverdrag,
