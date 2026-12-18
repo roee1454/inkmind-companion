@@ -154,12 +154,11 @@ class NotificationsScreen extends ConsumerWidget {
         const NotificationPermissionBanner(),
         for (final (group, items) in groups) ...[
           DayHeader(group),
-          for (final (i, n) in items.indexed)
+          for (final n in items)
             NotificationRow(
               key: ValueKey(n.id),
               notification: n,
               now: now,
-              showDivider: i < items.length - 1,
               onTap: () => _open(context, ref, n),
               onMenu: () => _menu(context, ref, n),
             ),
