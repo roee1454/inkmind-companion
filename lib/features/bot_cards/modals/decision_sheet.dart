@@ -97,7 +97,7 @@ class _DecisionSheet extends StatelessWidget {
                   builder: (_, _) => Row(
                     spacing: Space.md,
                     children: [
-                      decisionAvatar(initialsOf(card.customerName ?? '?'), decision.type, colorKey: card.customerName),
+                      decisionAvatar(initialsOf(card.customerName ?? '?'), decision.type, colorKey: card.customerId),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

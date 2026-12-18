@@ -34,6 +34,7 @@ class AppointmentCard extends StatelessWidget {
     required this.status,
     this.deposit,
     this.initials,
+    this.colorKey,
     this.onTap,
     this.statusLabel,
   });
@@ -44,6 +45,9 @@ class AppointmentCard extends StatelessWidget {
   /// "14:30 – 16:00".
   final String time;
   final String clientName;
+
+  /// Stable key (customer id) for the avatar colour.
+  final String? colorKey;
 
   /// "קעקוע בינוני · יואב".
   final String service;
@@ -96,7 +100,7 @@ class AppointmentCard extends StatelessWidget {
             ),
             Row(
               children: [
-                AppAvatar(initials: initials ?? _initialsOf(clientName), colorKey: clientName),
+                AppAvatar(initials: initials ?? _initialsOf(clientName), colorKey: colorKey ?? clientName),
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Column(

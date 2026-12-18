@@ -152,6 +152,7 @@ class CalApptTile extends ConsumerWidget {
         statusLabel: a.status.label,
         deposit: amount,
         initials: a.initials,
+        colorKey: a.customerId,
         onTap: onTap,
       ),
       if (flags.isNotEmpty) Padding(padding: const EdgeInsets.only(top: Space.sm, left: Space.xs, right: Space.xs), child: Wrap(spacing: Space.sm, runSpacing: Space.xs, children: flags)),

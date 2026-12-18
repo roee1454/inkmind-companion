@@ -36,7 +36,7 @@ class DebtDetail extends ConsumerWidget {
       children: [
         Row(
           children: [
-            AppAvatar(initials: initialsOf(debt.displayName), colorKey: debt.displayName, size: AvatarSize.large),
+            AppAvatar(initials: initialsOf(debt.displayName), colorKey: debt.customerId, size: AvatarSize.large),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(

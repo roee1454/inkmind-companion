@@ -38,7 +38,7 @@ class CustomerRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.displayName),
+            AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.id),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(
@@ -122,7 +122,7 @@ class CustomerProfileHeader extends StatelessWidget {
     final c = context.colors;
     return Column(
       children: [
-        AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.displayName, size: AvatarSize.large),
+        AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.id, size: AvatarSize.large),
         const SizedBox(height: Space.md),
         Text(
           customer.displayName,

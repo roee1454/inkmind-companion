@@ -551,7 +551,7 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
                           selected: _customer?.id == x.id,
                           leading: AppAvatar(
                             initials: initialsOf(x.name),
-                            colorKey: x.name,
+                            colorKey: x.id,
                             size: AvatarSize.small,
                           ),
                           onTap: () => setState(() => _customer = x),
