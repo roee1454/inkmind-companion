@@ -7,6 +7,7 @@ import 'app_icons.dart';
 import 'app_menu.dart';
 import 'app_tabs.dart' show AppTabData, TabToneDot;
 import 'app_text_field.dart' show AppSearchField;
+import 'motion/scrubbable_nav_wrapper.dart';
 import 'pressable.dart';
 
 /// Search in the top bar: an icon that opens the field under the row. Closing it clears what was typed.
@@ -141,10 +142,19 @@ class _AppTopBarState extends State<AppTopBar> {
           ),
         ),
         if (showTabs)
-          Row(
-            children: [
-              for (var i = 0; i < widget.tabs.length; i++) Expanded(child: _Tab(widget.tabs[i], selected: i == widget.index, onTap: () => widget.onChanged(i))),
-            ],
+          ScrubbableNavWrapper(
+            itemCount: widget.tabs.length,
+            selectedIndex: widget.index,
+            onSelected: widget.onChanged,
+            indicatorHeight: 3,
+            indicatorTop: 41,
+            lift: false,
+            indicator: ColoredBox(color: c.actionPrimary),
+            builder: (context, current) => Row(
+              children: [
+                for (var i = 0; i < widget.tabs.length; i++) Expanded(child: _Tab(widget.tabs[i], selected: i == current, onTap: () => widget.onChanged(i))),
+              ],
+            ),
           ),
         AnimatedSize(
           duration: const Duration(milliseconds: 180),
@@ -195,7 +205,8 @@ class _AppTopBarState extends State<AppTopBar> {
   }
 }
 
-/// One filter of the row under the title: the label centred in its share of the width, an underline under the chosen one.
+/// One filter of the row under the title: the label centred in its share of the width. The underline under the chosen one
+/// is the row's indicator, which can be scrubbed across the filters.
 class _Tab extends StatelessWidget {
   const _Tab(this.data, {required this.selected, required this.onTap});
   final AppTabData data;
@@ -209,12 +220,10 @@ class _Tab extends StatelessWidget {
       onTap: onTap,
       borderRadius: Radii.none,
       semanticLabel: data.label,
+      motion: PressMotion.none,
       builder: (_, _) => Container(
         height: 44,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          border: Border(bottom: BorderSide(color: selected ? c.actionPrimary : Colors.transparent, width: 3)),
-        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
