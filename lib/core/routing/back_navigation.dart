@@ -19,8 +19,9 @@ void goBack(BuildContext context, {required String fallback}) => context.canPop(
 /// `tab` flag alone.
 VoidCallback? moreBack(BuildContext context) {
   if (MediaQuery.sizeOf(context).width >= Breakpoints.desktop) return null;
-  final path = GoRouterState.of(context).uri.path;
-  final root = destinationFor(path);
-  if (root == null || root.tab) return null;
+  // Without a router above (a page shown on its own, in a test) the page is taken to be one under "More".
+  final router = GoRouter.maybeOf(context);
+  final root = router == null ? null : destinationFor(router.routerDelegate.currentConfiguration.uri.path);
+  if (root != null && root.tab) return null;
   return () => goBack(context, fallback: Paths.landing);
 }
