@@ -52,6 +52,15 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter build web --release --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
+      # The server sends no cache headers, so a phone may keep running yesterday's scripts for a while after a deploy.
+      # A version query on the bootstrap and the main script makes every deploy load fresh.
+      - name: Stamp the scripts with the commit, so a deploy is never served from cache
+        run: |
+          v="${GITHUB_SHA::7}"
+          sed -i "s#\"mainJsPath\":\"main.dart.js\"#\"mainJsPath\":\"main.dart.js?v=$v\"#" build/web/flutter_bootstrap.js
+          sed -i "s#src=\"flutter_bootstrap.js\"#src=\"flutter_bootstrap.js?v=$v\"#" build/web/index.html
+          grep -q "main.dart.js?v=$v" build/web/flutter_bootstrap.js
+          grep -q "flutter_bootstrap.js?v=$v" build/web/index.html
       - uses: actions/upload-artifact@v4
         with:
           name: web

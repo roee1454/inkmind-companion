@@ -269,6 +269,20 @@ void main() {
       expect(index.value, 3);
     });
 
+    testWidgets('a touch whose end never arrived does not leave the bar stuck', (tester) async {
+      final index = ValueNotifier(0);
+      await tester.pumpWidget(_app(nav(index)));
+      // The browser hands this touch to a native gesture and never reports its end.
+      final lost = await tester.startGesture(tester.getCenter(find.text('יומן')), pointer: 1);
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.text('פרויקטים'), pointer: 2, warnIfMissed: false);
+      await tester.pumpAndSettle();
+      expect(index.value, 2);
+      await lost.cancel();
+      await tester.pumpAndSettle();
+      expect(index.value, 2);
+    });
+
     testWidgets('the segmented control picks what it is tapped on', (tester) async {
       var picked = 0;
       await tester.pumpWidget(_app(Center(child: AppSegmentedControl(options: const ['רשימה', 'שבוע', 'חודש'], selectedIndex: 0, onChanged: (i) => picked = i))));

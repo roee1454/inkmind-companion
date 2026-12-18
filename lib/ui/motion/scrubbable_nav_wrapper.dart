@@ -166,7 +166,9 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
   }
 
   void _down(PointerDownEvent e) {
-    if (_pointer != null || e.buttons & kPrimaryButton == 0 || _itemWidth <= 0) return;
+    // A new touch takes over from one still held: the browser may drop a touch without ever reporting its end
+    // (iOS hands it to a native gesture), and the bar must not stay stuck waiting for it.
+    if (e.buttons & kPrimaryButton == 0 || _itemWidth <= 0) return;
     _pointer = e.pointer;
     _origin = globalOrigin(context);
     _velocity.reset();
