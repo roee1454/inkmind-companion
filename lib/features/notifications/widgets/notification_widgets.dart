@@ -92,7 +92,7 @@ class NotificationRow extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 3),
         child: Pressable(
           onTap: onTap,
-          borderRadius: Radii.circular(Radii.lg),
+          borderRadius: Radii.lg,
           semanticLabel: '${unread ? 'לא נקראה. ' : ''}${n.title}. ${n.message}',
           builder: (_, pressed) => AnimatedContainer(
             duration: const Duration(milliseconds: 120),
