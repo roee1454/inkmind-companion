@@ -26,7 +26,7 @@ class DecisionRow extends ConsumerWidget {
     final d = decision;
     final card = d.card;
     return ActionListRow(
-      leading: decisionAvatar(initialsOf(card?.customerName ?? d.customerName), d.type),
+      leading: decisionAvatar(initialsOf(card?.customerName ?? d.customerName), d.type, colorKey: card?.customerId ?? d.customerId),
       title: d.customerName,
       label: d.question,
       labelTone: decisionTone(d.type),

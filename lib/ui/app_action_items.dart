@@ -53,9 +53,10 @@ class ToneMark extends StatelessWidget {
 
 /// An avatar with a [ToneMark] on its corner.
 class MarkedAvatar extends StatelessWidget {
-  const MarkedAvatar({super.key, required this.initials, required this.icon, this.tone = MarkTone.neutral});
+  const MarkedAvatar({super.key, required this.initials, required this.icon, this.tone = MarkTone.neutral, this.colorKey});
 
   final String initials;
+  final String? colorKey;
   final IconData icon;
   final MarkTone tone;
 
@@ -63,7 +64,7 @@ class MarkedAvatar extends StatelessWidget {
   Widget build(BuildContext context) => Stack(
     clipBehavior: Clip.none,
     children: [
-      AppAvatar(initials: initials),
+      AppAvatar(initials: initials, colorKey: colorKey),
       PositionedDirectional(bottom: -4, end: -6, child: ToneMark(icon: icon, tone: tone, ring: context.colors.bgCanvas)),
     ],
   );

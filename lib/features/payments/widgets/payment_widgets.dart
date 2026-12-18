@@ -87,7 +87,7 @@ class DebtTile extends StatelessWidget {
     return Container(
       color: selected ? c.bgAccentSubtle : null,
       child: AppListRow(
-        leading: AppAvatar(initials: initialsOf(debt.displayName)),
+        leading: AppAvatar(initials: initialsOf(debt.displayName), colorKey: debt.customerId),
         title: debt.displayName,
         subtitle: debtSubtitle(debt),
         trailing: Column(
@@ -116,7 +116,7 @@ class DepositTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final overdue = depositOverdue(deposit, now: now);
     return AppListRow(
-      leading: AppAvatar(initials: initialsOf(deposit.customerName)),
+      leading: AppAvatar(initials: initialsOf(deposit.customerName), colorKey: deposit.customerId),
       title: deposit.customerName,
       subtitle: depositSubtitle(deposit, now: now),
       trailing: Column(
