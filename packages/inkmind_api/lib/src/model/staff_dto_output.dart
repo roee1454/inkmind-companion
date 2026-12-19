@@ -43,6 +43,8 @@ class StaffDtoOutput {
 
     required  this.inviteExpiresAt,
 
+    required  this.googleLinked,
+
     required  this.createdAt,
   });
 
@@ -193,6 +195,18 @@ class StaffDtoOutput {
 
   @JsonKey(
     
+    name: r'googleLinked',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool googleLinked;
+
+
+
+  @JsonKey(
+    
     name: r'createdAt',
     required: true,
     includeIfNull: false,
@@ -219,6 +233,7 @@ class StaffDtoOutput {
       other.workHours == workHours &&
       other.invitePending == invitePending &&
       other.inviteExpiresAt == inviteExpiresAt &&
+      other.googleLinked == googleLinked &&
       other.createdAt == createdAt;
 
     @override
@@ -235,6 +250,7 @@ class StaffDtoOutput {
         workHours.hashCode +
         invitePending.hashCode +
         (inviteExpiresAt == null ? 0 : inviteExpiresAt.hashCode) +
+        googleLinked.hashCode +
         createdAt.hashCode;
 
   factory StaffDtoOutput.fromJson(Map<String, dynamic> json) => _$StaffDtoOutputFromJson(json);

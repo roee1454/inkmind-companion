@@ -133,4 +133,29 @@ void main() {
       expect(_go(_in, '/home', done: true, desktop: true), isNull);
     });
   });
+
+  group('sign-in with Google', () {
+    test('the web return page opens signed out, also through the splash, so its code is not lost', () {
+      for (final b in [true, false]) {
+        expect(_go(const SignedOut(), '/auth/google?code=abc', bootstrap: b), isNull);
+        expect(_go(const SignedOut(), '/splash?from=%2Fauth%2Fgoogle%3Fcode%3Dabc', bootstrap: b), '/auth/google?code=abc');
+      }
+    });
+    test('once signed in, the return page moves on', () {
+      expect(_go(_in, '/auth/google?code=abc', done: true), '/chats');
+    });
+    test('a member without a name or phone is held on the profile page until both are given', () {
+      const noPhone = SessionStaff(id: 's2', name: 'דנה', email: 'dana@studio.com', phone: null, role: StaffRole.owner, isAdmin: true);
+      const noName = SessionStaff(id: 's3', name: ' ', email: 'dana@studio.com', phone: '050-1234567', role: StaffRole.owner, isAdmin: true);
+      for (final staff in [noPhone, noName]) {
+        expect(_go(SignedIn(staff), '/chats', done: true), '/welcome');
+        expect(_go(SignedIn(staff), '/invite?token=abc', done: true), '/welcome');
+        expect(_go(SignedIn(staff), '/biometric', done: true, offer: true), '/welcome');
+        expect(_go(SignedIn(staff), '/welcome', done: false), isNull);
+      }
+    });
+    test('a complete profile leaves the profile page', () {
+      expect(_go(_in, '/welcome', done: true), '/chats');
+    });
+  });
 }

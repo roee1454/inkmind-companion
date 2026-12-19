@@ -222,6 +222,10 @@ forbidden(r'forbidden'),
 oauthClientInvalid(r'oauth_client_invalid'),
 @JsonValue(r'mcp_disabled')
 mcpDisabled(r'mcp_disabled'),
+@JsonValue(r'google_handoff_invalid')
+googleHandoffInvalid(r'google_handoff_invalid'),
+@JsonValue(r'google_signin_not_configured')
+googleSigninNotConfigured(r'google_signin_not_configured'),
 @JsonValue(r'google_not_configured')
 googleNotConfigured(r'google_not_configured'),
 @JsonValue(r'hebcal_unavailable')

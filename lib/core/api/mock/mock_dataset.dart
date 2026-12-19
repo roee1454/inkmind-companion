@@ -196,6 +196,7 @@ class MockDataset {
             'bio': null,
             'avatarUrl': null,
             'invitePending': isPending,
+            'googleLinked': false,
             'inviteExpiresAt': isPending ? soon : null,
             'createdAt': '2026-01-01T09:00:00.000Z',
             'id': 'mock-staff-${i + 2}',

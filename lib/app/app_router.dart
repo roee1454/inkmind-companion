@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/session_controller.dart';
 import '../core/routing/route_guard.dart';
+import '../features/auth/screens/complete_profile_screen.dart';
+import '../features/auth/screens/google_return_screen.dart';
 import '../features/auth/screens/invite_screen.dart';
 import '../features/calendar/screens/calendar_screen.dart';
 import '../features/chats/screens/inbox_screen.dart';
@@ -75,6 +77,8 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (_, state) =>
             InviteScreen(token: state.uri.queryParameters['token']),
       ),
+      GoRoute(path: Paths.googleReturn, builder: (_, state) => GoogleReturnScreen(query: state.uri.queryParameters)),
+      GoRoute(path: Paths.completeProfile, builder: (_, _) => const CompleteProfileScreen()),
       GoRoute(path: Paths.biometric, builder: (_, _) => const BiometricOfferScreen()),
       GoRoute(
         path: Paths.onboarding,
@@ -190,6 +194,8 @@ const _utilityPaths = {
   Paths.setup,
   Paths.login,
   Paths.invite,
+  Paths.googleReturn,
+  Paths.completeProfile,
   Paths.onboarding,
   Paths.biometric,
   Paths.playground,

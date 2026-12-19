@@ -5,6 +5,7 @@ import '../api/api_providers.dart';
 import '../api/session_tokens.dart';
 import '../errors/app_error.dart';
 import 'auth_repository.dart';
+import 'google/google_sign_in_service.dart';
 import 'passkeys/passkey_service.dart';
 import 'session.dart';
 import 'token_store.dart';
@@ -64,6 +65,18 @@ class SessionController extends Notifier<SessionState> {
 
   /// Signs in with a passkey (Face ID, a fingerprint or the screen lock). Throws when the person cancels.
   Future<void> signInWithPasskey() async => adopt(await ref.read(passkeyServiceProvider).signIn());
+
+  /// Signs in with Google. Throws [googleCancelled] when the person closes Google's page.
+  Future<void> signInWithGoogle() async => adopt(await ref.read(googleSignInServiceProvider).signIn());
+
+  /// The web app came back from Google on `/auth/google` with [query] (`code` or `error`).
+  Future<void> completeGoogleReturn(Map<String, String> query) async =>
+      adopt(await ref.read(googleSignInServiceProvider).completeReturn(query));
+
+  /// The signed-in member's details changed (their name and phone after the first sign-in).
+  void updateStaff(SessionStaff staff) {
+    if (state is SignedIn) state = SignedIn(staff);
+  }
 
   /// Takes a session another flow produced (first-owner setup, invite acceptance).
   Future<void> adopt(AuthSession session) async {

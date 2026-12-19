@@ -51,23 +51,7 @@ class PasskeyRepository {
 
   Future<AuthSession> loginVerify({required String challengeId, required Map<String, dynamic> response}) => guard(() async {
     final data = (await _dio.post<Map<String, dynamic>>('/v1/auth/passkeys/login/verify', data: {'challengeId': challengeId, 'response': response})).data!;
-    final staff = data['staff'] as Map<String, dynamic>;
-    return AuthSession(
-      accessToken: data['accessToken'] as String,
-      refreshToken: data['refreshToken'] as String?,
-      staff: SessionStaff(
-        id: staff['id'] as String,
-        name: staff['name'] as String,
-        email: staff['email'] as String,
-        phone: staff['phone'] as String?,
-        role: switch (staff['role']) {
-          'owner' => StaffRole.owner,
-          'admin' => StaffRole.admin,
-          _ => StaffRole.staff,
-        },
-        isAdmin: staff['isAdmin'] as bool,
-      ),
-    );
+    return sessionFromJson(data);
   });
 
   Future<List<Passkey>> list() => guard(() async {
@@ -76,4 +60,25 @@ class PasskeyRepository {
   });
 
   Future<void> revoke(String id) => guard(() => _dio.delete<void>('/v1/auth/passkeys/$id'));
+}
+
+/// A session body of the server (`SessionDto`), for the routes this app calls without the generated client.
+AuthSession sessionFromJson(Map<String, dynamic> data) {
+  final staff = data['staff'] as Map<String, dynamic>;
+  return AuthSession(
+    accessToken: data['accessToken'] as String,
+    refreshToken: data['refreshToken'] as String?,
+    staff: SessionStaff(
+      id: staff['id'] as String,
+      name: staff['name'] as String,
+      email: staff['email'] as String,
+      phone: staff['phone'] as String?,
+      role: switch (staff['role']) {
+        'owner' => StaffRole.owner,
+        'admin' => StaffRole.admin,
+        _ => StaffRole.staff,
+      },
+      isAdmin: staff['isAdmin'] as bool,
+    ),
+  );
 }

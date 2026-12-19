@@ -81,6 +81,9 @@ import 'package:inkmind_api/src/model/device_dto_output.dart';
 import 'package:inkmind_api/src/model/faq_dto_output.dart';
 import 'package:inkmind_api/src/model/faq_input_dto.dart';
 import 'package:inkmind_api/src/model/google_connection_dto_output.dart';
+import 'package:inkmind_api/src/model/google_exchange_dto.dart';
+import 'package:inkmind_api/src/model/google_start_dto.dart';
+import 'package:inkmind_api/src/model/google_start_result_dto_output.dart';
 import 'package:inkmind_api/src/model/google_sync_result_dto_output.dart';
 import 'package:inkmind_api/src/model/health_dto_output.dart';
 import 'package:inkmind_api/src/model/holiday_dto_output.dart';
@@ -361,6 +364,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return FaqInputDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'GoogleConnectionDtoOutput':
           return GoogleConnectionDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'GoogleExchangeDto':
+          return GoogleExchangeDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'GoogleStartDto':
+          return GoogleStartDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'GoogleStartResultDtoOutput':
+          return GoogleStartResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'GoogleSyncResultDtoOutput':
           return GoogleSyncResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'HealthDtoOutput':

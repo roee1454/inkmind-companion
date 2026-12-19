@@ -236,6 +236,8 @@ void main() {
       await app.pump(tester);
       await open(app, tester, '/chats');
       expect(app.location, '/login?from=%2Fchats');
+      await tester.tap(button('כניסה עם קוד במייל'));
+      await settle(tester);
       await type(tester, 'אימייל', 'dana@studio.com');
       await tester.tap(button('שליחת קוד'));
       await settle(tester);

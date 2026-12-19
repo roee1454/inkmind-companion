@@ -249,6 +249,26 @@ class MockApiAdapter implements HttpClientAdapter {
         needsBootstrap = false;
         _cookieSession = true;
         return _session(owner);
+      case 'auth.googleStart':
+        return {'url': 'https://accounts.google.com/o/oauth2/v2/auth?mock=1'};
+      case 'auth.googleExchange':
+        // A fresh studio makes the Google account its owner, with no name or phone yet, as the server does.
+        if (needsBootstrap) {
+          final owner = Map<String, dynamic>.from(await _file('staff/owner.json') as Map)
+            ..['id'] = 'mock-staff-${++_seq}'
+            ..['name'] = ''
+            ..['phone'] = null;
+          _staff[owner['id'] as String] = owner;
+          _ownerId = owner['id'] as String;
+          needsBootstrap = false;
+          _cookieSession = true;
+          return _session(owner);
+        }
+        final asRole = preset.defaultRole == null ? null : _staff.values.where((e) => e['role'] == preset.defaultRole && e['active'] == true).firstOrNull;
+        final member = asRole ?? _owner;
+        if (member == null) throw _Problem('google_handoff_invalid');
+        _cookieSession = true;
+        return _session(member);
       case 'auth.passkeyRegisterOptions':
         return {'options': {'challenge': 'mock'}};
       case 'auth.passkeyRegister':

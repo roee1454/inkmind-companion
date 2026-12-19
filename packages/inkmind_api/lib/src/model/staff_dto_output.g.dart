@@ -23,6 +23,7 @@ StaffDtoOutput _$StaffDtoOutputFromJson(Map<String, dynamic> json) =>
           'workHours',
           'invitePending',
           'inviteExpiresAt',
+          'googleLinked',
           'createdAt',
         ],
       );
@@ -58,6 +59,7 @@ StaffDtoOutput _$StaffDtoOutputFromJson(Map<String, dynamic> json) =>
           'inviteExpiresAt',
           (v) => v == null ? null : DateTime.parse(v as String),
         ),
+        googleLinked: $checkedConvert('googleLinked', (v) => v as bool),
         createdAt: $checkedConvert(
           'createdAt',
           (v) => DateTime.parse(v as String),
@@ -80,6 +82,7 @@ Map<String, dynamic> _$StaffDtoOutputToJson(StaffDtoOutput instance) =>
       'workHours': instance.workHours.map((e) => e.toJson()).toList(),
       'invitePending': instance.invitePending,
       'inviteExpiresAt': instance.inviteExpiresAt?.toIso8601String(),
+      'googleLinked': instance.googleLinked,
       'createdAt': instance.createdAt.toIso8601String(),
     };
 

@@ -89,6 +89,9 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.forbidden: 'forbidden',
   ProblemDetailsDtoCodeEnum.oauthClientInvalid: 'oauth_client_invalid',
   ProblemDetailsDtoCodeEnum.mcpDisabled: 'mcp_disabled',
+  ProblemDetailsDtoCodeEnum.googleHandoffInvalid: 'google_handoff_invalid',
+  ProblemDetailsDtoCodeEnum.googleSigninNotConfigured:
+      'google_signin_not_configured',
   ProblemDetailsDtoCodeEnum.googleNotConfigured: 'google_not_configured',
   ProblemDetailsDtoCodeEnum.hebcalUnavailable: 'hebcal_unavailable',
   ProblemDetailsDtoCodeEnum.holidayNotFound: 'holiday_not_found',

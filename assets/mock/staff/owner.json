@@ -3,6 +3,7 @@
   "bio": null,
   "avatarUrl": null,
   "invitePending": false,
+  "googleLinked": false,
   "inviteExpiresAt": null,
   "createdAt": "2026-01-01T09:00:00.000Z",
   "id": "mock-staff-owner",

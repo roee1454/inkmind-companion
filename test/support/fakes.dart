@@ -137,6 +137,13 @@ class FakeAccountRepository implements AccountRepository {
     if (acceptError != null) throw acceptError!;
     return sessionOf();
   }
+
+  @override
+  Future<({String name, String? phone})> completeProfile({required String staffId, required String name, required String phone}) async {
+    calls.add('completeProfile:$staffId|$name|$phone');
+    await _maybeWait();
+    return (name: name, phone: phone);
+  }
 }
 
 /// Scripted first-run wizard server: what is missing, what was saved, and the calendar and team answers.
