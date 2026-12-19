@@ -1,0 +1,14 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/onboarding/gaps",
+    "handler": "onboarding.gaps",
+    "file": "gaps.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/onboarding/complete",
+    "status": 204,
+    "handler": "onboarding.complete"
+  }
+]

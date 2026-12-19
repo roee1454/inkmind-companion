@@ -1,0 +1,126 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/conversations",
+    "handler": "chats.list"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/conversations/unseen-count",
+    "handler": "chats.unseenCount"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/conversations/{id}/messages",
+    "handler": "chats.messages"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/messages",
+    "status": 201,
+    "handler": "chats.send"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/attachments",
+    "status": 201,
+    "handler": "chats.attach"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/voice-notes",
+    "status": 201,
+    "handler": "chats.voice"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/seen",
+    "handler": "chats.seen"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/take-over",
+    "handler": "chats.takeOver",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/resume-bot",
+    "handler": "chats.resume",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/cancel-bot-turn",
+    "handler": "chats.cancelTurn",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/pause",
+    "handler": "chats.pause",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/block",
+    "handler": "chats.block",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/unblock",
+    "handler": "chats.unblock",
+    "file": "ok.json"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/{id}/template",
+    "status": 201,
+    "handler": "chats.template"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/conversations/start-with-template",
+    "status": 201,
+    "handler": "chats.startWithTemplate"
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/conversations/messages/{messageId}/media-category",
+    "handler": "chats.mediaCategory",
+    "file": "ok.json"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/bot-cards",
+    "file": "bot_cards.json"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/waitlist",
+    "file": "waitlist.json",
+    "handler": "waitlist.list"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/bot-cards/{kind}/{id}",
+    "status": 204
+  },
+  {
+    "method": "GET",
+    "path": "/v1/conversations/{id}/bot-draft",
+    "file": "bot_draft.json"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/conversations/{id}/bot-level",
+    "file": "bot_level.json"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/conversations/{id}/language",
+    "handler": "chats.language",
+    "file": "language.json"
+  }
+]

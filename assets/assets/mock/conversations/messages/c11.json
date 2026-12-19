@@ -1,0 +1,41 @@
+{
+  "messages": [
+    {
+      "id": "m11-840427",
+      "direction": "inbound",
+      "senderType": "customer",
+      "senderStaffId": null,
+      "senderStaffName": null,
+      "type": "text",
+      "body": "מוכנה להמשיך",
+      "mediaUrl": null,
+      "status": null,
+      "timestamp": "@now-3h",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c11-0",
+      "appointmentId": null
+    },
+    {
+      "id": "m11-582868",
+      "direction": "outbound",
+      "senderType": "ai_bot",
+      "senderStaffId": null,
+      "senderStaffName": null,
+      "type": "text",
+      "body": "לפני התשלום צריך למלא הצהרת בריאות. שלחתי לך קישור",
+      "mediaUrl": null,
+      "status": "read",
+      "timestamp": "@now-2h",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c11-1",
+      "appointmentId": null
+    }
+  ],
+  "hasMore": false
+}

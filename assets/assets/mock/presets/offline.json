@@ -1,0 +1,10 @@
+{
+  "label": "אין חיבור לאינטרנט",
+  "description": "ההתחברות עובדת אבל כל קריאת נתונים נכשלת כמו ברשת מנותקת. לבדיקת מצב אופליין.",
+  "faults": [
+    {
+      "path": "^/v1/(?!auth|settings/studio|onboarding)",
+      "kind": "connection"
+    }
+  ]
+}

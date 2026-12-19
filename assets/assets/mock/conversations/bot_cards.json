@@ -1,0 +1,101 @@
+{
+  "cards": [
+    {
+      "kind": "estimate",
+      "entityId": "req_1",
+      "customerId": "cust-1",
+      "customerName": "דנה לוי",
+      "since": "2026-12-14T08:10:00.000Z",
+      "actions": [
+        "estimate",
+        "needs_consultation",
+        "decline"
+      ],
+      "appointmentKind": "session",
+      "artistName": null,
+      "start": null,
+      "details": {
+        "description": "פרח לוטוס עדין עם קווים דקים",
+        "placement": "שורש כף היד",
+        "size": 6,
+        "references": [
+          "a",
+          "b"
+        ],
+        "followUpAsked": false
+      },
+      "amount": null,
+      "receiptUrl": null,
+      "flagged": null,
+      "conversationId": "c1",
+      "participant": null,
+      "referenceImages": []
+    },
+    {
+      "kind": "approval",
+      "entityId": "req_2",
+      "customerId": "cust-2",
+      "customerName": "יוסי כהן",
+      "since": "2026-12-14T09:30:00.000Z",
+      "actions": [
+        "approve",
+        "propose_slot",
+        "reject"
+      ],
+      "appointmentKind": "consultation",
+      "artistName": "מאיה",
+      "start": "2026-12-21T09:00:00.000Z",
+      "details": null,
+      "amount": null,
+      "receiptUrl": null,
+      "flagged": null,
+      "conversationId": "c2",
+      "participant": null,
+      "referenceImages": []
+    },
+    {
+      "kind": "proof",
+      "entityId": "dep_1",
+      "customerId": "cust-3",
+      "customerName": "נועה בן־דוד",
+      "since": "2026-12-14T10:05:00.000Z",
+      "actions": [
+        "verify",
+        "reject",
+        "unrelated"
+      ],
+      "appointmentKind": "session",
+      "artistName": "מאיה",
+      "start": "2026-12-24T11:00:00.000Z",
+      "details": null,
+      "amount": 300,
+      "receiptUrl": null,
+      "flagged": null,
+      "conversationId": "c3",
+      "participant": null,
+      "referenceImages": []
+    },
+    {
+      "kind": "health_form",
+      "entityId": "hf_1",
+      "customerId": "cust-4",
+      "customerName": "רון אביב",
+      "since": "2026-12-14T10:40:00.000Z",
+      "actions": [
+        "approve",
+        "reject",
+        "will_talk"
+      ],
+      "appointmentKind": null,
+      "artistName": null,
+      "start": null,
+      "details": null,
+      "amount": null,
+      "receiptUrl": null,
+      "flagged": true,
+      "conversationId": "c4",
+      "participant": null,
+      "referenceImages": []
+    }
+  ]
+}

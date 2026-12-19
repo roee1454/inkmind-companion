@@ -1,0 +1,7 @@
+[
+  { "method": "GET",  "path": "/v1/whatsapp/templates",         "file": "templates.json", "handler": "setup.templates" },
+  { "method": "GET",  "path": "/v1/whatsapp/connection-status", "handler": "setup.whatsappStatus" },
+  { "method": "GET",  "path": "/v1/whatsapp/settings",          "handler": "setup.waSettings" },
+  { "method": "POST", "path": "/v1/whatsapp/test-connection",   "handler": "setup.waTest" },
+  { "method": "GET",  "path": "/v1/whatsapp/error-log",         "handler": "setup.waErrors" }
+]

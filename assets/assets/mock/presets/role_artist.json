@@ -1,0 +1,5 @@
+{
+  "label": "נכנסים כאמן (staff)",
+  "description": "כל אימייל שלא ברשימת הצוות מתחבר כאמן: בלי צ'קליסט הגדרה ובלי ניהול צוות. אפשר גם michal@inkmindtattoos.com.",
+  "defaultRole": "staff"
+}

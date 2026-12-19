@@ -1,0 +1,63 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/projects/pipeline",
+    "file": "seed.json",
+    "handler": "projects.pipeline"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/projects/open",
+    "file": "seed.json",
+    "handler": "projects.open"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/projects/{id}/finance",
+    "file": "seed.json",
+    "handler": "projects.finance"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/projects/{id}",
+    "file": "seed.json",
+    "handler": "projects.details"
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/projects/{id}",
+    "file": "seed.json",
+    "handler": "projects.update"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/projects/{id}/lost",
+    "file": "seed.json",
+    "handler": "projects.lost"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/projects/{id}/reopen",
+    "file": "seed.json",
+    "handler": "projects.reopen"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/projects/{id}/complete",
+    "file": "seed.json",
+    "handler": "projects.complete"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/projects/{id}/appointments/{appointmentId}",
+    "file": "seed.json",
+    "handler": "projects.attach"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/projects/from-appointment/{appointmentId}",
+    "file": "seed.json",
+    "status": 201,
+    "handler": "projects.split"
+  }
+]

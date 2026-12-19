@@ -1,0 +1,6 @@
+{
+  "status": 400,
+  "code": "validation_failed",
+  "detail": "הנתונים שנשלחו אינם תקינים.",
+  "errors": [{ "path": "phone", "message": "נא להזין מספר טלפון" }]
+}

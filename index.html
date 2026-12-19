@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="ניהול שיחות, תורים ולקוחות לסטודיו של INKMIND.">
+
+  <!--
+    Uncomment the tag below to lay the app out underneath the parts of the
+    screen that the device obstructs, such as a display cutout, the rounded
+    corners of the screen, or a home indicator.
+
+    Without it, the browser keeps the app clear of them, and `SafeArea` and
+    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
+    screen, and it is up to the app to keep its own content out of the way,
+    which is what `SafeArea` is for.
+  -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0B1220">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="INKMIND Companion">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <style>
+    /* The page behind the Flutter canvas is painted like the app (flat colour; light/dark). The app's own choice
+       (data-theme, set below and by the app) wins over the system's. */
+    :root { --bg: #0B1220; --bg2: #121B2E; --scheme: dark; }
+    @media (prefers-color-scheme: light) { :root { --bg: #F5F8FC; --bg2: #FFFFFF; --scheme: light; } }
+    :root[data-theme="dark"] { --bg: #0B1220; --bg2: #121B2E; --scheme: dark; }
+    :root[data-theme="light"] { --bg: #F5F8FC; --bg2: #FFFFFF; --scheme: light; }
+    html, body { margin: 0; min-height: 100%; color-scheme: var(--scheme); background: var(--bg); }
+
+    /* Phones only: iOS standalone leaves strips the canvas does not paint (under the status bar and under the
+       bottom nav). The bottom of the page is painted in the nav's surface colour so the nav reaches the very bottom. */
+    @media (max-width: 767px) {
+      html, body { background: linear-gradient(to bottom, var(--bg) 0 60%, var(--bg2) 60% 100%) fixed var(--bg); }
+      /* iOS ignores `fixed` backgrounds, so the strip under the canvas is also painted by a fixed strip behind it
+         (the canvas covers it wherever it reaches), in the nav's colour. */
+      body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 120px; background: var(--bg2); z-index: -1; pointer-events: none; }
+    }
+  </style>
+  <script>
+    // Apply the saved choice before the first paint (shared_preferences keeps it as flutter.theme_mode).
+    (function () {
+      try {
+        var v = JSON.parse(localStorage.getItem('flutter.theme_mode'));
+        if (v === 'dark' || v === 'light') {
+          document.documentElement.setAttribute('data-theme', v);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', v === 'dark' ? '#0B1220' : '#F5F8FC');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <style>
+    /* iOS 26 installed app (WebKit bug 301108): with viewport-fit=cover + black-translucent, WebKit gives a page whose
+       document is shorter than the screen a layout viewport one status bar short (812 of 874pt on a 16/17 Pro), and it
+       stops drawing position:fixed content at that edge. Flutter pins <body> with position:fixed, so the document has no
+       in-flow height at all and the canvas ends ~62pt above the bottom. Making <html> itself (in flow) as tall as the
+       screen makes iOS hand over the full viewport; the fixed body and the canvas then reach the bottom edge.
+       The min() cap stops the page from becoming scrollable where there is no shortfall. */
+    html.ios-standalone { min-height: min(100lvh, calc(100% + env(safe-area-inset-top, 0px))); }
+  </style>
+  <script>
+    (function () {
+      var ua = navigator.userAgent || '';
+      var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var mm = function (q) { return !!(window.matchMedia && matchMedia(q).matches); };
+      var standalone = navigator.standalone === true || mm('(display-mode: standalone)') || mm('(display-mode: fullscreen)');
+      if (ios && standalone) document.documentElement.classList.add('ios-standalone');
+    })();
+  </script>
+
+  <script>
+    // Chrome announces the install prompt once, early: keep it so the app can open it from its own button.
+    window.__pwaPrompt = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__pwaPrompt = e;
+      window.dispatchEvent(new Event('pwa-install-available'));
+    });
+    window.addEventListener('appinstalled', function () { window.__pwaPrompt = null; });
+    window.__pwaInstall = async function () {
+      var p = window.__pwaPrompt;
+      if (!p) return 'unavailable';
+      p.prompt();
+      var choice = await p.userChoice;
+      window.__pwaPrompt = null;
+      return choice.outcome;
+    };
+  </script>
+
+  <title>INKMIND Companion</title>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <!-- WebAuthn bridge of the passkeys package (corbado/flutter-passkeys 2.4.0 bundle.js), served from here so sign-in does not depend on GitHub. -->
+  <script src="passkeys_bundle.js"></script>
+  <script src="flutter_bootstrap.js?v=b066130" async></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+{
+  "active": true,
+  "bio": null,
+  "avatarUrl": null,
+  "invitePending": false,
+  "googleLinked": false,
+  "inviteExpiresAt": null,
+  "createdAt": "2026-01-01T09:00:00.000Z",
+  "id": "mock-staff-owner",
+  "name": "רואי חיילי",
+  "email": "roee@inkmindtattoos.com",
+  "phone": "050-1234567",
+  "role": "owner",
+  "portfolioUrl": "https://inkmindtattoos.com",
+  "workHours": [
+    {
+      "dayOfWeek": 0,
+      "startTime": "10:00",
+      "endTime": "19:00"
+    },
+    {
+      "dayOfWeek": 1,
+      "startTime": "10:00",
+      "endTime": "19:00"
+    },
+    {
+      "dayOfWeek": 2,
+      "startTime": "10:00",
+      "endTime": "19:00"
+    },
+    {
+      "dayOfWeek": 3,
+      "startTime": "10:00",
+      "endTime": "19:00"
+    },
+    {
+      "dayOfWeek": 4,
+      "startTime": "10:00",
+      "endTime": "19:00"
+    }
+  ]
+}
