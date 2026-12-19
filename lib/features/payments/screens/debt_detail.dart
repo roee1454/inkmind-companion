@@ -13,18 +13,26 @@ import '../widgets/payment_widgets.dart';
 /// One project's money: who owes, the balance, the ledger and where to go next. It is the body of the sheet on a phone and
 /// the pane beside the list on a wide screen; [onNavigate] runs before leaving for another page (the sheet closes itself).
 class DebtDetail extends ConsumerWidget {
-  const DebtDetail({super.key, required this.debt, this.onNavigate, this.onClose});
+  const DebtDetail({super.key, required this.debt, this.onNavigate, this.inPane = false});
 
   final DebtRow debt;
   final VoidCallback? onNavigate;
 
-  /// Shown as a close button in the pane's header.
-  final VoidCallback? onClose;
+  /// Beside the list on a computer: the links become a row of small buttons under the header instead of full-width ones at
+  /// the bottom of a sheet.
+  final bool inPane;
 
   void _go(BuildContext context, String path) {
     onNavigate?.call();
     context.push(path);
   }
+
+  /// Where to go from here: the project, the conversation when there is one, the customer.
+  List<(String, String)> get _links => [
+    ('פתיחת הפרויקט', '${Paths.projects}/${debt.projectId}'),
+    if (debt.conversationId != null) ('פתיחת השיחה', '${Paths.chats}/${debt.conversationId}'),
+    ('כרטיס הלקוח', '${Paths.customers}/${debt.customerId}'),
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -48,9 +56,19 @@ class DebtDetail extends ConsumerWidget {
               ),
             ),
             StatusBadge(label: stageLabel(debt.stage), tone: stageTone(debt.stage)),
-            if (onClose != null) ...[const SizedBox(width: Space.sm), AppIconButton(icon: AppIcons.close, onPressed: onClose, semanticLabel: 'סגירה')],
           ],
         ),
+        if (inPane) ...[
+          const SizedBox(height: Space.md),
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.sm,
+            children: [
+              for (final (label, path) in _links)
+                AppButton(label: label, style: path == _links.first.$2 ? AppButtonStyle.secondary : AppButtonStyle.tertiary, size: AppButtonSize.small, onPressed: () => _go(context, path)),
+            ],
+          ),
+        ],
         const SizedBox(height: Space.lg),
         finance.when(
           loading: () => const AppSkeleton.block(height: 220),
@@ -62,14 +80,13 @@ class DebtDetail extends ConsumerWidget {
           ),
           data: (f) => LedgerView(finance: f),
         ),
-        const SizedBox(height: Space.xl),
-        AppButton(label: 'פתיחת הפרויקט', style: AppButtonStyle.secondary, expand: true, onPressed: () => _go(context, '${Paths.projects}/${debt.projectId}')),
-        if (debt.conversationId != null) ...[
-          const SizedBox(height: Space.sm),
-          AppButton(label: 'פתיחת השיחה', style: AppButtonStyle.tertiary, expand: true, onPressed: () => _go(context, '${Paths.chats}/${debt.conversationId}')),
+        if (!inPane) ...[
+          const SizedBox(height: Space.xl),
+          for (final (i, (label, path)) in _links.indexed) ...[
+            if (i > 0) const SizedBox(height: Space.sm),
+            AppButton(label: label, style: i == 0 ? AppButtonStyle.secondary : AppButtonStyle.tertiary, expand: true, onPressed: () => _go(context, path)),
+          ],
         ],
-        const SizedBox(height: Space.sm),
-        AppButton(label: 'כרטיס הלקוח', style: AppButtonStyle.tertiary, expand: true, onPressed: () => _go(context, '${Paths.customers}/${debt.customerId}')),
       ],
     );
   }

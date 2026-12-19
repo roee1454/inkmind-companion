@@ -188,10 +188,14 @@ class _ToastViewState extends State<_ToastView> {
 
 /// Inline message inside a screen (offline, token expired, takeover active).
 class AppBanner extends StatelessWidget {
-  const AppBanner({super.key, required this.message, this.tone = FeedbackTone.info});
+  const AppBanner({super.key, required this.message, this.tone = FeedbackTone.info, this.actionLabel, this.onAction});
 
   final String message;
   final FeedbackTone tone;
+
+  /// One way out, as a small button at the end of the banner (retry, reconnect) instead of a full-width button under it.
+  final String? actionLabel;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
@@ -217,6 +221,10 @@ class AppBanner extends StatelessWidget {
               child: Text(message, style: AppText.bodySmall.copyWith(color: c.textPrimary)),
             ),
           ),
+          if (actionLabel != null) ...[
+            const SizedBox(width: Space.md),
+            AppButton(label: actionLabel!, size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: onAction),
+          ],
         ],
       ),
     );

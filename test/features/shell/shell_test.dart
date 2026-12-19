@@ -5,6 +5,7 @@ import 'package:companion/core/routing/route_guard.dart';
 import 'package:companion/features/bot_cards/screens/decisions_screen.dart';
 import 'package:companion/features/home/screens/home_screen.dart';
 import 'package:companion/features/settings/screens/closures_screen.dart';
+import 'package:companion/features/settings/screens/customer_tracking_screen.dart';
 import 'package:companion/features/settings/screens/settings_screen.dart';
 import 'package:companion/features/waitlist/screens/waitlist_screen.dart';
 import 'package:companion/features/shell/destinations.dart';
@@ -117,14 +118,27 @@ void main() {
       final app = await signedIn(tester, size: const Size(1440, 900));
       await tester.tap(find.descendant(of: find.byType(SideNavigation), matching: find.text('הגדרות')));
       await settle(tester);
-      expect(app.location, '/settings');
+      expect(app.location, '/settings/whatsapp', reason: 'on a computer the settings open with their first page');
       expect(tester.widget<SideNavigation>(find.byType(SideNavigation)).index, destinations.length - 1);
+    });
+
+    testWidgets('a window a little over the desktop width has the side navigation and no tab bar', (tester) async {
+      // The content area beside the side navigation is narrower than the desktop width; the tab bar went by it.
+      final app = await signedIn(tester, size: const Size(1100, 800));
+      for (final path in ['/chats', '/calendar', '/projects']) {
+        await open(app, tester, path);
+        expect(find.byType(SideNavigation), findsOneWidget, reason: path);
+        expect(find.byType(AppBottomNav), findsNothing, reason: path);
+      }
     });
 
     testWidgets('a page that covers the phone screen opens beside the side navigation', (tester) async {
       final app = await signedIn(tester, size: const Size(1440, 900));
       await open(app, tester, '/settings/tracking');
       expect(find.byType(SideNavigation), findsOneWidget, reason: 'the navigation never disappears on a computer');
+      expect(find.byType(SettingsScreen), findsOneWidget, reason: 'the settings list stays beside the page it opened');
+      expect(find.byType(CustomerTrackingScreen), findsOneWidget);
+      expect(find.bySemanticsLabel('חזרה'), findsNothing, reason: 'beside the list, a page needs no way back to it');
       expect(tester.widget<SideNavigation>(find.byType(SideNavigation)).index, destinations.length - 1);
     });
 

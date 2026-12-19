@@ -41,6 +41,34 @@ class ProjectPanel extends ConsumerWidget {
     // Nothing planned and nothing to close: the next thing to do is to book a session.
     final nextStep = value == null ? null : nextStepOf(value);
 
+    // On a phone the actions sit in a bar at the bottom; beside the list on a large screen they join the header, as small
+    // buttons, so the panel does not end in two half-screen-wide slabs. Under [Breakpoints.wide] the panel is too narrow
+    // for the title and the buttons on one line, so the bar stays.
+    final wide = onBack == null && MediaQuery.sizeOf(context).width >= Breakpoints.wide;
+    final actions = value == null || !value.canManage
+        ? const <_PanelAction>[]
+        : value.closed
+        ? [_PanelAction('פתיחה מחדש', icon: AppIcons.refresh, onPressed: () => run(ProjectAction.reopen))]
+        : waiting != null
+        // A started session comes first. "Mark completed" (the whole project) stays in the ⋮ menu.
+        ? [
+            _PanelAction(
+              waiting.sessionNumber == null || waiting.kind != 'session' ? 'סגירת סשן' : 'סגירת סשן ${waiting.sessionNumber}',
+              onPressed: () => showCloseSession(context, waiting.id),
+            ),
+            _PanelAction('עריכת פרטים', icon: AppIcons.edit, style: AppButtonStyle.tertiary, onPressed: () => run(ProjectAction.edit)),
+          ]
+        : nextStep != null
+        // Booking the session is the one thing to do. "Mark completed" stays in the ⋮ menu.
+        ? [
+            _PanelAction(bookSessionLabel(nextStep.number), icon: AppIcons.calendar, flex: 3, onPressed: () => showProjectBooking(context, value)),
+            _PanelAction('עריכה', icon: AppIcons.edit, style: AppButtonStyle.tertiary, flex: 2, onPressed: () => run(ProjectAction.edit)),
+          ]
+        : [
+            _PanelAction('עריכת פרטים', icon: AppIcons.edit, onPressed: () => run(ProjectAction.edit)),
+            _PanelAction('סימון כהושלם', style: AppButtonStyle.secondary, onPressed: () => run(ProjectAction.complete)),
+          ];
+
     return Column(
       children: [
         SizedBox(
@@ -71,6 +99,11 @@ class ProjectPanel extends ConsumerWidget {
                   ),
                 ),
                 if (value != null) ...[
+                  if (wide)
+                    for (final a in actions.reversed) ...[
+                      AppButton(label: a.label, icon: a.icon, style: a.style, size: AppButtonSize.small, onPressed: a.onPressed),
+                      const SizedBox(width: Space.sm),
+                    ],
                   StatusBadge(label: stageLabel(value.stage), tone: stageTone(value.stage)),
                   const SizedBox(width: Space.xs),
                   if (value.canManage) AppIconButton(icon: AppIcons.more, onPressed: () => showProjectActionsSheet(context, value, run), semanticLabel: 'פעולות'),
@@ -83,50 +116,20 @@ class ProjectPanel extends ConsumerWidget {
           child: detail.when(
             loading: () => const _PanelSkeleton(),
             error: (e, _) => _PanelError(error: e, onBack: onBack, onRetry: () => ref.invalidate(projectDetailProvider(projectId))),
-            data: (d) => Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: _PanelBody(detail: d, row: row, onAction: run),
-              ),
-            ),
+            data: (d) => _PanelBody(detail: d, row: row, onAction: run),
           ),
         ),
-        if (value != null && value.canManage)
+        if (actions.isNotEmpty && !wide)
           Container(
             padding: EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.lg + MediaQuery.viewPaddingOf(context).bottom),
             decoration: BoxDecoration(color: c.bgSurface, border: Border(top: BorderSide(color: c.borderDefault))),
-            child: Center(
-              heightFactor: 1,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: value.closed
-                    ? AppButton(label: 'פתיחה מחדש', icon: AppIcons.refresh, expand: true, onPressed: () => run(ProjectAction.reopen))
-                    : waiting != null
-                    // A started session comes first. "Mark completed" (the whole project) stays in the ⋮ menu.
-                    ? Row(
-                        children: [
-                          Expanded(child: AppButton(label: waiting.sessionNumber == null || waiting.kind != 'session' ? 'סגירת סשן' : 'סגירת סשן ${waiting.sessionNumber}', expand: true, onPressed: () => showCloseSession(context, waiting.id))),
-                          const SizedBox(width: Space.sm),
-                          Expanded(child: AppButton(label: 'עריכת פרטים', icon: AppIcons.edit, style: AppButtonStyle.tertiary, expand: true, onPressed: () => run(ProjectAction.edit))),
-                        ],
-                      )
-                    : nextStep != null
-                    // Booking the session is the one thing to do. "Mark completed" stays in the ⋮ menu.
-                    ? Row(
-                        children: [
-                          Expanded(flex: 3, child: AppButton(label: bookSessionLabel(nextStep.number), icon: AppIcons.calendar, expand: true, onPressed: () => showProjectBooking(context, value))),
-                          const SizedBox(width: Space.sm),
-                          Expanded(flex: 2, child: AppButton(label: 'עריכה', icon: AppIcons.edit, style: AppButtonStyle.tertiary, expand: true, onPressed: () => run(ProjectAction.edit))),
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          Expanded(child: AppButton(label: 'עריכת פרטים', icon: AppIcons.edit, expand: true, onPressed: () => run(ProjectAction.edit))),
-                          const SizedBox(width: Space.sm),
-                          Expanded(child: AppButton(label: 'סימון כהושלם', style: AppButtonStyle.secondary, expand: true, onPressed: () => run(ProjectAction.complete))),
-                        ],
-                      ),
-              ),
+            child: Row(
+              children: [
+                for (final (i, a) in actions.indexed) ...[
+                  if (i > 0) const SizedBox(width: Space.sm),
+                  Expanded(flex: a.flex, child: AppButton(label: a.label, icon: a.icon, style: a.style, expand: true, onPressed: a.onPressed)),
+                ],
+              ],
             ),
           ),
       ],
@@ -137,6 +140,16 @@ class ProjectPanel extends ConsumerWidget {
     final who = customerLabel(d.customerName, d.customerPhone);
     return row?.staffName == null ? who : '$who · ${row!.staffName}';
   }
+}
+
+/// One of the panel's main actions: in the bottom bar on a phone, in the header on a computer.
+class _PanelAction {
+  const _PanelAction(this.label, {required this.onPressed, this.icon, this.style = AppButtonStyle.primary, this.flex = 1});
+  final String label;
+  final VoidCallback onPressed;
+  final IconData? icon;
+  final AppButtonStyle style;
+  final int flex;
 }
 
 /// The board's row of this project, when the board is loaded: it knows the artist's name and the source.
@@ -180,10 +193,9 @@ class _PanelBody extends ConsumerWidget {
         ref.invalidate(projectFinanceProvider(d.id));
         await ref.read(projectBoardProvider.notifier).refresh();
       },
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xl),
-        children: [
+      // On a big screen the stages and the appointments stand beside the summary and the money.
+      child: AdaptiveColumns(
+        primary: [
           if (!d.canManage) ...[const AppBanner(message: 'הפרויקט של מקעקע אחר. אפשר לצפות בו אבל לא לערוך.', tone: FeedbackTone.neutral), gap],
           if (nextStep != null) ...[
             NextStepCard(
@@ -256,8 +268,10 @@ class _PanelBody extends ConsumerWidget {
             const SizedBox(height: Space.sm),
             ProjectReceipts(detail: d),
           ],
+        ],
+        gap: Space.lg,
+        secondary: [
           if (!lost) ...[
-            section,
             const SectionHeader(title: 'שלבי הפרויקט'),
             const SizedBox(height: Space.sm),
             StageTimeline(
@@ -278,12 +292,18 @@ class _PanelBody extends ConsumerWidget {
                   ),
               ],
             ),
+            section,
           ],
-          section,
           SectionHeader(title: 'תורים (${d.timeline.length})'),
           const SizedBox(height: Space.sm),
           if (d.timeline.isEmpty)
-            const AppEmptyState(icon: AppIcons.calendar, title: 'אין עדיין תורים', description: 'תורים שייקבעו לפרויקט יופיעו כאן.')
+            AppEmptyState(
+              icon: AppIcons.calendar,
+              title: 'אין עדיין תורים',
+              description: 'תורים שייקבעו לפרויקט יופיעו כאן.',
+              actionLabel: d.canManage && !d.closed ? 'קביעת תור' : null,
+              onAction: d.canManage && !d.closed ? () => showProjectBooking(context, d) : null,
+            )
           else
             for (final a in d.timeline) // already newest first (see the repository)
               Padding(

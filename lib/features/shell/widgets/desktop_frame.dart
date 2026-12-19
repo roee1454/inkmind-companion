@@ -1,4 +1,5 @@
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +15,7 @@ import '../../chats/state/chats_state.dart';
 import '../../notifications/state/notifications_state.dart';
 import '../../team/state/team_state.dart';
 import '../destinations.dart';
+import 'command_palette.dart';
 
 /// The computer's frame around every signed-in page: the side navigation stays put and pages open beside it.
 ///
@@ -56,6 +58,16 @@ class _DesktopFrameState extends ConsumerState<DesktopFrame> {
     super.dispose();
   }
 
+  bool _paletteOpen = false;
+
+  Future<void> _palette(GoRouter router) async {
+    final nav = router.routerDelegate.navigatorKey.currentContext;
+    if (nav == null || _paletteOpen) return;
+    _paletteOpen = true;
+    await showCommandPalette(nav, onOpen: router.go);
+    _paletteOpen = false;
+  }
+
   @override
   Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
@@ -63,7 +75,14 @@ class _DesktopFrameState extends ConsumerState<DesktopFrame> {
     final wide = MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
     final current = destinationFor(router.routerDelegate.currentConfiguration.uri.path);
     if (!wide || current == null) return widget.child;
-    return _Frame(current: current, onGo: router.go, child: widget.child);
+    // Ctrl+K (⌘K on a Mac) finds anything from any page.
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.keyK, control: true): () => _palette(router),
+        const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () => _palette(router),
+      },
+      child: _Frame(current: current, onGo: router.go, child: widget.child),
+    );
   }
 }
 

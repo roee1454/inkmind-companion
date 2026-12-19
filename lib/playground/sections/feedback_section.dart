@@ -43,15 +43,16 @@ class FeedbackSection extends StatelessWidget {
             ],
           ),
         ),
-        const PlayDemo(
+        PlayDemo(
           label: 'באנר',
           child: Column(
             spacing: 12,
             children: [
-              AppBanner(message: 'הבוט עובד על השיחה הזו. שלחו הודעה כדי להשתלט.'),
-              AppBanner(message: 'החיבור ליומן Google פג. יש להתחבר מחדש.', tone: FeedbackTone.warning),
-              AppBanner(message: 'לא ניתן לשלוח הודעה מחוץ לחלון 24 השעות.', tone: FeedbackTone.danger),
-              AppBanner(message: 'הפיקדון אומת.', tone: FeedbackTone.success),
+              const AppBanner(message: 'הבוט עובד על השיחה הזו. שלחו הודעה כדי להשתלט.'),
+              const AppBanner(message: 'החיבור ליומן Google פג. יש להתחבר מחדש.', tone: FeedbackTone.warning),
+              const AppBanner(message: 'לא ניתן לשלוח הודעה מחוץ לחלון 24 השעות.', tone: FeedbackTone.danger),
+              AppBanner(message: 'תור אחד לא עודכן ביומן גוגל.', tone: FeedbackTone.danger, actionLabel: 'ניסיון חוזר', onAction: () {}),
+              const AppBanner(message: 'הפיקדון אומת.', tone: FeedbackTone.success),
             ],
           ),
         ),

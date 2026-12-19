@@ -51,6 +51,16 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
 
   bool get _wide => MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
 
+  /// On a computer the first customer opens by itself, once, so the page never starts half empty.
+  bool _autoPicked = false;
+  void _autoPick(String? selected, String? first) {
+    if (!_wide || selected != null || first == null || _autoPicked) return;
+    _autoPicked = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(selectedCustomerProvider) == null) ref.read(selectedCustomerProvider.notifier).set(first);
+    });
+  }
+
   void _open(String id) {
     if (_wide) {
       ref.read(selectedCustomerProvider.notifier).set(id);
@@ -68,22 +78,18 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final selected = ref.watch(selectedCustomerProvider);
+    _autoPick(selected, ref.watch(visibleCustomersProvider)?.firstOrNull?.id);
     final pane = _ListPane(search: _search, onSearch: _onSearch, onClearSearch: _clearSearch, onOpen: _open, onAdd: _add, selectedId: _wide ? selected : null);
     return Scaffold(
       backgroundColor: c.bgCanvas,
       body: _wide
           ? SafeArea(
               bottom: false,
-              child: Row(
-                children: [
-                  SizedBox(width: 420, child: pane),
-                  Container(width: 1, color: c.borderDefault),
-                  Expanded(
-                    child: selected == null
-                        ? Center(child: Text('בחרו לקוח כדי לראות את הכרטיס שלו', style: AppText.bodySmall.copyWith(color: c.textTertiary)))
-                        : CustomerCard(key: ValueKey(selected), customerId: selected),
-                  ),
-                ],
+              child: MasterDetail(
+                list: pane,
+                emptyIcon: AppIcons.users,
+                emptyText: 'בחרו לקוח כדי לראות את הכרטיס שלו',
+                detail: selected == null ? null : CustomerCard(key: ValueKey(selected), customerId: selected),
               ),
             )
           : pane,

@@ -33,6 +33,16 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
 
   bool get _wide => MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
 
+  /// On a computer the largest debt opens by itself, once, so the page never starts half empty. Closing it keeps it closed.
+  bool _autoPicked = false;
+  void _autoPick(String? selected, String? first) {
+    if (!_wide || selected != null || first == null || _autoPicked) return;
+    _autoPicked = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(selectedDebtProvider) == null) ref.read(selectedDebtProvider.notifier).set(first);
+    });
+  }
+
   void _clearSearch() {
     _search.clear();
     ref.read(paymentsQueryProvider.notifier).set('');
@@ -60,22 +70,21 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
     for (final d in debts) {
       if (d.projectId == selectedId) selected = d;
     }
+    _autoPick(selectedId, debts.firstOrNull?.projectId);
     final pane = _ListPane(search: _search, onClearSearch: _clearSearch, onDebt: _openDebt, onDeposit: _openDeposit, selectedId: _wide ? selectedId : null);
     return Scaffold(
       backgroundColor: c.bgCanvas,
       body: _wide
           ? SafeArea(
               bottom: false,
-              child: Row(
-                children: [
-                  SizedBox(width: 440, child: pane),
-                  Container(width: 1, color: c.borderDefault),
-                  Expanded(
-                    child: selected == null
-                        ? Center(child: Text('בחרו חוב כדי לראות את הכספים של הפרויקט', style: AppText.bodySmall.copyWith(color: c.textTertiary)))
-                        : DebtDetail(key: ValueKey(selected.projectId), debt: selected, onClose: () => ref.read(selectedDebtProvider.notifier).set(null)),
-                  ),
-                ],
+              child: MasterDetail(
+                list: pane,
+                listWidth: 440,
+                emptyIcon: AppIcons.wallet,
+                emptyText: 'בחרו חוב כדי לראות את הכספים של הפרויקט',
+                detail: selected == null
+                    ? null
+                    : DebtDetail(key: ValueKey(selected.projectId), debt: selected, inPane: true),
               ),
             )
           : pane,

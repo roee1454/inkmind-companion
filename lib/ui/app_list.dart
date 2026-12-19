@@ -20,6 +20,7 @@ class AppListRow extends StatelessWidget {
     this.showDivider = true,
     this.unread = false,
     this.selected = false,
+    this.dense = false,
   });
 
   final String title;
@@ -36,6 +37,9 @@ class AppListRow extends StatelessWidget {
   /// The row whose content is open beside the list (on a computer).
   final bool selected;
 
+  /// A 48 px row for lists read with a mouse, such as the search palette, instead of the 72 px touch row.
+  final bool dense;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -48,7 +52,7 @@ class AppListRow extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              height: 72,
+              height: dense ? 48 : 72,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.lg),
                 child: Row(

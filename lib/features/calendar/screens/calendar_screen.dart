@@ -58,8 +58,9 @@ class CalendarScreen extends ConsumerWidget {
       CalendarView.month => monthTitle(focus.month),
     };
 
-    // On a computer the week is an hour grid across the whole content area instead of a list in a phone-width column.
-    final desktopWeek = AppMotion.isWide(context) && focus.view == CalendarView.week;
+    // On a computer the week and the day are hour grids across the whole content area instead of a list in a phone-width
+    // column: the week a column per day, the day a column per artist.
+    final desktopWeek = AppMotion.isWide(context) && focus.view != CalendarView.month;
 
     return Scaffold(
       backgroundColor: c.bgCanvas,
@@ -254,15 +255,8 @@ class CalendarScreen extends ConsumerWidget {
               ? 'תור אחד לא עודכן ביומן גוגל. הוא נשמר כאן ואפשר לנסות שוב.'
               : '$failed תורים לא עודכנו ביומן גוגל. הם נשמרו כאן ואפשר לנסות שוב.',
           tone: FeedbackTone.danger,
-        ),
-        const SizedBox(height: Space.sm),
-        AppButton(
-          label: 'ניסיון חוזר לסנכרון',
-          icon: AppIcons.refresh,
-          size: AppButtonSize.small,
-          style: AppButtonStyle.secondary,
-          expand: true,
-          onPressed: () async {
+          actionLabel: 'ניסיון חוזר',
+          onAction: () async {
             try {
               await ref
                   .read(calendarDataProvider.notifier)
@@ -325,8 +319,9 @@ class CalendarScreen extends ConsumerWidget {
     };
   }
 
-  /// The week view on a computer: a toolbar row (previous, next, the range, back to today), then the hour grid filling the
-  /// rest of the page. The arrow keys move a week (left is forward in right-to-left) and T returns to today.
+  /// The week and day views on a computer: a toolbar row (previous, next, the range, back to today), then the hour grid
+  /// filling the rest of the page. The arrow keys move a week or a day (left is forward in right-to-left) and T returns
+  /// to today.
   Widget _desktopWeek(
     BuildContext context,
     WidgetRef ref,
@@ -355,8 +350,8 @@ class CalendarScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  CalNavButton(icon: AppIcons.back, label: 'השבוע הקודם', onTap: () => focusCtl.step(-1)),
-                  CalNavButton(icon: AppIcons.forward, label: 'השבוע הבא', onTap: () => focusCtl.step(1)),
+                  CalNavButton(icon: AppIcons.back, label: focus.view == CalendarView.week ? 'השבוע הקודם' : 'היום הקודם', onTap: () => focusCtl.step(-1)),
+                  CalNavButton(icon: AppIcons.forward, label: focus.view == CalendarView.week ? 'השבוע הבא' : 'היום הבא', onTap: () => focusCtl.step(1)),
                   const SizedBox(width: Space.sm),
                   Text(title, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
                   const Spacer(),
@@ -389,6 +384,16 @@ class CalendarScreen extends ConsumerWidget {
               Expanded(
                 child: data == null
                     ? ListView(children: _body(context, ref, async, data, focus, dateOnly(ref.read(calendarClockProvider)())))
+                    : focus.view == CalendarView.day
+                    ? CalDayGrid(
+                        data: data,
+                        day: focus.day,
+                        now: ref.read(calendarClockProvider)(),
+                        staffId: focus.staffId,
+                        onAppt: (a) => _openAppt(context, a),
+                        onBlock: (b) => _openBlock(context, b),
+                        onNew: (staff) => showCalSheet<void>(context, NewAppointmentSheet(day: focus.day, staffId: staff)),
+                      )
                     : CalWeekGrid(
                         data: data,
                         weekOf: focus.day,
