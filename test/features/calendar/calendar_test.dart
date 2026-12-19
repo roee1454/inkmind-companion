@@ -10,7 +10,9 @@ import 'package:companion/features/calendar/logic/calendar_filter.dart';
 import 'package:companion/features/calendar/logic/calendar_format.dart';
 import 'package:companion/features/calendar/screens/calendar_screen.dart';
 import 'package:companion/features/calendar/state/calendar_state.dart';
+import 'package:companion/features/calendar/widgets/calendar_week_grid.dart';
 import 'package:companion/features/calendar/widgets/calendar_widgets.dart' show CalNavButton;
+import 'package:companion/ui/app_time_grid.dart';
 import 'package:companion/features/projects/state/projects_state.dart' show projectBoardProvider;
 import 'package:companion/ui/app_icons.dart';
 import 'package:companion/theme/app_theme.dart';
@@ -152,6 +154,30 @@ void main() {
       expect(next.icon, AppIcons.forward, reason: '$view: next');
       expect(prev.icon.matchTextDirection && next.icon.matchTextDirection, isTrue, reason: 'the chevrons mirror with the text');
     }
+  });
+
+  testWidgets('on a computer the week is an hour grid of the open appointments; a phone keeps the list', (tester) async {
+    final c = container();
+    await pumpCalendar(tester, c);
+    c.read(calendarFocusProvider.notifier).setView(CalendarView.week);
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pumpAndSettle();
+    expect(find.byType(CalWeekGrid), findsOneWidget);
+    final grid = tester.widget<TimeGrid>(find.byType(TimeGrid));
+    expect(grid.columns, hasLength(7));
+    expect(grid.columns.last.closedLabel, isNotNull, reason: 'Saturday is closed');
+    final data = c.read(calendarDataProvider).value!;
+    final start = weekStart(c.read(calendarFocusProvider).day);
+    final open = [
+      for (var i = 0; i < 6; i++)
+        if (data.closureOn(addDays(start, i)) == null)
+          ...data.appointmentsOn(addDays(start, i)).where(CalWeekGrid.shown),
+    ];
+    expect(grid.columns.expand((col) => col.events.where((e) => !e.blocked)), hasLength(open.length));
+
+    tester.view.physicalSize = const Size(390, 844);
+    await tester.pumpAndSettle();
+    expect(find.byType(CalWeekGrid), findsNothing);
   });
 
   testWidgets('switches between month, week and day', (tester) async {

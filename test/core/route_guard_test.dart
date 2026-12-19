@@ -7,12 +7,13 @@ import '../support/fakes.dart';
 
 final _in = SignedIn(ownerStaff);
 
-String? _go(SessionState s, String location, {bool? bootstrap, bool? done, bool offer = false}) => redirectFor(
+String? _go(SessionState s, String location, {bool? bootstrap, bool? done, bool offer = false, bool desktop = false}) => redirectFor(
   session: s,
   needsBootstrap: bootstrap,
   onboardingCompleted: done,
   location: Uri.parse(location),
   biometricOffer: offer,
+  desktop: desktop,
 );
 
 void main() {
@@ -115,6 +116,21 @@ void main() {
     test('once dealt with, the page sends the member on', () {
       expect(_go(_in, '/biometric', done: true), '/chats');
       expect(_go(_in, '/biometric', done: false), '/onboarding');
+    });
+  });
+
+  group('computer home page', () {
+    test('a computer opens on the home page after signing in, a phone on the conversations', () {
+      expect(_go(_in, '/splash', done: true, desktop: true), '/home');
+      expect(_go(_in, '/', done: true, desktop: true), '/home');
+      expect(_go(_in, '/splash', done: true), '/chats');
+    });
+    test('a link kept through sign-in wins over the home page', () {
+      expect(_go(_in, '/splash?from=%2Fcalendar', done: true, desktop: true), '/calendar');
+    });
+    test('a phone that opens the home page goes to the conversations; a computer stays', () {
+      expect(_go(_in, '/home', done: true), '/chats');
+      expect(_go(_in, '/home', done: true, desktop: true), isNull);
     });
   });
 }

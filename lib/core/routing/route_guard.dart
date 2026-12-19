@@ -8,9 +8,10 @@ abstract final class Paths {
   static const onboarding = '/onboarding';
   /// Offered once after a member's first sign-in: Face ID or a fingerprint for the next one.
   static const biometric = '/biometric';
-  /// The studio has no home page: the app opens on the conversations. Old `/home` links land there too.
+  /// A phone opens on the conversations; a computer opens on [home]. [landingFor] picks between them.
   static const landing = chats;
-  static const home = chats;
+  /// The home page of a computer. A phone that opens it is sent to the conversations.
+  static const home = '/home';
   static const chats = '/chats';
   static const calendar = '/calendar';
   static const customers = '/customers';
@@ -28,6 +29,9 @@ abstract final class Paths {
   static const playground = '/playground';
 }
 
+/// Where the app opens after signing in: the home page on a computer, the conversations on a phone.
+String landingFor({required bool desktop}) => desktop ? Paths.home : Paths.landing;
+
 /// Pages anyone can open, signed in or not, because a mailed link points at them.
 const _linkPaths = {Paths.invite};
 const _signedOutPaths = {Paths.login};
@@ -41,13 +45,14 @@ String? redirectFor({
   required bool? onboardingCompleted,
   required Uri location,
   bool biometricOffer = false,
+  bool desktop = false,
 }) {
   final path = location.path;
   if (path == Paths.playground) return null;
   final from = location.queryParameters['from'];
 
   String toSplash() => path == Paths.splash ? '' : _withFrom(Paths.splash, location);
-  String landing() => _safeFrom(from) ?? Paths.landing;
+  String landing() => _safeFrom(from) ?? landingFor(desktop: desktop);
 
   switch (session) {
     case SessionLoading() || SessionUnavailable():
@@ -76,7 +81,9 @@ String? redirectFor({
       if (_linkPaths.contains(path)) return null;
       if (!onboardingCompleted) return path.startsWith(Paths.onboarding) ? null : Paths.onboarding;
       final authOnly = path == Paths.splash || path == '/' || path == Paths.setup || path.startsWith(Paths.onboarding) || path == Paths.biometric || _signedOutPaths.contains(path);
-      return authOnly ? landing() : null;
+      if (authOnly) return landing();
+      // The home page is for computers; a phone (or a window too narrow for it) goes to the conversations.
+      return path == Paths.home && !desktop ? Paths.chats : null;
   }
 }
 

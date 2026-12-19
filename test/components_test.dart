@@ -2,6 +2,7 @@ import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -131,6 +132,41 @@ void main() {
     await tester.pump();
     expect(sent, ['היי']);
     expect(find.text('היי'), findsNothing);
+  });
+
+  testWidgets('with a physical keyboard Enter sends and Shift+Enter starts a new line', (tester) async {
+    final sent = <String>[];
+    await _pump(tester, ComposerBar(onSend: sent.add));
+    await tester.showKeyboard(find.byType(TextField));
+    tester.testTextInput.updateEditingValue(const TextEditingValue(text: 'שורה', selection: TextSelection.collapsed(offset: 4)));
+    await tester.pump();
+
+    // Shift+Enter: the new line stays.
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+    tester.testTextInput.updateEditingValue(const TextEditingValue(text: 'שורה\n', selection: TextSelection.collapsed(offset: 5)));
+    await tester.pump();
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(sent, isEmpty);
+    tester.testTextInput.updateEditingValue(const TextEditingValue(text: 'שורה\nשתיים', selection: TextSelection.collapsed(offset: 10)));
+    await tester.pump();
+
+    // Enter alone: sends what was written, without the new line it typed.
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.enter);
+    tester.testTextInput.updateEditingValue(const TextEditingValue(text: 'שורה\nשתיים\n', selection: TextSelection.collapsed(offset: 11)));
+    await tester.pump();
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.enter);
+    expect(sent, ['שורה\nשתיים']);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+  });
+
+  testWidgets('a new line from the on-screen keyboard stays a new line', (tester) async {
+    final sent = <String>[];
+    await _pump(tester, ComposerBar(onSend: sent.add));
+    await tester.enterText(find.byType(TextField), 'א\nב');
+    await tester.pump();
+    expect(sent, isEmpty);
   });
 
   testWidgets('takeover bar hands the conversation over and back', (tester) async {

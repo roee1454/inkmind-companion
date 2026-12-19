@@ -3,6 +3,7 @@ import 'dart:ui' show Size;
 import 'package:companion/app/app_router.dart';
 import 'package:companion/core/routing/route_guard.dart';
 import 'package:companion/features/bot_cards/screens/decisions_screen.dart';
+import 'package:companion/features/home/screens/home_screen.dart';
 import 'package:companion/features/settings/screens/closures_screen.dart';
 import 'package:companion/features/settings/screens/settings_screen.dart';
 import 'package:companion/features/waitlist/screens/waitlist_screen.dart';
@@ -41,6 +42,7 @@ Finder page(Destination d) => switch (d.path) {
   Paths.settings => find.byType(SettingsScreen),
   Paths.closures => find.byType(ClosuresScreen),
   Paths.waitlist => find.byType(WaitlistScreen),
+  Paths.home => find.byType(HomeScreen),
   '/chats' => find.byType(InboxScreen),
   '/team' => find.byType(TeamScreen),
   '/customers' => find.byType(CustomersScreen),
@@ -56,7 +58,8 @@ void main() {
     test('has unique paths, three tabs and the rest under More', () {
       expect({for (final d in destinations) d.path}, hasLength(destinations.length));
       expect(tabDestinations.map((d) => d.label), ['שיחות', 'יומן', 'פרויקטים']);
-      expect(moreDestinations, hasLength(destinations.length - 3));
+      expect(moreDestinations, hasLength(destinations.length - 4));
+      expect(moreDestinations.map((d) => d.path), isNot(contains(Paths.home)), reason: 'the home page is for computers only');
     });
 
     test('a path under a destination belongs to it', () {
@@ -125,6 +128,16 @@ void main() {
       expect(tester.widget<SideNavigation>(find.byType(SideNavigation)).index, destinations.length - 1);
     });
 
+    testWidgets('opens on the home page, which a phone never shows', (tester) async {
+      final app = await signedIn(tester, size: const Size(1440, 900));
+      expect(app.location, '/home');
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(tester.widget<SideNavigation>(find.byType(SideNavigation)).index, 0);
+      for (final title in ['מחכה לך', 'היום ביומן', 'כסף פתוח', 'פרויקטים שמחכים לצעד הבא', 'רשימת המתנה']) {
+        expect(find.descendant(of: find.byType(HomeScreen), matching: find.text(title)), findsOneWidget, reason: title);
+      }
+    });
+
     testWidgets('a conversation opens beside the list, and another one replaces it in place', (tester) async {
       final app = await signedIn(tester, size: const Size(1440, 900));
       await open(app, tester, '/chats/c1');
@@ -176,10 +189,18 @@ void main() {
     testWidgets('every destination opens by its path', (tester) async {
       final app = await signedIn(tester);
       for (final d in destinations) {
+        if (d.desktopOnly) continue;
         await open(app, tester, d.path);
         expect(app.location, d.path, reason: d.path);
         expect(page(d), findsOneWidget, reason: d.path);
       }
+    });
+
+    testWidgets('the home page of a computer sends a phone to the conversations', (tester) async {
+      final app = await signedIn(tester);
+      await open(app, tester, '/home');
+      expect(app.location, '/chats');
+      expect(find.byType(HomeScreen), findsNothing);
     });
 
     testWidgets('an address the app does not know opens the conversations', (tester) async {

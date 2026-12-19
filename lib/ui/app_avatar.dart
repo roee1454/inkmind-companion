@@ -42,6 +42,13 @@ _AvatarHue _hueFor(String key) {
   return _avatarHues[h % _avatarHues.length];
 }
 
+/// The soft background and readable ink of the colour [key] maps to, the same pair an [AppAvatar] with that `colorKey` gets.
+/// Used wherever a person needs a stable colour of their own, such as an artist's blocks in the week grid.
+(Color bg, Color fg) personColors(String key, {required bool dark}) {
+  final h = _hueFor(key);
+  return dark ? (h.darkBg, h.darkFg) : (h.lightBg, h.lightFg);
+}
+
 class AppAvatar extends StatelessWidget {
   const AppAvatar({
     super.key,
