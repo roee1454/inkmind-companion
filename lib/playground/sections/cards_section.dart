@@ -51,6 +51,41 @@ class _CardsSectionState extends State<CardsSection> {
           ),
         ),
         PlayDemo(
+          label: 'רשת שעות (מחשב)',
+          child: SizedBox(
+            height: 360,
+            child: TimeGrid(
+              startHour: 10,
+              endHour: 16,
+              now: (column: 1, minutes: 12 * 60 + 20),
+              columns: [
+                TimeGridColumn(title: 'ראשון', subtitle: '21.12', badge: '2', events: [
+                  TimeGridEvent(start: 600, end: 690, title: 'דנה לוי', subtitle: '10:00 – 11:30 · יואב', colorKey: 'yoav', onTap: () {}),
+                  TimeGridEvent(start: 660, end: 780, title: 'רון כהן', subtitle: '11:00 – 13:00 · נועה', colorKey: 'noa', tentative: true, onTap: () {}),
+                ]),
+                TimeGridColumn(title: 'שני', subtitle: '22.12', highlighted: true, badge: '1', events: [
+                  TimeGridEvent(start: 720, end: 900, title: 'מאיה אברהם', subtitle: '12:00 – 15:00 · יואב', colorKey: 'yoav', onTap: () {}),
+                  const TimeGridEvent(start: 600, end: 660, title: 'הפסקה', blocked: true),
+                ]),
+                const TimeGridColumn(title: 'שלישי', subtitle: '23.12', closedLabel: 'חנוכה'),
+              ],
+            ),
+          ),
+        ),
+        PlayDemo(
+          label: 'פאנל של דף הבית',
+          child: AppPanel(
+            title: 'מחכה לך',
+            count: 2,
+            actionLabel: 'לכל השיחות',
+            onAction: () {},
+            child: Column(children: [
+              AppListRow(title: 'אורן כהן', subtitle: 'בקשת ביטול', onTap: () {}),
+              AppListRow(title: 'דנה לוי', subtitle: 'הבוט העביר אליך', showDivider: false, onTap: () {}),
+            ]),
+          ),
+        ),
+        PlayDemo(
           label: 'סכומים מוכנים',
           child: AmountPresets(values: const [100, 200, 300], selected: _preset, onSelected: (v) => setState(() => _preset = v)),
         ),

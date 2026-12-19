@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
 import '../../../core/routing/route_guard.dart';
+import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/account_repository.dart';
 import '../state/invite_form.dart';
@@ -33,7 +34,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
   Future<void> _accept() async {
     final ok = await ref.read(inviteFormProvider.notifier).accept(token: widget.token!, phone: _phone.text);
     // The link page stays reachable when signed in, so leave it ourselves.
-    if (ok && mounted) context.go(Paths.home);
+    if (ok && mounted) context.go(landingFor(desktop: AppMotion.isWide(context)));
   }
 
   @override

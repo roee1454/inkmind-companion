@@ -26,11 +26,12 @@ import '../features/shell/app_shell.dart';
 import '../features/shell/widgets/fading_branches.dart';
 import '../features/shell/destinations.dart';
 import '../features/settings/settings_routes.dart';
+import '../features/home/screens/home_screen.dart';
 import '../features/shell/widgets/destination_page.dart';
 import '../features/team/screens/team_screen.dart';
 import '../playground/playground_screen.dart';
 import '../core/routing/app_facts.dart';
-import '../theme/app_motion.dart';
+import '../theme/app_theme.dart';
 import 'splash_screen.dart';
 import 'theme_mode.dart';
 
@@ -57,6 +58,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         onboardingCompleted: ref.read(onboardingCompletedProvider).value,
         biometricOffer: ref.read(biometricOfferPendingProvider),
         location: state.uri,
+        desktop: (MediaQuery.maybeSizeOf(context)?.width ?? 0) >= Breakpoints.desktop,
       );
       if (guard != null) return guard;
       if (state.uri.path == Paths.botCards) return Paths.decisions;
@@ -90,7 +92,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             StatefulShellBranch(routes: [_page(d, rootKey)]),
           // One branch for everything under "More", so the last tab stays selected inside it.
           StatefulShellBranch(
-            routes: [for (final d in moreDestinations) _page(d, rootKey)],
+            routes: [for (final d in otherDestinations) _page(d, rootKey)],
           ),
         ],
       ),
@@ -169,6 +171,8 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
       ? (_, _) => const TeamScreen()
       : d.path == Paths.waitlist
       ? (_, _) => const WaitlistScreen()
+      : d.path == Paths.home
+      ? (_, _) => const HomeScreen()
       : (_, _) => DestinationPage(destination: d),
 );
 

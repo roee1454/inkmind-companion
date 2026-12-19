@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../onboarding/widgets/setup_banner.dart';
 import '../data/calendar_models.dart';
+import '../logic/calendar_filter.dart';
 import '../logic/calendar_format.dart';
 import '../logic/calendar_slots.dart';
 import '../modals/calendar_filter_sheet.dart';
@@ -15,6 +17,7 @@ import '../modals/calendar_sheet_frame.dart';
 import '../modals/calendar_sheets.dart';
 import '../modals/new_appointment_wizard.dart';
 import '../state/calendar_state.dart';
+import '../widgets/calendar_week_grid.dart';
 import '../widgets/calendar_widgets.dart';
 
 /// The calendar tab: appointments, time blocks and closures of the studio by month, week or day. The filter icon in the header
@@ -55,13 +58,16 @@ class CalendarScreen extends ConsumerWidget {
       CalendarView.month => monthTitle(focus.month),
     };
 
+    // On a computer the week is an hour grid across the whole content area instead of a list in a phone-width column.
+    final desktopWeek = AppMotion.isWide(context) && focus.view == CalendarView.week;
+
     return Scaffold(
       backgroundColor: c.bgCanvas,
       body: Column(
         children: [
           AppTopBar(
             title: 'יומן',
-            maxWidth: 720,
+            maxWidth: desktopWeek ? null : 720,
             notice: (data?.offline ?? false)
                 ? Container(
                     width: double.infinity,
@@ -126,7 +132,13 @@ class CalendarScreen extends ConsumerWidget {
               ),
             ],
           ),
-          Expanded(
+          if (desktopWeek)
+            Expanded(
+              child: UnderTopBar(
+                child: _desktopWeek(context, ref, async, data, focus, title, showToday, filtered, filters),
+              ),
+            )
+          else Expanded(
             child: UnderTopBar(child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),
@@ -311,6 +323,88 @@ class CalendarScreen extends ConsumerWidget {
       CalendarView.week => _week(context, ref, data, focus),
       CalendarView.month => _month(context, ref, data, focus, today),
     };
+  }
+
+  /// The week view on a computer: a toolbar row (previous, next, the range, back to today), then the hour grid filling the
+  /// rest of the page. The arrow keys move a week (left is forward in right-to-left) and T returns to today.
+  Widget _desktopWeek(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<CalendarData> async,
+    CalendarData? data,
+    CalendarFocus focus,
+    String title,
+    bool showToday,
+    bool filtered,
+    CalendarFilters filters,
+  ) {
+    final c = context.colors;
+    final focusCtl = ref.read(calendarFocusProvider.notifier);
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => focusCtl.step(1),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () => focusCtl.step(-1),
+        const SingleActivator(LogicalKeyboardKey.keyT): focusCtl.today,
+      },
+      child: Focus(
+        autofocus: true,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.md, Space.xl, Space.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  CalNavButton(icon: AppIcons.back, label: 'השבוע הקודם', onTap: () => focusCtl.step(-1)),
+                  CalNavButton(icon: AppIcons.forward, label: 'השבוע הבא', onTap: () => focusCtl.step(1)),
+                  const SizedBox(width: Space.sm),
+                  Text(title, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
+                  const Spacer(),
+                  if (data != null && filtered) ...[
+                    Flexible(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 420),
+                        child: CalFilterSummary(
+                          filters: filters,
+                          artist: data.staffById(focus.staffId)?.firstName,
+                          onClear: ref.read(calendarFiltersProvider.notifier).clearAll,
+                          onOpen: () => showCalendarFilterSheet(context),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: Space.md),
+                  ],
+                  if (showToday)
+                    AppButton(label: 'היום', size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: focusCtl.today),
+                ],
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _banners(context, ref, async.value)),
+                ),
+              ),
+              const SizedBox(height: Space.md),
+              Expanded(
+                child: data == null
+                    ? ListView(children: _body(context, ref, async, data, focus, dateOnly(ref.read(calendarClockProvider)())))
+                    : CalWeekGrid(
+                        data: data,
+                        weekOf: focus.day,
+                        now: ref.read(calendarClockProvider)(),
+                        staffId: focus.staffId,
+                        onAppt: (a) => _openAppt(context, a),
+                        onBlock: (b) => _openBlock(context, b),
+                        onDay: focusCtl.openDay,
+                        onNew: (d) => showCalSheet<void>(context, NewAppointmentSheet(day: d, staffId: focus.staffId)),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   void _openAppt(BuildContext context, Appointment a) =>

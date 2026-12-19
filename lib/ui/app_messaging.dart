@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -255,10 +256,33 @@ class _ComposerBarState extends State<ComposerBar> {
     super.dispose();
   }
 
+  String _lastText = '';
+
+  /// With a physical keyboard (a computer), Enter sends and Shift+Enter starts a new line. The new line is let in and then
+  /// taken out again, instead of catching the key, because the browser inserts it on its own whatever the app does with
+  /// the key. A phone's on-screen keyboard presses no physical key, so there Enter always starts a new line.
+  void _onChanged(String text) {
+    final before = _lastText;
+    _lastText = text;
+    final keys = HardwareKeyboard.instance;
+    final sel = _controller.selection;
+    final typedNewline =
+        text.length == before.length + 1 && sel.isCollapsed && sel.baseOffset > 0 && sel.baseOffset <= text.length && text[sel.baseOffset - 1] == '\n';
+    if (typedNewline && keys.isLogicalKeyPressed(LogicalKeyboardKey.enter) && !keys.isShiftPressed) {
+      final without = text.replaceRange(sel.baseOffset - 1, sel.baseOffset, '');
+      _controller.value = TextEditingValue(text: without, selection: TextSelection.collapsed(offset: sel.baseOffset - 1));
+      _lastText = without;
+      if (widget.enabled) _send();
+      return;
+    }
+    setState(() {});
+  }
+
   void _send() {
     if (!_ready) return;
     widget.onSend(_controller.text.trim());
     _controller.clear();
+    _lastText = '';
     setState(() {});
   }
 
@@ -302,7 +326,7 @@ class _ComposerBarState extends State<ComposerBar> {
                           minLines: 1,
                           maxLines: 4,
                           textInputAction: TextInputAction.newline,
-                          onChanged: (_) => setState(() {}),
+                          onChanged: _onChanged,
                           cursorColor: c.borderFocus,
                           style: AppText.bodyMedium.copyWith(color: c.textPrimary),
                           decoration: bareInputDecoration(

@@ -49,10 +49,11 @@ class AppShell extends ConsumerWidget {
     // A page of the navigation other than the one the app opens on has no "back" of its own: the system back (Android back,
     // the browser's when there is no history) takes you to the landing page first and only leaves the app from there.
     // Pages with something under them (a thread, a settings page) pop within their own navigator before this is asked.
+    final landing = landingFor(desktop: AppMotion.isWide(context));
     return PopScope(
-      canPop: Uri.parse(location).path == Paths.landing,
+      canPop: Uri.parse(location).path == landing,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) context.go(Paths.landing);
+        if (!didPop) context.go(landing);
       },
       child: content,
     );
