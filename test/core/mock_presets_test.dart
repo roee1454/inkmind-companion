@@ -1,8 +1,8 @@
 import 'package:companion/core/api/api_client.dart';
+import '../support/mock_sign_in.dart';
 import 'package:companion/core/api/mock/mock_api_adapter.dart';
 import 'package:companion/core/api/mock/mock_presets.dart';
 import 'package:companion/core/api/session_tokens.dart';
-import 'package:companion/core/auth/auth_repository.dart';
 import 'package:companion/core/config/app_config.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -21,9 +21,9 @@ void main() {
     adapter: MockApiAdapter(presetId: preset, latency: Duration.zero),
   );
 
-  Future<ApiClient> signedIn(String preset, {String email = 'roee@inkmindtattoos.com'}) async {
+  Future<ApiClient> signedIn(String preset) async {
     final c = clientFor(preset);
-    await AuthRepository(c.api).verifyCode(email: email, code: MockApiAdapter.demoCode);
+    await mockSignIn(c);
     return c;
   }
 
@@ -51,7 +51,7 @@ void main() {
       final c = clientFor(info.id);
       final status = (await c.api.getAuthApi().authControllerBootstrapStatus()).data!;
       if (status.needsBootstrap) continue; // nobody can sign in yet; checked in its own test
-      await AuthRepository(c.api).verifyCode(email: 'roee@inkmindtattoos.com', code: MockApiAdapter.demoCode);
+      await mockSignIn(c);
       final reason = info.id;
 
       if (!const {'server_errors', 'offline', 'flaky_network'}.contains(info.id)) {
@@ -309,10 +309,10 @@ void main() {
     expect(team.where((s) => !s.active).length, 2);
   });
 
-  test('role presets sign an unknown email in with that role', () async {
+  test('role presets sign in with that role', () async {
     for (final (preset, admin) in [('role_admin', true), ('role_artist', false)]) {
       final c = clientFor(preset);
-      final session = await AuthRepository(c.api).verifyCode(email: 'someone@else.com', code: MockApiAdapter.demoCode);
+      final session = await mockSignIn(c);
       expect(session.staff.isAdmin, admin, reason: preset);
     }
   });

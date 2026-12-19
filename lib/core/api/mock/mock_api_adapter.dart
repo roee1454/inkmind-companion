@@ -17,7 +17,7 @@ import 'setup_mock.dart';
 /// It plugs in as Dio's [HttpClientAdapter], so the generated client, the auth interceptor and every repository run
 /// unchanged. The responses are plain files grouped by app area (`assets/mock/<category>/…`, see its README); a
 /// route that depends on state (sign in, edits) names a Dart handler below that fills the file in. State lives for the
-/// life of the app. Turn it on with `--dart-define=MOCK_API=true`. Demo sign-in: any email, code [demoCode].
+/// life of the app. Turn it on with `--dart-define=MOCK_API=true`. Demo sign-in: the Google button (the mock signs in as the preset's owner or default role).
 ///
 /// Which data it starts with is a [MockPreset] (`assets/mock/presets/`, see its README): the preset can replace or patch
 /// any seed file, generate a whole studio, start the server without an owner, or make requests fail.
@@ -25,7 +25,6 @@ class MockApiAdapter implements HttpClientAdapter {
   MockApiAdapter({this.latency, AssetBundle? bundle, this.needsBootstrap = false, this.presetId = MockPreset.defaultId})
     : _bundle = bundle ?? rootBundle;
 
-  static const demoCode = '123456';
   static const _root = 'assets/mock';
 
   /// How long each answer takes; null uses the preset's own (250 ms unless it says otherwise).
@@ -228,28 +227,6 @@ class MockApiAdapter implements HttpClientAdapter {
     switch (name) {
       case 'auth.bootstrapStatus':
         return {'needsBootstrap': needsBootstrap};
-      case 'auth.verifyCode':
-        if (b['code'] != demoCode) throw _Problem('invalid_code');
-        final email = (b['email'] as String?)?.trim().toLowerCase();
-        // An email that is on the team signs in as that member; any other email signs in as the preset's default role.
-        final asRole = preset.defaultRole == null ? null : _staff.values.where((e) => e['role'] == preset.defaultRole && e['active'] == true).firstOrNull;
-        final s = _staff.values.where((e) => e['email'] == email).firstOrNull ?? asRole ?? _owner;
-        if (s == null) throw _Problem('invalid_code');
-        _cookieSession = true;
-        return _session(s);
-      case 'auth.bootstrap':
-        if (!needsBootstrap) throw _Problem('already_bootstrapped');
-        if (b['code'] != demoCode) throw _Problem('invalid_code');
-        final owner = Map<String, dynamic>.from(await _file('staff/owner.json') as Map)
-          ..['id'] = 'mock-staff-${++_seq}'
-          ..['name'] = b['name']
-          ..['email'] = (b['email'] as String).toLowerCase()
-          ..['phone'] = b['phone'];
-        _staff[owner['id'] as String] = owner;
-        _ownerId = owner['id'] as String;
-        needsBootstrap = false;
-        _cookieSession = true;
-        return _session(owner);
       case 'auth.googleStart':
         return {'url': 'https://accounts.google.com/o/oauth2/v2/auth?mock=1'};
       case 'auth.googleExchange':

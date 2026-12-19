@@ -47,7 +47,6 @@ export 'package:inkmind_api/src/model/appointment_dto_output_project_balance.dar
 export 'package:inkmind_api/src/model/appointment_dto_output_project_position.dart';
 export 'package:inkmind_api/src/model/approve_dto.dart';
 export 'package:inkmind_api/src/model/approve_result_dto_output.dart';
-export 'package:inkmind_api/src/model/bootstrap_dto.dart';
 export 'package:inkmind_api/src/model/bootstrap_status_dto_output.dart';
 export 'package:inkmind_api/src/model/bot_card_decision_dto.dart';
 export 'package:inkmind_api/src/model/bot_card_decision_dto_decision.dart';
@@ -75,9 +74,6 @@ export 'package:inkmind_api/src/model/checklist_dto_output_items_value.dart';
 export 'package:inkmind_api/src/model/close_session_dto.dart';
 export 'package:inkmind_api/src/model/close_session_dto_payments_inner.dart';
 export 'package:inkmind_api/src/model/closure_dto_output.dart';
-export 'package:inkmind_api/src/model/code_request_dto.dart';
-export 'package:inkmind_api/src/model/code_requested_dto_output.dart';
-export 'package:inkmind_api/src/model/code_verify_dto.dart';
 export 'package:inkmind_api/src/model/connect_result_dto_output.dart';
 export 'package:inkmind_api/src/model/connection_status_dto_output.dart';
 export 'package:inkmind_api/src/model/conversation_dto_output.dart';

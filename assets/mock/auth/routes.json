@@ -1,9 +1,5 @@
 [
   { "method": "GET",  "path": "/v1/auth/bootstrap-status",  "handler": "auth.bootstrapStatus", "file": "bootstrap_status.json" },
-  { "method": "POST", "path": "/v1/auth/code",              "status": 202, "file": "code_requested.json" },
-  { "method": "POST", "path": "/v1/auth/bootstrap/code",    "status": 202, "file": "code_requested.json" },
-  { "method": "POST", "path": "/v1/auth/code/verify",       "handler": "auth.verifyCode" },
-  { "method": "POST", "path": "/v1/auth/bootstrap",         "status": 201, "handler": "auth.bootstrap" },
   { "method": "POST", "path": "/v1/auth/refresh",           "handler": "auth.refresh" },
   { "method": "GET",  "path": "/v1/auth/me",                "handler": "auth.me" },
   { "method": "POST", "path": "/v1/auth/logout",            "status": 204 },

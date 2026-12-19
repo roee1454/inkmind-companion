@@ -81,18 +81,6 @@ void main() {
     expect(t.store.token, isNull, reason: 'no refresh token comes back in the body on web');
   });
 
-  test('a right code signs in and stores the refresh token; a wrong one throws and changes nothing', () async {
-    final t = _make();
-    await _controller(t.container).restore();
-    t.auth.verifyError = const AppError(code: 'code_invalid', message: 'הקוד שגוי או שפג תוקפו. בקשו קוד חדש.', status: 401);
-    await expectLater(_controller(t.container).signInWithCode(email: 'a@b.c', code: '000000'), throwsA(isA<AppError>()));
-    expect(t.container.read(sessionProvider), isA<SignedOut>());
-    t.auth.verifyError = null;
-    await _controller(t.container).signInWithCode(email: 'a@b.c', code: '123456');
-    expect(t.container.read(sessionProvider), isA<SignedIn>());
-    expect(t.store.token, 'refresh-1');
-  });
-
   test('logout clears the token, the access token and the state, even when the server cannot be reached', () async {
     final t = _make(stored: 'r');
     await _controller(t.container).restore();
