@@ -29,7 +29,8 @@
       "flagged": null,
       "conversationId": "c1",
       "participant": null,
-      "referenceImages": []
+      "referenceImages": [],
+      "healthAnswers": []
     },
     {
       "kind": "approval",
@@ -51,7 +52,8 @@
       "flagged": null,
       "conversationId": "c2",
       "participant": null,
-      "referenceImages": []
+      "referenceImages": [],
+      "healthAnswers": []
     },
     {
       "kind": "proof",
@@ -73,7 +75,8 @@
       "flagged": null,
       "conversationId": "c3",
       "participant": null,
-      "referenceImages": []
+      "referenceImages": [],
+      "healthAnswers": []
     },
     {
       "kind": "health_form",
@@ -95,7 +98,24 @@
       "flagged": true,
       "conversationId": "c4",
       "participant": null,
-      "referenceImages": []
+      "referenceImages": [],
+      "healthAnswers": [
+        {
+          "question": "האם אתה סובל מאחת מהבעיות הרפואיות הבאות?",
+          "answer": "סוכרת, אסתמה",
+          "alert": true
+        },
+        {
+          "question": "אלרגיות",
+          "answer": "לטקס",
+          "alert": true
+        },
+        {
+          "question": "האם את בהריון או מניקה?",
+          "answer": "לא",
+          "alert": false
+        }
+      ]
     }
   ]
 }

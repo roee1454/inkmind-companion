@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../ui/ui.dart';
 import '../../chats/logic/chat_format.dart';
+import '../data/bot_card_models.dart';
 import '../logic/bot_card_format.dart';
 import '../logic/decisions.dart';
 import '../modals/bot_card_modals.dart' show BotCardNotify;
@@ -40,6 +41,15 @@ class DecisionRow extends ConsumerWidget {
                 label: d.type == DecisionType.call ? 'לשיחה' : 'לבדוק את הטיוטה',
                 size: AppButtonSize.small,
                 onPressed: () => context.push('${Paths.chats}/${d.conversationId}'),
+              ),
+            ]
+          : card.kind == BotCardKind.healthForm
+          // The answers are in the card: reading them comes before approving, so the row only opens it.
+          ? [
+              AppButton(
+                label: 'לקרוא את ההצהרה',
+                size: AppButtonSize.small,
+                onPressed: () => openDecision(context, ref, d, notify: notify),
               ),
             ]
           : [
