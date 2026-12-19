@@ -69,6 +69,15 @@ class CardImage {
   final String name;
 }
 
+/// One question of a health form with the customer's answer; `alert` marks an answer staff should look at.
+class HealthAnswer {
+  const HealthAnswer({required this.question, required this.answer, required this.alert});
+
+  final String question;
+  final String answer;
+  final bool alert;
+}
+
 /// One thing the new bot engine waits for staff to decide. A card is not stored on the server: it is a request, a
 /// deposit or a health form in a waiting state, so it disappears once somebody decides, here or in the conversation.
 class BotCard {
@@ -89,6 +98,7 @@ class BotCard {
     this.receiptUrl,
     this.flagged,
     this.referenceImages = const [],
+    this.healthAnswers = const [],
   });
 
   final BotCardKind kind;
@@ -120,6 +130,9 @@ class BotCard {
 
   /// The inspiration pictures the customer sent for the request, in order (estimate and approval cards).
   final List<CardImage> referenceImages;
+
+  /// A health form: what the customer answered, in the form's order. Staff read it before they approve.
+  final List<HealthAnswer> healthAnswers;
 
   /// A health form that needs a look (the customer answered yes to something).
   final bool? flagged;

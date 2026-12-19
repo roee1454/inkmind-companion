@@ -45,6 +45,9 @@ class BotCardsRepository {
           amount: c.amount,
           receiptUrl: c.receiptUrl,
           flagged: c.flagged,
+          healthAnswers: [
+            for (final h in c.healthAnswers) HealthAnswer(question: h.question, answer: h.answer, alert: h.alert),
+          ],
           referenceImages: [
             for (final i in c.referenceImages) CardImage(url: i.url, downloadUrl: i.downloadUrl, name: i.name),
           ],

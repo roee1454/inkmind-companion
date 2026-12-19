@@ -67,6 +67,7 @@ export 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of_esti
 export 'package:inkmind_api/src/model/bot_cards_dto_output.dart';
 export 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner.dart';
 export 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_details.dart';
+export 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_health_answers_inner.dart';
 export 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart';
 export 'package:inkmind_api/src/model/bot_level_override_dto.dart';
 export 'package:inkmind_api/src/model/bot_level_override_dto_output.dart';

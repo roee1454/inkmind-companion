@@ -106,6 +106,10 @@ BotCard healthCard() => BotCard(
   since: _since,
   actions: const [BotCardAction.approve, BotCardAction.reject, BotCardAction.willTalk],
   flagged: true,
+  healthAnswers: const [
+    HealthAnswer(question: 'האם אתה סובל מאחת מהבעיות הרפואיות הבאות?', answer: 'סוכרת, אסתמה', alert: true),
+    HealthAnswer(question: 'האם את בהריון או מניקה?', answer: 'לא', alert: false),
+  ],
 );
 
 BotCard settlementCard() => BotCard(
@@ -235,8 +239,20 @@ void main() {
       expect(find.textContaining('עם מאיה'), findsOneWidget);
       expect(find.textContaining('₪300'), findsOneWidget);
       expect(button('לאשר תשלום'), findsOneWidget);
-      expect(button('אדבר איתו/ה'), findsOneWidget);
+      // A health form is read before it is approved: its row only opens the card.
+      expect(button('לקרוא את ההצהרה'), findsOneWidget);
+      expect(button('לאשר את ההצהרה'), findsNothing);
       expect(find.text('יש בהצהרה משהו לבדוק'), findsOneWidget);
+    });
+
+    testWidgets('a health form card shows what the customer answered before the approve button', (tester) async {
+      await pumpCards(tester, FakeBotCardsRepository([healthCard()]));
+      await tester.tap(button('לקרוא את ההצהרה'));
+      await settleCards(tester);
+      expect(find.text('מה הלקוח ענה'), findsOneWidget);
+      expect(find.text('האם אתה סובל מאחת מהבעיות הרפואיות הבאות?'), findsOneWidget);
+      expect(find.text('סוכרת, אסתמה'), findsOneWidget);
+      expect(find.descendant(of: find.byType(ElasticSheetWrapper), matching: button('לאשר את ההצהרה')), findsOneWidget);
     });
 
     testWidgets('the card opens whole, with every action and the way to the conversation', (tester) async {

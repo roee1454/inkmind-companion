@@ -29,6 +29,7 @@ import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of_esti
 import 'package:inkmind_api/src/model/bot_cards_dto_output.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_details.dart';
+import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_health_answers_inner.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart';
 import 'package:inkmind_api/src/model/bot_level_override_dto.dart';
 import 'package:inkmind_api/src/model/bot_level_override_dto_output.dart';
@@ -260,6 +261,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return BotCardsDtoOutputCardsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardsDtoOutputCardsInnerDetails':
           return BotCardsDtoOutputCardsInnerDetails.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardsDtoOutputCardsInnerHealthAnswersInner':
+          return BotCardsDtoOutputCardsInnerHealthAnswersInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardsDtoOutputCardsInnerReferenceImagesInner':
           return BotCardsDtoOutputCardsInnerReferenceImagesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotLevelOverrideDto':

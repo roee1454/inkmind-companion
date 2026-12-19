@@ -28,6 +28,7 @@ BotCardsDtoOutputCardsInner _$BotCardsDtoOutputCardsInnerFromJson(
       'receiptUrl',
       'referenceImages',
       'flagged',
+      'healthAnswers',
     ],
   );
   final val = BotCardsDtoOutputCardsInner(
@@ -84,6 +85,16 @@ BotCardsDtoOutputCardsInner _$BotCardsDtoOutputCardsInnerFromJson(
           .toList(),
     ),
     flagged: $checkedConvert('flagged', (v) => v as bool?),
+    healthAnswers: $checkedConvert(
+      'healthAnswers',
+      (v) => (v as List<dynamic>)
+          .map(
+            (e) => BotCardsDtoOutputCardsInnerHealthAnswersInner.fromJson(
+              e as Map<String, dynamic>,
+            ),
+          )
+          .toList(),
+    ),
   );
   return val;
 });
@@ -109,6 +120,7 @@ Map<String, dynamic> _$BotCardsDtoOutputCardsInnerToJson(
   'receiptUrl': instance.receiptUrl,
   'referenceImages': instance.referenceImages.map((e) => e.toJson()).toList(),
   'flagged': instance.flagged,
+  'healthAnswers': instance.healthAnswers.map((e) => e.toJson()).toList(),
 };
 
 const _$BotCardsDtoOutputCardsInnerKindEnumEnumMap = {

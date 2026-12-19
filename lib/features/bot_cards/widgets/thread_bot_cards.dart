@@ -83,8 +83,15 @@ class _ThreadBotCardsState extends ConsumerState<ThreadBotCards> {
                   tone: decisionTone(d.type),
                   title: d.question,
                   subtitle: d.facts,
-                  actionLabel: card.actions.contains(primaryActionOf(card.kind)) ? botCardActionLabel(primaryActionOf(card.kind), card.kind) : null,
-                  onAction: () => actOnCard(context, ref, card, primaryActionOf(card.kind), notify),
+                  // A health form is read before it is approved, so its button opens the answers instead of approving.
+                  actionLabel: card.kind == BotCardKind.healthForm
+                      ? 'לקרוא את ההצהרה'
+                      : card.actions.contains(primaryActionOf(card.kind))
+                      ? botCardActionLabel(primaryActionOf(card.kind), card.kind)
+                      : null,
+                  onAction: card.kind == BotCardKind.healthForm
+                      ? () => openDecision(context, ref, d, notify: notify, inConversation: true)
+                      : () => actOnCard(context, ref, card, primaryActionOf(card.kind), notify),
                   onOpen: () => openDecision(context, ref, d, notify: notify, inConversation: true),
                 ),
               ),
