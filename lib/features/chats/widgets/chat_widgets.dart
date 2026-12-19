@@ -382,3 +382,30 @@ class ChatBubble extends StatelessWidget {
     );
   }
 }
+
+/// The pictures of one album (see `groupAlbums`) as one bubble. A tap opens the tapped picture in the viewer.
+class AlbumBubble extends StatelessWidget {
+  const AlbumBubble({super.key, required this.messages, required this.onOpenImage});
+
+  final List<ChatMessage> messages;
+  final ValueChanged<ChatMessage> onOpenImage;
+
+  @override
+  Widget build(BuildContext context) {
+    final last = messages.last;
+    // WhatsApp lets each picture of an album carry its own caption; the bubble shows them one under the other.
+    final caption = [for (final m in messages) if (m.body.trim().isNotEmpty) m.body.trim()].join('\n');
+    final delivered = last.status == DeliveryStatus.delivered || last.status == DeliveryStatus.read;
+    return MediaAlbumBubble(
+      sender: last.sender,
+      time: clock(last.timestamp.toLocal()),
+      pictures: [
+        for (final m in messages)
+          AlbumPicture(url: m.media!.url, width: m.media!.width, height: m.media!.height),
+      ],
+      caption: caption,
+      delivered: delivered,
+      onOpen: (i) => onOpenImage(messages[i]),
+    );
+  }
+}
