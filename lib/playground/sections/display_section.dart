@@ -68,6 +68,20 @@ class DisplaySection extends StatelessWidget {
           ),
         ),
         PlayDemo(
+          label: 'טבלה (מחשב), עם תפריט קליק ימני',
+          child: AppTable(
+            columns: const [AppTableColumn('מקום'), AppTableColumn('לקוח', flex: 3), AppTableColumn('מחכה ל', flex: 4)],
+            rows: [
+              AppTableRow(
+                onTap: () {},
+                menu: [AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: () {})],
+                cells: const [Text('1'), Text('נועה בן־דוד'), Text('מקום פנוי בימי ראשון')],
+              ),
+              AppTableRow(onTap: () {}, cells: const [Text('2'), Text('עמית גולן'), Text('תור מוקדם יותר')]),
+            ],
+          ),
+        ),
+        PlayDemo(
           label: 'שורות צפופות (מחשב)',
           padded: false,
           child: Column(

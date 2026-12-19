@@ -23,10 +23,14 @@ class SettingsPageFrame extends StatelessWidget {
     this.showBack = true,
     this.backTo = SettingsPaths.home,
     this.notice,
+    this.maxWidth = 720,
   });
 
   final String title;
   final Widget body;
+
+  /// The page's column. A table on a computer takes more than the form column.
+  final double maxWidth;
 
   /// Buttons at the far end of the header (an "add" button).
   final List<Widget> actions;
@@ -48,7 +52,7 @@ class SettingsPageFrame extends StatelessWidget {
       body: Column(
         children: [
           AppTopBar(
-            maxWidth: 720,
+            maxWidth: maxWidth,
             notice: notice,
             // Beside the settings list on a computer, a page opened from the list needs no way back to it.
             onBack: showBack && !(backTo == SettingsPaths.home && SettingsWorkspace.of(context))
@@ -63,7 +67,7 @@ class SettingsPageFrame extends StatelessWidget {
             child: Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
+                constraints: BoxConstraints(maxWidth: maxWidth),
                 child: UnderTopBar(child: body),
               ),
             ),

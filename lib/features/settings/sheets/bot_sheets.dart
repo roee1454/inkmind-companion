@@ -205,25 +205,17 @@ class _RemindersSheetState extends State<_RemindersSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.md,
         children: [
-          Wrap(
-            spacing: Space.sm,
-            runSpacing: Space.sm,
-            children: [
-              for (final h in choices)
-                AppChip(
-                  label: 'אחרי ${botHours(h)}',
-                  selected: _picked.contains(h),
-                  onSelected: h >= widget.holdHours
-                      ? null
-                      : (on) => setState(() {
-                          if (!on) {
-                            _picked.remove(h);
-                          } else if (_picked.length < 5) {
-                            _picked.add(h);
-                          }
-                        }),
-                ),
-            ],
+          AppMultiChoice<int>(
+            options: [for (final h in choices) ('אחרי ${botHours(h)}', h)],
+            selected: _picked.toSet(),
+            enabled: (h) => h < widget.holdHours,
+            onChanged: (h, on) => setState(() {
+              if (!on) {
+                _picked.remove(h);
+              } else if (_picked.length < 5) {
+                _picked.add(h);
+              }
+            }),
           ),
           Text(
             _picked.isEmpty ? 'בלי תזכורות' : botReminderList(_picked.toList()..sort()),
@@ -328,14 +320,7 @@ class _BotMessageSheetState extends State<BotMessageSheet> {
           ),
           if (widget.canEdit) ...[
             Text('הוספה במקום הסמן', style: AppText.caption.copyWith(color: c.textSecondary)),
-            Wrap(
-              spacing: Space.sm,
-              runSpacing: Space.sm,
-              children: [
-                for (final p in widget.text.placeholders)
-                  AppChip(label: botPlaceholderMeaning[p] ?? p, onSelected: (_) => _insert(p)),
-              ],
-            ),
+            AppActionChoices(actions: [for (final p in widget.text.placeholders) (botPlaceholderMeaning[p] ?? p, () => _insert(p))]),
           ],
           Text('כך הלקוח יראה', style: AppText.labelMedium.copyWith(color: c.textSecondary)),
           BotPreviewPanel(

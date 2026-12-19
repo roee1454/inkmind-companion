@@ -19,6 +19,10 @@ class _SelectionSectionState extends State<SelectionSection> {
   int _tab = 0;
   int _toneTab = 1;
   int _nav = 1;
+  int _length = 120;
+  String? _source;
+  final Set<String> _statuses = {'מאושר'};
+  bool _other = false;
 
   @override
   Widget build(BuildContext context) {
@@ -64,6 +68,45 @@ class _SelectionSectionState extends State<SelectionSection> {
                   onSelected: (on) => setState(() => on ? _chips.add(label) : _chips.remove(label)),
                 ),
               const AppChip(label: 'מושבת'),
+            ],
+          ),
+        ),
+        PlayDemo(
+          label: 'בחירה אחת (צ׳יפים בטלפון, מתג או רשימה נפתחת במחשב)',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              AppChoice<int>(
+                options: const [('שעה', 60), ('שעתיים', 120), ('3 שעות', 180)],
+                value: _length,
+                onChanged: (v) => setState(() => _length = v ?? _length),
+              ),
+              AppChoice<String>(
+                options: const [('אינסטגרם', 'instagram'), ('וואטסאפ', 'whatsapp'), ('פייסבוק', 'facebook'), ('טיקטוק', 'tiktok'), ('גוגל', 'google'), ('הפניה', 'referral')],
+                value: _source,
+                noneLabel: 'לא ידוע',
+                onChanged: (v) => setState(() => _source = v),
+              ),
+            ],
+          ),
+        ),
+        PlayDemo(
+          label: 'כמה בחירות (צ׳יפים בטלפון, תיבות סימון במחשב)',
+          child: AppMultiChoice<String>(
+            options: const [('ממתין', 'ממתין'), ('מאושר', 'מאושר'), ('בוטל', 'בוטל')],
+            selected: _statuses,
+            onChanged: (v, on) => setState(() => on ? _statuses.add(v) : _statuses.remove(v)),
+          ),
+        ),
+        PlayDemo(
+          label: 'פעולות הוספה ואפשרות נוספת',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 16,
+            children: [
+              AppActionChoices(actions: [('שם הלקוח', () {}), ('תאריך התור', () {})]),
+              AppOptionToggle(label: 'מועד אחר', selected: _other, onChanged: (v) => setState(() => _other = v)),
             ],
           ),
         ),

@@ -99,27 +99,31 @@ class CalendarFilterBody extends ConsumerWidget {
           title: 'אמן',
           count: artist == null ? 0 : 1,
           summary: artist == null ? null : _artist(data.staff, artist),
-          child: _chips([
-            AppChip(label: 'כל האמנים', selected: focus.staffId == null, onSelected: (_) => ref.read(calendarFocusProvider.notifier).setArtist(null)),
-            for (final s in data.staff)
-              AppChip(label: _artist(data.staff, s), selected: focus.staffId == s.id, onSelected: (_) => ref.read(calendarFocusProvider.notifier).setArtist(s.id)),
-          ]),
+          child: AppChoice<String?>(
+            options: [('כל האמנים', null), for (final s in data.staff) (_artist(data.staff, s), s.id)],
+            value: focus.staffId,
+            onChanged: (id) => ref.read(calendarFocusProvider.notifier).setArtist(id),
+          ),
         ),
         AppAccordionSection(
           title: 'סטטוס',
           count: filters.statuses.length,
           summary: join([for (final s in ApptStatus.values) if (filters.statuses.contains(s)) s.label]),
-          child: _chips([
-            for (final s in ApptStatus.values) AppChip(label: s.label, selected: filters.statuses.contains(s), onSelected: (_) => ctl.toggleStatus(s)),
-          ]),
+          child: AppMultiChoice<ApptStatus>(
+            options: [for (final s in ApptStatus.values) (s.label, s)],
+            selected: filters.statuses,
+            onChanged: (s, _) => ctl.toggleStatus(s),
+          ),
         ),
         AppAccordionSection(
           title: 'מחיר',
           count: filters.prices.length,
           summary: join([for (final b in PriceBand.values) if (filters.prices.contains(b)) b.label]),
-          child: _chips([
-            for (final b in PriceBand.values) AppChip(label: b.label, selected: filters.prices.contains(b), onSelected: (_) => ctl.togglePrice(b)),
-          ]),
+          child: AppMultiChoice<PriceBand>(
+            options: [for (final b in PriceBand.values) (b.label, b)],
+            selected: filters.prices,
+            onChanged: (b, _) => ctl.togglePrice(b),
+          ),
         ),
         AppAccordionSection(
           title: 'פרויקט',
@@ -142,5 +146,4 @@ class CalendarFilterBody extends ConsumerWidget {
     );
   }
 
-  Widget _chips(List<Widget> chips) => Wrap(spacing: Space.sm, runSpacing: Space.sm, children: chips);
 }

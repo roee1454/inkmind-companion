@@ -17,10 +17,13 @@ class WaitlistScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // On a computer the line is a table: one row per person, the same fields in columns.
+    final wide = AppMotion.isWide(context);
     return SettingsPageFrame(
       title: 'רשימת המתנה',
       showBack: moreBack(context) != null,
       backTo: Paths.landing,
+      maxWidth: wide ? 1100 : 720,
       body: SectionView<List<WaitlistEntry>>(
         value: ref.watch(waitlistProvider),
         onRetry: () => ref.invalidate(waitlistProvider),
@@ -40,6 +43,12 @@ class WaitlistScreen extends ConsumerWidget {
                           'כשלקוח יבקש להיכנס לרשימה, הוא יופיע כאן לפי הסדר.',
                     ),
                   ],
+                )
+              : wide
+              ? ListView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xxl),
+                  children: [WaitlistTable(entries: entries)],
                 )
               : ListView.separated(
                   physics: const AlwaysScrollableScrollPhysics(),

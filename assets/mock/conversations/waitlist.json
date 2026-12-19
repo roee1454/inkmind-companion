@@ -1,32 +1,46 @@
 {
   "entries": [
     {
-      "id": "wl_1",
-      "customerId": "cus_1",
-      "customerName": "נועה לוי",
-      "customerPhone": "+972500000001",
+      "id": "wl-1",
+      "customerId": "cust-3",
+      "customerName": "נועה בן־דוד",
+      "customerPhone": "052-345-6789",
       "status": "offered",
       "place": 1,
-      "artistName": "מאיה",
-      "wantedStart": "@now+2d",
-      "window": null,
-      "currentAppointmentStart": "@now+9d",
+      "artistName": "יובל אברהם",
+      "wantedStart": null,
+      "window": { "days": [0, 1, 3], "from": "10:00", "to": "16:00" },
+      "currentAppointmentStart": null,
       "offeredStart": "@now+2d",
-      "joinedAt": "@now-1d"
+      "joinedAt": "@now-9d"
     },
     {
-      "id": "wl_2",
-      "customerId": "cus_2",
-      "customerName": "דן כהן",
-      "customerPhone": "+972500000002",
+      "id": "wl-2",
+      "customerId": "cust-6",
+      "customerName": "עמית גולן",
+      "customerPhone": "054-111-2233",
       "status": "watching",
       "place": 2,
+      "artistName": "מיכל לוי",
+      "wantedStart": "@now+3d",
+      "window": null,
+      "currentAppointmentStart": "@now+20d",
+      "offeredStart": null,
+      "joinedAt": "@now-6d"
+    },
+    {
+      "id": "wl-3",
+      "customerId": "cust-7",
+      "customerName": "תמר רז",
+      "customerPhone": "053-222-8899",
+      "status": "watching",
+      "place": 3,
       "artistName": null,
       "wantedStart": null,
-      "window": { "days": [0, 2, 4], "from": "10:00", "to": "16:00" },
+      "window": { "days": [2, 4], "from": "12:00", "to": "19:00" },
       "currentAppointmentStart": null,
       "offeredStart": null,
-      "joinedAt": "@now-3h"
+      "joinedAt": "@now-2d"
     }
   ]
 }

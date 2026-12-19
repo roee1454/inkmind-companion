@@ -169,11 +169,20 @@ class _ListPane extends ConsumerWidget {
             separatorBuilder: (_, _) => const SizedBox(height: Space.sm),
             itemBuilder: (_, i) {
               final waiting = projects[i].awaitingClose;
-              return ProjectCard(
-                project: projects[i],
-                selected: projects[i].projectId == selectedId,
-                onTap: () => onOpen(projects[i].projectId),
-                onCloseSession: waiting == null ? null : () => showCloseSession(context, waiting.appointmentId),
+              final p = projects[i];
+              // A right click on a computer.
+              return AppContextMenu(
+                entries: [
+                  AppMenuEntry(label: 'פתיחת הפרויקט', icon: AppIcons.folder, onSelected: () => onOpen(p.projectId)),
+                  if (waiting != null) AppMenuEntry(label: 'סגירת סשן', icon: AppIcons.check, onSelected: () => showCloseSession(context, waiting.appointmentId)),
+                  AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: () => context.go('/customers/${p.customerId}')),
+                ],
+                child: ProjectCard(
+                  project: p,
+                  selected: p.projectId == selectedId,
+                  onTap: () => onOpen(p.projectId),
+                  onCloseSession: waiting == null ? null : () => showCloseSession(context, waiting.appointmentId),
+                ),
               );
             },
           ),
@@ -185,37 +194,24 @@ class _ListPane extends ConsumerWidget {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            // A mouse cannot swipe a row of chips sideways, and nine chips wrapped onto three lines push the list down. On a
-            // computer the stage is one menu, with "waiting to be closed" beside it while sessions wait.
+            // A mouse cannot swipe a row of chips sideways, and the computer shows no chips: the stage is one dropdown, with
+            // "waiting to be closed" in it while sessions wait.
             if (tab == 0 && AppMotion.isWide(context))
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.sm),
-                  child: Wrap(
-                    spacing: Space.sm,
-                    runSpacing: Space.sm,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      AppMenuPill(
-                        label: filter == ProjectFilter.all || filter == ProjectFilter.awaitingClose ? 'כל השלבים' : 'שלב: ${filter.label}',
-                        semanticLabel: 'סינון לפי שלב',
-                        entries: [
-                          for (final f in ProjectFilter.values)
-                            if (f != ProjectFilter.awaitingClose)
-                              AppMenuEntry(
-                                label: f == ProjectFilter.all ? 'כל השלבים' : f.label,
-                                icon: f == filter ? AppIcons.check : null,
-                                onSelected: () => ref.read(projectFilterProvider.notifier).set(f),
-                              ),
-                        ],
-                      ),
-                      if (awaiting > 0 || filter == ProjectFilter.awaitingClose)
-                        AppChip(
-                          label: '${ProjectFilter.awaitingClose.label} ($awaiting)',
-                          selected: filter == ProjectFilter.awaitingClose,
-                          onSelected: (on) => ref.read(projectFilterProvider.notifier).set(on ? ProjectFilter.awaitingClose : ProjectFilter.all),
-                        ),
+                  child: AppDropdown<ProjectFilter>(
+                    value: filter,
+                    options: [
+                      for (final f in ProjectFilter.values)
+                        if (f != ProjectFilter.awaitingClose || awaiting > 0 || filter == f)
+                          (switch (f) {
+                            ProjectFilter.all => 'כל השלבים',
+                            ProjectFilter.awaitingClose => '${f.label} ($awaiting)',
+                            _ => f.label,
+                          }, f),
                     ],
+                    onChanged: (f) => ref.read(projectFilterProvider.notifier).set(f ?? ProjectFilter.all),
                   ),
                 ),
               )

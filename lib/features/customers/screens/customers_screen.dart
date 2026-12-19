@@ -184,7 +184,17 @@ class _ListPane extends ConsumerWidget {
               return LoadMoreFooter(failed: state!.moreFailed, onLoad: ref.read(customerListProvider.notifier).loadMore);
             }
             final customer = visible[i];
-            return CustomerRow(customer: customer, selected: customer.id == selectedId, onTap: () => onOpen(customer.id));
+            final chatId = customer.chatId;
+            // A right click on a computer: the row's main actions without opening the card first.
+            return AppContextMenu(
+              entries: [
+                AppMenuEntry(label: 'פתיחת הכרטיס', icon: AppIcons.user, onSelected: () => onOpen(customer.id)),
+                if (chatId != null) AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => context.go('/chats/$chatId')),
+                AppMenuEntry(label: 'עריכה', icon: AppIcons.edit, onSelected: () => showCustomerFormSheet(context, customer: customer)),
+                AppMenuEntry(label: 'העתקת הטלפון', icon: AppIcons.copy, onSelected: () => copyText(context, phoneDisplay(customer.phone), done: 'הטלפון הועתק')),
+              ],
+              child: CustomerRow(customer: customer, selected: customer.id == selectedId, onTap: () => onOpen(customer.id)),
+            );
           },
         ),
       );

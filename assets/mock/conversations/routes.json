@@ -99,7 +99,8 @@
   {
     "method": "GET",
     "path": "/v1/waitlist",
-    "file": "waitlist.json"
+    "file": "waitlist.json",
+    "handler": "waitlist.list"
   },
   {
     "method": "POST",

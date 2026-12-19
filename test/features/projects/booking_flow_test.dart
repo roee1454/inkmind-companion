@@ -59,7 +59,8 @@ void main() {
       expect(find.text('מתוך ~2 סשנים'), findsOneWidget);
       expect(find.text('ליאור נחום'), findsWidgets, reason: 'the customer is already known');
       expect(find.text('הכי קרוב'), findsOneWidget);
-      expect(find.byType(AppRadio), findsNWidgets(3));
+      // Three suggested times and, on a computer, "another time" as a fourth radio (no chips there).
+      expect(find.byType(AppRadio), findsNWidgets(4));
       expect(find.text('מועד אחר'), findsOneWidget);
       expect(find.textContaining('משך: 4 שעות'), findsOneWidget, reason: 'no earlier session to copy, so the default');
 
@@ -78,7 +79,7 @@ void main() {
       await tester.tap(find.widgetWithText(AppButton, 'קביעת סשן 3'));
       await settleProjects(tester);
       expect(find.textContaining('משך: 2:30 שעות, כמו הסשן הקודם'), findsOneWidget);
-      await tester.tap(find.widgetWithText(AppChip, 'מועד אחר'));
+      await tester.tap(find.text('מועד אחר'));
       await settleProjects(tester);
       expect(find.text('תאריך'), findsOneWidget);
       expect(find.text('שעה אחרת'), findsOneWidget);
@@ -110,16 +111,17 @@ void main() {
       expect(find.text('סשן 2 נסגר · ₪1,500'), findsOneWidget);
       expect(find.text('2 מתוך ~2 סשנים הושלמו'), findsOneWidget);
       expect(find.text('לקבוע את סשן 3 עכשיו?'), findsOneWidget);
+      // On a computer the interval is a segmented control, not chips.
       for (final t in ['שבועיים', '3 שבועות', 'חודש']) {
-        expect(find.widgetWithText(AppChip, t), findsOneWidget);
+        expect(find.descendant(of: find.byType(AppSegmentedControl), matching: find.text(t)), findsOneWidget);
       }
-      expect(find.byType(AppRadio), findsNWidgets(3));
+      expect(find.byType(AppRadio), findsNWidgets(4));
       expect(find.text('אחר כך'), findsOneWidget);
       expect(find.text('זה היה הסשן האחרון'), findsOneWidget);
 
-      await tester.tap(find.widgetWithText(AppChip, 'חודש'));
+      await tester.tap(find.descendant(of: find.byType(AppSegmentedControl), matching: find.text('חודש')));
       await settleProjects(tester);
-      expect(find.byType(AppRadio), findsNWidgets(3), reason: 'suggestions are computed again');
+      expect(find.byType(AppRadio), findsNWidgets(4), reason: 'suggestions are computed again');
 
       await tester.tap(find.widgetWithText(AppButton, 'קביעת סשן 3').last);
       await settleProjects(tester);

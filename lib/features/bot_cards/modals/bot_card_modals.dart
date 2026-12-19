@@ -161,17 +161,17 @@ class _EstimateSheetState extends ConsumerState<EstimateSheet> {
           ),
           const SizedBox(height: Space.lg),
           const SheetLabel('משך משוער למפגש'),
-          ChoiceChips<int>(
+          AppChoice<int>(
             options: const [('שעה', 60), ('שעתיים', 120), ('3 שעות', 180), ('4 שעות', 240), ('5 שעות', 300), ('6 שעות', 360)],
             value: _minutes,
-            onChanged: (v) => setState(() => _minutes = v),
+            onChanged: (v) => setState(() => _minutes = v ?? _minutes),
           ),
           const SizedBox(height: Space.lg),
           const SheetLabel('מספר מפגשים משוער'),
-          ChoiceChips<int>(
+          AppChoice<int>(
             options: const [('1', 1), ('2', 2), ('3', 3), ('4', 4), ('5', 5)],
             value: _sessions,
-            onChanged: (v) => setState(() => _sessions = v),
+            onChanged: (v) => setState(() => _sessions = v ?? _sessions),
           ),
           const SizedBox(height: Space.md),
           Text('הבוט משריין רק את המפגש הראשון.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),

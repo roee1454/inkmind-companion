@@ -37,7 +37,8 @@ class AppListRow extends StatelessWidget {
   /// The row whose content is open beside the list (on a computer).
   final bool selected;
 
-  /// A 48 px row for lists read with a mouse, such as the search palette, instead of the 72 px touch row.
+  /// A 48 px row for a pick list read with a mouse, such as the search palette. Without it a row is 72 px on a phone (a
+  /// thumb's target) and 60 px on a computer, where a list shows more at once.
   final bool dense;
 
   @override
@@ -52,7 +53,7 @@ class AppListRow extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(
-              height: dense ? 48 : 72,
+              height: dense ? 48 : (AppMotion.isWide(context) ? 60 : 72),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Space.lg),
                 child: Row(

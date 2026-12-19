@@ -25,12 +25,20 @@ class CustomerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final source = sourceLabel(customer.source);
+    // A computer shows more rows at once: 60 px, and the health form as an icon beside the lifecycle instead of a line of its own.
+    final wide = AppMotion.isWide(context);
+    final health = Icon(
+      customer.healthSigned ? Icons.verified_user_outlined : Icons.shield_outlined,
+      size: wide ? 16 : 14,
+      color: customer.healthSigned ? c.textSuccess : c.textTertiary,
+    );
+    final healthText = customer.healthSigned ? 'הצהרה חתומה' : 'אין הצהרה';
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.none,
       semanticLabel: customer.displayName,
       builder: (_, pressed) => Container(
-        height: 76,
+        height: wide ? 60 : 76,
         padding: const EdgeInsets.symmetric(horizontal: Space.lg),
         decoration: BoxDecoration(
           color: selected ? c.bgAccentSubtle : (pressed ? c.bgSubtle : c.bgSurface),
@@ -82,29 +90,27 @@ class CustomerRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: Space.md),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                LifecycleBadge(customer.lifecycle),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      customer.healthSigned ? Icons.verified_user_outlined : Icons.shield_outlined,
-                      size: 14,
-                      color: customer.healthSigned ? c.textSuccess : c.textTertiary,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      customer.healthSigned ? 'הצהרה חתומה' : 'אין הצהרה',
-                      style: AppText.caption.copyWith(color: customer.healthSigned ? c.textSuccess : c.textTertiary),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+            if (wide) ...[
+              Tooltip(message: healthText, excludeFromSemantics: true, child: Semantics(label: healthText, child: health)),
+              const SizedBox(width: Space.sm),
+              LifecycleBadge(customer.lifecycle),
+            ] else
+              Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  LifecycleBadge(customer.lifecycle),
+                  const SizedBox(height: 6),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      health,
+                      const SizedBox(width: 4),
+                      Text(healthText, style: AppText.caption.copyWith(color: customer.healthSigned ? c.textSuccess : c.textTertiary)),
+                    ],
+                  ),
+                ],
+              ),
           ],
         ),
       ),

@@ -136,12 +136,20 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           itemCount: visible.length + 1,
           itemBuilder: (_, i) => i == 0
               ? const DecisionsStrip()
-              : ChatRow(
-                  chat: visible[i - 1],
-                  now: now,
-                  cardWaiting: hasCard(withCards, visible[i - 1]),
-                  selected: visible[i - 1].id == widget.selectedId,
-                  onTap: () => _open(visible[i - 1].id),
+              : AppContextMenu(
+                  // A right click on a computer.
+                  entries: [
+                    AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => _open(visible[i - 1].id)),
+                    AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: () => context.go('/customers/${visible[i - 1].customerId}')),
+                    AppMenuEntry(label: 'העתקת הטלפון', icon: AppIcons.copy, onSelected: () => copyText(context, visible[i - 1].customerPhone, done: 'הטלפון הועתק')),
+                  ],
+                  child: ChatRow(
+                    chat: visible[i - 1],
+                    now: now,
+                    cardWaiting: hasCard(withCards, visible[i - 1]),
+                    selected: visible[i - 1].id == widget.selectedId,
+                    onTap: () => _open(visible[i - 1].id),
+                  ),
                 ),
         ),
       );
