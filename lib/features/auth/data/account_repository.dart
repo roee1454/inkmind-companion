@@ -29,16 +29,6 @@ class AccountRepository {
 
   AuthApi get _auth => _api.getAuthApi();
 
-  /// Mails a code to the address that will own the studio. Returns the seconds to wait before asking for another.
-  Future<int> requestBootstrapCode(String email) => guard(
-    () async => (await _auth.authControllerRequestBootstrapCode(codeRequestDto: CodeRequestDto(email: email))).data!.resendAfterSeconds,
-  );
-
-  Future<AuthSession> bootstrap({required String name, required String email, required String phone, required String code}) =>
-      guard(() async => authSessionFrom((await _auth.authControllerBootstrap(
-        bootstrapDto: BootstrapDto(name: name, email: email, phone: phone, code: code),
-      )).data!));
-
   Future<InviteCheck> verifyInvite(String token) => guard(() async {
     final result = (await _auth.authControllerVerifyInvite(inviteVerifyDto: InviteVerifyDto(token: token))).data!;
     final staff = result.staff;

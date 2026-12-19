@@ -17,10 +17,6 @@ Finder button(String label) => find.widgetWithText(AppButton, label);
 /// The "Sign in with Google" button, which follows Google's look instead of [AppButton].
 Finder googleButton(String label) => find.widgetWithText(GoogleSignInButton, label);
 
-/// Types into the one-time code field; the sixth digit submits, as for a user.
-Future<void> typeCode(WidgetTester tester, String value) =>
-    tester.enterText(find.descendant(of: find.byType(AppCodeField).last, matching: find.byType(EditableText)), value);
-
 /// The search of a top bar is behind its icon; this opens it.
 Future<void> openTopBarSearch(WidgetTester tester) async {
   await tester.tap(find.bySemanticsLabel('חיפוש'));

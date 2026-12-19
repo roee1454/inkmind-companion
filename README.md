@@ -54,10 +54,10 @@ Screens never use the generated classes directly: a feature's `data/` repository
 pnpm dev:flow --until studio-setup --keep      # API on http://localhost:3100, fake WhatsApp
 # in this folder
 flutter test test/core/live_server_test.dart --dart-define=LIVE_API=http://localhost:3100 \
-  --dart-define=LIVE_EMAIL=owner@flow.test --dart-define=LIVE_PASSWORD=<the password the harness prints>
+  --dart-define=LIVE_EMAIL=owner@flow.test --dart-define=LIVE_REFRESH_TOKEN=<a refresh token of that member>
 ```
 
-Without the email and password the session test is skipped; the rest need only `LIVE_API`.
+Without the email and refresh token the session test is skipped; the rest need only `LIVE_API`.
 
 ## Session and routing
 

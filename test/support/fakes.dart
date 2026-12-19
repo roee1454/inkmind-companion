@@ -37,10 +37,6 @@ class FakeAuthRepository implements AuthRepository {
   bool needsBootstrapAnswer = false;
   Object? needsBootstrapError;
   AuthSession Function(String? token) onRefresh = (_) => sessionOf();
-  Object? codeError;
-  Object? verifyError;
-  Completer<void>? holdVerify;
-  int codeWait = 60;
   final calls = <String>[];
 
   @override
@@ -48,21 +44,6 @@ class FakeAuthRepository implements AuthRepository {
     calls.add('needsBootstrap');
     if (needsBootstrapError != null) throw needsBootstrapError!;
     return needsBootstrapAnswer;
-  }
-
-  @override
-  Future<int> requestCode(String email) async {
-    calls.add('requestCode:$email');
-    if (codeError != null) throw codeError!;
-    return codeWait;
-  }
-
-  @override
-  Future<AuthSession> verifyCode({required String email, required String code}) async {
-    calls.add('verifyCode:$email|$code');
-    if (holdVerify != null) await holdVerify!.future;
-    if (verifyError != null) throw verifyError!;
-    return sessionOf();
   }
 
   @override
@@ -87,8 +68,6 @@ class FakeStudioRepository implements StudioRepository {
 
 /// Scripted answers for setup and invites. Set a `*Error` to make that call fail; `gate` holds calls open.
 class FakeAccountRepository implements AccountRepository {
-  Object? bootstrapCodeError;
-  Object? bootstrapError;
   Object? acceptError;
   Object? verifyError;
   InviteCheck invite = const InviteCheck.valid(name: 'יעל לוי', email: 'yael@studio.com', role: StaffRole.staff);
@@ -97,22 +76,6 @@ class FakeAccountRepository implements AccountRepository {
 
   Future<void> _maybeWait() async {
     if (gate != null) await gate!.future;
-  }
-
-  @override
-  Future<int> requestBootstrapCode(String email) async {
-    calls.add('requestBootstrapCode:$email');
-    await _maybeWait();
-    if (bootstrapCodeError != null) throw bootstrapCodeError!;
-    return 60;
-  }
-
-  @override
-  Future<AuthSession> bootstrap({required String name, required String email, required String phone, required String code}) async {
-    calls.add('bootstrap:$name|$email|$phone|$code');
-    await _maybeWait();
-    if (bootstrapError != null) throw bootstrapError!;
-    return sessionOf();
   }
 
   @override

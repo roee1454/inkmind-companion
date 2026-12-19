@@ -14,14 +14,6 @@ class AuthRepository {
   /// True until the first owner account exists.
   Future<bool> needsBootstrap() => guard(() async => (await _auth.authControllerBootstrapStatus()).data!.needsBootstrap);
 
-  /// Mails a sign-in code. Succeeds for every address, so the screen never reveals which have an account.
-  /// Returns the seconds to wait before asking for another.
-  Future<int> requestCode(String email) =>
-      guard(() async => (await _auth.authControllerRequestCode(codeRequestDto: CodeRequestDto(email: email))).data!.resendAfterSeconds);
-
-  Future<AuthSession> verifyCode({required String email, required String code}) =>
-      guard(() async => authSessionFrom((await _auth.authControllerVerifyCode(codeVerifyDto: CodeVerifyDto(email: email, code: code))).data!));
-
   /// [refreshToken] is null on web, where the cookie carries it.
   Future<AuthSession> refresh(String? refreshToken) =>
       guard(() async => authSessionFrom((await _auth.authControllerRefresh(refreshDto: RefreshDto(refreshToken: refreshToken))).data!));

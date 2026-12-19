@@ -9,7 +9,6 @@ import 'package:inkmind_api/src/model/appointment_dto_output_project_balance.dar
 import 'package:inkmind_api/src/model/appointment_dto_output_project_position.dart';
 import 'package:inkmind_api/src/model/approve_dto.dart';
 import 'package:inkmind_api/src/model/approve_result_dto_output.dart';
-import 'package:inkmind_api/src/model/bootstrap_dto.dart';
 import 'package:inkmind_api/src/model/bootstrap_status_dto_output.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision.dart';
@@ -38,9 +37,6 @@ import 'package:inkmind_api/src/model/checklist_dto_output_items_value.dart';
 import 'package:inkmind_api/src/model/close_session_dto.dart';
 import 'package:inkmind_api/src/model/close_session_dto_payments_inner.dart';
 import 'package:inkmind_api/src/model/closure_dto_output.dart';
-import 'package:inkmind_api/src/model/code_request_dto.dart';
-import 'package:inkmind_api/src/model/code_requested_dto_output.dart';
-import 'package:inkmind_api/src/model/code_verify_dto.dart';
 import 'package:inkmind_api/src/model/connect_result_dto_output.dart';
 import 'package:inkmind_api/src/model/connection_status_dto_output.dart';
 import 'package:inkmind_api/src/model/conversation_dto_output.dart';
@@ -221,8 +217,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ApproveDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ApproveResultDtoOutput':
           return ApproveResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'BootstrapDto':
-          return BootstrapDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BootstrapStatusDtoOutput':
           return BootstrapStatusDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardDecisionDto':
@@ -279,12 +273,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CloseSessionDtoPaymentsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ClosureDtoOutput':
           return ClosureDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'CodeRequestDto':
-          return CodeRequestDto.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'CodeRequestedDtoOutput':
-          return CodeRequestedDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'CodeVerifyDto':
-          return CodeVerifyDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConnectResultDtoOutput':
           return ConnectResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ConnectionStatusDtoOutput':

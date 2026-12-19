@@ -32,5 +32,6 @@ Map<String, dynamic> _$GoogleStartDtoToJson(GoogleStartDto instance) =>
 const _$GoogleStartDtoReturnToEnumEnumMap = {
   GoogleStartDtoReturnToEnum.web: 'web',
   GoogleStartDtoReturnToEnum.app: 'app',
+  GoogleStartDtoReturnToEnum.oauth: 'oauth',
   GoogleStartDtoReturnToEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
 };

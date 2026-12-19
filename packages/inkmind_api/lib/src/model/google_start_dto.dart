@@ -77,6 +77,8 @@ enum GoogleStartDtoReturnToEnum {
 web(r'web'),
 @JsonValue(r'app')
 app(r'app'),
+@JsonValue(r'oauth')
+oauth(r'oauth'),
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

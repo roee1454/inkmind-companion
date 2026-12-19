@@ -74,14 +74,10 @@ Class | Method | HTTP request | Description
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerList**](doc/AppointmentsApi.md#appointmentscontrollerlist) | **GET** /v1/appointments | Appointments, latest start first; optionally a time range
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerUpdate**](doc/AppointmentsApi.md#appointmentscontrollerupdate) | **PATCH** /v1/appointments/{id} | Edit, move or change the status of an appointment
 [*AuthApi*](doc/AuthApi.md) | [**authControllerAcceptInvite**](doc/AuthApi.md#authcontrolleracceptinvite) | **POST** /v1/auth/invite/accept | 
-[*AuthApi*](doc/AuthApi.md) | [**authControllerBootstrap**](doc/AuthApi.md#authcontrollerbootstrap) | **POST** /v1/auth/bootstrap | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerBootstrapStatus**](doc/AuthApi.md#authcontrollerbootstrapstatus) | **GET** /v1/auth/bootstrap-status | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerLogout**](doc/AuthApi.md#authcontrollerlogout) | **POST** /v1/auth/logout | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerMe**](doc/AuthApi.md#authcontrollerme) | **GET** /v1/auth/me | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerRefresh**](doc/AuthApi.md#authcontrollerrefresh) | **POST** /v1/auth/refresh | Spend a refresh token for a new pair. Each refresh token works once.
-[*AuthApi*](doc/AuthApi.md) | [**authControllerRequestBootstrapCode**](doc/AuthApi.md#authcontrollerrequestbootstrapcode) | **POST** /v1/auth/bootstrap/code | Mail a code to the address that will own the studio
-[*AuthApi*](doc/AuthApi.md) | [**authControllerRequestCode**](doc/AuthApi.md#authcontrollerrequestcode) | **POST** /v1/auth/code | Mail a sign-in code
-[*AuthApi*](doc/AuthApi.md) | [**authControllerVerifyCode**](doc/AuthApi.md#authcontrollerverifycode) | **POST** /v1/auth/code/verify | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerVerifyInvite**](doc/AuthApi.md#authcontrollerverifyinvite) | **POST** /v1/auth/invite/verify | 
 [*AuthApi*](doc/AuthApi.md) | [**googleSignInControllerExchange**](doc/AuthApi.md#googlesignincontrollerexchange) | **POST** /v1/auth/google/exchange | Trade the one-time code of a Google sign-in for a session
 [*AuthApi*](doc/AuthApi.md) | [**googleSignInControllerStart**](doc/AuthApi.md#googlesignincontrollerstart) | **POST** /v1/auth/google/start | Begin a Google sign-in
@@ -216,7 +212,6 @@ Class | Method | HTTP request | Description
  - [AppointmentDtoOutputProjectPosition](doc/AppointmentDtoOutputProjectPosition.md)
  - [ApproveDto](doc/ApproveDto.md)
  - [ApproveResultDtoOutput](doc/ApproveResultDtoOutput.md)
- - [BootstrapDto](doc/BootstrapDto.md)
  - [BootstrapStatusDtoOutput](doc/BootstrapStatusDtoOutput.md)
  - [BotCardDecisionDto](doc/BotCardDecisionDto.md)
  - [BotCardDecisionDtoDecision](doc/BotCardDecisionDtoDecision.md)
@@ -244,9 +239,6 @@ Class | Method | HTTP request | Description
  - [CloseSessionDto](doc/CloseSessionDto.md)
  - [CloseSessionDtoPaymentsInner](doc/CloseSessionDtoPaymentsInner.md)
  - [ClosureDtoOutput](doc/ClosureDtoOutput.md)
- - [CodeRequestDto](doc/CodeRequestDto.md)
- - [CodeRequestedDtoOutput](doc/CodeRequestedDtoOutput.md)
- - [CodeVerifyDto](doc/CodeVerifyDto.md)
  - [ConnectResultDtoOutput](doc/ConnectResultDtoOutput.md)
  - [ConnectionStatusDtoOutput](doc/ConnectionStatusDtoOutput.md)
  - [ConversationDtoOutput](doc/ConversationDtoOutput.md)
