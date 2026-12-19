@@ -12,6 +12,7 @@ export 'app_controls.dart';
 export 'app_feedback.dart';
 export 'app_field.dart';
 export 'app_flows.dart';
+export 'app_google_button.dart';
 export 'app_icons.dart';
 export 'app_layouts.dart';
 export 'app_list.dart';

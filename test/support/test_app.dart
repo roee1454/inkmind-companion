@@ -1,4 +1,5 @@
 import 'finders.dart';
+import 'package:companion/core/auth/google/google_sign_in_service.dart';
 import 'package:companion/core/auth/passkeys/passkey_service.dart';
 import 'package:companion/app/app.dart';
 import 'package:companion/app/app_router.dart';
@@ -17,6 +18,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../features/settings/settings_support.dart';
 import 'fakes.dart';
+import 'google_fakes.dart';
 import 'passkey_fakes.dart';
 
 class TestApp {
@@ -28,7 +30,9 @@ class TestApp {
     FakeUrlOpener? opener,
     TokenStore? store,
     FakePasskeys? passkeys,
-  }) : passkeys = passkeys ?? FakePasskeys(supported: false),
+    FakeGoogleSignIn? google,
+  }) : google = google ?? FakeGoogleSignIn(),
+       passkeys = passkeys ?? FakePasskeys(supported: false),
        auth = auth ?? FakeAuthRepository(),
        accounts = accounts ?? FakeAccountRepository(),
        studio = studio ?? FakeStudioRepository(),
@@ -48,6 +52,7 @@ class TestApp {
         tokenStoreProvider.overrideWithValue(this.store),
         passkeyPlatformProvider.overrideWithValue(this.passkeys),
         passkeyRepositoryProvider.overrideWithValue(this.passkeys),
+        googleSignInServiceProvider.overrideWithValue(this.google),
         // No server behind these tests: the live stream stays closed.
         liveStreamProvider.overrideWith((ref) {
           final live = LiveStream(baseUrl: 'http://unused', session: const NoSession(), enabled: false);
@@ -65,6 +70,7 @@ class TestApp {
   final FakeUrlOpener opener;
   final TokenStore store;
   final FakePasskeys passkeys;
+  final FakeGoogleSignIn google;
   late final ProviderContainer container;
 
   String get location => topLocation(container.read(routerProvider)).toString();

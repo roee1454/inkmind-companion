@@ -6,13 +6,15 @@ import '../../../core/routing/app_facts.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../state/google_sign_in_form.dart';
 import '../state/setup_form.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/mock_preset_picker.dart';
 import '../widgets/resend_code_button.dart';
 import '../widgets/status_icon.dart';
 
-/// First-owner setup: shown only while the server has no account yet.
+/// First-owner setup: shown only while the server has no account yet. The owner signs in with the Google account the
+/// server names in `OWNER_EMAIL`; the emailed-code form stays behind a link.
 class SetupScreen extends ConsumerStatefulWidget {
   const SetupScreen({super.key});
 
@@ -29,6 +31,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   /// The wait before another code can be asked for, set once the first one was sent; null on the details step.
   int? _wait;
+
+  /// Shows the details-and-code form instead of the Google button.
+  bool _useCode = false;
 
   @override
   void dispose() {
@@ -95,6 +100,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
         ],
       );
     }
+
+    if (!_useCode) return _google(context);
 
     final wait = _wait;
     if (wait != null) {
@@ -181,6 +188,55 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       ],
       actions: [
         AppButton(label: busy ? 'שולחים…' : 'שליחת קוד לאימייל', expand: true, loading: busy, onPressed: busy ? null : _sendCode),
+        AppButton(
+          label: 'חזרה להקמה עם Google',
+          style: AppButtonStyle.tertiary,
+          expand: true,
+          onPressed: busy
+              ? null
+              : () {
+                  ref.invalidate(setupFormProvider);
+                  setState(() => _useCode = false);
+                },
+        ),
+        Text(
+          'עמוד ההקמה זמין רק עד שנוצר החשבון הראשון.',
+          textAlign: TextAlign.center,
+          style: AppText.caption.copyWith(color: context.colors.textTertiary),
+        ),
+        const MockPresetPicker(),
+      ],
+    );
+  }
+
+  Widget _google(BuildContext context) {
+    final google = ref.watch(googleSignInFormProvider);
+    final error = google.error?.message ?? ref.watch(googleReturnErrorProvider);
+    return AuthScaffold(
+      title: 'הקמת חשבון מנהל',
+      subtitle: 'זה החשבון הראשון של הסטודיו. מתחברים עם חשבון Google שהוגדר בשרת כבעלים, והוא יוכל להזמין את שאר הצוות.',
+      fields: [if (error != null) AppBanner(message: error, tone: FeedbackTone.danger)],
+      actions: [
+        GoogleSignInButton(
+          loading: google.submitting,
+          onPressed: google.submitting
+              ? null
+              : () {
+                  ref.read(googleReturnErrorProvider.notifier).show(null);
+                  ref.read(googleSignInFormProvider.notifier).signIn();
+                },
+        ),
+        AppButton(
+          label: 'הקמה עם קוד במייל',
+          style: AppButtonStyle.tertiary,
+          expand: true,
+          onPressed: google.submitting
+              ? null
+              : () {
+                  ref.read(googleReturnErrorProvider.notifier).show(null);
+                  setState(() => _useCode = true);
+                },
+        ),
         Text(
           'עמוד ההקמה זמין רק עד שנוצר החשבון הראשון.',
           textAlign: TextAlign.center,

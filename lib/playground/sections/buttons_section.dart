@@ -41,6 +41,18 @@ class _ButtonsSectionState extends State<ButtonsSection> {
           ),
         ),
         PlayDemo(
+          label: 'כניסה עם Google (בצבעים של Google) / טוען / מושבת',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              GoogleSignInButton(onPressed: noop),
+              const GoogleSignInButton(onPressed: null, loading: true),
+              const GoogleSignInButton(label: 'הצטרפות עם Google', onPressed: null),
+            ],
+          ),
+        ),
+        PlayDemo(
           label: 'גדלים ואייקון',
           child: PlayWrap(
             children: [

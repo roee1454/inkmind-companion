@@ -14,6 +14,9 @@ import 'package:inkmind_api/src/model/bootstrap_status_dto_output.dart';
 import 'package:inkmind_api/src/model/code_request_dto.dart';
 import 'package:inkmind_api/src/model/code_requested_dto_output.dart';
 import 'package:inkmind_api/src/model/code_verify_dto.dart';
+import 'package:inkmind_api/src/model/google_exchange_dto.dart';
+import 'package:inkmind_api/src/model/google_start_dto.dart';
+import 'package:inkmind_api/src/model/google_start_result_dto_output.dart';
 import 'package:inkmind_api/src/model/invite_accept_dto.dart';
 import 'package:inkmind_api/src/model/invite_verify_dto.dart';
 import 'package:inkmind_api/src/model/invite_verify_result_dto_output.dart';
@@ -856,6 +859,184 @@ _responseData = rawData == null ? null : deserialize<InviteVerifyResultDtoOutput
     }
 
     return Response<InviteVerifyResultDtoOutput>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Trade the one-time code of a Google sign-in for a session
+  /// With the PKCE verifier of the &#x60;start&#x60; call. A web client (&#x60;X-Client: web&#x60;) gets the refresh token as a cookie.
+  ///
+  /// Parameters:
+  /// * [googleExchangeDto] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [SessionDtoOutput] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<SessionDtoOutput>> googleSignInControllerExchange({ 
+    required GoogleExchangeDto googleExchangeDto,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/auth/google/exchange';
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+_bodyData=jsonEncode(googleExchangeDto);
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    SessionDtoOutput? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<SessionDtoOutput, SessionDtoOutput>(rawData, 'SessionDtoOutput', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<SessionDtoOutput>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
+
+  /// Begin a Google sign-in
+  /// Returns the consent page to open. Google comes back to the API, which sends the browser to the web app’s &#x60;/auth/google&#x60; page (or &#x60;inkmind-auth://google&#x60; for &#x60;returnTo: app&#x60;) with a one-time &#x60;code&#x60;, or an &#x60;error&#x60;: &#x60;cancelled&#x60;, &#x60;not_invited&#x60;, &#x60;not_set_up&#x60;, &#x60;invite_expired&#x60;, &#x60;account_inactive&#x60;, &#x60;google_account_mismatch&#x60;, &#x60;email_not_verified&#x60;, &#x60;invalid_state&#x60;, &#x60;google_error&#x60;.
+  ///
+  /// Parameters:
+  /// * [googleStartDto] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [GoogleStartResultDtoOutput] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<GoogleStartResultDtoOutput>> googleSignInControllerStart({ 
+    required GoogleStartDto googleStartDto,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/auth/google/start';
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+_bodyData=jsonEncode(googleStartDto);
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    GoogleStartResultDtoOutput? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<GoogleStartResultDtoOutput, GoogleStartResultDtoOutput>(rawData, 'GoogleStartResultDtoOutput', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<GoogleStartResultDtoOutput>(
       data: _responseData,
       headers: _response.headers,
       isRedirect: _response.isRedirect,

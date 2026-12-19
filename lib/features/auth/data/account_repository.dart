@@ -21,7 +21,8 @@ class InviteCheck {
   bool get isValid => problem == null;
 }
 
-/// Accounts: the first owner and invitations. Sign-in itself is in `core/auth`.
+/// Accounts: the first owner, invitations and the details a member gives after a first Google sign-in. Sign-in itself is
+/// in `core/auth`.
 class AccountRepository {
   AccountRepository(this._api);
 
@@ -64,6 +65,12 @@ class AccountRepository {
       guard(() async => authSessionFrom((await _auth.authControllerAcceptInvite(
         inviteAcceptDto: InviteAcceptDto(token: token, phone: phone),
       )).data!));
+
+  /// Saves the member's own name and phone. Returns them as the server stored them.
+  Future<({String name, String? phone})> completeProfile({required String staffId, required String name, required String phone}) => guard(() async {
+    final staff = (await _api.getStaffApi().staffControllerUpdate(id: staffId, updateStaffDto: UpdateStaffDto(name: name, phone: phone))).data!;
+    return (name: staff.name, phone: staff.phone);
+  });
 }
 
 final accountRepositoryProvider = Provider<AccountRepository>((ref) => AccountRepository(ref.watch(apiClientProvider).api));

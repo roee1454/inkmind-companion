@@ -7,12 +7,13 @@ import '../../settings/widgets/biometric_permission_card.dart' show biometricNam
 import '../../../core/auth/session_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../state/google_sign_in_form.dart';
 import '../state/login_form.dart';
 import '../widgets/auth_scaffold.dart';
 import '../widgets/mock_preset_picker.dart';
 import '../widgets/resend_code_button.dart';
 
-/// Two steps on one screen: the email, then the code that was mailed to it.
+/// Google first, then the device's passkey; the emailed code stays behind a link: the email, then the code.
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -27,6 +28,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   /// The address a code was sent to, and the wait before another; null while still on the email step.
   String? _sentTo;
   int _wait = 0;
+
+  /// Shows the email form instead of the Google and passkey buttons.
+  bool _useCode = false;
 
   @override
   void dispose() {
@@ -103,9 +107,55 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       );
     }
 
+    final google = ref.watch(googleSignInFormProvider);
+    final googleError = ref.watch(googleReturnErrorProvider);
+    final anyBusy = busy || google.submitting;
+    final banner = error?.message ?? google.error?.message ?? googleError;
+
+    void showCode(bool value) {
+      ref.read(googleReturnErrorProvider.notifier).show(null);
+      ref.invalidate(googleSignInFormProvider);
+      ref.invalidate(loginFormProvider);
+      setState(() => _useCode = value);
+    }
+
+    if (!_useCode) {
+      return AuthScaffold(
+        title: 'התחברות',
+        subtitle: 'ברוכים השבים. מתחברים עם חשבון Google של הסטודיו.',
+        fields: [
+          if (banner != null)
+            AppBanner(message: banner, tone: FeedbackTone.danger)
+          else if (expired)
+            const AppBanner(message: 'ההתחברות פגה. יש להתחבר מחדש.'),
+        ],
+        actions: [
+          GoogleSignInButton(
+            loading: google.submitting,
+            onPressed: anyBusy
+                ? null
+                : () {
+                    ref.read(googleReturnErrorProvider.notifier).show(null);
+                    ref.read(googleSignInFormProvider.notifier).signIn();
+                  },
+          ),
+          if (ref.watch(passkeySupportedProvider).value == true)
+            AppButton(
+              label: 'כניסה עם ${biometricName()}',
+              icon: AppIcons.fingerprint,
+              style: AppButtonStyle.secondary,
+              expand: true,
+              onPressed: anyBusy ? null : notifier.signInWithPasskey,
+            ),
+          AppButton(label: 'כניסה עם קוד במייל', style: AppButtonStyle.tertiary, expand: true, onPressed: anyBusy ? null : () => showCode(true)),
+          const MockPresetPicker(),
+        ],
+      );
+    }
+
     return AuthScaffold(
-      title: 'התחברות',
-      subtitle: 'ברוכים השבים. נשלח קוד חד-פעמי לאימייל שלכם.',
+      title: 'כניסה עם קוד',
+      subtitle: 'נשלח קוד חד-פעמי לאימייל שלכם.',
       fields: [
         if (error != null)
           AppBanner(message: error.message, tone: FeedbackTone.danger)
@@ -127,14 +177,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       ],
       actions: [
         AppButton(label: busy ? 'שולחים…' : 'שליחת קוד', expand: true, loading: busy, onPressed: busy ? null : _sendCode),
-        if (ref.watch(passkeySupportedProvider).value == true)
-          AppButton(
-            label: 'כניסה עם ${biometricName()}',
-            icon: AppIcons.fingerprint,
-            style: AppButtonStyle.tertiary,
-            expand: true,
-            onPressed: busy ? null : notifier.signInWithPasskey,
-          ),
+        AppButton(label: 'חזרה לכניסה עם Google', style: AppButtonStyle.tertiary, expand: true, onPressed: busy ? null : () => showCode(false)),
         const MockPresetPicker(),
       ],
     );

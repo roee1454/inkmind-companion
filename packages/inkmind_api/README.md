@@ -83,6 +83,8 @@ Class | Method | HTTP request | Description
 [*AuthApi*](doc/AuthApi.md) | [**authControllerRequestCode**](doc/AuthApi.md#authcontrollerrequestcode) | **POST** /v1/auth/code | Mail a sign-in code
 [*AuthApi*](doc/AuthApi.md) | [**authControllerVerifyCode**](doc/AuthApi.md#authcontrollerverifycode) | **POST** /v1/auth/code/verify | 
 [*AuthApi*](doc/AuthApi.md) | [**authControllerVerifyInvite**](doc/AuthApi.md#authcontrollerverifyinvite) | **POST** /v1/auth/invite/verify | 
+[*AuthApi*](doc/AuthApi.md) | [**googleSignInControllerExchange**](doc/AuthApi.md#googlesignincontrollerexchange) | **POST** /v1/auth/google/exchange | Trade the one-time code of a Google sign-in for a session
+[*AuthApi*](doc/AuthApi.md) | [**googleSignInControllerStart**](doc/AuthApi.md#googlesignincontrollerstart) | **POST** /v1/auth/google/start | Begin a Google sign-in
 [*AuthApi*](doc/AuthApi.md) | [**passkeysControllerList**](doc/AuthApi.md#passkeyscontrollerlist) | **GET** /v1/auth/passkeys | 
 [*AuthApi*](doc/AuthApi.md) | [**passkeysControllerLoginOptions**](doc/AuthApi.md#passkeyscontrollerloginoptions) | **POST** /v1/auth/passkeys/login/options | 
 [*AuthApi*](doc/AuthApi.md) | [**passkeysControllerLoginVerify**](doc/AuthApi.md#passkeyscontrollerloginverify) | **POST** /v1/auth/passkeys/login/verify | 
@@ -186,6 +188,7 @@ Class | Method | HTTP request | Description
 [*StaffApi*](doc/StaffApi.md) | [**staffControllerRemoveAvatar**](doc/StaffApi.md#staffcontrollerremoveavatar) | **DELETE** /v1/staff/{id}/avatar | 
 [*StaffApi*](doc/StaffApi.md) | [**staffControllerResendInvite**](doc/StaffApi.md#staffcontrollerresendinvite) | **POST** /v1/staff/{id}/invite | 
 [*StaffApi*](doc/StaffApi.md) | [**staffControllerSetAvatar**](doc/StaffApi.md#staffcontrollersetavatar) | **PUT** /v1/staff/{id}/avatar | 
+[*StaffApi*](doc/StaffApi.md) | [**staffControllerUnlinkGoogle**](doc/StaffApi.md#staffcontrollerunlinkgoogle) | **DELETE** /v1/staff/{id}/google-link | 
 [*StaffApi*](doc/StaffApi.md) | [**staffControllerUpdate**](doc/StaffApi.md#staffcontrollerupdate) | **PATCH** /v1/staff/{id} | 
 [*TimeBlocksApi*](doc/TimeBlocksApi.md) | [**timeBlocksControllerCreate**](doc/TimeBlocksApi.md#timeblockscontrollercreate) | **POST** /v1/time-blocks | Block an artist’s time (reserve duty, vacation, a meeting)
 [*TimeBlocksApi*](doc/TimeBlocksApi.md) | [**timeBlocksControllerList**](doc/TimeBlocksApi.md#timeblockscontrollerlist) | **GET** /v1/time-blocks | Blocked time, soonest first; filter by artist and by overlap with a range
@@ -285,6 +288,9 @@ Class | Method | HTTP request | Description
  - [FaqDtoOutput](doc/FaqDtoOutput.md)
  - [FaqInputDto](doc/FaqInputDto.md)
  - [GoogleConnectionDtoOutput](doc/GoogleConnectionDtoOutput.md)
+ - [GoogleExchangeDto](doc/GoogleExchangeDto.md)
+ - [GoogleStartDto](doc/GoogleStartDto.md)
+ - [GoogleStartResultDtoOutput](doc/GoogleStartResultDtoOutput.md)
  - [GoogleSyncResultDtoOutput](doc/GoogleSyncResultDtoOutput.md)
  - [HealthDtoOutput](doc/HealthDtoOutput.md)
  - [HolidayDtoOutput](doc/HolidayDtoOutput.md)
