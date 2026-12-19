@@ -111,6 +111,27 @@ class _TypeChips extends ConsumerWidget {
       counts[d.type] = (counts[d.type] ?? 0) + 1;
     }
     final set = ref.read(decisionTypeFilterProvider.notifier).set;
+    // On a computer the types are one dropdown, not a row of chips.
+    if (AppMotion.isWide(context)) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.xs),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: SizedBox(
+            width: 280,
+            child: AppDropdown<DecisionType>(
+              noneLabel: 'הכל ${all.length}',
+              value: selected,
+              options: [
+                for (final t in DecisionType.values)
+                  if ((counts[t] ?? 0) > 0 || t == selected) ('${t.chip} ${counts[t] ?? 0}', t),
+              ],
+              onChanged: set,
+            ),
+          ),
+        ),
+      );
+    }
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.xs),

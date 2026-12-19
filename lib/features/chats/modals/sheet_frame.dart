@@ -87,28 +87,3 @@ class SheetLabel extends StatelessWidget {
   );
 }
 
-/// A row of single-choice chips.
-class ChoiceChips<T> extends StatelessWidget {
-  const ChoiceChips({
-    super.key,
-    required this.options,
-    required this.value,
-    required this.onChanged,
-  });
-  final List<(String, T)> options;
-  final T value;
-  final ValueChanged<T> onChanged;
-  @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: Space.sm,
-    runSpacing: Space.sm,
-    children: [
-      for (final o in options)
-        AppChip(
-          label: o.$1,
-          selected: o.$2 == value,
-          onSelected: (_) => onChanged(o.$2),
-        ),
-    ],
-  );
-}

@@ -454,9 +454,7 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
         if (!_noCharge) ...[
           const SizedBox(height: Space.lg),
           const CalFieldLabel('איך שילמו עכשיו'),
-          Wrap(spacing: Space.sm, runSpacing: Space.sm, children: [
-            for (final m in methods) AppChip(label: m.$1, selected: m.$2 == _method, onSelected: (_) => setState(() => _method = m.$2)),
-          ]),
+          AppChoice<PayMethod?>(options: methods, value: _method, onChanged: (m) => setState(() => _method = m)),
         ],
         if (isProjectSession) ...[
           const SizedBox(height: Space.lg),
@@ -546,15 +544,22 @@ class ConflictNotice extends StatelessWidget {
 // ───────────── Move ─────────────
 
 class RescheduleSheet extends ConsumerStatefulWidget {
-  const RescheduleSheet({super.key, required this.id});
+  const RescheduleSheet({super.key, required this.id, this.day, this.minutes, this.staffId});
   final String id;
+
+  /// Where the appointment was dropped on the computer's grid: the sheet opens with that time chosen, to confirm.
+  final DateTime? day;
+  final int? minutes;
+
+  /// Dropped in another artist's column: the appointment moves to that artist.
+  final String? staffId;
   @override
   ConsumerState<RescheduleSheet> createState() => _RescheduleState();
 }
 
 class _RescheduleState extends ConsumerState<RescheduleSheet> {
-  DateTime? _day;
-  int? _minutes;
+  late DateTime? _day = widget.day == null ? null : dateOnly(widget.day!);
+  late int? _minutes = widget.minutes;
   bool _allow = false, _busy = false;
   String? _problem;
 
@@ -564,7 +569,10 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
     if (a == null) return const CalSheetFrame(title: 'העברת מועד', body: Text('התור לא נמצא.'));
     final data = ref.watch(calendarDataProvider).value;
     final day = _day ?? a.day;
-    final conflict = data == null || _minutes == null || a.staffId == null ? null : conflictReason(data, day, a.staffId!, _minutes!, a.minutes, ignoreId: a.id);
+    final staffId = widget.staffId ?? a.staffId;
+    final newArtist = widget.staffId != null && widget.staffId != a.staffId;
+    final artist = newArtist ? (data?.staffById(widget.staffId!)?.firstName ?? a.artist) : a.artist;
+    final conflict = data == null || _minutes == null || staffId == null ? null : conflictReason(data, day, staffId, _minutes!, a.minutes, ignoreId: a.id);
     final chosen = _minutes == null ? null : '${shortDate(day)}, ${minutesToHhmm(_minutes!)}';
 
     Future<void> submit() async {
@@ -574,7 +582,7 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
       });
       try {
         final start = DateTime(day.year, day.month, day.day, _minutes! ~/ 60, _minutes! % 60);
-        await _ctl(ref).reschedule(a, start, allowException: conflict != null && _allow);
+        await _ctl(ref).reschedule(a, start, staffId: newArtist ? staffId : null, allowException: conflict != null && _allow);
         if (mounted) {
           AppToast.show(context, 'התור הועבר ל-${hhmm(start)}');
           Navigator.pop(context);
@@ -592,6 +600,7 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
         CalKeyValueCard(rows: [
           KeyValueRow(label: 'לקוח', value: a.clientName),
           KeyValueRow(label: 'מועד נוכחי', value: '${shortDate(a.day)}, ${a.startText}'),
+          if (newArtist) KeyValueRow(label: 'מקעקע/ת', value: '${a.artist} ← $artist'),
         ]),
         const SizedBox(height: Space.lg),
         AppSelectField(
@@ -604,8 +613,8 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
           },
         ),
         const SizedBox(height: Space.lg),
-        CalFieldLabel('שעות פנויות אצל ${a.artist}'),
-        SlotPicker(day: day, staffId: a.staffId, minutes: a.minutes, ignoreId: a.id, selected: _minutes, onChanged: (m) => setState(() => _minutes = m)),
+        CalFieldLabel('שעות פנויות אצל $artist'),
+        SlotPicker(day: day, staffId: staffId, minutes: a.minutes, ignoreId: a.id, selected: _minutes, onChanged: (m) => setState(() => _minutes = m)),
         ConflictNotice(reason: conflict, allow: _allow, onAllow: (v) => setState(() => _allow = v)),
         if (_problem != null) ...[const SizedBox(height: Space.md), AppBanner(message: _problem!, tone: FeedbackTone.danger)],
       ]),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_avatar.dart';
+import 'app_menu.dart';
 import 'pressable.dart';
 
 /// One block in a [TimeGrid] column. Times are minutes from midnight.
@@ -18,6 +19,8 @@ class TimeGridEvent {
     this.blocked = false,
     this.tooltip,
     this.onTap,
+    this.onMove,
+    this.menu = const [],
   });
 
   final int start;
@@ -37,6 +40,13 @@ class TimeGridEvent {
   /// Shown on hover with a mouse; defaults to the title and subtitle.
   final String? tooltip;
   final VoidCallback? onTap;
+
+  /// Set when the block can be dragged with the mouse to another time or column: called once on drop with the column it
+  /// landed in and its new start (snapped to [TimeGrid.snapMinutes]). The caller confirms before changing anything.
+  final void Function(int column, int start)? onMove;
+
+  /// A right click opens these (see [AppContextMenu]).
+  final List<AppMenuEntry> menu;
 }
 
 /// One column of a [TimeGrid], usually a day.
@@ -98,12 +108,72 @@ class TimeGrid extends StatefulWidget {
   static const double gutter = 56;
   static const double headerHeight = 60;
 
+  /// A dragged block moves in steps of this many minutes.
+  static const int snapMinutes = 15;
+
   @override
   State<TimeGrid> createState() => _TimeGridState();
 }
 
+/// A block being dragged: where it came from, where it would land.
+class _Drag {
+  _Drag(this.event, this.from, this.grab) : column = from, start = event.start;
+  final TimeGridEvent event;
+  final int from;
+
+  /// Minutes between the block's start and the point it was picked up at.
+  final int grab;
+  int column;
+  int start;
+}
+
 class _TimeGridState extends State<TimeGrid> {
   final _scroll = ScrollController();
+  final _columnKeys = <GlobalKey>[];
+  double _hourHeight = 52;
+  _Drag? _drag;
+
+  /// The column under a point on screen, and the minute of day at its height.
+  (int, int)? _hit(Offset global) {
+    for (var i = 0; i < _columnKeys.length; i++) {
+      final box = _columnKeys[i].currentContext?.findRenderObject();
+      if (box is! RenderBox || !box.hasSize) continue;
+      final local = box.globalToLocal(global);
+      if (local.dx >= 0 && local.dx <= box.size.width) {
+        return (i, widget.startHour * 60 + (local.dy / _hourHeight * 60).round());
+      }
+    }
+    return null;
+  }
+
+  void _dragStart(TimeGridEvent e, int column, Offset global) {
+    final hit = _hit(global);
+    setState(() => _drag = _Drag(e, column, hit == null ? 0 : hit.$2 - e.start));
+  }
+
+  void _dragUpdate(Offset global) {
+    final d = _drag, hit = _hit(global);
+    if (d == null || hit == null) return;
+    final length = d.event.end - d.event.start;
+    const step = TimeGrid.snapMinutes;
+    final top = widget.startHour * 60, bottom = widget.endHour * 60;
+    final start = (((hit.$2 - d.grab) / step).round() * step).clamp(top, math.max(top, bottom - length)).toInt();
+    // A closed column (a closed day, an artist who is off) takes nothing.
+    final column = widget.columns[hit.$1].closedLabel == null ? hit.$1 : d.column;
+    if (column != d.column || start != d.start) {
+      setState(() {
+        d.column = column;
+        d.start = start;
+      });
+    }
+  }
+
+  void _dragEnd() {
+    final d = _drag;
+    setState(() => _drag = null);
+    if (d == null || (d.column == d.from && d.start == d.event.start)) return;
+    d.event.onMove?.call(d.column, d.start);
+  }
 
   @override
   void dispose() {
@@ -138,6 +208,10 @@ class _TimeGridState extends State<TimeGrid> {
             child: LayoutBuilder(
               builder: (context, box) {
                 final hourHeight = math.max(widget.minHourHeight, box.maxHeight / hours);
+                _hourHeight = hourHeight;
+                while (_columnKeys.length < widget.columns.length) {
+                  _columnKeys.add(GlobalKey());
+                }
                 final height = hourHeight * hours;
                 return Scrollbar(
                   controller: _scroll,
@@ -155,7 +229,13 @@ class _TimeGridState extends State<TimeGrid> {
                           for (var i = 0; i < widget.columns.length; i++)
                             Expanded(
                               child: _DayColumn(
+                                key: _columnKeys[i],
                                 column: widget.columns[i],
+                                drag: _drag,
+                                onDragStart: (e, global) => _dragStart(e, i, global),
+                                onDragUpdate: _dragUpdate,
+                                onDragEnd: _dragEnd,
+                                ghost: _drag != null && _drag!.column == i ? _drag : null,
                                 startHour: widget.startHour,
                                 hours: hours,
                                 hourHeight: hourHeight,
@@ -313,7 +393,13 @@ List<LanePlacement> layoutLanes(List<TimeGridEvent> events) {
 
 class _DayColumn extends StatelessWidget {
   const _DayColumn({
+    super.key,
     required this.column,
+    this.drag,
+    this.ghost,
+    this.onDragStart,
+    this.onDragUpdate,
+    this.onDragEnd,
     required this.startHour,
     required this.hours,
     required this.hourHeight,
@@ -323,6 +409,13 @@ class _DayColumn extends StatelessWidget {
 
   final TimeGridColumn column;
   final bool nowDot;
+
+  /// The block being dragged anywhere in the grid (drawn faded where it was), and the drag when it would land here.
+  final _Drag? drag;
+  final _Drag? ghost;
+  final void Function(TimeGridEvent e, Offset global)? onDragStart;
+  final ValueChanged<Offset>? onDragUpdate;
+  final VoidCallback? onDragEnd;
   final int startHour;
   final int hours;
   final double hourHeight;
@@ -374,7 +467,15 @@ class _DayColumn extends StatelessWidget {
                   height: math.max(18, _y(math.min(p.e.end, bottom)) - _y(math.max(p.e.start, top)) - 2),
                   start: 3 + (w - 6) / p.lanes * p.lane,
                   width: (w - 6) / p.lanes - (p.lanes > 1 ? 2 : 0),
-                  child: _EventBlock(p.e),
+                  child: _movable(p.e, AppContextMenu(entries: p.e.menu, child: Opacity(opacity: identical(drag?.event, p.e) ? 0.35 : 1, child: _EventBlock(p.e)))),
+                ),
+              if (ghost != null)
+                PositionedDirectional(
+                  top: _y(ghost!.start) + 1,
+                  height: math.max(18, _y(ghost!.start + ghost!.event.end - ghost!.event.start) - _y(ghost!.start) - 2),
+                  start: 3,
+                  end: 3,
+                  child: IgnorePointer(child: _Ghost(ghost!)),
                 ),
               if (nowMinutes != null && nowMinutes! >= top && nowMinutes! <= bottom)
                 PositionedDirectional(
@@ -403,6 +504,49 @@ class _DayColumn extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+extension on _DayColumn {
+  /// A block that can move follows the mouse while dragged; the grid draws where it would land.
+  Widget _movable(TimeGridEvent e, Widget child) {
+    if (e.onMove == null || onDragStart == null) return child;
+    return MouseRegion(
+      cursor: drag == null ? SystemMouseCursors.grab : SystemMouseCursors.grabbing,
+      child: GestureDetector(
+        onPanStart: (d) => onDragStart!(e, d.globalPosition),
+        onPanUpdate: (d) => onDragUpdate?.call(d.globalPosition),
+        onPanEnd: (_) => onDragEnd?.call(),
+        onPanCancel: () => onDragEnd?.call(),
+        child: child,
+      ),
+    );
+  }
+}
+
+/// Where a dragged block would land: its outline and the new time.
+class _Ghost extends StatelessWidget {
+  const _Ghost(this.drag);
+  final _Drag drag;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    String hhmm(int m) => '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
+    final end = drag.start + drag.event.end - drag.event.start;
+    return CustomPaint(
+      foregroundPainter: _DashedBorder(color: c.actionPrimary, radius: Radii.xs),
+      child: Container(
+        decoration: BoxDecoration(color: c.bgAccentSubtle.withValues(alpha: 0.85), borderRadius: Radii.circular(Radii.xs)),
+        padding: const EdgeInsetsDirectional.fromSTEB(6, 3, 4, 3),
+        alignment: AlignmentDirectional.topStart,
+        child: Text(
+          '\u2066${hhmm(drag.start)}–${hhmm(end)}\u2069',
+          maxLines: 1,
+          style: AppText.labelSmall.copyWith(color: c.textBrand),
+        ),
+      ),
     );
   }
 }

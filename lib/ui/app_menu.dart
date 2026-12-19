@@ -1,8 +1,11 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show BrowserContextMenu, Clipboard, ClipboardData;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_button.dart';
 import 'app_icons.dart';
+import 'app_feedback.dart';
 import 'app_overlays.dart';
 import 'pressable.dart';
 
@@ -116,54 +119,105 @@ class _AppMenuButtonState extends State<AppMenuButton> {
   }
 
   static const double _gap = Space.xs;
-  static const double _minItemWidth = 208;
+
+  @override
+  Widget build(BuildContext context) => MenuAnchor(
+    controller: _controller,
+    alignmentOffset: const Offset(0, _gap),
+    style: _menuStyle(context.colors),
+    menuChildren: _menuItems(context.colors, widget.entries, _controller),
+    builder: (context, controller, _) => widget.builder(context, _toggle),
+  );
+}
+
+/// The look of every menu: a white panel with a soft shadow and a hairline border, under its trigger or at the pointer.
+MenuStyle _menuStyle(AppColors c) => MenuStyle(
+    backgroundColor: WidgetStatePropertyAll(c.bgSurface),
+    surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
+    elevation: const WidgetStatePropertyAll(8),
+    shadowColor: WidgetStatePropertyAll(
+      const Color(0xFF0A1F4D).withValues(alpha: 0.18),
+    ),
+    padding: const WidgetStatePropertyAll(EdgeInsets.all(Space.sm)),
+    // Under the trigger, hanging from its start edge (not beside it).
+    alignment: AlignmentDirectional.bottomStart,
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(
+        borderRadius: Radii.circular(Radii.md),
+        side: BorderSide(color: c.borderDefault),
+      ),
+    ),
+  );
+
+/// The least width of a menu panel.
+const double _menuMinItemWidth = 208;
+
+/// One row per entry, a divider before the destructive ones; a tap closes the menu and runs the entry.
+List<Widget> _menuItems(AppColors c, List<AppMenuEntry> entries, MenuController controller) => [
+    for (var i = 0; i < entries.length; i++) ...[
+      if (entries[i].danger && i > 0)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.xs),
+          child: Container(height: 1, color: c.borderDefault),
+        ),
+      // The panel is as wide as its widest entry; this is the least width it gets. (`MenuStyle.minimumSize` does not size the
+      // panel itself, it leaves a gap on one side that throws off its alignment with the trigger.)
+      ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: _menuMinItemWidth),
+        child: AppMenuItem(
+          entry: entries[i],
+          onTap: () {
+            controller.close();
+            entries[i].onSelected();
+          },
+        ),
+      ),
+    ],
+  ];
+
+/// Copies [text] and says so. For "copy phone" in a menu.
+Future<void> copyText(BuildContext context, String text, {String done = 'הועתק'}) async {
+  await Clipboard.setData(ClipboardData(text: text));
+  if (context.mounted) AppToast.show(context, done);
+}
+
+/// On a computer, a right click on [child] opens [entries] at the pointer, the way a desktop app does (and the browser's
+/// own menu stays away while the pointer is over it). On a phone, or with no entries, it is just [child].
+class AppContextMenu extends StatefulWidget {
+  const AppContextMenu({super.key, required this.entries, required this.child});
+
+  final List<AppMenuEntry> entries;
+  final Widget child;
+
+  @override
+  State<AppContextMenu> createState() => _AppContextMenuState();
+}
+
+class _AppContextMenuState extends State<AppContextMenu> {
+  final MenuController _controller = MenuController();
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    return MenuAnchor(
-      controller: _controller,
-      alignmentOffset: const Offset(0, _gap),
-      style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(c.bgSurface),
-        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-        elevation: const WidgetStatePropertyAll(8),
-        shadowColor: WidgetStatePropertyAll(
-          const Color(0xFF0A1F4D).withValues(alpha: 0.18),
-        ),
-        padding: const WidgetStatePropertyAll(EdgeInsets.all(Space.sm)),
-        // Under the trigger, hanging from its start edge (not beside it).
-        alignment: AlignmentDirectional.bottomStart,
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: Radii.circular(Radii.md),
-            side: BorderSide(color: c.borderDefault),
-          ),
+    if (widget.entries.isEmpty || !AppMotion.isWide(context)) return widget.child;
+    return MouseRegion(
+      onEnter: (_) => _browserMenu(false),
+      onExit: (_) => _browserMenu(true),
+      child: MenuAnchor(
+        controller: _controller,
+        style: _menuStyle(context.colors),
+        menuChildren: _menuItems(context.colors, widget.entries, _controller),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onSecondaryTapUp: (d) => _controller.open(position: d.localPosition),
+          child: widget.child,
         ),
       ),
-      menuChildren: [
-        for (var i = 0; i < widget.entries.length; i++) ...[
-          if (widget.entries[i].danger && i > 0)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: Space.xs),
-              child: Container(height: 1, color: c.borderDefault),
-            ),
-          // The panel is as wide as its widest entry; this is the least width it gets. (`MenuStyle.minimumSize` does not size the
-          // panel itself, it leaves a gap on one side that throws off its alignment with the trigger.)
-          ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: _minItemWidth),
-            child: AppMenuItem(
-              entry: widget.entries[i],
-              onTap: () {
-                _controller.close();
-                widget.entries[i].onSelected();
-              },
-            ),
-          ),
-        ],
-      ],
-      builder: (context, controller, _) => widget.builder(context, _toggle),
     );
+  }
+
+  static void _browserMenu(bool on) {
+    if (!kIsWeb) return;
+    on ? BrowserContextMenu.enableContextMenu() : BrowserContextMenu.disableContextMenu();
   }
 }
 
@@ -277,24 +331,28 @@ class AppMenuPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desktop = AppMotion.isWide(context);
     return AppMenuButton(
       entries: entries,
       builder: (context, toggle) => Pressable(
         onTap: toggle,
-        borderRadius: Radii.full,
+        borderRadius: desktop ? Radii.sm : Radii.full,
         semanticLabel: semanticLabel,
+        // On a computer no chips: the same choice is a plain dropdown button, square-cornered and outlined like a field.
         builder: (_, _) => Container(
           height: 34,
           padding: const EdgeInsetsDirectional.only(start: Space.md, end: Space.sm),
-          decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.full)),
+          decoration: desktop
+              ? BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.sm), border: Border.all(color: c.borderStrong))
+              : BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.full)),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Flexible(
-                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textBrand)),
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: desktop ? c.textPrimary : c.textBrand)),
               ),
               const SizedBox(width: 2),
-              Icon(AppIcons.chevronDown, size: 18, color: c.textBrand),
+              Icon(AppIcons.chevronDown, size: 18, color: desktop ? c.iconSecondary : c.textBrand),
             ],
           ),
         ),

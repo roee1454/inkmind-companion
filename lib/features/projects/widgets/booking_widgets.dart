@@ -195,10 +195,10 @@ class _ChooserState extends ConsumerState<SessionSlotChooser> {
         const SizedBox(height: Space.xs),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: AppChip(
+          child: AppOptionToggle(
             label: 'מועד אחר',
             selected: _other,
-            onSelected: (v) => _update(() => _other = v),
+            onChanged: (v) => _update(() => _other = v),
           ),
         ),
         if (_other) ...[

@@ -395,9 +395,11 @@ class AmountChip extends StatelessWidget {
     final c = context.colors;
     final fg = selected ? c.textOnPrimary : c.textPrimary;
     final symbolColor = selected ? c.textOnPrimary : c.textSecondary;
+    // A pill on a phone; on a computer (no chips there) a square-cornered button like the time slots.
+    final radius = AppMotion.isWide(context) ? Radii.md : Radii.full;
     return Pressable(
       onTap: onTap,
-      borderRadius: Radii.full,
+      borderRadius: radius,
       semanticLabel: '${formatAmount(amount)} ₪',
       builder: (_, pressed) => AnimatedContainer(
         duration: const Duration(milliseconds: 120),
@@ -405,7 +407,7 @@ class AmountChip extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: selected ? (pressed ? c.actionPrimaryPressed : c.actionPrimary) : (pressed ? c.bgSubtle : c.bgSurface),
-          borderRadius: Radii.circular(Radii.full),
+          borderRadius: Radii.circular(radius),
           border: selected ? null : Border.all(color: c.borderStrong),
         ),
         child: Row(

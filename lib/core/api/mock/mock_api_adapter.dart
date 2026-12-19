@@ -177,6 +177,7 @@ class MockApiAdapter implements HttpClientAdapter {
   }
 
   Future<Object?> _handle(String name, Object? template, Map<String, dynamic> b, Map<String, String> params) async {
+    if (name == 'waitlist.list') return _fresh('conversations/waitlist.json');
     if (name.startsWith('customers.')) {
       try {
         return await _customersMock.handle(name, b, params);

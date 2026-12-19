@@ -121,17 +121,22 @@ class _CustomerFormSheetState extends ConsumerState<CustomerFormSheet> {
           ),
           const SizedBox(height: Space.lg),
           const SheetLabel('מקור'),
-          Wrap(
-            spacing: Space.sm,
-            runSpacing: Space.sm,
-            children: [
-              for (final s in sources)
-                AppChip(
-                  label: s.$2,
-                  selected: _source.toLowerCase() == s.$1.toLowerCase(),
-                  onSelected: _saving ? null : (_) => setState(() => _source = _source.toLowerCase() == s.$1.toLowerCase() ? '' : s.$1),
-                ),
-            ],
+          AppChoice<String>(
+            options: [for (final s in sources) (s.$2, s.$1.toLowerCase())],
+            value: _source.isEmpty ? null : _source.toLowerCase(),
+            noneLabel: 'לא ידוע',
+            hint: 'מאיפה הגיע הלקוח',
+            onChanged: _saving
+                ? null
+                : (v) => setState(() {
+                    if (v == null) {
+                      _source = '';
+                      return;
+                    }
+                    for (final s in sources) {
+                      if (s.$1.toLowerCase() == v) _source = s.$1;
+                    }
+                  }),
           ),
           const SizedBox(height: Space.lg),
           Container(

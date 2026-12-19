@@ -221,13 +221,14 @@ class _NewState extends ConsumerState<NewAppointmentSheet> {
         ),
         const SizedBox(height: Space.lg),
         const CalFieldLabel('משך'),
-        Wrap(spacing: Space.sm, runSpacing: Space.sm, children: [
-          for (final m in _durations)
-            AppChip(label: duration(m), selected: m == _length, onSelected: (_) => setState(() {
-              _length = m;
-              _minutes = null;
-            })),
-        ]),
+        AppChoice<int>(
+          options: [for (final m in _durations) (duration(m), m)],
+          value: _length,
+          onChanged: (m) => setState(() {
+            _length = m ?? _length;
+            _minutes = null;
+          }),
+        ),
       ],
       _Step.time => [
         SlotPicker(day: _day, staffId: _staffId, minutes: _length, selected: _minutes, onChanged: (m) => setState(() => _minutes = m)),

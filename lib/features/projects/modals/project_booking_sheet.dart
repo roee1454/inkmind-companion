@@ -326,17 +326,10 @@ class _FollowUpState extends ConsumerState<SessionClosedFollowUp> {
           ),
           const SizedBox(height: Space.md),
           const CalFieldLabel('בעוד בערך'),
-          Wrap(
-            spacing: Space.sm,
-            runSpacing: Space.sm,
-            children: [
-              for (final i in _intervals)
-                AppChip(
-                  label: i.$2,
-                  selected: i.$1 == _days,
-                  onSelected: (_) => setState(() => _days = i.$1),
-                ),
-            ],
+          AppChoice<int>(
+            options: [for (final i in _intervals) (i.$2, i.$1)],
+            value: _days,
+            onChanged: (d) => setState(() => _days = d ?? _days),
           ),
           const SizedBox(height: Space.lg),
           if (b != null)

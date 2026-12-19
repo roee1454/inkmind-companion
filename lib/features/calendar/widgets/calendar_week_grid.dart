@@ -8,6 +8,10 @@ import '../../projects/state/projects_state.dart' show projectTitlesProvider;
 import '../data/calendar_models.dart';
 import '../logic/calendar_format.dart';
 
+/// An appointment dropped somewhere else on a grid: its new day and start (minutes from midnight), and its new artist when
+/// it moved to another artist's column.
+typedef CalMove = void Function(Appointment a, DateTime day, int minutes, String? staffId);
+
 /// The week on an hour grid, for computers: Sunday at the start edge (right), a column per day, each appointment placed by
 /// its time in its artist's colour (dashed while it waits for approval), time blocks in grey, closed days shaded and a line
 /// at the current time. Cancelled appointments and no-shows are left out.
@@ -22,6 +26,8 @@ class CalWeekGrid extends ConsumerWidget {
     required this.onBlock,
     required this.onDay,
     required this.onNew,
+    this.onMove,
+    this.menuFor,
   });
 
   final CalendarData data;
@@ -36,6 +42,12 @@ class CalWeekGrid extends ConsumerWidget {
 
   /// Empty time in a day: book there.
   final ValueChanged<DateTime> onNew;
+
+  /// An open appointment dragged to another day or time ([staffId] is null: same artist). The caller confirms it.
+  final CalMove? onMove;
+
+  /// What a right click on an appointment offers.
+  final List<AppMenuEntry> Function(Appointment a)? menuFor;
 
   static bool shown(Appointment a) => a.status != ApptStatus.cancelled && a.status != ApptStatus.noShow;
 
@@ -95,6 +107,8 @@ class CalWeekGrid extends ConsumerWidget {
                 if (a.status == ApptStatus.pending) 'ממתין לאישור',
               ].join('\n'),
               onTap: () => onAppt(a),
+              onMove: onMove == null || !a.isOpen ? null : (column, start) => onMove!(a, addDays(weekStart(weekOf), column), start, null),
+              menu: menuFor?.call(a) ?? const [],
             ),
           );
         } else {
@@ -147,6 +161,8 @@ class CalDayGrid extends ConsumerWidget {
     required this.onAppt,
     required this.onBlock,
     required this.onNew,
+    this.onMove,
+    this.menuFor,
   });
 
   final CalendarData data;
@@ -158,6 +174,12 @@ class CalDayGrid extends ConsumerWidget {
 
   /// Empty time in an artist's column: book with that artist.
   final ValueChanged<String?> onNew;
+
+  /// An open appointment dragged to another time or another artist's column. The caller confirms it.
+  final CalMove? onMove;
+
+  /// What a right click on an appointment offers.
+  final List<AppMenuEntry> Function(Appointment a)? menuFor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -184,6 +206,9 @@ class CalDayGrid extends ConsumerWidget {
         tentative: a.status == ApptStatus.pending,
         tooltip: [a.forWhom, a.plainRange, ?project, if (a.status == ApptStatus.pending) 'ממתין לאישור'].join('\n'),
         onTap: () => onAppt(a),
+        // A column is an artist: dropped in another one, the appointment moves to that artist ("ללא אמן" keeps its own).
+        onMove: onMove == null || !a.isOpen ? null : (column, start) => onMove!(a, day, start, column < staff.length ? staff[column].id : null),
+        menu: menuFor?.call(a) ?? const [],
       );
     }
 
