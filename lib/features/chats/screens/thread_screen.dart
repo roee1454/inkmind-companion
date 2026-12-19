@@ -22,8 +22,11 @@ import '../widgets/thread_composer.dart';
 
 /// One conversation: header, messages, the "what needs you" card and the composer.
 class ThreadScreen extends ConsumerWidget {
-  const ThreadScreen({super.key, required this.chatId});
+  const ThreadScreen({super.key, required this.chatId, this.embedded = false});
   final String chatId;
+
+  /// Beside the inbox on a computer: fills its column and has no back.
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -51,12 +54,12 @@ class ThreadScreen extends ConsumerWidget {
         bottom: false,
         child: Center(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
+            constraints: BoxConstraints(maxWidth: embedded ? double.infinity : 760),
             child: async.when(
               loading: () => const Center(child: AppSpinner()),
               error: (e, _) => Column(
                 children: [
-                  Align(
+                  if (!embedded) Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Padding(
                       padding: const EdgeInsets.all(Space.sm),
@@ -80,7 +83,7 @@ class ThreadScreen extends ConsumerWidget {
                   ),
                 ],
               ),
-              data: (s) => _Body(chatId: chatId, state: s),
+              data: (s) => _Body(chatId: chatId, state: s, embedded: embedded),
             ),
           ),
         ),
@@ -90,9 +93,10 @@ class ThreadScreen extends ConsumerWidget {
 }
 
 class _Body extends ConsumerWidget {
-  const _Body({required this.chatId, required this.state});
+  const _Body({required this.chatId, required this.state, required this.embedded});
   final String chatId;
   final ThreadState state;
+  final bool embedded;
 
   Future<void> _onAction(
     BuildContext context,
@@ -165,7 +169,7 @@ class _Body extends ConsumerWidget {
           chat: state.chat,
           statusLabel: view.statusLabel,
           tone: view.tone,
-          onBack: () => goBack(context, fallback: Paths.chats),
+          onBack: embedded ? null : () => goBack(context, fallback: Paths.chats),
           onMore: () =>
               showThreadOverflow(context, ref, thread: state, admin: admin),
         ),

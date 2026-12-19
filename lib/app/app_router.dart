@@ -30,6 +30,7 @@ import '../features/shell/widgets/destination_page.dart';
 import '../features/team/screens/team_screen.dart';
 import '../playground/playground_screen.dart';
 import '../core/routing/app_facts.dart';
+import '../theme/app_motion.dart';
 import 'splash_screen.dart';
 import 'theme_mode.dart';
 
@@ -123,8 +124,14 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
           GoRoute(
             path: ':id',
             parentNavigatorKey: rootKey,
-            builder: (_, state) =>
-                ThreadScreen(chatId: state.pathParameters['id']!),
+            // A phone opens the conversation as its own page. A computer shows it in the conversations workspace,
+            // beside the list: one page for every conversation (same key), so picking another swaps it in place.
+            pageBuilder: (context, state) {
+              final id = state.pathParameters['id']!;
+              return AppMotion.isWide(context)
+                  ? NoTransitionPage(key: const ValueKey('chats-workspace'), child: InboxScreen(selectedId: id))
+                  : MaterialPage(key: state.pageKey, child: ThreadScreen(chatId: id));
+            },
           ),
         ]
       : d.path == Paths.customers

@@ -41,4 +41,7 @@ abstract final class Strokes {
 abstract final class Breakpoints {
   static const double tablet = 600;
   static const double desktop = 1024;
+
+  /// A large computer screen: room for a third column (the conversation's project beside the chat).
+  static const double wide = 1280;
 }

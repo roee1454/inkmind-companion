@@ -10,23 +10,44 @@ import '../../bot_cards/widgets/decisions_strip.dart';
 import '../../onboarding/widgets/setup_banner.dart';
 import '../modals/chat_modals.dart';
 import '../state/chats_state.dart';
+import '../widgets/chat_context_panel.dart';
 import '../widgets/chat_widgets.dart';
+import 'thread_screen.dart';
 
 /// The conversations inbox: search, filter chips and the list, with loading, empty, error and offline states.
+///
+/// On a computer it is the conversations workspace: the list, the open conversation beside it ([selectedId], from the
+/// address `/chats/<id>`) and, on a large screen, the customer's projects and money in a third column.
 class InboxScreen extends ConsumerStatefulWidget {
-  const InboxScreen({super.key});
+  const InboxScreen({super.key, this.selectedId});
+
+  /// The conversation open beside the list on a computer; null shows a prompt to pick one.
+  final String? selectedId;
   @override
   ConsumerState<InboxScreen> createState() => _InboxScreenState();
 }
 
 class _InboxScreenState extends ConsumerState<InboxScreen> {
+  /// Where the list was scrolled to. On a computer opening a conversation moves to another copy of this screen (the
+  /// page of `/chats/<id>`), which starts where the last one was, so the list does not jump to the top under the click.
+  static double _lastOffset = 0;
+
   final _search = TextEditingController();
+  late final _scroll = ScrollController(initialScrollOffset: _lastOffset)..addListener(_remember);
+
+  void _remember() => _lastOffset = _scroll.offset;
 
   @override
   void dispose() {
+    _scroll.dispose();
     _search.dispose();
     super.dispose();
   }
+
+  bool get _desktop => MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
+
+  /// A phone opens the conversation as a page; a computer opens it beside the list, in place of the one open now.
+  void _open(String id) => _desktop ? context.go('/chats/$id') : context.push('/chats/$id');
 
   Future<void> _newConversation() async {
     final id = await showNewConversationSheet(context);
@@ -36,12 +57,12 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final list = ref.watch(chatListProvider);
+    final chats = ref.watch(chatListProvider);
     final visible = ref.watch(visibleChatsProvider);
     final filter = ref.watch(chatFilterProvider);
     final query = ref.watch(chatQueryProvider);
     final withCards = ref.watch(chatsWithCardsProvider);
-    final offline = list.value?.offline ?? false;
+    final offline = chats.value?.offline ?? false;
     // The live stream is down for a few seconds: what is shown may be behind.
     final reconnecting = ref.watch(liveDownProvider);
     final noticeText = offline
@@ -52,15 +73,15 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final now = DateTime.now();
 
     Widget body;
-    if (list.isLoading && list.value == null) {
+    if (chats.isLoading && chats.value == null) {
       body = ListView(
         physics: const NeverScrollableScrollPhysics(),
         children: [for (var i = 0; i < 7; i++) const ListRowSkeleton()],
       );
-    } else if (list.hasError && list.value == null) {
+    } else if (chats.hasError && chats.value == null) {
       final network =
-          list.error is AppError &&
-          (list.error as AppError).code == AppError.network.code;
+          chats.error is AppError &&
+          (chats.error as AppError).code == AppError.network.code;
       body = Center(
         child: AppEmptyState(
           icon: AppIcons.alertCircle,
@@ -109,6 +130,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       body = RefreshIndicator(
         onRefresh: ref.read(chatListProvider.notifier).refresh,
         child: ListView.builder(
+          controller: _scroll,
           physics: const AlwaysScrollableScrollPhysics(),
           // The decisions strip is the first item, so it scrolls away with the conversations.
           itemCount: visible.length + 1,
@@ -118,13 +140,14 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                   chat: visible[i - 1],
                   now: now,
                   cardWaiting: hasCard(withCards, visible[i - 1]),
-                  onTap: () => context.push('/chats/${visible[i - 1].id}'),
+                  selected: visible[i - 1].id == widget.selectedId,
+                  onTap: () => _open(visible[i - 1].id),
                 ),
         ),
       );
     }
 
-    return Scaffold(
+    final list = Scaffold(
       backgroundColor: c.bgCanvas,
       body: Column(
         children: [
@@ -178,5 +201,32 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         ],
       ),
     );
+    if (!_desktop) return list;
+    final id = widget.selectedId;
+    final roomy = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
+    Widget divider() => Container(width: 1, color: c.borderDefault);
+    return Row(
+      children: [
+        SizedBox(width: _listWidth, child: list),
+        divider(),
+        Expanded(
+          child: id == null
+              ? Scaffold(
+                  backgroundColor: c.bgCanvas,
+                  body: const Center(
+                    child: AppEmptyState(
+                      icon: AppIcons.chat,
+                      title: 'בחרו שיחה',
+                      description: 'השיחה תיפתח כאן, ולידה הפרויקטים והכסף של הלקוח.',
+                    ),
+                  ),
+                )
+              : ThreadScreen(key: ValueKey(id), chatId: id, embedded: true),
+        ),
+        if (id != null && roomy) ...[divider(), ChatContextPanel(key: ValueKey('context-$id'), chatId: id)],
+      ],
+    );
   }
+
+  static const _listWidth = 380.0;
 }
