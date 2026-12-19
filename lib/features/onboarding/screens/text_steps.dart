@@ -1,13 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:material_ui/material_ui.dart' show TextInputAction, TextInputType;
+import 'package:material_ui/material_ui.dart' show AutofillHints, TextInputAction, TextInputType;
 
 import '../../../ui/ui.dart';
 import '../state/wizard_controller.dart';
 import '../widgets/wizard_scaffold.dart';
 import 'onboarding_screen.dart';
 
-/// A step that is one text field: the shared shape of the studio name, phone and portfolio steps.
+/// A step that is one text field: the portfolio step.
 class _OneFieldStep extends ConsumerStatefulWidget {
   const _OneFieldStep({
     required this.title,
@@ -88,41 +88,72 @@ class _OneFieldStepState extends ConsumerState<_OneFieldStep> {
   }
 }
 
-class StudioNameStep extends StatelessWidget {
-  const StudioNameStep({super.key});
+/// The member's full name and phone, both required. An invitee sees the name the admin typed; nothing comes from Google.
+class DetailsStep extends ConsumerStatefulWidget {
+  const DetailsStep({super.key});
 
   @override
-  Widget build(BuildContext context) => _OneFieldStep(
-    title: 'שם הסטודיו',
-    subtitle: 'כך הסטודיו יופיע ללקוחות ובמסמכים.',
-    label: 'שם הסטודיו',
-    hint: 'סטודיו דנה',
-    field: 'studioName',
-    initial: (ref) => ref.read(wizardProvider).studioName,
-    onChanged: (ref, v) => ref.read(wizardProvider.notifier).setStudioName(v),
-    onSave: (ref) => ref.read(wizardProvider.notifier).saveStudioName(),
-    primary: 'המשך',
-  );
+  ConsumerState<DetailsStep> createState() => _DetailsStepState();
 }
 
-class PhoneStep extends StatelessWidget {
-  const PhoneStep({super.key});
+class _DetailsStepState extends ConsumerState<DetailsStep> {
+  late final _name = TextEditingController(text: ref.read(wizardProvider).name);
+  late final _phone = TextEditingController(text: ref.read(wizardProvider).phone);
 
   @override
-  Widget build(BuildContext context) => _OneFieldStep(
-    title: 'מספר הטלפון שלכם',
-    subtitle: 'כך נוכל ליצור איתכם קשר. המספר לא יוצג ללקוחות.',
-    label: 'טלפון',
-    hint: '050-1234567',
-    helper: 'המספר שהזנתם בעת יצירת החשבון',
-    field: 'phone',
-    ltr: true,
-    keyboardType: TextInputType.phone,
-    initial: (ref) => ref.read(wizardProvider).phone,
-    onChanged: (ref, v) => ref.read(wizardProvider.notifier).setPhone(v),
-    onSave: (ref) => ref.read(wizardProvider.notifier).savePhone(),
-    primary: 'אישור והמשך',
-  );
+  void dispose() {
+    _name.dispose();
+    _phone.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final wizard = ref.watch(wizardProvider);
+    final notifier = ref.read(wizardProvider.notifier);
+    final busy = wizard.submit.submitting;
+    final banner = errorBanner(wizard.submit.error);
+    return WizardScaffold(
+      title: 'הפרטים שלכם',
+      subtitle: 'השם והטלפון מוצגים לצוות, כדי שיוכלו ליצור קשר. הטלפון לא יוצג ללקוחות.',
+      number: wizard.number,
+      total: wizard.total,
+      onBack: notifier.back,
+      fields: [
+        ?banner,
+        AppTextField(
+          label: 'שם מלא',
+          hint: 'דנה כהן',
+          controller: _name,
+          enabled: !busy,
+          errorText: wizard.submit.fieldErrors['name'],
+          textInputAction: TextInputAction.next,
+          autofillHints: const [AutofillHints.name],
+          onChanged: (v) {
+            notifier.setName(v);
+            notifier.clearField('name');
+          },
+        ),
+        AppTextField(
+          label: 'טלפון',
+          hint: '050-1234567',
+          controller: _phone,
+          enabled: !busy,
+          ltr: true,
+          keyboardType: TextInputType.phone,
+          errorText: wizard.submit.fieldErrors['phone'],
+          textInputAction: TextInputAction.done,
+          autofillHints: const [AutofillHints.telephoneNumber],
+          onChanged: (v) {
+            notifier.setPhone(v);
+            notifier.clearField('phone');
+          },
+          onSubmitted: (_) => busy ? null : notifier.saveDetails(),
+        ),
+      ],
+      actions: [AppButton(label: 'אישור והמשך', expand: true, loading: busy, onPressed: busy ? null : notifier.saveDetails)],
+    );
+  }
 }
 
 class PortfolioStep extends StatelessWidget {

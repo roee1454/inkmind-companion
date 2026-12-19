@@ -18,9 +18,6 @@ class SessionStaff {
   final StaffRole role;
   final bool isAdmin;
 
-  /// A name and a phone, which every member gives before using the app. A Google sign-in may start without them.
-  bool get profileComplete => name.trim().isNotEmpty && (phone?.trim().isNotEmpty ?? false);
-
   SessionStaff copyWith({String? name, String? phone}) =>
       SessionStaff(id: id, name: name ?? this.name, email: email, phone: phone ?? this.phone, role: role, isAdmin: isAdmin);
 }

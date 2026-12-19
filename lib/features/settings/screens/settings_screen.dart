@@ -1,4 +1,3 @@
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -119,7 +118,7 @@ class SettingsScreen extends ConsumerWidget {
               title: 'חיבורים',
               children: [
                 SettingsNavRow(
-                  leading: const _BrandMark('assets/brands/whatsapp.svg', 'וואטסאפ'),
+                  leading: const SettingsBrandMark('assets/brands/whatsapp.svg', 'וואטסאפ'),
                   title: 'וואטסאפ',
                   subtitle: 'הקו שהלקוחות כותבים אליו',
                   status: _state(
@@ -132,7 +131,7 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => openSettingsPage(context, SettingsPaths.whatsapp),
                 ),
                 SettingsNavRow(
-                  leading: const _BrandMark('assets/brands/google_calendar.svg', 'יומן גוגל'),
+                  leading: const SettingsBrandMark('assets/brands/google_calendar.svg', 'יומן גוגל'),
                   title: 'יומן גוגל',
                   subtitle: 'סנכרון התורים ליומן שלך',
                   status: _state(
@@ -442,15 +441,3 @@ class _ThemeQuickToggle extends ConsumerWidget {
   }
 }
 
-/// A brand logo in its own colors, for the round leading slot of a [SettingsNavRow].
-class _BrandMark extends StatelessWidget {
-  const _BrandMark(this.asset, this.label);
-
-  final String asset;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Center(
-    child: SvgPicture.asset(asset, width: 20, height: 20, semanticsLabel: label),
-  );
-}

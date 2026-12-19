@@ -1,9 +1,8 @@
 {
   "label": "בעלים חדש: דורש אונבורדינג",
-  "description": "יש בעלים אבל חסרים שם סטודיו, טלפון, תיק עבודות ושעות. ההתחברות מובילה ישר לאשף ההגדרה.",
+  "description": "יש בעלים אבל חסרים טלפון, תיק עבודות ושעות. ההתחברות מובילה ישר לאשף ההגדרה.",
   "patch": {
     "settings/studio.json": {
-      "studioName": "",
       "onboardingCompleted": false
     },
     "staff/owner.json": {

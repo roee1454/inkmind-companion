@@ -38,8 +38,7 @@ class OnboardingScreen extends ConsumerWidget {
 
     return switch (wizard.step) {
       WizardStep.welcome => const WelcomePage(),
-      WizardStep.studioName => const StudioNameStep(),
-      WizardStep.phone => const PhoneStep(),
+      WizardStep.details => const DetailsStep(),
       WizardStep.portfolio => const PortfolioStep(),
       WizardStep.hours => const HoursStep(),
       WizardStep.calendar => const CalendarStep(),

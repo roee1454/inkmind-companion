@@ -1,3 +1,4 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -582,5 +583,18 @@ class SaveButton extends StatelessWidget {
     expand: true,
     loading: busy,
     onPressed: dirty && !busy ? onSave : null,
+  );
+}
+
+/// A brand logo in its own colors, for the round leading slot of a [SettingsNavRow] (the settings list, the setup sheet).
+class SettingsBrandMark extends StatelessWidget {
+  const SettingsBrandMark(this.asset, this.label, {super.key});
+
+  final String asset;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: SvgPicture.asset(asset, width: 20, height: 20, semanticsLabel: label),
   );
 }

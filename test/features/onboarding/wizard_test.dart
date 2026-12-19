@@ -45,7 +45,7 @@ void main() {
       final app = await open(tester);
       expect(app.location, '/onboarding');
       expect(find.text('ברוכים הבאים'), findsOneWidget);
-      expect(find.text('אישור מספר הטלפון שלכם'), findsOneWidget);
+      expect(find.text('השם ומספר הטלפון שלכם'), findsOneWidget);
       expect(button('בואו נתחיל'), findsOneWidget);
     });
 
@@ -56,17 +56,12 @@ void main() {
       expect(find.text('לא מחובר'), findsOneWidget);
     });
 
-    testWidgets('a missing studio name adds a first step and one to the count', (tester) async {
-      final onboarding = FakeOnboardingRepository()..gapList = const [OnboardingGap(step: GapStep.studioName, message: 'שם הסטודיו עוד לא הוגדר.')];
-      final app = await open(tester, onboarding: onboarding);
+    testWidgets('a calendar the Google sign-in already connected is not asked again', (tester) async {
+      final onboarding = FakeOnboardingRepository()..calendarConnectedAnswer = true;
+      await open(tester, onboarding: onboarding);
+      expect(find.textContaining('חיבור יומן גוגל'), findsNothing);
       await start(tester);
-      expect(find.text('שם הסטודיו'), findsWidgets);
-      expect(find.text('שלב 1 מתוך 7'), findsOneWidget);
-      await type(tester, 'שם הסטודיו', 'סטודיו דנה');
-      await go(tester, 'המשך');
-      expect(app.studio.named, ['סטודיו דנה']);
-      expect(find.text('מספר הטלפון שלכם'), findsOneWidget);
-      expect(find.text('שלב 2 מתוך 7'), findsOneWidget);
+      expect(find.text('שלב 1 מתוך 5'), findsOneWidget);
     });
 
     testWidgets('a server that cannot be reached offers a retry', (tester) async {
@@ -86,13 +81,23 @@ void main() {
     });
   });
 
-  group('phone and portfolio', () {
-    testWidgets('step 1 asks to confirm the phone, prefilled', (tester) async {
+  group('details and portfolio', () {
+    testWidgets('step 1 asks for the name and phone, prefilled', (tester) async {
       await open(tester);
       await start(tester);
-      expect(find.text('מספר הטלפון שלכם'), findsOneWidget);
+      expect(find.text('הפרטים שלכם'), findsOneWidget);
       expect(find.text('שלב 1 מתוך 6'), findsOneWidget);
+      expect(tester.widget<EditableText>(inputLabelled('שם מלא')).controller.text, 'דנה כהן');
       expect(tester.widget<EditableText>(inputLabelled('טלפון')).controller.text, '050-1234567');
+    });
+
+    testWidgets('an empty name is marked and nothing is saved', (tester) async {
+      final app = await open(tester);
+      await start(tester);
+      await type(tester, 'שם מלא', ' ');
+      await go(tester, 'אישור והמשך');
+      expect(find.text('שם מלא הוא שדה חובה'), findsOneWidget);
+      expect(app.onboarding.calls, isEmpty);
     });
 
     testWidgets('a short phone is marked and nothing is saved', (tester) async {
@@ -108,7 +113,7 @@ void main() {
       final app = await open(tester);
       await start(tester);
       await go(tester, 'אישור והמשך');
-      expect(app.onboarding.calls, ['phone:050-1234567']);
+      expect(app.onboarding.calls, ['details:דנה כהן|050-1234567']);
       expect(find.text('איפה רואים את העבודות שלכם?'), findsOneWidget);
       expect(find.text('שלב 2 מתוך 6'), findsOneWidget);
     });
@@ -119,7 +124,7 @@ void main() {
       await go(tester, 'אישור והמשך');
       await go(tester, 'המשך');
       expect(find.text('קישור לתיק עבודות או לאינסטגרם'), findsWidgets);
-      expect(app.onboarding.calls, ['phone:050-1234567']);
+      expect(app.onboarding.calls, ['details:דנה כהן|050-1234567']);
       await type(tester, 'קישור לתיק עבודות או לאינסטגרם', 'instagram.com/dana.ink');
       await go(tester, 'המשך');
       expect(app.onboarding.calls.last, 'portfolio:instagram.com/dana.ink');
@@ -132,7 +137,7 @@ void main() {
       await start(tester);
       await go(tester, 'אישור והמשך');
       expect(find.text('אין לך הרשאה.'), findsOneWidget);
-      expect(find.text('מספר הטלפון שלכם'), findsOneWidget);
+      expect(find.text('הפרטים שלכם'), findsOneWidget);
     });
 
     testWidgets('back returns to the previous step, and from the first step to the welcome page', (tester) async {
@@ -141,7 +146,7 @@ void main() {
       await go(tester, 'אישור והמשך');
       await tester.tap(find.bySemanticsLabel('חזרה'));
       await settle(tester);
-      expect(find.text('מספר הטלפון שלכם'), findsOneWidget);
+      expect(find.text('הפרטים שלכם'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('חזרה'));
       await settle(tester);
       expect(find.text('ברוכים הבאים'), findsOneWidget);

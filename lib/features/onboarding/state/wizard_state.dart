@@ -5,7 +5,7 @@ import '../../../core/forms/submit_state.dart';
 import '../data/onboarding_models.dart';
 
 /// The pages of the wizard. The numbered ones are the steps; the others bracket them.
-enum WizardStep { welcome, studioName, phone, portfolio, hours, calendar, invite, allSet, incomplete }
+enum WizardStep { welcome, details, portfolio, hours, calendar, invite, allSet, incomplete }
 
 enum CalendarStatus { notConnected, waiting, connected, failed }
 
@@ -40,8 +40,8 @@ class WizardState {
     this.joining = false,
     this.loadError,
     this.step = WizardStep.welcome,
-    this.numberedSteps = const [WizardStep.phone, WizardStep.portfolio, WizardStep.hours, WizardStep.calendar, WizardStep.invite],
-    this.studioName = '',
+    this.numberedSteps = const [WizardStep.details, WizardStep.portfolio, WizardStep.hours, WizardStep.calendar, WizardStep.invite],
+    this.name = '',
     this.phone = '',
     this.portfolio = '',
     this.hours = const [],
@@ -61,9 +61,12 @@ class WizardState {
   final AppError? loadError;
   final WizardStep step;
 
-  /// The steps with a "step n of m" label, in order; the studio name step is only there when it is missing.
+  /// The steps with a "step n of m" label, in order. The calendar step is left out when the Google sign-in already
+  /// connected the calendar.
   final List<WizardStep> numberedSteps;
-  final String studioName;
+
+  /// The member's full name, asked with the phone on the details step.
+  final String name;
   final String phone;
   final String portfolio;
   final List<DayHours> hours;
@@ -96,7 +99,7 @@ class WizardState {
     bool clearLoadError = false,
     WizardStep? step,
     List<WizardStep>? numberedSteps,
-    String? studioName,
+    String? name,
     String? phone,
     String? portfolio,
     List<DayHours>? hours,
@@ -115,7 +118,7 @@ class WizardState {
     loadError: clearLoadError ? null : (loadError ?? this.loadError),
     step: step ?? this.step,
     numberedSteps: numberedSteps ?? this.numberedSteps,
-    studioName: studioName ?? this.studioName,
+    name: name ?? this.name,
     phone: phone ?? this.phone,
     portfolio: portfolio ?? this.portfolio,
     hours: hours ?? this.hours,

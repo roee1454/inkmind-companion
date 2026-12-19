@@ -15,7 +15,7 @@ class OnboardingRepository {
     final gaps = (await _api.getOnboardingApi().onboardingControllerGaps()).data!;
     return [
       for (final g in gaps)
-        OnboardingGap(step: switch (g.step) { 1 => GapStep.studioName, 2 => GapStep.phone, 3 => GapStep.portfolio, _ => GapStep.hours }, message: g.message),
+        OnboardingGap(step: switch (g.step) { 1 => GapStep.name, 2 => GapStep.phone, 3 => GapStep.portfolio, _ => GapStep.hours }, message: g.message),
     ];
   });
 
@@ -35,10 +35,11 @@ class OnboardingRepository {
   });
 
   /// Saves only what is given.
-  Future<void> saveProfile(String staffId, {String? phone, String? portfolioUrl, List<WorkWindow>? workHours}) => guard(
+  Future<void> saveProfile(String staffId, {String? name, String? phone, String? portfolioUrl, List<WorkWindow>? workHours}) => guard(
     () async => _api.getStaffApi().staffControllerUpdate(
       id: staffId,
       updateStaffDto: UpdateStaffDto(
+        name: name,
         phone: phone,
         portfolioUrl: portfolioUrl,
         workHours: workHours == null

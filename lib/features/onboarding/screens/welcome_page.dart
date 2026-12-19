@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../ui/ui.dart';
 import '../state/wizard_controller.dart';
+import '../state/wizard_state.dart';
 import '../widgets/info_row.dart';
 import '../widgets/wizard_scaffold.dart';
 
@@ -11,26 +12,28 @@ class WelcomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (ref.watch(wizardProvider.select((w) => w.joining))) {
-      return WizardScaffold(
-        title: 'ברוכים הבאים לצוות',
-        subtitle: 'עוד כמה צעדים קצרים והיומן שלכם מוכן. זה ייקח כשתי דקות.',
-        fields: const [
-          InfoRow(icon: AppIcons.link, text: 'קישור לעבודות שלכם'),
-          InfoRow(icon: AppIcons.clock, text: 'שעות העבודה שלכם'),
-          InfoRow(icon: AppIcons.calendar, text: 'חיבור יומן גוגל (אפשר לדלג)'),
-        ],
-        actions: [AppButton(label: 'בואו נתחיל', expand: true, onPressed: ref.read(wizardProvider.notifier).start)],
-      );
-    }
+    final wizard = ref.watch(wizardProvider);
+    final steps = wizard.numberedSteps;
+    final hasCalendar = steps.contains(WizardStep.calendar);
+    final hasInvite = steps.contains(WizardStep.invite);
     return WizardScaffold(
-      title: 'ברוכים הבאים',
-      subtitle: 'כמה צעדים קצרים והסטודיו מוכן לעבודה. זה ייקח כשלוש דקות.',
-      fields: const [
-        InfoRow(icon: AppIcons.check, text: 'אישור מספר הטלפון שלכם'),
-        InfoRow(icon: AppIcons.link, text: 'קישור לעבודות שלכם'),
-        InfoRow(icon: AppIcons.clock, text: 'שעות העבודה של הסטודיו'),
-        InfoRow(icon: AppIcons.calendar, text: 'חיבור יומן גוגל והזמנת צוות (אפשר לדלג)'),
+      title: wizard.joining ? 'ברוכים הבאים לצוות' : 'ברוכים הבאים',
+      subtitle: wizard.joining
+          ? 'עוד כמה צעדים קצרים והיומן שלכם מוכן. זה ייקח כשתי דקות.'
+          : 'כמה צעדים קצרים והסטודיו מוכן לעבודה. זה ייקח כשלוש דקות.',
+      fields: [
+        if (steps.contains(WizardStep.details)) const InfoRow(icon: AppIcons.check, text: 'השם ומספר הטלפון שלכם'),
+        const InfoRow(icon: AppIcons.link, text: 'קישור לעבודות שלכם'),
+        const InfoRow(icon: AppIcons.clock, text: 'שעות העבודה שלכם'),
+        if (hasCalendar || hasInvite)
+          InfoRow(
+            icon: AppIcons.calendar,
+            text: switch ((hasCalendar, hasInvite)) {
+              (true, true) => 'חיבור יומן גוגל והזמנת צוות (אפשר לדלג)',
+              (true, false) => 'חיבור יומן גוגל (אפשר לדלג)',
+              _ => 'הזמנת צוות (אפשר לדלג)',
+            },
+          ),
       ],
       actions: [AppButton(label: 'בואו נתחיל', expand: true, onPressed: ref.read(wizardProvider.notifier).start)],
     );

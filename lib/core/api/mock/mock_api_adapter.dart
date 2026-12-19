@@ -319,7 +319,7 @@ class MockApiAdapter implements HttpClientAdapter {
         final gaps = template! as Map<String, dynamic>;
         final s = _owner;
         return [
-          if ((_studio['studioName'] ?? '') == '') gaps['studioName'],
+          if (((s?['name'] as String?) ?? '').trim().isEmpty) gaps['name'],
           if ((s?['phone'] ?? '') == '') gaps['phone'],
           if ((s?['portfolioUrl'] ?? '') == '') gaps['portfolio'],
           if (((s?['workHours'] as List?) ?? const []).isEmpty) gaps['hours'],
