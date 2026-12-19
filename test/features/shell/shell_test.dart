@@ -118,8 +118,18 @@ void main() {
       final app = await signedIn(tester, size: const Size(1440, 900));
       await tester.tap(find.descendant(of: find.byType(SideNavigation), matching: find.text('הגדרות')));
       await settle(tester);
-      expect(app.location, '/settings');
+      expect(app.location, '/settings/whatsapp', reason: 'on a computer the settings open with their first page');
       expect(tester.widget<SideNavigation>(find.byType(SideNavigation)).index, destinations.length - 1);
+    });
+
+    testWidgets('a window a little over the desktop width has the side navigation and no tab bar', (tester) async {
+      // The content area beside the side navigation is narrower than the desktop width; the tab bar went by it.
+      final app = await signedIn(tester, size: const Size(1100, 800));
+      for (final path in ['/chats', '/calendar', '/projects']) {
+        await open(app, tester, path);
+        expect(find.byType(SideNavigation), findsOneWidget, reason: path);
+        expect(find.byType(AppBottomNav), findsNothing, reason: path);
+      }
     });
 
     testWidgets('a page that covers the phone screen opens beside the side navigation', (tester) async {

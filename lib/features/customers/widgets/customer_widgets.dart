@@ -114,37 +114,62 @@ class CustomerRow extends StatelessWidget {
 
 /// Top of a customer card: big avatar, name, lifecycle and VIP, phone, since when.
 class CustomerProfileHeader extends StatelessWidget {
-  const CustomerProfileHeader({super.key, required this.customer});
+  const CustomerProfileHeader({super.key, required this.customer, this.trailing = const []});
   final Customer customer;
+
+  /// Beside the list on a computer the header is one line: the avatar and the name at the start, these buttons at the end.
+  /// Empty, it is the centred phone header.
+  final List<Widget> trailing;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final inline = trailing.isNotEmpty;
+    final name = Text(
+      customer.displayName,
+      textAlign: inline ? null : TextAlign.center,
+      textDirection: customer.hasName ? null : TextDirection.ltr,
+      style: (inline ? AppText.titleSmall : AppText.titleMedium).copyWith(color: c.textPrimary),
+    );
+    final badges = [
+      LifecycleBadge(customer.lifecycle),
+      if (customer.isVip) const StatusBadge(label: 'VIP', tone: StatusTone.warning, dot: false),
+    ];
+    final phone = Text(phoneDisplay(customer.phone), textDirection: TextDirection.ltr, style: AppText.bodyMedium.copyWith(color: c.textSecondary));
+    final since = Text('לקוח מאז ${monthYear(customer.createdAt)}', style: AppText.caption.copyWith(color: c.textTertiary));
+    if (inline) {
+      return Row(
+        children: [
+          AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.id, size: AvatarSize.large),
+          const SizedBox(width: Space.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(spacing: Space.sm, runSpacing: Space.xs, crossAxisAlignment: WrapCrossAlignment.center, children: [name, ...badges]),
+                const SizedBox(height: Space.xs),
+                Wrap(
+                  spacing: Space.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [if (customer.hasName) phone, since],
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: Space.md),
+          Wrap(spacing: Space.sm, runSpacing: Space.sm, children: trailing),
+        ],
+      );
+    }
     return Column(
       children: [
         AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.id, size: AvatarSize.large),
         const SizedBox(height: Space.md),
-        Text(
-          customer.displayName,
-          textAlign: TextAlign.center,
-          textDirection: customer.hasName ? null : TextDirection.ltr,
-          style: AppText.titleMedium.copyWith(color: c.textPrimary),
-        ),
+        name,
         const SizedBox(height: Space.sm),
-        Wrap(
-          spacing: Space.sm,
-          runSpacing: Space.xs,
-          alignment: WrapAlignment.center,
-          children: [
-            LifecycleBadge(customer.lifecycle),
-            if (customer.isVip) const StatusBadge(label: 'VIP', tone: StatusTone.warning, dot: false),
-          ],
-        ),
-        if (customer.hasName) ...[
-          const SizedBox(height: Space.sm),
-          Text(phoneDisplay(customer.phone), textDirection: TextDirection.ltr, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
-        ],
-        Text('לקוח מאז ${monthYear(customer.createdAt)}', style: AppText.caption.copyWith(color: c.textTertiary)),
+        Wrap(spacing: Space.sm, runSpacing: Space.xs, alignment: WrapAlignment.center, children: badges),
+        if (customer.hasName) ...[const SizedBox(height: Space.sm), phone],
+        since,
       ],
     );
   }

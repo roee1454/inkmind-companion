@@ -198,7 +198,7 @@ class CalDayGrid extends ConsumerWidget {
           final count = own.where((e) => e.appt?.isOpen ?? false).length;
           return TimeGridColumn(
             title: s.firstName,
-            subtitle: hours == null ? '—' : '\u2066${minutesToHhmm(hours.$1)}–${minutesToHhmm(hours.$2)}\u2069',
+            subtitle: hours == null ? 'לא עובד' : '\u2066${minutesToHhmm(hours.$1)}–${minutesToHhmm(hours.$2)}\u2069',
             badge: count == 0 ? null : '$count',
             closedLabel: closed ? (closure?.reason ?? 'סגור') : (hours == null && own.isEmpty ? 'לא עובד היום' : null),
             events: [for (final e in own) event(e)],

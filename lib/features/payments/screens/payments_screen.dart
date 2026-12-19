@@ -84,7 +84,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
                 emptyText: 'בחרו חוב כדי לראות את הכספים של הפרויקט',
                 detail: selected == null
                     ? null
-                    : DebtDetail(key: ValueKey(selected.projectId), debt: selected, onClose: () => ref.read(selectedDebtProvider.notifier).set(null)),
+                    : DebtDetail(key: ValueKey(selected.projectId), debt: selected, inPane: true),
               ),
             )
           : pane,

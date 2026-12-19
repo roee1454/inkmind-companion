@@ -363,9 +363,13 @@ class SettingsNavRow extends StatelessWidget {
     this.subtitle,
     this.status,
     this.onTap,
+    this.selected = false,
   });
 
   final IconData? icon;
+
+  /// The page this row opens is the one beside the list.
+  final bool selected;
 
   /// Shown inside the round leading container instead of [icon], e.g. a brand mark. One of the two is required.
   final Widget? leading;
@@ -387,6 +391,7 @@ class SettingsNavRow extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       showDivider: false,
+      selected: selected,
       onTap: onTap,
       leading: Container(
         width: Sizes.controlSm,

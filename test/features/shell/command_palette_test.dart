@@ -23,8 +23,9 @@ void main() {
     await settle(tester);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await settle(tester);
-    expect(app.location, '/settings');
+    // On a computer the settings open with their first page beside the list.
+    expect(app.location, '/settings/whatsapp');
     expect(find.byType(AppSearchField), findsNothing, reason: 'the palette closes once it opened something');
-    expect(app.container.read(routerProvider).routerDelegate.currentConfiguration.uri.path, '/settings');
+    expect(app.container.read(routerProvider).routerDelegate.currentConfiguration.uri.path, '/settings/whatsapp');
   });
 }

@@ -255,15 +255,8 @@ class CalendarScreen extends ConsumerWidget {
               ? 'תור אחד לא עודכן ביומן גוגל. הוא נשמר כאן ואפשר לנסות שוב.'
               : '$failed תורים לא עודכנו ביומן גוגל. הם נשמרו כאן ואפשר לנסות שוב.',
           tone: FeedbackTone.danger,
-        ),
-        const SizedBox(height: Space.sm),
-        AppButton(
-          label: 'ניסיון חוזר לסנכרון',
-          icon: AppIcons.refresh,
-          size: AppButtonSize.small,
-          style: AppButtonStyle.secondary,
-          expand: true,
-          onPressed: () async {
+          actionLabel: 'ניסיון חוזר',
+          onAction: () async {
             try {
               await ref
                   .read(calendarDataProvider.notifier)

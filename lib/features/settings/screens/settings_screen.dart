@@ -1,5 +1,6 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/routing/back_navigation.dart' show moreBack;
 import '../../../core/routing/route_guard.dart' show Paths;
@@ -43,6 +44,9 @@ class SettingsScreen extends ConsumerWidget {
     final notificationBadge = notificationStatusBadge(
       ref.watch(notificationPermissionProvider).value,
     );
+    // Beside an open page on a computer, the list shows which one it is.
+    final openPath = embedded ? GoRouterState.of(context).uri.path : null;
+    bool isOpen(String path) => openPath != null && openPath.startsWith(path);
 
     final failed = [
       (whatsapp, ref.read(whatsappProvider.notifier).retry),
@@ -124,6 +128,7 @@ class SettingsScreen extends ConsumerWidget {
                     doneLabel: 'מחובר',
                     openLabel: 'לא מחובר',
                   ),
+                  selected: isOpen(SettingsPaths.whatsapp),
                   onTap: () => openSettingsPage(context, SettingsPaths.whatsapp),
                 ),
                 SettingsNavRow(
@@ -136,6 +141,7 @@ class SettingsScreen extends ConsumerWidget {
                     doneLabel: 'מחובר',
                     openLabel: 'לא מחובר',
                   ),
+                  selected: isOpen(SettingsPaths.calendar),
                   onTap: () => openSettingsPage(context, SettingsPaths.calendar),
                 ),
                 if (viewer.isAdmin)
@@ -143,6 +149,7 @@ class SettingsScreen extends ConsumerWidget {
                     icon: AppIcons.sparkle,
                     title: 'עוזרי AI',
                     subtitle: 'Claude, ChatGPT ו-Gemini עם גישה לנתוני הסטודיו',
+                    selected: isOpen(SettingsPaths.ai),
                     onTap: () => openSettingsPage(context, SettingsPaths.ai),
                   ),
                 if (viewer.isAdmin)
@@ -150,6 +157,7 @@ class SettingsScreen extends ConsumerWidget {
                     icon: AppIcons.receipt,
                     title: 'עלויות חודשיות',
                     subtitle: 'Claude, הודעות וואטסאפ ותמלול קולי מול התקציב',
+                    selected: isOpen(SettingsPaths.costs),
                     onTap: () => openSettingsPage(context, SettingsPaths.costs),
                   ),
               ],
@@ -172,12 +180,14 @@ class SettingsScreen extends ConsumerWidget {
                       : SettingsStateText(
                           botLevelLabel(customerBot.value!.level),
                         ),
+                  selected: isOpen(SettingsPaths.customerBot),
                   onTap: () => openSettingsPage(context, SettingsPaths.customerBot),
                 ),
                 SettingsNavRow(
                   icon: AppIcons.users,
                   title: 'מעקב לקוחות',
                   subtitle: 'מתי פנייה או ייעוץ נחשבים אבודים, ומתי לקוח רדום',
+                  selected: isOpen(SettingsPaths.tracking),
                   onTap: () => openSettingsPage(context, SettingsPaths.tracking),
                 ),
               ],
@@ -198,6 +208,7 @@ class SettingsScreen extends ConsumerWidget {
                           tone: notificationBadge.tone,
                           dot: false,
                         ),
+                  selected: isOpen(SettingsPaths.permissions),
                   onTap: () => openSettingsPage(context, SettingsPaths.permissions),
                 ),
                 const _ThemeModeRow(),

@@ -24,32 +24,36 @@ class CustomerCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final customer = ref.watch(customerProvider(customerId));
+    // Beside the list on a large screen the card has no bar of its own: its header row carries the name and the actions.
+    // Under [Breakpoints.wide] the pane is too narrow for that row and keeps the phone's header.
+    final inPane = onBack == null && MediaQuery.sizeOf(context).width >= Breakpoints.wide;
     return Column(
       children: [
-        SizedBox(
-          height: 64,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-            child: Row(
-              children: [
-                if (onBack != null) AppIconButton(icon: AppIcons.back, onPressed: onBack, semanticLabel: 'חזרה'),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: Space.sm),
-                    child: Text('כרטיס לקוח', style: AppText.titleSmall.copyWith(color: c.textPrimary)),
+        if (!inPane)
+          SizedBox(
+            height: 64,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+              child: Row(
+                children: [
+                  if (onBack != null) AppIconButton(icon: AppIcons.back, onPressed: onBack, semanticLabel: 'חזרה'),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(start: Space.sm),
+                      child: Text('כרטיס לקוח', style: AppText.titleSmall.copyWith(color: c.textPrimary)),
+                    ),
                   ),
-                ),
-                if (customer.value != null)
-                  AppIconButton(icon: AppIcons.edit, onPressed: () => showCustomerFormSheet(context, customer: customer.value), semanticLabel: 'עריכה'),
-              ],
+                  if (customer.value != null)
+                    AppIconButton(icon: AppIcons.edit, onPressed: () => showCustomerFormSheet(context, customer: customer.value), semanticLabel: 'עריכה'),
+                ],
+              ),
             ),
           ),
-        ),
         Expanded(
           child: customer.when(
             loading: () => const _CardSkeleton(),
             error: (e, _) => _CardError(error: e, onRetry: () => ref.invalidate(customerProvider(customerId))),
-            data: (data) => _CardBody(customer: data),
+            data: (data) => _CardBody(customer: data, inPane: inPane),
           ),
         ),
       ],
@@ -58,8 +62,9 @@ class CustomerCard extends ConsumerWidget {
 }
 
 class _CardBody extends ConsumerWidget {
-  const _CardBody({required this.customer});
+  const _CardBody({required this.customer, required this.inPane});
   final Customer customer;
+  final bool inPane;
 
   Future<void> _openChat(BuildContext context) async {
     final chatId = customer.chatId;
@@ -78,6 +83,7 @@ class _CardBody extends ConsumerWidget {
     final overview = ref.watch(customerOverviewProvider(customer.id));
     final email = customer.email?.trim();
     final source = sourceLabel(customer.source);
+    final chatLabel = customer.hasChat ? 'פתיחת שיחה' : 'שיחה חדשה';
 
     Widget empty(String text) => Padding(
       padding: const EdgeInsets.symmetric(vertical: Space.md),
@@ -111,24 +117,38 @@ class _CardBody extends ConsumerWidget {
           },
           child: AdaptiveColumns(
             narrowMaxWidth: 640,
+            header: [
+              if (inPane) ...[
+                CustomerProfileHeader(
+                  customer: customer,
+                  trailing: [
+                    AppButton(label: 'עריכה', icon: AppIcons.edit, style: AppButtonStyle.tertiary, size: AppButtonSize.small, onPressed: () => showCustomerFormSheet(context, customer: customer)),
+                    AppButton(label: chatLabel, icon: AppIcons.chat, size: AppButtonSize.small, onPressed: () => _openChat(context)),
+                  ],
+                ),
+                const SizedBox(height: Space.lg),
+              ],
+            ],
             primary: [
-              CustomerProfileHeader(customer: customer),
-              const SizedBox(height: Space.lg),
-              Row(
-                children: [
-                  Expanded(child: AppButton(label: customer.hasChat ? 'פתיחת שיחה' : 'שיחה חדשה', icon: AppIcons.chat, expand: true, onPressed: () => _openChat(context))),
-                  const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: AppButton(
-                      label: 'עריכה',
-                      icon: AppIcons.edit,
-                      style: AppButtonStyle.secondary,
-                      expand: true,
-                      onPressed: () => showCustomerFormSheet(context, customer: customer),
+              if (!inPane) ...[
+                CustomerProfileHeader(customer: customer),
+                const SizedBox(height: Space.lg),
+                Row(
+                  children: [
+                    Expanded(child: AppButton(label: chatLabel, icon: AppIcons.chat, expand: true, onPressed: () => _openChat(context))),
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: AppButton(
+                        label: 'עריכה',
+                        icon: AppIcons.edit,
+                        style: AppButtonStyle.secondary,
+                        expand: true,
+                        onPressed: () => showCustomerFormSheet(context, customer: customer),
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
               if (ref.watch(deviceApisProvider).canShare) ...[
                 const SizedBox(height: Space.sm),
                 AppButton(

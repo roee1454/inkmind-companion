@@ -67,6 +67,16 @@ class DisplaySection extends StatelessWidget {
             ],
           ),
         ),
+        PlayDemo(
+          label: 'שורות צפופות (מחשב)',
+          padded: false,
+          child: Column(
+            children: [
+              AppListRow(title: 'פרויקטים', subtitle: 'עמוד', dense: true, selected: true, showDivider: false, leading: const AppAvatar(initials: 'פר', size: AvatarSize.small), onTap: () {}),
+              AppListRow(title: 'דנה לוי', subtitle: '050-123-4567', dense: true, showDivider: false, leading: const AppAvatar(initials: 'דל', size: AvatarSize.small), onTap: () {}),
+            ],
+          ),
+        ),
         const PlayDemo(
           label: 'כותרת אזור וזוגות מפתח-ערך',
           child: Column(

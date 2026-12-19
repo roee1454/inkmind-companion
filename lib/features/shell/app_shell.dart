@@ -27,10 +27,12 @@ class AppShell extends ConsumerWidget {
     final current = destinationFor(location);
     final unread = ref.watch(unreadTotalProvider);
     final unreadNotifications = ref.watch(unreadNotificationsProvider);
-    final content = DeviceApisSync(child: PwaInstallGate(child: NotificationPermissionGate(child: BiometricOfferGate(child: LayoutBuilder(
-      builder: (context, box) {
-        // On a computer the side navigation is drawn around the whole app by [DesktopFrame].
-        if (box.maxWidth >= Breakpoints.desktop) return Scaffold(body: navigationShell);
+    final content = DeviceApisSync(child: PwaInstallGate(child: NotificationPermissionGate(child: BiometricOfferGate(child: Builder(
+      builder: (context) {
+        // On a computer the side navigation is drawn around the whole app by [DesktopFrame]. Decided by the window, as
+        // [DesktopFrame] does: the content area is narrower than the window, and measuring it put a tab bar under the side
+        // navigation on windows a little over [Breakpoints.desktop].
+        if (MediaQuery.sizeOf(context).width >= Breakpoints.desktop) return Scaffold(body: navigationShell);
         return Scaffold(
           body: navigationShell,
           // A page under "More" stands alone: no bottom bar, a back arrow in its own top bar.

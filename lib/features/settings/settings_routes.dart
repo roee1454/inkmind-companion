@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/routing/route_guard.dart';
+import '../../theme/app_theme.dart';
 import '../costs/screens/costs_screen.dart';
 import 'logic/bot_journey.dart';
 import 'screens/ai_connections_screen.dart';
@@ -26,6 +27,9 @@ import 'widgets/settings_workspace.dart';
 /// computer it opens beside the list ([settingsPage]).
 GoRoute settingsRoute(GlobalKey<NavigatorState> rootKey) => GoRoute(
   path: Paths.settings,
+  // On a computer the list never stands beside an empty pane: it opens with its first page, the way the customers and the
+  // projects open with their first item. A redirect, so the browser's back does not land on the empty list again.
+  redirect: (context, state) => state.uri.path == Paths.settings && AppMotion.isWide(context) ? SettingsPaths.whatsapp : null,
   builder: (_, _) => const SettingsScreen(),
   routes: [
     GoRoute(path: 'studio', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const StudioScreen())),

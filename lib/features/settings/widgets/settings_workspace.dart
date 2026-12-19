@@ -23,7 +23,8 @@ class SettingsWorkspace extends StatelessWidget {
   );
 }
 
-/// `/settings` on a computer: the list, and nothing open beside it yet.
+/// `/settings` on a computer with nothing open beside the list. The route opens the first page instead, so this is seen only
+/// when a phone-sized window on `/settings` is widened.
 class SettingsWorkspaceEmpty extends StatelessWidget {
   const SettingsWorkspaceEmpty({super.key});
 

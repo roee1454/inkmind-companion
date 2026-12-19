@@ -65,18 +65,27 @@ class AdaptiveColumns extends StatelessWidget {
     super.key,
     required this.primary,
     this.secondary = const [],
+    this.header = const [],
     this.padding = const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xl),
     this.narrowMaxWidth = 720,
     this.twoColumnsFrom = 760,
     this.wideMaxWidth = 1240,
+    this.gap = 0,
   });
 
   final List<Widget> primary;
   final List<Widget> secondary;
+
+  /// Spans both columns, above them (a record's name and actions). In one column it simply comes first.
+  final List<Widget> header;
   final EdgeInsets padding;
   final double narrowMaxWidth;
   final double twoColumnsFrom;
   final double wideMaxWidth;
+
+  /// Space between [primary] and [secondary] when they stand in one column. Side by side both columns start at the top, so
+  /// [secondary] must not begin with a gap of its own.
+  final double gap;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -86,7 +95,7 @@ class AdaptiveColumns extends StatelessWidget {
         return Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: narrowMaxWidth),
-            child: ListView(physics: physics, padding: padding, children: [...primary, ...secondary]),
+            child: ListView(physics: physics, padding: padding, children: [...header, ...primary, if (gap > 0 && secondary.isNotEmpty) SizedBox(height: gap), ...secondary]),
           ),
         );
       }
@@ -96,12 +105,18 @@ class AdaptiveColumns extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: wideMaxWidth),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: primary)),
-                const SizedBox(width: Space.xl),
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: secondary)),
+                ...header,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: primary)),
+                    const SizedBox(width: Space.xl),
+                    Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: secondary)),
+                  ],
+                ),
               ],
             ),
           ),

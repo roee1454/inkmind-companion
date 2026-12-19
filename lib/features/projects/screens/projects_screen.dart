@@ -185,7 +185,8 @@ class _ListPane extends ConsumerWidget {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            // A mouse cannot swipe a row of chips sideways, so on a computer they wrap onto a second line instead.
+            // A mouse cannot swipe a row of chips sideways, and nine chips wrapped onto three lines push the list down. On a
+            // computer the stage is one menu, with "waiting to be closed" beside it while sessions wait.
             if (tab == 0 && AppMotion.isWide(context))
               SliverToBoxAdapter(
                 child: Padding(
@@ -193,14 +194,27 @@ class _ListPane extends ConsumerWidget {
                   child: Wrap(
                     spacing: Space.sm,
                     runSpacing: Space.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      for (final f in ProjectFilter.values)
-                        if (f != ProjectFilter.awaitingClose || awaiting > 0 || filter == f)
-                          AppChip(
-                            label: f == ProjectFilter.awaitingClose ? '${f.label} ($awaiting)' : f.label,
-                            selected: f == filter,
-                            onSelected: (_) => ref.read(projectFilterProvider.notifier).set(f),
-                          ),
+                      AppMenuPill(
+                        label: filter == ProjectFilter.all || filter == ProjectFilter.awaitingClose ? 'כל השלבים' : 'שלב: ${filter.label}',
+                        semanticLabel: 'סינון לפי שלב',
+                        entries: [
+                          for (final f in ProjectFilter.values)
+                            if (f != ProjectFilter.awaitingClose)
+                              AppMenuEntry(
+                                label: f == ProjectFilter.all ? 'כל השלבים' : f.label,
+                                icon: f == filter ? AppIcons.check : null,
+                                onSelected: () => ref.read(projectFilterProvider.notifier).set(f),
+                              ),
+                        ],
+                      ),
+                      if (awaiting > 0 || filter == ProjectFilter.awaitingClose)
+                        AppChip(
+                          label: '${ProjectFilter.awaitingClose.label} ($awaiting)',
+                          selected: filter == ProjectFilter.awaitingClose,
+                          onSelected: (on) => ref.read(projectFilterProvider.notifier).set(on ? ProjectFilter.awaitingClose : ProjectFilter.all),
+                        ),
                     ],
                   ),
                 ),

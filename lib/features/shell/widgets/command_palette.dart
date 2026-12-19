@@ -170,8 +170,9 @@ class _PaletteState extends ConsumerState<_Palette> {
                               title: r.title,
                               subtitle: r.subtitle,
                               selected: i == index,
+                              dense: true,
                               showDivider: false,
-                              leading: ToneMark(icon: r.icon, tone: MarkTone.brand, size: 32),
+                              leading: ToneMark(icon: r.icon, tone: MarkTone.brand, size: 28),
                               trailing: Text(r.kind, style: AppText.caption.copyWith(color: c.textTertiary)),
                               onTap: () => _open(r),
                             );
