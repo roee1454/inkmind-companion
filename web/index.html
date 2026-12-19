@@ -35,7 +35,13 @@
 
   <!-- iOS meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <!-- Not "black-translucent". Since iOS 26 an installed web app gets a frosted blur (Liquid Glass "scroll edge effect")
+       over the top ~105pt of the page, which softens the top bar. WebKit replaces it with a solid colour only when the
+       status bar strip is reserved for it, which black-translucent prevents: under it the page runs beneath the status bar
+       and the blur always stays. Apple asks web apps to drop black-translucent (WebKit bug 317153). With "default" the page
+       starts below the status bar and the strip takes the colour of #status-edge (below). iOS reads this tag when the icon
+       is added, so an existing install keeps the blur until it is removed and added again. -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="INKMIND Companion">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
@@ -59,6 +65,17 @@
          (the canvas covers it wherever it reaches), in the nav's colour. */
       body::after { content: ""; position: fixed; left: 0; right: 0; bottom: 0; height: 120px; background: var(--bg2); z-index: -1; pointer-events: none; }
     }
+
+    /* The colour iOS 26+ paints behind the status bar of the installed app (and behind Safari's top bar), in place of
+       the frosted blur. WebKit takes it from the fixed element it hits at the top centre, 4px down, when that element is
+       at least 90% of the width and over 10px tall: it reads the CSS background-color without looking at pixels. The
+       Flutter canvas is not such an element (it would give the page colour, not the bar's), so this strip sits on top of
+       everything there. It paints nothing (background-clip: text with no text) and takes no touches. Its colour is the
+       top bar's surface (bgSurface: white / night900), following the theme like the rest of this page. */
+    #status-edge {
+      position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 2147483647; pointer-events: none;
+      background-color: var(--bg2); -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
   </style>
   <script>
     // Apply the saved choice before the first paint (shared_preferences keeps it as flutter.theme_mode).
@@ -75,7 +92,9 @@
   </script>
 
   <style>
-    /* iOS 26 installed app (WebKit bug 301108): with viewport-fit=cover + black-translucent, WebKit gives a page whose
+    /* Kept for icons added while the status bar tag was black-translucent (iOS keeps the tag of the install); with
+       "default" the safe-area top is 0 and this resolves to 100%, a no-op.
+       iOS 26 installed app (WebKit bug 301108): with viewport-fit=cover + black-translucent, WebKit gives a page whose
        document is shorter than the screen a layout viewport one status bar short (812 of 874pt on a 16/17 Pro), and it
        stops drawing position:fixed content at that edge. Flutter pins <body> with position:fixed, so the document has no
        in-flow height at all and the canvas ends ~62pt above the bottom. Making <html> itself (in flow) as tall as the
@@ -116,6 +135,7 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <div id="status-edge" aria-hidden="true"></div>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
