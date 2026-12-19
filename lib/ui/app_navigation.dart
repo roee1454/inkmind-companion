@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_avatar.dart';
+import 'app_badge.dart';
 import 'brand/logo_mark.dart';
 import 'pressable.dart';
 
@@ -37,6 +38,7 @@ class _NavLinkState extends State<NavLink> {
         onTap: widget.onTap,
         borderRadius: Radii.none,
         semanticLabel: widget.label,
+        hoverTint: false,
         builder: (_, _) => Container(
           height: 64,
           decoration: BoxDecoration(
@@ -118,10 +120,13 @@ class TopNavbar extends StatelessWidget {
 }
 
 class SideNavItemData {
-  const SideNavItemData({required this.icon, required this.label});
+  const SideNavItemData({required this.icon, required this.label, this.count});
 
   final IconData icon;
   final String label;
+
+  /// Unread or waiting items, shown as a badge at the end of the row; null shows none.
+  final int? count;
 }
 
 /// Desktop side navigation: brand, items, profile at the bottom.
@@ -219,6 +224,7 @@ class _SideNavItemState extends State<SideNavItem> {
         onTap: widget.onTap,
         borderRadius: Radii.md,
         semanticLabel: widget.data.label,
+        hoverTint: false,
         builder: (_, pressed) => Container(
           height: Sizes.controlMd,
           padding: const EdgeInsets.symmetric(horizontal: Space.md),
@@ -242,6 +248,7 @@ class _SideNavItemState extends State<SideNavItem> {
                   ),
                 ),
               ),
+              if (widget.data.count != null) CountBadge(widget.data.count!),
             ],
           ),
         ),

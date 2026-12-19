@@ -1,0 +1,116 @@
+import 'package:flutter/scheduler.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/app_router.dart';
+import '../../../core/auth/session.dart';
+import '../../../core/auth/session_controller.dart';
+import '../../../core/routing/route_guard.dart';
+import '../../../theme/app_theme.dart';
+import '../../../ui/ui.dart';
+import '../../chats/logic/chat_format.dart' show initialsOf;
+import '../../chats/state/chats_state.dart';
+import '../../notifications/state/notifications_state.dart';
+import '../../team/state/team_state.dart';
+import '../destinations.dart';
+
+/// The computer's frame around every signed-in page: the side navigation stays put and pages open beside it.
+///
+/// It wraps the root navigator, so a page that covers the whole phone screen (a conversation, a settings page) opens in
+/// the content area here, and the navigation never disappears. Under [Breakpoints.desktop], on the sign-in pages and
+/// on setup it adds nothing.
+class DesktopFrame extends ConsumerStatefulWidget {
+  const DesktopFrame({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  ConsumerState<DesktopFrame> createState() => _DesktopFrameState();
+}
+
+class _DesktopFrameState extends ConsumerState<DesktopFrame> {
+  GoRouter? _router;
+
+  void _follow(GoRouter router) {
+    if (identical(router, _router)) return;
+    _router?.routerDelegate.removeListener(_changed);
+    _router = router..routerDelegate.addListener(_changed);
+  }
+
+  /// The router reports a new address while it builds its first page too; redraw after that build, not during it.
+  void _changed() {
+    if (!mounted) return;
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    } else {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    _router?.routerDelegate.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final router = ref.watch(routerProvider);
+    _follow(router);
+    final wide = MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
+    final current = destinationFor(router.routerDelegate.currentConfiguration.uri.path);
+    if (!wide || current == null) return widget.child;
+    return _Frame(current: current, onGo: router.go, child: widget.child);
+  }
+}
+
+class _Frame extends ConsumerWidget {
+  const _Frame({required this.current, required this.onGo, required this.child});
+
+  final Destination current;
+  final void Function(String path) onGo;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final session = ref.watch(sessionProvider);
+    final staff = session is SignedIn ? session.staff : null;
+    final avatarUrl = ref.watch(myAvatarUrlProvider).value;
+    final unreadChats = ref.watch(unreadTotalProvider);
+    final unreadNotifications = ref.watch(unreadNotificationsProvider);
+    int? countFor(Destination d) => switch (d.path) {
+      Paths.chats when unreadChats > 0 => unreadChats,
+      Paths.notifications when unreadNotifications > 0 => unreadNotifications,
+      _ => null,
+    };
+    const items = destinations;
+    return Material(
+      color: c.bgCanvas,
+      child: Row(
+        children: [
+          SideNavigation(
+            items: [for (final d in items) SideNavItemData(icon: d.icon, label: d.label, count: countFor(d))],
+            index: items.indexOf(current),
+            onChanged: (i) => onGo(items[i].path),
+            profileName: staff?.name,
+            profileRole: staff == null ? null : roleLabel(staff.role),
+            profileInitials: staff == null ? null : initialsOf(staff.name),
+            profileImage: avatarUrl == null ? null : NetworkImage(avatarUrl),
+          ),
+          Container(width: 1, color: c.borderDefault),
+          Expanded(child: child),
+        ],
+      ),
+    );
+  }
+}
+
+String roleLabel(StaffRole role) => switch (role) {
+  StaffRole.owner => 'בעלים',
+  StaffRole.admin => 'מנהל',
+  StaffRole.staff => 'צוות',
+};

@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/shell/widgets/desktop_frame.dart';
 import '../theme/app_theme.dart';
 import 'app_router.dart';
 import 'live_sync.dart';
@@ -34,8 +35,9 @@ class InkmindApp extends ConsumerWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         routerConfig: ref.watch(routerProvider),
-        builder: (context, child) =>
-            PushBridge(child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => PushBridge(
+          child: DesktopFrame(child: child ?? const SizedBox.shrink()),
+        ),
       ),
     );
   }

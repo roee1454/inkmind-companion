@@ -10,6 +10,7 @@ import 'package:companion/features/shell/destinations.dart';
 import 'package:companion/features/shell/widgets/destination_page.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:companion/features/chats/screens/inbox_screen.dart';
+import 'package:companion/features/chats/screens/thread_screen.dart';
 import 'package:companion/features/customers/screens/customers_screen.dart';
 import 'package:companion/features/calendar/screens/calendar_screen.dart';
 import 'package:companion/features/notifications/screens/notifications_screen.dart';
@@ -116,6 +117,32 @@ void main() {
       expect(app.location, '/settings');
       expect(tester.widget<SideNavigation>(find.byType(SideNavigation)).index, destinations.length - 1);
     });
+
+    testWidgets('a page that covers the phone screen opens beside the side navigation', (tester) async {
+      final app = await signedIn(tester, size: const Size(1440, 900));
+      await open(app, tester, '/settings/tracking');
+      expect(find.byType(SideNavigation), findsOneWidget, reason: 'the navigation never disappears on a computer');
+      expect(tester.widget<SideNavigation>(find.byType(SideNavigation)).index, destinations.length - 1);
+    });
+
+    testWidgets('a conversation opens beside the list, and another one replaces it in place', (tester) async {
+      final app = await signedIn(tester, size: const Size(1440, 900));
+      await open(app, tester, '/chats/c1');
+      expect(find.byType(SideNavigation), findsOneWidget);
+      expect(tester.widget<InboxScreen>(find.byType(InboxScreen).last).selectedId, 'c1');
+      expect(tester.widget<ThreadScreen>(find.byType(ThreadScreen)).embedded, isTrue);
+      await open(app, tester, '/chats/c2');
+      expect(app.location, '/chats/c2');
+      expect(tester.widget<ThreadScreen>(find.byType(ThreadScreen)).chatId, 'c2');
+    });
+  });
+
+  testWidgets('on a phone a conversation is its own page, over the bottom bar', (tester) async {
+    final app = await signedIn(tester);
+    await open(app, tester, '/chats/c1');
+    expect(tester.widget<ThreadScreen>(find.byType(ThreadScreen)).embedded, isFalse);
+    expect(find.byType(SideNavigation), findsNothing);
+    expect(find.byType(AppBottomNav).hitTestable(), findsNothing);
   });
 
   group('back', () {

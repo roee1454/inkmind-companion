@@ -18,7 +18,7 @@ enum PressMotion {
   none,
 }
 
-/// Tap target with pressed and keyboard-focus states, used by every
+/// Tap target with pressed, mouse-hover and keyboard-focus states, used by every
 /// interactive component so they share one behaviour on touch, mouse and keys.
 ///
 /// A press is physical (see [TactileSpringWrapper] and [motion]) and works the way iOS buttons do: letting go anywhere
@@ -33,6 +33,7 @@ class Pressable extends StatefulWidget {
     this.semanticLabel,
     this.isButton = true,
     this.motion = PressMotion.spring,
+    this.hoverTint = true,
   });
 
   final Widget Function(BuildContext context, bool pressed) builder;
@@ -42,6 +43,10 @@ class Pressable extends StatefulWidget {
   final bool isButton;
   final PressMotion motion;
 
+  /// Under a mouse pointer the target takes a light tint, so a computer shows what a click would hit. Components that
+  /// draw their own hover state turn it off.
+  final bool hoverTint;
+
   @override
   State<Pressable> createState() => _PressableState();
 }
@@ -49,6 +54,7 @@ class Pressable extends StatefulWidget {
 class _PressableState extends State<Pressable> {
   bool _pressed = false;
   bool _focused = false;
+  bool _hovered = false;
 
   bool get _enabled => widget.onTap != null;
 
@@ -73,6 +79,7 @@ class _PressableState extends State<Pressable> {
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
         borderRadius: Radii.circular(widget.borderRadius),
+        color: _hovered && widget.hoverTint && _enabled ? c.textPrimary.withValues(alpha: 0.05) : null,
         border: _focused ? Border.all(color: c.borderFocus, width: Strokes.thick) : null,
       ),
       child: widget.builder(context, _pressed),
@@ -88,6 +95,7 @@ class _PressableState extends State<Pressable> {
         enabled: _enabled,
         mouseCursor: _enabled ? SystemMouseCursors.click : MouseCursor.defer,
         onShowFocusHighlight: (v) => setState(() => _focused = v),
+        onShowHoverHighlight: (v) => setState(() => _hovered = v),
         actions: {
           ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
             widget.onTap?.call();

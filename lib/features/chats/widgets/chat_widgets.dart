@@ -14,10 +14,14 @@ class ChatRow extends StatelessWidget {
     required this.chat,
     required this.now,
     this.cardWaiting = false,
+    this.selected = false,
     required this.onTap,
   });
   final ChatSummary chat;
   final DateTime now;
+
+  /// Open beside the list (on a computer).
+  final bool selected;
 
   /// A decision card of this conversation waits for staff.
   final bool cardWaiting;
@@ -46,6 +50,7 @@ class ChatRow extends StatelessWidget {
           ? 'הבוט מושהה · $prefix${chat.lastMessagePreview}'
           : '$prefix${chat.lastMessagePreview}',
       unread: unread,
+      selected: selected,
       onTap: onTap,
       leading: Stack(
         clipBehavior: Clip.none,
@@ -83,13 +88,15 @@ class ThreadHeader extends StatelessWidget {
     required this.chat,
     required this.statusLabel,
     required this.tone,
-    required this.onBack,
+    this.onBack,
     required this.onMore,
   });
   final ChatSummary chat;
   final String statusLabel;
   final StatusTone tone;
-  final VoidCallback onBack;
+
+  /// Null beside the inbox on a computer: the list is right there, so there is no back.
+  final VoidCallback? onBack;
   final VoidCallback onMore;
 
   @override
@@ -104,12 +111,15 @@ class ThreadHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          AppIconButton(
-            icon: AppIcons.back,
-            onPressed: onBack,
-            semanticLabel: 'חזרה',
-          ),
-          const SizedBox(width: Space.xs),
+          if (onBack != null) ...[
+            AppIconButton(
+              icon: AppIcons.back,
+              onPressed: onBack,
+              semanticLabel: 'חזרה',
+            ),
+            const SizedBox(width: Space.xs),
+          ] else
+            const SizedBox(width: Space.sm),
           AppAvatar(
             initials: initialsOf(chat.customerName),
             colorKey: chat.customerId,

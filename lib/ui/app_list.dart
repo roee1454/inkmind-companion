@@ -19,6 +19,7 @@ class AppListRow extends StatelessWidget {
     this.showChevron = false,
     this.showDivider = true,
     this.unread = false,
+    this.selected = false,
   });
 
   final String title;
@@ -32,6 +33,9 @@ class AppListRow extends StatelessWidget {
   /// Bold title and darker subtitle, for conversations with new messages.
   final bool unread;
 
+  /// The row whose content is open beside the list (on a computer).
+  final bool selected;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -39,7 +43,7 @@ class AppListRow extends StatelessWidget {
       onTap: onTap,
       borderRadius: Radii.none,
       builder: (_, pressed) => Container(
-        color: pressed ? c.bgSubtle : c.bgSurface,
+        color: pressed ? c.bgSubtle : selected ? c.bgAccentSubtle : c.bgSurface,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
