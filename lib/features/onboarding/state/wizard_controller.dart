@@ -40,26 +40,28 @@ class WizardController extends Notifier<WizardState> {
         // Not needed to finish setup; the calendar step checks again when opened.
       }
       final studioDone = await ref.read(studioRepositoryProvider).isOnboardingCompleted();
-      final needsName = gaps.any((g) => g.step == GapStep.studioName);
+      final steps = [
+        // A member who accepted an invitation by phone already gave both; one who joined with Google gives them here.
+        if (!studioDone || gaps.any((g) => g.step == GapStep.name || g.step == GapStep.phone)) WizardStep.details,
+        WizardStep.portfolio,
+        WizardStep.hours,
+        // The Google sign-in connects the calendar too; only a member who unticked it is asked again.
+        if (calendar != CalendarStatus.connected) WizardStep.calendar,
+        // The studio's team is the owner's setup, not the invited member's.
+        if (!studioDone) WizardStep.invite,
+      ];
+      // Nothing required is missing: only the optional steps are left, so open at the first of them.
+      final firstOptional = steps.where((s) => s == WizardStep.calendar || s == WizardStep.invite).firstOrNull;
       state = state.copyWith(
         loading: false,
         joining: studioDone,
-        numberedSteps: [
-          if (needsName) WizardStep.studioName,
-          // A member who accepted an invitation already gave their phone there.
-          if (!studioDone || gaps.any((g) => g.step == GapStep.phone)) WizardStep.phone,
-          WizardStep.portfolio,
-          WizardStep.hours,
-          WizardStep.calendar,
-          // The studio's team is the owner's setup, not the invited member's.
-          if (!studioDone) WizardStep.invite,
-        ],
+        numberedSteps: steps,
+        name: staff.name,
         phone: profile.phone ?? staff.phone ?? '',
         portfolio: profile.portfolioUrl ?? '',
         hours: profile.workHours.isEmpty ? defaultHours() : _hoursFrom(profile.workHours),
         calendar: calendar,
-        // Nothing required is missing: only the optional steps are left, so open at the first of them.
-        step: gaps.isEmpty ? WizardStep.calendar : WizardStep.welcome,
+        step: gaps.isEmpty && firstOptional != null ? firstOptional : WizardStep.welcome,
       );
     } on AppError catch (error) {
       state = state.copyWith(loading: false, loadError: error);
@@ -100,11 +102,10 @@ class WizardController extends Notifier<WizardState> {
   /// From the "incomplete" page to the step that fixes what the server named.
   void goToMissing() {
     final target = switch (state.missing?.step) {
-      GapStep.studioName => WizardStep.studioName,
-      GapStep.phone => WizardStep.phone,
+      GapStep.name || GapStep.phone => WizardStep.details,
       GapStep.portfolio => WizardStep.portfolio,
       GapStep.hours => WizardStep.hours,
-      null => WizardStep.phone,
+      null => WizardStep.details,
     };
     _go(target);
   }
@@ -116,7 +117,7 @@ class WizardController extends Notifier<WizardState> {
 
   // ---- drafts
 
-  void setStudioName(String v) => state = state.copyWith(studioName: v);
+  void setName(String v) => state = state.copyWith(name: v);
   void setPhone(String v) => state = state.copyWith(phone: v);
   void setPortfolio(String v) => state = state.copyWith(portfolio: v);
 
@@ -146,14 +147,16 @@ class WizardController extends Notifier<WizardState> {
     }
   }
 
-  Future<bool> saveStudioName() => _save(
-    {'studioName': FieldRules.studioName(state.studioName)},
-    () => ref.read(studioRepositoryProvider).nameStudio(state.studioName.trim()),
-  );
-
-  Future<bool> savePhone() => _save(
-    {'phone': FieldRules.phone(state.phone)},
-    () => _repo.saveProfile(_staffId, phone: state.phone.trim()),
+  /// The member's full name and phone, both required; nothing is taken from Google.
+  Future<bool> saveDetails() => _save(
+    {'name': FieldRules.name(state.name), 'phone': FieldRules.phone(state.phone)},
+    () async {
+      final name = state.name.trim();
+      final phone = state.phone.trim();
+      await _repo.saveProfile(_staffId, name: name, phone: phone);
+      final session = ref.read(sessionProvider);
+      if (session is SignedIn) ref.read(sessionProvider.notifier).updateStaff(session.staff.copyWith(name: name, phone: phone));
+    },
   );
 
   Future<bool> savePortfolio() => _save(

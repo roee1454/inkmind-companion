@@ -73,7 +73,7 @@ class SessionController extends Notifier<SessionState> {
   Future<void> completeGoogleReturn(Map<String, String> query) async =>
       adopt(await ref.read(googleSignInServiceProvider).completeReturn(query));
 
-  /// The signed-in member's details changed (their name and phone after the first sign-in).
+  /// The signed-in member's details changed (their name and phone on the wizard's details step).
   void updateStaff(SessionStaff staff) {
     if (state is SignedIn) state = SignedIn(staff);
   }

@@ -7,8 +7,6 @@ abstract final class Paths {
   static const invite = '/invite';
   /// Where the web app comes back from Google's consent page, with a one-time `code` or an `error`.
   static const googleReturn = '/auth/google';
-  /// After a first Google sign-in: the name and phone every member must have before going further.
-  static const completeProfile = '/welcome';
   static const onboarding = '/onboarding';
   /// Offered once after a member's first sign-in: Face ID or a fingerprint for the next one.
   static const biometric = '/biometric';
@@ -76,16 +74,15 @@ String? redirectFor({
       if (path == Paths.splash) return remembered == null ? Paths.login : _withFrom(Paths.login, location, keep: remembered);
       if (path == '/' || path == Paths.setup || session.userInitiated) return Paths.login;
       return _withFrom(Paths.login, location, keep: from);
-    case SignedIn(:final staff):
+    case SignedIn():
       if (onboardingCompleted == null) {
         final target = toSplash();
         return target.isEmpty ? null : target;
       }
-      if (!staff.profileComplete) return path == Paths.completeProfile ? null : Paths.completeProfile;
       if (biometricOffer) return path == Paths.biometric ? null : Paths.biometric;
       if (path == Paths.invite) return null;
       if (!onboardingCompleted) return path.startsWith(Paths.onboarding) ? null : Paths.onboarding;
-      final authOnly = path == Paths.splash || path == '/' || path == Paths.setup || path.startsWith(Paths.onboarding) || path == Paths.biometric || path == Paths.completeProfile || path == Paths.googleReturn || _signedOutPaths.contains(path);
+      final authOnly = path == Paths.splash || path == '/' || path == Paths.setup || path.startsWith(Paths.onboarding) || path == Paths.biometric || path == Paths.googleReturn || _signedOutPaths.contains(path);
       if (authOnly) return landing();
       // The home page is for computers; a phone (or a window too narrow for it) goes to the conversations.
       return path == Paths.home && !desktop ? Paths.chats : null;
@@ -103,6 +100,6 @@ String _withFrom(String page, Uri location, {String? keep}) {
 String? _safeFrom(String? from) {
   if (from == null || !from.startsWith('/') || from.startsWith('//')) return null;
   final path = Uri.parse(from).path;
-  const skipped = {'/', Paths.splash, Paths.setup, Paths.login, Paths.completeProfile};
+  const skipped = {'/', Paths.splash, Paths.setup, Paths.login};
   return skipped.contains(path) || path.startsWith(Paths.onboarding) ? null : from;
 }

@@ -1,7 +1,8 @@
 import 'package:material_ui/material_ui.dart' show TimeOfDay;
 
 /// What first-run setup still needs, in the order the server lists it.
-enum GapStep { studioName, phone, portfolio, hours }
+/// What the server says is missing. [name] and [phone] are both asked on the wizard's details step.
+enum GapStep { name, phone, portfolio, hours }
 
 class OnboardingGap {
   const OnboardingGap({required this.step, required this.message});

@@ -143,7 +143,7 @@ void main() {
   test('needs_onboarding reports every gap and an unfinished studio', () async {
     final c = await signedIn('needs_onboarding');
     expect((await c.api.getSettingsApi().studioSettingsControllerGet()).data!.onboardingCompleted, isFalse);
-    expect((await c.api.getOnboardingApi().onboardingControllerGaps()).data, hasLength(4));
+    expect((await c.api.getOnboardingApi().onboardingControllerGaps()).data, hasLength(3));
   });
 
   test('empty_studio is onboarded but has nothing in it, and the setup card has everything to do', () async {

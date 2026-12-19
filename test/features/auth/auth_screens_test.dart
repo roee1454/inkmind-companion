@@ -10,6 +10,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:companion/ui/ui.dart' show AppBanner;
 import 'package:material_ui/material_ui.dart' show EditableText;
 
+import 'package:companion/features/onboarding/data/onboarding_models.dart';
+
 import '../../support/fakes.dart';
 import '../../support/google_fakes.dart';
 import '../../support/passkey_fakes.dart';
@@ -39,7 +41,6 @@ void main() {
     }
 
     Future<void> fillDetails(WidgetTester tester) async {
-      await type(tester, 'שם הסטודיו', 'סטודיו דנה');
       await type(tester, 'שם מלא', 'דנה כהן');
       await type(tester, 'אימייל', ' Dana@Studio.com ');
       await type(tester, 'טלפון', '050-1234567');
@@ -48,9 +49,11 @@ void main() {
     testWidgets('shows the empty details form, with no password', (tester) async {
       await open(tester);
       expect(find.text('הקמת חשבון מנהל'), findsOneWidget);
-      for (final label in ['שם הסטודיו', 'שם מלא', 'אימייל', 'טלפון']) {
+      for (final label in ['שם מלא', 'אימייל', 'טלפון']) {
         expect(inputLabelled(label), findsOneWidget, reason: label);
       }
+      // The studio is always INKMIND Tattoos.
+      expect(inputLabelled('שם הסטודיו'), findsNothing);
       expect(find.text('סיסמה'), findsNothing);
       expect(button('שליחת קוד לאימייל'), findsOneWidget);
       expect(find.text('עמוד ההקמה זמין רק עד שנוצר החשבון הראשון.'), findsOneWidget);
@@ -60,7 +63,7 @@ void main() {
       final app = await open(tester);
       await tester.tap(button('שליחת קוד לאימייל'));
       await settle(tester);
-      for (final message in ['שם הסטודיו הוא שדה חובה', 'שם מלא הוא שדה חובה', 'נא להזין אימייל תקין', 'נא להזין מספר טלפון תקין']) {
+      for (final message in ['שם מלא הוא שדה חובה', 'נא להזין אימייל תקין', 'נא להזין מספר טלפון תקין']) {
         expect(find.text(message), findsOneWidget, reason: message);
       }
       expect(app.accounts.calls, isEmpty);
@@ -81,7 +84,7 @@ void main() {
       expect(button('שליחה חוזרת בעוד 60 שניות'), findsOneWidget);
     });
 
-    testWidgets('the code creates the owner, names the studio and continues to onboarding', (tester) async {
+    testWidgets('the code creates the owner and continues to onboarding', (tester) async {
       final app = await open(tester);
       await fillDetails(tester);
       await tester.tap(button('שליחת קוד לאימייל'));
@@ -90,7 +93,6 @@ void main() {
       await settle(tester);
       await settle(tester);
       expect(app.accounts.calls, ['requestBootstrapCode:dana@studio.com', 'bootstrap:דנה כהן|dana@studio.com|050-1234567|042917']);
-      expect(app.studio.named, ['סטודיו דנה']);
       expect(app.location, '/onboarding');
     });
 
@@ -114,7 +116,7 @@ void main() {
       await tester.tap(button('חזרה לפרטים'));
       await settle(tester);
       expect(find.text('הקמת חשבון מנהל'), findsOneWidget);
-      expect(tester.widget<EditableText>(inputLabelled('שם הסטודיו')).controller.text, 'סטודיו דנה');
+      expect(tester.widget<EditableText>(inputLabelled('שם מלא')).controller.text, 'דנה כהן');
       expect(app.accounts.calls, hasLength(1));
     });
 
@@ -136,7 +138,7 @@ void main() {
       await tester.tap(button('שליחת קוד לאימייל'));
       await settle(tester);
       expect(find.text(_rateLimited.message), findsOneWidget);
-      expect(tester.widget<EditableText>(inputLabelled('שם הסטודיו')).controller.text, 'סטודיו דנה');
+      expect(tester.widget<EditableText>(inputLabelled('שם מלא')).controller.text, 'דנה כהן');
     });
 
     testWidgets('already set up offers the way to login', (tester) async {
@@ -372,7 +374,6 @@ void main() {
       );
       await app.pump(tester);
       await _useCode(tester, 'הקמה עם קוד במייל');
-      await type(tester, 'שם הסטודיו', 'סטודיו דנה');
       await type(tester, 'שם מלא', 'דנה כהן');
       await type(tester, 'אימייל', 'dana@studio.com');
       await type(tester, 'טלפון', '050-1234567');
@@ -469,10 +470,16 @@ void main() {
       expect(find.byType(AppBanner), findsNothing);
     });
 
-    testWidgets('the first owner is asked for a name and phone, both required, before onboarding', (tester) async {
+    testWidgets('the first owner signing in with Google goes straight to onboarding, which asks for the name', (tester) async {
       final app = TestApp(
         auth: FakeAuthRepository()..needsBootstrapAnswer = true,
         studio: FakeStudioRepository(completed: false),
+        onboarding: FakeOnboardingRepository()
+          ..gapList = const [
+            OnboardingGap(step: GapStep.name, message: 'חסר שם מלא.'),
+            OnboardingGap(step: GapStep.phone, message: 'חסר מספר טלפון.'),
+          ]
+          ..profileAnswer = const MemberProfile(phone: null, portfolioUrl: null, workHours: []),
         google: FakeGoogleSignIn(staff: newOwner),
       );
       await app.pump(tester);
@@ -480,28 +487,16 @@ void main() {
       await tester.tap(googleButton('התחברות עם Google'));
       await settle(tester);
       await settle(tester);
-      expect(app.location, '/welcome');
-      expect(find.text('עוד כמה פרטים'), findsOneWidget);
-      expect(find.text('דלג'), findsNothing);
-
-      await tester.tap(button('המשך'));
-      await settle(tester);
-      expect(find.text('שם מלא הוא שדה חובה'), findsOneWidget);
-      expect(find.text('נא להזין מספר טלפון תקין'), findsOneWidget);
-      expect(app.accounts.calls, isEmpty);
-
-      await type(tester, 'שם מלא', 'דנה כהן');
-      await type(tester, 'טלפון', '050-1234567');
-      await tester.tap(button('המשך'));
-      await settle(tester);
-      await settle(tester);
-      expect(app.accounts.calls, ['completeProfile:s9|דנה כהן|050-1234567']);
       expect(app.location, '/onboarding');
+      expect(find.text('עוד כמה פרטים'), findsNothing);
     });
 
-    testWidgets('an invitee joins with Google and sees the name the admin typed', (tester) async {
+    testWidgets('an invitee joins with Google and lands in onboarding', (tester) async {
       const invitee = SessionStaff(id: 's7', name: 'יעל לוי', email: 'yael@studio.com', phone: null, role: StaffRole.staff, isAdmin: false);
-      final app = TestApp(google: FakeGoogleSignIn(staff: invitee));
+      final app = TestApp(
+        google: FakeGoogleSignIn(staff: invitee),
+        onboarding: FakeOnboardingRepository()..gapList = const [OnboardingGap(step: GapStep.phone, message: 'חסר מספר טלפון.')],
+      );
       await app.pump(tester);
       app.container.read(routerProvider).go('/invite?token=inv1');
       await settle(tester);
@@ -510,8 +505,7 @@ void main() {
       await tester.tap(googleButton('הצטרפות עם Google'));
       await settle(tester);
       await settle(tester);
-      expect(app.location, '/welcome');
-      expect(find.text('יעל לוי'), findsOneWidget);
+      expect(app.location, '/onboarding');
     });
 
     testWidgets('the web return page trades the code, and a refusal goes back to login with its message', (tester) async {

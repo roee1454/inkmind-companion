@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/routing/route_guard.dart';
 import '../../settings/settings_paths.dart';
+import '../../settings/widgets/settings_frame.dart';
+import '../../settings/widgets/settings_workspace.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/setup_checklist_repository.dart';
@@ -39,27 +41,57 @@ Future<void> showSetupSheet(BuildContext context) => showAdaptiveSheet<void>(
 class _SetupSheet extends ConsumerWidget {
   const _SetupSheet();
 
-  static const _info = {
-    SetupItemId.whatsapp: (AppIcons.phone, 'חיבור וואטסאפ', 'הלקוחות כותבים לך ישירות', SettingsPaths.whatsapp),
-    SetupItemId.depositMethod: (AppIcons.wallet, 'מקדמה ואופן תשלום', 'איך הלקוחות משלמים ומה גובה המקדמה', SettingsPaths.botDeposit),
-    SetupItemId.googleCalendar: (AppIcons.calendar, 'יומן גוגל', 'תורים מסונכרנים ליומן שלך', SettingsPaths.calendar),
-    SetupItemId.team: (AppIcons.users, 'צוות', 'הזמנת אמנים ועובדים', Paths.team),
-    SetupItemId.closures: (AppIcons.closures, 'סגירות', 'חגים וימים שהסטודיו סגור', Paths.closures),
-    SetupItemId.faq: (AppIcons.helpCircle, 'שאלות נפוצות', 'תשובות שהבוט נותן ללקוחות', SettingsPaths.botFaq),
+  /// The same mark, name and line as the item's row in the settings list, so the two read as one.
+  static const _info = <SetupItemId, (Object, String, String, String, String)>{
+    SetupItemId.whatsapp: (
+      SettingsBrandMark('assets/brands/whatsapp.svg', 'וואטסאפ'),
+      'וואטסאפ',
+      'הקו שהלקוחות כותבים אליו',
+      'מחובר',
+      SettingsPaths.whatsapp,
+    ),
+    SetupItemId.depositMethod: (AppIcons.wallet, 'הוראות תשלום', 'איך הלקוחות משלמים ומה גובה המקדמה', 'הוגדר', SettingsPaths.botDeposit),
+    SetupItemId.googleCalendar: (
+      SettingsBrandMark('assets/brands/google_calendar.svg', 'יומן גוגל'),
+      'יומן גוגל',
+      'סנכרון התורים ליומן שלך',
+      'מחובר',
+      SettingsPaths.calendar,
+    ),
+    SetupItemId.team: (AppIcons.users, 'צוות', 'הזמנת אמנים ועובדים', 'הוזמן', Paths.team),
+    SetupItemId.closures: (AppIcons.closures, 'סגירות', 'חגים וימים שהסטודיו סגור', 'הוגדר', Paths.closures),
+    SetupItemId.faq: (AppIcons.helpCircle, 'שאלות נפוצות', 'תשובות שהבוט נותן ללקוחות', 'הוגדר', SettingsPaths.botFaq),
   };
 
-  ChecklistEntry _entry(BuildContext context, WidgetRef ref, SetupItemId id, bool done, {required bool skippable}) {
-    final (icon, title, description, path) = _info[id]!;
-    return ChecklistEntry(
-      icon: icon,
+  Widget _row(BuildContext context, WidgetRef ref, SetupItemId id, bool done, {required bool skippable}) {
+    final (mark, title, subtitle, doneLabel, path) = _info[id]!;
+    const open = StatusBadge(label: 'להשלמה', tone: StatusTone.warning, dot: false);
+    return SettingsNavRow(
+      icon: mark is IconData ? mark : null,
+      leading: mark is Widget ? mark : null,
       title: title,
-      description: description,
-      done: done,
+      subtitle: subtitle,
+      status: done
+          ? SettingsStateText(doneLabel)
+          : skippable
+          ? Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: Space.xs,
+              children: [
+                open,
+                AppButton(
+                  label: 'דילוג',
+                  style: AppButtonStyle.tertiary,
+                  size: AppButtonSize.small,
+                  onPressed: () => ref.read(setupChecklistProvider.notifier).skip(id),
+                ),
+              ],
+            )
+          : open,
       onTap: () {
         Navigator.of(context).pop();
-        context.push(path);
+        path.startsWith(SettingsPaths.home) ? openSettingsPage(context, path) : context.push(path);
       },
-      onSkip: skippable ? () => ref.read(setupChecklistProvider.notifier).skip(id) : null,
     );
   }
 
@@ -68,25 +100,49 @@ class _SetupSheet extends ConsumerWidget {
     final view = ref.watch(setupViewProvider);
     // Everything done or skipped while the sheet is open: nothing is left to show.
     if (view == null || !view.visible) return const SizedBox(height: Space.xl);
-    final sections = <ChecklistSection>[
-      ChecklistSection('חיוניים', [for (final id in essentialItems) if (view.done.containsKey(id)) _entry(context, ref, id, view.done[id]!, skippable: false)]),
-      ChecklistSection('מומלצים', [for (final id in recommendedItems) if (view.done.containsKey(id)) _entry(context, ref, id, view.done[id]!, skippable: true)]),
-    ].where((s) => s.entries.isNotEmpty).toList();
+    final c = context.colors;
+    final doneCount = view.done.values.where((d) => d).length;
+    final essentials = [for (final id in essentialItems) if (view.done.containsKey(id)) _row(context, ref, id, view.done[id]!, skippable: false)];
+    final recommended = [for (final id in recommendedItems) if (view.done.containsKey(id)) _row(context, ref, id, view.done[id]!, skippable: true)];
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(Space.lg),
-      child: SetupChecklist(
-        title: 'השלמת ההגדרות',
-        expanded: true,
-        // The chevron closes the sheet.
-        onToggle: () => Navigator.of(context).pop(),
-        sections: sections,
-        // Only once the essentials are done may the studio hide the card for good.
-        onDismiss: view.essentialsDone
-            ? () {
-                ref.read(setupChecklistProvider.notifier).hideCard();
-                Navigator.of(context).pop();
-              }
-            : null,
+      padding: const EdgeInsets.only(top: Space.lg, bottom: Space.xl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('השלמת ההגדרות', style: AppText.titleMedium.copyWith(color: c.textPrimary)),
+                      Text('$doneCount מתוך ${view.done.length} הושלמו', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    ],
+                  ),
+                ),
+                AppIconButton(icon: AppIcons.close, onPressed: () => Navigator.of(context).pop(), semanticLabel: 'סגירה'),
+              ],
+            ),
+          ),
+          if (essentials.isNotEmpty) SettingsGroup(title: 'חיוניים', margin: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0), children: essentials),
+          if (recommended.isNotEmpty) SettingsGroup(title: 'מומלצים', children: recommended),
+          // Only once the essentials are done may the studio hide the sheet for good.
+          if (view.essentialsDone)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+              child: AppButton(
+                label: 'אל תציגו שוב',
+                style: AppButtonStyle.tertiary,
+                expand: true,
+                onPressed: () {
+                  ref.read(setupChecklistProvider.notifier).hideCard();
+                  Navigator.of(context).pop();
+                },
+              ),
+            ),
+        ],
       ),
     );
   }

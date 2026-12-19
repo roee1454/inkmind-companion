@@ -23,7 +23,6 @@ class SetupScreen extends ConsumerStatefulWidget {
 }
 
 class _SetupScreenState extends ConsumerState<SetupScreen> {
-  final _studio = TextEditingController();
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _phone = TextEditingController();
@@ -37,7 +36,7 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   @override
   void dispose() {
-    for (final c in [_studio, _name, _email, _phone, _code]) {
+    for (final c in [_name, _email, _phone, _code]) {
       c.dispose();
     }
     super.dispose();
@@ -45,7 +44,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   Future<void> _sendCode() async {
     final wait = await ref.read(setupFormProvider.notifier).sendCode(
-      studioName: _studio.text,
       name: _name.text,
       email: _email.text,
       phone: _phone.text,
@@ -60,7 +58,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
 
   Future<void> _create() async {
     final ok = await ref.read(setupFormProvider.notifier).create(
-      studioName: _studio.text,
       name: _name.text,
       email: _email.text,
       phone: _phone.text,
@@ -142,15 +139,6 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
       subtitle: 'זה החשבון הראשון של הסטודיו. הוא הבעלים של המערכת ויוכל להזמין את שאר הצוות. נשלח קוד לאימייל כדי לאמת אותו.',
       fields: [
         if (error != null) AppBanner(message: error.message, tone: FeedbackTone.danger),
-        AppTextField(
-          label: 'שם הסטודיו',
-          hint: 'סטודיו דנה',
-          controller: _studio,
-          enabled: !busy,
-          errorText: form.fieldErrors['studioName'],
-          textInputAction: TextInputAction.next,
-          onChanged: (_) => notifier.clearField('studioName'),
-        ),
         AppTextField(
           label: 'שם מלא',
           hint: 'דנה כהן',

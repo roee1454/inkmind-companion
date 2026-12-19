@@ -4,7 +4,6 @@
   "needsBootstrap": true,
   "patch": {
     "settings/studio.json": {
-      "studioName": "",
       "onboardingCompleted": false
     },
     "staff/owner.json": {

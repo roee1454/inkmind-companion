@@ -80,17 +80,9 @@ class FakeStudioRepository implements StudioRepository {
   FakeStudioRepository({this.completed = true});
 
   bool completed;
-  Object? nameError;
-  final named = <String>[];
 
   @override
   Future<bool> isOnboardingCompleted() async => completed;
-
-  @override
-  Future<void> nameStudio(String studioName) async {
-    named.add(studioName);
-    if (nameError != null) throw nameError!;
-  }
 }
 
 /// Scripted answers for setup and invites. Set a `*Error` to make that call fail; `gate` holds calls open.
@@ -137,13 +129,6 @@ class FakeAccountRepository implements AccountRepository {
     if (acceptError != null) throw acceptError!;
     return sessionOf();
   }
-
-  @override
-  Future<({String name, String? phone})> completeProfile({required String staffId, required String name, required String phone}) async {
-    calls.add('completeProfile:$staffId|$name|$phone');
-    await _maybeWait();
-    return (name: name, phone: phone);
-  }
 }
 
 /// Scripted first-run wizard server: what is missing, what was saved, and the calendar and team answers.
@@ -175,9 +160,13 @@ class FakeOnboardingRepository implements OnboardingRepository {
   Future<MemberProfile> profile(String staffId) async => profileAnswer;
 
   @override
-  Future<void> saveProfile(String staffId, {String? phone, String? portfolioUrl, List<WorkWindow>? workHours}) async {
+  Future<void> saveProfile(String staffId, {String? name, String? phone, String? portfolioUrl, List<WorkWindow>? workHours}) async {
     if (saveError != null) throw saveError!;
-    if (phone != null) calls.add('phone:$phone');
+    if (name != null) {
+      calls.add('details:$name|$phone');
+    } else if (phone != null) {
+      calls.add('phone:$phone');
+    }
     if (portfolioUrl != null) calls.add('portfolio:$portfolioUrl');
     if (workHours != null) {
       calls.add('hours:${workHours.length}');
