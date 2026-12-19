@@ -68,6 +68,7 @@ lib/src/model/bot_card_decision_dto_decision_one_of_estimate.dart
 lib/src/model/bot_cards_dto_output.dart
 lib/src/model/bot_cards_dto_output_cards_inner.dart
 lib/src/model/bot_cards_dto_output_cards_inner_details.dart
+lib/src/model/bot_cards_dto_output_cards_inner_health_answers_inner.dart
 lib/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart
 lib/src/model/bot_level_override_dto.dart
 lib/src/model/bot_level_override_dto_output.dart
