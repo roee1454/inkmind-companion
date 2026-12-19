@@ -31,6 +31,16 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
 
   bool get _wide => MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
 
+  /// On a computer the first project opens by itself, once, so the page never starts half empty.
+  bool _autoPicked = false;
+  void _autoPick(String? selected, String? first) {
+    if (!_wide || selected != null || first == null || _autoPicked) return;
+    _autoPicked = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && ref.read(selectedProjectProvider) == null) ref.read(selectedProjectProvider.notifier).set(first);
+    });
+  }
+
   void _open(String id) {
     if (_wide) {
       ref.read(selectedProjectProvider.notifier).set(id);
@@ -48,22 +58,19 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final selected = ref.watch(selectedProjectProvider);
+    _autoPick(selected, ref.watch(visibleProjectsProvider)?.firstOrNull?.projectId);
     final pane = _ListPane(search: _search, onClearSearch: _clearSearch, onOpen: _open, selectedId: _wide ? selected : null);
     return Scaffold(
       backgroundColor: c.bgCanvas,
       body: _wide
           ? SafeArea(
               bottom: false,
-              child: Row(
-                children: [
-                  SizedBox(width: 420, child: pane),
-                  Container(width: 1, color: c.borderDefault),
-                  Expanded(
-                    child: selected == null
-                        ? Center(child: Text('בחרו פרויקט כדי לראות את הפרטים שלו', style: AppText.bodySmall.copyWith(color: c.textTertiary)))
-                        : ProjectPanel(key: ValueKey(selected), projectId: selected),
-                  ),
-                ],
+              child: MasterDetail(
+                list: pane,
+                listWidth: 420,
+                emptyIcon: AppIcons.folder,
+                emptyText: 'בחרו פרויקט כדי לראות את הפרטים שלו',
+                detail: selected == null ? null : ProjectPanel(key: ValueKey(selected), projectId: selected),
               ),
             )
           : pane,
@@ -178,7 +185,27 @@ class _ListPane extends ConsumerWidget {
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
-            if (tab == 0)
+            // A mouse cannot swipe a row of chips sideways, so on a computer they wrap onto a second line instead.
+            if (tab == 0 && AppMotion.isWide(context))
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.sm),
+                  child: Wrap(
+                    spacing: Space.sm,
+                    runSpacing: Space.sm,
+                    children: [
+                      for (final f in ProjectFilter.values)
+                        if (f != ProjectFilter.awaitingClose || awaiting > 0 || filter == f)
+                          AppChip(
+                            label: f == ProjectFilter.awaitingClose ? '${f.label} ($awaiting)' : f.label,
+                            selected: f == filter,
+                            onSelected: (_) => ref.read(projectFilterProvider.notifier).set(f),
+                          ),
+                    ],
+                  ),
+                ),
+              )
+            else if (tab == 0)
               SliverPersistentHeader(
                 pinned: true,
                 delegate: _StageChips(

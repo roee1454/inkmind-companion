@@ -17,6 +17,7 @@ import '../../chats/state/chats_state.dart';
 import '../../chats/widgets/chat_widgets.dart';
 import '../../payments/state/payments_state.dart';
 import '../../projects/state/projects_state.dart';
+import '../../shell/widgets/command_palette.dart';
 import '../../waitlist/data/waitlist_models.dart';
 import '../../waitlist/state/waitlist_state.dart';
 import '../state/home_state.dart';
@@ -65,6 +66,13 @@ class HomeScreen extends ConsumerWidget {
                         ],
                       ),
                     ),
+                    AppButton(
+                      label: 'חיפוש  ·  Ctrl+K',
+                      icon: AppIcons.search,
+                      style: AppButtonStyle.tertiary,
+                      onPressed: () => showCommandPalette(context, onOpen: context.go),
+                    ),
+                    const SizedBox(width: Space.sm),
                     AppButton(
                       label: 'תור חדש',
                       icon: AppIcons.plus,

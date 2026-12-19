@@ -185,11 +185,11 @@ void main() {
   });
 
   group('the project panel beside the list (desktop)', () {
-    testWidgets('asks to pick a project, then shows it when a card is tapped', (tester) async {
-      await pumpProjects(tester, mockProjectsRepository(), size: wide);
-      expect(find.text('בחרו פרויקט כדי לראות את הפרטים שלו'), findsOneWidget);
+    testWidgets('opens the first project by itself, then the one whose card is tapped', (tester) async {
+      final container = await pumpProjects(tester, mockProjectsRepository(), size: wide);
+      expect(find.text('בחרו פרויקט כדי לראות את הפרטים שלו'), findsNothing, reason: 'a computer never starts with an empty half');
+      expect(container.read(selectedProjectProvider), container.read(visibleProjectsProvider)!.first.projectId);
       await openCard(tester, 'קעקוע שרוול · זרוע ימין');
-      expect(find.text('בחרו פרויקט כדי לראות את הפרטים שלו'), findsNothing);
       for (final t in ['סיכום', 'כספים', 'שלבי הפרויקט', 'תורים (6)', 'תיאומים מחדש', 'כרטיס לקוח']) {
         expect(find.text(t), findsWidgets, reason: t);
       }

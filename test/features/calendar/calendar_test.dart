@@ -180,6 +180,24 @@ void main() {
     expect(find.byType(CalWeekGrid), findsNothing);
   });
 
+  testWidgets('on a computer a day is an hour grid with a column per artist', (tester) async {
+    final c = container();
+    await pumpCalendar(tester, c);
+    final data = c.read(calendarDataProvider).value!;
+    // A working day with appointments, so the columns have something in them.
+    final day = data.appointments.where((a) => a.isOpen && !isSaturday(a.day) && data.closureOn(a.day) == null).first.day;
+    c.read(calendarFocusProvider.notifier).openDay(day);
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pumpAndSettle();
+    expect(find.byType(CalDayGrid), findsOneWidget);
+    final grid = tester.widget<TimeGrid>(find.byType(TimeGrid));
+    final unassigned = data.appointmentsOn(day).any((a) => a.staffId == null && CalWeekGrid.shown(a));
+    expect(grid.columns, hasLength(data.staff.length + (unassigned ? 1 : 0)));
+    expect(grid.columns.first.title, data.staff.first.firstName);
+    final shown = data.appointmentsOn(day).where(CalWeekGrid.shown).length;
+    expect(grid.columns.expand((col) => col.events.where((e) => !e.blocked)), hasLength(shown));
+  });
+
   testWidgets('switches between month, week and day', (tester) async {
     final c = container();
     await pumpCalendar(tester, c);

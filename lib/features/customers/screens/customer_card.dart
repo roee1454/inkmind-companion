@@ -103,18 +103,15 @@ class _CardBody extends ConsumerWidget {
       ),
     );
 
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: RefreshIndicator(
+    // On a big screen the projects and the money stand beside the customer's details.
+    return RefreshIndicator(
           onRefresh: () async {
             ref.invalidate(customerProvider(customer.id));
             ref.invalidate(customerOverviewProvider(customer.id));
           },
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xl),
-            children: [
+          child: AdaptiveColumns(
+            narrowMaxWidth: 640,
+            primary: [
               CustomerProfileHeader(customer: customer),
               const SizedBox(height: Space.lg),
               Row(
@@ -157,13 +154,13 @@ class _CardBody extends ConsumerWidget {
               const SizedBox(height: Space.md),
               CardBlock(title: 'הצהרת בריאות', child: HealthCard(customer: customer)),
               const SizedBox(height: Space.md),
+            ],
+            secondary: [
               CardBlock(title: 'פרויקטים', child: projects),
               const SizedBox(height: Space.md),
               CardBlock(title: 'כסף', child: money),
             ],
           ),
-        ),
-      ),
     );
   }
 }

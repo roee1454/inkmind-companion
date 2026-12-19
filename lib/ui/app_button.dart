@@ -48,7 +48,9 @@ class AppButton extends StatelessWidget {
         return Container(
           height: medium ? Sizes.controlMd : Sizes.controlSm,
           constraints: BoxConstraints(minWidth: expand ? double.infinity : 0),
-          padding: EdgeInsets.symmetric(horizontal: medium ? Space.xl : Space.lg),
+          padding: EdgeInsets.symmetric(
+            horizontal: medium ? Space.xl : Space.lg,
+          ),
           decoration: BoxDecoration(
             color: bg,
             border: border,
@@ -62,7 +64,10 @@ class AppButton extends StatelessWidget {
               if (loading) ...[
                 SizedBox.square(
                   dimension: Sizes.iconSm + 2,
-                  child: CircularProgressIndicator(strokeWidth: 2, color: c.textLink),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: c.textLink,
+                  ),
                 ),
                 const SizedBox(width: Space.sm),
               ] else if (icon != null) ...[
@@ -135,36 +140,46 @@ class AppIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Pressable(
-      onTap: onPressed,
-      borderRadius: Radii.full,
-      semanticLabel: semanticLabel,
-      builder: (context, pressed) => Container(
-        width: Sizes.controlSm,
-        height: Sizes.controlSm,
-        decoration: BoxDecoration(
-          color: pressed ? c.actionTertiaryPressed : Colors.transparent,
-          shape: BoxShape.circle,
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Icon(icon, color: onPressed == null ? c.iconDisabled : c.iconPrimary),
-            if (badge)
-              PositionedDirectional(
-                top: 8,
-                end: 9,
-                child: Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: c.actionDanger,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: c.bgSurface, width: 2),
+    // With a mouse the label shows on hover; touch is left alone (no long-press tip), and screen readers already hear it.
+    return Tooltip(
+      message: semanticLabel,
+      triggerMode: TooltipTriggerMode.manual,
+      excludeFromSemantics: true,
+      waitDuration: const Duration(milliseconds: 500),
+      child: Pressable(
+        onTap: onPressed,
+        borderRadius: Radii.full,
+        semanticLabel: semanticLabel,
+        builder: (context, pressed) => Container(
+          width: Sizes.controlSm,
+          height: Sizes.controlSm,
+          decoration: BoxDecoration(
+            color: pressed ? c.actionTertiaryPressed : Colors.transparent,
+            shape: BoxShape.circle,
+          ),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Icon(
+                icon,
+                color: onPressed == null ? c.iconDisabled : c.iconPrimary,
+              ),
+              if (badge)
+                PositionedDirectional(
+                  top: 8,
+                  end: 9,
+                  child: Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: c.actionDanger,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: c.bgSurface, width: 2),
+                    ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

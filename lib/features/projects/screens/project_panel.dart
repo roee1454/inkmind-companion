@@ -83,12 +83,7 @@ class ProjectPanel extends ConsumerWidget {
           child: detail.when(
             loading: () => const _PanelSkeleton(),
             error: (e, _) => _PanelError(error: e, onBack: onBack, onRetry: () => ref.invalidate(projectDetailProvider(projectId))),
-            data: (d) => Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 720),
-                child: _PanelBody(detail: d, row: row, onAction: run),
-              ),
-            ),
+            data: (d) => _PanelBody(detail: d, row: row, onAction: run),
           ),
         ),
         if (value != null && value.canManage)
@@ -180,10 +175,9 @@ class _PanelBody extends ConsumerWidget {
         ref.invalidate(projectFinanceProvider(d.id));
         await ref.read(projectBoardProvider.notifier).refresh();
       },
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.xl),
-        children: [
+      // On a big screen the stages and the appointments stand beside the summary and the money.
+      child: AdaptiveColumns(
+        primary: [
           if (!d.canManage) ...[const AppBanner(message: 'הפרויקט של מקעקע אחר. אפשר לצפות בו אבל לא לערוך.', tone: FeedbackTone.neutral), gap],
           if (nextStep != null) ...[
             NextStepCard(
@@ -256,6 +250,8 @@ class _PanelBody extends ConsumerWidget {
             const SizedBox(height: Space.sm),
             ProjectReceipts(detail: d),
           ],
+        ],
+        secondary: [
           if (!lost) ...[
             section,
             const SectionHeader(title: 'שלבי הפרויקט'),

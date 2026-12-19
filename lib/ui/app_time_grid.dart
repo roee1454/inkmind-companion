@@ -91,7 +91,8 @@ class TimeGrid extends StatefulWidget {
   final int endHour;
   final double minHourHeight;
 
-  /// Column index and minute of the current time, when it falls in the grid.
+  /// Column index and minute of the current time, when it falls in the grid. A negative column draws it across every
+  /// column (one day split by person).
   final ({int column, int minutes})? now;
 
   static const double gutter = 56;
@@ -158,7 +159,9 @@ class _TimeGridState extends State<TimeGrid> {
                                 startHour: widget.startHour,
                                 hours: hours,
                                 hourHeight: hourHeight,
-                                nowMinutes: widget.now?.column == i ? widget.now!.minutes : null,
+                                nowMinutes: widget.now != null && (widget.now!.column == i || widget.now!.column < 0) ? widget.now!.minutes : null,
+                                // Across every column the line has one dot, at the start.
+                                nowDot: widget.now?.column == i || i == 0,
                               ),
                             ),
                         ],
@@ -315,9 +318,11 @@ class _DayColumn extends StatelessWidget {
     required this.hours,
     required this.hourHeight,
     this.nowMinutes,
+    this.nowDot = true,
   });
 
   final TimeGridColumn column;
+  final bool nowDot;
   final int startHour;
   final int hours;
   final double hourHeight;
@@ -383,7 +388,8 @@ class _DayColumn extends StatelessWidget {
                         alignment: AlignmentDirectional.centerStart,
                         children: [
                           Container(height: 2, color: c.actionSecondary),
-                          Container(
+                          if (nowDot)
+                            Container(
                             width: 8,
                             height: 8,
                             decoration: BoxDecoration(color: c.actionSecondary, shape: BoxShape.circle),

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/routing/back_navigation.dart' show moreBack;
 import '../../../core/routing/route_guard.dart' show Paths;
 
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/theme_mode.dart';
@@ -17,6 +16,7 @@ import '../../team/state/team_state.dart' show myAvatarUrlProvider;
 import '../data/settings_models.dart';
 import '../logic/customer_bot_format.dart' show botLevelLabel;
 import '../settings_paths.dart';
+import '../widgets/settings_workspace.dart';
 import '../state/settings_state.dart';
 import '../widgets/notification_permission_card.dart'
     show notificationStatusBadge;
@@ -27,7 +27,10 @@ import 'dev_tools_group.dart';
 /// Each row opens its own page. A part that is in order says so in plain text; a part that is not is the only thing with a
 /// badge, so the page reads as "what needs me" first.
 class SettingsScreen extends ConsumerWidget {
-  const SettingsScreen({super.key});
+  const SettingsScreen({super.key, this.embedded = false});
+
+  /// The list beside an open settings page on a computer ([SettingsWorkspace]).
+  final bool embedded;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -56,7 +59,7 @@ class SettingsScreen extends ConsumerWidget {
       policy: policy,
     );
 
-    return SettingsPageFrame(
+    final frame = SettingsPageFrame(
       title: 'הגדרות',
       showBack: moreBack(context) != null,
       backTo: Paths.landing,
@@ -121,7 +124,7 @@ class SettingsScreen extends ConsumerWidget {
                     doneLabel: 'מחובר',
                     openLabel: 'לא מחובר',
                   ),
-                  onTap: () => context.push(SettingsPaths.whatsapp),
+                  onTap: () => openSettingsPage(context, SettingsPaths.whatsapp),
                 ),
                 SettingsNavRow(
                   leading: const _BrandMark('assets/brands/google_calendar.svg', 'יומן גוגל'),
@@ -133,21 +136,21 @@ class SettingsScreen extends ConsumerWidget {
                     doneLabel: 'מחובר',
                     openLabel: 'לא מחובר',
                   ),
-                  onTap: () => context.push(SettingsPaths.calendar),
+                  onTap: () => openSettingsPage(context, SettingsPaths.calendar),
                 ),
                 if (viewer.isAdmin)
                   SettingsNavRow(
                     icon: AppIcons.sparkle,
                     title: 'עוזרי AI',
                     subtitle: 'Claude, ChatGPT ו-Gemini עם גישה לנתוני הסטודיו',
-                    onTap: () => context.push(SettingsPaths.ai),
+                    onTap: () => openSettingsPage(context, SettingsPaths.ai),
                   ),
                 if (viewer.isAdmin)
                   SettingsNavRow(
                     icon: AppIcons.receipt,
                     title: 'עלויות חודשיות',
                     subtitle: 'Claude, הודעות וואטסאפ ותמלול קולי מול התקציב',
-                    onTap: () => context.push(SettingsPaths.costs),
+                    onTap: () => openSettingsPage(context, SettingsPaths.costs),
                   ),
               ],
             ),
@@ -169,13 +172,13 @@ class SettingsScreen extends ConsumerWidget {
                       : SettingsStateText(
                           botLevelLabel(customerBot.value!.level),
                         ),
-                  onTap: () => context.push(SettingsPaths.customerBot),
+                  onTap: () => openSettingsPage(context, SettingsPaths.customerBot),
                 ),
                 SettingsNavRow(
                   icon: AppIcons.users,
                   title: 'מעקב לקוחות',
                   subtitle: 'מתי פנייה או ייעוץ נחשבים אבודים, ומתי לקוח רדום',
-                  onTap: () => context.push(SettingsPaths.tracking),
+                  onTap: () => openSettingsPage(context, SettingsPaths.tracking),
                 ),
               ],
             ),
@@ -195,7 +198,7 @@ class SettingsScreen extends ConsumerWidget {
                           tone: notificationBadge.tone,
                           dot: false,
                         ),
-                  onTap: () => context.push(SettingsPaths.permissions),
+                  onTap: () => openSettingsPage(context, SettingsPaths.permissions),
                 ),
                 const _ThemeModeRow(),
               ],
@@ -220,6 +223,9 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ),
     );
+    // On a computer the list stands beside the page it opens; with none open yet, the other side says so.
+    if (embedded || !AppMotion.isWide(context)) return frame;
+    return const SettingsWorkspaceEmpty();
   }
 
   static bool _paymentDone(StudioPolicy p) => p.hasPaymentInstructions;
@@ -283,7 +289,7 @@ class _TodoCard extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
       child: Pressable(
-        onTap: () => context.push(todo.first.path),
+        onTap: () => openSettingsPage(context, todo.first.path),
         borderRadius: Radii.lg,
         builder: (_, pressed) => Container(
           padding: const EdgeInsets.all(Space.lg),

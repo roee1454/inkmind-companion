@@ -133,3 +133,87 @@ class CalWeekGrid extends ConsumerWidget {
     );
   }
 }
+
+/// One day on an hour grid, for computers: a column per artist (only the chosen one when the calendar is filtered to an
+/// artist), each with that artist's appointments and time blocks and their working hours in the header; an artist who
+/// does not work that day has the column shaded. Appointments with no artist get a column of their own.
+class CalDayGrid extends ConsumerWidget {
+  const CalDayGrid({
+    super.key,
+    required this.data,
+    required this.day,
+    required this.now,
+    this.staffId,
+    required this.onAppt,
+    required this.onBlock,
+    required this.onNew,
+  });
+
+  final CalendarData data;
+  final DateTime day;
+  final DateTime now;
+  final String? staffId;
+  final ValueChanged<Appointment> onAppt;
+  final ValueChanged<TimeBlock> onBlock;
+
+  /// Empty time in an artist's column: book with that artist.
+  final ValueChanged<String?> onNew;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final titles = ref.watch(projectTitlesProvider);
+    final closure = data.closureOn(day);
+    final closed = closure != null || isSaturday(day);
+    final entries = closed ? const <AgendaEntry>[] : data.agendaOn(day, staffId: staffId);
+    final staff = staffId == null ? data.staff : [?data.staffById(staffId)];
+    final unassigned = [for (final e in entries) if (e.appt != null && e.appt!.staffId == null && CalWeekGrid.shown(e.appt!)) e];
+
+    TimeGridEvent event(AgendaEntry e) {
+      final a = e.appt;
+      if (a == null) {
+        final b = e.block!;
+        return TimeGridEvent(start: e.startMinutes, end: e.endMinutes, title: b.reason, subtitle: b.plainRange, blocked: true, onTap: () => onBlock(b));
+      }
+      final project = a.projectLine(titles[a.projectId]);
+      return TimeGridEvent(
+        start: e.startMinutes,
+        end: e.endMinutes,
+        title: a.forWhom,
+        subtitle: project == null ? a.plainRange : '${a.plainRange} · $project',
+        colorKey: a.staffId,
+        tentative: a.status == ApptStatus.pending,
+        tooltip: [a.forWhom, a.plainRange, ?project, if (a.status == ApptStatus.pending) 'ממתין לאישור'].join('\n'),
+        onTap: () => onAppt(a),
+      );
+    }
+
+    final columns = <TimeGridColumn>[
+      for (final s in staff)
+        () {
+          final hours = s.hoursOn(day);
+          final own = [
+            for (final e in entries)
+              if ((e.appt?.staffId ?? e.block?.staffId) == s.id && (e.appt == null || CalWeekGrid.shown(e.appt!))) e,
+          ];
+          final count = own.where((e) => e.appt?.isOpen ?? false).length;
+          return TimeGridColumn(
+            title: s.firstName,
+            subtitle: hours == null ? '—' : '\u2066${minutesToHhmm(hours.$1)}–${minutesToHhmm(hours.$2)}\u2069',
+            badge: count == 0 ? null : '$count',
+            closedLabel: closed ? (closure?.reason ?? 'סגור') : (hours == null && own.isEmpty ? 'לא עובד היום' : null),
+            events: [for (final e in own) event(e)],
+            onEmptyTap: () => onNew(s.id),
+          );
+        }(),
+      if (unassigned.isNotEmpty)
+        TimeGridColumn(title: 'ללא אמן', subtitle: '${unassigned.length}', events: [for (final e in unassigned) event(e)], onEmptyTap: () => onNew(null)),
+    ];
+    final (fromHour, toHour) = CalWeekGrid.hourRange(data, day, staffId: staffId);
+    return TimeGrid(
+      columns: columns,
+      startHour: fromHour,
+      endHour: toHour,
+      now: sameDay(day, now) ? (column: -1, minutes: now.hour * 60 + now.minute) : null,
+    );
+  }
+}

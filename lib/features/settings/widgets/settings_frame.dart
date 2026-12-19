@@ -6,6 +6,7 @@ import '../../../core/routing/back_navigation.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../settings_paths.dart';
+import 'settings_workspace.dart';
 
 /// The frame of every settings page: the one top bar (the page's name as its single tab, a back button to the settings list
 /// on a sub-page, optional actions) and the body, centred and no wider than a reading column.
@@ -49,7 +50,8 @@ class SettingsPageFrame extends StatelessWidget {
           AppTopBar(
             maxWidth: 720,
             notice: notice,
-            onBack: showBack
+            // Beside the settings list on a computer, a page opened from the list needs no way back to it.
+            onBack: showBack && !(backTo == SettingsPaths.home && SettingsWorkspace.of(context))
                 ? () => goBack(context, fallback: backTo)
                 : null,
             tabs: [AppTabData(title)],

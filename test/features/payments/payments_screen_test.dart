@@ -187,10 +187,9 @@ void main() {
 
   testWidgets('on a wide screen a debt opens beside the list', (tester) async {
     await pumpPayments(tester, mockPaymentsRepository(), size: const Size(1280, 900));
-    expect(find.text('בחרו חוב כדי לראות את הכספים של הפרויקט'), findsOneWidget);
-    await tester.tap(find.byType(DebtTile).first);
+    expect(find.text('בחרו חוב כדי לראות את הכספים של הפרויקט'), findsNothing, reason: 'the largest debt opens by itself');
+    await tester.tap(find.byType(DebtTile).last);
     await settlePayments(tester);
-    expect(find.text('בחרו חוב כדי לראות את הכספים של הפרויקט'), findsNothing);
     expect(find.text('יתרה לתשלום'), findsOneWidget);
     expect(find.byType(DebtTile), findsNWidgets(3), reason: 'the list stays');
   });

@@ -19,26 +19,28 @@ import 'screens/settings_screen.dart';
 import 'screens/studio_screen.dart';
 import 'screens/whatsapp_screen.dart';
 import 'settings_paths.dart';
+import 'widgets/settings_workspace.dart';
 
-/// `/settings` and the pages under it. The list is a page of the navigation (the bottom bar stays, "More" selected); every
-/// page opened from it has a back arrow and opens over the whole screen, without the bar ([rootKey]).
+/// `/settings` and the pages under it. The list is a page of the navigation (the bottom bar stays, "More" selected); on a
+/// phone every page opened from it has a back arrow and opens over the whole screen, without the bar ([rootKey]). On a
+/// computer it opens beside the list ([settingsPage]).
 GoRoute settingsRoute(GlobalKey<NavigatorState> rootKey) => GoRoute(
   path: Paths.settings,
   builder: (_, _) => const SettingsScreen(),
   routes: [
-    GoRoute(path: 'studio', parentNavigatorKey: rootKey, builder: (_, _) => const StudioScreen()),
-    GoRoute(path: 'whatsapp', parentNavigatorKey: rootKey, builder: (_, _) => const WhatsAppScreen()),
-    GoRoute(path: 'calendar', parentNavigatorKey: rootKey, builder: (_, _) => const CalendarSettingsScreen()),
-    GoRoute(path: 'tracking', parentNavigatorKey: rootKey, builder: (_, _) => const CustomerTrackingScreen()),
+    GoRoute(path: 'studio', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const StudioScreen())),
+    GoRoute(path: 'whatsapp', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const WhatsAppScreen())),
+    GoRoute(path: 'calendar', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const CalendarSettingsScreen())),
+    GoRoute(path: 'tracking', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const CustomerTrackingScreen())),
     GoRoute(
       path: 'customer-bot',
       parentNavigatorKey: rootKey,
-      builder: (_, _) => const CustomerBotScreen(),
+      pageBuilder: (context, state) => settingsPage(context, state, const CustomerBotScreen()),
       routes: [
-        GoRoute(path: 'hours', parentNavigatorKey: rootKey, builder: (_, _) => const BotHoursScreen()),
-        GoRoute(path: 'staff', parentNavigatorKey: rootKey, builder: (_, _) => const BotStaffScreen()),
-        GoRoute(path: 'messages', parentNavigatorKey: rootKey, builder: (_, _) => const BotMessagesScreen()),
-        GoRoute(path: 'faq', parentNavigatorKey: rootKey, builder: (_, _) => const FaqScreen()),
+        GoRoute(path: 'hours', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const BotHoursScreen())),
+        GoRoute(path: 'staff', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const BotStaffScreen())),
+        GoRoute(path: 'messages', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const BotMessagesScreen())),
+        GoRoute(path: 'faq', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const FaqScreen())),
         GoRoute(
           path: 'step/:n',
           parentNavigatorKey: rootKey,
@@ -46,18 +48,18 @@ GoRoute settingsRoute(GlobalKey<NavigatorState> rootKey) => GoRoute(
               BotStep.ofNumber(int.tryParse(state.pathParameters['n'] ?? '') ?? 0) == null
               ? '${Paths.settings}/customer-bot'
               : null,
-          builder: (_, state) => BotStepScreen(step: BotStep.ofNumber(int.parse(state.pathParameters['n']!))!),
+          pageBuilder: (context, state) => settingsPage(context, state, BotStepScreen(step: BotStep.ofNumber(int.parse(state.pathParameters['n']!))!)),
         ),
       ],
     ),
     GoRoute(
       path: 'permissions',
       parentNavigatorKey: rootKey,
-      builder: (_, _) => const PermissionsScreen(),
+      pageBuilder: (context, state) => settingsPage(context, state, const PermissionsScreen()),
     ),
     GoRoute(path: 'notifications', redirect: (_, _) => SettingsPaths.permissions),
-    GoRoute(path: 'ai', parentNavigatorKey: rootKey, builder: (_, _) => const AiConnectionsScreen()),
-    GoRoute(path: 'costs', parentNavigatorKey: rootKey, builder: (_, _) => const CostsScreen()),
+    GoRoute(path: 'ai', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const AiConnectionsScreen())),
+    GoRoute(path: 'costs', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const CostsScreen())),
   ],
 );
 

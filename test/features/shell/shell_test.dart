@@ -5,6 +5,7 @@ import 'package:companion/core/routing/route_guard.dart';
 import 'package:companion/features/bot_cards/screens/decisions_screen.dart';
 import 'package:companion/features/home/screens/home_screen.dart';
 import 'package:companion/features/settings/screens/closures_screen.dart';
+import 'package:companion/features/settings/screens/customer_tracking_screen.dart';
 import 'package:companion/features/settings/screens/settings_screen.dart';
 import 'package:companion/features/waitlist/screens/waitlist_screen.dart';
 import 'package:companion/features/shell/destinations.dart';
@@ -125,6 +126,9 @@ void main() {
       final app = await signedIn(tester, size: const Size(1440, 900));
       await open(app, tester, '/settings/tracking');
       expect(find.byType(SideNavigation), findsOneWidget, reason: 'the navigation never disappears on a computer');
+      expect(find.byType(SettingsScreen), findsOneWidget, reason: 'the settings list stays beside the page it opened');
+      expect(find.byType(CustomerTrackingScreen), findsOneWidget);
+      expect(find.bySemanticsLabel('חזרה'), findsNothing, reason: 'beside the list, a page needs no way back to it');
       expect(tester.widget<SideNavigation>(find.byType(SideNavigation)).index, destinations.length - 1);
     });
 
