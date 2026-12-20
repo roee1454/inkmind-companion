@@ -1,3 +1,5 @@
+import '../data/settings_models.dart';
+
 /// The AI assistants a studio member can hand a personal access token to. What each one takes is what its command line
 /// accepts: a bearer header on a streamable-HTTP MCP address. The chat apps (claude.ai, ChatGPT on the web) want a sign-in
 /// flow instead of a pasted token, so they are not here yet.
@@ -47,21 +49,26 @@ enum AiAgent {
   /// Whether the assistant has a chat app (not only a command line) that connects by signing in.
   bool get hasChatApp => this == AiAgent.claude || this == AiAgent.chatgpt;
 
-  /// The steps in the chat app: add a custom connector with the server address, then sign in. No access is pasted.
+  /// The steps in the chat app: add a custom connector with the server address, then sign in with Google. No access is pasted.
   List<String> get chatSteps => switch (this) {
     AiAgent.claude => const [
-      'פתחו את Claude (באתר claude.ai או באפליקציה) והיכנסו להגדרות, ל"מחברים" (Connectors).',
-      'בחרו להוסיף מחבר מותאם אישית והדביקו את הכתובת שהעתקתם.',
-      'לחצו "התחברות", היכנסו עם האימייל שלכם והזינו את הקוד שנשלח אליכם, ואשרו את הגישה.',
-      'שאלו, למשל: "אילו תורים יש לי מחר?"',
+      'ב-Claude: הגדרות › מחברים › הוספת מחבר מותאם אישית.',
+      'הדביקו את הכתובת ולחצו התחברות.',
+      'היכנסו עם Google ואשרו.',
     ],
     AiAgent.chatgpt => const [
-      'פתחו את ChatGPT באתר והיכנסו להגדרות, ל"חיבורים" (Connectors).',
-      'הוסיפו חיבור מותאם אישית (MCP) והדביקו את הכתובת שהעתקתם.',
-      'כשתתבקשו, היכנסו עם האימייל שלכם והזינו את הקוד שנשלח אליכם, ואשרו את הגישה.',
-      'שאלו, למשל: "אילו תורים יש לי מחר?"',
+      'ב-ChatGPT: הגדרות › חיבורים (Connectors) › הוספת חיבור מותאם אישית (MCP).',
+      'הדביקו את הכתובת ולחצו התחברות.',
+      'היכנסו עם Google ואשרו.',
     ],
     _ => const [],
+  };
+
+  /// Where the chat app keeps its connectors, opened next to copying the address.
+  Uri? get chatAppUrl => switch (this) {
+    AiAgent.claude => Uri.parse('https://claude.ai/settings/connectors'),
+    AiAgent.chatgpt => Uri.parse('https://chatgpt.com/#settings/Connectors'),
+    _ => null,
   };
 
   /// What the access is called in the list: who it was made for, and when.
@@ -98,4 +105,48 @@ enum AiAccessLifetime {
 
   final String label;
   final int? days;
+}
+
+/// Where a chat-app connection stands while its sheet is open.
+enum AiConnectProgress {
+  /// Nothing yet: the assistant has not been approved.
+  waiting,
+
+  /// Approved in the browser; the assistant has not asked anything yet.
+  approved,
+
+  /// The assistant made its first call.
+  connected,
+}
+
+/// Reads the list of accesses for the one an OAuth sign-in made for [agent] since the sheet opened ([since]). The server
+/// names it "assistant · date" and stamps its first use, so no extra route is needed.
+AiConnectProgress aiConnectProgress(
+  List<AccessToken> tokens,
+  AiAgent agent,
+  DateTime since,
+) {
+  final mine = tokens.where(
+    (t) =>
+        t.revokedAt == null &&
+        t.name.startsWith('${agent.label} ·') &&
+        !t.createdAt.isBefore(since),
+  );
+  if (mine.isEmpty) return AiConnectProgress.waiting;
+  return mine.any((t) => t.lastUsedAt != null)
+      ? AiConnectProgress.connected
+      : AiConnectProgress.approved;
+}
+
+/// "פג בעוד 6 ימים" when an access ends within two weeks, otherwise null.
+String? accessExpiryNote(AccessToken token, DateTime now) {
+  final end = token.expiresAt;
+  if (end == null || !token.isActive(now)) return null;
+  final days = end.difference(now).inDays;
+  if (days > 14) return null;
+  return days < 1
+      ? 'פג היום'
+      : days == 1
+      ? 'פג מחר'
+      : 'פג בעוד $days ימים';
 }

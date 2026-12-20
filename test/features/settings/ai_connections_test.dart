@@ -61,6 +61,84 @@ void main() {
     });
   });
 
+  group('chat app connection', () {
+    final opened = DateTime(2026, 12, 20, 10);
+    AccessToken made(String name, {DateTime? used, DateTime? at, DateTime? revoked}) =>
+        AccessToken(
+          id: name,
+          name: name,
+          prefix: 'ink_',
+          createdAt: at ?? opened.add(const Duration(minutes: 2)),
+          lastUsedAt: used,
+          revokedAt: revoked,
+        );
+
+    test('waits until an access made for that assistant after the sheet opened exists', () {
+      expect(aiConnectProgress([], AiAgent.claude, opened), AiConnectProgress.waiting);
+      expect(
+        aiConnectProgress([made('ChatGPT · 20.12.26')], AiAgent.claude, opened),
+        AiConnectProgress.waiting,
+      );
+      expect(
+        aiConnectProgress(
+          [made('Claude · 19.12.26', at: opened.subtract(const Duration(days: 1)))],
+          AiAgent.claude,
+          opened,
+        ),
+        AiConnectProgress.waiting,
+      );
+    });
+
+    test('approved until the assistant makes its first call, then connected', () {
+      expect(
+        aiConnectProgress([made('Claude · 20.12.26')], AiAgent.claude, opened),
+        AiConnectProgress.approved,
+      );
+      expect(
+        aiConnectProgress(
+          [made('Claude · 20.12.26', used: opened.add(const Duration(minutes: 3)))],
+          AiAgent.claude,
+          opened,
+        ),
+        AiConnectProgress.connected,
+      );
+    });
+
+    test('a revoked access does not count', () {
+      expect(
+        aiConnectProgress(
+          [made('Claude · 20.12.26', revoked: opened.add(const Duration(minutes: 3)))],
+          AiAgent.claude,
+          opened,
+        ),
+        AiConnectProgress.waiting,
+      );
+    });
+
+    test('the steps send people to Google, not to an emailed code', () {
+      for (final a in [AiAgent.claude, AiAgent.chatgpt]) {
+        expect(a.chatSteps.join(' '), contains('Google'));
+        expect(a.chatSteps.join(' '), isNot(contains('קוד')));
+        expect(a.chatAppUrl, isNotNull);
+      }
+    });
+
+    test('an access ending within two weeks says when', () {
+      final now = DateTime(2026, 12, 20);
+      AccessToken ends(int days) => AccessToken(
+        id: 'a',
+        name: 'n',
+        prefix: 'ink_',
+        createdAt: now,
+        expiresAt: now.add(Duration(days: days, hours: 1)),
+      );
+      expect(accessExpiryNote(ends(6), now), 'פג בעוד 6 ימים');
+      expect(accessExpiryNote(ends(1), now), 'פג מחר');
+      expect(accessExpiryNote(ends(0), now), 'פג היום');
+      expect(accessExpiryNote(ends(30), now), isNull);
+    });
+  });
+
   group('access token states', () {
     final now = DateTime(2026, 12, 13);
     AccessToken token({DateTime? expires, DateTime? revoked}) => AccessToken(
@@ -149,7 +227,8 @@ void main() {
       await tester.tap(find.text('Claude').first);
       await settleSettings(tester);
       expect(find.textContaining('/v1/mcp'), findsOneWidget);
-      expect(find.text('העתקת הכתובת'), findsOneWidget);
+      expect(find.text('העתקה ופתיחת Claude'), findsOneWidget);
+      expect(find.textContaining('ממתין לחיבור של Claude'), findsOneWidget);
       expect(repo.calls.where((c) => c.startsWith('createAccessToken')), isEmpty);
     });
 

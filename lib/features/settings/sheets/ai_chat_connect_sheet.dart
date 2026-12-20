@@ -1,27 +1,86 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/api/api_providers.dart';
+import '../../../core/platform/url_opener.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../team/widgets/team_sheet.dart';
 import '../logic/ai_agents.dart';
+import '../state/settings_state.dart';
 import 'ai_connect_sheet.dart';
 
 Future<void> showAiChatConnectSheet(BuildContext context, AiAgent agent) =>
     showTeamSheet<void>(context, (_) => AiChatConnectSheet(agent: agent));
 
 /// Connecting a chat app (Claude, ChatGPT): nothing to make or keep secret here. The app is given the server's address,
-/// opens a sign-in by itself, and the access it gets shows in the list under it like any other.
-class AiChatConnectSheet extends ConsumerWidget {
+/// opens a browser sign-in with Google by itself, and this sheet watches the list of accesses until the app has made
+/// its first call, so the member sees that it worked without leaving.
+class AiChatConnectSheet extends ConsumerStatefulWidget {
   const AiChatConnectSheet({super.key, required this.agent});
 
   final AiAgent agent;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AiChatConnectSheet> createState() => _AiChatConnectSheetState();
+}
+
+class _AiChatConnectSheetState extends ConsumerState<AiChatConnectSheet> {
+  static const _poll = Duration(seconds: 4);
+
+  late final DateTime _openedAt = DateTime.now().subtract(
+    const Duration(minutes: 1),
+  );
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _timer = Timer.periodic(_poll, (_) {
+      if (_progress() == AiConnectProgress.connected) {
+        _timer?.cancel();
+        return;
+      }
+      unawaited(ref.read(accessTokensProvider.notifier).refresh());
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  AiConnectProgress _progress() => aiConnectProgress(
+    ref.read(accessTokensProvider).value ?? const [],
+    widget.agent,
+    _openedAt,
+  );
+
+  Future<void> _copyAndOpen(String url) async {
+    await Clipboard.setData(ClipboardData(text: url));
+    if (!mounted) return;
+    AppToast.show(context, 'הכתובת הועתקה');
+    final target = widget.agent.chatAppUrl;
+    if (target != null) await ref.read(urlOpenerProvider).open(target);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final agent = widget.agent;
+    final progress = aiConnectProgress(
+      ref.watch(accessTokensProvider).value ?? const [],
+      agent,
+      _openedAt,
+    );
+    if (progress == AiConnectProgress.connected) {
+      return _Connected(agent: agent);
+    }
     final url = mcpUrl(ref.watch(appConfigProvider).apiBaseUrl);
+    final c = context.colors;
     return TeamSheetFrame(
       title: 'חיבור ל-${agent.label}',
       subtitle: 'באפליקציה או באתר, בלי טרמינל',
@@ -31,30 +90,87 @@ class AiChatConnectSheet extends ConsumerWidget {
         spacing: Space.lg,
         children: [
           Text(
-            'הכתובת הזאת היא כל מה ש-${agent.label} צריך. הוא יבקש להתחבר, אתם מאשרים, והגישה תופיע ברשימת המחוברים כאן.',
-            style: AppText.bodyMedium.copyWith(
-              color: context.colors.textSecondary,
-            ),
+            'הדביקו את הכתובת כמחבר חדש. ${agent.label} יפתח חלון כניסה, ואתם מאשרים שם.',
+            style: AppText.bodyMedium.copyWith(color: c.textSecondary),
           ),
           AiCommandBlock(command: url),
-          Text(
-            'מה עושים עכשיו',
-            style: AppText.labelLarge.copyWith(
-              color: context.colors.textPrimary,
-            ),
-          ),
           for (final (i, step) in agent.chatSteps.indexed)
             AiStepRow(number: i + 1, text: step),
+          Container(
+            padding: const EdgeInsets.all(Space.md),
+            decoration: BoxDecoration(
+              color: c.bgSubtle,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              spacing: Space.md,
+              children: [
+                const SizedBox.square(
+                  dimension: 16,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+                Expanded(
+                  child: Text(
+                    progress == AiConnectProgress.approved
+                        ? 'אושר. ממתין לשאלה הראשונה של ${agent.label}…'
+                        : 'ממתין לחיבור של ${agent.label}…',
+                    style: AppText.bodyMedium.copyWith(color: c.textPrimary),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
       footer: SheetActions(
-        primaryLabel: 'העתקת הכתובת',
-        onPrimary: () async {
-          await Clipboard.setData(ClipboardData(text: url));
-          if (context.mounted) AppToast.show(context, 'הכתובת הועתקה');
-        },
+        primaryLabel: agent.chatAppUrl == null
+            ? 'העתקת הכתובת'
+            : 'העתקה ופתיחת ${agent.label}',
+        onPrimary: () => _copyAndOpen(url),
         secondaryLabel: 'סגירה',
         onSecondary: () => Navigator.of(context).pop(),
+      ),
+    );
+  }
+}
+
+class _Connected extends ConsumerWidget {
+  const _Connected({required this.agent});
+
+  final AiAgent agent;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final email = ref.watch(settingsViewerProvider).email;
+    return TeamSheetFrame(
+      title: '${agent.label} מחובר',
+      onClose: () => Navigator.of(context).pop(),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.lg,
+        children: [
+          Center(
+            child: Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(
+                color: c.bgSuccessSubtle,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(AppIcons.check, size: 36, color: c.textSuccess),
+            ),
+          ),
+          Text(
+            '${email == null ? 'אושר' : 'אושר עם $email'}. אפשר לשאול אותו עכשיו: "אילו תורים יש לי מחר?". הגישה תקפה 90 יום, ואפשר לנתק אותה בכל רגע מהרשימה.',
+            textAlign: TextAlign.center,
+            style: AppText.bodyMedium.copyWith(color: c.textSecondary),
+          ),
+        ],
+      ),
+      footer: SheetActions(
+        primaryLabel: 'סיום',
+        onPrimary: () => Navigator.of(context).pop(),
       ),
     );
   }
