@@ -36,6 +36,7 @@ class AiConnectionsScreen extends ConsumerWidget {
                   onConnect: (a) => showAiConnectSheet(context, a),
                   onConnectChat: (a) => showAiChatConnectSheet(context, a),
                   onRevoke: (t) => _revoke(context, ref, t),
+                  account: ref.watch(settingsViewerProvider).email,
                 ),
               ),
             )
@@ -78,6 +79,7 @@ class AiConnectionsView extends StatelessWidget {
     required this.onConnect,
     required this.onConnectChat,
     required this.onRevoke,
+    this.account,
     this.now,
   });
 
@@ -85,6 +87,9 @@ class AiConnectionsView extends StatelessWidget {
   final void Function(AiAgent agent) onConnect;
   final void Function(AiAgent agent) onConnectChat;
   final void Function(AccessToken token) onRevoke;
+
+  /// The signed-in member's address: every access here acts as them.
+  final String? account;
 
   /// For tests; the clock otherwise.
   final DateTime? now;
@@ -107,8 +112,8 @@ class AiConnectionsView extends StatelessWidget {
           ),
         ),
         SettingsGroup(
-          title: 'אפליקציית צ׳אט',
-          footer: 'הדרך הפשוטה: נותנים לעוזר כתובת ומתחברים עם האימייל. בלי טרמינל ובלי להעתיק גישה.',
+          title: 'חיבור עוזר חדש',
+          footer: 'הדרך הפשוטה: נותנים לעוזר כתובת ומתחברים עם חשבון Google של הסטודיו. בלי טרמינל ובלי להעתיק גישה.',
           children: [
             for (final a in AiAgent.values.where((a) => a.hasChatApp))
               SettingsNavRow(
@@ -121,7 +126,7 @@ class AiConnectionsView extends StatelessWidget {
           ],
         ),
         SettingsGroup(
-          title: 'שורת פקודה',
+          title: 'שורת פקודה (מתקדם)',
           footer: 'הגישה מוצגת פעם אחת, יחד עם ההוראות לחיבור. החיבור הוא דרך שורת הפקודה של כל עוזר (Claude Code, Codex, Gemini CLI).',
           children: [
             for (final a in AiAgent.values)
@@ -149,13 +154,18 @@ class AiConnectionsView extends StatelessWidget {
               footer: 'ניתוק חותך את הגישה מיד.',
               children: [
                 for (final t in live)
-                  _TokenRow(token: t, now: at, onTap: () => onRevoke(t)),
+                  _TokenRow(
+                    token: t,
+                    now: at,
+                    account: account,
+                    onTap: () => onRevoke(t),
+                  ),
               ],
             ),
           if (past.isNotEmpty)
             SettingsGroup(
               title: 'מנותקים',
-              children: [for (final t in past) _TokenRow(token: t, now: at)],
+              children: [for (final t in past) _TokenRow(token: t, now: at, account: account)],
             ),
         ],
       ],
@@ -195,20 +205,27 @@ class _AgentMark extends StatelessWidget {
 }
 
 class _TokenRow extends StatelessWidget {
-  const _TokenRow({required this.token, required this.now, this.onTap});
+  const _TokenRow({
+    required this.token,
+    required this.now,
+    this.account,
+    this.onTap,
+  });
 
   final AccessToken token;
   final DateTime now;
+  final String? account;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    final expiry = accessExpiryNote(token, now);
     final used = token.lastUsedAt == null
         ? 'עוד לא היה בשימוש'
         : 'שימוש אחרון ${ago(token.lastUsedAt!, now: now)}';
     return AppListRow(
       title: token.name,
-      subtitle: used,
+      subtitle: [if (account != null) account!, used].join(' · '),
       showChevron: false,
       showDivider: false,
       onTap: onTap,
@@ -224,6 +241,8 @@ class _TokenRow extends StatelessWidget {
               tone: StatusTone.warning,
               dot: false,
             )
+          : expiry != null
+          ? StatusBadge(label: expiry, tone: StatusTone.warning, dot: false)
           : Icon(
               AppIcons.trash,
               color: context.colors.iconSecondary,
