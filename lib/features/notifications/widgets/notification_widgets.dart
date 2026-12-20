@@ -119,7 +119,7 @@ class NotificationRow extends StatelessWidget {
               children: [
                 n.isWhatsApp
                     ? AppAvatar(
-                        initials: _initials(n.title),
+                        initials: initialsFor(n.title),
                         colorKey: n.title,
                         size: AvatarSize.medium,
                       )
@@ -180,7 +180,7 @@ class NotificationRow extends StatelessWidget {
   }
 
   /// A customer's name gives two letters; a bare phone number or a one-word sender gives its first character.
-  static String? _initials(String title) {
+  static String? initialsFor(String title) {
     final parts = title
         .trim()
         .split(RegExp(r'\s+'))
@@ -191,6 +191,102 @@ class NotificationRow extends StatelessWidget {
     return parts.length == 1
         ? first(parts.first)
         : first(parts.first) + first(parts.last);
+  }
+}
+
+/// The notifications on a computer: a table per day under the day's name, one line per notification (who or what, the
+/// title, the text, the time) with its actions at the end of the line instead of behind a menu, and the same actions on a
+/// right click. Unread lines are tinted and their title is bold. A click on the line opens what it is about.
+class NotificationTable extends StatelessWidget {
+  const NotificationTable({
+    super.key,
+    required this.groups,
+    required this.now,
+    required this.onOpen,
+    required this.onMarkRead,
+    required this.onDelete,
+  });
+
+  final List<(DayGroup, List<AppNotification>)> groups;
+  final DateTime now;
+  final ValueChanged<AppNotification> onOpen;
+  final ValueChanged<AppNotification> onMarkRead;
+  final ValueChanged<AppNotification> onDelete;
+
+  static const _columns = [
+    AppTableColumn('מה', flex: 4),
+    AppTableColumn('פרטים', flex: 8),
+    AppTableColumn('מתי', flex: 2),
+    AppTableColumn('', flex: 2),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, (group, items)) in groups.indexed) ...[
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : Space.lg, bottom: Space.sm),
+            child: Text(group.label, style: AppText.labelMedium.copyWith(color: c.textSecondary)),
+          ),
+          AppTable(
+            showHeader: false,
+            columns: _columns,
+            rows: [for (final n in items) _row(context, n)],
+          ),
+        ],
+      ],
+    );
+  }
+
+  AppTableRow _row(BuildContext context, AppNotification n) {
+    final c = context.colors;
+    final unread = !n.read;
+    return AppTableRow(
+      emphasized: unread,
+      onTap: () => onOpen(n),
+      semanticLabel: '${unread ? 'לא נקראה. ' : ''}${n.title}. ${n.message}',
+      menu: [
+        AppMenuEntry(label: 'פתיחה', icon: AppIcons.forward, onSelected: () => onOpen(n)),
+        if (unread) AppMenuEntry(label: 'סימון כנקראה', icon: AppIcons.check, onSelected: () => onMarkRead(n)),
+        AppMenuEntry(label: 'מחיקה', icon: AppIcons.trash, danger: true, onSelected: () => onDelete(n)),
+      ],
+      cells: [
+        Row(
+          children: [
+            n.isWhatsApp
+                ? AppAvatar(initials: NotificationRow.initialsFor(n.title), colorKey: n.title, size: AvatarSize.medium)
+                : NotificationIcon(n.type, link: n.link),
+            const SizedBox(width: Space.md),
+            Expanded(
+              child: Text(
+                n.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.labelMedium.copyWith(
+                  color: unread ? c.textPrimary : c.textSecondary,
+                  fontWeight: unread ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+        Text(n.message, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary, height: 1.35)),
+        Text(notificationTime(n.createdAt, now), style: AppText.caption.copyWith(color: unread ? c.textLink : c.textTertiary)),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (unread) AppIconButton(icon: AppIcons.check, onPressed: () => onMarkRead(n), semanticLabel: 'סימון כנקראה'),
+              AppIconButton(icon: AppIcons.trash, onPressed: () => onDelete(n), semanticLabel: 'מחיקה'),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 

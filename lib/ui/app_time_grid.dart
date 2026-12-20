@@ -536,7 +536,7 @@ class _Ghost extends StatelessWidget {
     String hhmm(int m) => '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
     final end = drag.start + drag.event.end - drag.event.start;
     return CustomPaint(
-      foregroundPainter: _DashedBorder(color: c.actionPrimary, radius: Radii.xs),
+      foregroundPainter: TimeGridDashedBorder(color: c.actionPrimary, radius: Radii.xs),
       child: Container(
         decoration: BoxDecoration(color: c.bgAccentSubtle.withValues(alpha: 0.85), borderRadius: Radii.circular(Radii.xs)),
         padding: const EdgeInsetsDirectional.fromSTEB(6, 3, 4, 3),
@@ -581,6 +581,20 @@ class _HourLines extends CustomPainter {
   bool shouldRepaint(_HourLines old) => old.hours != hours || old.hourHeight != hourHeight || old.color != color;
 }
 
+/// A block's fill and its ink (the edge, the subtitle): its artist's colour, grey for held time, the surface with an
+/// outline in the artist's colour while it waits for approval. The month grid paints its rows the same way.
+(Color fill, Color ink) timeGridEventColors(BuildContext context, TimeGridEvent e) {
+  final c = context.colors;
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  final key = e.colorKey?.trim();
+  final (Color tint, Color ink) = e.blocked
+      ? (c.bgSubtle, c.textSecondary)
+      : key == null || key.isEmpty
+      ? (c.bgAccentSubtle, c.textBrand)
+      : personColors(key, dark: dark);
+  return (e.tentative ? c.bgSurface : tint, ink);
+}
+
 class _EventBlock extends StatelessWidget {
   const _EventBlock(this.e);
   final TimeGridEvent e;
@@ -588,14 +602,7 @@ class _EventBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final key = e.colorKey?.trim();
-    final (Color tint, Color ink) = e.blocked
-        ? (c.bgSubtle, c.textSecondary)
-        : key == null || key.isEmpty
-        ? (c.bgAccentSubtle, c.textBrand)
-        : personColors(key, dark: dark);
-    final fill = e.tentative ? c.bgSurface : tint;
+    final (Color fill, Color ink) = timeGridEventColors(context, e);
     final tip = e.tooltip ?? [e.title, if (e.subtitle != null) e.subtitle!].join('\n');
     return Tooltip(
       message: tip,
@@ -606,7 +613,7 @@ class _EventBlock extends StatelessWidget {
         motion: PressMotion.none,
         semanticLabel: tip,
         builder: (context, _) => CustomPaint(
-          foregroundPainter: e.tentative ? _DashedBorder(color: ink, radius: Radii.xs) : null,
+          foregroundPainter: e.tentative ? TimeGridDashedBorder(color: ink, radius: Radii.xs) : null,
           child: Container(
             decoration: BoxDecoration(
               color: fill,
@@ -647,8 +654,9 @@ class _EventBlock extends StatelessWidget {
   }
 }
 
-class _DashedBorder extends CustomPainter {
-  _DashedBorder({required this.color, required this.radius});
+/// The dashed outline of a block that is not confirmed yet.
+class TimeGridDashedBorder extends CustomPainter {
+  TimeGridDashedBorder({required this.color, required this.radius});
   final Color color;
   final double radius;
 
@@ -667,5 +675,5 @@ class _DashedBorder extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_DashedBorder old) => old.color != color || old.radius != radius;
+  bool shouldRepaint(TimeGridDashedBorder old) => old.color != color || old.radius != radius;
 }

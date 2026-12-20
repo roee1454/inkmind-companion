@@ -7,7 +7,7 @@ import '../logic/team_format.dart';
 
 /// One member in the list: avatar, name and e-mail, and on the trailing side the role with the state beneath when it is not "active".
 class MemberRow extends StatelessWidget {
-  const MemberRow({super.key, required this.member, this.onTap, this.isMe = false, this.showDivider = true});
+  const MemberRow({super.key, required this.member, this.onTap, this.isMe = false, this.showDivider = true, this.selected = false});
 
   final TeamMember member;
   final VoidCallback? onTap;
@@ -15,6 +15,9 @@ class MemberRow extends StatelessWidget {
   /// The signed-in member's own row says so.
   final bool isMe;
   final bool showDivider;
+
+  /// The member open beside the list (computer).
+  final bool selected;
 
   @override
   Widget build(BuildContext context) {
@@ -26,6 +29,7 @@ class MemberRow extends StatelessWidget {
       leading: MemberAvatar(member: member),
       onTap: onTap,
       showDivider: showDivider,
+      selected: selected,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

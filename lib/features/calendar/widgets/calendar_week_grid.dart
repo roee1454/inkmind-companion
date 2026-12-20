@@ -242,3 +242,92 @@ class CalDayGrid extends ConsumerWidget {
     );
   }
 }
+
+/// The month on a computer, in the frame of the week and day grids: a row per week, and in each day its appointments and
+/// time blocks as one-line rows (start time and customer) in the artist's colour. The days around the month that fill
+/// its first and last weeks are shown too, quieter. Cancelled appointments and no-shows are left out, as on the week.
+class CalMonthBoard extends ConsumerWidget {
+  const CalMonthBoard({
+    super.key,
+    required this.data,
+    required this.month,
+    required this.now,
+    this.staffId,
+    required this.onAppt,
+    required this.onBlock,
+    required this.onDay,
+    this.menuFor,
+  });
+
+  final CalendarData data;
+
+  /// Any day of the month shown.
+  final DateTime month;
+  final DateTime now;
+  final String? staffId;
+  final ValueChanged<Appointment> onAppt;
+  final ValueChanged<TimeBlock> onBlock;
+
+  /// A click on a day, or on its "more": open that day.
+  final ValueChanged<DateTime> onDay;
+  final List<AppMenuEntry> Function(Appointment a)? menuFor;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final titles = ref.watch(projectTitlesProvider);
+    final first = DateTime(month.year, month.month);
+    final start = weekStart(first);
+    final end = addDays(weekStart(DateTime(month.year, month.month + 1, 0)), 7);
+    final today = dateOnly(now);
+    final days = <MonthGridDay>[];
+    for (var d = start; d.isBefore(end); d = addDays(d, 1)) {
+      final closure = data.closureOn(d);
+      final closed = closure != null || isSaturday(d);
+      final events = <TimeGridEvent>[];
+      if (!closed) {
+        for (final e in data.agendaOn(d, staffId: staffId)) {
+          final a = e.appt;
+          if (a != null) {
+            if (!CalWeekGrid.shown(a)) continue;
+            final project = a.projectLine(titles[a.projectId]);
+            events.add(
+              TimeGridEvent(
+                start: e.startMinutes,
+                end: e.endMinutes,
+                title: a.forWhom,
+                colorKey: a.staffId,
+                tentative: a.status == ApptStatus.pending,
+                tooltip: [a.forWhom, '${a.plainRange} · ${a.artist}', ?project, if (a.status == ApptStatus.pending) 'ממתין לאישור'].join('\n'),
+                onTap: () => onAppt(a),
+                menu: menuFor?.call(a) ?? const [],
+              ),
+            );
+          } else {
+            final b = e.block!;
+            events.add(
+              TimeGridEvent(
+                start: e.startMinutes,
+                end: e.endMinutes,
+                title: b.reason,
+                blocked: true,
+                tooltip: [b.reason, '${b.plainRange}${b.staffName == null ? '' : ' · ${b.staffName}'}'].join('\n'),
+                onTap: () => onBlock(b),
+              ),
+            );
+          }
+        }
+      }
+      days.add(
+        MonthGridDay(
+          date: d,
+          inMonth: d.month == month.month,
+          today: sameDay(d, today),
+          closedLabel: closure?.reason ?? (isSaturday(d) ? 'סגור' : null),
+          events: events,
+          onTap: () => onDay(d),
+        ),
+      );
+    }
+    return MonthGrid(weekdays: [for (var i = 0; i < 7; i++) weekdayName(addDays(start, i))], days: days);
+  }
+}

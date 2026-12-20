@@ -71,6 +71,36 @@ class _CardsSectionState extends State<CardsSection> {
           ),
         ),
         PlayDemo(
+          label: 'חודש (מחשב)',
+          child: SizedBox(
+            height: 420,
+            child: MonthGrid(
+              weekdays: const ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'],
+              days: [
+                for (var i = 0; i < 35; i++)
+                  MonthGridDay(
+                    date: DateTime(2026, 11, 29 + i),
+                    inMonth: i >= 2 && i < 33,
+                    today: i == 22,
+                    closedLabel: i % 7 == 6 ? 'סגור' : null,
+                    onTap: () {},
+                    events: switch (i) {
+                      9 => [TimeGridEvent(start: 600, end: 690, title: 'דנה לוי', colorKey: 'yoav', onTap: () {})],
+                      22 => [
+                        TimeGridEvent(start: 600, end: 690, title: 'דנה לוי', colorKey: 'yoav', onTap: () {}),
+                        TimeGridEvent(start: 660, end: 780, title: 'רון כהן', colorKey: 'noa', tentative: true, onTap: () {}),
+                        const TimeGridEvent(start: 840, end: 900, title: 'הפסקה', blocked: true),
+                        TimeGridEvent(start: 900, end: 960, title: 'מאיה אברהם', colorKey: 'yoav', onTap: () {}),
+                        TimeGridEvent(start: 960, end: 1020, title: 'נועם בר', colorKey: 'noa', onTap: () {}),
+                      ],
+                      _ => const [],
+                    },
+                  ),
+              ],
+            ),
+          ),
+        ),
+        PlayDemo(
           label: 'פאנל של דף הבית',
           child: AppPanel(
             title: 'מחכה לך',

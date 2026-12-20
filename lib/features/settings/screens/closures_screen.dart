@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/settings_models.dart';
 import '../logic/closures_logic.dart';
+import '../../team/logic/team_format.dart' show dayName, fullDate;
 import '../logic/settings_format.dart';
 import '../sheets/closure_sheets.dart';
 import '../state/settings_state.dart';
@@ -22,6 +23,8 @@ class ClosuresScreen extends ConsumerWidget {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
     return SettingsPageFrame(
       title: 'ימי סגירה',
+      // On a computer the days are a table across the page.
+      maxWidth: AppMotion.isWide(context) ? double.infinity : 720,
       // A page of the navigation, like the others: no back button; the system back goes to the landing page.
       showBack: moreBack(context) != null,
       backTo: Paths.landing,
@@ -142,6 +145,19 @@ class ClosuresList extends StatelessWidget {
           ),
         ),
     ]..sort((a, b) => a.$1.compareTo(b.$1));
+    if (AppMotion.isWide(context)) {
+      final table = _ClosureTable(
+        upcoming: [
+          for (final (c, next) in parts.upcoming) _ClosureLine(name: _name(c.reason), day: next, days: 1, kind: c.isRecurring ? 'כל שנה' : 'פעם אחת', onTap: canEdit && onOpen != null ? () => onOpen!(c) : null),
+          for (final h in holidays) _ClosureLine(name: h.name, day: h.next, days: h.days, kind: 'חג, כל שנה', onTap: canEdit && onOpenHoliday != null ? () => onOpenHoliday!(h) : null),
+        ]..sort((a, b) => a.day.compareTo(b.day)),
+        past: [
+          for (final c in parts.past) _ClosureLine(name: _name(c.reason), day: c.day, days: 1, kind: c.isRecurring ? 'כל שנה' : 'פעם אחת', onTap: canEdit && onOpen != null ? () => onOpen!(c) : null),
+        ],
+        today: DateTime(now.year, now.month, now.day),
+      );
+      return onRefresh == null ? table : RefreshIndicator(onRefresh: onRefresh!, child: table);
+    }
     final list = ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: Space.xxl),
@@ -168,6 +184,102 @@ class ClosuresList extends StatelessWidget {
     return onRefresh == null
         ? list
         : RefreshIndicator(onRefresh: onRefresh!, child: list);
+  }
+}
+
+String _name(String? reason) {
+  final r = (reason ?? '').trim();
+  return r.isEmpty ? 'סגור' : r;
+}
+
+/// One line of the computer's table: a closed day or a holiday.
+class _ClosureLine {
+  const _ClosureLine({required this.name, required this.day, required this.days, required this.kind, this.onTap});
+  final String name;
+  final DateTime day;
+  final int days;
+  final String kind;
+  final VoidCallback? onTap;
+}
+
+/// The closed days on a computer: a table of what is coming (soonest first) and one of what has passed, each line with
+/// the day's name, its weekday and date, how far off it is, how long it lasts and whether it comes back every year. A
+/// click (or a right click, "עריכה") opens it for editing, as the row does on a phone.
+class _ClosureTable extends StatelessWidget {
+  const _ClosureTable({required this.upcoming, required this.past, required this.today});
+  final List<_ClosureLine> upcoming;
+  final List<_ClosureLine> past;
+  final DateTime today;
+
+  static const _columns = [
+    AppTableColumn('סגירה', flex: 4),
+    AppTableColumn('יום', flex: 2),
+    AppTableColumn('תאריך', flex: 3),
+    AppTableColumn('מתי', flex: 2),
+    AppTableColumn('משך', flex: 2),
+    AppTableColumn('חזרה', flex: 2),
+  ];
+
+  String _when(DateTime d) {
+    final n = DateTime(d.year, d.month, d.day).difference(today).inDays;
+    if (n == 0) return 'היום';
+    if (n == 1) return 'מחר';
+    if (n == -1) return 'אתמול';
+    return n > 0 ? 'בעוד $n ימים' : 'לפני ${-n} ימים';
+  }
+
+  AppTableRow _row(BuildContext context, _ClosureLine l, {required bool past}) {
+    final c = context.colors;
+    final ink = past ? c.textTertiary : c.textPrimary;
+    final quiet = past ? c.textTertiary : c.textSecondary;
+    return AppTableRow(
+      onTap: l.onTap,
+      semanticLabel: '${l.name}, ${closureDateLabel(l.day)}',
+      menu: [if (l.onTap != null) AppMenuEntry(label: 'עריכה', icon: AppIcons.edit, onSelected: l.onTap!)],
+      cells: [
+        Row(
+          children: [
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
+              child: Icon(AppIcons.closures, size: 16, color: c.iconSecondary),
+            ),
+            const SizedBox(width: Space.md),
+            Expanded(child: Text(l.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: ink))),
+          ],
+        ),
+        Text(dayName(l.day.weekday % 7), style: AppText.bodySmall.copyWith(color: quiet)),
+        Text(fullDate(l.day), style: AppText.bodySmall.copyWith(color: ink)),
+        Text(_when(l.day), style: AppText.bodySmall.copyWith(color: quiet)),
+        Text(l.days == 1 ? 'יום אחד' : '${l.days} ימים', style: AppText.bodySmall.copyWith(color: quiet)),
+        Text(l.kind, style: AppText.bodySmall.copyWith(color: quiet)),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    Widget heading(String text) => Padding(
+      padding: const EdgeInsets.only(bottom: Space.sm),
+      child: Text(text, style: AppText.labelMedium.copyWith(color: c.textSecondary)),
+    );
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xxl),
+      children: [
+        if (upcoming.isNotEmpty) ...[
+          heading('קרובים · ${upcoming.length}'),
+          AppTable(columns: _columns, rows: [for (final l in upcoming) _row(context, l, past: false)]),
+        ],
+        if (past.isNotEmpty) ...[
+          if (upcoming.isNotEmpty) const SizedBox(height: Space.xl),
+          heading('בעבר · ${past.length}'),
+          AppTable(columns: _columns, rows: [for (final l in past) _row(context, l, past: true)]),
+        ],
+      ],
+    );
   }
 }
 

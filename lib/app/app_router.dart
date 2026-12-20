@@ -25,6 +25,7 @@ import '../features/auth/screens/setup_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/shell/widgets/fading_branches.dart';
+import '../features/shell/widgets/modal_scrim.dart';
 import '../features/shell/destinations.dart';
 import '../features/settings/settings_routes.dart';
 import '../features/home/screens/home_screen.dart';
@@ -51,6 +52,8 @@ final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     navigatorKey: rootKey,
     initialLocation: Paths.splash,
+    // Every navigator tells the computer's frame about its dialogs, so the side navigation dims with them.
+    observers: [ModalScrim.instance.observer()],
     refreshListenable: changes,
     redirect: (context, state) {
       final guard = redirectFor(
@@ -91,9 +94,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             AppShell(navigationShell: shell, location: state.uri.toString()),
         branches: [
           for (final d in tabDestinations)
-            StatefulShellBranch(routes: [_page(d, rootKey)]),
+            StatefulShellBranch(observers: [ModalScrim.instance.observer()], routes: [_page(d, rootKey)]),
           // One branch for everything under "More", so the last tab stays selected inside it.
           StatefulShellBranch(
+            observers: [ModalScrim.instance.observer()],
             routes: [for (final d in otherDestinations) _page(d, rootKey)],
           ),
         ],

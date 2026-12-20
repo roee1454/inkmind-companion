@@ -12,9 +12,11 @@ import '../sheets/invite_sheets.dart';
 import '../sheets/member_sheet.dart';
 import '../state/team_state.dart';
 import '../widgets/member_row.dart';
+import 'member_pane.dart';
 
 /// The studio's team: search, a filter and the list, with loading, empty, error and offline states.
-/// Tapping a member opens their details; admins can invite from the header.
+/// Tapping a member opens their details (a sheet on a phone, beside the list on a computer); admins can invite from the
+/// header.
 class TeamScreen extends ConsumerStatefulWidget {
   const TeamScreen({super.key});
 
@@ -24,6 +26,20 @@ class TeamScreen extends ConsumerStatefulWidget {
 
 class _TeamScreenState extends ConsumerState<TeamScreen> {
   final _search = TextEditingController();
+
+  /// The member open beside the list on a computer. The first one in the list opens by itself, so the page never starts
+  /// half empty; a member who leaves the list (filtered out, deleted) hands over to the first one still in it.
+  String? _selected;
+
+  bool get _wide => MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
+
+  void _open(String id) {
+    if (_wide) {
+      setState(() => _selected = id);
+    } else {
+      showMemberSheet(context, id);
+    }
+  }
 
   @override
   void dispose() {
@@ -41,6 +57,9 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
     final viewer = ref.watch(teamViewerProvider);
     final snapshot = list.value;
     final total = snapshot?.members.length ?? 0;
+
+    // Who is open beside the list on a computer: the one picked while they are still in the list, else the first.
+    final shownId = visible == null || visible.isEmpty ? null : (visible.any((m) => m.id == _selected) ? _selected : visible.first.id);
 
     Widget body;
     if (list.isLoading && snapshot == null) {
@@ -87,53 +106,65 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
             member: visible[i],
             isMe: visible[i].id == viewer.id,
             showDivider: i < visible.length - 1,
-            onTap: () => showMemberSheet(context, visible[i].id),
+            selected: _wide && visible[i].id == shownId,
+            onTap: () => _open(visible[i].id),
           ),
         ),
       );
     }
 
+    final wide = _wide;
+    final pane = Column(
+      children: [
+        AppTopBar(
+          onBack: moreBack(context),
+          title: 'צוות',
+          maxWidth: wide ? null : 720,
+          notice: (snapshot?.offline ?? false)
+              ? Container(
+                  width: double.infinity,
+                  color: c.bgWarningSubtle,
+                  padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
+                  child: Row(
+                    children: [
+                      Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
+                      const SizedBox(width: Space.md),
+                      Expanded(child: Text('אין חיבור. מציגים את הצוות השמור.', style: AppText.labelMedium.copyWith(color: c.textWarning))),
+                    ],
+                  ),
+                )
+              : null,
+          index: filter.index,
+          onChanged: (i) => ref.read(teamFilterProvider.notifier).set(TeamFilter.values[i]),
+          tabs: [for (final f in TeamFilter.values) AppTabData(f.label)],
+          search: TopBarSearch(hint: 'חיפוש בצוות', controller: _search, onChanged: ref.read(teamQueryProvider.notifier).set),
+          actions: [if (viewer.isAdmin) AppIconButton(icon: AppIcons.plus, onPressed: () => showInviteSheet(context), semanticLabel: 'הזמנת איש צוות')],
+        ),
+        if (viewer.isAdmin)
+          Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: const SetupPageContext(path: Paths.team)),
+          ),
+        Expanded(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: UnderTopBar(child: body)),
+          ),
+        ),
+      ],
+    );
+
     return Scaffold(
       backgroundColor: c.bgCanvas,
-      body: Column(
-        children: [
-          AppTopBar(
-            onBack: moreBack(context),
-            title: 'צוות',
-            maxWidth: 720,
-            notice: (snapshot?.offline ?? false)
-                ? Container(
-                    width: double.infinity,
-                    color: c.bgWarningSubtle,
-                    padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
-                    child: Row(
-                      children: [
-                        Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
-                        const SizedBox(width: Space.md),
-                        Expanded(child: Text('אין חיבור. מציגים את הצוות השמור.', style: AppText.labelMedium.copyWith(color: c.textWarning))),
-                      ],
-                    ),
-                  )
-                : null,
-            index: filter.index,
-            onChanged: (i) => ref.read(teamFilterProvider.notifier).set(TeamFilter.values[i]),
-            tabs: [for (final f in TeamFilter.values) AppTabData(f.label)],
-            search: TopBarSearch(hint: 'חיפוש בצוות', controller: _search, onChanged: ref.read(teamQueryProvider.notifier).set),
-            actions: [if (viewer.isAdmin) AppIconButton(icon: AppIcons.plus, onPressed: () => showInviteSheet(context), semanticLabel: 'הזמנת איש צוות')],
-          ),
-          if (viewer.isAdmin)
-            Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: const SetupPageContext(path: Paths.team)),
-            ),
-          Expanded(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: UnderTopBar(child: body)),
-            ),
-          ),
-        ],
-      ),
+      // On a computer the list stands at the start edge and the member opens beside it, as customers and projects do.
+      body: wide
+          ? MasterDetail(
+              list: pane,
+              emptyIcon: AppIcons.team,
+              emptyText: 'בחרו איש צוות כדי לראות את הפרטים שלו',
+              detail: shownId == null ? null : MemberPane(key: ValueKey(shownId), memberId: shownId, onDeleted: () => setState(() => _selected = null)),
+            )
+          : pane,
     );
   }
 }

@@ -13,8 +13,11 @@ class AppTableColumn {
 
 /// A row of an [AppTable]: one cell per column, what a click opens, what a right click offers.
 class AppTableRow {
-  const AppTableRow({required this.cells, this.onTap, this.menu = const [], this.semanticLabel});
+  const AppTableRow({required this.cells, this.onTap, this.menu = const [], this.semanticLabel, this.emphasized = false});
   final List<Widget> cells;
+
+  /// A row that asks for attention (unread): a light tint of the accent.
+  final bool emphasized;
   final VoidCallback? onTap;
   final List<AppMenuEntry> menu;
   final String? semanticLabel;
@@ -23,10 +26,13 @@ class AppTableRow {
 /// Rows with the same fields read best as a table on a computer: a heading row, then one line per item, aligned in
 /// columns, highlighted under the mouse. A phone shows the same items as cards instead.
 class AppTable extends StatelessWidget {
-  const AppTable({super.key, required this.columns, required this.rows});
+  const AppTable({super.key, required this.columns, required this.rows, this.showHeader = true});
 
   final List<AppTableColumn> columns;
   final List<AppTableRow> rows;
+
+  /// Off for several tables stacked under their own headings (a day each), where the column names would repeat.
+  final bool showHeader;
 
   @override
   Widget build(BuildContext context) {
@@ -51,12 +57,13 @@ class AppTable extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            color: c.bgSubtle,
-            padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
-            child: line([for (final col in columns) Text(col.label, style: AppText.labelSmall.copyWith(color: c.textSecondary))]),
-          ),
-          for (final r in rows)
+          if (showHeader)
+            Container(
+              color: c.bgSubtle,
+              padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
+              child: line([for (final col in columns) Text(col.label, style: AppText.labelSmall.copyWith(color: c.textSecondary))]),
+            ),
+          for (final (i, r) in rows.indexed)
             AppContextMenu(
               entries: r.menu,
               child: Pressable(
@@ -68,8 +75,8 @@ class AppTable extends StatelessWidget {
                   constraints: const BoxConstraints(minHeight: 56),
                   padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
                   decoration: BoxDecoration(
-                    color: pressed ? c.bgSubtle : null,
-                    border: Border(top: BorderSide(color: c.borderDefault)),
+                    color: pressed ? c.bgSubtle : r.emphasized ? c.bgAccentSubtle.withValues(alpha: 0.45) : null,
+                    border: showHeader || i > 0 ? Border(top: BorderSide(color: c.borderDefault)) : null,
                   ),
                   alignment: AlignmentDirectional.centerStart,
                   child: line(r.cells),

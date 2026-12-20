@@ -30,6 +30,7 @@ export 'app_setup.dart';
 export 'app_table.dart';
 export 'app_tabs.dart';
 export 'app_text_field.dart';
+export 'app_month_grid.dart';
 export 'app_time_grid.dart';
 export 'app_usage.dart';
 export 'app_wheel.dart';
