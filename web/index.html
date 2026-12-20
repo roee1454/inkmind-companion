@@ -76,6 +76,15 @@
       position: fixed; top: 0; left: 0; right: 0; height: 12px; z-index: 2147483647; pointer-events: none;
       background-color: var(--bg2); -webkit-background-clip: text; background-clip: text; color: transparent;
     }
+
+    /* Opening animation (web/splash, made from the studio logo): plays once per launch on phones, above the app, in
+       the theme's version. The first frame is the opposite colour (the reveal starts from a dot), so the overlay is
+       painted that colour until the video runs. It stays until the whole animation has played AND the app has drawn
+       its first frame, then fades out. z-index sits just under #status-edge, which must stay on top. */
+    #splash { position: fixed; inset: 0; z-index: 2147483646; overflow: hidden; transition: opacity .4s ease; }
+    #splash.out { opacity: 0; pointer-events: none; }
+    #splash video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    @media (min-width: 768px) { #splash { display: none; } }
   </style>
   <script>
     // Apply the saved choice before the first paint (shared_preferences keeps it as flutter.theme_mode).
@@ -136,6 +145,44 @@
 </head>
 <body>
   <div id="status-edge" aria-hidden="true"></div>
+  <div id="splash" aria-hidden="true"><video muted playsinline preload="auto"></video></div>
+  <script>
+    (function () {
+      var el = document.getElementById('splash');
+      var v = el.firstElementChild;
+      if (getComputedStyle(el).display === 'none') { el.remove(); return; }
+      var root = document.documentElement;
+      var t = root.getAttribute('data-theme');
+      var dark = t ? t === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+      el.style.background = dark ? '#F3F9FB' : '#09111E';
+      var videoDone = false, appReady = false, gone = false;
+      function finish() {
+        if (gone || !videoDone || !appReady) return;
+        gone = true;
+        el.classList.add('out');
+        setTimeout(function () { el.remove(); }, 500);
+      }
+      function videoEnded() { videoDone = true; finish(); }
+      function ready() { appReady = true; finish(); }
+      v.addEventListener('ended', videoEnded);
+      v.addEventListener('error', videoEnded);
+      // Flutter announces its first drawn frame; the glass pane is the fallback if that event is missed.
+      window.addEventListener('flutter-first-frame', ready);
+      document.addEventListener('flutter-first-frame', ready);
+      var poll = setInterval(function () {
+        if (document.querySelector('flt-glass-pane')) { clearInterval(poll); setTimeout(ready, 700); }
+      }, 200);
+      // Autoplay refused (e.g. iOS Low Power Mode): do not hold the app back for an animation that will not run.
+      var started = false;
+      v.addEventListener('playing', function () { started = true; });
+      setTimeout(function () { if (!started) videoEnded(); }, 3000);
+      // Nothing may keep the app hidden for ever.
+      setTimeout(function () { videoDone = true; appReady = true; finish(); }, 20000);
+      v.src = 'splash/entrance_' + (dark ? 'dark' : 'light') + '.mp4';
+      var pr = v.play();
+      if (pr && pr.catch) pr.catch(videoEnded);
+    })();
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
