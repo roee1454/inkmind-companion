@@ -7,6 +7,7 @@ import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../chats/logic/chat_format.dart';
+import '../../parked_questions/modals/answer_sheet.dart' show showParkedQuestionActions;
 import '../data/bot_card_models.dart';
 import '../logic/bot_card_format.dart';
 import '../logic/decisions.dart';
@@ -45,8 +46,14 @@ Future<DecisionChoice?> showDecisionSheet(BuildContext context, Decision d, {boo
       builder: (_) => _DecisionSheet(decision: d, now: DateTime.now(), inConversation: inConversation),
     );
 
-/// Opens a decision: a handover or a draft is decided in its conversation; a card opens its sheet and runs the choice.
+/// Opens a decision: a handover or a draft is decided in its conversation; a parked question offers its answer and the
+/// ways to close it; a card opens its sheet and runs the choice.
 Future<void> openDecision(BuildContext context, WidgetRef ref, Decision d, {required BotCardNotify notify, bool inConversation = false}) async {
+  final parked = d.parked;
+  if (parked != null) {
+    await showParkedQuestionActions(context, ref, parked, inThread: inConversation);
+    return;
+  }
   final card = d.card;
   if (card == null) {
     await context.push('${Paths.chats}/${d.conversationId}');

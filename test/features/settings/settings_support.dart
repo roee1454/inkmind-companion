@@ -341,6 +341,9 @@ class FakeSettingsRepository implements SettingsRepository {
       proofReviewReminderHours:
           changes['proofReviewReminderHours'] as int? ??
           b.proofReviewReminderHours,
+      parkUnknownQuestions: changes['parkUnknownQuestions'] as bool? ?? b.parkUnknownQuestions,
+      parkedQuestionReminderHours: changes['parkedQuestionReminderHours'] as int? ?? b.parkedQuestionReminderHours,
+      parkedQuestionEscalateHours: changes['parkedQuestionEscalateHours'] as int? ?? b.parkedQuestionEscalateHours,
       depositConsultation: deposit(
         'depositConsultation',
         b.depositConsultation,
@@ -625,6 +628,7 @@ const defaultCustomerBot = CustomerBotSettings(
     'studioCancelled': 'התור שלך ביום {weekday} {date} בוטל. מצטערים.',
     'appointmentReminder':
         'נתראה ביום {weekday} {date} בשעה {time} עם {artist}.',
+    'staffHoldAck': 'קיבלתי, ההודעה אצל הצוות.',
   },
 );
 

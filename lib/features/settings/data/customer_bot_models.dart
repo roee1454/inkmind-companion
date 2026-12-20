@@ -94,6 +94,12 @@ enum BotTextKey {
     'הסטודיו ביטל את התור',
     'נשלח כשהצוות מבטל תור מהאפליקציה. אפשר לערוך אותו לפני השליחה, ואחריו מוצעים מועדים חלופיים.',
     ['weekday', 'date', 'time', 'artist'],
+  ),
+  staffHoldAck(
+    'staffHoldAck',
+    'ההודעה אצל הצוות',
+    'נשלח כשהבוט מעביר לצוות, וכשהלקוח כותב לפני שמישהו מהצוות ענה.',
+    [],
   );
 
   const BotTextKey(this.key, this.label, this.when, this.placeholders);
@@ -137,6 +143,9 @@ class CustomerBotSettings {
     required this.waitlistExpiryDays,
     required this.staffIdleReminderHours,
     required this.proofReviewReminderHours,
+    this.parkUnknownQuestions = false,
+    this.parkedQuestionReminderHours = 2,
+    this.parkedQuestionEscalateHours = 6,
     required this.depositConsultation,
     required this.depositSession,
     required this.depositTouchUp,
@@ -156,6 +165,14 @@ class CustomerBotSettings {
   final int waitlistExpiryDays;
   final int staffIdleReminderHours;
   final int proofReviewReminderHours;
+
+  /// A question the bot cannot answer is parked for staff and the bot keeps booking (BC-087); off hands the whole
+  /// conversation to staff, as before.
+  final bool parkUnknownQuestions;
+
+  /// Bot hours until staff are reminded of a parked question, and until it escalates.
+  final int parkedQuestionReminderHours;
+  final int parkedQuestionEscalateHours;
 
   /// Shekels; null means no deposit for that kind.
   final int? depositConsultation;

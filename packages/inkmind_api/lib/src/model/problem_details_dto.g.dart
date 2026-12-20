@@ -67,6 +67,10 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.conversationBlocked: 'conversation_blocked',
   ProblemDetailsDtoCodeEnum.costMonthInFuture: 'cost_month_in_future',
   ProblemDetailsDtoCodeEnum.pauseInPast: 'pause_in_past',
+  ProblemDetailsDtoCodeEnum.parkedQuestionNotFound: 'parked_question_not_found',
+  ProblemDetailsDtoCodeEnum.parkedQuestionNotOpen: 'parked_question_not_open',
+  ProblemDetailsDtoCodeEnum.parkedAnswerMessageInvalid:
+      'parked_answer_message_invalid',
   ProblemDetailsDtoCodeEnum.botSettingsInvalid: 'bot_settings_invalid',
   ProblemDetailsDtoCodeEnum.botCardNotOpen: 'bot_card_not_open',
   ProblemDetailsDtoCodeEnum.botCardActionInvalid: 'bot_card_action_invalid',

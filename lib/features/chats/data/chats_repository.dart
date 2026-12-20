@@ -285,6 +285,9 @@ ChatSummary chatSummaryFromJson(Map<String, dynamic> json) => _summary(Conversat
 /// A message the live stream sent whole (the same JSON as the send route answers).
 ChatMessage chatMessageFromJson(Map<String, dynamic> json) => _messageOf(MessageDtoOutput.fromJson(json));
 
+/// A message a send route answered with, for another feature's repository (the answer to a parked question).
+ChatMessage chatMessageOf(MessageDtoOutput m) => _messageOf(m);
+
 ChatSummary _summary(ConversationDtoOutput d) => ChatSummary(
   id: d.id,
   customerId: d.customerId,
@@ -304,6 +307,7 @@ ChatSummary _summary(ConversationDtoOutput d) => ChatSummary(
   },
   pausedUntil: d.pausedUntil,
   draftWaiting: d.draftWaiting,
+  openParkedQuestions: d.openParkedQuestions,
   staffCallReason: d.staffCallReason,
   staffCallDetails: d.staffCallDetails,
   botLevelOverride: fromWire(BotLevel.values, d.botLevelOverride?.value),
@@ -351,6 +355,7 @@ ChatMessage _message(MessagesPageDtoOutputMessagesInner m) => ChatMessage(
   senderName: m.senderStaffName,
   clientId: m.clientId,
   audio: _voiceOf(m.audio),
+  answersParkedQuestion: m.answersParkedQuestion,
 );
 
 ChatMessage _messageOf(MessageDtoOutput m) => ChatMessage(
@@ -377,6 +382,7 @@ ChatMessage _messageOf(MessageDtoOutput m) => ChatMessage(
   senderName: m.senderStaffName,
   clientId: m.clientId,
   audio: _voiceOf(m.audio),
+  answersParkedQuestion: m.answersParkedQuestion,
 );
 
 VoiceInfo? _voiceOf(MessageDtoOutputAudio? a) => a == null

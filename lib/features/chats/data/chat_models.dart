@@ -32,6 +32,7 @@ class ChatSummary {
     this.language = ChatLanguage.he,
     this.pausedUntil,
     this.draftWaiting = false,
+    this.openParkedQuestions = 0,
   });
 
   final String id;
@@ -46,6 +47,9 @@ class ChatSummary {
 
   /// A reply the bot wrote waits for staff to send, edit or drop.
   final bool draftWaiting;
+
+  /// Questions the bot could not answer and parked for staff, still unanswered; the bot keeps booking meanwhile.
+  final int openParkedQuestions;
   final String? staffCallReason;
 
   /// Why the bot called the staff, in the bot's words; null when it gave no explanation.
@@ -93,6 +97,7 @@ class ChatSummary {
     control: control,
     pausedUntil: pausedUntil,
     draftWaiting: draftWaiting,
+    openParkedQuestions: openParkedQuestions,
     staffCallReason: staffCallReason,
     staffCallDetails: staffCallDetails,
     lastMessageAt: lastMessageAt ?? this.lastMessageAt,
@@ -188,6 +193,7 @@ class ChatMessage {
     this.progress,
     this.audio,
     this.localVoice,
+    this.answersParkedQuestion,
   });
 
   final String id;
@@ -207,6 +213,9 @@ class ChatMessage {
   final DeliveryStatus? status;
   final String? errorDetail;
   final MediaCategory? mediaCategory;
+
+  /// A staff message sent as the answer to a parked question: that question's id.
+  final String? answersParkedQuestion;
 
   /// The file this device is sending: drawn from its bytes until the server's copy arrives, and sent again on retry.
   final PickedAttachment? attachment;
@@ -247,6 +256,7 @@ class ChatMessage {
         clientId: clientId,
         audio: audio,
         localVoice: localVoice,
+        answersParkedQuestion: answersParkedQuestion,
         attachment: attachment ?? this.attachment,
         progress: clearProgress ? null : (progress ?? this.progress),
       );

@@ -69,7 +69,8 @@ class CustomerBotScreen extends ConsumerWidget {
                   icon: AppIcons.bell,
                   title: 'תזכורות לצוות',
                   subtitle:
-                      'שיחה בלי תשובה ${botHours(bot.staffIdleReminderHours)} · תשלום ${botHours(bot.proofReviewReminderHours)}',
+                      'שיחה בלי תשובה ${botHours(bot.staffIdleReminderHours)} · תשלום ${botHours(bot.proofReviewReminderHours)}'
+                      '${bot.parkUnknownQuestions ? ' · שאלה ${botHours(bot.parkedQuestionReminderHours)}' : ''}',
                   onTap: () => context.push(SettingsPaths.botStaff),
                 ),
                 SettingsNavRow(

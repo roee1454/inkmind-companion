@@ -66,6 +66,8 @@ class MessageDtoOutput {
     required  this.appointmentId,
 
     required  this.clientId,
+
+    required  this.answersParkedQuestion,
   });
 
   @JsonKey(
@@ -367,6 +369,18 @@ class MessageDtoOutput {
 
 
 
+  @JsonKey(
+    
+    name: r'answersParkedQuestion',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? answersParkedQuestion;
+
+
+
 
 
     @override
@@ -394,7 +408,8 @@ class MessageDtoOutput {
       other.mediaCategory == mediaCategory &&
       other.whatsappMessageId == whatsappMessageId &&
       other.appointmentId == appointmentId &&
-      other.clientId == clientId;
+      other.clientId == clientId &&
+      other.answersParkedQuestion == answersParkedQuestion;
 
     @override
     int get hashCode =>
@@ -421,7 +436,8 @@ class MessageDtoOutput {
         (mediaCategory == null ? 0 : mediaCategory.hashCode) +
         whatsappMessageId.hashCode +
         (appointmentId == null ? 0 : appointmentId.hashCode) +
-        (clientId == null ? 0 : clientId.hashCode);
+        (clientId == null ? 0 : clientId.hashCode) +
+        (answersParkedQuestion == null ? 0 : answersParkedQuestion.hashCode);
 
   factory MessageDtoOutput.fromJson(Map<String, dynamic> json) => _$MessageDtoOutputFromJson(json);
 

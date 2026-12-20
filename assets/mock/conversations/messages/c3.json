@@ -53,6 +53,42 @@
       "mediaCategory": "inspiration",
       "whatsappMessageId": "wamid.c3-2",
       "appointmentId": null
+    },
+    {
+      "id": "m3-pq1",
+      "direction": "inbound",
+      "senderType": "customer",
+      "senderStaffId": null,
+      "senderStaffName": null,
+      "type": "text",
+      "body": "ויש חניה ליד הסטודיו?",
+      "mediaUrl": null,
+      "status": null,
+      "timestamp": "@now-20m",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c3-pq1",
+      "appointmentId": null
+    },
+    {
+      "id": "m3-pq2",
+      "direction": "outbound",
+      "senderType": "ai_bot",
+      "senderStaffId": null,
+      "senderStaffName": null,
+      "type": "text",
+      "body": "את זה אני בודק עם הצוות ונחזור אלייך כאן. בינתיים, יש לך העדפה לשעה ביום?",
+      "mediaUrl": null,
+      "status": "read",
+      "timestamp": "@now-19m",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c3-pq2",
+      "appointmentId": null
     }
   ],
   "hasMore": false

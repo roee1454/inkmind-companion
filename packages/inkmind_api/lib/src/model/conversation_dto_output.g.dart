@@ -31,6 +31,7 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
       'botLevelOverride',
       'language',
       'draftWaiting',
+      'openParkedQuestions',
     ],
   );
   final val = ConversationDtoOutput(
@@ -110,6 +111,10 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
       ),
     ),
     draftWaiting: $checkedConvert('draftWaiting', (v) => v as bool),
+    openParkedQuestions: $checkedConvert(
+      'openParkedQuestions',
+      (v) => (v as num).toInt(),
+    ),
   );
   return val;
 });
@@ -141,6 +146,7 @@ Map<String, dynamic> _$ConversationDtoOutputToJson(
           .botLevelOverride],
   'language': _$ConversationDtoOutputLanguageEnumEnumMap[instance.language]!,
   'draftWaiting': instance.draftWaiting,
+  'openParkedQuestions': instance.openParkedQuestions,
 };
 
 const _$ConversationDtoOutputStatusEnumEnumMap = {

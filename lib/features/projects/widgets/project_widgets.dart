@@ -11,9 +11,20 @@ import '../logic/project_format.dart';
 /// (the stage, then the single thing that needs attention: the next appointment or why it was lost).
 /// The quote, the money and the history live in the project's own page.
 class ProjectCard extends StatelessWidget {
-  const ProjectCard({super.key, required this.project, required this.onTap, this.onCloseSession, this.selected = false});
+  const ProjectCard({
+    super.key,
+    required this.project,
+    required this.onTap,
+    this.onCloseSession,
+    this.selected = false,
+    this.questionWaiting = false,
+  });
   final ProjectRow project;
   final VoidCallback onTap;
+
+  /// The customer asked something the bot parked for staff, still unanswered. It is the card's line of attention unless
+  /// an appointment is less than a day away.
+  final bool questionWaiting;
 
   /// Closes the session that is waiting (the band at the foot of the card); null hides the button.
   final VoidCallback? onCloseSession;
@@ -42,6 +53,8 @@ class ProjectCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: AppText.bodySmall.copyWith(color: c.textSecondary),
           )
+        : questionWaiting && !p.closed && !_soon(p.nextAppointmentAt)
+        ? _Meta(AppIcons.helpCircle, 'שאלה של הלקוח מחכה לתשובה', c.textWarning)
         : p.nextAppointmentAt != null && !p.closed
         ? _Meta(AppIcons.calendar, whenText(p.nextAppointmentAt!), c.textSecondary)
         : p.closed && p.stageChangedAt != null
@@ -50,7 +63,9 @@ class ProjectCard extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.lg,
-      semanticLabel: '${p.title}, ${stageLabel(p.stage)}${balance == null ? '' : ', $balance'}${waiting == null ? '' : ', סשן ממתין לסגירה'}',
+      semanticLabel:
+          '${p.title}, ${stageLabel(p.stage)}${balance == null ? '' : ', $balance'}${waiting == null ? '' : ', סשן ממתין לסגירה'}'
+          '${questionWaiting && !p.closed ? ', שאלה מחכה לתשובה' : ''}',
       builder: (_, pressed) => Container(
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
@@ -147,6 +162,9 @@ class _CloseBand extends StatelessWidget {
 
 /// Where a project stands: a coloured dot and the stage's name, with no fill, so a row of cards does not read as a row of
 /// pills.
+/// An appointment less than a day away outranks a waiting question on the card.
+bool _soon(DateTime? at) => at != null && at.difference(DateTime.now()) < const Duration(hours: 24);
+
 class _Stage extends StatelessWidget {
   const _Stage(this.label, this.tone);
   final String label;

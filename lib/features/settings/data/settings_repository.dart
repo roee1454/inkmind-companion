@@ -174,6 +174,9 @@ class SettingsRepository {
         waitlistExpiryDays: s.waitlistExpiryDays,
         staffIdleReminderHours: s.staffIdleReminderHours,
         proofReviewReminderHours: s.proofReviewReminderHours,
+        parkUnknownQuestions: s.parkUnknownQuestions,
+        parkedQuestionReminderHours: s.parkedQuestionReminderHours,
+        parkedQuestionEscalateHours: s.parkedQuestionEscalateHours,
         depositConsultation: s.depositConsultation,
         depositSession: s.depositSession,
         depositTouchUp: s.depositTouchUp,
@@ -187,6 +190,7 @@ class SettingsRepository {
           'holdExpired': s.botTexts.holdExpired,
           'appointmentReminder': s.botTexts.appointmentReminder,
           'studioCancelled': s.botTexts.studioCancelled,
+          'staffHoldAck': s.botTexts.staffHoldAck,
         },
       );
 

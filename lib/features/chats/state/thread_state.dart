@@ -148,6 +148,13 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     }
   }
 
+  /// A message this device sent another way (the answer to a parked question), shown at once; the live stream's copy
+  /// replaces it.
+  void received(ChatMessage message) {
+    final cur = state.value;
+    if (cur != null) state = AsyncData(cur.copyWith(messages: upsertMessage(cur.messages, message)));
+  }
+
   /// Silent refresh of the summary and the tail of the thread.
   Future<void> refresh() async {
     final cur = state.value;

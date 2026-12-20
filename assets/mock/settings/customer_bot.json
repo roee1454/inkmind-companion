@@ -46,6 +46,9 @@
   "waitlistExpiryDays": 60,
   "staffIdleReminderHours": 4,
   "proofReviewReminderHours": 4,
+  "parkUnknownQuestions": true,
+  "parkedQuestionReminderHours": 2,
+  "parkedQuestionEscalateHours": 6,
   "depositConsultation": null,
   "depositSession": 300,
   "depositTouchUp": null,
@@ -58,6 +61,7 @@
     "holdReminder": "תזכורת: המועד שלך ביום {weekday} {date} עדיין משוריין, והוא ישתחרר בעוד {hoursLeft} שעות אם לא נשלים את מה שחסר.",
     "studioCancelled": "מצטערים, נאלצנו לבטל את התור שלך ביום {weekday} {date} בשעה {time}. נשמח למצוא לך מועד חלופי.",
     "holdExpired": "המועד שהיה משוריין לך ביום {weekday} {date} שוחרר, כי מה שחסר לא הושלם בזמן. אם תרצה/י, נמצא מועד חדש.",
-    "appointmentReminder": "תזכורת: נתראה ביום {weekday} {date} בשעה {time} עם {artist}."
+    "appointmentReminder": "תזכורת: נתראה ביום {weekday} {date} בשעה {time} עם {artist}.",
+    "staffHoldAck": "קיבלתי 🖤 ההודעה שלך כבר אצל הצוות, ומישהו מהסטודיו יענה לך כאן בהקדם."
   }
 }

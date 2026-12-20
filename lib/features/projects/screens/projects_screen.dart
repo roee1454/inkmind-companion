@@ -8,6 +8,7 @@ import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../customers/logic/customer_format.dart' show sourceLabel;
+import '../../parked_questions/state/parked_questions_state.dart' show customersWithQuestionsProvider;
 import '../modals/project_modals.dart' show showCloseSession;
 import '../state/projects_state.dart';
 import '../widgets/project_widgets.dart';
@@ -96,6 +97,7 @@ class _ListPane extends ConsumerWidget {
     final query = ref.watch(projectQueryProvider);
     final tab = ref.watch(projectsTabProvider);
     final awaiting = ref.watch(awaitingCloseCountProvider);
+    final asking = ref.watch(customersWithQuestionsProvider);
     final state = board.value;
     final offline = state?.offline ?? false;
     final loading = board.isLoading && state == null;
@@ -180,6 +182,7 @@ class _ListPane extends ConsumerWidget {
                 ],
                 child: ProjectCard(
                   project: p,
+                  questionWaiting: asking.contains(p.customerId),
                   selected: p.projectId == selectedId,
                   onTap: () => onOpen(p.projectId),
                   onCloseSession: waiting == null ? null : () => showCloseSession(context, waiting.appointmentId),

@@ -7,10 +7,13 @@ import '../../../ui/ui.dart';
 import '../../customers/data/customer_models.dart';
 import '../../customers/state/customers_state.dart';
 import '../../customers/widgets/customer_widgets.dart';
+import '../../bot_cards/logic/bot_card_format.dart' show botCardSince;
+import '../../parked_questions/modals/answer_sheet.dart';
+import '../../parked_questions/state/parked_questions_state.dart';
 import '../state/thread_state.dart';
 
-/// Beside a conversation on a large computer screen: the customer's projects (stage, sessions, next appointment) and
-/// money, so staff answer with the whole picture without leaving the chat.
+/// Beside a conversation on a large computer screen: the questions that wait for an answer, the customer's projects
+/// (stage, sessions, next appointment) and money, so staff answer with the whole picture without leaving the chat.
 class ChatContextPanel extends ConsumerWidget {
   const ChatContextPanel({super.key, required this.chatId});
 
@@ -36,7 +39,7 @@ class ChatContextPanel extends ConsumerWidget {
             decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderDefault))),
             child: Text('פרויקטים וכסף', style: AppText.titleSmall.copyWith(color: c.textPrimary)),
           ),
-          Expanded(child: customerId == null ? const SizedBox.shrink() : _Content(customerId: customerId)),
+          Expanded(child: customerId == null ? const SizedBox.shrink() : _Content(chatId: chatId, customerId: customerId)),
         ],
       ),
     );
@@ -44,8 +47,9 @@ class ChatContextPanel extends ConsumerWidget {
 }
 
 class _Content extends ConsumerWidget {
-  const _Content({required this.customerId});
+  const _Content({required this.chatId, required this.customerId});
 
+  final String chatId;
   final String customerId;
 
   @override
@@ -56,9 +60,31 @@ class _Content extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: Space.sm),
       child: Text(text, style: AppText.bodySmall.copyWith(color: c.textTertiary)),
     );
+    final questions = ref.watch(openQuestionsOfProvider(chatId));
+    // The conversation is open beside this panel, so its thread is alive.
+    final thread = ref.read(threadProvider(chatId).notifier);
+    final now = DateTime.now();
     return ListView(
       padding: const EdgeInsets.all(Space.lg),
       children: [
+        if (questions.isNotEmpty) ...[
+          Text('שאלות פתוחות', style: AppText.labelLarge.copyWith(color: c.textSecondary)),
+          const SizedBox(height: Space.sm),
+          for (final q in questions)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.sm),
+              child: PendingActionBar(
+                icon: AppIcons.helpCircle,
+                tone: q.urgent ? MarkTone.warning : MarkTone.info,
+                title: q.question,
+                subtitle: botCardSince(q.createdAt, now),
+                actionLabel: 'לענות',
+                onAction: () => answerParkedQuestion(context, ref, q, onSent: thread.received),
+                onOpen: () => showParkedQuestionActions(context, ref, q, inThread: true, onSent: thread.received),
+              ),
+            ),
+          const SizedBox(height: Space.lg),
+        ],
         Text('פרויקטים', style: AppText.labelLarge.copyWith(color: c.textSecondary)),
         const SizedBox(height: Space.xs),
         overview.when(

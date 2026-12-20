@@ -46,6 +46,12 @@ class UpdateCustomerBotSettingsDto {
 
      this.proofReviewReminderHours,
 
+     this.parkUnknownQuestions,
+
+     this.parkedQuestionReminderHours,
+
+     this.parkedQuestionEscalateHours,
+
      this.depositConsultation,
 
      this.depositSession,
@@ -229,6 +235,46 @@ class UpdateCustomerBotSettingsDto {
 
 
 
+  @JsonKey(
+    
+    name: r'parkUnknownQuestions',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? parkUnknownQuestions;
+
+
+
+          // minimum: 1
+          // maximum: 72
+  @JsonKey(
+    
+    name: r'parkedQuestionReminderHours',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? parkedQuestionReminderHours;
+
+
+
+          // minimum: 1
+          // maximum: 168
+  @JsonKey(
+    
+    name: r'parkedQuestionEscalateHours',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final int? parkedQuestionEscalateHours;
+
+
+
           // minimum: 1
           // maximum: 100000
   @JsonKey(
@@ -300,6 +346,9 @@ class UpdateCustomerBotSettingsDto {
       other.waitlistExpiryDays == waitlistExpiryDays &&
       other.staffIdleReminderHours == staffIdleReminderHours &&
       other.proofReviewReminderHours == proofReviewReminderHours &&
+      other.parkUnknownQuestions == parkUnknownQuestions &&
+      other.parkedQuestionReminderHours == parkedQuestionReminderHours &&
+      other.parkedQuestionEscalateHours == parkedQuestionEscalateHours &&
       other.depositConsultation == depositConsultation &&
       other.depositSession == depositSession &&
       other.depositTouchUp == depositTouchUp &&
@@ -320,6 +369,9 @@ class UpdateCustomerBotSettingsDto {
         waitlistExpiryDays.hashCode +
         staffIdleReminderHours.hashCode +
         proofReviewReminderHours.hashCode +
+        parkUnknownQuestions.hashCode +
+        parkedQuestionReminderHours.hashCode +
+        parkedQuestionEscalateHours.hashCode +
         (depositConsultation == null ? 0 : depositConsultation.hashCode) +
         (depositSession == null ? 0 : depositSession.hashCode) +
         (depositTouchUp == null ? 0 : depositTouchUp.hashCode) +

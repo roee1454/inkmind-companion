@@ -50,6 +50,9 @@ class MockApiAdapter implements HttpClientAdapter {
   final Map<String, Map<String, dynamic>> _chats = {};
   final Map<String, List<Map<String, dynamic>>> _messages = {};
   var _chatsLoaded = false;
+
+  /// The parked questions (BC-087), loaded with the conversations.
+  final List<Map<String, dynamic>> _parked = [];
   late final _customersMock = CustomersMock(_fresh);
   late final _calendarMock = CalendarMock(_fresh, _projectsMock);
   late final _projectsMock = ProjectsMock(_fresh);
@@ -385,6 +388,43 @@ class MockApiAdapter implements HttpClientAdapter {
       case 'chats.list':
         await _loadChats();
         return _chats.values.toList();
+
+      // ── parked questions ──
+      case 'parked.list':
+        await _loadChats();
+        final all = params['q.state'] == 'all';
+        final conversation = params['q.conversationId'];
+        return {
+          'questions': [
+            for (final q in _parked)
+              if ((all || _parkedWaiting(q)) && (conversation == null || q['conversationId'] == conversation)) q,
+          ],
+        };
+      case 'parked.answer':
+        await _loadChats();
+        final q = _parkedById(params['qid']!);
+        final chatId = q['conversationId'] as String;
+        await _chatMessages(chatId);
+        final clientId = b['clientId'] as String?;
+        final already = (_messages[chatId] ?? const []).where((m) => clientId != null && m['clientId'] == clientId).firstOrNull;
+        if (already != null) return already;
+        if (!_parkedWaiting(q)) throw _Problem('parked_question_not_open');
+        final window = DateTime.tryParse('${_chats[chatId]?['windowExpiresAt']}');
+        if (window == null || window.isBefore(DateTime.now())) throw _Problem('whatsapp_window_closed');
+        final text = '${b['text'] ?? ''}'.trim();
+        if (text.isEmpty) throw _Problem('not_found');
+        final m = _appendStaff(chatId, text, clientId: clientId)..['answersParkedQuestion'] = q['id'];
+        q['state'] = 'answered';
+        q['answer'] = {'text': text, 'at': m['timestamp'], 'byName': m['senderStaffName']};
+        _countParked();
+        return m;
+      case 'parked.resolve':
+        await _loadChats();
+        final q = _parkedById(params['qid']!);
+        if (!_parkedWaiting(q)) throw _Problem('parked_question_not_open');
+        q['state'] = 'resolved';
+        _countParked();
+        return null;
       case 'chats.unseenCount':
         await _loadChats();
         return {'count': _chats.values.fold<int>(0, (n, c) => n + (c['unreadCount'] as int))};
@@ -496,6 +536,7 @@ class MockApiAdapter implements HttpClientAdapter {
             'windowExpiresAt': DateTime.now().add(const Duration(hours: 24)).toUtc().toIso8601String(),
             'unreadCount': 0,
             'botTurnPhase': null,
+            'openParkedQuestions': 0,
           };
           _messages[id] = [];
         }
@@ -532,6 +573,19 @@ class MockApiAdapter implements HttpClientAdapter {
     for (final c in (await _fresh('conversations/list.json') as List).cast<Map<String, dynamic>>()) {
       _chats[c['id'] as String] = c;
     }
+    _parked.addAll((await _fresh('conversations/parked_questions.json') as List).cast<Map<String, dynamic>>());
+    _countParked();
+  }
+
+  static bool _parkedWaiting(Map<String, dynamic> q) => const {'open', 'reminded', 'escalated'}.contains(q['state']);
+
+  Map<String, dynamic> _parkedById(String id) => _parked.where((q) => q['id'] == id).firstOrNull ?? (throw _Problem('parked_question_not_found'));
+
+  /// Each conversation's count of waiting questions, as the server puts it on the inbox row.
+  void _countParked() {
+    for (final c in _chats.values) {
+      c['openParkedQuestions'] = _parked.where((q) => q['conversationId'] == c['id'] && _parkedWaiting(q)).length;
+    }
   }
 
   Future<List<Map<String, dynamic>>> _chatMessages(String id) async {
@@ -541,7 +595,10 @@ class MockApiAdapter implements HttpClientAdapter {
       final page = await _fresh('conversations/messages/$id.json') as Map<String, dynamic>;
       // The stored files predate the client id of a send (BC-068), the file facts (BC-069) and voice note details
       // (BC-070): theirs are null.
-      list = [for (final m in (page['messages'] as List).cast<Map<String, dynamic>>()) {'clientId': null, 'audio': null, ...noMediaFacts, ...m}];
+      list = [
+        for (final m in (page['messages'] as List).cast<Map<String, dynamic>>())
+          {'clientId': null, 'audio': null, 'answersParkedQuestion': null, ...noMediaFacts, ...m},
+      ];
     } catch (_) {
       // A conversation without a messages file starts empty.
     }
@@ -583,6 +640,7 @@ class MockApiAdapter implements HttpClientAdapter {
       'whatsappMessageId': 'wamid.mock-$_seq',
       'appointmentId': null,
       'clientId': clientId,
+      'answersParkedQuestion': null,
     };
     (_messages[id] ??= []).add(m);
     final c = _chats[id];

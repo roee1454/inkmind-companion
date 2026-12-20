@@ -6,6 +6,7 @@ import '../logic/decisions.dart';
 /// The icon of a decision type, on its [ToneMark].
 IconData decisionIcon(DecisionType t) => switch (t) {
   DecisionType.call => AppIcons.bot,
+  DecisionType.question => AppIcons.helpCircle,
   DecisionType.draft => AppIcons.edit,
   DecisionType.estimate => AppIcons.price,
   DecisionType.approval => AppIcons.calendar,
@@ -17,6 +18,7 @@ IconData decisionIcon(DecisionType t) => switch (t) {
 /// The tone of a decision type: red only for a customer who waits for a human.
 MarkTone decisionTone(DecisionType t) => switch (t) {
   DecisionType.call => MarkTone.danger,
+  DecisionType.question => MarkTone.warning,
   DecisionType.estimate => MarkTone.info,
   DecisionType.approval => MarkTone.brand,
   DecisionType.proof => MarkTone.success,

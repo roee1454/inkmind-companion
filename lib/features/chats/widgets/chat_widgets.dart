@@ -42,6 +42,8 @@ class ChatRow extends StatelessWidget {
           ? staffReasonLabel(chat.staffCallReason)
           : cardWaiting
           ? 'מחכה להחלטה שלכם'
+          : chat.openParkedQuestions > 0
+          ? 'שאלה מחכה לתשובה · $prefix${chat.lastMessagePreview}'
           : chat.draftWaiting
           ? 'טיוטה לאישור: ${chat.lastMessagePreview}'
           : chat.blocked
@@ -56,7 +58,7 @@ class ChatRow extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           AppAvatar(initials: initialsOf(chat.customerName), colorKey: chat.customerId),
-          if (chat.needsStaff || chat.draftWaiting || cardWaiting)
+          if (chat.needsStaff || chat.draftWaiting || cardWaiting || chat.openParkedQuestions > 0)
             PositionedDirectional(
               top: -2,
               end: -2,
@@ -64,7 +66,7 @@ class ChatRow extends StatelessWidget {
                 width: 14,
                 height: 14,
                 decoration: BoxDecoration(
-                  // A draft or a card waits for staff: amber, not the red of a handover.
+                  // A draft, a card or a question waits for staff: amber, not the red of a handover.
                   color: chat.needsStaff ? c.actionDanger : c.textWarning,
                   shape: BoxShape.circle,
                   border: Border.all(color: c.bgSurface, width: 2),

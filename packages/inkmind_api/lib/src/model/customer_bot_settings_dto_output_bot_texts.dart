@@ -35,6 +35,8 @@ class CustomerBotSettingsDtoOutputBotTexts {
     required  this.appointmentReminder,
 
     required  this.studioCancelled,
+
+    required  this.staffHoldAck,
   });
 
   @JsonKey(
@@ -145,6 +147,18 @@ class CustomerBotSettingsDtoOutputBotTexts {
 
 
 
+  @JsonKey(
+    
+    name: r'staffHoldAck',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String staffHoldAck;
+
+
+
 
 
     @override
@@ -157,7 +171,8 @@ class CustomerBotSettingsDtoOutputBotTexts {
       other.holdReminder == holdReminder &&
       other.holdExpired == holdExpired &&
       other.appointmentReminder == appointmentReminder &&
-      other.studioCancelled == studioCancelled;
+      other.studioCancelled == studioCancelled &&
+      other.staffHoldAck == staffHoldAck;
 
     @override
     int get hashCode =>
@@ -169,7 +184,8 @@ class CustomerBotSettingsDtoOutputBotTexts {
         holdReminder.hashCode +
         holdExpired.hashCode +
         appointmentReminder.hashCode +
-        studioCancelled.hashCode;
+        studioCancelled.hashCode +
+        staffHoldAck.hashCode;
 
   factory CustomerBotSettingsDtoOutputBotTexts.fromJson(Map<String, dynamic> json) => _$CustomerBotSettingsDtoOutputBotTextsFromJson(json);
 
