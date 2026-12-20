@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_button.dart';
 import 'app_icons.dart';
+import 'app_usage.dart' show DataColors, UsageTone;
 import 'motion/tactile_toast_wrapper.dart';
 import 'pressable.dart';
 
@@ -356,8 +357,9 @@ class ListRowSkeleton extends StatelessWidget {
   }
 }
 
-/// [onPrimary] draws on a primary-colored surface, such as a staff message bubble.
-enum ProgressTone { primary, accent, neutral, onPrimary }
+/// [onPrimary] draws on a primary-colored surface, such as a staff message bubble. [warning] and [danger] are the meter
+/// colours of a budget that is about to run out or has (the same as [UsageMeter]'s).
+enum ProgressTone { primary, accent, neutral, onPrimary, warning, danger }
 
 class AppProgressBar extends StatelessWidget {
   const AppProgressBar({super.key, required this.value, this.thick = false, this.tone = ProgressTone.primary});
@@ -375,6 +377,8 @@ class AppProgressBar extends StatelessWidget {
       ProgressTone.accent => c.actionSecondary,
       ProgressTone.neutral => c.textTertiary,
       ProgressTone.onPrimary => c.textOnPrimary,
+      ProgressTone.warning => DataColors.usage(context, UsageTone.warn),
+      ProgressTone.danger => DataColors.usage(context, UsageTone.over),
     };
     final h = thick ? 8.0 : 4.0;
     return ClipRRect(
@@ -463,6 +467,8 @@ class AppSpinner extends StatelessWidget {
       ProgressTone.accent => c.actionSecondary,
       ProgressTone.neutral => c.textTertiary,
       ProgressTone.onPrimary => c.textOnPrimary,
+      ProgressTone.warning => DataColors.usage(context, UsageTone.warn),
+      ProgressTone.danger => DataColors.usage(context, UsageTone.over),
     };
     return SizedBox.square(
       dimension: size.dimension,

@@ -12,6 +12,7 @@ abstract final class AppIcons {
   static const IconData calendar = Icons.calendar_today_outlined;
   static const IconData chat = Icons.chat_bubble_outline_rounded;
   static const IconData check = Icons.check_rounded;
+  static const IconData checkCircle = Icons.check_circle_outline_rounded;
   static const IconData checkDouble = Icons.done_all_rounded;
   static const IconData chevronDown = Icons.keyboard_arrow_down_rounded;
   static const IconData chevronUp = Icons.keyboard_arrow_up_rounded;

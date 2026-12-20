@@ -151,14 +151,6 @@ class SettingsScreen extends ConsumerWidget {
                     selected: isOpen(SettingsPaths.ai),
                     onTap: () => openSettingsPage(context, SettingsPaths.ai),
                   ),
-                if (viewer.isAdmin)
-                  SettingsNavRow(
-                    icon: AppIcons.receipt,
-                    title: 'עלויות חודשיות',
-                    subtitle: 'Claude, הודעות וואטסאפ ותמלול קולי מול התקציב',
-                    selected: isOpen(SettingsPaths.costs),
-                    onTap: () => openSettingsPage(context, SettingsPaths.costs),
-                  ),
               ],
             ),
             SettingsGroup(
@@ -192,8 +184,16 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
             SettingsGroup(
-              title: 'במכשיר הזה',
+              title: 'מערכת',
               children: [
+                if (viewer.isAdmin)
+                  SettingsNavRow(
+                    icon: AppIcons.receipt,
+                    title: 'עלויות חודשיות',
+                    subtitle: 'כמה המערכת עולה החודש, מול התקציב',
+                    selected: isOpen(SettingsPaths.costs),
+                    onTap: () => openSettingsPage(context, SettingsPaths.costs),
+                  ),
                 SettingsNavRow(
                   icon: AppIcons.bell,
                   title: 'הרשאות',
@@ -405,7 +405,7 @@ class _ThemeModeRow extends ConsumerWidget {
         spacing: Space.md,
         children: [
           Text(
-            'מראה',
+            'ערכת נושא',
             style: AppText.labelLarge.copyWith(
               color: context.colors.textPrimary,
             ),

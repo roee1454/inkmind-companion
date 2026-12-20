@@ -77,8 +77,8 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
     final busy = _submit.submitting;
     final symbol = currencySymbol(widget.currency);
     return TeamSheetFrame(
-      title: 'תקציבים ושער',
-      subtitle: 'הדף מתריע כשהחודש מתקרב לתקציב או צפוי לעבור אותו.',
+      title: 'תקציבים',
+      subtitle: 'המסך מתריע כשהחודש מתקרב לתקציב או צפוי לעבור אותו.',
       onClose: () => Navigator.of(context).pop(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,7 +86,7 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
         children: [
           if (_submit.error != null) AppBanner(message: _submit.error!.message, tone: FeedbackTone.danger),
           AppAmountField(
-            label: 'תקציב חודשי ל-Claude',
+            label: 'תקציב חודשי לבוט',
             helper: 'ריק: בלי תקציב',
             symbol: symbol,
             value: _claude,
@@ -94,13 +94,14 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
             onChanged: (v) => _claude = v,
           ),
           AppAmountField(
-            label: 'תקציב חודשי ל-WhatsApp',
+            label: 'תקציב חודשי להודעות וואטסאפ',
             helper: 'ריק: בלי תקציב',
             symbol: symbol,
             value: _whatsapp,
             enabled: !busy,
             onChanged: (v) => _whatsapp = v,
           ),
+          const SectionHeader(title: 'מתקדם'),
           SwitchRow(
             title: 'שער דולר יומי',
             description: _rateAuto && widget.rate != null && widget.rate!.source != RateSource.manual
@@ -122,7 +123,7 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
             textInputAction: TextInputAction.done,
           ),
           SwitchRow(
-            title: 'Groq בתוכנית בתשלום',
+            title: 'תמלול הקלטות בתוכנית בתשלום (Groq)',
             description: 'כבוי: התמלול בתוכנית החינמית, והדף מראה את המגבלות שלה במקום מחיר.',
             value: _groqPaid,
             onChanged: busy ? null : (v) => setState(() => _groqPaid = v),
