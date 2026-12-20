@@ -24,7 +24,7 @@ class TopBarSearch {
 /// one button next to the name that opens a menu.
 ///
 /// It is built to grow: any number of [actions] can follow the name, [search] adds the search icon and its field under the
-/// row, and [below] opens any other region there.
+/// row (above the tabs), and [below] opens any other region under the tabs.
 /// The notice bar for a state of the whole screen (offline) sits above the row.
 class AppTopBar extends StatefulWidget {
   const AppTopBar({
@@ -141,6 +141,20 @@ class _AppTopBarState extends State<AppTopBar> {
             ],
           ),
         ),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: double.infinity,
+            child: search != null && _searchOpen
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.md),
+                    child: AppSearchField(autofocus: true, hint: search.hint, controller: search.controller, onChanged: search.onChanged),
+                  )
+                : const SizedBox(width: double.infinity),
+          ),
+        ),
         if (showTabs)
           ScrubbableNavWrapper(
             itemCount: widget.tabs.length,
@@ -156,25 +170,7 @@ class _AppTopBarState extends State<AppTopBar> {
               ],
             ),
           ),
-        AnimatedSize(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          alignment: Alignment.topCenter,
-          child: SizedBox(
-            width: double.infinity,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (search != null && _searchOpen)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.md),
-                    child: AppSearchField(autofocus: true, hint: search.hint, controller: search.controller, onChanged: search.onChanged),
-                  ),
-                ?widget.below,
-              ],
-            ),
-          ),
-        ),
+        ?widget.below,
       ],
     );
     if (widget.maxWidth != null) {
