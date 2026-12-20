@@ -23,6 +23,10 @@ BotCardsDtoOutputCardsInnerDetails _$BotCardsDtoOutputCardsInnerDetailsFromJson(
     bigPiece: $checkedConvert('bigPiece', (v) => v as bool?),
     followUpAsked: $checkedConvert('followUpAsked', (v) => v as bool),
     slotText: $checkedConvert('slotText', (v) => v as String?),
+    slotSaidAt: $checkedConvert(
+      'slotSaidAt',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
     insistEstimate: $checkedConvert('insistEstimate', (v) => v as bool?),
     declinedArtists: $checkedConvert(
       'declinedArtists',
@@ -42,6 +46,7 @@ Map<String, dynamic> _$BotCardsDtoOutputCardsInnerDetailsToJson(
   'bigPiece': ?instance.bigPiece,
   'followUpAsked': instance.followUpAsked,
   'slotText': ?instance.slotText,
+  'slotSaidAt': ?instance.slotSaidAt?.toIso8601String(),
   'insistEstimate': ?instance.insistEstimate,
   'declinedArtists': ?instance.declinedArtists,
 };

@@ -26,6 +26,7 @@ export 'app_panel.dart';
 export 'app_top_bar.dart';
 export 'app_pickers.dart';
 export 'app_segmented_control.dart';
+export 'app_setup.dart';
 export 'app_table.dart';
 export 'app_tabs.dart';
 export 'app_text_field.dart';

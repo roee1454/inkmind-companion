@@ -21,10 +21,14 @@ class AppListRow extends StatelessWidget {
     this.unread = false,
     this.selected = false,
     this.dense = false,
+    this.subtitleMaxLines = 1,
   });
 
   final String title;
   final String? subtitle;
+
+  /// Lines the subtitle may take before it is cut; 2 for a row whose subtitle explains why it matters.
+  final int subtitleMaxLines;
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -41,6 +45,8 @@ class AppListRow extends StatelessWidget {
   /// thumb's target) and 60 px on a computer, where a list shows more at once.
   final bool dense;
 
+  double _height(BuildContext context) => dense ? 48 : (AppMotion.isWide(context) ? 60 : 72);
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -52,10 +58,11 @@ class AppListRow extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(
-              height: dense ? 48 : (AppMotion.isWide(context) ? 60 : 72),
+            // A row whose subtitle may wrap grows with it; the usual height stays the least.
+            ConstrainedBox(
+              constraints: BoxConstraints.tightFor(height: subtitleMaxLines > 1 ? null : _height(context)).copyWith(minHeight: _height(context)),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+                padding: EdgeInsets.symmetric(horizontal: Space.lg, vertical: subtitleMaxLines > 1 ? Space.sm : 0),
                 child: Row(
                   children: [
                     if (leading != null) ...[leading!, const SizedBox(width: Space.md)],
@@ -77,7 +84,7 @@ class AppListRow extends StatelessWidget {
                           if (subtitle != null)
                             Text(
                               subtitle!,
-                              maxLines: 1,
+                              maxLines: subtitleMaxLines,
                               overflow: TextOverflow.ellipsis,
                               style: AppText.bodySmall.copyWith(
                                 color: unread ? c.textPrimary : c.textSecondary,

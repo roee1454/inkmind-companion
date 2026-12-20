@@ -15,6 +15,8 @@ import '../../calendar/state/calendar_state.dart';
 import '../../calendar/widgets/calendar_widgets.dart';
 import '../../chats/state/chats_state.dart';
 import '../../chats/widgets/chat_widgets.dart';
+import '../../onboarding/state/setup_state.dart';
+import '../../onboarding/widgets/setup_strip.dart';
 import '../../payments/state/payments_state.dart';
 import '../../projects/state/projects_state.dart';
 import '../../shell/widgets/command_palette.dart';
@@ -35,6 +37,7 @@ class HomeScreen extends ConsumerWidget {
     final name = session is SignedIn ? session.staff.name.trim().split(RegExp(r'\s+')).first : null;
     final today = ref.watch(homeTodayProvider).value;
     final waiting = ref.watch(homeWaitingChatsProvider);
+    final setup = ref.watch(visibleSetupProvider);
     final facts = [
       longDate(now),
       if (today != null) today.isEmpty ? 'אין תורים היום' : today.length == 1 ? 'תור אחד היום' : '${today.length} תורים היום',
@@ -81,11 +84,15 @@ class HomeScreen extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: Space.xl),
+                if (setup != null && !setup.botReady) ...[
+                  const StudioSetupStrip(padding: EdgeInsets.zero),
+                  const SizedBox(height: Space.lg),
+                ],
                 LayoutBuilder(
                   builder: (context, box) {
                     const gap = SizedBox(width: Space.lg, height: Space.lg);
                     final start = [const _WaitingPanel(), gap, const _ProjectsPanel()];
-                    final end = [const _TodayPanel(), gap, const _MoneyPanel(), gap, const _WaitlistPanel()];
+                    final end = [if (setup != null && setup.botReady) ...[const SetupHomePanel(), gap], const _TodayPanel(), gap, const _MoneyPanel(), gap, const _WaitlistPanel()];
                     if (box.maxWidth < 860) {
                       return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [...start, gap, ...end]);
                     }

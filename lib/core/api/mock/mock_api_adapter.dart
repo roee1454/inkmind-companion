@@ -110,6 +110,18 @@ class MockApiAdapter implements HttpClientAdapter {
 
   Map<String, dynamic>? get _owner => _ownerId == null ? null : _staff[_ownerId];
 
+  /// The setup steps that depend on the team, as the server works them out for the signed-in owner.
+  Map<String, bool> _setupFacts() {
+    final working = _staff.values.where((s) => s['active'] == true && s['invitePending'] != true).toList();
+    final me = _owner;
+    return {
+      'work_hours': working.isNotEmpty && working.every((s) => ((s['workHours'] as List?) ?? const []).isNotEmpty),
+      'google_calendar': _ownerId != null && _calendar.contains(_ownerId),
+      'portfolio': ((me?['portfolioUrl'] as String?) ?? '').trim().isNotEmpty,
+      'team': _staff.values.where((s) => s['active'] == true).length > 1,
+    };
+  }
+
   Map<String, dynamic> _staffSummary(Map<String, dynamic> s) => {
     'id': s['id'],
     'name': s['name'],
@@ -214,7 +226,7 @@ class MockApiAdapter implements HttpClientAdapter {
     }
     if (name.startsWith('setup.')) {
       try {
-        return _setupMock.handle(name, b, params, template);
+        return _setupMock.handle(name, b, params, template, _setupFacts());
       } on SetupMockProblem catch (p) {
         throw _Problem(p.file);
       }

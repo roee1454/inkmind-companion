@@ -1,7 +1,7 @@
 [
-  { "method": "GET",    "path": "/v1/onboarding/checklist",                        "handler": "setup.checklist" },
-  { "method": "POST",   "path": "/v1/onboarding/checklist/dismiss",                "handler": "setup.dismissCard" },
-  { "method": "POST",   "path": "/v1/onboarding/checklist/items/{itemId}/dismiss", "handler": "setup.dismissItem" },
+  { "method": "GET",    "path": "/v1/onboarding/setup",                            "handler": "setup.get" },
+  { "method": "POST",   "path": "/v1/onboarding/setup/steps/{stepId}/skip",        "handler": "setup.skip" }      ,
+  { "method": "POST",   "path": "/v1/onboarding/setup/hide",                       "handler": "setup.hide" }      ,
 
   { "method": "GET",    "path": "/v1/settings/policy",         "handler": "setup.policyGet" },
   { "method": "PATCH",  "path": "/v1/settings/policy",         "handler": "setup.policyUpdate" },

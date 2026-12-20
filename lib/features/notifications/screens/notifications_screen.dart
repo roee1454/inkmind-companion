@@ -7,7 +7,6 @@ import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../customers/widgets/customer_widgets.dart' show LoadMoreFooter;
-import '../../onboarding/widgets/setup_banner.dart';
 import '../data/notification_models.dart';
 import '../logic/notification_format.dart';
 import '../modals/notification_modals.dart';
@@ -189,7 +188,6 @@ class NotificationsScreen extends ConsumerWidget {
             onChanged: (i) => ref.read(notificationTabProvider.notifier).set(NotificationTab.values[i]),
             tabs: [for (final t in NotificationTab.values) AppTabData(t.label, count: t.unread(counts) > 0 ? t.unread(counts) : null)],
             actions: [
-              const SetupChip(),
               AppIconButton(
                 icon: AppIcons.checkDouble,
                 onPressed: unread > 0 ? () => _run(context, controller.markAllRead, done: 'הכל סומן כנקרא') : null,

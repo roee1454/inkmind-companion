@@ -1,3 +1,4 @@
+import 'package:companion/features/onboarding/state/setup_state.dart';
 import 'package:companion/core/api/api_client.dart';
 import 'package:companion/core/api/mock/mock_api_adapter.dart';
 import 'package:companion/core/api/session_tokens.dart';
@@ -71,7 +72,8 @@ Future<ProviderContainer> pumpProjects(WidgetTester tester, ProjectsRepository r
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await warmUp(tester);
-  final container = ProviderContainer(overrides: [projectsRepositoryProvider.overrideWithValue(repo), ...overrides]);
+  // No one is signed in here, so the studio setup strip stays out of the way.
+  final container = ProviderContainer(overrides: [projectsRepositoryProvider.overrideWithValue(repo), visibleSetupProvider.overrideWithValue(null), ...overrides]);
   addTearDown(container.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(

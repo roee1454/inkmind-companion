@@ -11,9 +11,11 @@ import '../../../core/auth/session_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../notifications/permission/notification_permission_state.dart';
+import '../../onboarding/data/setup_repository.dart' show SetupStepId;
+import '../../onboarding/state/setup_state.dart';
+import '../../onboarding/widgets/setup_card.dart';
 import '../../team/logic/team_format.dart' show initialsOf, roleLabel;
 import '../../team/state/team_state.dart' show myAvatarUrlProvider;
-import '../data/settings_models.dart';
 import '../logic/customer_bot_format.dart' show botLevelLabel;
 import '../settings_paths.dart';
 import '../widgets/settings_workspace.dart';
@@ -23,9 +25,9 @@ import '../widgets/notification_permission_card.dart'
 import '../widgets/settings_frame.dart';
 import 'dev_tools_group.dart';
 
-/// The settings list: who is signed in, what is left to set up, then every part of the studio's setup with the state it is in.
-/// Each row opens its own page. A part that is in order says so in plain text; a part that is not is the only thing with a
-/// badge, so the page reads as "what needs me" first.
+/// The settings list: who is signed in, the studio setup card (for whoever sets the studio up), then every part of the
+/// setup with the state it is in. Each row opens its own page. A row whose setup step is still open carries the stage it
+/// belongs to; with "only what is missing" on, the groups give way to the open steps, stage by stage.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key, this.embedded = false});
 
@@ -55,12 +57,10 @@ class SettingsScreen extends ConsumerWidget {
       (customerBot, ref.read(customerBotProvider.notifier).retry),
     ].where((e) => e.$1.hasError && !e.$1.hasValue).toList();
 
-    final todo = _todoOf(
-      viewer: viewer,
-      whatsapp: whatsapp,
-      calendar: calendar,
-      policy: policy,
-    );
+    final setup = viewer.isAdmin ? ref.watch(visibleSetupProvider) : null;
+    final missingOnly = setup != null && ref.watch(missingOnlyProvider);
+    // A row whose setup step is open shows its stage; otherwise its usual state.
+    Widget? stageOr(List<SetupStepId> ids, Widget? usual) => setupStageBadge(setup, ids) ?? usual;
 
     final frame = SettingsPageFrame(
       title: 'הגדרות',
@@ -113,7 +113,9 @@ class SettingsScreen extends ConsumerWidget {
                   ],
                 ),
               ),
-            if (todo.isNotEmpty) _TodoCard(todo: todo),
+            if (setup != null) const SetupCard(),
+            if (missingOnly) const SetupStageList(),
+            if (!missingOnly) ...[
             SettingsGroup(
               title: 'חיבורים',
               children: [
@@ -121,12 +123,12 @@ class SettingsScreen extends ConsumerWidget {
                   leading: const SettingsBrandMark('assets/brands/whatsapp.svg', 'וואטסאפ'),
                   title: 'וואטסאפ',
                   subtitle: 'הקו שהלקוחות כותבים אליו',
-                  status: _state(
+                  status: stageOr(const [SetupStepId.whatsapp], _state(
                     whatsapp,
                     done: (w) => w.status.configured,
                     doneLabel: 'מחובר',
                     openLabel: 'לא מחובר',
-                  ),
+                  )),
                   selected: isOpen(SettingsPaths.whatsapp),
                   onTap: () => openSettingsPage(context, SettingsPaths.whatsapp),
                 ),
@@ -134,12 +136,12 @@ class SettingsScreen extends ConsumerWidget {
                   leading: const SettingsBrandMark('assets/brands/google_calendar.svg', 'יומן גוגל'),
                   title: 'יומן גוגל',
                   subtitle: 'סנכרון התורים ליומן שלך',
-                  status: _state(
+                  status: stageOr(const [SetupStepId.googleCalendar], _state(
                     calendar,
                     done: (l) => l.any((c) => c.staffId == viewer.id),
                     doneLabel: 'מחובר',
                     openLabel: 'לא מחובר',
-                  ),
+                  )),
                   selected: isOpen(SettingsPaths.calendar),
                   onTap: () => openSettingsPage(context, SettingsPaths.calendar),
                 ),
@@ -160,17 +162,12 @@ class SettingsScreen extends ConsumerWidget {
                   icon: AppIcons.bot,
                   title: 'בוט לקוחות',
                   subtitle: 'רמה, שעות, הדרך של לקוח וההודעות',
-                  status: customerBot.value == null
-                      ? (customerBot.isLoading ? const StatusSkeleton() : null)
-                      : policy.value != null && !_paymentDone(policy.value!)
-                      ? const StatusBadge(
-                          label: 'להשלמה',
-                          tone: StatusTone.warning,
-                          dot: false,
-                        )
-                      : SettingsStateText(
-                          botLevelLabel(customerBot.value!.level),
-                        ),
+                  status: stageOr(
+                    const [SetupStepId.payment, SetupStepId.faq, SetupStepId.healthForm, SetupStepId.policies, SetupStepId.reviewLink],
+                    customerBot.value == null
+                        ? (customerBot.isLoading ? const StatusSkeleton() : null)
+                        : SettingsStateText(botLevelLabel(customerBot.value!.level)),
+                  ),
                   selected: isOpen(SettingsPaths.customerBot),
                   onTap: () => openSettingsPage(context, SettingsPaths.customerBot),
                 ),
@@ -183,6 +180,33 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ],
             ),
+            if (viewer.isAdmin)
+              SettingsGroup(
+                title: 'הסטודיו',
+                children: [
+                  SettingsNavRow(
+                    icon: AppIcons.clock,
+                    title: 'שעות עבודה',
+                    subtitle: 'מתי כל מקעקע עובד, לפי זה הבוט מציע תורים',
+                    status: setupStageBadge(setup, const [SetupStepId.workHours]),
+                    onTap: () => context.push(Paths.team),
+                  ),
+                  SettingsNavRow(
+                    icon: AppIcons.users,
+                    title: 'צוות',
+                    subtitle: 'מי עובד בסטודיו, הזמנות ותפקידים',
+                    status: setupStageBadge(setup, const [SetupStepId.team, SetupStepId.portfolio]),
+                    onTap: () => context.push(Paths.team),
+                  ),
+                  SettingsNavRow(
+                    icon: AppIcons.calendar,
+                    title: 'חגים וסגירות',
+                    subtitle: 'ימים שהסטודיו סגור והבוט לא קובע בהם',
+                    status: setupStageBadge(setup, const [SetupStepId.closures]),
+                    onTap: () => context.push(Paths.closures),
+                  ),
+                ],
+              ),
             SettingsGroup(
               title: 'מערכת',
               children: [
@@ -198,21 +222,21 @@ class SettingsScreen extends ConsumerWidget {
                   icon: AppIcons.bell,
                   title: 'הרשאות',
                   subtitle: 'התראות, מיקרופון ואימות ביומטרי במכשיר הזה',
-                  status: notificationBadge == null
-                      ? null
-                      : notificationBadge.tone == StatusTone.success
-                      ? SettingsStateText(notificationBadge.label)
-                      : StatusBadge(
-                          label: notificationBadge.label,
-                          tone: notificationBadge.tone,
-                          dot: false,
-                        ),
+                  status: stageOr(
+                    const [SetupStepId.notifications],
+                    notificationBadge == null
+                        ? null
+                        : notificationBadge.tone == StatusTone.success
+                        ? SettingsStateText(notificationBadge.label)
+                        : StatusBadge(label: notificationBadge.label, tone: notificationBadge.tone, dot: false),
+                  ),
                   selected: isOpen(SettingsPaths.permissions),
                   onTap: () => openSettingsPage(context, SettingsPaths.permissions),
                 ),
                 const _ThemeModeRow(),
               ],
             ),
+            ],
             const DevToolsGroup(),
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -238,8 +262,6 @@ class SettingsScreen extends ConsumerWidget {
     return const SettingsWorkspaceEmpty();
   }
 
-  static bool _paymentDone(StudioPolicy p) => p.hasPaymentInstructions;
-
   /// The state of a setup item: a skeleton while loading, nothing when it failed (the banner above says so), plain text when
   /// it is in order and a badge when it is not.
   static Widget? _state<T>(
@@ -252,90 +274,6 @@ class SettingsScreen extends ConsumerWidget {
     return done(value.requireValue)
         ? SettingsStateText(doneLabel)
         : StatusBadge(label: openLabel, tone: StatusTone.warning, dot: false);
-  }
-}
-
-/// A part of the setup that is not finished, and the page it is finished on.
-class _Todo {
-  const _Todo(this.title, this.path);
-
-  final String title;
-  final String path;
-}
-
-/// What is left of the three parts the setup checklist tracks and this page lists. Empty until they have loaded (and for an
-/// artist, who does not run the setup).
-List<_Todo> _todoOf({
-  required SettingsViewer viewer,
-  required AsyncValue<WhatsAppOverview> whatsapp,
-  required AsyncValue<List<CalendarConnection>> calendar,
-  required AsyncValue<StudioPolicy> policy,
-}) {
-  if (!viewer.isAdmin ||
-      !whatsapp.hasValue ||
-      !calendar.hasValue ||
-      !policy.hasValue)
-    return const [];
-  return [
-    if (!whatsapp.requireValue.status.configured)
-      const _Todo('וואטסאפ', SettingsPaths.whatsapp),
-    if (!calendar.requireValue.any((c) => c.staffId == viewer.id))
-      const _Todo('יומן גוגל', SettingsPaths.calendar),
-    if (!SettingsScreen._paymentDone(policy.requireValue))
-      const _Todo('הוראות תשלום', SettingsPaths.botDeposit),
-  ];
-}
-
-/// What is left to set up, named, and one tap to the first of them. It is the only loud thing on the page, and it goes away
-/// when the setup is done.
-class _TodoCard extends StatelessWidget {
-  const _TodoCard({required this.todo});
-
-  final List<_Todo> todo;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
-      child: Pressable(
-        onTap: () => openSettingsPage(context, todo.first.path),
-        borderRadius: Radii.lg,
-        builder: (_, pressed) => Container(
-          padding: const EdgeInsets.all(Space.lg),
-          decoration: BoxDecoration(
-            color: c.bgWarningSubtle,
-            borderRadius: Radii.circular(Radii.lg),
-            border: pressed ? Border.all(color: c.textWarning) : null,
-          ),
-          child: Row(
-            children: [
-              Icon(AppIcons.alertCircle, color: c.textWarning),
-              const SizedBox(width: Space.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      todo.length == 1
-                          ? 'נשאר חלק אחד להשלמה'
-                          : 'נשארו ${todo.length} חלקים להשלמה',
-                      style: AppText.labelLarge.copyWith(color: c.textPrimary),
-                    ),
-                    Text(
-                      todo.map((t) => t.title).join(' · '),
-                      style: AppText.bodySmall.copyWith(color: c.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: Space.sm),
-              Icon(AppIcons.forward, color: c.iconSecondary),
-            ],
-          ),
-        ),
-      ),
-    );
   }
 }
 

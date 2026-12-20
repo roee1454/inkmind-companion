@@ -1,12 +1,13 @@
-/// The calls behind the setup checklist card and the settings pages: the server's record of what was skipped, and the
-/// settings each item points at (WhatsApp connection, payment and deposit, FAQ, closures, project policy, the assistant).
+/// The calls behind the studio setup (`GET /onboarding/setup`) and the settings pages its steps point at (WhatsApp
+/// connection, payment and deposit, FAQ, closures, project policy, the assistant). Steps that depend on the team or the
+/// calendar (work hours, Google Calendar, portfolio, team) are read from the adapter's staff, which passes them to [view].
 ///
 /// The starting state comes from the preset's `setup` block, so one preset can have everything done (the card stays
 /// hidden) and another can have nothing done:
 ///
 /// ```json
 /// "setup": { "whatsappConfigured": false, "paymentInstructions": null, "faq": 0, "closures": 0,
-///            "dismissed": ["faq"], "cardDismissed": false }
+///            "notifications": false, "dismissed": ["faq"], "cardDismissed": false }
 /// ```
 ///
 /// Absent keys mean "done": WhatsApp connected, deposit instructions written, three FAQ entries, four closures.
@@ -22,20 +23,23 @@
 /// | `faq` / `closures` | `3` / `4` | How many entries exist. |
 /// | `projectPolicy` | touch-ups free for 30 days, the rest open | Fields over the project-policy defaults (`null` = open). |
 /// | `ai` | on, 0.7, house rules | Fields over the assistant's defaults. |
-/// | `dismissed` / `cardDismissed` | none / `false` | The checklist's own bookkeeping. |
+/// | `healthForm` / `reviewLink` | none | A health-form link / Google review link already written. |
+/// | `notifications` | `true` | `false`: the signed-in person has no device registered for notifications. |
+/// | `dismissed` / `cardDismissed` | none / `false` | Skipped steps (stage 2 and 3 only) and whether the studio hid the setup card. |
 class SetupMock {
   SetupMock(Map<String, dynamic> config)
     : _whatsapp = config['whatsappConfigured'] as bool? ?? true,
       _waTestFails = config['whatsappTest'] == 'fail',
       _waErrors = (config['whatsappErrors'] as num?)?.toInt() ?? 0,
       googleConfigured = config['googleConfigured'] as bool? ?? true,
+      _notifications = config['notifications'] as bool? ?? true,
       _dismissed = {for (final id in (config['dismissed'] as List?) ?? const []) '$id'},
       _cardDismissed = config['cardDismissed'] as bool? ?? false {
     _policyState = {
       'paymentInstructions': config.containsKey('paymentInstructions') ? config['paymentInstructions'] as String? : 'ביט או העברה בנקאית: 050-1234567',
-      'reviewLink': null,
+      'reviewLink': config['reviewLink'] as String?,
       'cancellationCutoffHours': 24,
-      'healthDeclarationFormUrl': null,
+      'healthDeclarationFormUrl': config['healthForm'] as String?,
       'healthDeclarationValidityMonths': 12,
       'depositRequired': config['depositRequired'] as bool? ?? true,
       'depositAmount': config.containsKey('depositAmount') ? (config['depositAmount'] as num?)?.toInt() : 300,
@@ -85,7 +89,21 @@ class SetupMock {
     return thisYear.isBefore(today) ? DateTime(from.year + 1, month, day) : thisYear;
   }
 
-  static const _items = ['whatsapp', 'deposit_method', 'google_calendar', 'team', 'closures', 'faq'];
+  /// The steps in the server's order, with their stage.
+  static const _steps = <(String, int)>[
+    ('whatsapp', 1),
+    ('work_hours', 1),
+    ('google_calendar', 1),
+    ('payment', 1),
+    ('faq', 2),
+    ('health_form', 2),
+    ('policies', 2),
+    ('closures', 2),
+    ('portfolio', 2),
+    ('team', 3),
+    ('notifications', 3),
+    ('review_link', 3),
+  ];
   static const _questions = [
     'כמה כואב קעקוע?',
     'איך מתכוננים לתור?',
@@ -132,6 +150,7 @@ class SetupMock {
 
   /// Whether the server holds Google credentials; the adapter answers 503 to "connect a calendar" when it does not.
   final bool googleConfigured;
+  final bool _notifications;
   final Set<String> _dismissed;
   bool _cardDismissed;
   late Map<String, dynamic> _policyState;
@@ -142,24 +161,51 @@ class SetupMock {
 
   static String _date(DateTime d) => '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
-  Map<String, dynamic> _checklist() => {
-    'items': {
-      for (final id in _items) id: {'dismissed': _dismissed.contains(id)},
-    },
-    'cardDismissed': _cardDismissed,
-  };
+  static bool _filled(Object? v) => v is String && v.trim().isNotEmpty;
+
+  /// The setup as the server computes it. [studio] holds the steps the adapter knows from its staff: `work_hours`,
+  /// `google_calendar`, `portfolio`, `team`.
+  Map<String, dynamic> view(Map<String, bool> studio) {
+    final done = <String, bool>{
+      ...studio,
+      'whatsapp': _whatsapp,
+      'payment': _filled(_policyState['paymentInstructions']),
+      'faq': _faq.isNotEmpty,
+      'health_form': _filled(_policyState['healthDeclarationFormUrl']),
+      'policies': _project['touchUpPolicy'] != null,
+      'closures': _closures.isNotEmpty,
+      'notifications': _notifications,
+      'review_link': _filled(_policyState['reviewLink']),
+    };
+    final steps = [
+      for (final (id, stage) in _steps)
+        {'id': id, 'stage': stage, 'done': done[id] ?? false, 'dismissed': stage > 1 && _dismissed.contains(id)},
+    ];
+    bool open(Map<String, dynamic> s) => s['done'] != true && s['dismissed'] != true;
+    final stage = steps.where(open).map((s) => s['stage'] as int).fold<int?>(null, (a, b) => a == null || b < a ? b : a);
+    return {
+      'steps': steps,
+      'stage': stage,
+      'botReady': steps.where((s) => s['stage'] == 1).every((s) => s['done'] == true),
+      'cardDismissed': _cardDismissed,
+    };
+  }
 
   /// Answers `setup.*` handlers. Returns the response body (null for an empty answer). [template] is the route's file, if it has one.
-  Object? handle(String name, Map<String, dynamic> body, Map<String, String> params, [Object? template]) {
+  /// [studio] is what [view] needs from the adapter's staff (only read by the `setup.get/skip/hide` handlers).
+  Object? handle(String name, Map<String, dynamic> body, Map<String, String> params, [Object? template, Map<String, bool> studio = const {}]) {
     switch (name) {
-      case 'setup.checklist':
-        return _checklist();
-      case 'setup.dismissItem':
-        _dismissed.add(params['itemId'] ?? '');
-        return _checklist();
-      case 'setup.dismissCard':
+      case 'setup.skip':
+        final id = params['stepId'] ?? '';
+        if (_steps.any((s) => s.$1 == id && s.$2 == 1)) throw SetupMockProblem('setup_step_required');
+        _dismissed.add(id);
+        return view(studio);
+      case 'setup.hide':
+        if (view(studio)['botReady'] != true) throw SetupMockProblem('setup_not_ready');
         _cardDismissed = true;
-        return _checklist();
+        return view(studio);
+      case 'setup.get':
+        return view(studio);
 
       // ── WhatsApp ──
       case 'setup.whatsappStatus':

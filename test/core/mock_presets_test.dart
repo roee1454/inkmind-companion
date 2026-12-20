@@ -59,8 +59,8 @@ void main() {
         await c.api.getSettingsApi().studioSettingsControllerGet();
         await c.api.getOnboardingApi().onboardingControllerGaps();
         await c.api.getGoogleCalendarApi().googleCalendarControllerConnections();
-        final checklist = (await c.api.getOnboardingApi().onboardingControllerChecklist()).data!;
-        expect(checklist.items.keys, containsAll(['whatsapp', 'deposit_method', 'google_calendar', 'team', 'closures', 'faq']), reason: reason);
+        final setup = (await c.api.getOnboardingApi().onboardingControllerSetup()).data!;
+        expect(setup.steps, hasLength(12), reason: reason);
         await c.api.getWhatsappApi().whatsAppStaffControllerStatus();
         await c.api.getSettingsApi().policyControllerGet();
         await c.api.getFaqApi().faqControllerList();
@@ -170,12 +170,18 @@ void main() {
     expect(finance.balance.due, waiting.due);
   });
 
-  test('skipping a checklist item is remembered', () async {
+  test('the setup starts at stage 1 in an empty studio; a stage-2 step can be skipped, a stage-1 step cannot', () async {
     final c = await signedIn('empty_studio');
     final api = c.api.getOnboardingApi();
-    expect((await api.onboardingControllerChecklist()).data!.items['faq']!.dismissed, isFalse);
-    await api.onboardingControllerDismissItem(itemId: 'faq');
-    expect((await api.onboardingControllerChecklist()).data!.items['faq']!.dismissed, isTrue);
+    final setup = (await api.onboardingControllerSetup()).data!;
+    expect(setup.stage, 1);
+    expect(setup.botReady, isFalse);
+    bool dismissed(SetupDtoOutput s, String id) => s.steps.firstWhere((x) => x.id.value == id).dismissed;
+    expect(dismissed(setup, 'faq'), isFalse);
+    expect(dismissed((await api.onboardingControllerSkip(stepId: 'faq')).data!, 'faq'), isTrue);
+    expect(dismissed((await api.onboardingControllerSetup()).data!, 'faq'), isTrue);
+    await expectLater(api.onboardingControllerSkip(stepId: 'whatsapp'), throwsA(isA<DioException>()));
+    await expectLater(api.onboardingControllerHide(), throwsA(isA<DioException>()));
   });
 
   test('settings_problems: failing WhatsApp test, no Google, no holiday list', () async {

@@ -2,6 +2,8 @@ import '../../support/finders.dart';
 
 import 'dart:async';
 
+import 'package:companion/features/onboarding/data/setup_repository.dart';
+import 'package:companion/features/onboarding/state/setup_state.dart';
 import 'package:companion/core/auth/passkeys/passkey_service.dart';
 import 'package:companion/core/auth/session.dart';
 import 'package:companion/core/errors/app_error.dart';
@@ -647,6 +649,56 @@ class FakeDevTools implements DevToolsRepository {
   Future<void> reset(DevResetScope scope) async => resets.add(scope);
 }
 
+/// The studio setup as the server would answer it; skipping a step marks it dismissed.
+class FakeSetupController extends SetupController {
+  FakeSetupController(this.initial);
+
+  final StudioSetup? initial;
+  final skipped = <SetupStepId>[];
+
+  @override
+  Future<StudioSetup> build() async => initial ?? studioSetupOf(const {});
+
+  @override
+  Future<void> skip(SetupStepId id) async {
+    skipped.add(id);
+    final s = state.requireValue;
+    state = AsyncData(studioSetupOf({for (final x in s.steps) x.id: x.done}, skipped: {...s.skipped.map((x) => x.id), id}));
+  }
+
+  @override
+  Future<void> hide() async {}
+}
+
+/// A setup with the given steps done (every other step open) and [skipped] skipped, worked out as the server does.
+StudioSetup studioSetupOf(Map<SetupStepId, bool> done, {Set<SetupStepId> skipped = const {}, bool cardDismissed = false}) {
+  const stages = {
+    SetupStepId.whatsapp: 1,
+    SetupStepId.workHours: 1,
+    SetupStepId.googleCalendar: 1,
+    SetupStepId.payment: 1,
+    SetupStepId.faq: 2,
+    SetupStepId.healthForm: 2,
+    SetupStepId.policies: 2,
+    SetupStepId.closures: 2,
+    SetupStepId.portfolio: 2,
+    SetupStepId.team: 3,
+    SetupStepId.notifications: 3,
+    SetupStepId.reviewLink: 3,
+  };
+  final steps = [
+    for (final e in stages.entries)
+      SetupStepState(id: e.key, stage: e.value, done: done[e.key] ?? false, dismissed: e.value > 1 && skipped.contains(e.key)),
+  ];
+  final open = steps.where((s) => s.open).map((s) => s.stage);
+  return StudioSetup(
+    steps: steps,
+    stage: open.isEmpty ? null : open.reduce((a, b) => a < b ? a : b),
+    botReady: steps.where((s) => s.stage == 1).every((s) => s.done),
+    cardDismissed: cardDismissed,
+  );
+}
+
 /// What the pumped settings area is: where the router currently is, the container and the pushed pages' recorder.
 class SettingsHarness {
   SettingsHarness(this.container, this.router, this.opener);
@@ -671,6 +723,7 @@ Future<SettingsHarness> pumpSettings(
   FakeDevTools? devTools,
   FakePasskeys? passkeys,
   MicrophonePermissionService? microphone,
+  StudioSetup? setup,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -692,6 +745,12 @@ Future<SettingsHarness> pumpSettings(
         notificationPermissionServiceProvider.overrideWithValue(notifications),
       microphonePermissionServiceProvider.overrideWithValue(
         microphone ?? FakeMicrophone(MicrophonePermission.granted),
+      ),
+      setupProvider.overrideWith(() => FakeSetupController(setup)),
+      visibleSetupProvider.overrideWith(
+        (ref) => setup == null || setup.stage == null || setup.cardDismissed
+            ? null
+            : ref.watch(setupProvider).value,
       ),
     ],
   );

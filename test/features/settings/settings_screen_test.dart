@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:companion/core/auth/session.dart';
 import 'package:companion/core/errors/app_error.dart';
-import 'package:companion/features/settings/data/settings_models.dart';
+import 'package:companion/features/onboarding/data/setup_repository.dart';
 import 'package:companion/features/settings/settings_paths.dart';
 import 'package:companion/features/settings/widgets/settings_frame.dart'
     show SettingsGroup;
@@ -84,27 +84,60 @@ void main() {
     );
 
     testWidgets(
-      'an owner with unfinished setup sees what is left; a finished setup shows no progress card',
+      'an owner with stage 1 open sees the stages and only what is missing, by stage',
       (tester) async {
-        final unfinished = FakeSettingsRepository(
-          whatsappConfigured: false,
-          closures: [],
-          faq: [],
-          policyData: const StudioPolicy(
-            paymentInstructions: null,
-            reviewLink: null,
-            cancellationCutoffHours: 24,
-            healthDeclarationFormUrl: null,
-            healthDeclarationValidityMonths: 12,
-            depositRequired: false,
-            depositAmount: null,
-          ),
+        await pumpSettings(
+          tester,
+          FakeSettingsRepository(),
+          setup: studioSetupOf({SetupStepId.whatsapp: true, SetupStepId.workHours: true}),
         );
-        await pumpSettings(tester, unfinished);
-        expect(find.textContaining('נשארו'), findsOneWidget);
-        expect(find.text('להשלמה'), findsWidgets);
+        expect(find.text('הכנת הסטודיו'), findsOneWidget);
+        expect(find.text('2 מתוך 12'), findsOneWidget);
+        expect(find.text('שלב 1: נשארו 2 צעדים'), findsOneWidget);
+        for (final stage in ['לפני שמתחילים', 'שהבוט יענה טוב יותר', 'לסיום']) {
+          expect(find.text(stage), findsWidgets, reason: stage);
+        }
+        // The bot cannot book yet, so the list starts as "only what is missing": the open steps, not the groups.
+        expect(find.text('חיבורים'), findsNothing);
+        expect(find.text('יומן גוגל'), findsOneWidget);
+        expect(find.text('תשלום ומקדמה'), findsOneWidget);
+        expect(find.text('וואטסאפ'), findsOneWidget, reason: 'a done step of the open stage stays, checked');
+        expect(find.text('תיק עבודות'), findsNothing, reason: 'later stages are folded');
       },
     );
+
+    testWidgets(
+      'turning off "only what is missing" shows the usual groups, with the stage on rows whose step is open',
+      (tester) async {
+        await pumpSettings(
+          tester,
+          FakeSettingsRepository(),
+          setup: studioSetupOf({SetupStepId.whatsapp: true, SetupStepId.workHours: true}),
+        );
+        await tester.tap(find.byType(AppSwitch));
+        await settleSettings(tester);
+        expect(find.text('חיבורים'), findsOneWidget);
+        expect(
+          find.descendant(of: row('יומן גוגל'), matching: find.text('שלב 1')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: row('וואטסאפ'), matching: find.text('מחובר')),
+          findsOneWidget,
+        );
+      },
+    );
+
+    testWidgets('a finished setup shows no card and no stage badges', (tester) async {
+      await pumpSettings(
+        tester,
+        FakeSettingsRepository(),
+        setup: studioSetupOf({for (final id in SetupStepId.values) id: true}),
+      );
+      expect(find.text('הכנת הסטודיו'), findsNothing);
+      expect(find.textContaining('שלב '), findsNothing);
+      expect(find.text('חיבורים'), findsOneWidget);
+    });
 
     testWidgets('an artist does not see the setup progress', (tester) async {
       await pumpSettings(
@@ -165,21 +198,27 @@ void main() {
     );
 
     testWidgets(
-      'has no studio section: its pages are reached from the navigation, not from here',
+      'an admin has a studio section with work hours, team and closures, the pages the setup sends them to',
       (tester) async {
-        await pumpSettings(tester, FakeSettingsRepository());
-        for (final gone in [
-          'הסטודיו',
-          'פרטי הסטודיו',
-          'צוות',
-          'ימי סגירה',
-          'שאלות נפוצות',
-        ]) {
+        final h = await pumpSettings(tester, FakeSettingsRepository());
+        await scrollTo(tester, find.text('חגים וסגירות'));
+        expect(find.text('הסטודיו'), findsOneWidget);
+        for (final t in ['שעות עבודה', 'צוות', 'חגים וסגירות']) {
+          expect(row(t), findsOneWidget, reason: t);
+        }
+        for (final gone in ['פרטי הסטודיו', 'שאלות נפוצות']) {
           expect(find.text(gone), findsNothing, reason: gone);
         }
-        expect(find.text('חיבורים'), findsOneWidget);
+        await tester.tap(find.text('שעות עבודה'));
+        await settleSettings(tester);
+        expect(h.location, '/team');
       },
     );
+
+    testWidgets('an artist has no studio section', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(), role: StaffRole.staff);
+      expect(find.text('הסטודיו'), findsNothing);
+    });
 
     testWidgets(
       'one System section holds the monthly costs, permissions and theme',

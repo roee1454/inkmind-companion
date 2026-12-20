@@ -73,6 +73,7 @@ abstract final class AppIcons {
   static const IconData trendDown = Icons.trending_down_rounded;
   static const IconData price = Icons.sell_outlined;
   static const IconData health = Icons.favorite_border_rounded;
+  static const IconData star = Icons.star_border_rounded;
   static const IconData deposit = Icons.currency_exchange_rounded;
   static const IconData decisions = Icons.inbox_outlined;
 }

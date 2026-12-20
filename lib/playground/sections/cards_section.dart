@@ -17,8 +17,6 @@ class _CardsSectionState extends State<CardsSection> {
   bool _fridayActive = false;
   TimeOfDay _from = const TimeOfDay(hour: 9, minute: 0);
   TimeOfDay _to = const TimeOfDay(hour: 17, minute: 0);
-  bool _expanded = true;
-  bool _calendarDone = false;
 
   @override
   Widget build(BuildContext context) {
@@ -135,28 +133,31 @@ class _CardsSectionState extends State<CardsSection> {
           ),
         ),
         PlayDemo(
-          label: 'רשימת הגדרה ראשונית',
-          child: SetupChecklist(
-            title: 'השלמת ההגדרות',
-            expanded: _expanded,
-            onToggle: () => setState(() => _expanded = !_expanded),
-            onDismiss: () {},
-            sections: [
-              ChecklistSection('חיוניים', [
-                const ChecklistEntry(icon: AppIcons.phone, title: 'חיבור וואטסאפ', description: 'הלקוחות כותבים לך ישירות', done: true),
-                ChecklistEntry(icon: AppIcons.wallet, title: 'מקדמה ואופן תשלום', description: 'איך הלקוחות משלמים ומה גובה המקדמה', onTap: () {}),
-                ChecklistEntry(icon: AppIcons.bot, title: 'הפעלת בוט ההזמנות', description: 'עונה ללקוחות ומתאם תורים', onTap: () {}),
-              ]),
-              ChecklistSection('מומלצים', [
-                ChecklistEntry(
-                  icon: AppIcons.calendar,
-                  title: 'יומן גוגל',
-                  description: 'תורים מסונכרנים ליומן שלך',
-                  done: _calendarDone,
-                  onTap: () => setState(() => _calendarDone = true),
-                ),
-                ChecklistEntry(icon: AppIcons.users, title: 'צוות', description: 'הזמנת אמנים ועובדים', onTap: () {}),
-              ]),
+          label: 'הכנת הסטודיו · שלבים',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 24,
+            children: [
+              for (final current in [1, 2, 3, 4])
+                StageStepper(labels: const ['לפני שמתחילים', 'שהבוט יענה טוב יותר', 'לסיום'], current: current),
+            ],
+          ),
+        ),
+        PlayDemo(
+          label: 'פס הכנה במסכים הראשיים',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              SetupStrip(title: 'הבוט עוד לא יכול לקבוע תורים', detail: 'חסר בהגדרות: יומן גוגל, הוראות תשלום', onTap: () {}),
+              SetupStrip(
+                title: 'הבוט מוכן לקבוע תורים',
+                detail: 'אפשר להמשיך לשלב הבא בהגדרות',
+                icon: AppIcons.check,
+                tone: StatusTone.success,
+                onTap: () {},
+                onClose: () {},
+              ),
             ],
           ),
         ),

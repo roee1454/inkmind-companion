@@ -54,7 +54,6 @@ Map<String, dynamic> _$ProblemDetailsDtoToJson(ProblemDetailsDto instance) =>
 const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.accessTokenNotFound: 'access_token_not_found',
   ProblemDetailsDtoCodeEnum.accountInactive: 'account_inactive',
-  ProblemDetailsDtoCodeEnum.alreadyBootstrapped: 'already_bootstrapped',
   ProblemDetailsDtoCodeEnum.appointmentNotFound: 'appointment_not_found',
   ProblemDetailsDtoCodeEnum.attachmentTooLarge: 'attachment_too_large',
   ProblemDetailsDtoCodeEnum.closureNotFound: 'closure_not_found',
@@ -107,6 +106,8 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.messageNotFound: 'message_not_found',
   ProblemDetailsDtoCodeEnum.notificationNotFound: 'notification_not_found',
   ProblemDetailsDtoCodeEnum.onboardingIncomplete: 'onboarding_incomplete',
+  ProblemDetailsDtoCodeEnum.setupStepRequired: 'setup_step_required',
+  ProblemDetailsDtoCodeEnum.setupNotReady: 'setup_not_ready',
   ProblemDetailsDtoCodeEnum.phoneTaken: 'phone_taken',
   ProblemDetailsDtoCodeEnum.projectAlreadyCompleted:
       'project_already_completed',

@@ -3,6 +3,8 @@ import '../../../core/routing/back_navigation.dart' show moreBack;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/routing/route_guard.dart' show Paths;
+import '../../onboarding/widgets/setup_card.dart' show SetupPageContext;
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../logic/team_format.dart';
@@ -119,6 +121,11 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
             search: TopBarSearch(hint: 'חיפוש בצוות', controller: _search, onChanged: ref.read(teamQueryProvider.notifier).set),
             actions: [if (viewer.isAdmin) AppIconButton(icon: AppIcons.plus, onPressed: () => showInviteSheet(context), semanticLabel: 'הזמנת איש צוות')],
           ),
+          if (viewer.isAdmin)
+            Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 720), child: const SetupPageContext(path: Paths.team)),
+            ),
           Expanded(
             child: Align(
               alignment: Alignment.topCenter,

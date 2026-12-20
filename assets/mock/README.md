@@ -23,7 +23,7 @@ says what differs from the base seed in this folder. Everything it does not ment
 | `patch` | `{ "staff/owner.json": { "phone": "" } }`: shallow-merge fields over a base file. |
 | `files` | `{ "customers/list.json": { "items": [], "nextCursor": null } }`: replace a base file completely. |
 | `dataset` | A generated, deterministic studio (team, customers, projects, payments, conversations); keys in `lib/core/api/mock/mock_dataset.dart`. |
-| `setup` | State of the setup checklist card and the settings pages behind it: `whatsappConfigured`, `whatsappTest` (`"fail"`), `whatsappErrors`, `googleConfigured`, `paymentInstructions`, `depositRequired`, `depositAmount`, `faq`, `closures`, `projectPolicy`, `ai`, `dismissed`, `cardDismissed` (full list in `lib/core/api/mock/setup_mock.dart`). |
+| `setup` | State of the studio setup (12 steps in 3 stages) and the settings pages behind it: `whatsappConfigured`, `whatsappTest` (`"fail"`), `whatsappErrors`, `googleConfigured`, `paymentInstructions`, `depositRequired`, `depositAmount`, `faq`, `closures`, `healthForm`, `reviewLink`, `notifications`, `projectPolicy`, `ai`, `dismissed`, `cardDismissed` (full list in `lib/core/api/mock/setup_mock.dart`). Work hours, calendar, portfolio and team come from the dataset's staff. |
 | `faults` | Requests that fail on purpose: `{ "path": "<regex>", "kind": "status"\|"connection", "status": 500, "every": 3, "after": 0, "times": null }`. |
 
 **Choosing one.** Manual: the "נתוני דמו" button on the sign-in and first-setup pages, or `?preset=<id>` on the address

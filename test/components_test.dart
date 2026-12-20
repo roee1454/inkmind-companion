@@ -219,33 +219,27 @@ void main() {
     }
   });
 
-  testWidgets('setup checklist counts what is done and collapses', (tester) async {
-    var expanded = true;
-    late StateSetter set;
+  testWidgets('stage stepper names every stage and checks the ones done', (tester) async {
+    await _pump(tester, const StageStepper(labels: ['לפני שמתחילים', 'שהבוט יענה טוב יותר', 'לסיום'], current: 2));
+    for (final t in ['לפני שמתחילים', 'שהבוט יענה טוב יותר', 'לסיום']) {
+      expect(find.text(t), findsOneWidget);
+    }
+    expect(find.byIcon(AppIcons.check), findsOneWidget);
+    expect(find.text('2'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+  });
+
+  testWidgets('setup strip opens on tap, or closes from its own button', (tester) async {
+    var opened = 0;
+    var closed = 0;
     await _pump(
       tester,
-      StatefulBuilder(
-        builder: (context, setState) {
-          set = setState;
-          return SetupChecklist(
-            title: 'השלמת ההגדרות',
-            expanded: expanded,
-            onToggle: () => setState(() => expanded = !expanded),
-            sections: const [
-              ChecklistSection('חיוניים', [
-                ChecklistEntry(icon: AppIcons.phone, title: 'וואטסאפ', description: 'חיבור', done: true),
-                ChecklistEntry(icon: AppIcons.bot, title: 'בוט', description: 'הפעלה'),
-              ]),
-            ],
-          );
-        },
-      ),
+      SetupStrip(title: 'הבוט עוד לא יכול לקבוע תורים', detail: 'חסר בהגדרות: יומן גוגל', onTap: () => opened++, onClose: () => closed++),
     );
-    expect(find.text('1 מתוך 2 הושלמו'), findsOneWidget);
-    expect(find.text('בוט'), findsOneWidget);
-    set(() => expanded = false);
-    await tester.pump();
-    expect(find.text('בוט'), findsNothing);
+    await tester.tap(find.text('הבוט עוד לא יכול לקבוע תורים'));
+    expect(opened, 1);
+    await tester.tap(find.byIcon(AppIcons.close));
+    expect(closed, 1);
   });
 
   testWidgets('menu button opens, runs the chosen entry and closes', (tester) async {
