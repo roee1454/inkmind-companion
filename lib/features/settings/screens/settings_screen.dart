@@ -180,33 +180,6 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ],
             ),
-            if (viewer.isAdmin)
-              SettingsGroup(
-                title: 'הסטודיו',
-                children: [
-                  SettingsNavRow(
-                    icon: AppIcons.clock,
-                    title: 'שעות עבודה',
-                    subtitle: 'מתי כל מקעקע עובד, לפי זה הבוט מציע תורים',
-                    status: setupStageBadge(setup, const [SetupStepId.workHours]),
-                    onTap: () => context.push(Paths.team),
-                  ),
-                  SettingsNavRow(
-                    icon: AppIcons.users,
-                    title: 'צוות',
-                    subtitle: 'מי עובד בסטודיו, הזמנות ותפקידים',
-                    status: setupStageBadge(setup, const [SetupStepId.team, SetupStepId.portfolio]),
-                    onTap: () => context.push(Paths.team),
-                  ),
-                  SettingsNavRow(
-                    icon: AppIcons.calendar,
-                    title: 'חגים וסגירות',
-                    subtitle: 'ימים שהסטודיו סגור והבוט לא קובע בהם',
-                    status: setupStageBadge(setup, const [SetupStepId.closures]),
-                    onTap: () => context.push(Paths.closures),
-                  ),
-                ],
-              ),
             SettingsGroup(
               title: 'מערכת',
               children: [
