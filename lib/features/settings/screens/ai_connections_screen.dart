@@ -225,7 +225,7 @@ class _TokenRow extends StatelessWidget {
         : 'שימוש אחרון ${ago(token.lastUsedAt!, now: now)}';
     return AppListRow(
       title: token.name,
-      subtitle: [if (account != null) account!, used].join(' · '),
+      subtitle: [?account, used].join(' · '),
       showChevron: false,
       showDivider: false,
       onTap: onTap,

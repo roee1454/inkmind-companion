@@ -120,7 +120,7 @@ enum AiConnectProgress {
 }
 
 /// Reads the list of accesses for the one an OAuth sign-in made for [agent] since the sheet opened ([since]). The server
-/// names it "<assistant> · <date>" and stamps its first use, so no extra route is needed.
+/// names it "assistant · date" and stamps its first use, so no extra route is needed.
 AiConnectProgress aiConnectProgress(
   List<AccessToken> tokens,
   AiAgent agent,
