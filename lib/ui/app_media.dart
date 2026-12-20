@@ -275,6 +275,183 @@ class MediaImageBubble extends StatelessWidget {
   }
 }
 
+/// One picture of a [MediaAlbumBubble].
+class AlbumPicture {
+  const AlbumPicture({required this.url, this.width, this.height});
+  final String url;
+  final int? width;
+  final int? height;
+}
+
+/// Pictures that were sent together (a WhatsApp album) as one bubble: two to four tiles in a grid, and "+N" on the
+/// last tile when there are more. A tap opens the picture it lands on. A caption sits under the grid; without one
+/// the time sits on the grid.
+class MediaAlbumBubble extends StatelessWidget {
+  const MediaAlbumBubble({
+    super.key,
+    required this.sender,
+    required this.time,
+    required this.pictures,
+    this.caption = '',
+    this.senderLabel,
+    this.delivered = false,
+    this.onOpen,
+  }) : assert(pictures.length >= 2);
+
+  final MessageSender sender;
+  final String time;
+  final List<AlbumPicture> pictures;
+  final String caption;
+  final String? senderLabel;
+  final bool delivered;
+
+  /// Called with the index in [pictures] of the tile that was tapped.
+  final ValueChanged<int>? onOpen;
+
+  static const double _gap = 2;
+  static const int _shown = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final s = bubbleColors(c, sender);
+    final hasCaption = caption.trim().isNotEmpty;
+    const inner = Radii.lg - 3;
+    final shown = pictures.take(_shown).toList();
+    final extra = pictures.length - shown.length;
+
+    Widget tile(int i) => Pressable(
+      onTap: onOpen == null ? null : () => onOpen!(i),
+      borderRadius: 0,
+      semanticLabel: 'פתיחת תמונה ${i + 1} מתוך ${pictures.length}',
+      builder: (_, _) => Stack(
+        fit: StackFit.expand,
+        children: [
+          ColoredBox(color: c.bgSubtle),
+          AppImage(url: pictures[i].url, decodeWidth: MediaImageBubble.width, semanticLabel: 'תמונה ${i + 1}'),
+          if (extra > 0 && i == shown.length - 1)
+            ColoredBox(
+              color: Palette.night950.withValues(alpha: 0.5),
+              child: Center(
+                child: Text('+$extra', style: AppText.titleMedium.copyWith(color: Palette.white)),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    // Two tiles side by side; three: one wide over two; four or more: a 2x2 grid.
+    final Widget grid = switch (shown.length) {
+      2 => Row(
+        children: [
+          Expanded(child: tile(0)),
+          const SizedBox(width: _gap),
+          Expanded(child: tile(1)),
+        ],
+      ),
+      3 => Column(
+        children: [
+          Expanded(flex: 3, child: tile(0)),
+          const SizedBox(height: _gap),
+          Expanded(
+            flex: 2,
+            child: Row(
+              children: [
+                Expanded(child: tile(1)),
+                const SizedBox(width: _gap),
+                Expanded(child: tile(2)),
+              ],
+            ),
+          ),
+        ],
+      ),
+      _ => Column(
+        children: [
+          for (var r = 0; r < 2; r++) ...[
+            if (r == 1) const SizedBox(height: _gap),
+            Expanded(
+              child: Row(
+                children: [
+                  Expanded(child: tile(r * 2)),
+                  const SizedBox(width: _gap),
+                  Expanded(child: tile(r * 2 + 1)),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    };
+    final aspect = shown.length == 2 ? 2 / 1.5 : 1.0;
+    final picture = ClipRRect(
+      borderRadius: Radii.circular(inner),
+      child: AspectRatio(
+        aspectRatio: aspect,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            grid,
+            if (!hasCaption)
+              PositionedDirectional(
+                end: Space.sm,
+                bottom: Space.sm,
+                child: IgnorePointer(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xxs),
+                    decoration: BoxDecoration(
+                      color: Palette.night950.withValues(alpha: 0.5),
+                      borderRadius: Radii.circular(Radii.full),
+                    ),
+                    child: BubbleMeta(time: time, color: Palette.white, sender: sender, delivered: delivered),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+    return Align(
+      alignment: sender == MessageSender.client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+      child: Container(
+        width: MediaImageBubble.width,
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          color: s.bg,
+          borderRadius: Radii.circular(Radii.lg),
+          border: s.border ? Border.all(color: c.borderDefault) : null,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (senderLabel != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(11, 5, 11, 5),
+                child: Text(
+                  senderLabel!,
+                  style: AppText.caption.copyWith(color: s.meta, fontWeight: FontWeight.w600),
+                ),
+              ),
+            picture,
+            if (hasCaption)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(11, Space.sm, 11, 5),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: Space.xs,
+                  children: [
+                    Text(caption, style: AppText.bodyMedium.copyWith(color: s.fg)),
+                    BubbleMeta(time: time, color: s.meta, sender: sender, delivered: delivered),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 /// What kind of file a [MediaFileBubble] or an [AttachmentTile] shows.
 enum MediaFileKind {
   pdf(AppIcons.fileText),

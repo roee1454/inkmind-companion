@@ -11,6 +11,7 @@ import '../../../ui/ui.dart';
 import '../../bot_cards/widgets/thread_bot_cards.dart';
 import '../data/chat_models.dart';
 import '../logic/chat_format.dart';
+import '../logic/album_groups.dart';
 import '../logic/thread_view.dart';
 import '../modals/chat_modals.dart';
 import '../state/bot_draft_state.dart';
@@ -302,7 +303,8 @@ class _MessagesState extends State<_Messages> {
     final state = widget.state;
     final entries = <Widget>[];
     DateTime? lastDay;
-    for (final m in state.messages) {
+    for (final item in groupAlbums(state.messages)) {
+      final m = item.first;
       final local = m.timestamp.toLocal();
       final day = DateTime(local.year, local.month, local.day);
       if (lastDay != day) {
@@ -320,12 +322,17 @@ class _MessagesState extends State<_Messages> {
           // Keyed by message, so a reload keeps each bubble (and its loaded picture) instead of rebuilding it.
           key: ValueKey(m.id),
           padding: const EdgeInsets.only(top: Space.sm),
-          child: ChatBubble(
-            message: m,
-            onRetry: () => widget.onRetry(m),
-            onOpenImage: () => widget.onOpenImage(m),
-            onOpenLink: widget.onOpenLink,
-          ),
+          child: item.isAlbum
+              ? AlbumBubble(
+                  messages: item.messages,
+                  onOpenImage: widget.onOpenImage,
+                )
+              : ChatBubble(
+                  message: m,
+                  onRetry: () => widget.onRetry(m),
+                  onOpenImage: () => widget.onOpenImage(m),
+                  onOpenLink: widget.onOpenLink,
+                ),
         ),
       );
     }
