@@ -28,7 +28,7 @@ void openSetupInSettings(BuildContext context, WidgetRef ref) {
 /// conversations, the calendar and the projects. It has no close button, because without stage 1 the bot does not work.
 /// It goes away by itself once stage 1 is done; from then on only the count on "More" and "Settings" remains.
 class StudioSetupStrip extends ConsumerWidget {
-  const StudioSetupStrip({super.key, this.padding = const EdgeInsets.fromLTRB(Space.md, Space.sm, Space.md, Space.xs)});
+  const StudioSetupStrip({super.key, this.padding = EdgeInsets.zero});
 
   final EdgeInsetsGeometry padding;
 
@@ -40,8 +40,11 @@ class StudioSetupStrip extends ConsumerWidget {
     return Padding(
       padding: padding,
       child: SetupStrip(
-        title: 'הבוט עוד לא יכול לקבוע תורים',
-        detail: 'חסר בהגדרות: ${missing.map((s) => s.id.info.title).join(', ')}',
+        title: 'הבוט עוד לא קובע תורים',
+        // A phone has room for how many, a computer for which.
+        detail: MediaQuery.sizeOf(context).width < Breakpoints.desktop
+            ? (missing.length == 1 ? 'חסר צעד אחד' : 'חסרים ${missing.length} צעדים')
+            : 'חסר: ${missing.map((s) => s.id.info.title).join(', ')}',
         onTap: () => openSetupInSettings(context, ref),
       ),
     );

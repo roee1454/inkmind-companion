@@ -160,7 +160,6 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       body: Column(
         children: [
           AppTopBar(
-            below: const StudioSetupStrip(),
             title: 'שיחות',
             notice: noticeText != null
                 ? Container(
@@ -205,6 +204,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               ),
             ],
           ),
+          // Under the bar, not in it: the setup is about the studio, not this page.
+          const StudioSetupStrip(),
           Expanded(child: UnderTopBar(child: body)),
         ],
       ),

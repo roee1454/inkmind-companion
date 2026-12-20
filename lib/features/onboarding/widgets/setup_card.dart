@@ -93,8 +93,9 @@ class SetupStepMark extends StatelessWidget {
     final c = context.colors;
     final info = id.info;
     if (done) return Icon(AppIcons.check, size: 20, color: c.textSuccess);
-    if (info.brandAsset != null)
+    if (info.brandAsset != null) {
       return Center(child: SvgPicture.asset(info.brandAsset!, width: 20, height: 20, semanticsLabel: info.title));
+    }
     return Icon(info.icon, size: 20, color: c.iconSecondary);
   }
 }

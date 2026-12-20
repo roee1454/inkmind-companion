@@ -237,7 +237,6 @@ class _ListPane extends ConsumerWidget {
     return Column(
       children: [
         AppTopBar(
-          below: const StudioSetupStrip(),
             onBack: moreBack(context),
             title: 'פרויקטים',
           notice: offline
@@ -261,6 +260,8 @@ class _ListPane extends ConsumerWidget {
               ? TopBarSearch(hint: tab == 0 ? 'חיפוש לפי פרויקט, לקוח או מקעקע' : 'חיפוש לפי שם או טלפון', controller: search, onChanged: (t) => ref.read(projectQueryProvider.notifier).set(t))
               : null,
         ),
+        // Under the bar, not in it: the setup is about the studio, not this page.
+        const StudioSetupStrip(),
         Expanded(child: UnderTopBar(child: body)),
       ],
     );

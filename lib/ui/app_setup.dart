@@ -117,8 +117,9 @@ class _StageDot extends StatelessWidget {
   }
 }
 
-/// A slim tappable strip at the top of a page that says something about the whole studio and where to fix it. One line
-/// of what is going on, one line of detail, and a chevron. [tone] picks its colour, as for a badge.
+/// A slim line under a page's top bar that says something about the whole studio and where to fix it: an icon, what is
+/// going on and its detail on one line, and the way there. Full width and quiet, in the secondary tone by default, so it
+/// reads as part of the page rather than an alarm. [onClose] puts a close button in place of the way there.
 class SetupStrip extends StatelessWidget {
   const SetupStrip({
     super.key,
@@ -126,7 +127,8 @@ class SetupStrip extends StatelessWidget {
     required this.detail,
     required this.onTap,
     this.icon = AppIcons.bot,
-    this.tone = StatusTone.warning,
+    this.tone = StatusTone.info,
+    this.actionLabel = 'להגדרות',
     this.onClose,
   });
 
@@ -135,8 +137,7 @@ class SetupStrip extends StatelessWidget {
   final VoidCallback onTap;
   final IconData icon;
   final StatusTone tone;
-
-  /// A close button at the end instead of the chevron, for a strip that can be put away.
+  final String actionLabel;
   final VoidCallback? onClose;
 
   @override
@@ -145,31 +146,29 @@ class SetupStrip extends StatelessWidget {
     final (Color bg, Color fg) = statusToneColors(c, tone);
     return Pressable(
       onTap: onTap,
-      borderRadius: Radii.lg,
+      borderRadius: Radii.none,
       semanticLabel: '$title. $detail',
       builder: (_, pressed) => Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(Space.md, Space.sm, Space.sm, Space.sm),
+        constraints: const BoxConstraints(minHeight: 44),
+        padding: const EdgeInsetsDirectional.fromSTEB(Space.lg, Space.xs, Space.md, Space.xs),
         decoration: BoxDecoration(
-          color: bg,
-          borderRadius: Radii.circular(Radii.lg),
-          border: Border.all(color: pressed ? fg : bg),
+          color: pressed ? Color.alphaBlend(fg.withValues(alpha: 0.08), bg) : bg,
+          border: Border(bottom: BorderSide(color: c.borderDefault)),
         ),
         child: Row(
-          spacing: Space.md,
+          spacing: Space.sm,
           children: [
-            Icon(icon, color: fg, size: 22),
+            Icon(icon, color: fg, size: 18),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: AppText.labelLarge.copyWith(color: fg)),
-                  Text(
-                    detail,
-                    style: AppText.bodySmall.copyWith(color: fg),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: title, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
+                    TextSpan(text: '  ·  $detail', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  ],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
             if (onClose != null)
@@ -177,12 +176,15 @@ class SetupStrip extends StatelessWidget {
                 onTap: onClose,
                 borderRadius: Radii.full,
                 semanticLabel: 'סגירה',
-                builder: (_, _) => SizedBox(width: 40, height: 40, child: Icon(AppIcons.close, color: fg, size: 20)),
+                builder: (_, _) => SizedBox(width: 36, height: 36, child: Icon(AppIcons.close, color: c.iconSecondary, size: 18)),
               )
             else
-              Padding(
-                padding: const EdgeInsetsDirectional.only(end: Space.xs),
-                child: Icon(AppIcons.forward, color: fg, size: 20),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(actionLabel, style: AppText.labelMedium.copyWith(color: fg)),
+                  Icon(AppIcons.forward, color: fg, size: 18),
+                ],
               ),
           ],
         ),

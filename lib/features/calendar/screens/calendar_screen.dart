@@ -67,7 +67,6 @@ class CalendarScreen extends ConsumerWidget {
       body: Column(
         children: [
           AppTopBar(
-            below: const StudioSetupStrip(),
             title: 'יומן',
             maxWidth: desktopWeek ? null : 720,
             notice: (data?.offline ?? false)
@@ -133,6 +132,8 @@ class CalendarScreen extends ConsumerWidget {
               ),
             ],
           ),
+          // Under the bar, not in it: the setup is about the studio, not this page.
+          const StudioSetupStrip(),
           if (desktopWeek)
             Expanded(
               child: UnderTopBar(

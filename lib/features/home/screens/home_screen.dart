@@ -85,7 +85,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: Space.xl),
                 if (setup != null && !setup.botReady) ...[
-                  const StudioSetupStrip(padding: EdgeInsets.zero),
+                  ClipRRect(borderRadius: Radii.circular(Radii.lg), child: const StudioSetupStrip()),
                   const SizedBox(height: Space.lg),
                 ],
                 LayoutBuilder(

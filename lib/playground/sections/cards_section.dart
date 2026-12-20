@@ -149,7 +149,7 @@ class _CardsSectionState extends State<CardsSection> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              SetupStrip(title: 'הבוט עוד לא יכול לקבוע תורים', detail: 'חסר בהגדרות: יומן גוגל, הוראות תשלום', onTap: () {}),
+              SetupStrip(title: 'הבוט עוד לא קובע תורים', detail: 'חסר: יומן גוגל, תשלום ומקדמה', onTap: () {}),
               SetupStrip(
                 title: 'הבוט מוכן לקבוע תורים',
                 detail: 'אפשר להמשיך לשלב הבא בהגדרות',

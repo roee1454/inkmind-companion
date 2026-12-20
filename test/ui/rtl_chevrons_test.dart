@@ -39,7 +39,7 @@ void main() {
 
   testWidgets('a setup strip that opens something points left in Hebrew', (tester) async {
     await tester.pumpWidget(
-      hebrew(SetupStrip(title: 'הבוט עוד לא יכול לקבוע תורים', detail: 'חסר בהגדרות: יומן גוגל', onTap: () {})),
+      hebrew(SetupStrip(title: 'הבוט עוד לא קובע תורים', detail: 'חסר בהגדרות: יומן גוגל', onTap: () {})),
     );
     expect(drawnPointing(tester, find.byIcon(AppIcons.forward)), 'left');
   });

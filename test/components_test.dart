@@ -234,9 +234,10 @@ void main() {
     var closed = 0;
     await _pump(
       tester,
-      SetupStrip(title: 'הבוט עוד לא יכול לקבוע תורים', detail: 'חסר בהגדרות: יומן גוגל', onTap: () => opened++, onClose: () => closed++),
+      SetupStrip(title: 'הבוט עוד לא קובע תורים', detail: 'חסר בהגדרות: יומן גוגל', onTap: () => opened++, onClose: () => closed++),
     );
-    await tester.tap(find.text('הבוט עוד לא יכול לקבוע תורים'));
+    expect(find.textContaining('חסר בהגדרות: יומן גוגל', findRichText: true), findsOneWidget);
+    await tester.tap(find.byType(SetupStrip));
     expect(opened, 1);
     await tester.tap(find.byIcon(AppIcons.close));
     expect(closed, 1);
