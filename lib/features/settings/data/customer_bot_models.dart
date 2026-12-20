@@ -94,6 +94,12 @@ enum BotTextKey {
     'הסטודיו ביטל את התור',
     'נשלח כשהצוות מבטל תור מהאפליקציה. אפשר לערוך אותו לפני השליחה, ואחריו מוצעים מועדים חלופיים.',
     ['weekday', 'date', 'time', 'artist'],
+  ),
+  staffHoldAck(
+    'staffHoldAck',
+    'ההודעה אצל הצוות',
+    'נשלח כשהבוט מעביר לצוות, וכשהלקוח כותב לפני שמישהו מהצוות ענה.',
+    [],
   );
 
   const BotTextKey(this.key, this.label, this.when, this.placeholders);

@@ -45,6 +45,7 @@ enum BotStep {
 }
 
 BotStep stepOfText(BotTextKey t) => switch (t) {
+  BotTextKey.staffHoldAck => BotStep.inquiry,
   BotTextKey.slotConfirmation || BotTextKey.depositNotice => BotStep.slot,
   BotTextKey.holdReminder || BotTextKey.holdExpired => BotStep.hold,
   BotTextKey.healthFormRequest || BotTextKey.paymentDetails => BotStep.formDeposit,

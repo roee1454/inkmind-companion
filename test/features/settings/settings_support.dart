@@ -628,6 +628,7 @@ const defaultCustomerBot = CustomerBotSettings(
     'studioCancelled': 'התור שלך ביום {weekday} {date} בוטל. מצטערים.',
     'appointmentReminder':
         'נתראה ביום {weekday} {date} בשעה {time} עם {artist}.',
+    'staffHoldAck': 'קיבלתי, ההודעה אצל הצוות.',
   },
 );
 

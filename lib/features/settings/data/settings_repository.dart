@@ -190,6 +190,7 @@ class SettingsRepository {
           'holdExpired': s.botTexts.holdExpired,
           'appointmentReminder': s.botTexts.appointmentReminder,
           'studioCancelled': s.botTexts.studioCancelled,
+          'staffHoldAck': s.botTexts.staffHoldAck,
         },
       );
 
