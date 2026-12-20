@@ -198,27 +198,15 @@ void main() {
     );
 
     testWidgets(
-      'an admin has a studio section with work hours, team and closures, the pages the setup sends them to',
+      'has no studio section: its pages are reached from the navigation, not from here',
       (tester) async {
-        final h = await pumpSettings(tester, FakeSettingsRepository());
-        await scrollTo(tester, find.text('חגים וסגירות'));
-        expect(find.text('הסטודיו'), findsOneWidget);
-        for (final t in ['שעות עבודה', 'צוות', 'חגים וסגירות']) {
-          expect(row(t), findsOneWidget, reason: t);
-        }
-        for (final gone in ['פרטי הסטודיו', 'שאלות נפוצות']) {
+        await pumpSettings(tester, FakeSettingsRepository());
+        for (final gone in ['הסטודיו', 'פרטי הסטודיו', 'צוות', 'חגים וסגירות', 'שאלות נפוצות']) {
           expect(find.text(gone), findsNothing, reason: gone);
         }
-        await tester.tap(find.text('שעות עבודה'));
-        await settleSettings(tester);
-        expect(h.location, '/team');
+        expect(find.text('חיבורים'), findsOneWidget);
       },
     );
-
-    testWidgets('an artist has no studio section', (tester) async {
-      await pumpSettings(tester, FakeSettingsRepository(), role: StaffRole.staff);
-      expect(find.text('הסטודיו'), findsNothing);
-    });
 
     testWidgets(
       'one System section holds the monthly costs, permissions and theme',
