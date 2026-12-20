@@ -4,6 +4,8 @@ import 'package:companion/core/auth/session.dart';
 import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/features/settings/data/settings_models.dart';
 import 'package:companion/features/settings/settings_paths.dart';
+import 'package:companion/features/settings/widgets/settings_frame.dart'
+    show SettingsGroup;
 import 'package:companion/ui/ui.dart';
 import 'package:flutter/widgets.dart'
     show Directionality, Scrollable, TextDirection;
@@ -178,6 +180,52 @@ void main() {
         expect(find.text('חיבורים'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'one System section holds the monthly costs, permissions and theme',
+      (tester) async {
+        await pumpSettings(tester, FakeSettingsRepository());
+        await scrollTo(tester, find.text('ערכת נושא'));
+        expect(find.text('מערכת'), findsOneWidget);
+        expect(find.text('במכשיר הזה'), findsNothing);
+        final system = find.ancestor(
+          of: find.text('מערכת'),
+          matching: find.byType(SettingsGroup),
+        );
+        for (final t in ['עלויות חודשיות', 'הרשאות', 'ערכת נושא']) {
+          expect(
+            find.descendant(of: system, matching: find.text(t)),
+            findsOneWidget,
+            reason: t,
+          );
+        }
+        final connections = find.ancestor(
+          of: find.text('חיבורים'),
+          matching: find.byType(SettingsGroup),
+        );
+        expect(
+          find.descendant(
+            of: connections,
+            matching: find.text('עלויות חודשיות'),
+          ),
+          findsNothing,
+        );
+      },
+    );
+
+    testWidgets('staff see permissions and theme but not the costs', (
+      tester,
+    ) async {
+      await pumpSettings(
+        tester,
+        FakeSettingsRepository(),
+        role: StaffRole.staff,
+      );
+      await scrollTo(tester, find.text('ערכת נושא'));
+      expect(find.text('מערכת'), findsOneWidget);
+      expect(row('הרשאות'), findsOneWidget);
+      expect(find.text('עלויות חודשיות'), findsNothing);
+    });
 
     testWidgets('has the sign-out button', (tester) async {
       await pumpSettings(tester, FakeSettingsRepository());
