@@ -220,7 +220,9 @@ void main() {
     final pending = data.appointments.firstWhere((a) => a.status == ApptStatus.pending && data.appointmentsOn(a.day).where((o) => o.clientName == a.clientName).length == 1);
     c.read(calendarFocusProvider.notifier).openDay(pending.day);
     await settle(tester);
-    await tester.ensureVisible(find.text(pending.clientName).first);
+    // The day grid scrolls sideways when the artists do not fit: the pending one's column can start offscreen.
+    await tester.ensureVisible(find.text(pending.clientName, skipOffstage: false).first);
+    await settle(tester);
     await tester.tap(find.text(pending.clientName).first);
     await settle(tester);
     expect(find.text('פרטי התור'), findsOneWidget);
