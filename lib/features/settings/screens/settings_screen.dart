@@ -190,7 +190,7 @@ class SettingsScreen extends ConsumerWidget {
                   SettingsNavRow(
                     icon: AppIcons.receipt,
                     title: 'עלויות חודשיות',
-                    subtitle: 'Claude, הודעות וואטסאפ ותמלול קולי מול התקציב',
+                    subtitle: 'כמה המערכת עולה החודש, מול התקציב',
                     selected: isOpen(SettingsPaths.costs),
                     onTap: () => openSettingsPage(context, SettingsPaths.costs),
                   ),

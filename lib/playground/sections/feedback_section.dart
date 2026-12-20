@@ -65,6 +65,8 @@ class FeedbackSection extends StatelessWidget {
               const AppProgressBar(value: 0.7, tone: ProgressTone.accent),
               const AppProgressBar(value: 0.55, thick: true),
               const AppProgressBar(value: 0.3, thick: true, tone: ProgressTone.neutral),
+              const AppProgressBar(value: 0.8, thick: true, tone: ProgressTone.warning),
+              const AppProgressBar(value: 1, thick: true, tone: ProgressTone.danger),
               // On a staff bubble: a file that is still uploading.
               Builder(
                 builder: (context) => Container(

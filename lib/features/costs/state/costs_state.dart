@@ -13,15 +13,6 @@ class CostsMonthChoice extends Notifier<String?> {
 
 final costsMonthChoiceProvider = NotifierProvider<CostsMonthChoice, String?>(CostsMonthChoice.new);
 
-/// The card in front: 0 is the summary, then Claude, WhatsApp and Groq. The tabs and the carousel both follow it.
-class CostsCardIndex extends Notifier<int> {
-  @override
-  int build() => 0;
-  void set(int i) => state = i;
-}
-
-final costsCardIndexProvider = NotifierProvider<CostsCardIndex, int>(CostsCardIndex.new);
-
 /// The page as last loaded; [offline] when the last refresh failed and this is what was kept.
 class CostsState {
   const CostsState({required this.month, this.offline = false, this.refreshing = false});
