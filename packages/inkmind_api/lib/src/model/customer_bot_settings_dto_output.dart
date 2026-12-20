@@ -46,6 +46,12 @@ class CustomerBotSettingsDtoOutput {
 
     required  this.proofReviewReminderHours,
 
+    required  this.parkUnknownQuestions,
+
+    required  this.parkedQuestionReminderHours,
+
+    required  this.parkedQuestionEscalateHours,
+
     required  this.depositConsultation,
 
     required  this.depositSession,
@@ -229,6 +235,46 @@ class CustomerBotSettingsDtoOutput {
 
 
 
+  @JsonKey(
+    
+    name: r'parkUnknownQuestions',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool parkUnknownQuestions;
+
+
+
+          // minimum: -9007199254740991
+          // maximum: 9007199254740991
+  @JsonKey(
+    
+    name: r'parkedQuestionReminderHours',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int parkedQuestionReminderHours;
+
+
+
+          // minimum: -9007199254740991
+          // maximum: 9007199254740991
+  @JsonKey(
+    
+    name: r'parkedQuestionEscalateHours',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int parkedQuestionEscalateHours;
+
+
+
           // minimum: -9007199254740991
           // maximum: 9007199254740991
   @JsonKey(
@@ -300,6 +346,9 @@ class CustomerBotSettingsDtoOutput {
       other.waitlistExpiryDays == waitlistExpiryDays &&
       other.staffIdleReminderHours == staffIdleReminderHours &&
       other.proofReviewReminderHours == proofReviewReminderHours &&
+      other.parkUnknownQuestions == parkUnknownQuestions &&
+      other.parkedQuestionReminderHours == parkedQuestionReminderHours &&
+      other.parkedQuestionEscalateHours == parkedQuestionEscalateHours &&
       other.depositConsultation == depositConsultation &&
       other.depositSession == depositSession &&
       other.depositTouchUp == depositTouchUp &&
@@ -320,6 +369,9 @@ class CustomerBotSettingsDtoOutput {
         waitlistExpiryDays.hashCode +
         staffIdleReminderHours.hashCode +
         proofReviewReminderHours.hashCode +
+        parkUnknownQuestions.hashCode +
+        parkedQuestionReminderHours.hashCode +
+        parkedQuestionEscalateHours.hashCode +
         (depositConsultation == null ? 0 : depositConsultation.hashCode) +
         (depositSession == null ? 0 : depositSession.hashCode) +
         (depositTouchUp == null ? 0 : depositTouchUp.hashCode) +

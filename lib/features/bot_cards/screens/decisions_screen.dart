@@ -6,21 +6,23 @@ import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../chats/state/chats_state.dart';
+import '../../parked_questions/state/parked_questions_state.dart';
 import '../../settings/widgets/settings_frame.dart' show SectionView;
 import '../logic/decisions.dart';
 import '../state/bot_cards_state.dart';
 import '../state/decisions_state.dart';
 import '../widgets/decision_row.dart';
 
-/// "החלטות": everything that waits for a person, one row each (a handover, a draft, and the bot engine's cards), with
-/// a chip per type. Opened from the strip at the top of the inbox; a page of its own, over the tab bar, with a back
-/// button. A decided card leaves the list and the customer is told.
+/// "החלטות": everything that waits for a person, one row each (a handover, a parked question, a draft, and the bot
+/// engine's cards), with a chip per type. Opened from the strip at the top of the inbox; a page of its own, over the tab
+/// bar, with a back button. A decided card leaves the list and the customer is told.
 class DecisionsScreen extends ConsumerWidget {
   const DecisionsScreen({super.key});
 
   Future<void> _refresh(WidgetRef ref) => Future.wait([
     ref.read(botCardsProvider.notifier).refresh(),
     ref.read(chatListProvider.notifier).refresh(),
+    ref.read(parkedQuestionsProvider.notifier).refresh(),
   ]);
 
   @override
@@ -73,6 +75,14 @@ class _List extends ConsumerWidget {
             icon: AppIcons.check,
             title: 'אין החלטות פתוחות',
             description: 'הבוט מטפל בלקוחות. כשהוא יצטרך אותך, ההחלטה תופיע כאן ובראש השיחות.',
+          )
+        : type == DecisionType.question
+        ? AppEmptyState(
+            icon: AppIcons.helpCircle,
+            title: 'אין שאלות שמחכות',
+            description: 'כשהבוט לא יודע לענות על שאלה של לקוח, היא תופיע כאן.',
+            actionLabel: 'הצגת הכל',
+            onAction: () => ref.read(decisionTypeFilterProvider.notifier).set(null),
           )
         : AppEmptyState(
             icon: AppIcons.filter,

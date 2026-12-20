@@ -36,6 +36,7 @@ MessageDtoOutput _$MessageDtoOutputFromJson(
       'whatsappMessageId',
       'appointmentId',
       'clientId',
+      'answersParkedQuestion',
     ],
   );
   final val = MessageDtoOutput(
@@ -103,6 +104,10 @@ MessageDtoOutput _$MessageDtoOutputFromJson(
     whatsappMessageId: $checkedConvert('whatsappMessageId', (v) => v as String),
     appointmentId: $checkedConvert('appointmentId', (v) => v as String?),
     clientId: $checkedConvert('clientId', (v) => v as String?),
+    answersParkedQuestion: $checkedConvert(
+      'answersParkedQuestion',
+      (v) => v as String?,
+    ),
   );
   return val;
 });
@@ -135,6 +140,7 @@ Map<String, dynamic> _$MessageDtoOutputToJson(
   'whatsappMessageId': instance.whatsappMessageId,
   'appointmentId': instance.appointmentId,
   'clientId': instance.clientId,
+  'answersParkedQuestion': instance.answersParkedQuestion,
 };
 
 const _$MessageDtoOutputDirectionEnumEnumMap = {

@@ -25,6 +25,9 @@ CustomerBotSettingsDtoOutput _$CustomerBotSettingsDtoOutputFromJson(
       'waitlistExpiryDays',
       'staffIdleReminderHours',
       'proofReviewReminderHours',
+      'parkUnknownQuestions',
+      'parkedQuestionReminderHours',
+      'parkedQuestionEscalateHours',
       'depositConsultation',
       'depositSession',
       'depositTouchUp',
@@ -97,6 +100,18 @@ CustomerBotSettingsDtoOutput _$CustomerBotSettingsDtoOutputFromJson(
       'proofReviewReminderHours',
       (v) => (v as num).toInt(),
     ),
+    parkUnknownQuestions: $checkedConvert(
+      'parkUnknownQuestions',
+      (v) => v as bool,
+    ),
+    parkedQuestionReminderHours: $checkedConvert(
+      'parkedQuestionReminderHours',
+      (v) => (v as num).toInt(),
+    ),
+    parkedQuestionEscalateHours: $checkedConvert(
+      'parkedQuestionEscalateHours',
+      (v) => (v as num).toInt(),
+    ),
     depositConsultation: $checkedConvert(
       'depositConsultation',
       (v) => (v as num?)?.toInt(),
@@ -138,6 +153,9 @@ Map<String, dynamic> _$CustomerBotSettingsDtoOutputToJson(
   'waitlistExpiryDays': instance.waitlistExpiryDays,
   'staffIdleReminderHours': instance.staffIdleReminderHours,
   'proofReviewReminderHours': instance.proofReviewReminderHours,
+  'parkUnknownQuestions': instance.parkUnknownQuestions,
+  'parkedQuestionReminderHours': instance.parkedQuestionReminderHours,
+  'parkedQuestionEscalateHours': instance.parkedQuestionEscalateHours,
   'depositConsultation': instance.depositConsultation,
   'depositSession': instance.depositSession,
   'depositTouchUp': instance.depositTouchUp,

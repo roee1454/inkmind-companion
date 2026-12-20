@@ -182,6 +182,12 @@ conversationBlocked(r'conversation_blocked'),
 costMonthInFuture(r'cost_month_in_future'),
 @JsonValue(r'pause_in_past')
 pauseInPast(r'pause_in_past'),
+@JsonValue(r'parked_question_not_found')
+parkedQuestionNotFound(r'parked_question_not_found'),
+@JsonValue(r'parked_question_not_open')
+parkedQuestionNotOpen(r'parked_question_not_open'),
+@JsonValue(r'parked_answer_message_invalid')
+parkedAnswerMessageInvalid(r'parked_answer_message_invalid'),
 @JsonValue(r'bot_settings_invalid')
 botSettingsInvalid(r'bot_settings_invalid'),
 @JsonValue(r'bot_card_not_open')

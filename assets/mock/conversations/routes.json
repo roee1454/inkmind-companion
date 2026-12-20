@@ -122,5 +122,22 @@
     "path": "/v1/conversations/{id}/language",
     "handler": "chats.language",
     "file": "language.json"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/parked-questions",
+    "handler": "parked.list"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/parked-questions/{qid}/answer",
+    "status": 201,
+    "handler": "parked.answer"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/parked-questions/{qid}/resolve",
+    "status": 204,
+    "handler": "parked.resolve"
   }
 ]

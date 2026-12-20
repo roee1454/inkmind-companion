@@ -23,6 +23,7 @@ lib/src/api/health_api.dart
 lib/src/api/lifecycle_api.dart
 lib/src/api/notifications_api.dart
 lib/src/api/onboarding_api.dart
+lib/src/api/parked_questions_api.dart
 lib/src/api/payments_api.dart
 lib/src/api/projects_api.dart
 lib/src/api/settings_api.dart
@@ -43,6 +44,8 @@ lib/src/model/active_project_result_dto_output_active.dart
 lib/src/model/active_project_result_dto_output_active_project.dart
 lib/src/model/active_project_result_dto_output_active_project_awaiting_close.dart
 lib/src/model/affected_dto_output.dart
+lib/src/model/answer_parked_question_dto.dart
+lib/src/model/answer_parked_question_dto_save_as_faq.dart
 lib/src/model/appointment_dto_output.dart
 lib/src/model/appointment_dto_output_project_balance.dart
 lib/src/model/appointment_dto_output_project_position.dart
@@ -138,6 +141,10 @@ lib/src/model/notification_selector_dto.dart
 lib/src/model/ok_dto_output.dart
 lib/src/model/onboarding_gap_dto_output.dart
 lib/src/model/open_project_dto_output.dart
+lib/src/model/parked_questions_dto_output.dart
+lib/src/model/parked_questions_dto_output_questions_inner.dart
+lib/src/model/parked_questions_dto_output_questions_inner_answer.dart
+lib/src/model/parked_questions_dto_output_questions_inner_request.dart
 lib/src/model/passkey_dto_output.dart
 lib/src/model/passkey_list_dto_output.dart
 lib/src/model/passkey_list_dto_output_items_inner.dart
@@ -171,6 +178,7 @@ lib/src/model/project_finance_dto_output_payments_inner.dart
 lib/src/model/project_policy_settings_dto_output.dart
 lib/src/model/refresh_dto.dart
 lib/src/model/register_device_dto.dart
+lib/src/model/resolve_parked_question_dto.dart
 lib/src/model/resume_bot_dto.dart
 lib/src/model/seen_result_dto_output.dart
 lib/src/model/send_bot_draft_dto.dart

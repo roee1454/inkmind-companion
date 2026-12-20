@@ -55,6 +55,8 @@ class ConversationDtoOutput {
     required  this.language,
 
     required  this.draftWaiting,
+
+    required  this.openParkedQuestions,
   });
 
   @JsonKey(
@@ -293,6 +295,20 @@ class ConversationDtoOutput {
 
 
 
+          // minimum: -9007199254740991
+          // maximum: 9007199254740991
+  @JsonKey(
+    
+    name: r'openParkedQuestions',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int openParkedQuestions;
+
+
+
 
 
     @override
@@ -315,7 +331,8 @@ class ConversationDtoOutput {
       other.pausedUntil == pausedUntil &&
       other.botLevelOverride == botLevelOverride &&
       other.language == language &&
-      other.draftWaiting == draftWaiting;
+      other.draftWaiting == draftWaiting &&
+      other.openParkedQuestions == openParkedQuestions;
 
     @override
     int get hashCode =>
@@ -337,7 +354,8 @@ class ConversationDtoOutput {
         (pausedUntil == null ? 0 : pausedUntil.hashCode) +
         (botLevelOverride == null ? 0 : botLevelOverride.hashCode) +
         language.hashCode +
-        draftWaiting.hashCode;
+        draftWaiting.hashCode +
+        openParkedQuestions.hashCode;
 
   factory ConversationDtoOutput.fromJson(Map<String, dynamic> json) => _$ConversationDtoOutputFromJson(json);
 

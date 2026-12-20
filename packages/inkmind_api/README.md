@@ -156,6 +156,9 @@ Class | Method | HTTP request | Description
 [*OnboardingApi*](doc/OnboardingApi.md) | [**onboardingControllerHide**](doc/OnboardingApi.md#onboardingcontrollerhide) | **POST** /v1/onboarding/setup/hide | 
 [*OnboardingApi*](doc/OnboardingApi.md) | [**onboardingControllerSetup**](doc/OnboardingApi.md#onboardingcontrollersetup) | **GET** /v1/onboarding/setup | 
 [*OnboardingApi*](doc/OnboardingApi.md) | [**onboardingControllerSkip**](doc/OnboardingApi.md#onboardingcontrollerskip) | **POST** /v1/onboarding/setup/steps/{stepId}/skip | 
+[*ParkedQuestionsApi*](doc/ParkedQuestionsApi.md) | [**parkedQuestionsControllerAnswer**](doc/ParkedQuestionsApi.md#parkedquestionscontrolleranswer) | **POST** /v1/parked-questions/{id}/answer | Send staff’s answer to the customer and mark the question answered
+[*ParkedQuestionsApi*](doc/ParkedQuestionsApi.md) | [**parkedQuestionsControllerList**](doc/ParkedQuestionsApi.md#parkedquestionscontrollerlist) | **GET** /v1/parked-questions | Parked questions, oldest first: the ones waiting for staff, or all with &#x60;state&#x3D;all&#x60;
+[*ParkedQuestionsApi*](doc/ParkedQuestionsApi.md) | [**parkedQuestionsControllerResolve**](doc/ParkedQuestionsApi.md#parkedquestionscontrollerresolve) | **POST** /v1/parked-questions/{id}/resolve | Close the question without sending: answered another way, or no answer is needed
 [*PaymentsApi*](doc/PaymentsApi.md) | [**paymentsControllerCloseSession**](doc/PaymentsApi.md#paymentscontrollerclosesession) | **POST** /v1/appointments/{id}/close-session | Close a tattoo session: final price (or no charge) and the payments taken, in one step
 [*PaymentsApi*](doc/PaymentsApi.md) | [**paymentsControllerFinance**](doc/PaymentsApi.md#paymentscontrollerfinance) | **GET** /v1/projects/{id}/finance | A project&#39;s appointments, payments and balance
 [*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerAttach**](doc/ProjectsApi.md#projectscontrollerattach) | **PUT** /v1/projects/{id}/appointments/{appointmentId} | File an appointment under this project (it must be the customer&#39;s)
@@ -207,6 +210,8 @@ Class | Method | HTTP request | Description
  - [ActiveProjectResultDtoOutputActiveProject](doc/ActiveProjectResultDtoOutputActiveProject.md)
  - [ActiveProjectResultDtoOutputActiveProjectAwaitingClose](doc/ActiveProjectResultDtoOutputActiveProjectAwaitingClose.md)
  - [AffectedDtoOutput](doc/AffectedDtoOutput.md)
+ - [AnswerParkedQuestionDto](doc/AnswerParkedQuestionDto.md)
+ - [AnswerParkedQuestionDtoSaveAsFaq](doc/AnswerParkedQuestionDtoSaveAsFaq.md)
  - [AppointmentDtoOutput](doc/AppointmentDtoOutput.md)
  - [AppointmentDtoOutputProjectBalance](doc/AppointmentDtoOutputProjectBalance.md)
  - [AppointmentDtoOutputProjectPosition](doc/AppointmentDtoOutputProjectPosition.md)
@@ -302,6 +307,10 @@ Class | Method | HTTP request | Description
  - [OkDtoOutput](doc/OkDtoOutput.md)
  - [OnboardingGapDtoOutput](doc/OnboardingGapDtoOutput.md)
  - [OpenProjectDtoOutput](doc/OpenProjectDtoOutput.md)
+ - [ParkedQuestionsDtoOutput](doc/ParkedQuestionsDtoOutput.md)
+ - [ParkedQuestionsDtoOutputQuestionsInner](doc/ParkedQuestionsDtoOutputQuestionsInner.md)
+ - [ParkedQuestionsDtoOutputQuestionsInnerAnswer](doc/ParkedQuestionsDtoOutputQuestionsInnerAnswer.md)
+ - [ParkedQuestionsDtoOutputQuestionsInnerRequest](doc/ParkedQuestionsDtoOutputQuestionsInnerRequest.md)
  - [PasskeyDtoOutput](doc/PasskeyDtoOutput.md)
  - [PasskeyListDtoOutput](doc/PasskeyListDtoOutput.md)
  - [PasskeyListDtoOutputItemsInner](doc/PasskeyListDtoOutputItemsInner.md)
@@ -335,6 +344,7 @@ Class | Method | HTTP request | Description
  - [ProjectPolicySettingsDtoOutput](doc/ProjectPolicySettingsDtoOutput.md)
  - [RefreshDto](doc/RefreshDto.md)
  - [RegisterDeviceDto](doc/RegisterDeviceDto.md)
+ - [ResolveParkedQuestionDto](doc/ResolveParkedQuestionDto.md)
  - [ResumeBotDto](doc/ResumeBotDto.md)
  - [SeenResultDtoOutput](doc/SeenResultDtoOutput.md)
  - [SendBotDraftDto](doc/SendBotDraftDto.md)

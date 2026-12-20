@@ -25,6 +25,7 @@ import 'package:inkmind_api/src/api/health_api.dart';
 import 'package:inkmind_api/src/api/lifecycle_api.dart';
 import 'package:inkmind_api/src/api/notifications_api.dart';
 import 'package:inkmind_api/src/api/onboarding_api.dart';
+import 'package:inkmind_api/src/api/parked_questions_api.dart';
 import 'package:inkmind_api/src/api/payments_api.dart';
 import 'package:inkmind_api/src/api/projects_api.dart';
 import 'package:inkmind_api/src/api/settings_api.dart';
@@ -191,6 +192,12 @@ class InkmindApi {
   /// by doing that all interceptors will not be executed
   OnboardingApi getOnboardingApi() {
     return OnboardingApi(dio);
+  }
+
+  /// Get ParkedQuestionsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  ParkedQuestionsApi getParkedQuestionsApi() {
+    return ParkedQuestionsApi(dio);
   }
 
   /// Get PaymentsApi instance, base route and serializer can be overridden by a given but be careful,

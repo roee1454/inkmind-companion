@@ -89,6 +89,44 @@ class _MessagingSectionState extends State<MessagingSection> {
           ),
         ),
         PlayDemo(
+          label: 'שאלה שהועברה לצוות, והתשובה',
+          child: Container(
+            color: c.bgCanvas,
+            padding: const EdgeInsets.all(Space.md),
+            child: const Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 4,
+              children: [
+                MessageBubble(text: 'ויש חניה ליד הסטודיו?', sender: MessageSender.client, time: '14:40'),
+                MessageNote(text: 'השאלה הועברה לצוות', side: MessageSender.client),
+                MessageBubble(
+                  text: 'את זה אני בודק עם הצוות ונחזור אלייך כאן. בינתיים, יש לך העדפה לשעה ביום?',
+                  sender: MessageSender.bot,
+                  time: '14:40',
+                  delivered: true,
+                ),
+                SizedBox(height: 8),
+                MessageNote(text: 'תשובה לשאלה: יש חניה ליד הסטודיו?', side: MessageSender.staff, icon: AppIcons.checkCircle),
+                MessageBubble(
+                  text: 'לגבי החניה: יש חניון ציבורי ממש מול הסטודיו, הכניסה מרחוב הרצל.',
+                  sender: MessageSender.staff,
+                  senderLabel: 'רועי',
+                  time: '15:02',
+                  delivered: true,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const PlayDemo(
+          label: 'ציטוט של הלקוח (בגיליון תשובה)',
+          child: QuotedText(
+            label: 'נועה שאל/ה:',
+            text: 'ויש חניה ליד הסטודיו?',
+            meta: 'נשאל לפני 20 דקות · בקשה: קעקוע אצל רואי, איסוף פרטים',
+          ),
+        ),
+        PlayDemo(
           label: 'תמונות וקבצים בשיחה',
           child: Container(
             color: c.bgCanvas,

@@ -4,6 +4,8 @@ import 'package:inkmind_api/src/model/active_project_result_dto_output_active.da
 import 'package:inkmind_api/src/model/active_project_result_dto_output_active_project.dart';
 import 'package:inkmind_api/src/model/active_project_result_dto_output_active_project_awaiting_close.dart';
 import 'package:inkmind_api/src/model/affected_dto_output.dart';
+import 'package:inkmind_api/src/model/answer_parked_question_dto.dart';
+import 'package:inkmind_api/src/model/answer_parked_question_dto_save_as_faq.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output_project_balance.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output_project_position.dart';
@@ -99,6 +101,10 @@ import 'package:inkmind_api/src/model/notification_selector_dto.dart';
 import 'package:inkmind_api/src/model/ok_dto_output.dart';
 import 'package:inkmind_api/src/model/onboarding_gap_dto_output.dart';
 import 'package:inkmind_api/src/model/open_project_dto_output.dart';
+import 'package:inkmind_api/src/model/parked_questions_dto_output.dart';
+import 'package:inkmind_api/src/model/parked_questions_dto_output_questions_inner.dart';
+import 'package:inkmind_api/src/model/parked_questions_dto_output_questions_inner_answer.dart';
+import 'package:inkmind_api/src/model/parked_questions_dto_output_questions_inner_request.dart';
 import 'package:inkmind_api/src/model/passkey_dto_output.dart';
 import 'package:inkmind_api/src/model/passkey_list_dto_output.dart';
 import 'package:inkmind_api/src/model/passkey_list_dto_output_items_inner.dart';
@@ -132,6 +138,7 @@ import 'package:inkmind_api/src/model/project_finance_dto_output_payments_inner.
 import 'package:inkmind_api/src/model/project_policy_settings_dto_output.dart';
 import 'package:inkmind_api/src/model/refresh_dto.dart';
 import 'package:inkmind_api/src/model/register_device_dto.dart';
+import 'package:inkmind_api/src/model/resolve_parked_question_dto.dart';
 import 'package:inkmind_api/src/model/resume_bot_dto.dart';
 import 'package:inkmind_api/src/model/seen_result_dto_output.dart';
 import 'package:inkmind_api/src/model/send_bot_draft_dto.dart';
@@ -207,6 +214,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ActiveProjectResultDtoOutputActiveProjectAwaitingClose.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AffectedDtoOutput':
           return AffectedDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AnswerParkedQuestionDto':
+          return AnswerParkedQuestionDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AnswerParkedQuestionDtoSaveAsFaq':
+          return AnswerParkedQuestionDtoSaveAsFaq.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AppointmentDtoOutput':
           return AppointmentDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AppointmentDtoOutputProjectBalance':
@@ -397,6 +408,14 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return OnboardingGapDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'OpenProjectDtoOutput':
           return OpenProjectDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ParkedQuestionsDtoOutput':
+          return ParkedQuestionsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ParkedQuestionsDtoOutputQuestionsInner':
+          return ParkedQuestionsDtoOutputQuestionsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ParkedQuestionsDtoOutputQuestionsInnerAnswer':
+          return ParkedQuestionsDtoOutputQuestionsInnerAnswer.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ParkedQuestionsDtoOutputQuestionsInnerRequest':
+          return ParkedQuestionsDtoOutputQuestionsInnerRequest.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PasskeyDtoOutput':
           return PasskeyDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'PasskeyListDtoOutput':
@@ -463,6 +482,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return RefreshDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RegisterDeviceDto':
           return RegisterDeviceDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ResolveParkedQuestionDto':
+          return ResolveParkedQuestionDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ResumeBotDto':
           return ResumeBotDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SeenResultDtoOutput':

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../ui/ui.dart';
 import '../../chats/logic/chat_format.dart';
+import '../../parked_questions/modals/answer_sheet.dart' show answerParkedQuestion;
 import '../data/bot_card_models.dart';
 import '../logic/bot_card_format.dart';
 import '../logic/decisions.dart';
@@ -14,7 +15,8 @@ import '../modals/decision_sheet.dart';
 import 'decision_mark.dart';
 
 /// One decision in the list: who, what they wait for, the fact that matters, and the action that moves it forward.
-/// Tapping the row opens the whole card; a handover or a draft opens its conversation.
+/// Tapping the row opens the whole card; a handover or a draft opens its conversation; a parked question is answered
+/// from the row and closed from its sheet.
 class DecisionRow extends ConsumerWidget {
   const DecisionRow({super.key, required this.decision, required this.now, required this.notify});
 
@@ -35,7 +37,15 @@ class DecisionRow extends ConsumerWidget {
       meta: botCardSince(d.since, now),
       metaWarning: d.late(now),
       onTap: () => openDecision(context, ref, d, notify: notify),
-      actions: card == null
+      actions: d.parked != null
+          ? [
+              AppButton(
+                label: 'לענות',
+                size: AppButtonSize.small,
+                onPressed: () => answerParkedQuestion(context, ref, d.parked!),
+              ),
+            ]
+          : card == null
           ? [
               AppButton(
                 label: d.type == DecisionType.call ? 'לשיחה' : 'לבדוק את הטיוטה',

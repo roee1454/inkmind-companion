@@ -9,6 +9,9 @@ import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../bot_cards/widgets/thread_bot_cards.dart';
+import '../../parked_questions/data/parked_question_models.dart';
+import '../../parked_questions/state/parked_questions_state.dart';
+import '../../parked_questions/widgets/parked_questions_bar.dart';
 import '../data/chat_models.dart';
 import '../logic/chat_format.dart';
 import '../logic/album_groups.dart';
@@ -163,6 +166,8 @@ class _Body extends ConsumerWidget {
     );
     final t = ref.read(threadProvider(chatId).notifier);
     final draft = ref.watch(botDraftProvider(chatId)).value;
+    final questions = ref.watch(conversationQuestionsProvider(chatId)).value ?? const <ParkedQuestion>[];
+    final waiting = ref.watch(openQuestionsOfProvider(chatId));
 
     return Column(
       children: [
@@ -184,12 +189,14 @@ class _Body extends ConsumerWidget {
             state: state,
             now: now,
             typing: view.typing,
+            questions: questions,
             onRetry: t.retry,
             onTop: t.loadOlder,
             onOpenImage: (m) => openThreadPictures(context, ref, messages: state.messages, message: m),
             onOpenLink: (url) => openMediaLink(ref, url),
           ),
         ),
+        ParkedQuestionsBar(conversationId: chatId, onSent: t.received),
         ThreadBotCards(conversationId: chatId, customerId: state.chat.customerId),
         if (draft != null)
           BotDraftBar(
@@ -221,10 +228,10 @@ class _Body extends ConsumerWidget {
                 onReturnToBot: () =>
                     showResumeBotSheet(context, chat: state.chat),
               ),
-              ThreadComposer(chatId: chatId, hint: view.footerHint),
+              ThreadComposer(chatId: chatId, hint: view.footerHint, question: waiting.firstOrNull),
             ],
           ),
-          ThreadFooter.composerOnly => ThreadComposer(chatId: chatId, hint: view.footerHint),
+          ThreadFooter.composerOnly => ThreadComposer(chatId: chatId, hint: view.footerHint, question: waiting.firstOrNull),
           ThreadFooter.disabled => ComposerBar(
             onSend: (_) {},
             hint: view.footerHint,
@@ -244,6 +251,7 @@ class _Messages extends StatefulWidget {
     required this.state,
     required this.now,
     required this.typing,
+    this.questions = const [],
     required this.onRetry,
     required this.onTop,
     required this.onOpenImage,
@@ -252,6 +260,9 @@ class _Messages extends StatefulWidget {
   final ThreadState state;
   final DateTime now;
   final MessageSender? typing;
+
+  /// The conversation's parked questions: the message that asked one and the staff message that answered it say so.
+  final List<ParkedQuestion> questions;
   final ValueChanged<ChatMessage> onRetry;
   final VoidCallback onTop;
   final ValueChanged<ChatMessage> onOpenImage;
@@ -302,6 +313,7 @@ class _MessagesState extends State<_Messages> {
   Widget build(BuildContext context) {
     final state = widget.state;
     final entries = <Widget>[];
+    final asked = {for (final q in widget.questions) ?q.messageId};
     DateTime? lastDay;
     for (final item in groupAlbums(state.messages)) {
       final m = item.first;
@@ -322,17 +334,22 @@ class _MessagesState extends State<_Messages> {
           // Keyed by message, so a reload keeps each bubble (and its loaded picture) instead of rebuilding it.
           key: ValueKey(m.id),
           padding: const EdgeInsets.only(top: Space.sm),
-          child: item.isAlbum
-              ? AlbumBubble(
-                  messages: item.messages,
-                  onOpenImage: widget.onOpenImage,
-                )
-              : ChatBubble(
-                  message: m,
-                  onRetry: () => widget.onRetry(m),
-                  onOpenImage: () => widget.onOpenImage(m),
-                  onOpenLink: widget.onOpenLink,
-                ),
+          child: _noted(
+            item.isAlbum
+                ? AlbumBubble(
+                    messages: item.messages,
+                    onOpenImage: widget.onOpenImage,
+                  )
+                : ChatBubble(
+                    message: m,
+                    onRetry: () => widget.onRetry(m),
+                    onOpenImage: () => widget.onOpenImage(m),
+                    onOpenLink: widget.onOpenLink,
+                  ),
+            asked: item.messages.any((x) => asked.contains(x.id)),
+            answered: m.answersParkedQuestion == null ? null : questionById(widget.questions, m.answersParkedQuestion),
+            answers: m.answersParkedQuestion != null,
+          ),
         ),
       );
     }
@@ -381,6 +398,26 @@ class _MessagesState extends State<_Messages> {
       ],
     );
   }
+}
+
+/// A bubble with the note of a parked question: "השאלה הועברה לצוות" under the customer's message that asked it, and
+/// "תשובה לשאלה: …" above the staff message that answered it.
+Widget _noted(Widget bubble, {required bool asked, required bool answers, ParkedQuestion? answered}) {
+  if (!asked && !answers) return bubble;
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (answers)
+        MessageNote(
+          text: answered == null ? 'תשובה לשאלה של הלקוח' : 'תשובה לשאלה: ${answered.question}',
+          side: MessageSender.staff,
+          icon: AppIcons.checkCircle,
+        ),
+      bubble,
+      if (asked) const MessageNote(text: 'השאלה הועברה לצוות', side: MessageSender.client),
+    ],
+  );
 }
 
 /// "New messages" over the bottom of the thread, while reading further up.

@@ -3,7 +3,7 @@ import 'package:companion/features/settings/data/customer_bot_models.dart';
 import 'package:companion/features/settings/logic/customer_bot_format.dart';
 import 'package:companion/features/settings/settings_paths.dart';
 import 'package:companion/features/team/widgets/team_sheet.dart';
-import 'package:companion/ui/ui.dart' show AppButton, StatusBadge;
+import 'package:companion/ui/ui.dart' show AppButton, AppSwitch, StatusBadge;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -113,6 +113,20 @@ void main() {
       expect(repo.calls.last, 'updateCustomerBot {botLevel: off}');
       expect(repo.customerBotData.level, BotLevel.off);
       expect(find.text('נשמר'), findsOneWidget);
+    });
+
+    testWidgets('the bot carrying on past an unknown question is a switch on the staff reminders page', (tester) async {
+      final repo = FakeSettingsRepository();
+      await pumpSettings(tester, repo, at: SettingsPaths.botStaff);
+      expect(find.text('הבוט ממשיך בהזמנה'), findsOneWidget);
+      expect(find.text('שאלה שמחכה לתשובה'), findsNothing);
+      final toggle = find.byType(AppSwitch).last;
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await settleSettings(tester);
+      expect(repo.calls.last, 'updateCustomerBot {parkUnknownQuestions: true}');
+      expect(find.text('שאלה שמחכה לתשובה'), findsOneWidget);
+      expect(find.text('שאלה שעדיין לא נענתה'), findsOneWidget);
     });
 
     testWidgets('a step row opens its own page', (tester) async {

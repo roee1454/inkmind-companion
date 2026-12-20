@@ -2,19 +2,26 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../theme/app_theme.dart' show Space;
 import '../../../ui/ui.dart';
+import '../../parked_questions/data/parked_question_models.dart';
+import '../../parked_questions/state/parked_questions_state.dart';
 import '../data/chat_models.dart';
 import '../logic/attachment_picker.dart';
+import '../logic/client_id.dart';
 import '../state/thread_state.dart';
 import '../voice/voice_recorder.dart';
 
 /// The composer of an open conversation: text, and pictures or files picked from the paperclip. Picked files wait in a
-/// tray above the field, where each can be taken out; the text then goes as the first file's caption.
+/// tray above the field, where each can be taken out; the text then goes as the first file's caption. With a waiting
+/// [question], a box above the field sends the text as its answer instead (the question closes, and the customer's
+/// conversation stays with whoever holds it).
 class ThreadComposer extends ConsumerStatefulWidget {
-  const ThreadComposer({super.key, required this.chatId, required this.hint});
+  const ThreadComposer({super.key, required this.chatId, required this.hint, this.question});
 
   final String chatId;
   final String hint;
+  final ParkedQuestion? question;
 
   @override
   ConsumerState<ThreadComposer> createState() => _ThreadComposerState();
@@ -24,6 +31,9 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
   /// WhatsApp shows at most this many files sent together as one group; more is rarely meant.
   static const _maxFiles = 10;
   final List<PickedAttachment> _files = [];
+
+  /// The next text goes as the answer to [ThreadComposer.question].
+  bool _asAnswer = false;
 
   /// Where the last touch on the composer landed: the paperclip when it opens the picker, so the browser's menu opens
   /// from there.
@@ -52,8 +62,26 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
     });
   }
 
+  Future<void> _answer(ParkedQuestion q, String text) async {
+    setState(() => _asAnswer = false);
+    final err = await ref
+        .read(parkedQuestionsProvider.notifier)
+        .answer(q, text, clientId: newClientId(), onSent: ref.read(threadProvider(widget.chatId).notifier).received);
+    if (!mounted) return;
+    AppToast.show(
+      context,
+      err == null ? 'התשובה נשלחה' : err.message,
+      tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
+    );
+  }
+
   void _send(String text) {
     final t = ref.read(threadProvider(widget.chatId).notifier);
+    final q = widget.question;
+    if (_asAnswer && q != null && _files.isEmpty && text.trim().isNotEmpty) {
+      _answer(q, text.trim());
+      return;
+    }
     if (_files.isEmpty) {
       t.send(text);
       return;
@@ -72,6 +100,18 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
+      if (widget.question != null && _files.isEmpty)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppCheckbox(
+              value: _asAnswer,
+              label: 'לשלוח כתשובה לשאלה על ${widget.question!.topic.label}',
+              onChanged: (v) => setState(() => _asAnswer = v),
+            ),
+          ),
+        ),
       if (_files.isNotEmpty)
         AttachmentTray(
           children: [

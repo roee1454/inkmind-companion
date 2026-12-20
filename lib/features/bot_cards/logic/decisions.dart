@@ -1,13 +1,17 @@
 import '../../../ui/format.dart';
 import '../../chats/data/chat_models.dart';
 import '../../chats/logic/thread_view.dart' show staffReasonLabel;
+import '../../parked_questions/data/parked_question_models.dart';
+import '../../parked_questions/logic/parked_format.dart' show requestLine;
 import '../data/bot_card_models.dart';
 import 'bot_card_format.dart';
 
 /// The kinds of thing that wait for a person, in the order of the filter chips. Two come from the conversation (the bot
-/// called the staff, or wrote a reply that waits for approval); the rest are the bot engine's decision cards.
+/// called the staff, or wrote a reply that waits for approval), one is a question the bot parked for staff while it kept
+/// booking (a customer waits for a person, but the bot carries on); the rest are the bot engine's decision cards.
 enum DecisionType {
   call('הבוט קרא לך'),
+  question('שאלות'),
   draft('טיוטות'),
   estimate('מחיר'),
   approval('מועד'),
@@ -40,6 +44,7 @@ class Decision {
     this.conversationId,
     this.card,
     this.chat,
+    this.parked,
   });
 
   factory Decision.card(BotCard card) => Decision._(
@@ -60,6 +65,15 @@ class Decision {
     chat: chat,
   );
 
+  factory Decision.parked(ParkedQuestion q) => Decision._(
+    type: DecisionType.question,
+    customerId: q.customerId,
+    customerName: q.displayName,
+    since: q.createdAt,
+    conversationId: q.conversationId,
+    parked: q,
+  );
+
   final DecisionType type;
   final String customerId;
 
@@ -68,15 +82,21 @@ class Decision {
   final DateTime since;
   final String? conversationId;
 
-  /// Set for the bot engine's cards; [chat] is set for a handover or a draft.
+  /// Set for the bot engine's cards; [chat] is set for a handover or a draft, [parked] for a parked question.
   final BotCard? card;
   final ChatSummary? chat;
+  final ParkedQuestion? parked;
 
-  String get id => card != null ? 'card/${card!.id}' : '${type.name}/${chat!.id}';
+  String get id => card != null
+      ? 'card/${card!.id}'
+      : parked != null
+      ? 'question/${parked!.id}'
+      : '${type.name}/${chat!.id}';
 
   /// What the person is asked, coloured by type on the row.
   String get question => switch (type) {
     DecisionType.call => 'הבוט קרא לך',
+    DecisionType.question => 'שאלה של לקוח מחכה',
     DecisionType.draft => 'טיוטה של הבוט מחכה לאישור',
     DecisionType.estimate => 'מחכה להערכת מחיר',
     DecisionType.approval => 'בחר/ה מועד. לאשר?',
@@ -87,6 +107,8 @@ class Decision {
 
   /// The one line of facts that lets the person decide from the list.
   String get facts {
+    final q = parked;
+    if (q != null) return [q.question, ?requestLine(q.request)].join(' · ');
     final c = card;
     if (c == null) {
       final ch = chat!;
@@ -118,11 +140,18 @@ class Decision {
   bool late(DateTime now) => now.difference(since) >= const Duration(hours: 1);
 }
 
-/// Everything that waits for a person: a handover first (a customer waits for a human), then the rest, oldest first.
-/// A conversation with a draft and a card shows both; a draft in a conversation the staff already handles is left out
-/// (the handover row covers it).
-List<Decision> decisionsOf({required List<BotCard> cards, required List<ChatSummary> chats, required DateTime now}) {
+/// Everything that waits for a person: a handover first (a customer waits for a human), then the parked questions (a
+/// customer waits for a human too, but the bot keeps booking), then the rest, each group oldest first. A conversation
+/// with a draft and a card shows both; a draft in a conversation the staff already handles is left out (the handover
+/// row covers it). A question stays its own row even in a handed-over conversation: it is answered on its own.
+List<Decision> decisionsOf({
+  required List<BotCard> cards,
+  required List<ChatSummary> chats,
+  List<ParkedQuestion> questions = const [],
+  required DateTime now,
+}) {
   final calls = <Decision>[];
+  final asked = <Decision>[for (final q in questions) if (q.waiting) Decision.parked(q)];
   final rest = <Decision>[for (final c in cards) Decision.card(c)];
   for (final ch in chats) {
     if (ch.status == ChatStatus.closed) continue;
@@ -133,7 +162,7 @@ List<Decision> decisionsOf({required List<BotCard> cards, required List<ChatSumm
     }
   }
   int oldest(Decision a, Decision b) => a.since.compareTo(b.since);
-  return [...calls..sort(oldest), ...rest..sort(oldest)];
+  return [...calls..sort(oldest), ...asked..sort(oldest), ...rest..sort(oldest)];
 }
 
 /// The decisions a search narrows to: by name, or for a conversation, by phone.

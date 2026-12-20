@@ -12,6 +12,7 @@ import '../features/chats/state/bot_draft_state.dart';
 import '../features/customers/state/customers_state.dart';
 import '../features/notifications/state/notifications_state.dart';
 import '../features/onboarding/state/setup_state.dart';
+import '../features/parked_questions/state/parked_questions_state.dart';
 import '../features/payments/state/payments_state.dart';
 import '../features/projects/state/projects_state.dart';
 import '../features/settings/state/settings_state.dart';
@@ -84,6 +85,7 @@ final Map<String, List<ProviderOrFamily>> _byEntity = {
   'booking_request': [botCardsProvider],
   'deposit': [botCardsProvider],
   'health_form': [botCardsProvider],
+  'parked_question': [parkedQuestionsProvider, conversationQuestionsProvider],
 };
 
 /// Everything a screen can show, for after a reconnect or when the app comes back to the front.

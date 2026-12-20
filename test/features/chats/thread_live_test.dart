@@ -48,6 +48,7 @@ Map<String, dynamic> _message(String id, String body, {String status = 'sent'}) 
   'whatsappMessageId': 'wamid.$id',
   'appointmentId': null,
   'clientId': null,
+  'answersParkedQuestion': null,
 };
 
 void main() {

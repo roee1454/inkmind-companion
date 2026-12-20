@@ -87,6 +87,79 @@ class MessageBubble extends StatelessWidget {
   }
 }
 
+/// A small line beside a message that says what happened to it, on the side of its bubble: "השאלה הועברה לצוות" under
+/// the customer's question, "תשובה לשאלה: …" above the staff answer. Quiet (caption size, secondary colour), one line.
+class MessageNote extends StatelessWidget {
+  const MessageNote({super.key, required this.text, required this.side, this.icon = AppIcons.helpCircle});
+
+  final String text;
+
+  /// Whose bubble it belongs to: the customer's start on the reading side, the studio's end on the other.
+  final MessageSender side;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Align(
+      alignment: side == MessageSender.client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 270),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xxs),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: Space.xs,
+            children: [
+              Icon(icon, size: 14, color: c.textTertiary),
+              Flexible(
+                child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Someone's words quoted where they are answered (a sheet): who wrote them, the words on a tinted block with a bar on
+/// the reading side, and a line of facts under it.
+class QuotedText extends StatelessWidget {
+  const QuotedText({super.key, required this.text, this.label, this.meta});
+
+  final String text;
+
+  /// Above the block: "דנה שאל/ה:".
+  final String? label;
+
+  /// Under the block: when, how often, the context.
+  final String? meta;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Space.xs,
+      children: [
+        if (label != null) Text(label!, style: AppText.labelMedium.copyWith(color: c.textSecondary)),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(Space.md),
+          decoration: BoxDecoration(
+            color: c.bgSubtle,
+            borderRadius: Radii.circular(Radii.md),
+            border: BorderDirectional(start: BorderSide(color: c.borderStrong, width: Strokes.thick)),
+          ),
+          child: Text(text, style: AppText.bodyMedium.copyWith(color: c.textPrimary)),
+        ),
+        if ((meta ?? '').isNotEmpty) Text(meta!, style: AppText.caption.copyWith(color: c.textTertiary)),
+      ],
+    );
+  }
+}
+
 /// "The customer is typing" bubble with three pulsing dots.
 class TypingIndicator extends StatefulWidget {
   const TypingIndicator({super.key, this.sender = MessageSender.client});
