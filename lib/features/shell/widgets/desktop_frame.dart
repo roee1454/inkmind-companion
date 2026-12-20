@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../onboarding/widgets/setup_strip.dart' show setupBadgeCountProvider;
 import '../../../app/app_router.dart';
 import '../../../core/auth/session.dart';
 import '../../../core/auth/session_controller.dart';
@@ -101,8 +102,10 @@ class _Frame extends ConsumerWidget {
     final avatarUrl = ref.watch(myAvatarUrlProvider).value;
     final unreadChats = ref.watch(unreadTotalProvider);
     final unreadNotifications = ref.watch(unreadNotificationsProvider);
+    final setupCount = ref.watch(setupBadgeCountProvider);
     int? countFor(Destination d) => switch (d.path) {
       Paths.chats when unreadChats > 0 => unreadChats,
+      Paths.settings => setupCount,
       Paths.notifications when unreadNotifications > 0 => unreadNotifications,
       _ => null,
     };

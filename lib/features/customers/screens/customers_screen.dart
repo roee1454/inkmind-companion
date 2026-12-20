@@ -11,7 +11,6 @@ import '../../../ui/ui.dart';
 import '../data/customer_models.dart';
 import '../logic/customer_format.dart';
 import '../modals/customer_modals.dart';
-import '../../onboarding/widgets/setup_banner.dart';
 import '../state/customers_state.dart';
 import '../widgets/customer_widgets.dart';
 import 'customer_card.dart';
@@ -224,7 +223,6 @@ class _ListPane extends ConsumerWidget {
           tabs: [for (final f in CustomerFilter.values) AppTabData(f.label)],
           search: TopBarSearch(hint: 'חיפוש לפי שם, טלפון או אימייל', controller: search, onChanged: onSearch),
           actions: [
-            const SetupChip(),
             AppIconButton(icon: Icons.swap_vert_rounded, onPressed: () => showCustomerSortSheet(context, ref), semanticLabel: 'מיון', badge: sort != CustomerSort.recent),
             AppIconButton(icon: AppIcons.plus, onPressed: onAdd, semanticLabel: 'לקוח חדש'),
           ],

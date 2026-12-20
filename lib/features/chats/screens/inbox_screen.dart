@@ -7,7 +7,7 @@ import '../../../core/live/live_stream.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../bot_cards/widgets/decisions_strip.dart';
-import '../../onboarding/widgets/setup_banner.dart';
+import '../../onboarding/widgets/setup_strip.dart';
 import '../modals/chat_modals.dart';
 import '../state/chats_state.dart';
 import '../widgets/chat_context_panel.dart';
@@ -197,7 +197,6 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               onChanged: ref.read(chatQueryProvider.notifier).set,
             ),
             actions: [
-              const SetupChip(),
               AppIconButton(
                 icon: AppIcons.plus,
                 onPressed: _newConversation,
@@ -205,6 +204,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               ),
             ],
           ),
+          // Under the bar, not in it: the setup is about the studio, not this page.
+          const StudioSetupStrip(),
           Expanded(child: UnderTopBar(child: body)),
         ],
       ),

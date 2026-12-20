@@ -12,11 +12,13 @@ const _groups = <(String?, List<String>)>[
   (null, [Paths.settings]),
 ];
 
-/// The sheet behind the "More" tab: every page that is not a tab, grouped, with the unread count on the notifications.
+/// The sheet behind the "More" tab: every page that is not a tab, grouped, with the unread count on the notifications and
+/// the setup steps left on the settings.
 Future<Destination?> showMoreSheet(
   BuildContext context, {
   Destination? selected,
   int unreadNotifications = 0,
+  int? setupCount,
 }) => showAppSheet<Destination>(
   context,
   body: Builder(
@@ -37,7 +39,12 @@ Future<Destination?> showMoreSheet(
                 _MoreRow(
                   destination: moreDestinations.firstWhere((d) => d.path == path),
                   selected: selected?.path == path,
-                  count: path == Paths.notifications && unreadNotifications > 0 ? unreadNotifications : null,
+                  count: switch (path) {
+                    Paths.notifications when unreadNotifications > 0 => unreadNotifications,
+                    // Steps left in the current setup stage.
+                    Paths.settings => setupCount,
+                    _ => null,
+                  },
                 ),
             ],
           ),

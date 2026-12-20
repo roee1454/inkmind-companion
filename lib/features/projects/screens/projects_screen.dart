@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../onboarding/widgets/setup_strip.dart';
 import '../../../core/routing/back_navigation.dart' show moreBack;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -259,6 +260,8 @@ class _ListPane extends ConsumerWidget {
               ? TopBarSearch(hint: tab == 0 ? 'חיפוש לפי פרויקט, לקוח או מקעקע' : 'חיפוש לפי שם או טלפון', controller: search, onChanged: (t) => ref.read(projectQueryProvider.notifier).set(t))
               : null,
         ),
+        // Under the bar, not in it: the setup is about the studio, not this page.
+        const StudioSetupStrip(),
         Expanded(child: UnderTopBar(child: body)),
       ],
     );

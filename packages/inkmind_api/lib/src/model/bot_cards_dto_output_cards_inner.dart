@@ -3,9 +3,9 @@
 //
 
 // ignore_for_file: unused_element
-import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_health_answers_inner.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_details.dart';
+import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_health_answers_inner.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'bot_cards_dto_output_cards_inner.g.dart';

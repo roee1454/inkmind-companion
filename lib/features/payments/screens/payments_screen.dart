@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
-import '../../onboarding/widgets/setup_banner.dart';
 import '../data/payment_models.dart';
 import '../modals/payment_modals.dart';
 import '../state/payments_state.dart';
@@ -175,7 +174,6 @@ class _ListPane extends ConsumerWidget {
           tabs: [AppTabData('חובות', count: state?.overview.debts.length), AppTabData('מקדמות', count: state?.overview.deposits.length)],
           search: TopBarSearch(hint: 'חיפוש לפי לקוח, פרויקט או אמן', controller: search, onChanged: (v) => ref.read(paymentsQueryProvider.notifier).set(v)),
           actions: [
-            const SetupChip(),
             AppIconButton(icon: AppIcons.sliders, onPressed: () => showMinAmountSheet(context), semanticLabel: 'סינון לפי סכום', badge: min != null),
           ],
         ),

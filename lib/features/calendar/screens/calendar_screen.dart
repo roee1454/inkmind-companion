@@ -7,7 +7,7 @@ import '../../../core/errors/app_error.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
-import '../../onboarding/widgets/setup_banner.dart';
+import '../../onboarding/widgets/setup_strip.dart';
 import '../data/calendar_models.dart';
 import '../logic/calendar_filter.dart';
 import '../logic/calendar_format.dart';
@@ -105,7 +105,6 @@ class CalendarScreen extends ConsumerWidget {
               AppTabData('יום'),
             ],
             actions: [
-              const SetupChip(),
               AppIconButton(
                 icon: AppIcons.filter,
                 badge: filtered,
@@ -133,6 +132,8 @@ class CalendarScreen extends ConsumerWidget {
               ),
             ],
           ),
+          // Under the bar, not in it: the setup is about the studio, not this page.
+          const StudioSetupStrip(),
           if (desktopWeek)
             Expanded(
               child: UnderTopBar(

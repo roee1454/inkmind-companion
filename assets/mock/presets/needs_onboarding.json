@@ -21,6 +21,7 @@
     "whatsappConfigured": false,
     "paymentInstructions": null,
     "faq": 0,
-    "closures": 0
+    "closures": 0,
+    "notifications": false
   }
 }

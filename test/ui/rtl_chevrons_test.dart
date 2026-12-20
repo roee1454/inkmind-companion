@@ -37,9 +37,9 @@ void main() {
     expect(drawnPointing(tester, find.byIcon(AppIcons.back)), 'right');
   });
 
-  testWidgets('a checklist step that opens something points left in Hebrew', (tester) async {
+  testWidgets('a setup strip that opens something points left in Hebrew', (tester) async {
     await tester.pumpWidget(
-      hebrew(ChecklistItem(icon: AppIcons.calendar, title: 'קביעת תור', description: 'הסשן הבא', onTap: () {})),
+      hebrew(SetupStrip(title: 'הבוט עוד לא קובע תורים', detail: 'חסר בהגדרות: יומן גוגל', onTap: () {})),
     );
     expect(drawnPointing(tester, find.byIcon(AppIcons.forward)), 'left');
   });

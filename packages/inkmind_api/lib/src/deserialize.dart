@@ -32,8 +32,6 @@ import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_health_an
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart';
 import 'package:inkmind_api/src/model/bot_level_override_dto.dart';
 import 'package:inkmind_api/src/model/bot_level_override_dto_output.dart';
-import 'package:inkmind_api/src/model/checklist_dto_output.dart';
-import 'package:inkmind_api/src/model/checklist_dto_output_items_value.dart';
 import 'package:inkmind_api/src/model/close_session_dto.dart';
 import 'package:inkmind_api/src/model/close_session_dto_payments_inner.dart';
 import 'package:inkmind_api/src/model/closure_dto_output.dart';
@@ -143,6 +141,8 @@ import 'package:inkmind_api/src/model/session_dto_output.dart';
 import 'package:inkmind_api/src/model/session_dto_output_staff.dart';
 import 'package:inkmind_api/src/model/session_staff_dto_output.dart';
 import 'package:inkmind_api/src/model/set_media_category_dto.dart';
+import 'package:inkmind_api/src/model/setup_dto_output.dart';
+import 'package:inkmind_api/src/model/setup_dto_output_steps_inner.dart';
 import 'package:inkmind_api/src/model/staff_dto_output.dart';
 import 'package:inkmind_api/src/model/start_with_template_dto.dart';
 import 'package:inkmind_api/src/model/start_with_template_result_dto_output.dart';
@@ -263,10 +263,6 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return BotLevelOverrideDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotLevelOverrideDtoOutput':
           return BotLevelOverrideDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'ChecklistDtoOutput':
-          return ChecklistDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
-        case 'ChecklistDtoOutputItemsValue':
-          return ChecklistDtoOutputItemsValue.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CloseSessionDto':
           return CloseSessionDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CloseSessionDtoPaymentsInner':
@@ -485,6 +481,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SessionStaffDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SetMediaCategoryDto':
           return SetMediaCategoryDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SetupDtoOutput':
+          return SetupDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SetupDtoOutputStepsInner':
+          return SetupDtoOutputStepsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StaffDtoOutput':
           return StaffDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StartWithTemplateDto':

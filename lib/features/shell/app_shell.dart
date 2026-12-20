@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../onboarding/state/setup_state.dart' show visibleSetupProvider;
+import '../onboarding/widgets/setup_strip.dart' show setupBadgeCountProvider;
 import '../../theme/app_theme.dart';
 import '../../ui/ui.dart';
 import '../chats/state/chats_state.dart';
@@ -27,6 +29,14 @@ class AppShell extends ConsumerWidget {
     final current = destinationFor(location);
     final unread = ref.watch(unreadTotalProvider);
     final unreadNotifications = ref.watch(unreadNotificationsProvider);
+    final setupCount = ref.watch(setupBadgeCountProvider);
+    // Said once, the moment stage 1 is finished: from here the bot books on its own.
+    ref.listen(visibleSetupProvider.select((s) => s?.botReady), (before, now) {
+      if (before == false && now == true) {
+        AppToast.show(context, 'הבוט מוכן לקבוע תורים. השלב הבא בהגדרות: שהבוט יענה טוב יותר', duration: const Duration(seconds: 6));
+      }
+    });
+    final moreCount = unreadNotifications + (setupCount ?? 0);
     final content = DeviceApisSync(child: PwaInstallGate(child: NotificationPermissionGate(child: BiometricOfferGate(child: Builder(
       builder: (context) {
         // On a computer the side navigation is drawn around the whole app by [DesktopFrame]. Decided by the window, as
@@ -39,11 +49,11 @@ class AppShell extends ConsumerWidget {
           bottomNavigationBar: current != null && !current.tab ? null : AppBottomNav(
             items: [
               for (final d in tabDestinations) AppNavItem(icon: d.icon, label: d.label, count: d.path == Paths.chats && unread > 0 ? unread : null),
-              AppNavItem(icon: AppIcons.more, label: 'עוד', count: unreadNotifications > 0 ? unreadNotifications : null),
+              AppNavItem(icon: AppIcons.more, label: 'עוד', count: moreCount > 0 ? moreCount : null),
             ],
             // The last branch holds every page under "More".
             index: navigationShell.currentIndex,
-            onChanged: (i) => i < tabDestinations.length ? context.go(tabDestinations[i].path) : _openMore(context, unreadNotifications),
+            onChanged: (i) => i < tabDestinations.length ? context.go(tabDestinations[i].path) : _openMore(context, unreadNotifications, setupCount),
           ),
         );
       },
@@ -61,8 +71,8 @@ class AppShell extends ConsumerWidget {
     );
   }
 
-  Future<void> _openMore(BuildContext context, int unreadNotifications) async {
-    final picked = await showMoreSheet(context, selected: destinationFor(location), unreadNotifications: unreadNotifications);
+  Future<void> _openMore(BuildContext context, int unreadNotifications, int? setupCount) async {
+    final picked = await showMoreSheet(context, selected: destinationFor(location), unreadNotifications: unreadNotifications, setupCount: setupCount);
     if (picked != null && context.mounted) context.go(picked.path);
   }
 }

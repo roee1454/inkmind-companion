@@ -11,7 +11,7 @@ import '../features/calendar/state/calendar_state.dart';
 import '../features/chats/state/bot_draft_state.dart';
 import '../features/customers/state/customers_state.dart';
 import '../features/notifications/state/notifications_state.dart';
-import '../features/onboarding/state/setup_checklist_state.dart';
+import '../features/onboarding/state/setup_state.dart';
 import '../features/payments/state/payments_state.dart';
 import '../features/projects/state/projects_state.dart';
 import '../features/settings/state/settings_state.dart';
@@ -26,7 +26,7 @@ final Map<String, List<ProviderOrFamily>> _byEntity = {
     projectBoardProvider,
     projectDetailProvider,
     customerOverviewProvider,
-    setupChecklistProvider,
+    setupProvider,
   ],
   'customer': [
     customerListProvider,
@@ -51,7 +51,7 @@ final Map<String, List<ProviderOrFamily>> _byEntity = {
   'staff': [
     teamListProvider,
     calendarConnectionsProvider,
-    setupChecklistProvider,
+    setupProvider,
   ],
   'settings': [
     studioProvider,
@@ -59,27 +59,27 @@ final Map<String, List<ProviderOrFamily>> _byEntity = {
     projectPolicyProvider,
     customerBotProvider,
     whatsappProvider,
-    setupChecklistProvider,
+    setupProvider,
   ],
   'closure': [
     closuresProvider,
     calendarDataProvider,
     holidaysProvider,
-    setupChecklistProvider,
+    setupProvider,
   ],
   'time_block': [calendarDataProvider],
-  'faq': [faqProvider, setupChecklistProvider],
+  'faq': [faqProvider, setupProvider],
   'google_credential': [
     calendarConnectionsProvider,
     calendarDataProvider,
-    setupChecklistProvider,
+    setupProvider,
   ],
   'waitlist_entry': [
     calendarDataProvider,
     projectBoardProvider,
     waitlistProvider,
   ],
-  'conversation': [setupChecklistProvider],
+  'conversation': [setupProvider],
   'bot_turn': [botDraftProvider],
   'booking_request': [botCardsProvider],
   'deposit': [botCardsProvider],

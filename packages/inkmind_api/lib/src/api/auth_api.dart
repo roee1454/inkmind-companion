@@ -600,7 +600,7 @@ _responseData = rawData == null ? null : deserialize<SessionDtoOutput, SessionDt
   }
 
   /// Begin a Google sign-in
-  /// Returns the consent page to open. Google comes back to the API, which sends the browser to the web app’s &#x60;/auth/google&#x60; page (or &#x60;inkmind-auth://google&#x60; for &#x60;returnTo: app&#x60;) with a one-time &#x60;code&#x60;, or an &#x60;error&#x60;: &#x60;cancelled&#x60;, &#x60;not_invited&#x60;, &#x60;not_set_up&#x60;, &#x60;invite_expired&#x60;, &#x60;account_inactive&#x60;, &#x60;google_account_mismatch&#x60;, &#x60;email_not_verified&#x60;, &#x60;invalid_state&#x60;, &#x60;google_error&#x60;.
+  /// Returns the consent page to open. Google comes back to the API, which sends the browser to the web app’s &#x60;/auth/google&#x60; page (or &#x60;inkmind-auth://google&#x60; for &#x60;returnTo: app&#x60;, or &#x60;/v1/oauth/authorize/return&#x60; on the API for &#x60;returnTo: oauth&#x60;) with a one-time &#x60;code&#x60;, or an &#x60;error&#x60;: &#x60;cancelled&#x60;, &#x60;not_invited&#x60;, &#x60;not_set_up&#x60;, &#x60;invite_expired&#x60;, &#x60;account_inactive&#x60;, &#x60;google_account_mismatch&#x60;, &#x60;email_not_verified&#x60;, &#x60;invalid_state&#x60;, &#x60;google_error&#x60;.
   ///
   /// Parameters:
   /// * [googleStartDto] 

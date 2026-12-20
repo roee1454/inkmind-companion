@@ -160,8 +160,6 @@ enum ProblemDetailsDtoCodeEnum {
 accessTokenNotFound(r'access_token_not_found'),
 @JsonValue(r'account_inactive')
 accountInactive(r'account_inactive'),
-@JsonValue(r'already_bootstrapped')
-alreadyBootstrapped(r'already_bootstrapped'),
 @JsonValue(r'appointment_not_found')
 appointmentNotFound(r'appointment_not_found'),
 @JsonValue(r'attachment_too_large')
@@ -256,6 +254,10 @@ messageNotFound(r'message_not_found'),
 notificationNotFound(r'notification_not_found'),
 @JsonValue(r'onboarding_incomplete')
 onboardingIncomplete(r'onboarding_incomplete'),
+@JsonValue(r'setup_step_required')
+setupStepRequired(r'setup_step_required'),
+@JsonValue(r'setup_not_ready')
+setupNotReady(r'setup_not_ready'),
 @JsonValue(r'phone_taken')
 phoneTaken(r'phone_taken'),
 @JsonValue(r'project_already_completed')

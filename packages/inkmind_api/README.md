@@ -151,11 +151,11 @@ Class | Method | HTTP request | Description
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsControllerRemoveMany**](doc/NotificationsApi.md#notificationscontrollerremovemany) | **POST** /v1/notifications/delete | Delete: some by id, all of one kind, or everything (&#x60;{\&quot;all\&quot;: true}&#x60;). Exactly one selector is required.
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsControllerRemoveOne**](doc/NotificationsApi.md#notificationscontrollerremoveone) | **DELETE** /v1/notifications/{id} | 
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsControllerUnreadCount**](doc/NotificationsApi.md#notificationscontrollerunreadcount) | **GET** /v1/notifications/unread-count | 
-[*OnboardingApi*](doc/OnboardingApi.md) | [**onboardingControllerChecklist**](doc/OnboardingApi.md#onboardingcontrollerchecklist) | **GET** /v1/onboarding/checklist | 
 [*OnboardingApi*](doc/OnboardingApi.md) | [**onboardingControllerComplete**](doc/OnboardingApi.md#onboardingcontrollercomplete) | **POST** /v1/onboarding/complete | 
-[*OnboardingApi*](doc/OnboardingApi.md) | [**onboardingControllerDismissCard**](doc/OnboardingApi.md#onboardingcontrollerdismisscard) | **POST** /v1/onboarding/checklist/dismiss | 
-[*OnboardingApi*](doc/OnboardingApi.md) | [**onboardingControllerDismissItem**](doc/OnboardingApi.md#onboardingcontrollerdismissitem) | **POST** /v1/onboarding/checklist/items/{itemId}/dismiss | 
 [*OnboardingApi*](doc/OnboardingApi.md) | [**onboardingControllerGaps**](doc/OnboardingApi.md#onboardingcontrollergaps) | **GET** /v1/onboarding/gaps | 
+[*OnboardingApi*](doc/OnboardingApi.md) | [**onboardingControllerHide**](doc/OnboardingApi.md#onboardingcontrollerhide) | **POST** /v1/onboarding/setup/hide | 
+[*OnboardingApi*](doc/OnboardingApi.md) | [**onboardingControllerSetup**](doc/OnboardingApi.md#onboardingcontrollersetup) | **GET** /v1/onboarding/setup | 
+[*OnboardingApi*](doc/OnboardingApi.md) | [**onboardingControllerSkip**](doc/OnboardingApi.md#onboardingcontrollerskip) | **POST** /v1/onboarding/setup/steps/{stepId}/skip | 
 [*PaymentsApi*](doc/PaymentsApi.md) | [**paymentsControllerCloseSession**](doc/PaymentsApi.md#paymentscontrollerclosesession) | **POST** /v1/appointments/{id}/close-session | Close a tattoo session: final price (or no charge) and the payments taken, in one step
 [*PaymentsApi*](doc/PaymentsApi.md) | [**paymentsControllerFinance**](doc/PaymentsApi.md#paymentscontrollerfinance) | **GET** /v1/projects/{id}/finance | A project&#39;s appointments, payments and balance
 [*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerAttach**](doc/ProjectsApi.md#projectscontrollerattach) | **PUT** /v1/projects/{id}/appointments/{appointmentId} | File an appointment under this project (it must be the customer&#39;s)
@@ -231,11 +231,10 @@ Class | Method | HTTP request | Description
  - [BotCardsDtoOutput](doc/BotCardsDtoOutput.md)
  - [BotCardsDtoOutputCardsInner](doc/BotCardsDtoOutputCardsInner.md)
  - [BotCardsDtoOutputCardsInnerDetails](doc/BotCardsDtoOutputCardsInnerDetails.md)
+ - [BotCardsDtoOutputCardsInnerHealthAnswersInner](doc/BotCardsDtoOutputCardsInnerHealthAnswersInner.md)
  - [BotCardsDtoOutputCardsInnerReferenceImagesInner](doc/BotCardsDtoOutputCardsInnerReferenceImagesInner.md)
  - [BotLevelOverrideDto](doc/BotLevelOverrideDto.md)
  - [BotLevelOverrideDtoOutput](doc/BotLevelOverrideDtoOutput.md)
- - [ChecklistDtoOutput](doc/ChecklistDtoOutput.md)
- - [ChecklistDtoOutputItemsValue](doc/ChecklistDtoOutputItemsValue.md)
  - [CloseSessionDto](doc/CloseSessionDto.md)
  - [CloseSessionDtoPaymentsInner](doc/CloseSessionDtoPaymentsInner.md)
  - [ClosureDtoOutput](doc/ClosureDtoOutput.md)
@@ -345,6 +344,8 @@ Class | Method | HTTP request | Description
  - [SessionDtoOutputStaff](doc/SessionDtoOutputStaff.md)
  - [SessionStaffDtoOutput](doc/SessionStaffDtoOutput.md)
  - [SetMediaCategoryDto](doc/SetMediaCategoryDto.md)
+ - [SetupDtoOutput](doc/SetupDtoOutput.md)
+ - [SetupDtoOutputStepsInner](doc/SetupDtoOutputStepsInner.md)
  - [StaffDtoOutput](doc/StaffDtoOutput.md)
  - [StartWithTemplateDto](doc/StartWithTemplateDto.md)
  - [StartWithTemplateResultDtoOutput](doc/StartWithTemplateResultDtoOutput.md)

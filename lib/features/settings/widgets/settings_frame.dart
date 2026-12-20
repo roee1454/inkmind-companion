@@ -1,11 +1,13 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
 import '../../../core/routing/back_navigation.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../onboarding/widgets/setup_card.dart' show SetupPageContext;
 import '../settings_paths.dart';
 import 'settings_workspace.dart';
 
@@ -45,6 +47,15 @@ class SettingsPageFrame extends StatelessWidget {
   /// A strip above the header row (offline).
   final Widget? notice;
 
+  /// The page's address, when it was opened through the router (not in a bare widget test).
+  static String? _path(BuildContext context) {
+    try {
+      return GoRouterState.of(context).uri.path;
+    } catch (_) {
+      return null;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -64,6 +75,15 @@ class SettingsPageFrame extends StatelessWidget {
             onChanged: (_) {},
             actions: actions,
           ),
+          // Which setup stage this page belongs to, while a step it sets is still open.
+          if (_path(context) case final path?)
+            Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxWidth),
+                child: SetupPageContext(path: path),
+              ),
+            ),
           Expanded(
             child: Align(
               alignment: Alignment.topCenter,
@@ -369,9 +389,13 @@ class SettingsNavRow extends StatelessWidget {
     this.status,
     this.onTap,
     this.selected = false,
+    this.subtitleMaxLines = 1,
   });
 
   final IconData? icon;
+
+  /// Lines the subtitle may take, as for [AppListRow].
+  final int subtitleMaxLines;
 
   /// The page this row opens is the one beside the list.
   final bool selected;
@@ -395,6 +419,7 @@ class SettingsNavRow extends StatelessWidget {
     return AppListRow(
       title: title,
       subtitle: subtitle,
+      subtitleMaxLines: subtitleMaxLines,
       showDivider: false,
       selected: selected,
       onTap: onTap,
