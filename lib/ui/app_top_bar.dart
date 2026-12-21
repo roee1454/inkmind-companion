@@ -1,12 +1,15 @@
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
 import 'app_button.dart' show AppIconButton;
+import 'app_glyph.dart';
 import 'app_icons.dart';
 import 'app_menu.dart';
 import 'app_tabs.dart' show AppTabData, TabToneDot;
 import 'app_text_field.dart' show AppSearchField;
+import 'motion/ink_line.dart';
 import 'motion/scrubbable_nav_wrapper.dart';
 import 'pressable.dart';
 
@@ -26,6 +29,10 @@ class TopBarSearch {
 /// It is built to grow: any number of [actions] can follow the name, [search] adds the search icon and its field under the
 /// row (above the tabs), and [below] opens any other region under the tabs.
 /// The notice bar for a state of the whole screen (offline) sits above the row.
+///
+/// The bar's lower edge is a line of ink ([InkLinePainter]). The ink gathers under the chosen filter, where it is the
+/// filters' indicator and follows the finger; on a bar without filters it gathers under the screen's name. A drip
+/// hangs from the gathered ink over the page: it is drawn in the overlay, because the page is painted after the bar.
 class AppTopBar extends StatefulWidget {
   const AppTopBar({
     super.key,
@@ -76,12 +83,35 @@ class AppTopBar extends StatefulWidget {
 
   static const double height = 52;
 
+  /// The filters' row.
+  static const double tabsHeight = 44;
+
   @override
   State<AppTopBar> createState() => _AppTopBarState();
 }
 
 class _AppTopBarState extends State<AppTopBar> {
   late bool _searchOpen = widget.search?.controller.text.isNotEmpty ?? false;
+
+  // The drips under the gathered ink hang below the bar, in the overlay. They follow the row the ink gathers in.
+  final _row = LayerLink();
+  final _gather = ValueNotifier<InkGather>((centre: 0, width: 0, drip: 0));
+
+  /// How wide the ink gathers under the screen's name, and how far its middle is from the bar's start edge.
+  static const double _nameGather = 70;
+  static const double _nameAt = 40;
+  static const double _nameAtAfterBack = 84;
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _gather.dispose();
+    super.dispose();
+  }
 
   void _toggleSearch() {
     final s = widget.search!;
@@ -101,11 +131,29 @@ class _AppTopBarState extends State<AppTopBar> {
     final useMenu = titled && widget.tabs.length > AppTopBar.maxTabs;
     final heading = titled ? widget.title! : widget.tabs.first.label;
     final showTabs = multi && !useMenu;
+    final ink = c.textBrand;
+    final splash = AppGlyphIcon.splashFor(ink);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final routeShown = ModalRoute.of(context)?.animation ?? kAlwaysCompleteAnimation;
+    // Without filters the ink gathers under the screen's name, which stands at the bar's start edge.
+    final nameAt = widget.onBack != null ? _nameAtAfterBack : _nameAt;
+    if (!showTabs) _gather.value = (centre: rtl ? -nameAt : nameAt, width: _nameGather, drip: 1);
+    Widget nameRow(Widget row) => showTabs
+        ? row
+        : CompositedTransformTarget(
+            link: _row,
+            child: LayoutBuilder(
+              builder: (context, box) => CustomPaint(
+                foregroundPainter: InkGatherPainter(ink: ink, centre: rtl ? box.maxWidth - nameAt : nameAt, width: _nameGather),
+                child: row,
+              ),
+            ),
+          );
     Widget bar = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         ?widget.notice,
-        SizedBox(
+        nameRow(SizedBox(
           height: AppTopBar.height,
           child: Row(
             children: [
@@ -152,7 +200,7 @@ class _AppTopBarState extends State<AppTopBar> {
               const SizedBox(width: Space.xs),
             ],
           ),
-        ),
+        )),
         AnimatedSize(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
@@ -174,10 +222,18 @@ class _AppTopBarState extends State<AppTopBar> {
               itemCount: widget.tabs.length,
               selectedIndex: widget.index,
               onSelected: widget.onChanged,
-              indicatorHeight: 3,
-              indicatorTop: 41,
+              indicatorHeight: InkLine.band,
+              indicatorTop: AppTopBar.tabsHeight - InkLine.band,
               lift: false,
-              indicator: ColoredBox(color: c.actionPrimary),
+              // The gathered ink is drawn across the row, on the bar's line; its drips hang below the row.
+              trackBuilder: (context, centre, width, rest) {
+                final gather = (centre: centre, width: width * 0.78, drip: InkLine.dripFor(width, rest));
+                _gather.value = gather;
+                return CompositedTransformTarget(
+                  link: _row,
+                  child: CustomPaint(painter: InkGatherPainter(ink: ink, centre: gather.centre, width: gather.width)),
+                );
+              },
               builder: (context, current) => Row(
                 children: [
                   for (var i = 0; i < widget.tabs.length; i++)
@@ -189,6 +245,18 @@ class _AppTopBarState extends State<AppTopBar> {
             ),
           ),
         ?widget.below,
+        // The drips' place in the overlay. It stands on its own, with no child of the bar inside it: an overlay portal is
+        // a place of its own for screen readers, and one around the row would merge the back button with the name.
+        if (Overlay.maybeOf(context) != null)
+          _InkDripsPortal(
+            link: _row,
+            gather: _gather,
+            ink: ink,
+            splash: splash,
+            // With filters the gathered ink is measured from the row's left edge; under the name, from the bar's start.
+            anchor: showTabs || !rtl ? Alignment.bottomLeft : Alignment.bottomRight,
+            shown: routeShown,
+          ),
       ],
     );
     if (widget.maxWidth != null) {
@@ -199,12 +267,12 @@ class _AppTopBarState extends State<AppTopBar> {
         ),
       );
     }
-    Widget surface = DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        border: Border(bottom: BorderSide(color: c.borderDefault)),
+    Widget surface = ColoredBox(
+      color: c.bgSurface,
+      child: CustomPaint(
+        foregroundPainter: InkLinePainter(ink: ink, splash: splash),
+        child: SafeArea(bottom: false, child: bar),
       ),
-      child: SafeArea(bottom: false, child: bar),
     );
     final onBack = widget.onBack;
     if (onBack != null) {
@@ -268,7 +336,7 @@ class _Tab extends StatelessWidget {
       semanticLabel: data.label,
       motion: PressMotion.none,
       builder: (_, _) => Container(
-        height: 44,
+        height: AppTopBar.tabsHeight,
         alignment: Alignment.center,
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -321,4 +389,68 @@ class UnderTopBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MediaQuery.removePadding(context: context, removeTop: true, child: child);
+}
+
+/// The place of a bar's drips in the overlay, above the page: they follow [link] (the bar's lower edge) from there.
+///
+/// It keeps its own controller, so the portal and its controller always come and go together: the bar's children change
+/// (filters, a row below), and a portal made anew beside a controller that outlived the last one loses hold of it.
+class _InkDripsPortal extends StatefulWidget {
+  const _InkDripsPortal({
+    required this.link,
+    required this.gather,
+    required this.ink,
+    required this.splash,
+    required this.anchor,
+    required this.shown,
+  });
+
+  final LayerLink link;
+  final ValueListenable<InkGather> gather;
+  final Color ink;
+  final Color splash;
+  final Alignment anchor;
+  final Animation<double> shown;
+
+  @override
+  State<_InkDripsPortal> createState() => _InkDripsPortalState();
+}
+
+class _InkDripsPortalState extends State<_InkDripsPortal> {
+  final _portal = OverlayPortalController();
+
+  @override
+  void initState() {
+    super.initState();
+    _portal.show();
+  }
+
+  @override
+  Widget build(BuildContext context) => OverlayPortal(
+    controller: _portal,
+    overlayChildBuilder: (_) => Positioned(
+      left: 0,
+      top: 0,
+      child: ExcludeSemantics(
+        child: IgnorePointer(
+          child: CompositedTransformFollower(
+            link: widget.link,
+            showWhenUnlinked: false,
+            targetAnchor: widget.anchor,
+            // The page's own way in and out (a fade, a slide) carries the bar; the drips fade with it.
+            child: FadeTransition(
+              opacity: widget.shown,
+              child: CustomPaint(
+                size: const Size.square(1),
+                painter: InkLineDripsPainter(ink: widget.ink, splash: widget.splash, gather: widget.gather),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+    // Nothing of the bar goes inside: an overlay portal is a place of its own for screen readers, and one around the
+    // row would merge the back button with the name.
+    child: const SizedBox.shrink(),
+  );
 }
