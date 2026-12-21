@@ -224,7 +224,7 @@ class _ClosedHeader extends StatelessWidget {
             shape: BoxShape.circle,
             color: c.bgSuccessSubtle,
           ),
-          child: Icon(AppIcons.check, color: c.textSuccess),
+          child: AppGlyphIcon(AppIcons.check, color: c.textSuccess),
         ),
         const SizedBox(width: Space.md),
         Expanded(

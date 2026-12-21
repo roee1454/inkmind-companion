@@ -2,17 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
-import 'app_glyph.dart';
 import 'motion/scrubbable_nav_wrapper.dart';
+import 'app_glyph.dart';
 import 'pressable.dart';
 
 class AppNavItem {
-  const AppNavItem({required this.icon, this.glyph, required this.label, this.count, this.dot = false});
+  const AppNavItem({required this.icon, required this.label, this.count, this.dot = false});
 
-  final IconData icon;
-
-  /// The hand-drawn icon; replaces [icon] when set.
-  final AppGlyph? glyph;
+  final AppGlyph icon;
   final String label;
   final int? count;
   final bool dot;
@@ -96,7 +93,7 @@ class _NavButton extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               // The pill behind the icon is the bar's shared indicator.
-              SizedBox(width: 64, height: 32, child: navIcon(icon: item.icon, glyph: item.glyph, color: color)),
+              SizedBox(width: 64, height: 32, child: AppGlyphIcon(item.icon, color: color)),
               if (item.count != null)
                 PositionedDirectional(top: -2, end: 8, child: CountBadge(item.count!))
               else if (item.dot)

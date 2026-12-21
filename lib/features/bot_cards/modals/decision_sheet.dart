@@ -282,7 +282,7 @@ class _Receipt extends ConsumerWidget {
         clipBehavior: Clip.antiAlias,
         child: web
             ? AppImage(url: u, fit: BoxFit.contain, semanticLabel: 'אישור תשלום')
-            : Center(child: Icon(AppIcons.fileText, size: 48, color: c.iconSecondary)),
+            : Center(child: AppGlyphIcon(AppIcons.fileText, size: 48, color: c.iconSecondary)),
       ),
     );
   }

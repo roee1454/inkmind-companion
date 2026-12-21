@@ -8,6 +8,7 @@ import 'app_icons.dart';
 import 'app_feedback.dart';
 import 'app_overlays.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
 
 /// One action in a menu or action sheet.
 class AppMenuEntry {
@@ -21,7 +22,7 @@ class AppMenuEntry {
 
   final String label;
   final VoidCallback onSelected;
-  final IconData? icon;
+  final AppGlyph? icon;
 
   /// Destructive action: red, and set apart by a divider.
   final bool danger;
@@ -65,7 +66,7 @@ class AppMenuItem extends StatelessWidget {
         child: Row(
           children: [
             if (entry.icon != null) ...[
-              Icon(entry.icon, color: color),
+              AppGlyphIcon(entry.icon!, color: color),
               const SizedBox(width: Space.md),
             ],
             Expanded(
@@ -304,14 +305,14 @@ class _ActionRow extends StatelessWidget {
                   color: entry.danger ? c.bgDangerSubtle : c.bgSubtle,
                   borderRadius: Radii.circular(Radii.md),
                 ),
-                child: Icon(entry.icon, size: 22, color: entry.danger || !entry.enabled ? color : c.iconPrimary),
+                child: AppGlyphIcon(entry.icon!, size: 22, color: entry.danger || !entry.enabled ? color : c.iconPrimary),
               ),
               const SizedBox(width: Space.md),
             ],
             Expanded(
               child: Text(entry.label, style: AppText.bodyMedium.copyWith(color: color)),
             ),
-            if (!entry.danger) Icon(AppIcons.forward, size: 20, color: c.iconSecondary),
+            if (!entry.danger) AppGlyphIcon(AppIcons.forward, size: 20, color: c.iconSecondary),
           ],
         ),
       ),
@@ -352,7 +353,7 @@ class AppMenuPill extends StatelessWidget {
                 child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: desktop ? c.textPrimary : c.textBrand)),
               ),
               const SizedBox(width: 2),
-              Icon(AppIcons.chevronDown, size: 18, color: desktop ? c.iconSecondary : c.textBrand),
+              AppGlyphIcon(AppIcons.chevronDown, size: 18, color: desktop ? c.iconSecondary : c.textBrand),
             ],
           ),
         ),

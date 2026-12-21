@@ -121,7 +121,7 @@ class BiometricOfferBody extends StatelessWidget {
             height: 88,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-            child: Icon(AppIcons.fingerprint, size: 44, color: c.textBrand),
+            child: AppGlyphIcon(AppIcons.fingerprint, size: 44, color: c.textBrand),
           ),
         ),
         const SizedBox(height: Space.lg),
@@ -141,7 +141,7 @@ class BiometricOfferBody extends StatelessWidget {
 class _Reason extends StatelessWidget {
   const _Reason({required this.icon, required this.text});
 
-  final IconData icon;
+  final AppGlyph icon;
   final String text;
 
   @override
@@ -162,7 +162,7 @@ class _Reason extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-              child: Icon(icon, color: c.textBrand),
+              child: AppGlyphIcon(icon, color: c.textBrand),
             ),
             const SizedBox(width: Space.md),
             Expanded(child: Text(text, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),

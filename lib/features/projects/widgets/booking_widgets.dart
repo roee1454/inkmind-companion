@@ -50,7 +50,7 @@ class NextStepCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(warning ? AppIcons.clock : AppIcons.sparkle, color: tone),
+            AppGlyphIcon(warning ? AppIcons.clock : AppIcons.sparkle, color: tone),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(
@@ -68,7 +68,7 @@ class NextStepCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (onTap != null) Icon(AppIcons.forward, color: tone),
+            if (onTap != null) AppGlyphIcon(AppIcons.forward, color: tone),
           ],
         ),
       ),
@@ -235,7 +235,7 @@ class _ChooserState extends ConsumerState<SessionSlotChooser> {
         const SizedBox(height: Space.lg),
         Row(
           children: [
-            Icon(AppIcons.clock, size: Sizes.iconSm, color: c.iconSecondary),
+            AppGlyphIcon(AppIcons.clock, size: Sizes.iconSm, color: c.iconSecondary),
             const SizedBox(width: Space.sm),
             Expanded(
               child: Text(

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
 
 enum AppButtonStyle { primary, secondary, tertiary, inverse, danger }
 
@@ -24,7 +25,7 @@ class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final AppButtonStyle style;
   final AppButtonSize size;
-  final IconData? icon;
+  final AppGlyph? icon;
   final bool loading;
 
   /// Fill the available width (sheet and dialog footers).
@@ -71,7 +72,7 @@ class AppButton extends StatelessWidget {
                 ),
                 const SizedBox(width: Space.sm),
               ] else if (icon != null) ...[
-                Icon(icon, size: Sizes.iconMd, color: fg),
+                AppGlyphIcon(icon!, size: Sizes.iconMd, color: fg),
                 const SizedBox(width: Space.sm),
               ],
               Flexible(
@@ -132,7 +133,7 @@ class AppIconButton extends StatelessWidget {
     this.badge = false,
   });
 
-  final IconData icon;
+  final AppGlyph icon;
   final VoidCallback? onPressed;
   final String semanticLabel;
   final bool badge;
@@ -160,7 +161,7 @@ class AppIconButton extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Icon(
+              AppGlyphIcon(
                 icon,
                 color: onPressed == null ? c.iconDisabled : c.iconPrimary,
               ),

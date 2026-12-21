@@ -8,10 +8,11 @@ import 'app_icons.dart';
 import 'app_usage.dart' show DataColors, UsageTone;
 import 'motion/tactile_toast_wrapper.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
 
 enum FeedbackTone { neutral, info, success, warning, danger }
 
-IconData _toneIcon(FeedbackTone tone) => switch (tone) {
+AppGlyph _toneIcon(FeedbackTone tone) => switch (tone) {
   FeedbackTone.success => AppIcons.check,
   FeedbackTone.danger => AppIcons.alertCircle,
   FeedbackTone.warning => AppIcons.alertCircle,
@@ -151,7 +152,7 @@ class _ToastViewState extends State<_ToastView> {
                   ),
                   child: Row(
                     children: [
-                      Icon(_toneIcon(widget.tone), color: c.textOnPrimary),
+                      AppGlyphIcon(_toneIcon(widget.tone), color: c.textOnPrimary),
                       const SizedBox(width: Space.md),
                       Expanded(
                         child: Text(widget.message, style: AppText.bodyMedium.copyWith(color: c.textOnPrimary)),
@@ -214,7 +215,7 @@ class AppBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(_toneIcon(tone), color: icon),
+          AppGlyphIcon(_toneIcon(tone), color: icon),
           const SizedBox(width: Space.md),
           Expanded(
             child: Padding(
@@ -242,7 +243,7 @@ class AppEmptyState extends StatelessWidget {
     this.onAction,
   });
 
-  final IconData icon;
+  final AppGlyph icon;
   final String title;
   final String description;
   final String? actionLabel;
@@ -260,7 +261,7 @@ class AppEmptyState extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-            child: Icon(icon, size: 32, color: c.textBrand),
+            child: AppGlyphIcon(icon, size: 32, color: c.textBrand),
           ),
           const SizedBox(height: Space.md),
           Text(title, textAlign: TextAlign.center, style: AppText.titleSmall.copyWith(color: c.textPrimary)),

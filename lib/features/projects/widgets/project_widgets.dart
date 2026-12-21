@@ -198,7 +198,7 @@ class _Stage extends StatelessWidget {
 /// A small icon and a short text, for the one line of a card that needs attention.
 class _Meta extends StatelessWidget {
   const _Meta(this.icon, this.text, this.color);
-  final IconData icon;
+  final AppGlyph icon;
   final String text;
   final Color color;
 
@@ -206,7 +206,7 @@ class _Meta extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, size: Sizes.iconSm, color: color),
+      AppGlyphIcon(icon, size: Sizes.iconSm, color: color),
       const SizedBox(width: Space.xs),
       Flexible(
         child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelSmall.copyWith(color: color)),
@@ -376,7 +376,7 @@ class ApptTile extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(color: waiting ? c.bgWarningSubtle : c.bgSubtle, shape: BoxShape.circle),
-                  child: Icon(AppIcons.calendar, size: 20, color: waiting ? c.textWarning : c.iconSecondary),
+                  child: AppGlyphIcon(AppIcons.calendar, size: 20, color: waiting ? c.textWarning : c.iconSecondary),
                 ),
                 const SizedBox(width: Space.md),
                 Expanded(
@@ -407,7 +407,7 @@ class OptionTile extends StatelessWidget {
   const OptionTile({super.key, required this.title, required this.selected, required this.onTap, this.subtitle, this.leading});
   final String title;
   final String? subtitle;
-  final IconData? leading;
+  final AppGlyph? leading;
   final bool selected;
   final VoidCallback? onTap;
 
@@ -430,7 +430,7 @@ class OptionTile extends StatelessWidget {
           ),
           child: Row(
             children: [
-              if (leading != null) ...[Icon(leading, color: c.iconSecondary), const SizedBox(width: Space.md)],
+              if (leading != null) ...[AppGlyphIcon(leading!, color: c.iconSecondary), const SizedBox(width: Space.md)],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -440,7 +440,7 @@ class OptionTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (selected) Icon(AppIcons.check, color: c.textBrand),
+              if (selected) AppGlyphIcon(AppIcons.check, color: c.textBrand),
             ],
           ),
         ),

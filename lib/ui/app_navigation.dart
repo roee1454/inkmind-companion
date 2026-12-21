@@ -3,15 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_avatar.dart';
 import 'app_badge.dart';
-import 'app_glyph.dart';
 import 'brand/logo_mark.dart';
+import 'app_glyph.dart';
 import 'pressable.dart';
 
 class NavLinkData {
   const NavLinkData({required this.label, this.icon});
 
   final String label;
-  final IconData? icon;
+  final AppGlyph? icon;
 }
 
 /// Top bar link of the desktop layout: label with a 3px underline when current.
@@ -121,12 +121,9 @@ class TopNavbar extends StatelessWidget {
 }
 
 class SideNavItemData {
-  const SideNavItemData({required this.icon, this.glyph, required this.label, this.count});
+  const SideNavItemData({required this.icon, required this.label, this.count});
 
-  final IconData icon;
-
-  /// The hand-drawn icon; replaces [icon] when set.
-  final AppGlyph? glyph;
+  final AppGlyph icon;
   final String label;
 
   /// Unread or waiting items, shown as a badge at the end of the row; null shows none.
@@ -244,7 +241,7 @@ class _SideNavItemState extends State<SideNavItem> {
           ),
           child: Row(
             children: [
-              navIcon(icon: widget.data.icon, glyph: widget.data.glyph, color: selected ? c.textBrand : c.iconSecondary),
+              AppGlyphIcon(widget.data.icon, color: selected ? c.textBrand : c.iconSecondary),
               const SizedBox(width: Space.md),
               Expanded(
                 child: Text(

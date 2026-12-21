@@ -128,7 +128,7 @@ class BotValueRow extends StatelessWidget {
               ),
           if (onTap != null) ...[
             const SizedBox(width: Space.sm),
-            Icon(AppIcons.forward, color: c.iconSecondary),
+            AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
           ],
         ],
       ),

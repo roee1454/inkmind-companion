@@ -6,7 +6,7 @@ import '../data/notification_models.dart';
 import '../logic/notification_format.dart';
 
 /// The glyph of a system notification: what it is about (taken from where it leads), or its tone when it leads nowhere.
-IconData notificationGlyph(NotificationType type, String? link) {
+AppGlyph notificationGlyph(NotificationType type, String? link) {
   final path = (link ?? '').split('?').first;
   bool under(String root) => path == root || path.startsWith('$root/');
   if (under('/calendar')) return AppIcons.calendar;
@@ -51,7 +51,7 @@ class NotificationIcon extends StatelessWidget {
         color: bg,
         borderRadius: Radii.circular(Radii.md),
       ),
-      child: Icon(notificationGlyph(type, link), size: 20, color: fg),
+      child: AppGlyphIcon(notificationGlyph(type, link), size: 20, color: fg),
     );
   }
 }
@@ -168,7 +168,7 @@ class NotificationRow extends StatelessWidget {
                   builder: (_, _) => SizedBox(
                     width: 36,
                     height: 36,
-                    child: Icon(AppIcons.more, size: 16, color: c.textTertiary),
+                    child: AppGlyphIcon(AppIcons.more, size: 16, color: c.textTertiary),
                   ),
                 ),
               ],
@@ -329,7 +329,7 @@ class OfflineBar extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
       child: Row(
         children: [
-          Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
+          AppGlyphIcon(AppIcons.alertCircle, size: 18, color: c.textWarning),
           const SizedBox(width: Space.md),
           Expanded(
             child: Text(

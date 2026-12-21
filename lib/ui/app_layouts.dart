@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_glyph.dart';
 
 /// A list beside the item it opened, for computers: the list at the start edge in a fixed width, a line, and the item
 /// filling the rest. With nothing open the item's side says what to do, under an icon. The open item's text can be
@@ -19,7 +20,7 @@ class MasterDetail extends StatelessWidget {
 
   /// The open item; null shows [emptyText].
   final Widget? detail;
-  final IconData emptyIcon;
+  final AppGlyph emptyIcon;
   final String emptyText;
   final double listWidth;
 
@@ -44,7 +45,7 @@ class MasterDetail extends StatelessWidget {
                       width: 64,
                       height: 64,
                       decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-                      child: Icon(emptyIcon, size: 28, color: c.textBrand),
+                      child: AppGlyphIcon(emptyIcon, size: 28, color: c.textBrand),
                     ),
                     const SizedBox(height: Space.md),
                     Text(emptyText, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),

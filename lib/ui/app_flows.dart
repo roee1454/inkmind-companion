@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import 'app_feedback.dart';
 import 'app_icons.dart';
 import 'app_usage.dart' show DataColors, UsageTone;
+import 'app_glyph.dart';
 
 enum TimelineState { done, current, upcoming }
 
@@ -48,7 +49,7 @@ class TimelineStep extends StatelessWidget {
             : Border.all(color: current ? c.borderFocus : c.borderStrong, width: Strokes.thick),
       ),
       child: done
-          ? Icon(AppIcons.check, size: 16, color: c.textOnPrimary)
+          ? AppGlyphIcon(AppIcons.check, size: 16, color: c.textOnPrimary)
           : current
           ? Container(width: 8, height: 8, decoration: BoxDecoration(color: c.actionSecondary, shape: BoxShape.circle))
           : null,

@@ -349,7 +349,7 @@ class _RejectSheetState extends ConsumerState<RejectSheet> {
                 child: Row(
                   children: [
                     Expanded(child: Text(botRejectReasonLabel(r), style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
-                    if (r == _reason) Icon(AppIcons.check, color: c.textBrand),
+                    if (r == _reason) AppGlyphIcon(AppIcons.check, color: c.textBrand),
                   ],
                 ),
               ),

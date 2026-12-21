@@ -127,7 +127,7 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
                   child: Row(
                     children: [
-                      Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
+                      AppGlyphIcon(AppIcons.alertCircle, size: 18, color: c.textWarning),
                       const SizedBox(width: Space.md),
                       Expanded(child: Text('אין חיבור. מציגים את הצוות השמור.', style: AppText.labelMedium.copyWith(color: c.textWarning))),
                     ],

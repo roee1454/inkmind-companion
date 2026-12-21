@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import 'app_badge.dart';
 import 'app_icons.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
 
 /// Stages that come one after another, left to right in reading order: a numbered dot for each, joined by a line, the
 /// stage's name under it. Stages before [current] are done (a check), [current] is filled, the rest wait. A [current]
@@ -101,7 +102,7 @@ class _StageDot extends StatelessWidget {
             border: Border.all(color: c.bgSurface, width: 2),
           ),
           child: state == _Stage.done
-              ? Icon(AppIcons.check, size: Sizes.iconSm, color: fg)
+              ? AppGlyphIcon(AppIcons.check, size: Sizes.iconSm, color: fg)
               : Text('$number', style: AppText.labelMedium.copyWith(color: fg, height: 1)),
         ),
         Padding(
@@ -135,7 +136,7 @@ class SetupStrip extends StatelessWidget {
   final String title;
   final String detail;
   final VoidCallback onTap;
-  final IconData icon;
+  final AppGlyph icon;
   final StatusTone tone;
   final String actionLabel;
   final VoidCallback? onClose;
@@ -158,7 +159,7 @@ class SetupStrip extends StatelessWidget {
         child: Row(
           spacing: Space.sm,
           children: [
-            Icon(icon, color: fg, size: 18),
+            AppGlyphIcon(icon, color: fg, size: 18),
             Expanded(
               child: Text.rich(
                 TextSpan(
@@ -176,14 +177,14 @@ class SetupStrip extends StatelessWidget {
                 onTap: onClose,
                 borderRadius: Radii.full,
                 semanticLabel: 'סגירה',
-                builder: (_, _) => SizedBox(width: 36, height: 36, child: Icon(AppIcons.close, color: c.iconSecondary, size: 18)),
+                builder: (_, _) => SizedBox(width: 36, height: 36, child: AppGlyphIcon(AppIcons.close, color: c.iconSecondary, size: 18)),
               )
             else
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(actionLabel, style: AppText.labelMedium.copyWith(color: fg)),
-                  Icon(AppIcons.forward, color: fg, size: 18),
+                  AppGlyphIcon(AppIcons.forward, color: fg, size: 18),
                 ],
               ),
           ],

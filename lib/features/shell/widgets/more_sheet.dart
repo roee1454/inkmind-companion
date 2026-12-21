@@ -110,7 +110,7 @@ class _MoreRow extends StatelessWidget {
                 color: selected ? c.bgAccentSubtle : c.bgSubtle,
                 borderRadius: Radii.circular(Radii.md),
               ),
-              child: navIcon(icon: destination.icon, glyph: destination.glyph, size: 20, color: selected ? c.textBrand : c.iconSecondary),
+              child: AppGlyphIcon(destination.icon, size: 20, color: selected ? c.textBrand : c.iconSecondary),
             ),
             const SizedBox(width: Space.md),
             Expanded(
@@ -123,7 +123,7 @@ class _MoreRow extends StatelessWidget {
               ),
             ),
             if (count != null) ...[CountBadge(count!), const SizedBox(width: Space.sm)],
-            Icon(AppIcons.forward, size: 20, color: c.iconSecondary),
+            AppGlyphIcon(AppIcons.forward, size: 20, color: c.iconSecondary),
           ],
         ),
       ),

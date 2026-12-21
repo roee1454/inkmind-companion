@@ -191,7 +191,7 @@ class _AgentMark extends StatelessWidget {
     final c = context.colors;
     final asset = _assets[agent];
     if (asset == null)
-      return Icon(AppIcons.plug, size: 20, color: c.iconSecondary);
+      return AppGlyphIcon(AppIcons.plug, size: 20, color: c.iconSecondary);
     return Center(
       child: SvgPicture.asset(
         asset,
@@ -243,7 +243,7 @@ class _TokenRow extends StatelessWidget {
             )
           : expiry != null
           ? StatusBadge(label: expiry, tone: StatusTone.warning, dot: false)
-          : Icon(
+          : AppGlyphIcon(
               AppIcons.trash,
               color: context.colors.iconSecondary,
               size: 20,

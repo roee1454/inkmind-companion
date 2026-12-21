@@ -34,7 +34,7 @@ class DestinationPage extends StatelessWidget {
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-                      child: navIcon(icon: destination.icon, glyph: destination.glyph, size: 32, color: c.textBrand),
+                      child: AppGlyphIcon(destination.icon, size: 32, color: c.textBrand),
                     ),
                   ),
                   Text(destination.label, textAlign: TextAlign.center, style: AppText.titleLarge.copyWith(color: c.textPrimary)),

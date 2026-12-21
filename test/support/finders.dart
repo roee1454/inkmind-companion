@@ -37,3 +37,8 @@ Uri topLocation(GoRouter router) {
   final top = config.last;
   return top is ImperativeRouteMatch ? top.matches.uri : config.uri;
 }
+
+extension GlyphFinders on CommonFinders {
+  /// Finds a drawn [AppGlyphIcon] by the glyph it shows (the replacement of `find.byIcon`).
+  Finder byGlyph(AppGlyph glyph) => find.byWidgetPredicate((w) => w is AppGlyphIcon && w.glyph == glyph, description: 'AppGlyphIcon(${glyph.name})');
+}

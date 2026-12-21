@@ -4,7 +4,7 @@ import '../../../ui/ui.dart';
 import '../logic/decisions.dart';
 
 /// The icon of a decision type, on its [ToneMark].
-IconData decisionIcon(DecisionType t) => switch (t) {
+AppGlyph decisionIcon(DecisionType t) => switch (t) {
   DecisionType.call => AppIcons.bot,
   DecisionType.question => AppIcons.helpCircle,
   DecisionType.draft => AppIcons.edit,

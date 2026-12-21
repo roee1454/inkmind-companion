@@ -164,7 +164,7 @@ class CalendarView extends StatelessWidget {
       IntegrationStatus.connected => email ?? 'התורים שלך מסונכרנים',
       IntegrationStatus.failed => 'לא הצלחנו להתחבר',
     };
-    final (String actionLabel, AppButtonStyle actionStyle, IconData actionIcon) = switch (status) {
+    final (String actionLabel, AppButtonStyle actionStyle, AppGlyph actionIcon) = switch (status) {
       IntegrationStatus.notConnected => ('חיבור יומן גוגל', AppButtonStyle.primary, AppIcons.link),
       IntegrationStatus.waiting => ('בדיקת החיבור', AppButtonStyle.secondary, AppIcons.refresh),
       IntegrationStatus.connected => ('ניתוק היומן', AppButtonStyle.secondary, AppIcons.logout),
@@ -200,7 +200,7 @@ class CalendarView extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: Space.md),
                 child: Row(
                   children: [
-                    Icon(AppIcons.check, size: 20, color: c.textSuccess),
+                    AppGlyphIcon(AppIcons.check, size: 20, color: c.textSuccess),
                     const SizedBox(width: Space.sm),
                     Expanded(child: Text(b, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
                   ],

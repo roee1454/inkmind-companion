@@ -211,7 +211,7 @@ class _ListPane extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
                   child: Row(
                     children: [
-                      Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
+                      AppGlyphIcon(AppIcons.alertCircle, size: 18, color: c.textWarning),
                       const SizedBox(width: Space.md),
                       Text('אין חיבור. מציגים לקוחות שמורים.', style: AppText.labelMedium.copyWith(color: c.textWarning)),
                     ],
@@ -223,7 +223,7 @@ class _ListPane extends ConsumerWidget {
           tabs: [for (final f in CustomerFilter.values) AppTabData(f.label)],
           search: TopBarSearch(hint: 'חיפוש לפי שם, טלפון או אימייל', controller: search, onChanged: onSearch),
           actions: [
-            AppIconButton(icon: Icons.swap_vert_rounded, onPressed: () => showCustomerSortSheet(context, ref), semanticLabel: 'מיון', badge: sort != CustomerSort.recent),
+            AppIconButton(icon: AppIcons.sort, onPressed: () => showCustomerSortSheet(context, ref), semanticLabel: 'מיון', badge: sort != CustomerSort.recent),
             AppIconButton(icon: AppIcons.plus, onPressed: onAdd, semanticLabel: 'לקוח חדש'),
           ],
         ),

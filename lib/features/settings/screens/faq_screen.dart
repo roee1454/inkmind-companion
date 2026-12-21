@@ -89,7 +89,7 @@ class FaqList extends StatelessWidget {
         subtitle: entries[i].answer,
         showDivider: i < entries.length - 1,
         onTap: onOpen == null ? null : () => onOpen!(entries[i]),
-        trailing: Icon(AppIcons.forward, color: c.iconSecondary),
+        trailing: AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
       ),
     );
     return onRefresh == null

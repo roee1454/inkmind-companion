@@ -178,17 +178,17 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
         if (a.chatId != null)
           AppListRow(
             title: 'פתיחת שיחה עם הלקוח',
-            leading: Icon(AppIcons.chat, color: c.iconSecondary),
+            leading: AppGlyphIcon(AppIcons.chat, color: c.iconSecondary),
             showChevron: true,
             onTap: openChat,
           ),
-        AppListRow(title: 'שינוי סטטוס', leading: Icon(AppIcons.sliders, color: c.iconSecondary), showChevron: true, onTap: () => _open(ChangeStatusSheet(id: a.id))),
+        AppListRow(title: 'שינוי סטטוס', leading: AppGlyphIcon(AppIcons.sliders, color: c.iconSecondary), showChevron: true, onTap: () => _open(ChangeStatusSheet(id: a.id))),
         if (a.sync == GoogleSync.pushFailed)
-          AppListRow(title: 'ניסיון סנכרון חוזר ליומן גוגל', leading: Icon(AppIcons.refresh, color: c.iconSecondary), onTap: _busy ? null : () => _run(() => ctl.retryGoogleSync(a), done: 'הסנכרון נשלח שוב')),
+          AppListRow(title: 'ניסיון סנכרון חוזר ליומן גוגל', leading: AppGlyphIcon(AppIcons.refresh, color: c.iconSecondary), onTap: _busy ? null : () => _run(() => ctl.retryGoogleSync(a), done: 'הסנכרון נשלח שוב')),
         if (a.isOpen)
           AppListRow(
             title: 'ביטול התור',
-            leading: Icon(AppIcons.closures, color: c.textDanger),
+            leading: AppGlyphIcon(AppIcons.closures, color: c.textDanger),
             onTap: _busy
                 ? null
                 : () async {
@@ -249,7 +249,7 @@ class _StatusState extends ConsumerState<ChangeStatusSheet> {
             title: s.label,
             subtitle: s == ApptStatus.completed && a.kind.billable && a.status != ApptStatus.completed ? 'דרך סגירת סשן עם מחיר סופי או ללא חיוב' : _hint(s),
             leading: StatusBadge(label: s.label, tone: s.tone),
-            trailing: s == target ? Icon(AppIcons.check, color: c.textBrand) : null,
+            trailing: s == target ? AppGlyphIcon(AppIcons.check, color: c.textBrand) : null,
             onTap: () => setState(() => _target = s),
           ),
         if (a.status == ApptStatus.completed) ...[
@@ -313,7 +313,7 @@ class _ProjectRow extends StatelessWidget {
             children: [
               Flexible(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textLink))),
               const SizedBox(width: Space.xs),
-              Icon(AppIcons.forward, size: Sizes.iconSm, color: c.textLink),
+              AppGlyphIcon(AppIcons.forward, size: Sizes.iconSm, color: c.textLink),
             ],
           ),
         ),

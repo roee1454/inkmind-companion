@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_icons.dart';
+import 'app_glyph.dart';
 
 enum AvatarSize {
   small(32),
@@ -102,7 +103,7 @@ class AppAvatar extends StatelessWidget {
       child: hasImage
           ? null
           : placeholder
-          ? Icon(AppIcons.user, size: size.dimension / 2, color: c.iconSecondary)
+          ? AppGlyphIcon(AppIcons.user, size: size.dimension / 2, color: c.iconSecondary)
           : Text(initials!, style: style.copyWith(color: hue == null ? c.textBrand : (dark ? hue.darkFg : hue.lightFg))),
     );
   }

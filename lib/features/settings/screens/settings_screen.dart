@@ -343,7 +343,7 @@ class _ThemeQuickToggle extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return AppIconButton(
-      icon: dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+      icon: dark ? AppIcons.sun : AppIcons.moon,
       semanticLabel: dark ? 'מעבר למצב יום' : 'מעבר למצב לילה',
       onPressed: () => ref.read(themeModeProvider).value = dark
           ? ThemeMode.light

@@ -28,7 +28,7 @@ class AuthScaffold extends StatelessWidget {
 
   /// Makes this a status page: the icon above a centered title.
   final StatusIconTone? status;
-  final IconData? statusIcon;
+  final AppGlyph? statusIcon;
 
   bool get _isStatus => status != null && statusIcon != null;
 

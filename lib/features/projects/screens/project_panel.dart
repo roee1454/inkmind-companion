@@ -147,7 +147,7 @@ class _PanelAction {
   const _PanelAction(this.label, {required this.onPressed, this.icon, this.style = AppButtonStyle.primary, this.flex = 1});
   final String label;
   final VoidCallback onPressed;
-  final IconData? icon;
+  final AppGlyph? icon;
   final AppButtonStyle style;
   final int flex;
 }
@@ -366,7 +366,7 @@ class _CustomerTile extends StatelessWidget {
               ),
             ),
             Text('כרטיס לקוח', style: AppText.labelSmall.copyWith(color: c.textLink)),
-            Icon(AppIcons.forward, color: c.iconSecondary),
+            AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
           ],
         ),
       ),

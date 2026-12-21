@@ -5,14 +5,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
+import '../support/finders.dart';
 
 /// Which way a chevron is drawn on screen. The chevron glyphs mirror themselves with the text direction, so the answer
-/// depends on the glyph and on whether the [Icon] wrapped it in a mirroring transform.
+/// depends on the glyph and on whether [AppGlyphIcon] flips it for right-to-left text.
 String drawnPointing(WidgetTester tester, Finder icon) {
-  final data = tester.widget<Icon>(icon).icon!;
-  final glyphPointsLeft = data == AppIcons.back;
-  final mirror = find.descendant(of: icon, matching: find.byType(Transform));
-  final mirrored = mirror.evaluate().isNotEmpty && tester.widget<Transform>(mirror.first).transform.storage[0] < 0;
+  final glyph = tester.widget<AppGlyphIcon>(icon).glyph;
+  final glyphPointsLeft = glyph == AppIcons.back;
+  final mirrored = glyph.mirrorsInRtl && Directionality.of(tester.element(icon)) == TextDirection.rtl;
   return glyphPointsLeft != mirrored ? 'left' : 'right';
 }
 
@@ -27,21 +27,21 @@ Widget hebrew(Widget child) => MaterialApp(
 void main() {
   testWidgets('in Hebrew a row that opens something ends with a chevron pointing left', (tester) async {
     await tester.pumpWidget(hebrew(AppListRow(title: 'שינוי סטטוס', showChevron: true, onTap: () {})));
-    expect(drawnPointing(tester, find.byIcon(AppIcons.forward)), 'left');
+    expect(drawnPointing(tester, find.byGlyph(AppIcons.forward)), 'left');
   });
 
   testWidgets('in Hebrew the back button points right', (tester) async {
     await tester.pumpWidget(
       hebrew(AppTopBar(title: 'פרויקט', tabs: const [AppTabData('הכל')], index: 0, onChanged: (_) {}, onBack: () {})),
     );
-    expect(drawnPointing(tester, find.byIcon(AppIcons.back)), 'right');
+    expect(drawnPointing(tester, find.byGlyph(AppIcons.back)), 'right');
   });
 
   testWidgets('a setup strip that opens something points left in Hebrew', (tester) async {
     await tester.pumpWidget(
       hebrew(SetupStrip(title: 'הבוט עוד לא קובע תורים', detail: 'חסר בהגדרות: יומן גוגל', onTap: () {})),
     );
-    expect(drawnPointing(tester, find.byIcon(AppIcons.forward)), 'left');
+    expect(drawnPointing(tester, find.byGlyph(AppIcons.forward)), 'left');
   });
 
   test('chevron glyphs are picked only in AppIcons, never by the layout direction', () {
@@ -60,6 +60,6 @@ void main() {
       }
     }
     expect(offenders, isEmpty, reason: 'use AppIcons.back or AppIcons.forward');
-    expect(AppIcons.back.matchTextDirection && AppIcons.forward.matchTextDirection, isTrue);
+    expect(AppIcons.back.mirrorsInRtl && AppIcons.forward.mirrorsInRtl, isTrue);
   });
 }

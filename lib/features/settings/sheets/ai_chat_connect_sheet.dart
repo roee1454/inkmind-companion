@@ -158,7 +158,7 @@ class _Connected extends ConsumerWidget {
                 color: c.bgSuccessSubtle,
                 shape: BoxShape.circle,
               ),
-              child: Icon(AppIcons.check, size: 36, color: c.textSuccess),
+              child: AppGlyphIcon(AppIcons.check, size: 36, color: c.textSuccess),
             ),
           ),
           Text(

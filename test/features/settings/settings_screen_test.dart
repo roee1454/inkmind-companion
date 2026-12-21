@@ -72,11 +72,11 @@ void main() {
           find.descendant(of: r, matching: find.text('וואטסאפ')),
         );
         final chevron = tester.getCenter(
-          find.descendant(of: r, matching: find.byIcon(AppIcons.forward)),
+          find.descendant(of: r, matching: find.byGlyph(AppIcons.forward)),
         );
         expect(title.dx, greaterThan(chevron.dx));
         expect(
-          find.byIcon(AppIcons.back),
+          find.byGlyph(AppIcons.back),
           findsOneWidget,
           reason: 'a page under More has a back arrow',
         );

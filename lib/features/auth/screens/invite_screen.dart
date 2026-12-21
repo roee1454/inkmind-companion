@@ -132,7 +132,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
   }
 
   Widget _problem(BuildContext context, InviteProblem problem) {
-    final (String title, String subtitle, IconData icon, StatusIconTone tone) = switch (problem) {
+    final (String title, String subtitle, AppGlyph icon, StatusIconTone tone) = switch (problem) {
       InviteProblem.expired => ('פג תוקף ההזמנה', 'פג תוקף ההזמנה. פנו למנהל הסטודיו לקבלת קישור חדש.', AppIcons.clock, StatusIconTone.warning),
       InviteProblem.alreadyAccepted => ('ההזמנה כבר מומשה', 'אפשר להתחבר עם קוד שיישלח לאימייל.', AppIcons.info, StatusIconTone.accent),
       InviteProblem.notFound => ('ההזמנה לא נמצאה', 'ההזמנה לא נמצאה או שאינה תקינה. בדקו שהקישור הועתק במלואו.', AppIcons.alertCircle, StatusIconTone.danger),

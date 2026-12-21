@@ -67,11 +67,11 @@ void main() {
       expect(find.descendant(of: c, matching: find.text('דנה לוי · 2 מתוך ~4 סשנים')), findsOneWidget);
       expect(find.descendant(of: c, matching: find.text('בעבודה')), findsOneWidget);
       expect(find.descendant(of: c, matching: find.text('חייב ₪1,100')), findsOneWidget, reason: 'what is owed is the thing worth a line');
-      expect(find.descendant(of: c, matching: find.byIcon(AppIcons.calendar)), findsOneWidget, reason: 'and so is the next appointment');
+      expect(find.descendant(of: c, matching: find.byGlyph(AppIcons.calendar)), findsOneWidget, reason: 'and so is the next appointment');
       // The quote and the progress bar moved to the project's page.
       expect(find.descendant(of: c, matching: find.text('₪1,800–2,400')), findsNothing);
       expect(find.descendant(of: c, matching: find.byType(AppProgressBar)), findsNothing);
-      expect(find.descendant(of: c, matching: find.byIcon(AppIcons.forward)), findsNothing);
+      expect(find.descendant(of: c, matching: find.byGlyph(AppIcons.forward)), findsNothing);
     });
 
     testWidgets('every card has the same three lines, so a plain one is not much shorter than one with attention lines', (tester) async {

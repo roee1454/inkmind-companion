@@ -171,7 +171,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(
+                        AppGlyphIcon(
                           AppIcons.alertCircle,
                           size: 18,
                           color: c.textWarning,

@@ -92,11 +92,11 @@ class SetupStepMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final info = id.info;
-    if (done) return Icon(AppIcons.check, size: 20, color: c.textSuccess);
+    if (done) return AppGlyphIcon(AppIcons.check, size: 20, color: c.textSuccess);
     if (info.brandAsset != null) {
       return Center(child: SvgPicture.asset(info.brandAsset!, width: 20, height: 20, semanticsLabel: info.title));
     }
-    return Icon(info.icon, size: 20, color: c.iconSecondary);
+    return AppGlyphIcon(info.icon!, size: 20, color: c.iconSecondary);
   }
 }
 
@@ -189,12 +189,12 @@ class _StageHeader extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
         child: done
-            ? Icon(AppIcons.check, size: Sizes.iconSm, color: fg)
+            ? AppGlyphIcon(AppIcons.check, size: Sizes.iconSm, color: fg)
             : Text('$stage', style: AppText.labelMedium.copyWith(color: fg, height: 1)),
       ),
       trailing: onTap == null
           ? null
-          : Icon(unfolded ? AppIcons.chevronUp : AppIcons.chevronDown, color: c.iconSecondary),
+          : AppGlyphIcon(unfolded ? AppIcons.chevronUp : AppIcons.chevronDown, color: c.iconSecondary),
     );
   }
 }

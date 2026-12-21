@@ -443,7 +443,7 @@ class _NewMessagesButton extends StatelessWidget {
           children: [
             Text('הודעות חדשות', style: AppText.caption.copyWith(color: c.textOnPrimary, fontWeight: FontWeight.w600)),
             const SizedBox(width: Space.xs),
-            Icon(AppIcons.chevronDown, size: 16, color: c.textOnPrimary),
+            AppGlyphIcon(AppIcons.chevronDown, size: 16, color: c.textOnPrimary),
           ],
         ),
       ),

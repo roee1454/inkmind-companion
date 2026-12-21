@@ -5,6 +5,7 @@ import 'app_button.dart';
 import 'app_icons.dart';
 import 'motion/elastic_sheet.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
 
 /// Title (and optional subtitle) at the top of a sheet or dialog.
 class SheetHeader extends StatelessWidget {
@@ -293,7 +294,7 @@ class AppOption<T> {
 
   final T value;
   final String label;
-  final IconData? icon;
+  final AppGlyph? icon;
 }
 
 /// Sheet with a single choice; the chosen option shows a check.
@@ -325,7 +326,7 @@ Future<T?> showAppOptionsSheet<T>(
               child: Row(
                 children: [
                   if (o.icon != null) ...[
-                    Icon(o.icon, color: c.iconSecondary),
+                    AppGlyphIcon(o.icon!, color: c.iconSecondary),
                     const SizedBox(width: Space.md),
                   ],
                   Expanded(
@@ -337,7 +338,7 @@ Future<T?> showAppOptionsSheet<T>(
                       ),
                     ),
                   ),
-                  if (o.value == selected) Icon(AppIcons.check, color: c.textBrand),
+                  if (o.value == selected) AppGlyphIcon(AppIcons.check, color: c.textBrand),
                 ],
               ),
             ),

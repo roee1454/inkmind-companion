@@ -5,6 +5,7 @@ import 'app_avatar.dart';
 import 'app_button.dart';
 import 'app_icons.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
 
 /// The colour family of a mark. One more than [StatusTone]: brand, for a kind that is neither good nor bad news.
 enum MarkTone { neutral, brand, info, success, warning, danger }
@@ -24,7 +25,7 @@ enum MarkTone { neutral, brand, info, success, warning, danger }
 class ToneMark extends StatelessWidget {
   const ToneMark({super.key, required this.icon, this.tone = MarkTone.neutral, this.size = 22, this.ring, this.square = false});
 
-  final IconData icon;
+  final AppGlyph icon;
   final MarkTone tone;
   final double size;
 
@@ -46,7 +47,7 @@ class ToneMark extends StatelessWidget {
         borderRadius: square ? Radii.circular(Radii.sm) : null,
         border: ring == null ? null : Border.all(color: ring!, width: 2),
       ),
-      child: Icon(icon, size: size * 0.55, color: fg),
+      child: AppGlyphIcon(icon, size: size * 0.55, color: fg),
     );
   }
 }
@@ -57,7 +58,7 @@ class MarkedAvatar extends StatelessWidget {
 
   final String initials;
   final String? colorKey;
-  final IconData icon;
+  final AppGlyph icon;
   final MarkTone tone;
 
   @override
@@ -169,7 +170,7 @@ class AttentionStrip extends StatelessWidget {
   final String? subtitle;
 
   /// Up to three (icon, tone) pairs.
-  final List<(IconData, MarkTone)> marks;
+  final List<(AppGlyph, MarkTone)> marks;
   final VoidCallback onTap;
 
   @override
@@ -202,7 +203,7 @@ class AttentionStrip extends StatelessWidget {
                 spacing: Space.xs,
                 children: [for (final m in marks.take(3)) ToneMark(icon: m.$1, tone: m.$2, size: 26, ring: c.actionPrimary)],
               ),
-            Icon(AppIcons.forward, color: c.textOnPrimary),
+            AppGlyphIcon(AppIcons.forward, color: c.textOnPrimary),
           ],
         ),
       ),
@@ -224,7 +225,7 @@ class PendingActionBar extends StatelessWidget {
     required this.onOpen,
   });
 
-  final IconData icon;
+  final AppGlyph icon;
   final MarkTone tone;
   final String title;
   final String? subtitle;

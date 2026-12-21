@@ -48,8 +48,8 @@ class AppShell extends ConsumerWidget {
           // A page under "More" stands alone: no bottom bar, a back arrow in its own top bar.
           bottomNavigationBar: current != null && !current.tab ? null : AppBottomNav(
             items: [
-              for (final d in tabDestinations) AppNavItem(icon: d.icon, glyph: d.glyph, label: d.label, count: d.path == Paths.chats && unread > 0 ? unread : null),
-              AppNavItem(icon: AppIcons.more, glyph: AppGlyph.more, label: 'עוד', count: moreCount > 0 ? moreCount : null),
+              for (final d in tabDestinations) AppNavItem(icon: d.icon, label: d.label, count: d.path == Paths.chats && unread > 0 ? unread : null),
+              AppNavItem(icon: AppIcons.more, label: 'עוד', count: moreCount > 0 ? moreCount : null),
             ],
             // The last branch holds every page under "More".
             index: navigationShell.currentIndex,

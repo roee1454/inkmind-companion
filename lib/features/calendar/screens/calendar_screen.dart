@@ -79,7 +79,7 @@ class CalendarScreen extends ConsumerWidget {
                     ),
                     child: Row(
                       children: [
-                        Icon(
+                        AppGlyphIcon(
                           AppIcons.alertCircle,
                           size: 18,
                           color: c.textWarning,

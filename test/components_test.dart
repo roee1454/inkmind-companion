@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWid
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'support/finders.dart';
 
 Future<void> _pump(WidgetTester tester, Widget child) async {
   tester.view.physicalSize = const Size(600, 1400);
@@ -224,7 +225,7 @@ void main() {
     for (final t in ['לפני שמתחילים', 'שהבוט יענה טוב יותר', 'לסיום']) {
       expect(find.text(t), findsOneWidget);
     }
-    expect(find.byIcon(AppIcons.check), findsOneWidget);
+    expect(find.byGlyph(AppIcons.check), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
     expect(find.text('3'), findsOneWidget);
   });
@@ -239,7 +240,7 @@ void main() {
     expect(find.textContaining('חסר בהגדרות: יומן גוגל', findRichText: true), findsOneWidget);
     await tester.tap(find.byType(SetupStrip));
     expect(opened, 1);
-    await tester.tap(find.byIcon(AppIcons.close));
+    await tester.tap(find.byGlyph(AppIcons.close));
     expect(closed, 1);
   });
 

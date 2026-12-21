@@ -243,7 +243,7 @@ class _ClosureTable extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-              child: Icon(AppIcons.closures, size: 16, color: c.iconSecondary),
+              child: AppGlyphIcon(AppIcons.closures, size: 16, color: c.iconSecondary),
             ),
             const SizedBox(width: Space.md),
             Expanded(child: Text(l.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: ink))),
@@ -328,13 +328,13 @@ class ClosureRow extends StatelessWidget {
         width: Sizes.controlSm,
         height: Sizes.controlSm,
         decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-        child: Icon(AppIcons.closures, size: 20, color: c.iconSecondary),
+        child: AppGlyphIcon(AppIcons.closures, size: 20, color: c.iconSecondary),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (onTap != null)
-            Icon(AppIcons.forward, color: c.iconSecondary),
+            AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
         ],
       ),
     );
@@ -367,13 +367,13 @@ class HolidayClosureRow extends StatelessWidget {
         width: Sizes.controlSm,
         height: Sizes.controlSm,
         decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-        child: Icon(AppIcons.closures, size: 20, color: c.iconSecondary),
+        child: AppGlyphIcon(AppIcons.closures, size: 20, color: c.iconSecondary),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (onTap != null)
-            Icon(AppIcons.forward, color: c.iconSecondary),
+            AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
         ],
       ),
     );

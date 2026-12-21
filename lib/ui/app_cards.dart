@@ -13,6 +13,7 @@ import 'app_pickers.dart';
 import 'app_icons.dart';
 import 'format.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
 
 /// Mirrors the server's appointment statuses.
 enum AppointmentStatus { pending, confirmed, cancelled, completed, noShow }
@@ -288,7 +289,7 @@ class IntegrationCard extends StatelessWidget {
   });
 
   /// A line icon on a tinted disc, for a service without a brand mark.
-  final IconData? icon;
+  final AppGlyph? icon;
 
   /// The service's own logo (an SVG asset), shown at full colour on a plain tile.
   final String? brandAsset;
@@ -346,7 +347,7 @@ class IntegrationCard extends StatelessWidget {
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-                  child: Icon(icon, color: c.textBrand),
+                  child: icon == null ? null : AppGlyphIcon(icon!, color: c.textBrand),
                 ),
               const SizedBox(width: Space.md),
               Expanded(
@@ -368,7 +369,7 @@ class IntegrationCard extends StatelessWidget {
             for (final b in benefits)
               Row(
                 children: [
-                  Icon(AppIcons.check, size: 20, color: c.textSuccess),
+                  AppGlyphIcon(AppIcons.check, size: 20, color: c.textSuccess),
                   const SizedBox(width: Space.sm),
                   Expanded(child: Text(b, style: AppText.bodySmall.copyWith(color: c.textPrimary))),
                 ],

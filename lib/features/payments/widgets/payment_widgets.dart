@@ -146,7 +146,7 @@ class PaymentsOfflineBanner extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
       child: Row(
         children: [
-          Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
+          AppGlyphIcon(AppIcons.alertCircle, size: 18, color: c.textWarning),
           const SizedBox(width: Space.md),
           Text('אין חיבור. מציגים תשלומים שמורים.', style: AppText.labelMedium.copyWith(color: c.textWarning)),
         ],

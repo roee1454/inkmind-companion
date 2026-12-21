@@ -145,7 +145,7 @@ class _DeviceRow extends StatelessWidget {
               ),
             ),
           ),
-          IconButton(tooltip: 'הסרת המכשיר', onPressed: onRemove, icon: Icon(AppIcons.trash, color: c.iconSecondary)),
+          IconButton(tooltip: 'הסרת המכשיר', onPressed: onRemove, icon: AppGlyphIcon(AppIcons.trash, color: c.iconSecondary)),
         ],
       ),
     );

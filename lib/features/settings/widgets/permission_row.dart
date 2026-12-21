@@ -22,7 +22,7 @@ class PermissionRow extends StatefulWidget {
     this.children = const [],
   });
 
-  final IconData icon;
+  final AppGlyph icon;
   final String title;
 
   /// What it means right now, one or two lines.
@@ -75,7 +75,7 @@ class _PermissionRowState extends State<PermissionRow> {
                 width: Sizes.controlSm,
                 height: Sizes.controlSm,
                 decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-                child: Icon(widget.icon, size: 20, color: c.iconSecondary),
+                child: AppGlyphIcon(widget.icon, size: 20, color: c.iconSecondary),
               ),
               const SizedBox(width: Space.md),
               Expanded(
@@ -116,7 +116,7 @@ class _PermissionRowState extends State<PermissionRow> {
                     AnimatedRotation(
                       turns: _helpOpen ? 0.5 : 0,
                       duration: const Duration(milliseconds: 180),
-                      child: Icon(AppIcons.chevronDown, size: 18, color: c.textLink),
+                      child: AppGlyphIcon(AppIcons.chevronDown, size: 18, color: c.textLink),
                     ),
                   ],
                 ),

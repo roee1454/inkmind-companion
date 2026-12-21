@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import 'app_field.dart';
 import 'app_icons.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
 
 /// Owns a FocusNode and rebuilds the frame when focus moves.
 mixin _FocusTracking<T extends StatefulWidget> on State<T> {
@@ -104,7 +105,7 @@ class AppTextField extends StatefulWidget {
   final String? helper;
   final String? errorText;
   final TextEditingController? controller;
-  final IconData? leadingIcon;
+  final AppGlyph? leadingIcon;
   final Widget? trailing;
   final bool enabled;
   final bool obscureText;
@@ -145,7 +146,7 @@ class _AppTextFieldState extends State<AppTextField> with _FocusTracking {
             const SizedBox(width: Space.sm),
           ],
           if (widget.leadingIcon != null) ...[
-            Icon(widget.leadingIcon, color: widget.enabled ? c.iconSecondary : c.iconDisabled),
+            AppGlyphIcon(widget.leadingIcon!, color: widget.enabled ? c.iconSecondary : c.iconDisabled),
             const SizedBox(width: Space.sm),
           ],
           Expanded(
@@ -307,7 +308,7 @@ class _AppSearchFieldState extends State<AppSearchField> with _FocusTracking {
       fill: focused ? c.bgSurface : c.bgSubtle,
       child: Row(
         children: [
-          Icon(AppIcons.search, color: c.iconSecondary),
+          AppGlyphIcon(AppIcons.search, color: c.iconSecondary),
           const SizedBox(width: Space.sm),
           Expanded(
             child: TextField(
@@ -334,7 +335,7 @@ class _AppSearchFieldState extends State<AppSearchField> with _FocusTracking {
                 setState(() {});
                 widget.onChanged?.call('');
               },
-              builder: (_, _) => Icon(AppIcons.close, size: 20, color: c.iconSecondary),
+              builder: (_, _) => AppGlyphIcon(AppIcons.close, size: 20, color: c.iconSecondary),
             ),
         ],
       ),
@@ -526,7 +527,7 @@ class AppSelectField extends StatefulWidget {
   final String? helper;
   final String? errorText;
   final String? value;
-  final IconData? leadingIcon;
+  final AppGlyph? leadingIcon;
   final VoidCallback? onTap;
   final bool enabled;
 
@@ -551,7 +552,7 @@ class _AppSelectFieldState extends State<AppSelectField> {
         child: Row(
           children: [
             if (widget.leadingIcon != null) ...[
-              Icon(widget.leadingIcon, color: widget.enabled ? c.iconSecondary : c.iconDisabled),
+              AppGlyphIcon(widget.leadingIcon!, color: widget.enabled ? c.iconSecondary : c.iconDisabled),
               const SizedBox(width: Space.sm),
             ],
             Expanded(
@@ -568,7 +569,7 @@ class _AppSelectFieldState extends State<AppSelectField> {
                 ),
               ),
             ),
-            Icon(AppIcons.chevronDown, color: widget.enabled ? c.iconSecondary : c.iconDisabled),
+            AppGlyphIcon(AppIcons.chevronDown, color: widget.enabled ? c.iconSecondary : c.iconDisabled),
           ],
         ),
       ),

@@ -7,6 +7,7 @@ import 'app_feedback.dart';
 import 'app_icons.dart';
 import 'app_messaging.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
 
 /// A picture from a link or from bytes this device holds. It fades in once decoded and says so when it cannot load.
 ///
@@ -76,7 +77,7 @@ class _BrokenImage extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: Space.xs,
           children: [
-            Icon(AppIcons.imageBroken, size: 28, color: c.iconSecondary),
+            AppGlyphIcon(AppIcons.imageBroken, size: 28, color: c.iconSecondary),
             Text('התמונה לא נטענה', style: AppText.caption.copyWith(color: c.textSecondary)),
           ],
         ),
@@ -121,10 +122,10 @@ class BubbleMeta extends StatelessWidget {
       Text(time, style: AppText.caption.copyWith(color: color)),
       if (pending && sender != MessageSender.client) ...[
         const SizedBox(width: Space.xs),
-        Icon(AppIcons.clock, size: 14, color: color, semanticLabel: 'נשלחת'),
+        AppGlyphIcon(AppIcons.clock, size: 14, color: color, semanticLabel: 'נשלחת'),
       ] else if (delivered && sender != MessageSender.client) ...[
         const SizedBox(width: Space.xs),
-        Icon(AppIcons.checkDouble, size: 14, color: color),
+        AppGlyphIcon(AppIcons.checkDouble, size: 14, color: color),
       ],
     ],
   );
@@ -461,7 +462,7 @@ enum MediaFileKind {
   other(AppIcons.file);
 
   const MediaFileKind(this.icon);
-  final IconData icon;
+  final AppGlyph icon;
 
   static MediaFileKind of(String? mime) {
     final m = mime ?? '';
@@ -578,7 +579,7 @@ class MediaFileBubble extends StatelessWidget {
                           color: staff ? c.textOnPrimary.withValues(alpha: 0.16) : c.bgSurface,
                           borderRadius: Radii.circular(Radii.sm),
                         ),
-                        child: Icon(kind.icon, size: 22, color: staff ? c.textOnPrimary : c.textBrand),
+                        child: AppGlyphIcon(kind.icon, size: 22, color: staff ? c.textOnPrimary : c.textBrand),
                       ),
                       const SizedBox(width: Space.sm),
                       Expanded(
@@ -637,7 +638,7 @@ class MediaFileBubble extends StatelessWidget {
 class _InlineIconButton extends StatelessWidget {
   const _InlineIconButton({required this.icon, required this.color, required this.semanticLabel, required this.onTap});
 
-  final IconData icon;
+  final AppGlyph icon;
   final Color color;
   final String semanticLabel;
   final VoidCallback onTap;
@@ -654,7 +655,7 @@ class _InlineIconButton extends StatelessWidget {
         shape: BoxShape.circle,
         color: color.withValues(alpha: pressed ? 0.16 : 0),
       ),
-      child: Icon(icon, color: color, size: 22),
+      child: AppGlyphIcon(icon, color: color, size: 22),
     ),
   );
 }
@@ -706,7 +707,7 @@ class AttachmentTile extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           spacing: Space.xxs,
                           children: [
-                            Icon(kind.icon, size: 24, color: c.textBrand),
+                            AppGlyphIcon(kind.icon, size: 24, color: c.textBrand),
                             Text(
                               name,
                               maxLines: 1,
@@ -740,7 +741,7 @@ class AttachmentTile extends StatelessWidget {
                       shape: BoxShape.circle,
                       border: Border.all(color: c.bgSurface, width: 2),
                     ),
-                    child: Icon(AppIcons.close, size: 14, color: c.textOnPrimary),
+                    child: AppGlyphIcon(AppIcons.close, size: 14, color: c.textOnPrimary),
                   ),
                 ),
               ),
@@ -1117,7 +1118,7 @@ class FileRow extends StatelessWidget {
                 clipBehavior: Clip.antiAlias,
                 child: url != null
                     ? AppImage(url: url, decodeWidth: thumb, semanticLabel: title)
-                    : Icon(kind.icon, size: 22, color: c.textBrand),
+                    : AppGlyphIcon(kind.icon, size: 22, color: c.textBrand),
               ),
               Expanded(
                 child: Column(
