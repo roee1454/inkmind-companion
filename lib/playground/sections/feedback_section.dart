@@ -96,6 +96,22 @@ class FeedbackSection extends StatelessWidget {
           ),
         ),
         const PlayDemo(label: 'מסך טעינה (אחרי הסרטון הפותח)', child: Center(child: AppLoader())),
+        PlayDemo(
+          label: 'וילון דיו (מסכי הכניסה)',
+          padded: false,
+          child: Builder(
+            builder: (context) {
+              final colors = inkCurtainColors(context);
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(height: 72, color: colors.ink),
+                  InkCurtainEdge(ink: colors.ink, splash: colors.splash),
+                ],
+              );
+            },
+          ),
+        ),
         const PlayDemo(label: 'השלמת פעולה (ווי בדיו)', child: _CompletionDemo()),
         const PlayDemo(label: 'פס סנכרון', padded: false, child: _SyncDemo()),
         const PlayDemo(

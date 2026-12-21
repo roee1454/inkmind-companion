@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/google/google_sign_in_errors.dart';
+import '../../../core/errors/app_error.dart';
 import '../../../core/auth/session_controller.dart';
 import '../../../core/forms/submit_state.dart';
 import 'submit_state.dart';
@@ -18,11 +19,14 @@ class GoogleSignInForm extends SubmitNotifier {
 }
 
 /// A failure the web app brought back from Google: the `/auth/google` page sets it, the login page shows it.
-final googleReturnErrorProvider = NotifierProvider<GoogleReturnError, String?>(GoogleReturnError.new);
+final googleReturnErrorProvider = NotifierProvider<GoogleReturnError, AppError?>(GoogleReturnError.new);
 
-class GoogleReturnError extends Notifier<String?> {
+class GoogleReturnError extends Notifier<AppError?> {
   @override
-  String? build() => null;
+  AppError? build() => null;
 
-  void show(String? message) => state = message;
+  void show(AppError? error) => state = error;
 }
+
+/// The last failed try with Google on this page, from the button or from the return link.
+AppError? watchGoogleFailure(WidgetRef ref) => ref.watch(googleSignInFormProvider).error ?? ref.watch(googleReturnErrorProvider);

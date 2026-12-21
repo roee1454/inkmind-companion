@@ -22,10 +22,10 @@ class StatusIcon extends StatelessWidget {
       StatusIconTone.danger => (c.bgDangerSubtle, c.textDanger),
     };
     return Container(
-      width: 80,
-      height: 80,
+      width: 64,
+      height: 64,
       decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      child: AppGlyphIcon(icon, size: 36, color: fg),
+      child: AppGlyphIcon(icon, size: 30, color: fg),
     );
   }
 }

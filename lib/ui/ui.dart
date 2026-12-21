@@ -37,6 +37,7 @@ export 'app_time_grid.dart';
 export 'app_usage.dart';
 export 'app_wheel.dart';
 export 'brand/brand_panel.dart';
+export 'brand/ink_curtain.dart';
 export 'brand/logo_mark.dart';
 export 'format.dart';
 export 'motion/elastic_sheet.dart';

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/auth/google/google_sign_in_errors.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../state/google_sign_in_form.dart';
@@ -8,20 +9,23 @@ import '../widgets/auth_scaffold.dart';
 import '../widgets/mock_preset_picker.dart';
 
 /// First-owner setup: shown only while the server has no account yet. The owner signs in with the Google account the
-/// server names in `OWNER_EMAIL`; the next steps (name and phone) are the onboarding wizard's.
+/// server names in `OWNER_EMAIL`; the next steps (name and phone) are the onboarding wizard's. Another account is
+/// refused, and the page then says whose account it wants.
 class SetupScreen extends ConsumerWidget {
   const SetupScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final google = ref.watch(googleSignInFormProvider);
-    final error = google.error?.message ?? ref.watch(googleReturnErrorProvider);
+    final error = watchGoogleFailure(ref);
+    final problem = error == null ? null : googleAccountProblem(error);
     return AuthScaffold(
-      title: 'הקמת חשבון מנהל',
-      subtitle: 'זה החשבון הראשון של הסטודיו. מתחברים עם חשבון Google שהוגדר בשרת כבעלים, והוא יוכל להזמין את שאר הצוות.',
-      fields: [if (error != null) AppBanner(message: error, tone: FeedbackTone.danger)],
+      title: problem?.title ?? 'מקימים את הסטודיו',
+      subtitle: problem?.body ?? 'החשבון הראשון הוא של בעל הסטודיו. אחרי הכניסה מזמינים את הצוות.',
+      fields: [if (error != null && problem == null) AppBanner(message: error.message, tone: FeedbackTone.danger)],
       actions: [
         GoogleSignInButton(
+          label: problem == null ? 'המשך עם Google' : 'כניסה עם חשבון אחר',
           loading: google.submitting,
           onPressed: google.submitting
               ? null
@@ -31,9 +35,9 @@ class SetupScreen extends ConsumerWidget {
                 },
         ),
         Text(
-          'עמוד ההקמה זמין רק עד שנוצר החשבון הראשון.',
+          'העמוד הזה נסגר אחרי שנוצר החשבון הראשון.',
           textAlign: TextAlign.center,
-          style: AppText.caption.copyWith(color: context.colors.textTertiary),
+          style: AppText.bodySmall.copyWith(color: context.colors.textSecondary),
         ),
         const MockPresetPicker(),
       ],

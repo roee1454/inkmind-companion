@@ -6,7 +6,10 @@ import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/features/settings/widgets/biometric_permission_card.dart' show biometricName;
 import 'package:companion/features/auth/data/account_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:companion/ui/ui.dart' show AppBanner;
+import 'package:companion/core/auth/passkeys/passkey_service.dart';
+import 'package:companion/features/auth/state/last_member.dart';
+import 'package:companion/features/auth/widgets/auth_scaffold.dart';
+import 'package:companion/ui/ui.dart' show AppBanner, InkCurtainEdge;
 
 import 'package:companion/features/onboarding/data/onboarding_models.dart';
 
@@ -29,13 +32,26 @@ void main() {
       final app = TestApp(auth: FakeAuthRepository()..needsBootstrapAnswer = true, studio: FakeStudioRepository(completed: false));
       await app.pump(tester);
       expect(app.location, '/setup');
-      expect(find.text('הקמת חשבון מנהל'), findsOneWidget);
-      expect(googleButton('התחברות עם Google'), findsOneWidget);
+      expect(find.text('מקימים את הסטודיו'), findsOneWidget);
+      expect(googleButton('המשך עם Google'), findsOneWidget);
       expect(find.text('הקמה עם קוד במייל'), findsNothing);
       for (final label in ['שם מלא', 'אימייל', 'טלפון']) {
         expect(inputLabelled(label), findsNothing, reason: label);
       }
-      expect(find.text('עמוד ההקמה זמין רק עד שנוצר החשבון הראשון.'), findsOneWidget);
+      expect(find.text('העמוד הזה נסגר אחרי שנוצר החשבון הראשון.'), findsOneWidget);
+    });
+
+    testWidgets('another account than the owner\'s is told whose account the page wants, and offered another try', (tester) async {
+      final app = TestApp(
+        auth: FakeAuthRepository()..needsBootstrapAnswer = true,
+        google: FakeGoogleSignIn()..failWith = googleSignInError('not_set_up'),
+      );
+      await app.pump(tester);
+      await tester.tap(googleButton('המשך עם Google'));
+      await settle(tester);
+      expect(find.text('זה לא חשבון הבעלים'), findsOneWidget);
+      expect(googleButton('כניסה עם חשבון אחר'), findsOneWidget);
+      expect(find.byType(AppBanner), findsNothing);
     });
   });
 
@@ -54,14 +70,50 @@ void main() {
       final app = TestApp(auth: auth, store: MemoryTokenStore(token: 'dead'));
       await app.pump(tester);
       expect(app.location, startsWith('/login'));
-      expect(find.text('ההתחברות פגה. יש להתחבר מחדש.'), findsOneWidget);
+      expect(find.text('צריך להיכנס שוב'), findsOneWidget);
+      expect(find.byType(AppBanner), findsNothing);
     });
 
-    testWidgets('a wide window puts the form beside the brand panel', (tester) async {
+    testWidgets('someone who signed in on this device before is greeted by first name', (tester) async {
+      final app = TestApp();
+      app.container.read(lastMemberStoreProvider).remember('דנה לוי');
+      await app.pump(tester);
+      expect(find.text('היי דנה'), findsOneWidget);
+    });
+
+    testWidgets('signing in remembers the first name for the next time', (tester) async {
+      final app = TestApp();
+      await app.pump(tester);
+      expect(app.container.read(lastMemberStoreProvider).firstName, isNull);
+      await tester.tap(googleButton('התחברות עם Google'));
+      await settle(tester);
+      await settle(tester);
+      expect(app.container.read(lastMemberStoreProvider).firstName, isNotNull);
+    });
+
+    testWidgets('the words and the buttons sit at the bottom of the page, under the ink', (tester) async {
+      final app = TestApp();
+      await app.pump(tester);
+      final edge = tester.getTopLeft(find.byType(InkCurtainEdge)).dy;
+      final page = tester.getSize(find.byType(AuthScaffold)).height;
+      expect(edge, greaterThan(page / 2));
+      expect(tester.getTopLeft(find.text('כניסה לסטודיו')).dy, greaterThan(edge));
+      expect(tester.getBottomLeft(googleButton('התחברות עם Google')).dy, greaterThan(page - 80));
+    });
+
+    testWidgets('a wide window is the same page, with the form in a narrow column under the ink', (tester) async {
       final app = TestApp();
       await app.pump(tester, size: const Size(1440, 900));
-      expect(find.text('כל הסטודיו במקום אחד'), findsOneWidget);
-      expect(find.text('התחברות'), findsWidgets);
+      expect(find.byType(InkCurtainEdge), findsOneWidget);
+      expect(find.text('כניסה לסטודיו'), findsOneWidget);
+      expect(tester.getSize(googleButton('התחברות עם Google')).width, lessThanOrEqualTo(380));
+    });
+
+    testWidgets('a short window scrolls instead of overflowing', (tester) async {
+      final app = TestApp();
+      await app.pump(tester, size: const Size(320, 420));
+      expect(tester.takeException(), isNull);
+      expect(googleButton('התחברות עם Google'), findsOneWidget);
     });
 
     testWidgets('the old password pages are gone: their addresses open home or login', (tester) async {
@@ -83,14 +135,23 @@ void main() {
       return app;
     }
 
-    testWidgets('a valid invite shows who it is for and asks for a phone only', (tester) async {
-      final app = await open(tester);
+    testWidgets('a valid invite greets the invited person and shows the address and the role', (tester) async {
+      final app = TestApp();
+      await app.pump(tester);
+      app.container.read(routerProvider).go('/invite?token=inv1');
+      await settle(tester);
       expect(app.accounts.calls, ['verifyInvite:inv1']);
-      expect(find.text('יעל לוי'), findsOneWidget);
+      expect(find.text('יעל, הוזמנת לצוות'), findsOneWidget);
       expect(find.text('yael@studio.com'), findsOneWidget);
-      expect(find.text('תפקיד: צוות'), findsOneWidget);
+      expect(find.text('צוות'), findsOneWidget);
+      expect(googleButton('הצטרפות עם Google'), findsOneWidget);
+    });
+
+    testWidgets('joining without Google asks for a phone only, and no longer promises an emailed code', (tester) async {
+      await open(tester);
       expect(inputLabelled('טלפון'), findsOneWidget);
       expect(find.text('בחירת סיסמה'), findsNothing);
+      expect(find.textContaining('קוד'), findsNothing);
     });
 
     testWidgets('an empty phone is marked', (tester) async {
@@ -127,7 +188,8 @@ void main() {
     testWidgets('a check that cannot reach the server offers a retry', (tester) async {
       final accounts = FakeAccountRepository()..verifyError = AppError.network;
       await open(tester, accounts: accounts);
-      expect(find.text('נסו שוב'), findsOneWidget);
+      expect(button('נסו שוב'), findsOneWidget);
+      expect(find.byType(InkCurtainEdge), findsOneWidget);
     });
   });
 
@@ -141,6 +203,21 @@ void main() {
       await settle(tester);
       expect(passkeys.signedIn, 1);
       expect(app.location, isNot('/login'));
+    });
+
+    testWidgets('on a device that turned it on, the biometric button comes first', (tester) async {
+      final app = TestApp(auth: FakeAuthRepository(), passkeys: FakePasskeys());
+      app.container.read(passkeyDeviceStoreProvider).remember('cred-1');
+      await app.pump(tester);
+      final biometric = tester.getTopLeft(button('כניסה עם ${biometricName()}')).dy;
+      expect(biometric, lessThan(tester.getTopLeft(googleButton('התחברות עם Google')).dy));
+    });
+
+    testWidgets('on a device that never turned it on, Google comes first', (tester) async {
+      final app = TestApp(auth: FakeAuthRepository(), passkeys: FakePasskeys());
+      await app.pump(tester);
+      final biometric = tester.getTopLeft(button('כניסה עם ${biometricName()}')).dy;
+      expect(biometric, greaterThan(tester.getTopLeft(googleButton('התחברות עם Google')).dy));
     });
 
     testWidgets('login without support has no biometric button', (tester) async {
@@ -170,13 +247,16 @@ void main() {
       expect(app.location, '/chats');
     });
 
-    testWidgets('a refusal shows its message on login', (tester) async {
+    testWidgets('an account that was not invited becomes the page, with another account one tap away', (tester) async {
       const notInvited = AppError(code: 'not_invited', message: 'החשבון הזה לא הוזמן לסטודיו.', status: 403);
       final app = TestApp(google: FakeGoogleSignIn()..failWith = notInvited);
       await app.pump(tester);
       await tester.tap(googleButton('התחברות עם Google'));
       await settle(tester);
-      expect(find.text(notInvited.message), findsOneWidget);
+      expect(find.text('החשבון הזה לא ברשימת הצוות'), findsOneWidget);
+      expect(find.text('נסו חשבון Google אחר, או בקשו ממנהל הסטודיו להזמין את הכתובת.'), findsOneWidget);
+      expect(find.byType(AppBanner), findsNothing);
+      expect(googleButton('כניסה עם חשבון אחר'), findsOneWidget);
       expect(app.location, '/login');
     });
 
@@ -202,7 +282,7 @@ void main() {
       );
       await app.pump(tester);
       expect(app.location, '/setup');
-      await tester.tap(googleButton('התחברות עם Google'));
+      await tester.tap(googleButton('המשך עם Google'));
       await settle(tester);
       await settle(tester);
       expect(app.location, '/onboarding');

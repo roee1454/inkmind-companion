@@ -10,7 +10,8 @@ import '../../../ui/ui.dart';
 import '../state/google_sign_in_form.dart';
 
 /// The web app's return from Google (`/auth/google?code=` or `?error=`): trades the code for a session, then the router
-/// moves on. A refusal goes back to the login page, which shows why.
+/// moves on. A refusal goes back to the login page, which shows why. Meanwhile it is the app's loading screen, so the
+/// way in from Google reads as one wait and not as two pages.
 class GoogleReturnScreen extends ConsumerStatefulWidget {
   const GoogleReturnScreen({super.key, required this.query});
 
@@ -32,13 +33,11 @@ class _GoogleReturnScreenState extends ConsumerState<GoogleReturnScreen> {
       await ref.read(sessionProvider.notifier).completeGoogleReturn(widget.query);
     } on AppError catch (error) {
       if (!mounted) return;
-      ref.read(googleReturnErrorProvider.notifier).show(error.code == googleCancelled.code ? null : error.message);
+      ref.read(googleReturnErrorProvider.notifier).show(error.code == googleCancelled.code ? null : error);
       context.go(Paths.login);
     }
   }
 
   @override
-  Widget build(BuildContext context) => const Scaffold(
-    body: Center(child: AppSpinner(size: SpinnerSize.large)),
-  );
+  Widget build(BuildContext context) => const AppLoader(title: 'מסיימים את הכניסה');
 }
