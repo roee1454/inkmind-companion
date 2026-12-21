@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:video_player/video_player.dart';
 
+import 'web_splash.dart';
+
 /// Plays the brand opening animation (assets/splash, the day or night version) over the app when it starts, to the end,
 /// even if the app is ready sooner, then fades out. The web app does the same in web/index.html, so this does nothing there.
 /// Any failure (no player on this platform, a broken file) drops the overlay at once: the app never waits for it.
@@ -11,6 +13,10 @@ class OpeningAnimation extends StatefulWidget {
   const OpeningAnimation({super.key, required this.child});
 
   final Widget child;
+
+  /// True once the opening video starts to leave (or failed, or there is none): the loading screen under it
+  /// ([LaunchLoader]) starts its moment then. On the web the page's own video sets it (web/index.html).
+  static final ValueNotifier<bool> videoDone = ValueNotifier(false);
 
   @override
   State<OpeningAnimation> createState() => _OpeningAnimationState();
@@ -28,6 +34,24 @@ class _OpeningAnimationState extends State<OpeningAnimation> {
   // The videos open on the opposite colour (the reveal grows from a dot), so the overlay is that colour until they run.
   static const _lightStart = Color(0xFF0B1220);
   static const _darkStart = Color(0xFFF3F9FB);
+
+  Timer? _webPoll;
+
+  @override
+  void initState() {
+    super.initState();
+    if (kIsWeb) {
+      // The page plays the video; it raises a flag when its video starts to fade.
+      void check() {
+        if (webSplashDone()) {
+          _webPoll?.cancel();
+          OpeningAnimation.videoDone.value = true;
+        }
+      }
+      _webPoll = Timer.periodic(const Duration(milliseconds: 50), (_) => check());
+      check();
+    }
+  }
 
   @override
   void didChangeDependencies() {
@@ -62,10 +86,12 @@ class _OpeningAnimationState extends State<OpeningAnimation> {
 
   void _finish() {
     if (!mounted || _fading || _gone) return;
+    OpeningAnimation.videoDone.value = true;
     setState(() => _fading = true);
   }
 
   void _drop() {
+    OpeningAnimation.videoDone.value = true;
     _cap?.cancel();
     _controller?.removeListener(_onTick);
     final controller = _controller;
@@ -76,6 +102,7 @@ class _OpeningAnimationState extends State<OpeningAnimation> {
 
   @override
   void dispose() {
+    _webPoll?.cancel();
     _cap?.cancel();
     _controller?.removeListener(_onTick);
     unawaited(_controller?.dispose());
