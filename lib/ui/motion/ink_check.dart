@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import '../app_glyph.dart';
+import 'ink_spill.dart';
 import 'ink_squiggle.dart' show partOf;
 
 /// The design system's check-in-a-circle glyph, played when an action that matters is done (a payment recorded, a
@@ -83,16 +84,11 @@ final Path _tick = Path()
   ..lineTo(11, 13.6)
   ..lineTo(15.8, 8.2);
 
-/// A drip hanging [len] down from ([x], [y]): a neck [w] wide that tapers into a bulb.
-Path _drip(double x, double y, double len, double w) {
-  final h = w / 2, b = h * 1.05, yb = y + len;
-  return Path()
-    ..moveTo(x - h, y)
-    ..cubicTo(x - h, y + len * 0.45, x - h * 0.45, yb - b * 2.6, x - b, yb - b)
-    ..arcToPoint(Offset(x + b, yb - b), radius: Radius.circular(b), clockwise: false)
-    ..cubicTo(x + h * 0.45, yb - b * 2.6, x + h, y + len * 0.45, x + h, y)
-    ..close();
-}
+/// The blot's two drips as the icon has them: x, the height of the tip, width.
+const _drips = [(8.6, 22.4, 2.175), (14.6, 21.2, 1.74)];
+
+/// How far below the blot's middle a drip starts when it has only begun to run.
+double _edgeUnder(double x) => _centre.dy + math.sqrt(_radius * _radius - (x - _centre.dx) * (x - _centre.dx));
 
 class _CheckPainter extends CustomPainter {
   _CheckPainter(this.t, this.color, this.reduced) : super(repaint: t);
@@ -127,8 +123,10 @@ class _CheckPainter extends CustomPainter {
     canvas.saveLayer(const Rect.fromLTWH(0, 0, 24, 24), Paint());
     grown(blot, () => canvas.drawCircle(_centre, _radius, ink));
     if (drips > 0.08) {
-      canvas.drawPath(_drip(8.6, 18.4, 4 * drips, 1.5), ink);
-      canvas.drawPath(_drip(14.6, 18.6, 2.6 * drips, 1.2), ink);
+      for (final (x, tip, width) in _drips) {
+        final edge = _edgeUnder(x);
+        canvas.drawPath(inkDripOffDisc(_centre, _radius, x, edge + (tip - edge) * drips, width), ink);
+      }
     }
     canvas.drawPath(
       partOf(_tick, 0, tick),

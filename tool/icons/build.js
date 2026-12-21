@@ -12,11 +12,15 @@
 const fs = require('fs');
 const path = require('path');
 const paper = require('paper/dist/paper-core');
-const { circ, pol, drip, splat, splatter, gear, heart, sp, f } = require('./shapes.js');
+const { circ, pol, dripSize, dripPath, splat, splatter, gear, heart, sp, f } = require('./shapes.js');
 paper.setup(new paper.Size(24, 24));
 const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : null; };
 
 // ---------- shape helpers (all return path data of filled shapes) ----------
+// Ink running down from the shape drawn so far: it leaves the edge near (x, y) and ends `len` lower in a drop about
+// `w` wide. Its real outline is worked out later (see hang), once the shape it hangs from is known. `plain` is for a
+// drip that carries on a line of its own width: exactly `w` wide, with no fillets.
+const drip = (x, y, len, w, plain = false) => ({ drip: [x, y, len, w, plain] });
 // Line with round ends; w2 lets the far end be thinner, like a brush stroke running out of ink.
 function cap(x1, y1, x2, y2, w1, w2 = w1) {
   const r1 = w1 / 2, r2 = w2 / 2, dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
@@ -68,7 +72,7 @@ const calRings = [cap(7.6, 2.6, 7.6, 6, 1.9), cap(16.4, 2.6, 16.4, 6, 1.9)];
 const calCuts = ['M2 8.6 H22 V9.5 H2Z', cap(7.6, 3, 7.6, 6, 3.7), cap(16.4, 3, 16.4, 6, 3.7)];
 
 I('home', [14, 9.6, 8.6, 11], [
-  ['+', 'M12 2.4 L21.8 11 H19.2 V19.6 H4.8 V11 H2.2Z', drip(7.4, 19.2, 4, 1.6), drip(16.4, 19.2, 2.4, 1.3), drip(18.3, 19.2, 1.4, 0.9)],
+  ['+', 'M12 2.4 L21.8 11 H19.2 V19.6 H4.8 V11 H2.2Z', drip(7.4, 19.2, 4, 1.6), drip(16.6, 19.2, 2.4, 1.3)],
   ['-', 'M10 19.9 V15.2 A2 2 0 0 1 14 15.2 V19.9Z', circ(12, 9.6, 1.5)],
 ], [4, 20, 0.6, 3.2, 4, 7, 120, 250]);
 
@@ -111,7 +115,7 @@ I('customers', [13.2, 9.8, 8.6, 71], [
 ], [3.6, 22, 0.3, 1.4, 2, 21]);
 
 I('user', [13.4, 9.8, 8.4, 73], [
-  ['+', ...person(12, 11.8), drip(7.2, 19.2, 3, 1.4), drip(15.2, 19.2, 4.2, 1.6), drip(17.6, 19.2, 1.6, 1)],
+  ['+', ...person(12, 11.8), drip(7.2, 19.2, 3, 1.4), drip(15.6, 19.2, 4.2, 1.6)],
 ], [3.6, 22, 0.3, 1.6, 3, 22]);
 
 I('userBlock', [12, 10, 8.4, 75], [
@@ -144,7 +148,7 @@ I('bell', [12.8, 10, 8.4, 97], [
 ]);
 
 I('settings', [13, 10.4, 8.4, 109], [
-  ['+', gear(12, 10.8, 9.2, 6.6, 8, 0.52), drip(12, 19.2, 3.8, 1.5), drip(7.6, 17.2, 3, 1.2)],
+  ['+', gear(12, 10.8, 9.2, 6.6, 8, 0.52), drip(12, 19.2, 3.8, 1.25), drip(9.5, 16.6, 3.4, 1)],
   ['-', circ(12, 10.8, 2.7)],
 ], [18.6, 21, 0.3, 2, 3, 29]);
 
@@ -176,7 +180,7 @@ I('logout', null, [
   ['+', cap(9.8, 11.2, 19.8, 11.2, 2.8), cap(16.2, 7.4, 20.2, 11.2, 2.8), cap(16.2, 15, 20.2, 11.2, 2.8)],
 ]);
 I('refresh', null, [
-  ['+', arcS(12, 10.8, 7, -25, 250, 2.9), 'M8.4 0.9 L14.4 2.5 L10.8 7.4Z', drip(9.6, 17.6, 4.6, 1.4), drip(14.4, 17.8, 2.4, 1.1)],
+  ['+', arcS(12, 10.8, 7, -25, 250, 2.9), 'M8.4 0.9 L14.4 2.5 L10.8 7.4Z', drip(10.4, 18, 4.4, 1.4)],
 ]);
 I('link', null, [
   ['+', rot(rr(2.6, 7.6, 10.6, 6.6, 3.3), -45, 7.9, 10.9), rot(rr(10.8, 7.6, 10.6, 6.6, 3.3), -45, 16.1, 10.9)],
@@ -192,7 +196,7 @@ I('fingerprint', null, [
   ['+', arcS(12, 11, 2.4, 180, 360, 1.9), cap(9.6, 11, 9.6, 15.6, 1.9), cap(14.4, 11, 14.4, 13.6, 1.9),
     arcS(12, 11, 5.6, 180, 360, 1.9), cap(6.4, 11, 6.4, 14, 1.9), cap(17.6, 11, 17.6, 16.4, 1.9),
     arcS(12, 11, 8.8, 200, 340, 1.9),
-    drip(9.6, 15.4, 5, 1.5), drip(17.6, 16.2, 3.4, 1.4), drip(6.4, 13.8, 3, 1.3), drip(14.4, 13.4, 2.6, 1.2)],
+    drip(9.6, 15.4, 5, 1.9, true), drip(17.6, 16.2, 3.4, 1.9, true), drip(6.4, 13.8, 3, 1.9, true), drip(14.4, 13.4, 2.6, 1.9, true)],
 ]);
 
 // ----- round signs -----
@@ -261,7 +265,7 @@ I('price', [12.4, 10.4, 8.5, 197], [
 ], [19.6, 20.6, 0.3, 1.8, 3, 57]);
 
 I('mail', [12.8, 10.6, 8.6, 199], [
-  ['+', rr(2.2, 4.2, 19.6, 14.6, 2.6), drip(6.6, 18.4, 3.4, 1.4), drip(15.8, 18.4, 4.6, 1.5), drip(18.4, 18.4, 1.8, 1)],
+  ['+', rr(2.2, 4.2, 19.6, 14.6, 2.6), drip(6.8, 18.4, 3.4, 1.4), drip(16.2, 18.4, 4.6, 1.5)],
   ['-', ...line([[3, 6.4], [12, 12.8], [21, 6.4]], 1.3)],
 ]);
 
@@ -285,13 +289,13 @@ I('phone', [12.6, 10.6, 8.4, 229], [
 ], [4, 20.6, 0.3, 1.8, 3, 65]);
 
 I('sparkle', [12.4, 10.6, 8.2, 233], [
-  ['+', sp(10.2, 11, 8.6, 7), sp(18.8, 4.8, 3.6, 3), drip(10.2, 18.6, 4.6, 1.3)],
+  ['+', sp(10.2, 11, 8.6, 7), sp(18.8, 4.8, 3.6, 3), drip(10.2, 17.9, 5.3, 1.3)],
 ], [18.6, 18.6, 0.4, 2.4, 3, 67]);
 I('star', [12.8, 10.2, 8.6, 239], [
-  ['+', star5(12, 10.8, 9.6, 4.3), drip(7.2, 17.6, 4.2, 1.4), drip(16.6, 17.4, 2.8, 1.2)],
+  ['+', star5(12, 10.8, 9.6, 4.3), drip(6.7, 17.9, 4, 1.2), drip(17.3, 17.9, 2.6, 1)],
 ], [20, 21, 0.3, 1.5, 2, 69]);
 I('bolt', [12.6, 10.6, 8.4, 241], [
-  ['+', 'M14 1.6 L4.4 12.6 H10.2 L8.6 20.4 L19.6 8.6 H13.4Z', drip(9.2, 18.6, 4.6, 1.4)],
+  ['+', 'M14 1.6 L4.4 12.6 H10.2 L8.6 20.4 L19.6 8.6 H13.4Z', drip(9, 19.3, 3.9, 1.3)],
 ], [16.6, 19.4, 0.4, 2.2, 3, 71]);
 I('play', [12.4, 10.4, 8.4, 251], [
   ['+', 'M6.6 4.2 Q6.6 2.4 8.2 3.2 L20 9.8 Q21.4 10.8 20 11.8 L8.2 18.4 Q6.6 19.2 6.6 17.4Z', drip(8.4, 17.8, 4.8, 1.5), drip(12.6, 15.8, 3.4, 1.2)],
@@ -310,7 +314,7 @@ I('health', [13, 10.2, 8.5, 269], [
 ], [18.4, 20.4, 0.3, 2, 3, 75]);
 
 I('receipt', [13, 10.4, 8.5, 271], [
-  ['+', 'M7.4 2.4 H16.6 Q18.6 2.4 18.6 4.4 V19.4 L16.4 17.8 L14.2 19.4 L12 17.8 L9.8 19.4 L7.6 17.8 L5.4 19.4 V4.4 Q5.4 2.4 7.4 2.4Z', drip(7.6, 18.2, 4.4, 1.3), drip(14.2, 18.8, 2.8, 1.1)],
+  ['+', 'M7.4 2.4 H16.6 Q18.6 2.4 18.6 4.4 V19.4 L16.4 17.8 L14.2 19.4 L12 17.8 L9.8 19.4 L7.6 17.8 L5.4 19.4 V4.4 Q5.4 2.4 7.4 2.4Z', drip(9.8, 18.8, 3.8, 1.3), drip(14.2, 18.8, 2.2, 1.1)],
   ['-', cap(8.6, 6.4, 15.4, 6.4, 1.4), cap(8.6, 10, 15.4, 10, 1.4), cap(8.6, 13.6, 12.6, 13.6, 1.4)],
 ], [20, 21.4, 0.3, 1.5, 3, 77]);
 
@@ -382,6 +386,48 @@ function toItem(s) {
   return item;
 }
 const flat = (a) => a.flat(Infinity);
+
+// Drips are drawn wider than they are written above, and flow out of the edge in a fillet of this radius (in drip
+// widths).
+const DRIP_WIDTH = 1.45, DRIP_FLOW = 0.55;
+// How far `p` is from `ink` (0 inside it).
+const gap = (ink, p) => (ink.contains(p) ? 0 : ink.getNearestPoint(p).getDistance(p));
+// The outline of a drip that flows out of `ink` near (x, y) (see drip above). The fillet on each side is found by
+// rolling a ball up the side of the drip until it touches the shape: where it stops, the ink leaves the shape along
+// the ball. That holds on level edges, slopes, round ends and points alike.
+function hang(ink, x, y, len, w, plain) {
+  const width = plain ? w : w * DRIP_WIDTH, tip = y + len;
+  const size = dripSize(len, width), ye = tip - size.r;
+  if (plain) size.n0 = width / 2;
+  const roll = (s, round) => {
+    const cx = x + s * (size.n0 + round), step = 0.04;
+    let cy = y + round + 1.6;
+    if (gap(ink, new Point(cx, cy)) <= round) return null;
+    while (gap(ink, new Point(cx, cy - step)) > round) {
+      cy -= step;
+      if (cy < y - 2.5) return null;
+    }
+    let lo = cy - step, hi = cy;
+    for (let i = 0; i < 12; i++) {
+      const mid = (lo + hi) / 2;
+      if (gap(ink, new Point(cx, mid)) > round) hi = mid; else lo = mid;
+    }
+    const from = ink.getNearestPoint(new Point(cx, hi));
+    return { from: [from.x, from.y], at: hi, round };
+  };
+  // The fillet has to be done above the drop at the end, so a short drip gets a smaller one.
+  const side = (s) => {
+    for (let round = DRIP_FLOW * width; round > 0.12 * width; round *= 0.75) {
+      const g = roll(s, round);
+      if (!g || g.at <= ye) return g;
+    }
+    return null;
+  };
+  const left = plain ? null : side(-1), right = plain ? null : side(1);
+  // With no edge on either side the drip grows out of a point or a thin line, slowly, from further up inside it.
+  const top = Math.min(y, left ? left.from[1] : y, right ? right.from[1] : y) - (left || right || plain ? 0.5 : 1.6);
+  return dripPath(x, y, top, tip, size, left, right);
+}
 function fmt(item) {
   // path data with two decimals
   return item.pathData.replace(/-?\d*\.\d+(e-?\d+)?/g, (m) => String(+(+m).toFixed(2)));
@@ -393,10 +439,15 @@ const warn = [];
 for (const [name, ic] of Object.entries(ICONS)) {
   let ink = null;
   for (const [op, ...shapes] of ic.ops) {
-    for (const s of flat(shapes)) {
+    const all = flat(shapes);
+    for (const s of all.filter((x) => !x.drip)) {
       const it = toItem(s);
       ink = !ink ? it : op === '+' ? ink.unite(it) : ink.subtract(it);
     }
+    // Every drip of a step is fitted to the shape as it was before the step's drips, so neighbours do not hang from
+    // each other.
+    const body = ink;
+    for (const s of all.filter((x) => x.drip)) ink = ink.unite(PathItem.create(hang(body, ...s.drip)));
   }
   if (ic.spl) {
     // splatter dots: one sub path each

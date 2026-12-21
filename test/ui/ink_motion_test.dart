@@ -71,15 +71,110 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('skeletons breathe together and the plate drifts off register', (tester) async {
+  InkSkeletonPainter skeletonInk(WidgetTester tester, Finder skeleton) =>
+      tester.widget<CustomPaint>(find.descendant(of: skeleton, matching: find.byType(CustomPaint))).painter! as InkSkeletonPainter;
+
+  testWidgets('skeletons breathe together: the paint slips out from under them and their drips run', (tester) async {
     await tester.pumpWidget(_app(const Column(children: [AppSkeleton.line(), AppSkeleton.line()])));
     await tester.pump(const Duration(milliseconds: 300));
-    final plates = tester.widgetList<Transform>(find.descendant(of: find.byType(AppSkeleton), matching: find.byType(Transform))).toList();
-    expect(plates, hasLength(2));
+    final a = skeletonInk(tester, find.byType(AppSkeleton).first), b = skeletonInk(tester, find.byType(AppSkeleton).last);
     // They read the same wall clock when they start, so they sit at the same point of the breath.
-    final a = plates[0].transform.getTranslation(), b = plates[1].transform.getTranslation();
-    expect(a.x, moreOrLessEquals(b.x, epsilon: 0.1));
-    expect(a.x, greaterThan(0));
+    expect(a.slip, moreOrLessEquals(b.slip, epsilon: 0.1));
+    expect(a.grown, moreOrLessEquals(b.grown, epsilon: 0.05));
+    // Over a whole breath the paint goes from in register to fully slipped out, and the drips with it.
+    final slips = <double>[], runs = <double>[];
+    for (var i = 0; i < 24; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+      final p = skeletonInk(tester, find.byType(AppSkeleton).first);
+      slips.add(p.slip);
+      runs.add(p.grown);
+    }
+    expect(slips.reduce((x, y) => x < y ? x : y), lessThan(0.3));
+    expect(slips.reduce((x, y) => x > y ? x : y), greaterThan(AppSkeleton.drift - 0.3));
+    expect(runs.reduce((x, y) => x > y ? x : y), greaterThan(0.9));
+  });
+
+  testWidgets('with less motion asked for a skeleton only fades', (tester) async {
+    await tester.pumpWidget(_app(const AppSkeleton.line(), reduced: true));
+    final first = skeletonInk(tester, find.byType(AppSkeleton));
+    await tester.pump(const Duration(milliseconds: 700));
+    final later = skeletonInk(tester, find.byType(AppSkeleton));
+    expect(first.slip, 0);
+    expect(later.slip, 0);
+    expect(later.grown, first.grown);
+  });
+
+  testWidgets('a skeleton with no width fills its parent, also where the parent does not stretch it', (tester) async {
+    await tester.pumpWidget(_app(const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [AppSkeleton.block(height: 96), AppSkeleton.line(width: 120)],
+    )));
+    expect(tester.getSize(find.byType(AppSkeleton).first), const Size(800, 96));
+    expect(tester.getSize(find.byType(AppSkeleton).last), const Size(120, 14));
+  });
+
+  test('a skeleton drips by its shape: a block heavily, a line finely, a stub not at all', () {
+    final block = InkSkeletonPainter.dripsFor(const Size(300, 96));
+    final line = InkSkeletonPainter.dripsFor(const Size(200, 14));
+    expect(block, hasLength(2));
+    expect(line, hasLength(2));
+    expect(block.first.$2, greaterThan(line.first.$2), reason: 'a block\'s drips are wider');
+    expect(InkSkeletonPainter.dripsFor(const Size(100, 14)), hasLength(1));
+    expect(InkSkeletonPainter.dripsFor(const Size(40, 14)), isEmpty);
+    for (final (x, width, _, _) in [...block, ...line]) {
+      expect(x - width, greaterThan(0));
+    }
+  });
+
+  InkDotsPainter dotsInk(WidgetTester tester) =>
+      tester.widget<CustomPaint>(find.descendant(of: find.byType(AppDots), matching: find.byType(CustomPaint))).painter! as InkDotsPainter;
+
+  testWidgets('the working dots drip in turn, from the side the text starts on', (tester) async {
+    await tester.pumpWidget(_app(const Center(child: AppDots(size: 10))));
+    expect(tester.getSize(find.byType(AppDots)), const Size(10 * 3 + Space.xs * 2, 10));
+    expect(dotsInk(tester).rtl, isTrue);
+    await tester.pump(const Duration(milliseconds: 400));
+    final phase = dotsInk(tester).phase!;
+    expect(phase, greaterThan(0));
+    // The second drop is the same round as the first, a beat behind it.
+    expect(InkDotsPainter.drip(0.3).$1, greaterThan(InkDotsPainter.drip(0.3 - 0.16).$1));
+  });
+
+  testWidgets('the working dots stand still when told to, or with less motion asked for', (tester) async {
+    await tester.pumpWidget(_app(const Center(child: AppDots(animate: false))));
+    expect(dotsInk(tester).phase, isNull);
+    expect(tester.hasRunningAnimations, isFalse);
+    await tester.pumpWidget(_app(const Center(child: AppDots(key: ValueKey('again'))), reduced: true));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(dotsInk(tester).phase, isNull);
+  });
+
+  test('a working dot swells into a drip, lets a drop go and springs back', () {
+    expect(InkDotsPainter.drip(0).$1, 0);
+    expect(InkDotsPainter.drip(0.3).$1, moreOrLessEquals(1, epsilon: 0.01));
+    expect(InkDotsPainter.drip(0.3).$2, isNull);
+    expect(InkDotsPainter.drip(0.5).$2, inInclusiveRange(0.2, 0.5));
+    expect(InkDotsPainter.drip(0.95).$1, moreOrLessEquals(0, epsilon: 0.05));
+    expect(InkDotsPainter.drip(0.95).$2, isNull);
+  });
+
+  testWidgets('the progress bar fills its width from the side the text starts on', (tester) async {
+    Widget bar(TextDirection dir) => _app(const Center(child: SizedBox(width: 200, child: AppProgressBar(value: 0.5, thick: true))), dir: dir);
+    InkBarPainter ink() =>
+        tester.widget<CustomPaint>(find.descendant(of: find.byType(AppProgressBar), matching: find.byType(CustomPaint))).painter! as InkBarPainter;
+    await tester.pumpWidget(bar(TextDirection.rtl));
+    expect(tester.getSize(find.byType(AppProgressBar)), const Size(200, 8));
+    expect(ink().rtl, isTrue);
+    expect(ink().value, 0.5);
+    await tester.pumpWidget(bar(TextDirection.ltr));
+    expect(ink().rtl, isFalse);
+  });
+
+  test('ink drips from the progress bar only where it has passed', () {
+    final marks = InkBarPainter.drips.map((d) => d.$1).toList();
+    expect(marks, orderedEquals([...marks]..sort()));
+    expect(marks.first, greaterThan(0.1));
+    expect(marks.last, lessThan(0.95));
   });
 
   testWidgets('the selected tab\'s plate comes from the side of the tab selected before, and settles in register', (tester) async {

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -7,6 +5,7 @@ import 'app_feedback.dart';
 import 'app_icons.dart';
 import 'app_usage.dart' show DataColors, UsageTone;
 import 'app_glyph.dart';
+import 'motion/ink_loading.dart';
 
 enum TimelineState { done, current, upcoming }
 
@@ -125,7 +124,9 @@ class StageTimeline extends StatelessWidget {
   }
 }
 
-/// Three dots: a quiet "working" marker for inline loading.
+/// Three drops of ink: a quiet "working" marker for inline loading. Each in turn swells into a drip and lets a small
+/// drop fall (the drips hang below the widget's own height). They stand still with [animate] off or when the device
+/// asks for less motion.
 class AppDots extends StatefulWidget {
   const AppDots({super.key, this.size = 8, this.tone = ProgressTone.primary, this.animate = true});
 
@@ -140,7 +141,7 @@ class AppDots extends StatefulWidget {
 class _AppDotsState extends State<AppDots> with SingleTickerProviderStateMixin {
   late final AnimationController _anim = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1000),
+    duration: const Duration(milliseconds: 1500),
   );
 
   @override
@@ -166,19 +167,22 @@ class _AppDotsState extends State<AppDots> with SingleTickerProviderStateMixin {
       ProgressTone.warning => DataColors.usage(context, UsageTone.warn),
       ProgressTone.danger => DataColors.usage(context, UsageTone.over),
     };
-    return AnimatedBuilder(
-      animation: _anim,
-      builder: (_, _) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < 3; i++) ...[
-            if (i > 0) const SizedBox(width: Space.xs),
-            Opacity(
-              opacity: widget.animate ? 0.3 + 0.7 * (math.sin(2 * math.pi * (_anim.value - i / 3)) + 1) / 2 : 1,
-              child: Container(width: widget.size, height: widget.size, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            ),
-          ],
-        ],
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return SizedBox(
+      width: widget.size * 3 + Space.xs * 2,
+      height: widget.size,
+      child: AnimatedBuilder(
+        animation: _anim,
+        builder: (_, _) => CustomPaint(
+          painter: InkDotsPainter(
+            dot: widget.size,
+            gap: Space.xs,
+            color: color,
+            phase: widget.animate && !reduced ? _anim.value : null,
+            rtl: rtl,
+          ),
+        ),
       ),
     );
   }

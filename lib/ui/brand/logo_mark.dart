@@ -51,8 +51,11 @@ Matrix4 _fit(Size size) {
 final _markBlot = InkBlob(255.8, 255.8, 285, 23, points: 52, rough: 0.03, spikes: 5, spikeLength: 0.1);
 final _markSplash = InkBlob(275, 275, 299, 11, points: 46, rough: 0.06, spikes: 7, spikeLength: 0.2);
 
-/// Ink running from the blot's lower edge: x, y, length, width.
-const _markDrips = [(196.0, 520.0, 104.0, 27.0), (294.0, 528.0, 54.0, 18.0), (358.0, 506.0, 78.0, 21.0)];
+/// Ink running from the blot's lower edge: x, the height of its tip, width.
+const _markDripMarks = [(196.0, 624.0, 38.0), (288.0, 582.0, 26.0), (362.0, 590.0, 30.0)];
+
+/// The blot's outline, for fitting the drips to it.
+final _markEdge = _markBlot.outline();
 
 class _LogoPainter extends CustomPainter {
   _LogoPainter(this.color, this.splash);
@@ -68,8 +71,8 @@ class _LogoPainter extends CustomPainter {
     canvas.drawPath(_markSplash.path().transform(fit), Paint()..color = splash);
     final ink = Paint()..color = color;
     canvas.drawPath(_markBlot.path().transform(fit), ink);
-    for (final (x, y, length, width) in _markDrips) {
-      canvas.drawPath(inkDrip(x, y, length, width, root: 12).transform(fit), ink);
+    for (final (x, tip, width) in _markDripMarks) {
+      canvas.drawPath(inkDripOffEdge(_markEdge, x, tip, width).transform(fit), ink);
     }
     canvas
       ..drawPath(_logoPath().transform(fit), Paint()..blendMode = BlendMode.clear)
