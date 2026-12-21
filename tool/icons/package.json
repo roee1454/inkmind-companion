@@ -1,0 +1,7 @@
+{
+  "name": "inkmind-icons",
+  "private": true,
+  "description": "Draws assets/icons/*.svg in the spilled ink style",
+  "scripts": { "build": "node build.js" },
+  "dependencies": { "paper": "0.12.18" }
+}
