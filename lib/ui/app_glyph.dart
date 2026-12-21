@@ -247,6 +247,8 @@ class AppGlyphIcon extends StatelessWidget {
     if (glyph.mirrorsInRtl && Directionality.of(context) == TextDirection.rtl) {
       icon = Transform.flip(flipX: true, child: icon);
     }
-    return icon;
+    // Like [Icon]: a parent that forces a bigger box (a 40 px circle) gets the glyph centred at its own size, not
+    // stretched to fill it.
+    return SizedBox.square(dimension: s, child: Center(child: icon));
   }
 }
