@@ -17,6 +17,7 @@ export 'app_icons.dart';
 export 'app_layouts.dart';
 export 'app_list.dart';
 export 'app_media.dart';
+export 'app_glyph.dart';
 export 'app_menu.dart';
 export 'app_messaging.dart';
 export 'app_voice.dart';

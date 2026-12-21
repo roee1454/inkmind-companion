@@ -110,7 +110,7 @@ class _MoreRow extends StatelessWidget {
                 color: selected ? c.bgAccentSubtle : c.bgSubtle,
                 borderRadius: Radii.circular(Radii.md),
               ),
-              child: Icon(destination.icon, size: 20, color: selected ? c.textBrand : c.iconSecondary),
+              child: navIcon(icon: destination.icon, glyph: destination.glyph, size: 20, color: selected ? c.textBrand : c.iconSecondary),
             ),
             const SizedBox(width: Space.md),
             Expanded(

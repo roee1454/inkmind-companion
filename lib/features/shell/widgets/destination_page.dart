@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../ui/ui.dart';
 import '../destinations.dart';
 
 /// Stands in for a page that is not built yet: its name and the path that opens it.
@@ -33,7 +34,7 @@ class DestinationPage extends StatelessWidget {
                       width: 72,
                       height: 72,
                       decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-                      child: Icon(destination.icon, size: 32, color: c.textBrand),
+                      child: navIcon(icon: destination.icon, glyph: destination.glyph, size: 32, color: c.textBrand),
                     ),
                   ),
                   Text(destination.label, textAlign: TextAlign.center, style: AppText.titleLarge.copyWith(color: c.textPrimary)),

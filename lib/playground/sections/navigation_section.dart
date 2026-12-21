@@ -23,6 +23,20 @@ class _NavigationSectionState extends State<NavigationSection> {
       note: 'רוחב המסך כאן צר, אז הסרגלים נגללים לרוחב. במחשב הם תופסים את כל הרוחב.',
       children: [
         PlayDemo(
+          label: 'אייקונים מצוירים (24 ו־20)',
+          child: Wrap(
+            spacing: Space.lg,
+            runSpacing: Space.md,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              for (final g in AppGlyph.all) ...[
+                AppGlyphIcon(g, size: 24, color: c.textBrand),
+                AppGlyphIcon(g, size: 20, color: c.iconSecondary),
+              ],
+            ],
+          ),
+        ),
+        PlayDemo(
           label: 'סרגל עליון',
           padded: false,
           child: SingleChildScrollView(
@@ -40,8 +54,17 @@ class _NavigationSectionState extends State<NavigationSection> {
                   NavLinkData(label: 'הגדרות'),
                 ],
                 actions: [
-                  AppIconButton(icon: AppIcons.search, onPressed: () {}, semanticLabel: 'חיפוש'),
-                  AppIconButton(icon: AppIcons.bell, onPressed: () {}, semanticLabel: 'התראות', badge: true),
+                  AppIconButton(
+                    icon: AppIcons.search,
+                    onPressed: () {},
+                    semanticLabel: 'חיפוש',
+                  ),
+                  AppIconButton(
+                    icon: AppIcons.bell,
+                    onPressed: () {},
+                    semanticLabel: 'התראות',
+                    badge: true,
+                  ),
                 ],
                 profileInitials: 'דכ',
               ),

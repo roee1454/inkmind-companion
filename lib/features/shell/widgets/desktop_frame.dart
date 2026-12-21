@@ -118,7 +118,7 @@ class _Frame extends ConsumerWidget {
           Row(
             children: [
               SideNavigation(
-                items: [for (final d in items) SideNavItemData(icon: d.icon, label: d.label, count: countFor(d))],
+                items: [for (final d in items) SideNavItemData(icon: d.icon, glyph: d.glyph, label: d.label, count: countFor(d))],
                 index: items.indexOf(current),
                 onChanged: (i) => onGo(items[i].path),
                 profileName: staff?.name,
