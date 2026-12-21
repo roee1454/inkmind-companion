@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/passkeys/passkey_service.dart';
+import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../settings/widgets/biometric_permission_card.dart' show biometricName;
 import '../state/biometric_offer.dart';
@@ -30,14 +31,13 @@ class BiometricOfferScreen extends ConsumerWidget {
     final busy = form.submitting;
     return AuthScaffold(
       title: 'כניסה מהירה עם $name',
-      subtitle: 'בפעם הבאה תיכנסו בלי לחכות לקוד במייל. הזיהוי נשאר במכשיר, אף גורם צד שלישי לא רואה את הפנים שלכם.',
+      subtitle: 'בפעם הבאה נכנסים בלי Google. הזיהוי נשאר אצלכם במכשיר.',
       status: StatusIconTone.accent,
       statusIcon: AppIcons.fingerprint,
+      fields: [if (form.error != null) AppBanner(message: form.error!.message, tone: FeedbackTone.danger)],
       actions: [
-        if (form.error != null) AppBanner(message: form.error!.message, tone: FeedbackTone.danger),
         AppButton(
           label: 'הפעלת $name',
-          icon: AppIcons.fingerprint,
           expand: true,
           loading: busy,
           onPressed: busy || supported.value != true ? null : () => _enable(ref),
@@ -47,6 +47,11 @@ class BiometricOfferScreen extends ConsumerWidget {
           style: AppButtonStyle.tertiary,
           expand: true,
           onPressed: busy ? null : ref.read(biometricOfferPendingProvider.notifier).done,
+        ),
+        Text(
+          'אפשר לכבות בהגדרות, תחת הרשאות.',
+          textAlign: TextAlign.center,
+          style: AppText.bodySmall.copyWith(color: context.colors.textSecondary),
         ),
       ],
     );

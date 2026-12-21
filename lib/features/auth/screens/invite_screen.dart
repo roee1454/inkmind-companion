@@ -2,10 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/auth/google/google_sign_in_errors.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../settings/widgets/biometric_permission_card.dart' show biometricName;
 import '../data/account_repository.dart';
 import '../state/google_sign_in_form.dart';
 import '../state/invite_form.dart';
@@ -14,7 +16,8 @@ import '../widgets/invite_card.dart';
 import '../widgets/status_icon.dart';
 
 /// Opened from the mailed link: `/invite?token=...`. Checks the link, then joins with the Google account of the invited
-/// address (the server matches it by email); the older phone form stays behind a link.
+/// address (the server matches it by email); the older phone form stays behind a link. Every state of the link is the
+/// same page: checking, ready, or why it does not work and what to do then.
 class InviteScreen extends ConsumerStatefulWidget {
   const InviteScreen({super.key, required this.token});
 
@@ -56,21 +59,20 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
 
     final check = ref.watch(inviteCheckProvider(token));
     return check.when(
-      loading: () => const Scaffold(body: Center(child: AppSpinner(size: SpinnerSize.large))),
-      error: (error, _) => Scaffold(
-        body: SafeArea(
-          child: AppEmptyState(
-            icon: AppIcons.refresh,
-            title: 'לא הצלחנו לבדוק את ההזמנה',
-            description: error is AppError ? error.message : AppError.unexpected.message,
-            actionLabel: 'נסו שוב',
-            onAction: () => ref.invalidate(inviteCheckProvider(token)),
-          ),
-        ),
+      loading: () => const AppLoader(title: 'בודקים את ההזמנה'),
+      error: (error, _) => AuthScaffold(
+        title: 'לא הצלחנו לבדוק את ההזמנה',
+        subtitle: error is AppError ? error.message : AppError.unexpected.message,
+        status: StatusIconTone.accent,
+        statusIcon: AppIcons.refresh,
+        actions: [AppButton(label: 'נסו שוב', icon: AppIcons.refresh, expand: true, onPressed: () => ref.invalidate(inviteCheckProvider(token)))],
       ),
       data: (invite) => invite.isValid ? _form(context, invite) : _problem(context, invite.problem!),
     );
   }
+
+  /// The invited person's first name, for the greeting; the full name the manager typed when there is no space in it.
+  String _firstName(InviteCheck invite) => invite.name!.trim().split(RegExp(r'\s+')).first;
 
   Widget _form(BuildContext context, InviteCheck invite) {
     if (!_usePhone) return _googleForm(context, invite);
@@ -79,11 +81,10 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     final busy = form.submitting;
     final error = form.error;
     return AuthScaffold(
-      title: 'הוזמנתם להצטרף לצוות',
-      subtitle: 'כדי להפעיל את החשבון הזינו מספר טלפון. בהמשך תתחברו עם קוד שנשלח לאימייל.',
+      title: 'הצטרפות בלי Google',
+      subtitle: 'מספר טלפון מפעיל את החשבון. בכניסות הבאות תצטרכו ${biometricName()} במכשיר הזה, או חשבון Google של הכתובת.',
       fields: [
         if (error != null) AppBanner(message: error.message, tone: FeedbackTone.danger),
-        InviteCard(name: invite.name!, email: invite.email!, role: invite.role!),
         AppTextField(
           label: 'טלפון',
           hint: '050-1234567',
@@ -111,16 +112,21 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
 
   Widget _googleForm(BuildContext context, InviteCheck invite) {
     final google = ref.watch(googleSignInFormProvider);
-    final error = google.error?.message ?? ref.watch(googleReturnErrorProvider);
+    final error = watchGoogleFailure(ref);
+    final problem = error == null ? null : googleAccountProblem(error);
     return AuthScaffold(
-      title: 'הוזמנתם להצטרף לצוות',
-      subtitle: 'מצטרפים עם חשבון Google של ${invite.email}. אחר כך נבקש שם וטלפון.',
+      title: problem?.title ?? '${_firstName(invite)}, הוזמנת לצוות',
+      subtitle: problem?.body ?? 'מצטרפים עם חשבון Google של הכתובת שאליה נשלחה ההזמנה.',
       fields: [
-        if (error != null) AppBanner(message: error, tone: FeedbackTone.danger),
-        InviteCard(name: invite.name!, email: invite.email!, role: invite.role!),
+        if (error != null && problem == null) AppBanner(message: error.message, tone: FeedbackTone.danger),
+        InviteCard(email: invite.email!, role: invite.role!),
       ],
       actions: [
-        GoogleSignInButton(label: 'הצטרפות עם Google', loading: google.submitting, onPressed: google.submitting ? null : _google),
+        GoogleSignInButton(
+          label: problem == null ? 'הצטרפות עם Google' : 'כניסה עם חשבון אחר',
+          loading: google.submitting,
+          onPressed: google.submitting ? null : _google,
+        ),
         AppButton(
           label: 'הצטרפות בלי Google',
           style: AppButtonStyle.tertiary,
@@ -133,9 +139,9 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
 
   Widget _problem(BuildContext context, InviteProblem problem) {
     final (String title, String subtitle, AppGlyph icon, StatusIconTone tone) = switch (problem) {
-      InviteProblem.expired => ('פג תוקף ההזמנה', 'פג תוקף ההזמנה. פנו למנהל הסטודיו לקבלת קישור חדש.', AppIcons.clock, StatusIconTone.warning),
-      InviteProblem.alreadyAccepted => ('ההזמנה כבר מומשה', 'אפשר להתחבר עם קוד שיישלח לאימייל.', AppIcons.info, StatusIconTone.accent),
-      InviteProblem.notFound => ('ההזמנה לא נמצאה', 'ההזמנה לא נמצאה או שאינה תקינה. בדקו שהקישור הועתק במלואו.', AppIcons.alertCircle, StatusIconTone.danger),
+      InviteProblem.expired => ('פג תוקף ההזמנה', 'בקשו ממנהל הסטודיו לשלוח הזמנה חדשה.', AppIcons.clock, StatusIconTone.warning),
+      InviteProblem.alreadyAccepted => ('ההזמנה כבר מומשה', 'החשבון פעיל. נכנסים מעמוד ההתחברות.', AppIcons.checkCircle, StatusIconTone.accent),
+      InviteProblem.notFound => ('ההזמנה לא נמצאה', 'בדקו שהקישור הועתק במלואו, או בקשו הזמנה חדשה.', AppIcons.alertCircle, StatusIconTone.danger),
     };
     return AuthScaffold(
       title: title,

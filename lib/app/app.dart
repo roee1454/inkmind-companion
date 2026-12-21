@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart'
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/auth/state/last_member.dart';
 import '../features/shell/widgets/desktop_frame.dart';
 import '../theme/app_theme.dart';
 import 'app_router.dart';
@@ -20,6 +21,7 @@ class InkmindApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(liveSyncProvider);
+    ref.watch(lastMemberProvider);
     return ValueListenableBuilder<ThemeMode>(
       valueListenable: ref.watch(themeModeProvider),
       builder: (context, mode, _) => MaterialApp.router(

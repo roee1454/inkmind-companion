@@ -13,14 +13,14 @@ void main() {
     final app = TestApp(auth: FakeAuthRepository()..needsBootstrapAnswer = true);
     await app.pump(tester);
     expect(app.location, '/setup');
-    expect(find.text('הקמת חשבון מנהל'), findsOneWidget);
+    expect(find.text('מקימים את הסטודיו'), findsOneWidget);
   });
 
   testWidgets('an existing studio with nobody signed in opens login', (tester) async {
     final app = TestApp();
     await app.pump(tester);
     expect(app.location, '/login');
-    expect(find.text('ברוכים השבים. מתחברים עם חשבון Google של הסטודיו.'), findsOneWidget);
+    expect(find.text('כניסה לסטודיו'), findsOneWidget);
   });
 
   testWidgets('a remembered session with finished onboarding lands on the conversations', (tester) async {
@@ -59,7 +59,7 @@ void main() {
     app.container.read(routerProvider).go('/invite?token=abc');
     await settle(tester);
     expect(app.location, '/invite?token=abc');
-    expect(find.text('הוזמנתם להצטרף לצוות'), findsOneWidget);
+    expect(find.textContaining('הוזמנת לצוות'), findsOneWidget);
 
     app.container.read(routerProvider).go('/chats');
     await settle(tester);
@@ -71,6 +71,7 @@ void main() {
     final app = TestApp(auth: auth);
     await app.pump(tester);
     expect(app.location, startsWith('/splash'));
+    expect(find.text('אין חיבור לסטודיו'), findsOneWidget);
     expect(find.text('נסו שוב'), findsOneWidget);
 
     auth.needsBootstrapError = null;

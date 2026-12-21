@@ -67,7 +67,7 @@ class _BiometricOfferGateState extends ConsumerState<BiometricOfferGate> {
 Future<bool?> showBiometricOffer(BuildContext context, {required Future<Object?> Function() register}) => showAppSheet<bool>(
   context,
   title: 'כניסה מהירה עם ${biometricName()}?',
-  subtitle: 'בפעם הבאה בלי לחכות לקוד במייל.',
+  subtitle: 'בפעם הבאה נכנסים בלי Google.',
   body: const BiometricOfferBody(),
   footer: _OfferActions(register: register),
 );
@@ -125,8 +125,8 @@ class BiometricOfferBody extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Space.lg),
-        const _Reason(icon: AppIcons.bolt, text: 'כניסה בנגיעה אחת, בלי קוד במייל'),
-        const _Reason(icon: AppIcons.lock, text: 'הזיהוי נשאר במכשיר, אף גורם צד שלישי לא רואה את הפנים שלכם'),
+        const _Reason(icon: AppIcons.bolt, text: 'כניסה בנגיעה אחת, בלי לעבור דרך Google'),
+        const _Reason(icon: AppIcons.lock, text: 'הזיהוי נשאר אצלכם במכשיר'),
         const SizedBox(height: Space.xs),
         Text(
           'אפשר לכבות בכל רגע בהגדרות, תחת הרשאות.',

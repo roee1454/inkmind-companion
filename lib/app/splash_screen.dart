@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/auth/session.dart';
 import '../core/auth/session_controller.dart';
 import '../core/errors/app_error.dart';
+import '../features/auth/widgets/auth_scaffold.dart';
 import '../ui/ui.dart';
 import '../core/routing/app_facts.dart';
 
@@ -24,23 +25,21 @@ class SplashScreen extends ConsumerWidget {
               : (onboarding.hasError ? onboarding.error : null));
     if (failure == null) return const AppLoader();
 
-    return Scaffold(
-      body: SafeArea(
-        child: AppEmptyState(
+    return AuthScaffold(
+      title: 'אין חיבור לסטודיו',
+      subtitle: failure is AppError ? failure.message : AppError.unexpected.message,
+      actions: [
+        AppButton(
+          label: 'נסו שוב',
           icon: AppIcons.refresh,
-          title: 'לא הצלחנו להתחבר',
-          description: failure is AppError
-              ? failure.message
-              : AppError.unexpected.message,
-          actionLabel: 'נסו שוב',
-          onAction: () {
+          expand: true,
+          onPressed: () {
             ref.invalidate(needsBootstrapProvider);
             ref.invalidate(onboardingCompletedProvider);
-            if (session is SessionUnavailable)
-              ref.read(sessionProvider.notifier).retryRestore();
+            if (session is SessionUnavailable) ref.read(sessionProvider.notifier).retryRestore();
           },
         ),
-      ),
+      ],
     );
   }
 }

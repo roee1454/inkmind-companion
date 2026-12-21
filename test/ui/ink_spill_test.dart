@@ -169,4 +169,43 @@ void main() {
     final words = tester.getTopLeft(find.text('כל הסטודיו במקום אחד')).dy;
     expect(words, greaterThanOrEqualTo(logo + 280 * LogoMark.spillBelow));
   });
+
+  group('the ink curtain', () {
+    Future<void> pump(WidgetTester tester, Size size, {bool still = false}) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: MediaQuery(
+            data: MediaQueryData(size: size, disableAnimations: still),
+            child: const Align(
+              alignment: Alignment.topCenter,
+              child: InkCurtainEdge(ink: Color(0xFF0A1F4D), splash: Color(0xFF6FBEF4)),
+            ),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('spans the window on a phone and on a computer, and its drips come to rest', (tester) async {
+      for (final size in const [Size(320, 568), Size(390, 844), Size(1440, 900)]) {
+        await pump(tester, size);
+        expect(tester.getSize(find.byType(InkCurtainEdge)), Size(size.width, InkCurtainEdge.height));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      }
+    });
+
+    testWidgets('with less motion asked for, the drips are simply there', (tester) async {
+      await pump(tester, const Size(390, 844), still: true);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    test('text that keeps clear of the sides misses the long drips', () {
+      // The long drips hang 26 and 28 from the sides and are at most 16 wide.
+      expect(InkCurtainEdge.sideClear, greaterThanOrEqualTo(28 + 8));
+    });
+  });
 }
