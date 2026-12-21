@@ -231,6 +231,8 @@ class _ListPane extends ConsumerWidget {
                 ),
               ),
             if (message != null) SliverFillRemaining(hasScrollBody: false, child: Center(child: message)) else ?list,
+            // The end of the list clears what floats over the page (the navigation island).
+            SliverPadding(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom)),
           ],
         ),
       );

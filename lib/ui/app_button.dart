@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
+import 'app_icons.dart';
+import 'brand/ink_curtain.dart';
 import 'motion/ink_check.dart';
+import 'motion/ink_island.dart';
 import 'motion/ink_squiggle.dart';
 
 enum AppButtonStyle { primary, secondary, tertiary, inverse, danger }
@@ -184,6 +187,40 @@ class AppIconButton extends StatelessWidget {
                   ),
                 ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The way back from a page one level down: a small island of ink with paint showing from under it, the size of an
+/// [AppIconButton]. Every page with a way back uses this one.
+class AppBackButton extends StatelessWidget {
+  const AppBackButton({super.key, required this.onPressed});
+
+  final VoidCallback? onPressed;
+
+  static const String label = 'חזרה';
+
+  @override
+  Widget build(BuildContext context) {
+    final curtain = inkCurtainColors(context);
+    // With a mouse the label shows on hover; touch is left alone (no long-press tip), and screen readers already hear it.
+    return Tooltip(
+      message: label,
+      triggerMode: TooltipTriggerMode.manual,
+      excludeFromSemantics: true,
+      waitDuration: const Duration(milliseconds: 500),
+      child: Pressable(
+        onTap: onPressed,
+        borderRadius: Radii.lg,
+        semanticLabel: label,
+        builder: (context, pressed) => SizedBox.square(
+          dimension: Sizes.controlSm,
+          child: CustomPaint(
+            painter: InkIslandPainter(ink: curtain.ink, splash: curtain.splash, radius: 17, rough: 0.9, step: 7, seed: 2, splashOffset: const Offset(2, 2.5)),
+            child: Center(child: AppGlyphIcon(AppIcons.back, size: 20, color: curtain.logo)),
           ),
         ),
       ),

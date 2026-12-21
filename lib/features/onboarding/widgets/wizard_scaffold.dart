@@ -48,7 +48,7 @@ class WizardScaffold extends StatelessWidget {
       children: [
         Row(
           children: [
-            if (onBack != null) AppIconButton(icon: AppIcons.back, onPressed: onBack, semanticLabel: 'חזרה'),
+            if (onBack != null) AppBackButton(onPressed: onBack),
             const Spacer(),
             Text('שלב $number מתוך $total', style: AppText.labelMedium.copyWith(color: c.textSecondary)),
           ],

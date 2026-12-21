@@ -85,6 +85,10 @@ class _ButtonsSectionState extends State<ButtonsSection> {
             ],
           ),
         ),
+        PlayDemo(
+          label: 'כפתור חזרה',
+          child: PlayWrap(children: [AppBackButton(onPressed: noop)]),
+        ),
       ],
     );
   }

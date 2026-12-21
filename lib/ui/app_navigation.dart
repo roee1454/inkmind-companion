@@ -5,7 +5,9 @@ import 'app_avatar.dart';
 import 'app_badge.dart';
 import 'brand/logo_mark.dart';
 import 'app_glyph.dart';
-import 'motion/ink_line.dart';
+import 'app_bottom_nav.dart' show AppBottomNav;
+import 'brand/ink_curtain.dart';
+import 'motion/ink_island.dart';
 import 'motion/ink_nav_glyph.dart';
 import 'pressable.dart';
 
@@ -132,7 +134,8 @@ class SideNavItemData {
   final int? count;
 }
 
-/// Desktop side navigation: brand, items, profile at the bottom.
+/// Desktop side navigation: brand, items, profile at the bottom, on an island of ink floating beside the page (the
+/// computer's form of [AppBottomNav]). The chosen row stands on a light blot.
 class SideNavigation extends StatelessWidget {
   const SideNavigation({
     super.key,
@@ -146,7 +149,11 @@ class SideNavigation extends StatelessWidget {
     this.width = defaultWidth,
   });
 
-  static const double defaultWidth = 240;
+  /// The island with the page showing around it.
+  static const double defaultWidth = 264;
+
+  /// The page shows this much around the island.
+  static const double margin = 16;
 
   final List<SideNavItemData> items;
   final int index;
@@ -159,51 +166,62 @@ class SideNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
+    final curtain = inkCurtainColors(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return SizedBox(
       width: width,
-      padding: const EdgeInsets.all(Space.lg),
-      color: c.bgSurface,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
-            child: Align(alignment: AlignmentDirectional.centerStart, child: BrandLockup(markHeight: 32)),
-          ),
-          const SizedBox(height: Space.sm),
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(height: Space.xs),
-            SideNavItem(data: items[i], selected: i == index, onTap: () => onChanged(i), index: i, selectedIndex: index),
-          ],
-          const Spacer(),
-          Container(height: 1, color: c.borderDefault),
-          if (profileName != null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.xs),
-              child: Row(
-                children: [
-                  AppAvatar(initials: profileInitials, image: profileImage),
-                  const SizedBox(width: Space.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+      child: Padding(
+        // More room under the island: its drip hangs there.
+        padding: const EdgeInsets.fromLTRB(margin, margin, margin, margin + Space.sm),
+        child: CustomPaint(
+          painter: InkIslandPainter(ink: curtain.ink, splash: curtain.splash, dripAt: rtl ? 0.72 : 0.28, dripLength: 14, dripWidth: 7, floats: true),
+          child: Padding(
+            padding: const EdgeInsets.all(Space.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.md),
+                  child: Align(alignment: AlignmentDirectional.centerStart, child: BrandLockup(markHeight: 32, color: AppBottomNav.onInk)),
+                ),
+                const SizedBox(height: Space.sm),
+                for (var i = 0; i < items.length; i++) ...[
+                  if (i > 0) const SizedBox(height: Space.xs),
+                  SideNavItem(data: items[i], selected: i == index, onTap: () => onChanged(i), index: i, selectedIndex: index),
+                ],
+                const Spacer(),
+                if (profileName != null) ...[
+                  Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: AppBottomNav.onInkQuiet.withValues(alpha: 0.24)),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.sm, Space.md, Space.sm, Space.sm),
+                    child: Row(
                       children: [
-                        Text(profileName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.25)),
-                        if (profileRole != null)
-                          Text(profileRole!, style: AppText.caption.copyWith(color: c.textSecondary)),
+                        AppAvatar(initials: profileInitials, image: profileImage),
+                        const SizedBox(width: Space.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(profileName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: AppBottomNav.onInk, height: 1.25)),
+                              if (profileRole != null)
+                                Text(profileRole!, style: AppText.caption.copyWith(color: AppBottomNav.onInkQuiet)),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
                 ],
-              ),
+              ],
             ),
-        ],
+          ),
+        ),
       ),
     );
   }
 }
 
+/// One row of the side navigation, standing on its ink: light when it is not chosen, on a light blot when it is.
 class SideNavItem extends StatefulWidget {
   const SideNavItem({super.key, required this.data, required this.selected, required this.onTap, this.index, this.selectedIndex});
 
@@ -215,9 +233,6 @@ class SideNavItem extends StatefulWidget {
   final int? index;
   final int? selectedIndex;
 
-  /// How far outside the row's start edge the middle of the chosen row's ink stroke is: in the list's own margin.
-  static const double markOutside = 8;
-
   @override
   State<SideNavItem> createState() => _SideNavItemState();
 }
@@ -227,42 +242,32 @@ class _SideNavItemState extends State<SideNavItem> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final selected = widget.selected;
-    final ink = c.textBrand;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final lit = !selected && _hover;
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
       child: Pressable(
         onTap: widget.onTap,
-        borderRadius: Radii.md,
+        borderRadius: Radii.lg,
         semanticLabel: widget.data.label,
         hoverTint: false,
-        // The chosen row is marked by a stroke of ink pulled down its start edge, in the margin beside it.
+        // The chosen row stands on a blot of light ink, which soaks in when the row is picked.
         builder: (_, pressed) => TweenAnimationBuilder<double>(
           tween: Tween(end: selected ? 1 : 0),
           duration: reduced ? Duration.zero : InkNavGlyph.duration,
           curve: Curves.easeOutCubic,
-          builder: (context, shown, row) => LayoutBuilder(
-            builder: (context, box) => CustomPaint(
-              foregroundPainter: InkStrokePainter(
-                ink: ink,
-                splash: AppGlyphIcon.splashFor(ink),
-                x: rtl ? box.maxWidth + SideNavItem.markOutside : -SideNavItem.markOutside,
-                outward: rtl ? 1 : -1,
-                shown: shown,
-              ),
-              child: row,
-            ),
+          builder: (context, shown, row) => CustomPaint(
+            painter: InkBlotPainter(color: AppBottomNav.blotColor, radius: 20, seed: 3.0 + (widget.index ?? 0), fleck: false, shown: shown),
+            child: row,
           ),
           child: Container(
             height: Sizes.controlMd,
             padding: const EdgeInsets.symmetric(horizontal: Space.md),
             decoration: BoxDecoration(
-              color: !selected && (_hover || pressed) ? c.bgSubtle : Colors.transparent,
-              borderRadius: Radii.circular(Radii.md),
+              color: lit || (!selected && pressed) ? AppBottomNav.onInk.withValues(alpha: 0.1) : Colors.transparent,
+              borderRadius: Radii.circular(Radii.lg),
             ),
             child: Row(
               children: [
@@ -271,14 +276,14 @@ class _SideNavItemState extends State<SideNavItem> {
                   index: widget.index ?? (selected ? 0 : 1),
                   selectedIndex: widget.selectedIndex ?? 0,
                   axis: Axis.vertical,
-                  color: selected ? c.textBrand : c.iconSecondary,
+                  color: selected ? AppBottomNav.onBlot : AppBottomNav.onInk,
                 ),
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Text(
                     widget.data.label,
                     style: (selected ? AppText.labelLarge : AppText.bodyMedium).copyWith(
-                      color: selected ? c.textBrand : c.textSecondary,
+                      color: selected ? AppBottomNav.onBlot : AppBottomNav.onInkQuiet,
                     ),
                   ),
                 ),

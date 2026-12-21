@@ -44,7 +44,7 @@ export 'motion/elastic_sheet.dart';
 export 'motion/ink_check.dart';
 export 'motion/ink_nav_glyph.dart';
 export 'motion/ink_refresh.dart';
-export 'motion/ink_line.dart';
+export 'motion/ink_island.dart';
 export 'motion/ink_loading.dart';
 export 'motion/ink_squiggle.dart';
 export 'motion/scrubbable_nav_wrapper.dart';
