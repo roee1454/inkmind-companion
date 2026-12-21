@@ -147,14 +147,10 @@ void main() {
   });
 
   group('scrubbable navigation', () {
-    // The bar's indicator is the place where its line of ink gathers; the bar spans the screen, so this is a screen x.
+    // The island's indicator is the blot under the chosen item.
     double gatheredAt(WidgetTester tester) => tester
-        .widgetList<CustomPaint>(find.descendant(of: find.byType(AppBottomNav), matching: find.byType(CustomPaint)))
-        .map((p) => p.painter)
-        .whereType<InkLinePainter>()
-        .single
-        .gather!
-        .centre;
+        .getCenter(find.descendant(of: find.byType(AppBottomNav), matching: find.byWidgetPredicate((w) => w is CustomPaint && w.painter is InkBlotPainter)))
+        .dx;
 
     Widget nav(ValueNotifier<int> index) => Align(
       alignment: Alignment.bottomCenter,

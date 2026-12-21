@@ -16,7 +16,7 @@ import 'destinations.dart';
 import 'widgets/more_sheet.dart';
 import 'device_apis_sync.dart';
 
-/// The frame around every signed-in page on a phone: the bottom bar. From 1024 px wide [DesktopFrame] draws the side
+/// The frame around every signed-in page on a phone: the navigation island. From 1024 px wide [DesktopFrame] draws the side
 /// navigation instead, around the root navigator.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.navigationShell, required this.location});
@@ -44,8 +44,11 @@ class AppShell extends ConsumerWidget {
         // navigation on windows a little over [Breakpoints.desktop].
         if (MediaQuery.sizeOf(context).width >= Breakpoints.desktop) return Scaffold(body: navigationShell);
         return Scaffold(
+          // The navigation is an island floating over the page: the page runs under it, and learns the room it takes
+          // from its bottom padding.
+          extendBody: true,
           body: navigationShell,
-          // A page under "More" stands alone: no bottom bar, a back arrow in its own top bar.
+          // A page under "More" stands alone: no navigation, a back arrow in its own top bar.
           bottomNavigationBar: current != null && !current.tab ? null : AppBottomNav(
             items: [
               for (final d in tabDestinations) AppNavItem(icon: d.icon, label: d.label, count: d.path == Paths.chats && unread > 0 ? unread : null),

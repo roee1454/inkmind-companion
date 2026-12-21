@@ -148,12 +148,8 @@ class CalendarScreen extends ConsumerWidget {
                   onRefresh: ref.read(calendarDataProvider.notifier).refresh,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(
-                      Space.lg,
-                      Space.md,
-                      Space.lg,
-                      Space.xl,
-                    ),
+                    // The end of the list clears what floats over the page (the navigation island).
+                    padding: EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.xl + MediaQuery.paddingOf(context).bottom),
                     children: [
                       Row(
                         children: [

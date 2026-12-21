@@ -109,9 +109,12 @@ class LogoMark extends StatelessWidget {
 
 /// Mark plus the INK MIND wordmark, as in the navigation bars.
 class BrandLockup extends StatelessWidget {
-  const BrandLockup({super.key, this.markHeight = 32});
+  const BrandLockup({super.key, this.markHeight = 32, this.color});
 
   final double markHeight;
+
+  /// The ink of the mark and the wordmark; the brand ink when null. Set it where the lockup stands on ink.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +122,7 @@ class BrandLockup extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        LogoMark(height: markHeight),
+        LogoMark(height: markHeight, color: color),
         const SizedBox(width: Space.md),
         Flexible(
           child: FittedBox(
@@ -127,7 +130,7 @@ class BrandLockup extends StatelessWidget {
             child: Text(
               'INK MIND',
               textDirection: TextDirection.ltr,
-              style: AppText.titleMedium.copyWith(color: c.textBrand, fontWeight: FontWeight.w700),
+              style: AppText.titleMedium.copyWith(color: color ?? c.textBrand, fontWeight: FontWeight.w700),
             ),
           ),
         ),

@@ -114,12 +114,8 @@ class ThreadHeader extends StatelessWidget {
       child: Row(
         children: [
           if (onBack != null) ...[
-            AppIconButton(
-              icon: AppIcons.back,
-              onPressed: onBack,
-              semanticLabel: 'חזרה',
-            ),
-            const SizedBox(width: Space.xs),
+            AppBackButton(onPressed: onBack),
+            const SizedBox(width: Space.md),
           ] else
             const SizedBox(width: Space.sm),
           AppAvatar(

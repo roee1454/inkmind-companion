@@ -90,15 +90,10 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
       body: wide
           ? Row(
               children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: BorderDirectional(end: BorderSide(color: c.borderDefault)),
-                  ),
-                  child: SideNavigation(
-                    index: _index,
-                    onChanged: _go,
-                    items: [for (final p in _pages) SideNavItemData(icon: p.icon, label: p.label)],
-                  ),
+                SideNavigation(
+                  index: _index,
+                  onChanged: _go,
+                  items: [for (final p in _pages) SideNavItemData(icon: p.icon, label: p.label)],
                 ),
                 Expanded(child: body),
               ],
