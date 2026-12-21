@@ -76,7 +76,7 @@ class DataSection extends StatelessWidget {
           label: 'סמלי מותג',
           child: PlayWrap(
             children: [
-              BrandTile(asset: 'assets/brands/claude.svg', label: 'Claude', tint: Color(0xFFD97757)),
+              BrandTile(asset: 'assets/brands/claude.svg', label: 'Claude'),
               BrandTile(asset: 'assets/brands/whatsapp.svg', label: 'WhatsApp'),
               BrandTile(asset: 'assets/brands/groq.svg', label: 'Groq'),
               BrandTile(asset: 'assets/brands/groq.svg', label: 'Groq', size: 40),
