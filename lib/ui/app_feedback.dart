@@ -354,6 +354,8 @@ class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStat
           // 0 at the out-breath (the paint slipped out, the drips run), 1 halfway through with all drawn back in.
           final held = Curves.easeInOut.transform(1 - (2 * _anim.value - 1).abs());
           return CustomPaint(
+            // With no width given the shape fills what its parent offers, also where the parent does not stretch it.
+            size: Size.infinite,
             painter: InkSkeletonPainter(
               circle: widget.circle,
               radius: widget.radius,

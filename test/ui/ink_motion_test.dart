@@ -104,6 +104,15 @@ void main() {
     expect(later.grown, first.grown);
   });
 
+  testWidgets('a skeleton with no width fills its parent, also where the parent does not stretch it', (tester) async {
+    await tester.pumpWidget(_app(const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [AppSkeleton.block(height: 96), AppSkeleton.line(width: 120)],
+    )));
+    expect(tester.getSize(find.byType(AppSkeleton).first), const Size(800, 96));
+    expect(tester.getSize(find.byType(AppSkeleton).last), const Size(120, 14));
+  });
+
   test('a skeleton drips by its shape: a block heavily, a line finely, a stub not at all', () {
     final block = InkSkeletonPainter.dripsFor(const Size(300, 96));
     final line = InkSkeletonPainter.dripsFor(const Size(200, 14));
