@@ -147,6 +147,15 @@ void main() {
   });
 
   group('scrubbable navigation', () {
+    // The bar's indicator is the place where its line of ink gathers; the bar spans the screen, so this is a screen x.
+    double gatheredAt(WidgetTester tester) => tester
+        .widgetList<CustomPaint>(find.descendant(of: find.byType(AppBottomNav), matching: find.byType(CustomPaint)))
+        .map((p) => p.painter)
+        .whereType<InkLinePainter>()
+        .single
+        .gather!
+        .centre;
+
     Widget nav(ValueNotifier<int> index) => Align(
       alignment: Alignment.bottomCenter,
       child: ValueListenableBuilder<int>(
@@ -205,18 +214,16 @@ void main() {
           ),
         ),
       );
-      Finder pill() => find.descendant(of: find.byType(ScrubbableNavWrapper), matching: find.byType(DecoratedBox)).first;
-      final home = tester.getCenter(pill()).dx;
+      final home = gatheredAt(tester);
       await tester.tap(find.text('עוד'), warnIfMissed: false);
       await tester.pumpAndSettle();
       expect(more, 1);
-      expect(tester.getCenter(pill()).dx, closeTo(home, 1));
+      expect(gatheredAt(tester), closeTo(home, 1));
     });
 
     testWidgets('the indicator follows the finger 1:1 while held', (tester) async {
       final index = ValueNotifier(0);
       await tester.pumpWidget(_app(nav(index)));
-      Finder pill() => find.descendant(of: find.byType(ScrubbableNavWrapper), matching: find.byType(DecoratedBox)).first;
       final from = tester.getCenter(find.text('שיחות'));
       final to = tester.getCenter(find.text('יומן'));
       final gesture = await tester.startGesture(from);
@@ -228,11 +235,11 @@ void main() {
       }
       // Still held, between the two items: the indicator sits under the finger, not on an item.
       await tester.pump(const Duration(milliseconds: 300));
-      expect(tester.getCenter(pill()).dx, closeTo(Offset.lerp(from, to, 0.6)!.dx, 1.5));
+      expect(gatheredAt(tester), closeTo(Offset.lerp(from, to, 0.6)!.dx, 1.5));
       await gesture.up();
       await tester.pumpAndSettle();
       expect(index.value, 1);
-      expect(tester.getCenter(pill()).dx, closeTo(to.dx, 1));
+      expect(gatheredAt(tester), closeTo(to.dx, 1));
     });
 
     testWidgets('the filters under a screen title can be tapped and scrubbed', (tester) async {

@@ -5,6 +5,7 @@ import 'app_avatar.dart';
 import 'app_badge.dart';
 import 'brand/logo_mark.dart';
 import 'app_glyph.dart';
+import 'motion/ink_line.dart';
 import 'motion/ink_nav_glyph.dart';
 import 'pressable.dart';
 
@@ -214,6 +215,9 @@ class SideNavItem extends StatefulWidget {
   final int? index;
   final int? selectedIndex;
 
+  /// How far outside the row's start edge the middle of the chosen row's ink stroke is: in the list's own margin.
+  static const double markOutside = 8;
+
   @override
   State<SideNavItem> createState() => _SideNavItemState();
 }
@@ -225,6 +229,9 @@ class _SideNavItemState extends State<SideNavItem> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final selected = widget.selected;
+    final ink = c.textBrand;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
@@ -233,37 +240,51 @@ class _SideNavItemState extends State<SideNavItem> {
         borderRadius: Radii.md,
         semanticLabel: widget.data.label,
         hoverTint: false,
-        builder: (_, pressed) => Container(
-          height: Sizes.controlMd,
-          padding: const EdgeInsets.symmetric(horizontal: Space.md),
-          decoration: BoxDecoration(
-            color: selected
-                ? c.bgAccentSubtle
-                : (_hover || pressed)
-                ? c.bgSubtle
-                : Colors.transparent,
-            borderRadius: Radii.circular(Radii.md),
-          ),
-          child: Row(
-            children: [
-              InkNavGlyph(
-                glyph: widget.data.icon,
-                index: widget.index ?? (selected ? 0 : 1),
-                selectedIndex: widget.selectedIndex ?? 0,
-                axis: Axis.vertical,
-                color: selected ? c.textBrand : c.iconSecondary,
+        // The chosen row is marked by a stroke of ink pulled down its start edge, in the margin beside it.
+        builder: (_, pressed) => TweenAnimationBuilder<double>(
+          tween: Tween(end: selected ? 1 : 0),
+          duration: reduced ? Duration.zero : InkNavGlyph.duration,
+          curve: Curves.easeOutCubic,
+          builder: (context, shown, row) => LayoutBuilder(
+            builder: (context, box) => CustomPaint(
+              foregroundPainter: InkStrokePainter(
+                ink: ink,
+                splash: AppGlyphIcon.splashFor(ink),
+                x: rtl ? box.maxWidth + SideNavItem.markOutside : -SideNavItem.markOutside,
+                outward: rtl ? 1 : -1,
+                shown: shown,
               ),
-              const SizedBox(width: Space.md),
-              Expanded(
-                child: Text(
-                  widget.data.label,
-                  style: (selected ? AppText.labelLarge : AppText.bodyMedium).copyWith(
-                    color: selected ? c.textBrand : c.textSecondary,
+              child: row,
+            ),
+          ),
+          child: Container(
+            height: Sizes.controlMd,
+            padding: const EdgeInsets.symmetric(horizontal: Space.md),
+            decoration: BoxDecoration(
+              color: !selected && (_hover || pressed) ? c.bgSubtle : Colors.transparent,
+              borderRadius: Radii.circular(Radii.md),
+            ),
+            child: Row(
+              children: [
+                InkNavGlyph(
+                  glyph: widget.data.icon,
+                  index: widget.index ?? (selected ? 0 : 1),
+                  selectedIndex: widget.selectedIndex ?? 0,
+                  axis: Axis.vertical,
+                  color: selected ? c.textBrand : c.iconSecondary,
+                ),
+                const SizedBox(width: Space.md),
+                Expanded(
+                  child: Text(
+                    widget.data.label,
+                    style: (selected ? AppText.labelLarge : AppText.bodyMedium).copyWith(
+                      color: selected ? c.textBrand : c.textSecondary,
+                    ),
                   ),
                 ),
-              ),
-              if (widget.data.count != null) CountBadge(widget.data.count!),
-            ],
+                if (widget.data.count != null) CountBadge(widget.data.count!),
+              ],
+            ),
           ),
         ),
       ),

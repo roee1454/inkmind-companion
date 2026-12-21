@@ -102,15 +102,11 @@ class _MoreRow extends StatelessWidget {
         color: pressed ? c.bgSubtle : Colors.transparent,
         child: Row(
           children: [
-            Container(
+            // The icon stands on the row itself, in ink with its splash of paint, as on the navigation bar.
+            SizedBox(
               width: 36,
               height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: selected ? c.bgAccentSubtle : c.bgSubtle,
-                borderRadius: Radii.circular(Radii.md),
-              ),
-              child: AppGlyphIcon(destination.icon, size: 20, color: selected ? c.textBrand : c.iconSecondary),
+              child: Center(child: AppGlyphIcon(destination.icon, size: 22, color: selected ? c.textBrand : c.iconPrimary)),
             ),
             const SizedBox(width: Space.md),
             Expanded(

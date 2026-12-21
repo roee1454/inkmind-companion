@@ -33,14 +33,15 @@ class ScrubbableNavWrapper extends StatefulWidget {
     required this.itemCount,
     required this.selectedIndex,
     required this.onSelected,
-    required this.indicator,
+    this.indicator,
     required this.indicatorHeight,
     required this.builder,
+    this.trackBuilder,
     this.indicatorWidth,
     this.indicatorTop,
     this.padding = EdgeInsets.zero,
     this.lift = true,
-  });
+  }) : assert(indicator != null || trackBuilder != null);
 
   final int itemCount;
 
@@ -50,7 +51,12 @@ class ScrubbableNavWrapper extends StatefulWidget {
   final ValueChanged<int> onSelected;
 
   /// The look of the indicator; it is sized and moved for you.
-  final Widget indicator;
+  final Widget? indicator;
+
+  /// Instead of [indicator], for an indicator that is part of something longer than itself (a line that thickens where
+  /// the indicator is): draws across the whole row, on every frame the indicator moves, given the indicator's centre
+  /// (from the row's left edge), its width now and its width at rest.
+  final Widget Function(BuildContext context, double centre, double width, double restWidth)? trackBuilder;
   final double indicatorHeight;
 
   /// Null: as wide as an item.
@@ -258,7 +264,7 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
           child: Stack(
             fit: StackFit.passthrough,
             children: [
-              AnimatedBuilder(animation: _motion, builder: (context, child) => _indicator(child!), child: widget.indicator),
+              AnimatedBuilder(animation: _motion, builder: (context, child) => _indicator(context, child), child: widget.indicator),
               Padding(
                 padding: widget.padding,
                 child: ValueListenableBuilder<int>(valueListenable: _current, builder: (context, current, _) => widget.builder(context, current)),
@@ -272,7 +278,7 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
     },
   );
 
-  Widget _indicator(Widget child) {
+  Widget _indicator(BuildContext context, Widget? child) {
     final restWidth = _halfWidth * 2 * _itemWidth;
     // Held: stretched by the finger's speed. Let go: by its own speed on the way home.
     final stretch = _pointer != null
@@ -280,6 +286,8 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
         : math.max(_stretch.value, (_centre.velocity.abs() * _itemWidth / _config.stretchVelocity).clamp(0.0, math.max(_config.navStretch, 0.0)));
     final width = restWidth * (1 + stretch);
     final left = widget.padding.left + (_centre.value + _lag.value) * _itemWidth - width / 2;
+    final track = widget.trackBuilder;
+    if (track != null) return Positioned.fill(child: track(context, left + width / 2, width, restWidth));
     final squash = math.pow(restWidth / width, 0.45).toDouble().clamp(0.75, 1.2);
     final lift = _lift.value;
     final body = SizedBox(

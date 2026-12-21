@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
+import 'motion/ink_line.dart';
 import 'motion/ink_nav_glyph.dart';
 import 'motion/scrubbable_nav_wrapper.dart';
 import 'app_glyph.dart';
@@ -16,8 +17,9 @@ class AppNavItem {
   final bool dot;
 }
 
-/// Phone navigation: icon in an indicator pill with a label under it. The pill is one shared indicator that can be
-/// scrubbed across the items (see [ScrubbableNavWrapper]).
+/// Phone navigation: icons with a label under each. The bar's upper edge is a line of ink ([InkLinePainter]) that
+/// gathers and drips over the chosen item; the gathered ink is the one shared indicator, and can be scrubbed across
+/// the items (see [ScrubbableNavWrapper]).
 class AppBottomNav extends StatelessWidget {
   const AppBottomNav({super.key, required this.items, required this.index, required this.onChanged});
 
@@ -25,21 +27,16 @@ class AppBottomNav extends StatelessWidget {
   final int index;
   final ValueChanged<int> onChanged;
 
+  /// How wide the ink gathers over the chosen item.
+  static const double gatherWidth = 62;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        border: Border(top: BorderSide(color: c.borderDefault)),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0A1F4D).withValues(alpha: 0.06),
-            offset: const Offset(0, -2),
-            blurRadius: 12,
-          ),
-        ],
-      ),
+    final ink = c.textBrand;
+    final splash = AppGlyphIcon.splashFor(ink);
+    return ColoredBox(
+      color: c.bgSurface,
       // The nav background runs to the very bottom edge. Below the labels it keeps only half of the phone's
       // home-indicator inset (at least Space.xs), so there is no empty band under the nav.
       child: Padding(
@@ -48,11 +45,17 @@ class AppBottomNav extends StatelessWidget {
           itemCount: items.length,
           selectedIndex: index,
           onSelected: onChanged,
-          indicatorWidth: 64,
-          indicatorHeight: 32,
-          indicatorTop: Space.md,
-          indicator: DecoratedBox(
-            decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.full)),
+          indicatorWidth: gatherWidth,
+          indicatorHeight: InkLine.band,
+          indicatorTop: 0,
+          lift: false,
+          trackBuilder: (context, centre, width, rest) => CustomPaint(
+            painter: InkLinePainter(
+              ink: ink,
+              splash: splash,
+              hangs: true,
+              gather: (centre: centre, width: width, drip: InkLine.dripFor(width, rest)),
+            ),
           ),
           builder: (context, current) => Row(
             children: [
@@ -88,7 +91,8 @@ class _NavButton extends StatelessWidget {
     final c = context.colors;
     final color = selected ? c.textBrand : c.iconSecondary;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Space.md),
+      // Room above the icon for the ink that gathers and drips over the chosen item.
+      padding: const EdgeInsets.only(top: 20, bottom: Space.sm),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -96,7 +100,6 @@ class _NavButton extends StatelessWidget {
             clipBehavior: Clip.none,
             alignment: Alignment.center,
             children: [
-              // The pill behind the icon is the bar's shared indicator.
               SizedBox(
                 width: 64,
                 height: 32,
