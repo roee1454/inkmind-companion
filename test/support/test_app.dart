@@ -85,7 +85,7 @@ class TestApp {
     addTearDown(container.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const InkmindApp()));
     await settle(tester);
-    // The loading screen's moment after the (missing) opening video: drift, lock, fade.
+    // The loading screen's moment after the (missing) opening video: alive, at rest, fade.
     final overlay = find.descendant(of: find.byType(LaunchLoader), matching: find.byType(AppLoader));
     for (var i = 0; i < 300 && overlay.evaluate().isNotEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 100));

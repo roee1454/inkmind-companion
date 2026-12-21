@@ -6,7 +6,7 @@ import '../ui/ui.dart';
 import 'opening_animation.dart';
 
 /// The loading screen's moment after the opening video, every launch: the badge stays exactly where and as big as the
-/// video left it, the words come in, its colour plate drifts for a beat, locks back into register on the app's spring,
+/// video left it, the words come in, its ink comes alive for a beat, comes to rest on the app's spring,
 /// and the screen fades into the app. If the app is still loading by then, the splash page under it
 /// shows the same loader, so nothing jumps.
 class LaunchLoader extends StatefulWidget {
@@ -14,7 +14,7 @@ class LaunchLoader extends StatefulWidget {
 
   final Widget child;
 
-  /// How long the plate drifts after the video, how long it takes to lock, and the fade.
+  /// How long the ink is alive after the video, how long it takes to come to rest, and the fade.
   static const hold = Duration(milliseconds: 1300);
   static const lock = Duration(milliseconds: 380);
   static const fade = Duration(milliseconds: 320);

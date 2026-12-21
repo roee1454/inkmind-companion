@@ -3,12 +3,15 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import '../app_glyph.dart';
+import 'ink_spill.dart';
 
-/// The app's loading mark: a short hand-drawn wave in ink, with its colour plate printed a little off register under it.
+/// The app's loading mark: a short heavy wave of ink with a copy in paint a little off under it. While it is written,
+/// ink gathers where the line starts and in its dip and runs down in two drips.
 ///
-/// It writes itself from the start, then erases from the start, and again (1.6 s a round). The plate follows the ink a
-/// moment late. With [drawn] set it does not run: it shows that fraction of the line written (pull to refresh draws
-/// it by the distance pulled). When the device asks for less motion the whole line stays and only breathes.
+/// It writes itself from the start, then wipes away from the start, and again (1.6 s a round). The paint follows the
+/// ink a moment late. With [drawn] set it does not run: it shows that fraction of the line written (pull to refresh
+/// draws it by the distance pulled). When the device asks for less motion the whole line stays and only breathes.
 class InkSquiggle extends StatefulWidget {
   const InkSquiggle({super.key, this.width = 40, this.color, this.plateColor, this.drawn, this.strokeWidth});
 
@@ -17,7 +20,7 @@ class InkSquiggle extends StatefulWidget {
   /// The ink; the brand ink when null.
   final Color? color;
 
-  /// The plate; the brand plate when null.
+  /// The paint under the ink; the splash that goes with the ink when null ([AppGlyphIcon.splashFor]).
   final Color? plateColor;
 
   /// 0 to 1: draw this much of the line and hold still.
@@ -67,7 +70,7 @@ class _InkSquiggleState extends State<InkSquiggle> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
+    final ink = widget.color ?? context.colors.textBrand;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return SizedBox(
       width: widget.width,
@@ -77,8 +80,8 @@ class _InkSquiggleState extends State<InkSquiggle> with SingleTickerProviderStat
           clock: _clock,
           drawn: widget.drawn,
           reduced: reduced,
-          ink: widget.color ?? c.textBrand,
-          plate: widget.plateColor ?? c.brandPlate,
+          ink: ink,
+          plate: widget.plateColor ?? AppGlyphIcon.splashFor(ink),
           strokeWidth: widget.strokeWidth,
         ),
       ),
@@ -122,12 +125,21 @@ class _SquigglePainter extends CustomPainter {
   final Color plate;
   final double? strokeWidth;
 
-  /// The written span at time [t] (0 to 1 of a round): writes on the first half, erases on the second, eased.
-  static (double, double) span(double t) {
-    final e = Curves.easeInOut.transform(t);
-    // CSS dashoffset 1 -> 0 -> -1 over the round: shown is [max(0, -o), min(1, 1 - o)].
-    final o = 1 - 2 * e;
-    return (math.max(0, -o), math.min(1, 1 - o));
+  static double _seg(double t, double a, double b) => ((t - a) / (b - a)).clamp(0.0, 1.0);
+  static double _ease(double x) => 1 - math.pow(1 - x, 3).toDouble();
+
+  /// The written span at time [t] (0 to 1 of a round): writes over the first half, wipes away from the start over
+  /// the second, each easing out.
+  static (double, double) span(double t) => (_ease(_seg(t, 0.55, 1)), _ease(_seg(t, 0, 0.5)));
+
+  /// How far the two drips have run at time [t] (0 to 1 each): they grow while the line is written and are wiped
+  /// away with it.
+  static (double, double) drips(double t) {
+    final (from, _) = span(t);
+    return (
+      _ease(_seg(t, 0.05, 0.5) * (1 - _seg(from, 0, 0.12))),
+      _ease(_seg(t, 0.26, 0.62) * (1 - _seg(from, 0.34, 0.5))),
+    );
   }
 
   @override
@@ -135,41 +147,51 @@ class _SquigglePainter extends CustomPainter {
     final scale = size.width / 40;
     canvas.save();
     canvas.scale(scale);
-    final inkWidth = (strokeWidth ?? math.max(2.0, 2.6 * scale)) / scale;
-    Paint stroke(Color color, double w) => Paint()
+    final inkWidth = (strokeWidth ?? math.max(2.0, 3 * scale)) / scale;
+    Paint stroke(Color color) => Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = w
+      ..strokeWidth = inkWidth
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    final inkPaint = stroke(ink, inkWidth);
-    final platePaint = stroke(plate, inkWidth * 1.9);
+    var inkColor = ink, plateColor = plate;
 
     Path inkPart;
     Path platePart;
+    double first, second;
     final d = drawn;
     if (d != null) {
       inkPart = partOf(_wavePath, 0, d);
-      platePart = partOf(_wavePath, 0, d);
+      platePart = inkPart;
+      first = _ease(_seg(d, 0.1, 0.6));
+      second = _ease(_seg(d, 0.5, 1));
     } else if (reduced) {
       final a = 0.55 + 0.45 * (0.5 + 0.5 * math.cos(clock.value * 2 * math.pi));
-      inkPaint.color = ink.withValues(alpha: ink.a * a);
-      platePaint.color = plate.withValues(alpha: plate.a * a);
+      inkColor = ink.withValues(alpha: ink.a * a);
+      plateColor = plate.withValues(alpha: plate.a * a);
       inkPart = _wavePath;
       platePart = _wavePath;
+      first = 1;
+      second = 1;
     } else {
       final (a, b) = span(clock.value);
-      // The plate runs 80 ms (a twentieth of the round) behind the ink.
-      final (pa, pb) = span((clock.value - 0.05) % 1);
+      // The paint is written 100 ms (a sixteenth of the round) behind the ink.
       inkPart = partOf(_wavePath, a, b);
-      platePart = partOf(_wavePath, pa, pb);
+      platePart = partOf(_wavePath, a, math.max(a, b - 0.06));
+      (first, second) = drips(clock.value);
     }
     canvas.save();
-    canvas.translate(1.2, 1.6);
-    canvas.drawPath(platePart, platePaint);
+    canvas.translate(1.6, 1.6);
+    canvas.drawPath(platePart, stroke(plateColor));
     canvas.restore();
-    canvas.drawPath(inkPart, inkPaint);
-    canvas.restore();
+    canvas.drawPath(inkPart, stroke(inkColor));
+    // Ink gathers at the start of the line and in its dip, and runs.
+    final fill = Paint()..color = inkColor;
+    final dripWidth = inkWidth * 0.9;
+    canvas
+      ..drawPath(inkDrip(4.6, 15.4, 8 * first, dripWidth, root: 1), fill)
+      ..drawPath(inkDrip(19, 18.2, 5.5 * second, dripWidth, root: 1), fill)
+      ..restore();
   }
 
   @override

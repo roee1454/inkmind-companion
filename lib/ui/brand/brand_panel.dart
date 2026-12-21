@@ -19,7 +19,11 @@ class BrandPanel extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         spacing: Space.xl,
         children: [
-          LogoMark(height: 280, color: c.textOnPrimary),
+          // The ink drips below the logo's own box: the words start under the longest drip.
+          Padding(
+            padding: const EdgeInsets.only(bottom: 280 * LogoMark.spillBelow),
+            child: LogoMark(height: 280, color: c.textOnPrimary),
+          ),
           Text('כל הסטודיו במקום אחד', style: AppText.titleLarge.copyWith(color: c.textOnPrimary)),
           Opacity(
             opacity: 0.8,
