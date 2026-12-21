@@ -4,6 +4,7 @@ import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import '../support/finders.dart';
 
 class _Mic implements VoiceCapture {
   _Mic({this.allowed = true});
@@ -136,20 +137,20 @@ void main() {
 
   testWidgets('an empty composer offers the mic, text turns it into send', (tester) async {
     await tester.pumpWidget(_app(ComposerBar(onSend: (_) {}, voice: _Mic(), onVoice: (_) {})));
-    expect(find.byIcon(AppIcons.mic), findsOneWidget);
-    expect(find.byIcon(AppIcons.send), findsNothing);
+    expect(find.byGlyph(AppIcons.mic), findsOneWidget);
+    expect(find.byGlyph(AppIcons.send), findsNothing);
     await tester.enterText(find.byType(TextField), 'היי');
     await tester.pump();
-    expect(find.byIcon(AppIcons.mic), findsNothing);
-    expect(find.byIcon(AppIcons.send), findsOneWidget);
+    expect(find.byGlyph(AppIcons.mic), findsNothing);
+    expect(find.byGlyph(AppIcons.send), findsOneWidget);
   });
 
   testWidgets('holding the mic shows the recording strip and the lock', (tester) async {
     await tester.pumpWidget(_app(ComposerBar(onSend: (_) {}, voice: _Mic(), onVoice: (_) {})));
-    final gesture = await tester.startGesture(tester.getCenter(find.byIcon(AppIcons.mic)));
+    final gesture = await tester.startGesture(tester.getCenter(find.byGlyph(AppIcons.mic)));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.text('החליקו לביטול'), findsOneWidget);
-    expect(find.byIcon(AppIcons.lock), findsOneWidget);
+    expect(find.byGlyph(AppIcons.lock), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     await gesture.cancel();
     await tester.pump(const Duration(milliseconds: 200));
@@ -169,7 +170,7 @@ void main() {
       ),
     );
     expect(find.text('0:23'), findsOneWidget);
-    await tester.tap(find.byIcon(AppIcons.play));
+    await tester.tap(find.byGlyph(AppIcons.play));
     expect(taps, 1);
   });
 }

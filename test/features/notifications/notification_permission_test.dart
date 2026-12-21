@@ -6,11 +6,13 @@ import 'package:companion/features/notifications/permission/notification_permiss
 import 'package:companion/features/notifications/permission/notification_permission_gate.dart';
 import 'package:companion/features/notifications/permission/notification_permission_state.dart';
 import 'package:companion/theme/app_theme.dart';
+import 'package:companion/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'notification_permission_fake.dart';
+import '../../support/finders.dart';
 
 class FakeInstall implements PwaInstall {
   FakeInstall(this.offer);
@@ -213,7 +215,7 @@ void main() {
     for (final status in [NotificationPermission.granted, NotificationPermission.unsupported]) {
       testWidgets('is hidden when the state is $status', (tester) async {
         await pumpBanner(tester, status);
-        expect(find.byIcon(AppIconsBellProbe.icon), findsNothing);
+        expect(find.byGlyph(AppIcons.bell), findsNothing);
       });
     }
 
@@ -250,9 +252,4 @@ void main() {
     await container.read(notificationPermissionProvider.notifier).refresh();
     expect(container.read(notificationPermissionProvider).value, NotificationPermission.granted);
   });
-}
-
-/// The bell the banner draws, to check it is absent.
-abstract final class AppIconsBellProbe {
-  static const icon = Icons.notifications_none_rounded;
 }

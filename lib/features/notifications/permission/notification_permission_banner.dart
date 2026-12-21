@@ -93,7 +93,7 @@ class _NotificationPermissionBannerState
           children: [
             Padding(
               padding: const EdgeInsets.only(top: Space.sm),
-              child: Icon(AppIcons.bell, size: 20, color: c.textLink),
+              child: AppGlyphIcon(AppIcons.bell, size: 20, color: c.textLink),
             ),
             const SizedBox(width: Space.md),
             Expanded(

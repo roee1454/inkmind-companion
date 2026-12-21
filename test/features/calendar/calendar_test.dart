@@ -152,7 +152,7 @@ void main() {
       // Both icons mirror in right-to-left, so "back" is drawn pointing right and "forward" pointing left.
       expect(prev.icon, AppIcons.back, reason: '$view: previous');
       expect(next.icon, AppIcons.forward, reason: '$view: next');
-      expect(prev.icon.matchTextDirection && next.icon.matchTextDirection, isTrue, reason: 'the chevrons mirror with the text');
+      expect(prev.icon.mirrorsInRtl && next.icon.mirrorsInRtl, isTrue, reason: 'the chevrons mirror with the text');
     }
   });
 

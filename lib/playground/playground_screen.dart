@@ -22,7 +22,7 @@ class _PlayPage {
   const _PlayPage(this.label, this.icon, this.sections);
 
   final String label;
-  final IconData icon;
+  final AppGlyph icon;
   final List<Widget> sections;
 }
 
@@ -76,7 +76,7 @@ class _PlaygroundScreenState extends State<PlaygroundScreen> {
         title: Text('מגרש משחקים · ${_pages[_index].label}'),
         actions: [
           AppIconButton(
-            icon: dark ? Icons.light_mode_outlined : Icons.dark_mode_outlined,
+            icon: dark ? AppIcons.sun : AppIcons.moon,
             semanticLabel: dark ? 'מצב בהיר' : 'מצב כהה',
             onPressed: () => widget.themeMode.value = dark ? ThemeMode.light : ThemeMode.dark,
           ),

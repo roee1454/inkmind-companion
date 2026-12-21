@@ -48,7 +48,7 @@ class _CostsScreenState extends ConsumerState<CostsScreen> {
           ),
       ],
       body: switch (state) {
-        AsyncValue(:final value?) => RefreshIndicator(
+        AsyncValue(:final value?) => AppRefresh(
           onRefresh: ref.read(costsProvider.notifier).refreshFromProviders,
           child: _Body(
             month: value.month,

@@ -147,9 +147,9 @@ class PwaInstallBody extends StatelessWidget {
     switch (platform) {
       case InstallPlatform.ios:
         return [
-          const _Step(number: 1, icon: Icons.ios_share_rounded, text: 'לחצו על כפתור השיתוף בשורת הכלים של Safari'),
-          const _Step(number: 2, icon: Icons.add_box_outlined, text: 'גללו ובחרו ״הוספה למסך הבית״'),
-          const _Step(number: 3, icon: Icons.check_circle_outline_rounded, text: 'אשרו ב״הוספה״ והאפליקציה תופיע במסך הבית'),
+          const _Step(number: 1, icon: AppIcons.share, text: 'לחצו על כפתור השיתוף בשורת הכלים של Safari'),
+          const _Step(number: 2, icon: AppIcons.addBox, text: 'גללו ובחרו ״הוספה למסך הבית״'),
+          const _Step(number: 3, icon: AppIcons.checkCircle, text: 'אשרו ב״הוספה״ והאפליקציה תופיע במסך הבית'),
           note('פתחו את האתר ב-Safari (בדפדפנים אחרים ההוספה למסך הבית עשויה לא להיות זמינה)'),
         ];
       case InstallPlatform.android:
@@ -159,21 +159,21 @@ class PwaInstallBody extends StatelessWidget {
             const SizedBox(height: Space.md),
             caption('או ידנית:'),
           ],
-          const _Step(number: 1, icon: Icons.more_vert_rounded, text: 'פתחו את תפריט שלוש הנקודות (⋮) בפינה העליונה של Chrome'),
-          const _Step(number: 2, icon: Icons.install_mobile_rounded, text: 'בחרו ״התקנת אפליקציה״ (או ״הוספה למסך הבית״)'),
-          const _Step(number: 3, icon: Icons.check_circle_outline_rounded, text: 'אשרו ב״התקנה״'),
+          const _Step(number: 1, icon: AppIcons.moreVertical, text: 'פתחו את תפריט שלוש הנקודות (⋮) בפינה העליונה של Chrome'),
+          const _Step(number: 2, icon: AppIcons.installMobile, text: 'בחרו ״התקנת אפליקציה״ (או ״הוספה למסך הבית״)'),
+          const _Step(number: 3, icon: AppIcons.checkCircle, text: 'אשרו ב״התקנה״'),
         ];
       case InstallPlatform.desktop:
         final chromium = [
           caption('Chrome / Edge'),
-          const _Step(number: 1, icon: Icons.install_desktop_rounded, text: 'חפשו את סמל ההתקנה (מסך עם חץ למטה) בקצה שורת הכתובת ולחצו עליו'),
-          const _Step(number: 2, icon: Icons.more_vert_rounded, text: 'או בתפריט ⋮ ← ״שמירה ושיתוף״ ← ״התקנת האתר כאפליקציה״ (ב-Edge: תפריט … ← ״אפליקציות״ ← ״התקנת אתר זה כאפליקציה״)'),
-          const _Step(number: 3, icon: Icons.check_circle_outline_rounded, text: 'אשרו ב״התקנה״'),
+          const _Step(number: 1, icon: AppIcons.installDesktop, text: 'חפשו את סמל ההתקנה (מסך עם חץ למטה) בקצה שורת הכתובת ולחצו עליו'),
+          const _Step(number: 2, icon: AppIcons.moreVertical, text: 'או בתפריט ⋮ ← ״שמירה ושיתוף״ ← ״התקנת האתר כאפליקציה״ (ב-Edge: תפריט … ← ״אפליקציות״ ← ״התקנת אתר זה כאפליקציה״)'),
+          const _Step(number: 3, icon: AppIcons.checkCircle, text: 'אשרו ב״התקנה״'),
         ];
         final safari = [
           caption('Safari ב-Mac'),
-          const _Step(number: 1, icon: Icons.ios_share_rounded, text: 'בתפריט קובץ (File) או בכפתור השיתוף בחרו ״הוספה ל-Dock״'),
-          const _Step(number: 2, icon: Icons.check_circle_outline_rounded, text: 'אשרו ב״הוספה״'),
+          const _Step(number: 1, icon: AppIcons.share, text: 'בתפריט קובץ (File) או בכפתור השיתוף בחרו ״הוספה ל-Dock״'),
+          const _Step(number: 2, icon: AppIcons.checkCircle, text: 'אשרו ב״הוספה״'),
         ];
         return install.browser == InstallBrowser.safari ? [...safari, ...chromium] : [...chromium, ...safari];
     }
@@ -184,7 +184,7 @@ class _Step extends StatelessWidget {
   const _Step({required this.number, required this.icon, required this.text});
 
   final int number;
-  final IconData icon;
+  final AppGlyph icon;
   final String text;
 
   @override
@@ -201,7 +201,7 @@ class _Step extends StatelessWidget {
               width: 44,
               height: 44,
               decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-              child: Icon(icon, color: c.textBrand),
+              child: AppGlyphIcon(icon, color: c.textBrand),
             ),
             const SizedBox(width: Space.md),
             Expanded(

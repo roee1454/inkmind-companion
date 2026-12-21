@@ -105,10 +105,7 @@ class _AiChatConnectSheetState extends ConsumerState<AiChatConnectSheet> {
             child: Row(
               spacing: Space.md,
               children: [
-                const SizedBox.square(
-                  dimension: 16,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
+                const AppSpinner(),
                 Expanded(
                   child: Text(
                     progress == AiConnectProgress.approved
@@ -158,7 +155,7 @@ class _Connected extends ConsumerWidget {
                 color: c.bgSuccessSubtle,
                 shape: BoxShape.circle,
               ),
-              child: Icon(AppIcons.check, size: 36, color: c.textSuccess),
+              child: AppGlyphIcon(AppIcons.check, size: 36, color: c.textSuccess),
             ),
           ),
           Text(

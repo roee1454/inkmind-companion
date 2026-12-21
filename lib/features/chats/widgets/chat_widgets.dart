@@ -205,7 +205,7 @@ class ActionPanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(
+              AppGlyphIcon(
                 danger ? AppIcons.alertCircle : AppIcons.info,
                 size: 20,
                 color: danger ? c.textDanger : c.textBrand,
@@ -361,7 +361,7 @@ class ChatBubble extends StatelessWidget {
           builder: (_, _) => Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(AppIcons.alertCircle, size: 14, color: c.textDanger),
+              AppGlyphIcon(AppIcons.alertCircle, size: 14, color: c.textDanger),
               const SizedBox(width: Space.xs),
               Text(
                 'לא נשלחה · נסו שוב',

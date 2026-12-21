@@ -8,7 +8,9 @@ import '../theme/app_theme.dart';
 import 'app_feedback.dart';
 import 'app_icons.dart';
 import 'app_messaging.dart';
+import 'motion/ink_squiggle.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
 
 // ── Voice notes: the player bubble, and recording in the composer ──
 
@@ -341,7 +343,7 @@ class VoiceNoteBubble extends StatelessWidget {
                             ),
                             if (pending && sender != MessageSender.client) ...[
                               const SizedBox(width: Space.xs),
-                              Icon(
+                              AppGlyphIcon(
                                 AppIcons.clock,
                                 size: 14,
                                 color: meta,
@@ -350,7 +352,7 @@ class VoiceNoteBubble extends StatelessWidget {
                             ] else if (delivered &&
                                 sender != MessageSender.client) ...[
                               const SizedBox(width: Space.xs),
-                              Icon(AppIcons.checkDouble, size: 14, color: meta),
+                              AppGlyphIcon(AppIcons.checkDouble, size: 14, color: meta),
                             ],
                           ],
                         ),
@@ -400,19 +402,12 @@ class _PlayButton extends StatelessWidget {
           ),
           alignment: Alignment.center,
           child: loading
-              ? SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: glyph,
-                  ),
-                )
+              ? InkSquiggle(width: 24, strokeWidth: 2, color: glyph, plateColor: glyph.withValues(alpha: 0.3))
               : AnimatedSwitcher(
                   duration: const Duration(milliseconds: 160),
                   transitionBuilder: (child, a) =>
                       ScaleTransition(scale: a, child: child),
-                  child: Icon(
+                  child: AppGlyphIcon(
                     playing ? AppIcons.pause : AppIcons.play,
                     key: ValueKey(playing),
                     color: glyph,
@@ -683,7 +678,7 @@ class VoiceRecordingStrip extends StatelessWidget {
               builder: (_, pressed) => SizedBox(
                 width: 36,
                 height: 36,
-                child: Icon(
+                child: AppGlyphIcon(
                   AppIcons.trash,
                   color: pressed ? c.actionDangerPressed : c.textDanger,
                   size: 22,
@@ -713,7 +708,7 @@ class VoiceRecordingStrip extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(AppIcons.back, size: 18, color: c.textSecondary),
+                          AppGlyphIcon(AppIcons.back, size: 18, color: c.textSecondary),
                           Flexible(
                             child: Text(
                               'החליקו לביטול',
@@ -836,7 +831,7 @@ class VoiceLockHint extends StatelessWidget {
         children: [
           Transform.translate(
             offset: Offset(0, -6 * lift),
-            child: Icon(
+            child: AppGlyphIcon(
               AppIcons.lock,
               size: 20,
               color: Color.lerp(c.textSecondary, c.textBrand, lift),
@@ -845,7 +840,7 @@ class VoiceLockHint extends StatelessWidget {
           const Spacer(),
           Opacity(
             opacity: 1 - lift,
-            child: Icon(AppIcons.chevronUp, size: 20, color: c.textTertiary),
+            child: AppGlyphIcon(AppIcons.chevronUp, size: 20, color: c.textTertiary),
           ),
         ],
       ),
@@ -911,7 +906,7 @@ class ComposerActionButton extends StatelessWidget {
                       color: c.actionPrimary,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(
+                    child: AppGlyphIcon(
                       AppIcons.mic,
                       color: c.textOnPrimary,
                       size: holding ? 30 : 24,
@@ -942,7 +937,7 @@ class ComposerActionButton extends StatelessWidget {
               : c.actionPrimaryDisabled,
           shape: BoxShape.circle,
         ),
-        child: Icon(
+        child: AppGlyphIcon(
           AppIcons.send,
           color: enabled ? c.textOnPrimary : c.textDisabled,
         ),

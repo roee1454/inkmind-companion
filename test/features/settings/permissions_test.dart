@@ -10,7 +10,6 @@ import 'package:companion/features/settings/widgets/biometric_permission_card.da
 import 'package:companion/ui/ui.dart';
 import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show RefreshIndicator;
 
 import 'package:companion/core/auth/passkeys/passkey_repository.dart';
 
@@ -56,7 +55,7 @@ void main() {
         300,
         scrollable: find
             .descendant(
-              of: find.byType(RefreshIndicator),
+              of: find.byType(AppRefresh),
               matching: find.byType(Scrollable),
             )
             .first,

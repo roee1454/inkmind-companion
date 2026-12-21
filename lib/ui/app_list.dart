@@ -5,6 +5,7 @@ import 'app_badge.dart';
 import 'app_icons.dart';
 import 'format.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
 
 /// Row of a list: leading (avatar), title and subtitle, trailing (chevron,
 /// time, badge), hairline divider underneath.
@@ -96,7 +97,7 @@ class AppListRow extends StatelessWidget {
                     if (trailing != null) ...[const SizedBox(width: Space.md), trailing!],
                     if (showChevron) ...[
                       const SizedBox(width: Space.sm),
-                      Icon(AppIcons.forward, color: c.iconSecondary),
+                      AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
                     ],
                   ],
                 ),

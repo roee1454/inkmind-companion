@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_icons.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
 
 /// One row of an [AppAccordion].
 class AppAccordionSection {
@@ -125,7 +126,7 @@ class _Row extends StatelessWidget {
                 AnimatedRotation(
                   turns: open ? 0.5 : 0,
                   duration: const Duration(milliseconds: 180),
-                  child: Icon(AppIcons.chevronDown, size: 24, color: c.textSecondary),
+                  child: AppGlyphIcon(AppIcons.chevronDown, size: 24, color: c.textSecondary),
                 ),
               ],
             ),

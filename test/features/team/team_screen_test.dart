@@ -43,12 +43,12 @@ void main() {
       final avatar = tester.getCenter(find.descendant(of: r, matching: find.byType(AppAvatar)));
       final name = tester.getCenter(find.descendant(of: r, matching: find.text('יובל אברהם')));
       final badge = tester.getCenter(find.descendant(of: r, matching: find.byType(StatusBadge)));
-      final chevron = tester.getCenter(find.descendant(of: r, matching: find.byIcon(AppIcons.forward)));
+      final chevron = tester.getCenter(find.descendant(of: r, matching: find.byGlyph(AppIcons.forward)));
       expect(avatar.dx, greaterThan(name.dx));
       expect(name.dx, greaterThan(badge.dx));
       expect(badge.dx, greaterThan(chevron.dx), reason: 'the forward chevron closes the row on the left');
-      expect(find.byIcon(AppIcons.back), findsOneWidget, reason: 'a page under More has a back arrow');
-      expect(AppIcons.forward.matchTextDirection, isTrue, reason: 'the glyph flips itself, so in Hebrew it points left');
+      expect(find.byGlyph(AppIcons.back), findsOneWidget, reason: 'a page under More has a back arrow');
+      expect(AppIcons.forward.mirrorsInRtl, isTrue, reason: 'the glyph flips itself, so in Hebrew it points left');
     });
 
     testWidgets('the filter control narrows the list', (tester) async {

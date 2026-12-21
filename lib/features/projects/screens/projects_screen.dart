@@ -193,7 +193,7 @@ class _ListPane extends ConsumerWidget {
         );
       }
       // One scroll under the bar; the stage chips stay pinned.
-      body = RefreshIndicator(
+      body = AppRefresh(
         onRefresh: ref.read(projectBoardProvider.notifier).refresh,
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -249,7 +249,7 @@ class _ListPane extends ConsumerWidget {
                   padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
                   child: Row(
                     children: [
-                      Icon(AppIcons.alertCircle, size: 18, color: c.textWarning),
+                      AppGlyphIcon(AppIcons.alertCircle, size: 18, color: c.textWarning),
                       const SizedBox(width: Space.md),
                       Expanded(child: Text('אין חיבור. מציגים פרויקטים שמורים.', style: AppText.labelMedium.copyWith(color: c.textWarning))),
                     ],

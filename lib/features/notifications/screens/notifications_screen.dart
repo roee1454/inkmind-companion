@@ -116,7 +116,7 @@ class NotificationsScreen extends ConsumerWidget {
         ),
       );
     } else if (empty) {
-      body = RefreshIndicator(
+      body = AppRefresh(
         onRefresh: controller.refresh,
         child: LayoutBuilder(
           builder: (_, box) => SingleChildScrollView(
@@ -150,7 +150,7 @@ class NotificationsScreen extends ConsumerWidget {
       // On a computer: a table per day across the page, the actions on each line.
       final now = DateTime.now();
       final list = ref.read(notificationListProvider.notifier);
-      body = RefreshIndicator(
+      body = AppRefresh(
         onRefresh: controller.refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -188,7 +188,7 @@ class NotificationsScreen extends ConsumerWidget {
         if (state.hasMore)
           LoadMoreFooter(failed: state.moreFailed, onLoad: controller.loadMore),
       ];
-      body = RefreshIndicator(
+      body = AppRefresh(
         onRefresh: controller.refresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),

@@ -58,7 +58,7 @@ class ServiceRow extends StatelessWidget {
               spacing: Space.sm,
               children: [
                 _Figure(provider: p, currency: month.currency),
-                Icon(open ? AppIcons.chevronUp : AppIcons.chevronDown, size: 20, color: c.iconSecondary),
+                AppGlyphIcon(open ? AppIcons.chevronUp : AppIcons.chevronDown, size: 20, color: c.iconSecondary),
               ],
             ),
             showDivider: false,

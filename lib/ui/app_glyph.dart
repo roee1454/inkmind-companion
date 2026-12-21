@@ -1,0 +1,252 @@
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The studio's own hand-drawn icons ("flash colour" style: 2.3 stroke on a 24px grid, round ends, a tinted fill
+/// shifted a little off the outline like a tattoo flash sheet). Source SVGs are in `assets/icons/`, one file per name.
+///
+/// To add one: draw it on the same grid with the stroke `currentColor` and the tint fill `#FF00FF` (the placeholder
+/// [AppGlyphIcon] swaps for a soft tint of the icon colour), save it as `assets/icons/<name>.svg`, add it here, and give
+/// it a role in [AppIcons].
+class AppGlyph {
+  const AppGlyph._(this.name, {this.mirrorsInRtl = false});
+
+  final String name;
+
+  /// Drawn pointing one way and flipped in right-to-left text, like the stock chevrons: "forward" points left in Hebrew.
+  final bool mirrorsInRtl;
+
+  String get asset => 'assets/icons/$name.svg';
+
+  static const home = AppGlyph._('home');
+  static const chat = AppGlyph._('chat');
+  static const calendar = AppGlyph._('calendar');
+  static const projects = AppGlyph._('projects');
+  static const more = AppGlyph._('more');
+  static const customers = AppGlyph._('customers');
+  static const payments = AppGlyph._('payments');
+  static const bell = AppGlyph._('bell');
+  static const settings = AppGlyph._('settings');
+  static const check = AppGlyph._('check');
+  static const checkDouble = AppGlyph._('checkDouble');
+  static const checkCircle = AppGlyph._('checkCircle');
+  static const close = AppGlyph._('close');
+  static const plus = AppGlyph._('plus');
+  static const chevronForward = AppGlyph._('chevronForward', mirrorsInRtl: true);
+  static const chevronBack = AppGlyph._('chevronBack', mirrorsInRtl: true);
+  static const chevronDown = AppGlyph._('chevronDown');
+  static const chevronUp = AppGlyph._('chevronUp');
+  static const alertCircle = AppGlyph._('alertCircle');
+  static const info = AppGlyph._('info');
+  static const helpCircle = AppGlyph._('helpCircle');
+  static const clock = AppGlyph._('clock');
+  static const user = AppGlyph._('user');
+  static const userBlock = AppGlyph._('userBlock');
+  static const trash = AppGlyph._('trash');
+  static const edit = AppGlyph._('edit');
+  static const refresh = AppGlyph._('refresh');
+  static const search = AppGlyph._('search');
+  static const send = AppGlyph._('send', mirrorsInRtl: true);
+  static const mic = AppGlyph._('mic');
+  static const link = AppGlyph._('link');
+  static const fileText = AppGlyph._('fileText');
+  static const file = AppGlyph._('file');
+  static const copy = AppGlyph._('copy');
+  static const sliders = AppGlyph._('sliders');
+  static const filter = AppGlyph._('filter');
+  static const price = AppGlyph._('price');
+  static const mail = AppGlyph._('mail');
+  static const image = AppGlyph._('image');
+  static const imageBroken = AppGlyph._('imageBroken');
+  static const camera = AppGlyph._('camera');
+  static const phone = AppGlyph._('phone');
+  static const sparkle = AppGlyph._('sparkle');
+  static const star = AppGlyph._('star');
+  static const bolt = AppGlyph._('bolt');
+  static const play = AppGlyph._('play');
+  static const pause = AppGlyph._('pause');
+  static const lock = AppGlyph._('lock');
+  static const fingerprint = AppGlyph._('fingerprint');
+  static const health = AppGlyph._('health');
+  static const receipt = AppGlyph._('receipt');
+  static const logout = AppGlyph._('logout', mirrorsInRtl: true);
+  static const download = AppGlyph._('download');
+  static const deposit = AppGlyph._('deposit');
+  static const sun = AppGlyph._('sun');
+  static const share = AppGlyph._('share');
+  static const plug = AppGlyph._('plug');
+  static const music = AppGlyph._('music');
+  static const paperclip = AppGlyph._('paperclip');
+  static const eye = AppGlyph._('eye');
+  static const eyeOff = AppGlyph._('eyeOff');
+  static const trendUp = AppGlyph._('trendUp');
+  static const trendDown = AppGlyph._('trendDown');
+  static const bot = AppGlyph._('bot');
+  static const team = AppGlyph._('team');
+  static const closures = AppGlyph._('closures');
+  static const decisions = AppGlyph._('decisions');
+  static const contacts = AppGlyph._('contacts');
+  static const sort = AppGlyph._('sort');
+  static const shield = AppGlyph._('shield');
+  static const shieldCheck = AppGlyph._('shieldCheck');
+  static const moon = AppGlyph._('moon');
+  static const addBox = AppGlyph._('addBox');
+  static const moreVertical = AppGlyph._('moreVertical');
+  static const installMobile = AppGlyph._('installMobile');
+  static const installDesktop = AppGlyph._('installDesktop');
+
+  static const all = [
+    home,
+    chat,
+    calendar,
+    projects,
+    more,
+    customers,
+    payments,
+    bell,
+    settings,
+    check,
+    checkDouble,
+    checkCircle,
+    close,
+    plus,
+    chevronForward,
+    chevronBack,
+    chevronDown,
+    chevronUp,
+    alertCircle,
+    info,
+    helpCircle,
+    clock,
+    user,
+    userBlock,
+    trash,
+    edit,
+    refresh,
+    search,
+    send,
+    mic,
+    link,
+    fileText,
+    file,
+    copy,
+    sliders,
+    filter,
+    price,
+    mail,
+    image,
+    imageBroken,
+    camera,
+    phone,
+    sparkle,
+    star,
+    bolt,
+    play,
+    pause,
+    lock,
+    fingerprint,
+    health,
+    receipt,
+    logout,
+    download,
+    deposit,
+    sun,
+    share,
+    plug,
+    music,
+    paperclip,
+    eye,
+    eyeOff,
+    trendUp,
+    trendDown,
+    bot,
+    team,
+    closures,
+    decisions,
+    contacts,
+    sort,
+    shield,
+    shieldCheck,
+    moon,
+    addBox,
+    moreVertical,
+    installMobile,
+    installDesktop,
+  ];
+}
+
+class _TintMapper extends ColorMapper {
+  const _TintMapper(this.tint);
+
+  static const _placeholder = Color(0xFFFF00FF);
+  final Color tint;
+
+  @override
+  Color substitute(String? id, String elementName, String attributeName, Color color) => color == _placeholder ? tint : color;
+
+  @override
+  bool operator ==(Object other) => other is _TintMapper && other.tint == tint;
+
+  @override
+  int get hashCode => tint.hashCode;
+}
+
+/// Draws an [AppGlyph] the way [Icon] draws a font icon: size and colour come from the surrounding [IconTheme] unless
+/// given.
+///
+/// [tintOffset] and [tintOpacity] move the colour plate away from where it is drawn (1.1, 1.1 in the 24 grid) and fade
+/// it, for motion that slides the plate into register (the selected tab, see [InkNavGlyph]).
+class AppGlyphIcon extends StatelessWidget {
+  const AppGlyphIcon(this.glyph, {super.key, this.size, this.color, this.semanticLabel, this.tintOffset, this.tintOpacity = 1});
+
+  final AppGlyph glyph;
+  final double? size;
+  final Color? color;
+  final String? semanticLabel;
+
+  /// Where the plate sits, in the glyph's 24 grid; null keeps it where it is drawn.
+  final Offset? tintOffset;
+
+  /// 0 to 1.
+  final double tintOpacity;
+
+  static const tintRest = Offset(1.1, 1.1);
+  static const _transparent = Color(0x00000000);
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context);
+    final s = size ?? theme.size ?? 24;
+    final c = color ?? theme.color ?? const Color(0xFF000000);
+    final tint = c.withValues(alpha: 0.22 * tintOpacity.clamp(0, 1));
+    Widget layer({required Color ink, required Color plate, bool label = false}) => SvgPicture.asset(
+      glyph.asset,
+      width: s,
+      height: s,
+      theme: SvgTheme(currentColor: ink),
+      colorMapper: _TintMapper(plate),
+      semanticsLabel: label ? semanticLabel : null,
+      excludeFromSemantics: !label || semanticLabel == null,
+    );
+    final offset = tintOffset;
+    Widget icon;
+    if (offset == null || offset == tintRest) {
+      icon = layer(ink: c, plate: tint, label: true);
+    } else {
+      // The plate on its own layer, moved; the ink on top without it.
+      icon = Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Transform.translate(
+            offset: (offset - tintRest) * (s / 24),
+            child: layer(ink: _transparent, plate: tint),
+          ),
+          layer(ink: c, plate: _transparent, label: true),
+        ],
+      );
+    }
+    if (glyph.mirrorsInRtl && Directionality.of(context) == TextDirection.rtl) {
+      icon = Transform.flip(flipX: true, child: icon);
+    }
+    return icon;
+  }
+}

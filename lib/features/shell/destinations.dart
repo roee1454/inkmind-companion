@@ -1,5 +1,3 @@
-import 'package:material_ui/material_ui.dart';
-
 import '../../core/routing/route_guard.dart';
 import '../../ui/ui.dart';
 
@@ -10,7 +8,7 @@ class Destination {
   /// The path is the web URL, the in-app route and the deep link, all one string.
   final String path;
   final String label;
-  final IconData icon;
+  final AppGlyph icon;
 
   /// A tab of the phone's bottom bar; the rest are listed under "More".
   final bool tab;

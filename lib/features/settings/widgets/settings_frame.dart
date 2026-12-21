@@ -392,7 +392,7 @@ class SettingsNavRow extends StatelessWidget {
     this.subtitleMaxLines = 1,
   });
 
-  final IconData? icon;
+  final AppGlyph? icon;
 
   /// Lines the subtitle may take, as for [AppListRow].
   final int subtitleMaxLines;
@@ -427,7 +427,7 @@ class SettingsNavRow extends StatelessWidget {
         width: Sizes.controlSm,
         height: Sizes.controlSm,
         decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-        child: leading ?? Icon(icon, size: 20, color: c.iconSecondary),
+        child: leading ?? (icon == null ? null : AppGlyphIcon(icon!, size: 20, color: c.iconSecondary)),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -436,7 +436,7 @@ class SettingsNavRow extends StatelessWidget {
           if (onTap != null) ...[
             const SizedBox(width: Space.sm),
             // chevron_right mirrors itself in right-to-left, so it points toward the end of the row (left in Hebrew).
-            Icon(AppIcons.forward, color: c.iconSecondary),
+            AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
           ],
         ],
       ),

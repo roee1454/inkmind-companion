@@ -344,7 +344,7 @@ class _OptionTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (selected) Icon(AppIcons.check, color: c.textBrand),
+              if (selected) AppGlyphIcon(AppIcons.check, color: c.textBrand),
             ],
           ),
         ),
@@ -730,9 +730,9 @@ class _GalleryState extends State<InspirationGallerySheet> {
                             m.mediaUrl!,
                             fit: BoxFit.cover,
                             errorBuilder: (_, _, _) =>
-                                Icon(AppIcons.image, color: c.iconSecondary),
+                                AppGlyphIcon(AppIcons.image, color: c.iconSecondary),
                           )
-                        : Icon(
+                        : AppGlyphIcon(
                             _tab == 0 ? AppIcons.image : AppIcons.fileText,
                             color: c.iconSecondary,
                             size: 32,

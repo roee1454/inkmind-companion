@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_icons.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
 
 class AppCheckbox extends StatelessWidget {
   const AppCheckbox({super.key, required this.value, required this.onChanged, this.label});
@@ -41,7 +42,7 @@ class AppCheckbox extends StatelessWidget {
                 border: border == null ? null : Border.all(color: border, width: Strokes.thick),
               ),
               child: value
-                  ? Icon(AppIcons.check, size: 18, color: enabled ? c.textOnPrimary : c.textDisabled)
+                  ? AppGlyphIcon(AppIcons.check, size: 18, color: enabled ? c.textOnPrimary : c.textDisabled)
                   : null,
             ),
             if (label != null) ...[
@@ -188,7 +189,7 @@ class AppChip extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (selected) ...[
-                Icon(AppIcons.check, size: 18, color: fg),
+                AppGlyphIcon(AppIcons.check, size: 18, color: fg),
                 const SizedBox(width: Space.xs),
               ],
               Text(label, style: AppText.labelMedium.copyWith(color: fg)),

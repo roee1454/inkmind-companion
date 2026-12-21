@@ -1,79 +1,86 @@
-import 'package:material_ui/material_ui.dart';
+import 'app_glyph.dart';
 
-/// Icon names of the Penpot icon set, mapped to the closest stock glyph.
-/// Swap the values here (or move to an SVG icon set) without touching callers.
+/// The icon roles of the app, each mapped to a hand-drawn [AppGlyph]. Callers name the role (`AppIcons.trash`), so a
+/// glyph can be redrawn or swapped here without touching them.
 abstract final class AppIcons {
-  static const IconData alertCircle = Icons.error_outline_rounded;
-  static const IconData bell = Icons.notifications_none_rounded;
-  static const IconData fingerprint = Icons.fingerprint_rounded;
-  static const IconData bolt = Icons.bolt_rounded;
-  static const IconData plug = Icons.extension_outlined;
-  static const IconData bot = Icons.smart_toy_outlined;
-  static const IconData calendar = Icons.calendar_today_outlined;
-  static const IconData chat = Icons.chat_bubble_outline_rounded;
-  static const IconData check = Icons.check_rounded;
-  static const IconData checkCircle = Icons.check_circle_outline_rounded;
-  static const IconData checkDouble = Icons.done_all_rounded;
-  static const IconData chevronDown = Icons.keyboard_arrow_down_rounded;
-  static const IconData chevronUp = Icons.keyboard_arrow_up_rounded;
+  static const AppGlyph alertCircle = AppGlyph.alertCircle;
+  static const AppGlyph bell = AppGlyph.bell;
+  static const AppGlyph fingerprint = AppGlyph.fingerprint;
+  static const AppGlyph bolt = AppGlyph.bolt;
+  static const AppGlyph plug = AppGlyph.plug;
+  static const AppGlyph bot = AppGlyph.bot;
+  static const AppGlyph calendar = AppGlyph.calendar;
+  static const AppGlyph chat = AppGlyph.chat;
+  static const AppGlyph check = AppGlyph.check;
+  static const AppGlyph checkCircle = AppGlyph.checkCircle;
+  static const AppGlyph checkDouble = AppGlyph.checkDouble;
+  static const AppGlyph chevronDown = AppGlyph.chevronDown;
+  static const AppGlyph chevronUp = AppGlyph.chevronUp;
 
-  /// "Back" and "forward" chevrons. Both glyphs mirror themselves with the text direction (matchTextDirection), so
-  /// never pick one by the layout direction: in Hebrew [back] is drawn pointing right and [forward] pointing left.
-  /// Use [back] for back buttons and "previous", [forward] for rows that open something and "next".
-  static const IconData back = Icons.chevron_left_rounded;
-  static const IconData forward = Icons.chevron_right_rounded;
-  static const IconData clock = Icons.schedule_rounded;
-  static const IconData close = Icons.close_rounded;
-  static const IconData copy = Icons.content_copy_rounded;
-  static const IconData edit = Icons.edit_outlined;
-  static const IconData eye = Icons.visibility_outlined;
-  static const IconData eyeOff = Icons.visibility_off_outlined;
-  static const IconData fileText = Icons.description_outlined;
-  static const IconData filter = Icons.filter_list_rounded;
-  static const IconData folder = Icons.folder_outlined;
-  static const IconData helpCircle = Icons.help_outline_rounded;
-  static const IconData image = Icons.image_outlined;
-  static const IconData imageBroken = Icons.broken_image_outlined;
-  static const IconData camera = Icons.photo_camera_outlined;
-  static const IconData download = Icons.download_rounded;
-  static const IconData file = Icons.insert_drive_file_outlined;
-  static const IconData music = Icons.music_note_outlined;
-  static const IconData home = Icons.home_outlined;
-  static const IconData info = Icons.info_outline_rounded;
-  static const IconData link = Icons.link_rounded;
-  static const IconData logout = Icons.logout_rounded;
-  static const IconData mail = Icons.mail_outline_rounded;
-  static const IconData more = Icons.more_horiz_rounded;
-  static const IconData settings = Icons.settings_outlined;
-  static const IconData team = Icons.badge_outlined;
-  static const IconData closures = Icons.event_busy_outlined;
-  static const IconData paperclip = Icons.attach_file_rounded;
-  static const IconData phone = Icons.phone_outlined;
-  static const IconData plus = Icons.add_rounded;
-  static const IconData refresh = Icons.refresh_rounded;
-  static const IconData search = Icons.search_rounded;
-  static const IconData send = Icons.send_rounded;
-  /// Voice notes: record, the hands-free lock, and the player's play and pause.
-  static const IconData mic = Icons.mic_rounded;
-  static const IconData lock = Icons.lock_outline_rounded;
-  static const IconData play = Icons.play_arrow_rounded;
-  static const IconData pause = Icons.pause_rounded;
-  static const IconData sun = Icons.light_mode_outlined;
-  static const IconData share = Icons.ios_share_rounded;
-  static const IconData contacts = Icons.contacts_outlined;
-  static const IconData sparkle = Icons.auto_awesome_outlined;
-  static const IconData sliders = Icons.tune_rounded;
-  static const IconData trash = Icons.delete_outline_rounded;
-  static const IconData user = Icons.person_outline_rounded;
-  static const IconData userBlock = Icons.block_rounded;
-  static const IconData users = Icons.group_outlined;
-  static const IconData wallet = Icons.account_balance_wallet_outlined;
-  static const IconData receipt = Icons.receipt_long_outlined;
-  static const IconData trendUp = Icons.trending_up_rounded;
-  static const IconData trendDown = Icons.trending_down_rounded;
-  static const IconData price = Icons.sell_outlined;
-  static const IconData health = Icons.favorite_border_rounded;
-  static const IconData star = Icons.star_border_rounded;
-  static const IconData deposit = Icons.currency_exchange_rounded;
-  static const IconData decisions = Icons.inbox_outlined;
+  /// "Back" and "forward" chevrons. Both glyphs mirror themselves with the text direction, so never pick one by the
+  /// layout direction: in Hebrew [back] is drawn pointing right and [forward] pointing left. Use [back] for back buttons
+  /// and "previous", [forward] for rows that open something and "next".
+  static const AppGlyph back = AppGlyph.chevronBack;
+  static const AppGlyph forward = AppGlyph.chevronForward;
+  static const AppGlyph clock = AppGlyph.clock;
+  static const AppGlyph close = AppGlyph.close;
+  static const AppGlyph copy = AppGlyph.copy;
+  static const AppGlyph edit = AppGlyph.edit;
+  static const AppGlyph eye = AppGlyph.eye;
+  static const AppGlyph eyeOff = AppGlyph.eyeOff;
+  static const AppGlyph fileText = AppGlyph.fileText;
+  static const AppGlyph filter = AppGlyph.filter;
+  static const AppGlyph folder = AppGlyph.projects;
+  static const AppGlyph helpCircle = AppGlyph.helpCircle;
+  static const AppGlyph image = AppGlyph.image;
+  static const AppGlyph imageBroken = AppGlyph.imageBroken;
+  static const AppGlyph camera = AppGlyph.camera;
+  static const AppGlyph download = AppGlyph.download;
+  static const AppGlyph file = AppGlyph.file;
+  static const AppGlyph music = AppGlyph.music;
+  static const AppGlyph home = AppGlyph.home;
+  static const AppGlyph info = AppGlyph.info;
+  static const AppGlyph link = AppGlyph.link;
+  static const AppGlyph logout = AppGlyph.logout;
+  static const AppGlyph mail = AppGlyph.mail;
+  static const AppGlyph more = AppGlyph.more;
+  static const AppGlyph settings = AppGlyph.settings;
+  static const AppGlyph team = AppGlyph.team;
+  static const AppGlyph closures = AppGlyph.closures;
+  static const AppGlyph paperclip = AppGlyph.paperclip;
+  static const AppGlyph phone = AppGlyph.phone;
+  static const AppGlyph plus = AppGlyph.plus;
+  static const AppGlyph refresh = AppGlyph.refresh;
+  static const AppGlyph search = AppGlyph.search;
+  static const AppGlyph send = AppGlyph.send;
+  static const AppGlyph mic = AppGlyph.mic;
+  static const AppGlyph lock = AppGlyph.lock;
+  static const AppGlyph play = AppGlyph.play;
+  static const AppGlyph pause = AppGlyph.pause;
+  static const AppGlyph sun = AppGlyph.sun;
+  static const AppGlyph share = AppGlyph.share;
+  static const AppGlyph contacts = AppGlyph.contacts;
+  static const AppGlyph sparkle = AppGlyph.sparkle;
+  static const AppGlyph sliders = AppGlyph.sliders;
+  static const AppGlyph trash = AppGlyph.trash;
+  static const AppGlyph user = AppGlyph.user;
+  static const AppGlyph userBlock = AppGlyph.userBlock;
+  static const AppGlyph users = AppGlyph.customers;
+  static const AppGlyph wallet = AppGlyph.payments;
+  static const AppGlyph receipt = AppGlyph.receipt;
+  static const AppGlyph trendUp = AppGlyph.trendUp;
+  static const AppGlyph trendDown = AppGlyph.trendDown;
+  static const AppGlyph price = AppGlyph.price;
+  static const AppGlyph health = AppGlyph.health;
+  static const AppGlyph star = AppGlyph.star;
+  static const AppGlyph deposit = AppGlyph.deposit;
+  static const AppGlyph decisions = AppGlyph.decisions;
+  static const AppGlyph sort = AppGlyph.sort;
+  static const AppGlyph shield = AppGlyph.shield;
+  static const AppGlyph healthSigned = AppGlyph.shieldCheck;
+  static const AppGlyph moon = AppGlyph.moon;
+  static const AppGlyph addBox = AppGlyph.addBox;
+  static const AppGlyph moreVertical = AppGlyph.moreVertical;
+  static const AppGlyph installMobile = AppGlyph.installMobile;
+  static const AppGlyph installDesktop = AppGlyph.installDesktop;
 }

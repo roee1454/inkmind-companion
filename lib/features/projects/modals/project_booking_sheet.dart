@@ -111,7 +111,7 @@ class _BookingState extends ConsumerState<ProjectBookingSheet> {
           choice: choice,
         );
         if (created != null && context.mounted) {
-          AppToast.show(context, _bookedToast(number, choice));
+          AppToast.show(context, _bookedToast(number, choice), done: true);
           Navigator.pop(context, true);
         }
       } catch (e) {
@@ -224,7 +224,7 @@ class _ClosedHeader extends StatelessWidget {
             shape: BoxShape.circle,
             color: c.bgSuccessSubtle,
           ),
-          child: Icon(AppIcons.check, color: c.textSuccess),
+          child: AppGlyphIcon(AppIcons.check, color: c.textSuccess),
         ),
         const SizedBox(width: Space.md),
         Expanded(
@@ -377,7 +377,7 @@ class _FollowUpState extends ConsumerState<SessionClosedFollowUp> {
                       choice: choice,
                     );
                     if (created != null && context.mounted) {
-                      AppToast.show(context, _bookedToast(number, choice));
+                      AppToast.show(context, _bookedToast(number, choice), done: true);
                       Navigator.pop(context);
                     }
                   }),
@@ -404,7 +404,7 @@ class _FollowUpState extends ConsumerState<SessionClosedFollowUp> {
                       : () => _guarded(() async {
                           await ref.read(projectActionsProvider).complete(d.id);
                           if (context.mounted) {
-                            AppToast.show(context, 'הפרויקט סומן כהושלם');
+                            AppToast.show(context, 'הפרויקט סומן כהושלם', done: true);
                             Navigator.pop(context);
                           }
                         }),
@@ -490,7 +490,7 @@ class _OfferState extends ConsumerState<LastSessionClosedOffer> {
                       .read(projectActionsProvider)
                       .complete(widget.projectId);
                   if (context.mounted) {
-                    AppToast.show(context, 'הפרויקט סומן כהושלם');
+                    AppToast.show(context, 'הפרויקט סומן כהושלם', done: true);
                     Navigator.pop(context);
                   }
                 } catch (e) {

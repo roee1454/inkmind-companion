@@ -57,7 +57,7 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
 
   Future<void> _openDeposit(DepositRow d) async {
     final done = await showDepositSheet(context, d);
-    if (done == true && mounted) AppToast.show(context, 'המקדמה של ${d.customerName} סומנה כשולמה');
+    if (done == true && mounted) AppToast.show(context, 'המקדמה של ${d.customerName} סומנה כשולמה', done: true);
   }
 
   @override
@@ -153,7 +153,7 @@ class _ListPane extends ConsumerWidget {
         children: [
           PaymentsSummary(overview: overview, tab: tab),
           Expanded(
-            child: RefreshIndicator(
+            child: AppRefresh(
               onRefresh: controller.refresh,
               // An empty list still has to be pull-to-refreshable, so it scrolls too.
               child: rowCount == 0 ? LayoutBuilder(builder: (_, box) => SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(), child: SizedBox(height: box.maxHeight, child: list))) : list,

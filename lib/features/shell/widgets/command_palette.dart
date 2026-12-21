@@ -13,7 +13,7 @@ import '../destinations.dart';
 /// One thing the palette can open.
 class PaletteItem {
   const PaletteItem({required this.icon, required this.title, this.subtitle, required this.path, required this.kind});
-  final IconData icon;
+  final AppGlyph icon;
   final String title;
   final String? subtitle;
   final String path;

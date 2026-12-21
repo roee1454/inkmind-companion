@@ -65,11 +65,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final offline = chats.value?.offline ?? false;
     // The live stream is down for a few seconds: what is shown may be behind.
     final reconnecting = ref.watch(liveDownProvider);
-    final noticeText = offline
-        ? 'אין חיבור. מציגים שיחות שמורות.'
-        : reconnecting
-        ? 'מתחבר… שיחות חדשות יופיעו כשהחיבור יחזור.'
-        : null;
+    final noticeText = offline ? 'אין חיבור. מציגים שיחות שמורות.' : null;
     final now = DateTime.now();
 
     Widget body;
@@ -127,7 +123,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         ],
       );
     } else {
-      body = RefreshIndicator(
+      body = AppRefresh(
         onRefresh: ref.read(chatListProvider.notifier).refresh,
         child: ListView.builder(
           controller: _scroll,
@@ -171,7 +167,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                     ),
                     child: Row(
                       children: [
-                        Icon(
+                        AppGlyphIcon(
                           AppIcons.alertCircle,
                           size: 18,
                           color: c.textWarning,
@@ -186,7 +182,11 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                       ],
                     ),
                   )
-                : null,
+                : AppSyncStrip(
+                    syncing: reconnecting,
+                    label: 'מתחבר… שיחות חדשות יופיעו כשהחיבור יחזור.',
+                    doneLabel: 'מחובר, השיחות מעודכנות',
+                  ),
             index: filter.index,
             onChanged: (i) =>
                 ref.read(chatFilterProvider.notifier).set(ChatFilter.values[i]),

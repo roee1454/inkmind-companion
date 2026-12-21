@@ -1,5 +1,3 @@
-import 'package:flutter/widgets.dart';
-
 import '../../../core/routing/route_guard.dart' show Paths;
 import '../../../ui/ui.dart';
 import '../../settings/logic/bot_journey.dart' show BotStep;
@@ -30,7 +28,7 @@ class SetupStepInfo {
   final String title;
   final String why;
   final String path;
-  final IconData? icon;
+  final AppGlyph? icon;
 
   /// A brand's mark (WhatsApp, Google Calendar) instead of [icon].
   final String? brandAsset;

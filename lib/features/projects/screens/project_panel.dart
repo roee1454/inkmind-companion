@@ -147,7 +147,7 @@ class _PanelAction {
   const _PanelAction(this.label, {required this.onPressed, this.icon, this.style = AppButtonStyle.primary, this.flex = 1});
   final String label;
   final VoidCallback onPressed;
-  final IconData? icon;
+  final AppGlyph? icon;
   final AppButtonStyle style;
   final int flex;
 }
@@ -187,7 +187,7 @@ class _PanelBody extends ConsumerWidget {
     const gap = SizedBox(height: Space.md);
     const section = SizedBox(height: Space.lg);
 
-    return RefreshIndicator(
+    return AppRefresh(
       onRefresh: () async {
         ref.invalidate(projectDetailProvider(d.id));
         ref.invalidate(projectFinanceProvider(d.id));
@@ -366,7 +366,7 @@ class _CustomerTile extends StatelessWidget {
               ),
             ),
             Text('כרטיס לקוח', style: AppText.labelSmall.copyWith(color: c.textLink)),
-            Icon(AppIcons.forward, color: c.iconSecondary),
+            AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
           ],
         ),
       ),

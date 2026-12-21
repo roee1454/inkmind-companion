@@ -2,13 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
+import 'motion/ink_nav_glyph.dart';
 import 'motion/scrubbable_nav_wrapper.dart';
+import 'app_glyph.dart';
 import 'pressable.dart';
 
 class AppNavItem {
   const AppNavItem({required this.icon, required this.label, this.count, this.dot = false});
 
-  final IconData icon;
+  final AppGlyph icon;
   final String label;
   final int? count;
   final bool dot;
@@ -61,7 +63,7 @@ class AppBottomNav extends StatelessWidget {
                     borderRadius: Radii.lg,
                     semanticLabel: items[i].label,
                     motion: PressMotion.none,
-                    builder: (_, _) => _NavButton(item: items[i], selected: i == current),
+                    builder: (_, _) => _NavButton(item: items[i], index: i, current: current),
                   ),
                 ),
             ],
@@ -73,10 +75,13 @@ class AppBottomNav extends StatelessWidget {
 }
 
 class _NavButton extends StatelessWidget {
-  const _NavButton({required this.item, required this.selected});
+  const _NavButton({required this.item, required this.index, required this.current});
 
   final AppNavItem item;
-  final bool selected;
+  final int index;
+  final int current;
+
+  bool get selected => index == current;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +97,11 @@ class _NavButton extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               // The pill behind the icon is the bar's shared indicator.
-              SizedBox(width: 64, height: 32, child: Icon(item.icon, color: color)),
+              SizedBox(
+                width: 64,
+                height: 32,
+                child: Center(child: InkNavGlyph(glyph: item.icon, index: index, selectedIndex: current, color: color)),
+              ),
               if (item.count != null)
                 PositionedDirectional(top: -2, end: 8, child: CountBadge(item.count!))
               else if (item.dot)

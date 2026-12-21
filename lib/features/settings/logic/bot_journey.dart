@@ -1,6 +1,4 @@
-import 'package:material_ui/material_ui.dart' show IconData;
-
-import '../../../ui/ui.dart' show AppIcons;
+import '../../../ui/ui.dart' show AppGlyph, AppIcons;
 import '../../team/logic/team_format.dart' show dayName;
 import '../data/customer_bot_models.dart';
 import '../data/settings_models.dart';
@@ -24,7 +22,7 @@ enum BotStep {
 
   final String title;
   final String intro;
-  final IconData icon;
+  final AppGlyph icon;
 
   /// 1 to 7, as the page and its address count them.
   int get number => index + 1;

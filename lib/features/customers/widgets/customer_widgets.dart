@@ -27,8 +27,8 @@ class CustomerRow extends StatelessWidget {
     final source = sourceLabel(customer.source);
     // A computer shows more rows at once: 60 px, and the health form as an icon beside the lifecycle instead of a line of its own.
     final wide = AppMotion.isWide(context);
-    final health = Icon(
-      customer.healthSigned ? Icons.verified_user_outlined : Icons.shield_outlined,
+    final health = AppGlyphIcon(
+      customer.healthSigned ? AppIcons.healthSigned : AppIcons.shield,
       size: wide ? 16 : 14,
       color: customer.healthSigned ? c.textSuccess : c.textTertiary,
     );
@@ -66,7 +66,7 @@ class CustomerRow extends StatelessWidget {
                       ),
                       if (customer.isVip) ...[
                         const SizedBox(width: Space.xs),
-                        Icon(Icons.star_rounded, size: 16, color: c.textWarning, semanticLabel: 'VIP'),
+                        AppGlyphIcon(AppIcons.star, size: 16, color: c.textWarning, semanticLabel: 'VIP'),
                       ],
                     ],
                   ),
@@ -260,7 +260,7 @@ class HealthCard extends StatelessWidget {
         decoration: BoxDecoration(color: c.bgWarningSubtle, borderRadius: Radii.circular(Radii.md)),
         child: Row(
           children: [
-            Icon(Icons.shield_outlined, size: Sizes.iconMd, color: c.textWarning),
+            AppGlyphIcon(AppIcons.shield, size: Sizes.iconMd, color: c.textWarning),
             const SizedBox(width: Space.md),
             Expanded(
               child: Text(
@@ -287,7 +287,7 @@ class HealthCard extends StatelessWidget {
             const Spacer(),
             Text('הצג', style: AppText.labelMedium.copyWith(color: c.textSecondary)),
             const SizedBox(width: Space.xs),
-            Icon(AppIcons.forward, size: Sizes.iconMd, color: c.textTertiary),
+            AppGlyphIcon(AppIcons.forward, size: Sizes.iconMd, color: c.textTertiary),
           ],
         ),
       ),

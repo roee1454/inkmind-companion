@@ -8,6 +8,7 @@ import 'app_button.dart';
 import 'app_field.dart';
 import 'app_icons.dart';
 import 'app_voice.dart';
+import 'app_glyph.dart';
 
 enum MessageSender { client, bot, staff }
 
@@ -72,10 +73,10 @@ class MessageBubble extends StatelessWidget {
                   Text(time, style: AppText.caption.copyWith(color: meta)),
                   if (pending && sender != MessageSender.client) ...[
                     const SizedBox(width: Space.xs),
-                    Icon(AppIcons.clock, size: 14, color: meta, semanticLabel: 'נשלחת'),
+                    AppGlyphIcon(AppIcons.clock, size: 14, color: meta, semanticLabel: 'נשלחת'),
                   ] else if (delivered && sender != MessageSender.client) ...[
                     const SizedBox(width: Space.xs),
-                    Icon(AppIcons.checkDouble, size: 14, color: meta),
+                    AppGlyphIcon(AppIcons.checkDouble, size: 14, color: meta),
                   ],
                 ],
               ),
@@ -96,7 +97,7 @@ class MessageNote extends StatelessWidget {
 
   /// Whose bubble it belongs to: the customer's start on the reading side, the studio's end on the other.
   final MessageSender side;
-  final IconData icon;
+  final AppGlyph icon;
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +112,7 @@ class MessageNote extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: Space.xs,
             children: [
-              Icon(icon, size: 14, color: c.textTertiary),
+              AppGlyphIcon(icon, size: 14, color: c.textTertiary),
               Flexible(
                 child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
               ),
@@ -444,7 +445,7 @@ class TakeoverBar extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
         child: Row(
           children: [
-            Icon(AppIcons.user, color: c.textWarning),
+            AppGlyphIcon(AppIcons.user, color: c.textWarning),
             const SizedBox(width: Space.sm),
             Expanded(
               child: Text(
@@ -482,7 +483,7 @@ class TakeoverBar extends StatelessWidget {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-                    child: Icon(AppIcons.bot, color: c.textBrand),
+                    child: AppGlyphIcon(AppIcons.bot, color: c.textBrand),
                   ),
                   const SizedBox(width: Space.md),
                   Expanded(

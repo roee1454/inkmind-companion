@@ -10,7 +10,6 @@ import 'package:companion/ui/ui.dart';
 import 'package:flutter/widgets.dart'
     show Directionality, Scrollable, TextDirection;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show RefreshIndicator;
 
 import '../../support/finders.dart';
 import 'settings_support.dart';
@@ -24,7 +23,7 @@ Future<void> scrollTo(WidgetTester tester, Finder target) =>
       300,
       scrollable: find
           .descendant(
-            of: find.byType(RefreshIndicator),
+            of: find.byType(AppRefresh),
             matching: find.byType(Scrollable),
           )
           .first,
@@ -72,11 +71,11 @@ void main() {
           find.descendant(of: r, matching: find.text('וואטסאפ')),
         );
         final chevron = tester.getCenter(
-          find.descendant(of: r, matching: find.byIcon(AppIcons.forward)),
+          find.descendant(of: r, matching: find.byGlyph(AppIcons.forward)),
         );
         expect(title.dx, greaterThan(chevron.dx));
         expect(
-          find.byIcon(AppIcons.back),
+          find.byGlyph(AppIcons.back),
           findsOneWidget,
           reason: 'a page under More has a back arrow',
         );

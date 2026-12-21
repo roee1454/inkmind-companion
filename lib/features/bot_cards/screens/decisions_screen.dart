@@ -49,7 +49,7 @@ class DecisionsScreen extends ConsumerWidget {
                   physics: const NeverScrollableScrollPhysics(),
                   children: [for (var i = 0; i < 5; i++) const ListRowSkeleton()],
                 ),
-                builder: (context, _) => RefreshIndicator(onRefresh: () => _refresh(ref), child: const _List()),
+                builder: (context, _) => AppRefresh(onRefresh: () => _refresh(ref), child: const _List()),
               ),
             ),
           ),

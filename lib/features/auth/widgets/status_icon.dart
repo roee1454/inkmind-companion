@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../ui/app_glyph.dart';
 
 enum StatusIconTone { accent, success, warning, danger }
 
@@ -8,7 +9,7 @@ enum StatusIconTone { accent, success, warning, danger }
 class StatusIcon extends StatelessWidget {
   const StatusIcon({super.key, required this.icon, this.tone = StatusIconTone.accent});
 
-  final IconData icon;
+  final AppGlyph icon;
   final StatusIconTone tone;
 
   @override
@@ -24,7 +25,7 @@ class StatusIcon extends StatelessWidget {
       width: 80,
       height: 80,
       decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      child: Icon(icon, size: 36, color: fg),
+      child: AppGlyphIcon(icon, size: 36, color: fg),
     );
   }
 }

@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'pressable.dart';
+import 'app_glyph.dart';
+import 'motion/ink_check.dart';
+import 'motion/ink_squiggle.dart';
 
 enum AppButtonStyle { primary, secondary, tertiary, inverse, danger }
 
@@ -17,6 +20,7 @@ class AppButton extends StatelessWidget {
     this.size = AppButtonSize.medium,
     this.icon,
     this.loading = false,
+    this.done = false,
     this.expand = false,
   });
 
@@ -24,8 +28,12 @@ class AppButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final AppButtonStyle style;
   final AppButtonSize size;
-  final IconData? icon;
+  final AppGlyph? icon;
   final bool loading;
+
+  /// The action finished: the check writes itself in ink before the label ([InkCheck]). For actions that matter, shown
+  /// for a moment before the screen moves on.
+  final bool done;
 
   /// Fill the available width (sheet and dialog footers).
   final bool expand;
@@ -62,16 +70,13 @@ class AppButton extends StatelessWidget {
             children: [
               // Loading keeps the label and puts the spinner before it, on the disabled look (as designed).
               if (loading) ...[
-                SizedBox.square(
-                  dimension: Sizes.iconSm + 2,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: c.textLink,
-                  ),
-                ),
+                InkSquiggle(width: 26, strokeWidth: 2, color: c.textLink, plateColor: c.textLink.withValues(alpha: 0.3)),
+                const SizedBox(width: Space.sm),
+              ] else if (done) ...[
+                InkCheck(size: Sizes.iconMd, color: fg),
                 const SizedBox(width: Space.sm),
               ] else if (icon != null) ...[
-                Icon(icon, size: Sizes.iconMd, color: fg),
+                AppGlyphIcon(icon!, size: Sizes.iconMd, color: fg),
                 const SizedBox(width: Space.sm),
               ],
               Flexible(
@@ -132,7 +137,7 @@ class AppIconButton extends StatelessWidget {
     this.badge = false,
   });
 
-  final IconData icon;
+  final AppGlyph icon;
   final VoidCallback? onPressed;
   final String semanticLabel;
   final bool badge;
@@ -160,7 +165,7 @@ class AppIconButton extends StatelessWidget {
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Icon(
+              AppGlyphIcon(
                 icon,
                 color: onPressed == null ? c.iconDisabled : c.iconPrimary,
               ),

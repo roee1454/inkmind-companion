@@ -110,7 +110,7 @@ class _CardBody extends ConsumerWidget {
     );
 
     // On a big screen the projects and the money stand beside the customer's details.
-    return RefreshIndicator(
+    return AppRefresh(
           onRefresh: () async {
             ref.invalidate(customerProvider(customer.id));
             ref.invalidate(customerOverviewProvider(customer.id));
@@ -222,7 +222,7 @@ class _InlineError extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: Space.sm),
       child: Row(
         children: [
-          Icon(AppIcons.alertCircle, size: 18, color: c.textDanger),
+          AppGlyphIcon(AppIcons.alertCircle, size: 18, color: c.textDanger),
           const SizedBox(width: Space.sm),
           Expanded(child: Text('לא הצלחנו לטעון את הנתונים.', style: AppText.bodySmall.copyWith(color: c.textSecondary))),
           AppButton(label: 'ניסיון חוזר', size: AppButtonSize.small, style: AppButtonStyle.tertiary, onPressed: onRetry),

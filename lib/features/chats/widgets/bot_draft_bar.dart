@@ -78,7 +78,7 @@ class _BotDraftBarState extends ConsumerState<BotDraftBar> {
             Row(
               spacing: Space.sm,
               children: [
-                Icon(AppIcons.sparkle, size: 18, color: c.textLink),
+                AppGlyphIcon(AppIcons.sparkle, size: 18, color: c.textLink),
                 Expanded(
                   child: Text(
                     'טיוטה מהבוט · לא נשלחה ללקוח',

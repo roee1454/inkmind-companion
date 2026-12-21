@@ -17,7 +17,7 @@ Color _dot(AppColors c, ApptStatus s) => switch (s) {
 /// Previous / next. In right-to-left the "previous" chevron points right.
 class CalNavButton extends StatelessWidget {
   const CalNavButton({super.key, required this.icon, required this.label, required this.onTap});
-  final IconData icon;
+  final AppGlyph icon;
   final String label;
   final VoidCallback onTap;
 
@@ -107,7 +107,7 @@ class CalFilterSummary extends StatelessWidget {
       padding: const EdgeInsetsDirectional.only(start: Space.md, end: Space.xs),
       decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.md)),
       child: Row(children: [
-        Icon(AppIcons.filter, size: 18, color: c.textBrand),
+        AppGlyphIcon(AppIcons.filter, size: 18, color: c.textBrand),
         const SizedBox(width: Space.sm),
         Expanded(
           child: GestureDetector(
@@ -175,7 +175,7 @@ class CalBlockTile extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(top: Space.sm, left: Space.xs, right: Space.xs),
           child: Row(children: [
-            Icon(AppIcons.alertCircle, size: 16, color: c.textWarning),
+            AppGlyphIcon(AppIcons.alertCircle, size: 16, color: c.textWarning),
             const SizedBox(width: Space.xs),
             Expanded(child: Text(block.conflicts == 1 ? 'תור אחד נמצא בתוך החסימה' : '${block.conflicts} תורים נמצאים בתוך החסימה', style: AppText.caption.copyWith(color: c.textWarning))),
           ]),

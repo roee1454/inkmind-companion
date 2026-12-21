@@ -115,7 +115,7 @@ class _NewState extends ConsumerState<NewAppointmentSheet> {
       );
       if (mounted) {
         ref.read(calendarFocusProvider.notifier).pick(created.day);
-        AppToast.show(context, 'התור נקבע: ${created.clientName}, ${shortDate(created.day)} ${created.startText}');
+        AppToast.show(context, 'התור נקבע: ${created.clientName}, ${shortDate(created.day)} ${created.startText}', done: true);
         Navigator.pop(context);
       }
     } catch (e) {

@@ -143,7 +143,7 @@ class NotificationPrimerBody extends StatelessWidget {
               color: c.bgAccentSubtle,
               shape: BoxShape.circle,
             ),
-            child: Icon(AppIcons.bell, size: 44, color: c.textBrand),
+            child: AppGlyphIcon(AppIcons.bell, size: 44, color: c.textBrand),
           ),
         ),
         const SizedBox(height: Space.lg),
@@ -173,7 +173,7 @@ class NotificationPrimerBody extends StatelessWidget {
 class _Reason extends StatelessWidget {
   const _Reason({required this.icon, required this.text});
 
-  final IconData icon;
+  final AppGlyph icon;
   final String text;
 
   @override
@@ -197,7 +197,7 @@ class _Reason extends StatelessWidget {
                 color: c.bgAccentSubtle,
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: c.textBrand),
+              child: AppGlyphIcon(icon, color: c.textBrand),
             ),
             const SizedBox(width: Space.md),
             Expanded(

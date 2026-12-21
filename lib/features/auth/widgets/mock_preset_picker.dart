@@ -63,7 +63,7 @@ class _PresetSheet extends StatelessWidget {
           future: MockPreset.index(rootBundle),
           builder: (context, snapshot) {
             final presets = snapshot.data;
-            if (presets == null) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
+            if (presets == null) return const Padding(padding: EdgeInsets.all(32), child: Center(child: AppSpinner(size: SpinnerSize.medium)));
             String? lastGroup;
             return ListView(
               shrinkWrap: true,
@@ -76,7 +76,7 @@ class _PresetSheet extends StatelessWidget {
                     key: ValueKey('preset-${p.id}'),
                     title: Text(p.label),
                     subtitle: p.description.isEmpty ? null : Text(p.description),
-                    trailing: p.id == selected ? const Icon(Icons.check) : null,
+                    trailing: p.id == selected ? const AppGlyphIcon(AppIcons.check) : null,
                     onTap: () {
                       Navigator.of(context).pop();
                       MockPresetSelection.select(p.id);

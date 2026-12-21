@@ -29,7 +29,7 @@ class WaitlistScreen extends ConsumerWidget {
         onRetry: () => ref.invalidate(waitlistProvider),
         errorTitle: 'לא הצלחנו לטעון את רשימת ההמתנה',
         skeleton: const _Skeleton(),
-        builder: (context, entries) => RefreshIndicator(
+        builder: (context, entries) => AppRefresh(
           onRefresh: ref.read(waitlistProvider.notifier).refresh,
           child: entries.isEmpty
               ? ListView(

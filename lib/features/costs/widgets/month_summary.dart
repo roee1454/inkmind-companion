@@ -75,7 +75,7 @@ class StatusSentence extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: Space.sm,
       children: [
-        Padding(padding: const EdgeInsets.only(top: 1), child: Icon(icon, size: 18, color: color)),
+        Padding(padding: const EdgeInsets.only(top: 1), child: AppGlyphIcon(icon, size: 18, color: color)),
         Expanded(child: Text(text, style: AppText.bodySmall.copyWith(color: c.textPrimary))),
       ],
     );
