@@ -173,8 +173,9 @@ class AiConnectionsView extends StatelessWidget {
   }
 }
 
-/// The platform's logo in the round leading slot of its row, tinted with the neutral icon color so it follows light and
-/// dark. The marks are trademarks of their owners and are used only to identify the platform they belong to.
+/// The platform's own logo, in its own colours, in the round leading slot of its row: Claude's orange, Gemini's
+/// colours, and the OpenAI mark in black (white in dark mode, as OpenAI prints it on dark). The marks are trademarks of
+/// their owners and are used only to identify the platform they belong to.
 class _AgentMark extends StatelessWidget {
   const _AgentMark(this.agent);
 
@@ -192,12 +193,13 @@ class _AgentMark extends StatelessWidget {
     final asset = _assets[agent];
     if (asset == null)
       return AppGlyphIcon(AppIcons.plug, size: 20, color: c.iconSecondary);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: SvgPicture.asset(
         asset,
-        width: 20,
-        height: 20,
-        colorFilter: ColorFilter.mode(c.iconSecondary, BlendMode.srcIn),
+        width: 22,
+        height: 22,
+        theme: SvgTheme(currentColor: dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000)),
         semanticsLabel: agent.label,
       ),
     );
