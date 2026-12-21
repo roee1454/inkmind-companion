@@ -109,8 +109,9 @@ class BrandLockup extends StatelessWidget {
 /// slowly around it off register, the words and the squiggle under it. When the device asks for less motion the
 /// plate stays in register.
 ///
-/// With [fromVideo] it starts on the exact pixels where the video's last frame left the badge (the video fills the
-/// screen), and once [entered] (the video has started to leave) it springs down to its own size and the words come in.
+/// On a phone the badge has exactly the size and place the opening video ends on (the video fills the screen and ends
+/// with the badge at [videoEndScale]), so the loader reads as the video going on. With [fromVideo] the words come in
+/// once [entered] (the video has started to leave).
 class AppLoader extends StatefulWidget {
   const AppLoader({
     super.key,
@@ -134,9 +135,11 @@ class AppLoader extends StatefulWidget {
   static const videoSize = Size(720, 1560);
   static const badgeSize = Size(580, 610);
 
-  /// The badge's own width: a little over half a phone's, never more than this.
+  /// The badge's size at the end of the opening video, relative to its full size in the video's frame.
+  static const videoEndScale = 0.7;
+
+  /// Where there is no video (a computer's window, 768 px and wider) the badge is at most this wide.
   static const badgeWidth = 220.0;
-  static const badgeWidthFraction = 0.56;
 
   /// Where the plate rests in the video's last frame, and how far it wanders from there, in badge pixels.
   static const plateRest = 8.0;
@@ -198,21 +201,18 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
       child: LayoutBuilder(
         builder: (context, box) {
           final bounded = box.hasBoundedHeight && box.hasBoundedWidth;
-          final width = box.hasBoundedWidth ? box.maxWidth : 390.0;
-          final rest = math.min(AppLoader.badgeWidth, width * AppLoader.badgeWidthFraction) / AppLoader.badgeSize.width;
-          // The video fills the screen (cover): this scale puts the badge where the video's last frame had it.
-          final video = bounded
+          // The video fills the screen (cover) and ends with the badge at videoEndScale: the same pixels here.
+          final cover = bounded
               ? math.max(box.maxWidth / AppLoader.videoSize.width, box.maxHeight / AppLoader.videoSize.height)
-              : rest;
-          // After the video's own fade (0.4 s), the badge springs down to its size.
-          double shrink() => widget.fromVideo ? (reduced ? 1.0 : inkSpring(_since - 0.35)) : 1.0;
-          double scaleNow() => widget.fromVideo && _enteredAt == null ? video : video + (rest - video) * shrink();
+              : 390 / AppLoader.videoSize.width;
+          final wide = box.hasBoundedWidth && box.maxWidth >= 768;
+          final rest = wide ? AppLoader.badgeWidth / AppLoader.badgeSize.width : cover * AppLoader.videoEndScale;
 
           final badge = AnimatedBuilder(
             animation: _clock,
             builder: (context, _) {
               final t = _since;
-              final scale = scaleNow();
+              final scale = rest;
               final a = t * 2 * math.pi * 1000 / AppLoader.orbit.inMilliseconds;
               // The wander grows in from rest, so the first frame matches the video's last.
               final wander = reduced ? 0.0 : AppLoader.plateWander * Curves.easeInOut.transform((t / 0.8).clamp(0, 1));

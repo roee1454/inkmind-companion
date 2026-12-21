@@ -5,9 +5,9 @@ import 'package:material_ui/material_ui.dart';
 import '../ui/ui.dart';
 import 'opening_animation.dart';
 
-/// The loading screen's moment after the opening video, every launch: the badge starts where the video left it and
-/// springs down to its own size, the words come in, its colour plate drifts for a beat, locks back into register on
-/// the app's spring, and the screen fades into the app. If the app is still loading by then, the splash page under it
+/// The loading screen's moment after the opening video, every launch: the badge stays exactly where and as big as the
+/// video left it, the words come in, its colour plate drifts for a beat, locks back into register on the app's spring,
+/// and the screen fades into the app. If the app is still loading by then, the splash page under it
 /// shows the same loader, so nothing jumps.
 class LaunchLoader extends StatefulWidget {
   const LaunchLoader({super.key, required this.child});
