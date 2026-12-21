@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import '../app_glyph.dart';
 import '../motion/ink_check.dart' show inkSpring;
+import '../motion/ink_spill.dart';
 import '../motion/ink_squiggle.dart';
+import 'ink_badge.dart';
 import 'logo_path.dart';
 
 Path? _cached;
@@ -45,33 +47,59 @@ Matrix4 _fit(Size size) {
     ..scaleByDouble(scale, scale, 1, 1);
 }
 
+// The small logo's blot and the splash behind it, in logo coordinates (the logo's centre is 255.8, 255.8).
+final _markBlot = InkBlob(255.8, 255.8, 285, 23, points: 52, rough: 0.03, spikes: 5, spikeLength: 0.1);
+final _markSplash = InkBlob(275, 275, 299, 11, points: 46, rough: 0.06, spikes: 7, spikeLength: 0.2);
+
+/// Ink running from the blot's lower edge: x, y, length, width.
+const _markDrips = [(196.0, 520.0, 104.0, 27.0), (294.0, 528.0, 54.0, 18.0), (358.0, 506.0, 78.0, 21.0)];
+
 class _LogoPainter extends CustomPainter {
-  _LogoPainter(this.color);
+  _LogoPainter(this.color, this.splash);
 
   final Color color;
+  final Color splash;
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawPath(_logoPath().transform(_fit(size).storage), Paint()..color = color);
+    final fit = _fit(size).storage;
+    // Everything on a layer of its own, so the logo can be cut out of the ink and the paint and show what is behind.
+    canvas.saveLayer(null, Paint());
+    canvas.drawPath(_markSplash.path().transform(fit), Paint()..color = splash);
+    final ink = Paint()..color = color;
+    canvas.drawPath(_markBlot.path().transform(fit), ink);
+    for (final (x, y, length, width) in _markDrips) {
+      canvas.drawPath(inkDrip(x, y, length, width, root: 12).transform(fit), ink);
+    }
+    canvas
+      ..drawPath(_logoPath().transform(fit), Paint()..blendMode = BlendMode.clear)
+      ..restore();
   }
 
   @override
-  bool shouldRepaint(_LogoPainter old) => old.color != color;
+  bool shouldRepaint(_LogoPainter old) => old.color != color || old.splash != splash;
 }
 
-/// The Inkmind brain-and-face mark, drawn as a single colour.
+/// The Inkmind logo cut out of a blot of ink with a splash of paint behind it, as on the loading screen's badge.
+/// [height] is the height of the logo itself: the blot, the splash and the drips spill a little past the box.
 class LogoMark extends StatelessWidget {
   const LogoMark({super.key, this.height = 32, this.color});
 
   final double height;
+
+  /// The ink of the blot; the brand ink when null. The splash follows it ([AppGlyphIcon.splashFor]).
   final Color? color;
+
+  /// How far the drips hang below the box, as a share of [height]: leave this much room for what sits right under.
+  static const spillBelow = 0.3;
 
   @override
   Widget build(BuildContext context) {
+    final ink = color ?? context.colors.textBrand;
     return SizedBox(
       width: height * logoWidth / logoHeight,
       height: height,
-      child: CustomPaint(painter: _LogoPainter(color ?? context.colors.textBrand)),
+      child: CustomPaint(painter: _LogoPainter(ink, AppGlyphIcon.splashFor(ink))),
     );
   }
 }
@@ -105,9 +133,9 @@ class BrandLockup extends StatelessWidget {
   }
 }
 
-/// Full-screen loading state, after the opening video: the full round badge in ink with its colour plate drifting
-/// slowly around it off register, the words and the squiggle under it. When the device asks for less motion the
-/// plate stays in register.
+/// Full-screen loading state, after the opening video: the round badge cut out of a blot of ink ([InkBadge]), alive
+/// while the app loads (the blot breathes, the splash behind it drifts, the ink drips), with the words and the
+/// loading mark under it. When the device asks for less motion the badge stands still.
 ///
 /// On a phone the badge has exactly the size and place the opening video ends on (the video fills the screen and ends
 /// with the badge at [videoEndScale]), so the loader reads as the video going on. With [fromVideo] the words come in
@@ -125,7 +153,7 @@ class AppLoader extends StatefulWidget {
   final String title;
   final String? subtitle;
 
-  /// The app is ready: the plate springs back into register under the ink (and the screen is about to fade).
+  /// The app is ready: the ink comes to rest on the app's spring (and the screen is about to fade).
   final bool settle;
 
   final bool fromVideo;
@@ -141,10 +169,8 @@ class AppLoader extends StatefulWidget {
   /// Where there is no video (a computer's window, 768 px and wider) the badge is at most this wide.
   static const badgeWidth = 220.0;
 
-  /// Where the plate rests in the video's last frame, and how far it wanders from there, in badge pixels.
-  static const plateRest = 8.0;
-  static const plateWander = 11.0;
-  static const orbit = Duration(milliseconds: 3200);
+  /// How long the ink takes to come alive once the loader is in view.
+  static const wake = Duration(milliseconds: 1200);
 
   @override
   State<AppLoader> createState() => _AppLoaderState();
@@ -156,10 +182,10 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
   /// When the loader came into view (clock seconds): at once, or when the video started to leave.
   double? _enteredAt;
 
-  /// When the settle began (clock seconds) and where the plate was then.
+  /// When the settle began (clock seconds) and how alive the ink was then.
   double? _settleAt;
-  Offset _settleFrom = Offset.zero;
-  Offset _plate = const Offset(AppLoader.plateRest, AppLoader.plateRest);
+  double _settleFrom = 0;
+  double _life = 0;
 
   @override
   void initState() {
@@ -175,7 +201,7 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
     if (widget.entered && _enteredAt == null) _enteredAt = _clock.value;
     if (widget.settle && !old.settle) {
       _settleAt = _clock.value;
-      _settleFrom = _plate;
+      _settleFrom = _life;
     } else if (!widget.settle) {
       _settleAt = null;
     }
@@ -212,22 +238,26 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
             animation: _clock,
             builder: (context, _) {
               final t = _since;
-              final scale = rest;
-              final a = t * 2 * math.pi * 1000 / AppLoader.orbit.inMilliseconds;
-              // The wander grows in from rest, so the first frame matches the video's last.
-              final wander = reduced ? 0.0 : AppLoader.plateWander * Curves.easeInOut.transform((t / 0.8).clamp(0, 1));
-              const home = Offset(AppLoader.plateRest, AppLoader.plateRest);
-              var plate = Offset(AppLoader.plateRest + wander * math.cos(a), AppLoader.plateRest + wander * math.sin(a));
+              // The ink wakes from rest, so the first frame matches the video's last.
+              var life = reduced ? 0.0 : Curves.easeInOut.transform((t * 1000 / AppLoader.wake.inMilliseconds).clamp(0, 1));
               final settleAt = _settleAt;
               if (settleAt != null) {
-                // Locks into register on the app's spring.
-                plate = Offset.lerp(_settleFrom, home, inkSpring(_clock.value - settleAt))!;
+                life = _settleFrom * (1 - inkSpring(_clock.value - settleAt));
               } else {
-                _plate = plate;
+                _life = life;
               }
-              return _Badge(scale: scale, plate: plate * scale, ink: c.textBrand, plateColor: c.brandPlate);
+              return InkBadge(
+                scale: rest,
+                time: t,
+                life: life.clamp(0, 1),
+                ink: c.textBrand,
+                splash: AppGlyphIcon.splashFor(c.textBrand),
+                ground: c.bgCanvas,
+              );
             },
           );
+          // From the badge's centre down to where the words start: past everything the ink can reach.
+          final below = InkBadge.reachBelow * rest + Space.md;
           final texts = AnimatedBuilder(
             animation: _clock,
             builder: (context, child) => Opacity(
@@ -250,17 +280,17 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
           if (!box.hasBoundedHeight) {
             return Padding(
               padding: const EdgeInsets.all(Space.xl),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [badge, const SizedBox(height: Space.xl), texts]),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [badge, SizedBox(height: below - InkBadge.box.height * rest / 2), texts]),
             );
           }
-          // The badge keeps the screen's centre (where the video has it); the words hang under its own size.
+          // The badge keeps the screen's centre (where the video has it); the words sit under the longest drip.
           return Stack(
             children: [
               Center(child: badge),
               Positioned(
                 left: Space.xl,
                 right: Space.xl,
-                top: box.maxHeight / 2 + AppLoader.badgeSize.height * rest / 2 + Space.xl,
+                top: box.maxHeight / 2 + below,
                 child: texts,
               ),
             ],
@@ -281,43 +311,4 @@ class _Clock extends Simulation {
 
   @override
   bool isDone(double time) => false;
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge({required this.scale, required this.plate, required this.ink, required this.plateColor});
-
-  final double scale;
-  final Offset plate;
-  final Color ink;
-  final Color plateColor;
-
-  static const asset = 'assets/splash/badge.svg';
-
-  @override
-  Widget build(BuildContext context) {
-    final w = AppLoader.badgeSize.width * scale;
-    final h = AppLoader.badgeSize.height * scale;
-    Widget layer(Color color) => SvgPicture.asset(
-      asset,
-      width: w,
-      height: h,
-      theme: SvgTheme(currentColor: color),
-      excludeFromSemantics: true,
-    );
-    return Semantics(
-      label: 'INK MIND TATTOO',
-      image: true,
-      child: SizedBox(
-        width: w,
-        height: h,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Transform.translate(offset: plate, child: RepaintBoundary(child: layer(plateColor))),
-            RepaintBoundary(child: layer(ink)),
-          ],
-        ),
-      ),
-    );
-  }
 }

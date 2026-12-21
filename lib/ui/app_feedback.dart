@@ -532,7 +532,7 @@ class AppSpinner extends StatelessWidget {
         width: size.dimension,
         strokeWidth: size.stroke,
         color: color,
-        plateColor: tone == ProgressTone.primary ? c.brandPlate : color.withValues(alpha: 0.3),
+        plateColor: tone == ProgressTone.primary ? null : color.withValues(alpha: 0.3),
       ),
     );
   }
