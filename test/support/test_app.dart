@@ -3,6 +3,8 @@ import 'package:companion/core/auth/google/google_sign_in_service.dart';
 import 'package:companion/core/auth/passkeys/passkey_service.dart';
 import 'package:companion/app/app.dart';
 import 'package:companion/app/app_router.dart';
+import 'package:companion/app/launch_loader.dart';
+import 'package:companion/ui/ui.dart' show AppLoader;
 import 'package:companion/core/auth/session_controller.dart';
 import 'package:companion/core/auth/token_store.dart';
 import 'package:companion/core/api/session_tokens.dart';
@@ -83,6 +85,11 @@ class TestApp {
     addTearDown(container.dispose);
     await tester.pumpWidget(UncontrolledProviderScope(container: container, child: const InkmindApp()));
     await settle(tester);
+    // The loading screen's moment after the (missing) opening video: drift, lock, fade.
+    final overlay = find.descendant(of: find.byType(LaunchLoader), matching: find.byType(AppLoader));
+    for (var i = 0; i < 300 && overlay.evaluate().isNotEmpty; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
   }
 }
 

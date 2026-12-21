@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import '../motion/ink_check.dart' show inkSpring;
 import '../motion/ink_squiggle.dart';
 import 'logo_path.dart';
 
@@ -104,20 +105,40 @@ class BrandLockup extends StatelessWidget {
   }
 }
 
-/// Full-screen loading state, after the opening video: the full round badge in ink exactly where the video left it, its
-/// colour plate drifting slowly around it off register, and the squiggle under the words. When the device asks for
-/// less motion the plate stays in register.
+/// Full-screen loading state, after the opening video: the full round badge in ink with its colour plate drifting
+/// slowly around it off register, the words and the squiggle under it. When the device asks for less motion the
+/// plate stays in register.
+///
+/// With [fromVideo] it starts on the exact pixels where the video's last frame left the badge (the video fills the
+/// screen), and once [entered] (the video has started to leave) it springs down to its own size and the words come in.
 class AppLoader extends StatefulWidget {
-  const AppLoader({super.key, this.title = 'טוענים את הסטודיו', this.subtitle});
+  const AppLoader({
+    super.key,
+    this.title = 'טוענים את הסטודיו',
+    this.subtitle,
+    this.settle = false,
+    this.fromVideo = false,
+    this.entered = true,
+  });
 
   final String title;
   final String? subtitle;
+
+  /// The app is ready: the plate springs back into register under the ink (and the screen is about to fade).
+  final bool settle;
+
+  final bool fromVideo;
+  final bool entered;
 
   /// The opening video's frame (assets/splash), and the badge's box in it (assets/splash/badge.svg's viewBox).
   static const videoSize = Size(720, 1560);
   static const badgeSize = Size(580, 610);
 
-  /// Where the plate rests in the video's last frame, and how far it wanders from there, in video pixels.
+  /// The badge's own width: a little over half a phone's, never more than this.
+  static const badgeWidth = 220.0;
+  static const badgeWidthFraction = 0.56;
+
+  /// Where the plate rests in the video's last frame, and how far it wanders from there, in badge pixels.
   static const plateRest = 8.0;
   static const plateWander = 11.0;
   static const orbit = Duration(milliseconds: 3200);
@@ -129,11 +150,32 @@ class AppLoader extends StatefulWidget {
 class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMixin {
   late final AnimationController _clock = AnimationController.unbounded(vsync: this);
 
+  /// When the loader came into view (clock seconds): at once, or when the video started to leave.
+  double? _enteredAt;
+
+  /// When the settle began (clock seconds) and where the plate was then.
+  double? _settleAt;
+  Offset _settleFrom = Offset.zero;
+  Offset _plate = const Offset(AppLoader.plateRest, AppLoader.plateRest);
+
   @override
   void initState() {
     super.initState();
-    // Seconds since the loader appeared, without end.
+    // Seconds since the loader was built, without end.
     _clock.animateWith(_Clock());
+    if (!widget.fromVideo || widget.entered) _enteredAt = 0;
+  }
+
+  @override
+  void didUpdateWidget(AppLoader old) {
+    super.didUpdateWidget(old);
+    if (widget.entered && _enteredAt == null) _enteredAt = _clock.value;
+    if (widget.settle && !old.settle) {
+      _settleAt = _clock.value;
+      _settleFrom = _plate;
+    } else if (!widget.settle) {
+      _settleAt = null;
+    }
   }
 
   @override
@@ -141,6 +183,9 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
     _clock.dispose();
     super.dispose();
   }
+
+  /// Seconds since the loader came into view; 0 while the video still covers it.
+  double get _since => _enteredAt == null ? 0 : math.max(0, _clock.value - _enteredAt!);
 
   @override
   Widget build(BuildContext context) {
@@ -153,37 +198,54 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
       child: LayoutBuilder(
         builder: (context, box) {
           final bounded = box.hasBoundedHeight && box.hasBoundedWidth;
-          // The video fills the screen (cover), so this scale puts the badge on the pixels the video's last frame had
-          // it on. A computer's window has no video and would blow it up: it stops at 360 wide.
-          final cover = bounded
+          final width = box.hasBoundedWidth ? box.maxWidth : 390.0;
+          final rest = math.min(AppLoader.badgeWidth, width * AppLoader.badgeWidthFraction) / AppLoader.badgeSize.width;
+          // The video fills the screen (cover): this scale puts the badge where the video's last frame had it.
+          final video = bounded
               ? math.max(box.maxWidth / AppLoader.videoSize.width, box.maxHeight / AppLoader.videoSize.height)
-              : 0.4;
-          final scale = math.min(cover, 360 / AppLoader.badgeSize.width);
+              : rest;
+          // After the video's own fade (0.4 s), the badge springs down to its size.
+          double shrink() => widget.fromVideo ? (reduced ? 1.0 : inkSpring(_since - 0.35)) : 1.0;
+          double scaleNow() => widget.fromVideo && _enteredAt == null ? video : video + (rest - video) * shrink();
+
           final badge = AnimatedBuilder(
             animation: _clock,
             builder: (context, _) {
-              final t = _clock.value;
+              final t = _since;
+              final scale = scaleNow();
               final a = t * 2 * math.pi * 1000 / AppLoader.orbit.inMilliseconds;
               // The wander grows in from rest, so the first frame matches the video's last.
               final wander = reduced ? 0.0 : AppLoader.plateWander * Curves.easeInOut.transform((t / 0.8).clamp(0, 1));
-              final plate = Offset(
-                AppLoader.plateRest + wander * math.cos(a),
-                AppLoader.plateRest + wander * math.sin(a),
-              );
+              const home = Offset(AppLoader.plateRest, AppLoader.plateRest);
+              var plate = Offset(AppLoader.plateRest + wander * math.cos(a), AppLoader.plateRest + wander * math.sin(a));
+              final settleAt = _settleAt;
+              if (settleAt != null) {
+                // Locks into register on the app's spring.
+                plate = Offset.lerp(_settleFrom, home, inkSpring(_clock.value - settleAt))!;
+              } else {
+                _plate = plate;
+              }
               return _Badge(scale: scale, plate: plate * scale, ink: c.textBrand, plateColor: c.brandPlate);
             },
           );
-          final texts = Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(widget.title, textAlign: TextAlign.center, style: AppText.titleMedium.copyWith(color: c.textPrimary)),
-              if (widget.subtitle != null) ...[
-                const SizedBox(height: Space.xs),
-                Text(widget.subtitle!, textAlign: TextAlign.center, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+          final texts = AnimatedBuilder(
+            animation: _clock,
+            builder: (context, child) => Opacity(
+              opacity: widget.fromVideo ? ((_since - 0.45) / 0.3).clamp(0.0, 1.0) : 1.0,
+              child: child,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(widget.title, textAlign: TextAlign.center, style: AppText.titleMedium.copyWith(color: c.textPrimary)),
+                if (widget.subtitle != null) ...[
+                  const SizedBox(height: Space.xs),
+                  Text(widget.subtitle!, textAlign: TextAlign.center, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+                ],
+                const SizedBox(height: Space.md),
+                const InkSquiggle(width: 54),
               ],
-              const SizedBox(height: Space.md),
-              const InkSquiggle(width: 54),
-            ],
+            ),
           );
           if (!box.hasBoundedHeight) {
             return Padding(
@@ -191,15 +253,14 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
               child: Column(mainAxisSize: MainAxisSize.min, children: [badge, const SizedBox(height: Space.xl), texts]),
             );
           }
-          final badgeBottom = box.maxHeight / 2 + AppLoader.badgeSize.height * scale / 2;
+          // The badge keeps the screen's centre (where the video has it); the words hang under its own size.
           return Stack(
             children: [
               Center(child: badge),
               Positioned(
                 left: Space.xl,
                 right: Space.xl,
-                // Three quarters down a phone, and never on the badge.
-                top: math.max(box.maxHeight * 0.75, badgeBottom + Space.xl),
+                top: box.maxHeight / 2 + AppLoader.badgeSize.height * rest / 2 + Space.xl,
                 child: texts,
               ),
             ],

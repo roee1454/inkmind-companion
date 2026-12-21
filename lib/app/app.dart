@@ -9,6 +9,7 @@ import '../features/shell/widgets/desktop_frame.dart';
 import '../theme/app_theme.dart';
 import 'app_router.dart';
 import 'live_sync.dart';
+import 'launch_loader.dart';
 import 'opening_animation.dart';
 import 'push_bridge.dart';
 import 'theme_mode.dart';
@@ -37,8 +38,10 @@ class InkmindApp extends ConsumerWidget {
         ],
         routerConfig: ref.watch(routerProvider),
         builder: (context, child) => OpeningAnimation(
-          child: PushBridge(
-            child: DesktopFrame(child: child ?? const SizedBox.shrink()),
+          child: LaunchLoader(
+            child: PushBridge(
+              child: DesktopFrame(child: child ?? const SizedBox.shrink()),
+            ),
           ),
         ),
       ),

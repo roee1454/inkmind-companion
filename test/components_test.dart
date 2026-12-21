@@ -290,7 +290,7 @@ void main() {
     expect(picked, '09:00');
   });
 
-  testWidgets('the loader brings its own Material and keeps the badge where the opening video left it', (tester) async {
+  testWidgets('the loader brings its own Material, a badge a little over half the width, words under it', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -317,11 +317,25 @@ void main() {
     expect(DefaultTextStyle.of(tester.element(title)).style.decoration, isNot(TextDecoration.underline));
     final mark = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'INK MIND TATTOO');
     expect(tester.getCenter(mark), const Offset(195, 422));
-    // The video fills the screen (cover), so the badge has the size the video's last frame gave it.
-    final cover = math.max(390 / AppLoader.videoSize.width, 844 / AppLoader.videoSize.height);
-    expect(tester.getSize(mark).width, moreOrLessEquals(AppLoader.badgeSize.width * cover, epsilon: 0.01));
+    expect(tester.getSize(mark).width, moreOrLessEquals(math.min(AppLoader.badgeWidth, 390 * AppLoader.badgeWidthFraction), epsilon: 0.01));
     expect(tester.getTopLeft(title).dy, greaterThan(tester.getBottomLeft(mark).dy));
     expect(find.byType(InkSquiggle), findsOneWidget);
+  });
+
+  testWidgets('after the opening video the badge starts on the video\'s pixels, then springs down to its size', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget loader(bool entered) => MaterialApp(theme: AppTheme.light, home: AppLoader(fromVideo: true, entered: entered));
+    final mark = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'INK MIND TATTOO');
+    await tester.pumpWidget(loader(false));
+    await tester.pump(const Duration(seconds: 2));
+    final cover = math.max(390 / AppLoader.videoSize.width, 844 / AppLoader.videoSize.height);
+    expect(tester.getSize(mark).width, moreOrLessEquals(AppLoader.badgeSize.width * cover, epsilon: 0.01));
+    await tester.pumpWidget(loader(true));
+    await tester.pump(const Duration(seconds: 2));
+    expect(tester.getSize(mark).width, moreOrLessEquals(math.min(AppLoader.badgeWidth, 390 * AppLoader.badgeWidthFraction), epsilon: 0.5));
+    expect(tester.getCenter(mark), const Offset(195, 422));
   });
 
   testWidgets('the code field fills one box per digit, ignores non-digits and reports the full code once', (tester) async {

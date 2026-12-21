@@ -34,4 +34,16 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  testWidgets('a glyph keeps its size inside a bigger box, the way Icon does', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: SizedBox.square(dimension: 40, child: AppGlyphIcon(AppGlyph.chat, size: 20)),
+        ),
+      ),
+    );
+    expect(tester.getSize(find.byType(SvgPicture)), const Size(20, 20));
+    expect(tester.getCenter(find.byType(SvgPicture)), tester.getCenter(find.byType(AppGlyphIcon)));
+  });
 }
