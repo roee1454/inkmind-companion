@@ -94,6 +94,6 @@ class FaqList extends StatelessWidget {
     );
     return onRefresh == null
         ? list
-        : RefreshIndicator(onRefresh: onRefresh!, child: list);
+        : AppRefresh(onRefresh: onRefresh!, child: list);
   }
 }

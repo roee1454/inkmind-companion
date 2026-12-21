@@ -5,6 +5,7 @@ import 'app_avatar.dart';
 import 'app_badge.dart';
 import 'brand/logo_mark.dart';
 import 'app_glyph.dart';
+import 'motion/ink_nav_glyph.dart';
 import 'pressable.dart';
 
 class NavLinkData {
@@ -172,7 +173,7 @@ class SideNavigation extends StatelessWidget {
           const SizedBox(height: Space.sm),
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0) const SizedBox(height: Space.xs),
-            SideNavItem(data: items[i], selected: i == index, onTap: () => onChanged(i)),
+            SideNavItem(data: items[i], selected: i == index, onTap: () => onChanged(i), index: i, selectedIndex: index),
           ],
           const Spacer(),
           Container(height: 1, color: c.borderDefault),
@@ -203,11 +204,15 @@ class SideNavigation extends StatelessWidget {
 }
 
 class SideNavItem extends StatefulWidget {
-  const SideNavItem({super.key, required this.data, required this.selected, required this.onTap});
+  const SideNavItem({super.key, required this.data, required this.selected, required this.onTap, this.index, this.selectedIndex});
 
   final SideNavItemData data;
   final bool selected;
   final VoidCallback onTap;
+
+  /// This row's place in the list and the selected row's, so the icon's plate arrives from the row selected before.
+  final int? index;
+  final int? selectedIndex;
 
   @override
   State<SideNavItem> createState() => _SideNavItemState();
@@ -241,7 +246,13 @@ class _SideNavItemState extends State<SideNavItem> {
           ),
           child: Row(
             children: [
-              AppGlyphIcon(widget.data.icon, color: selected ? c.textBrand : c.iconSecondary),
+              InkNavGlyph(
+                glyph: widget.data.icon,
+                index: widget.index ?? (selected ? 0 : 1),
+                selectedIndex: widget.selectedIndex ?? 0,
+                axis: Axis.vertical,
+                color: selected ? c.textBrand : c.iconSecondary,
+              ),
               const SizedBox(width: Space.md),
               Expanded(
                 child: Text(

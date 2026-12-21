@@ -97,7 +97,7 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
               ),
       );
     } else {
-      body = RefreshIndicator(
+      body = AppRefresh(
         onRefresh: ref.read(teamListProvider.notifier).refresh,
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),

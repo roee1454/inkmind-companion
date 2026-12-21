@@ -95,7 +95,28 @@ class FeedbackSection extends StatelessWidget {
             ],
           ),
         ),
-        const PlayDemo(label: 'מסך טעינה', child: Center(child: AppLoader())),
+        const PlayDemo(label: 'מסך טעינה (אחרי הסרטון הפותח)', child: Center(child: AppLoader())),
+        const PlayDemo(label: 'השלמת פעולה (ווי בדיו)', child: _CompletionDemo()),
+        const PlayDemo(label: 'פס סנכרון', padded: false, child: _SyncDemo()),
+        const PlayDemo(
+          label: 'שלד טעינה (נושם)',
+          padded: false,
+          child: Column(children: [ListRowSkeleton(), ListRowSkeleton(), ListRowSkeleton()]),
+        ),
+        PlayDemo(
+          label: 'משיכה לרענון',
+          padded: false,
+          child: SizedBox(
+            height: 220,
+            child: AppRefresh(
+              onRefresh: () => Future<void>.delayed(const Duration(seconds: 2)),
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                children: [for (var i = 1; i <= 6; i++) AppListRow(title: 'שורה $i', subtitle: 'משכו למטה כדי לרענן')],
+              ),
+            ),
+          ),
+        ),
         const PlayDemo(
           label: 'ספינר',
           child: PlayWrap(
@@ -104,6 +125,89 @@ class FeedbackSection extends StatelessWidget {
               AppSpinner(size: SpinnerSize.medium, tone: ProgressTone.accent),
               AppSpinner(size: SpinnerSize.large, tone: ProgressTone.neutral),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CompletionDemo extends StatefulWidget {
+  const _CompletionDemo();
+
+  @override
+  State<_CompletionDemo> createState() => _CompletionDemoState();
+}
+
+class _CompletionDemoState extends State<_CompletionDemo> {
+  bool _loading = false;
+  bool _done = false;
+  int _run = 0;
+
+  Future<void> _go() async {
+    setState(() {
+      _loading = true;
+      _done = false;
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _done = true;
+      _run++;
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 2400));
+    if (mounted) setState(() => _done = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PlayWrap(
+      children: [
+        AppButton(
+          key: ValueKey(_run),
+          label: _done ? 'התשלום נרשם' : 'רישום תשלום',
+          loading: _loading,
+          done: _done,
+          onPressed: _loading || _done ? null : _go,
+        ),
+        AppButton(
+          label: 'הודעה עם ווי',
+          style: AppButtonStyle.secondary,
+          onPressed: () => AppToast.show(context, 'הסשן נסגר', done: true),
+        ),
+        InkCheck(key: ValueKey('check$_run'), size: 32),
+      ],
+    );
+  }
+}
+
+class _SyncDemo extends StatefulWidget {
+  const _SyncDemo();
+
+  @override
+  State<_SyncDemo> createState() => _SyncDemoState();
+}
+
+class _SyncDemoState extends State<_SyncDemo> {
+  bool _syncing = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppSyncStrip(syncing: _syncing, label: 'מסנכרן עם היומן…'),
+        Padding(
+          padding: const EdgeInsets.all(Space.lg),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppButton(
+              label: _syncing ? 'סיום הסנכרון' : 'התחלת סנכרון',
+              size: AppButtonSize.small,
+              style: AppButtonStyle.secondary,
+              onPressed: () => setState(() => _syncing = !_syncing),
+            ),
           ),
         ),
       ],

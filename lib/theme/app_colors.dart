@@ -49,6 +49,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.iconSecondary,
     required this.iconDisabled,
     required this.textWarning,
+    required this.brandPlate,
   });
 
   final Color bgCanvas;
@@ -92,6 +93,10 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color iconDisabled;
   final Color textWarning;
 
+  /// The colour plate printed a little off register under brand ink: the tint of the hand-drawn icons, the squiggle
+  /// and the logo's shadow in the loading screen and opening video.
+  final Color brandPlate;
+
   static const AppColors light = AppColors(
     bgCanvas: Palette.slate50,
     bgSurface: Palette.white,
@@ -133,6 +138,7 @@ class AppColors extends ThemeExtension<AppColors> {
     iconSecondary: Palette.slate600,
     iconDisabled: Palette.slate400,
     textWarning: Palette.amber900,
+    brandPlate: Palette.navy200,
   );
 
   static const AppColors dark = AppColors(
@@ -176,6 +182,7 @@ class AppColors extends ThemeExtension<AppColors> {
     iconSecondary: Palette.slate300,
     iconDisabled: Palette.slate600,
     textWarning: Palette.amber100,
+    brandPlate: Palette.navy600,
   );
 
   @override
@@ -220,6 +227,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? iconSecondary,
     Color? iconDisabled,
     Color? textWarning,
+    Color? brandPlate,
   }) {
     return AppColors(
       bgCanvas: bgCanvas ?? this.bgCanvas,
@@ -262,6 +270,7 @@ class AppColors extends ThemeExtension<AppColors> {
       iconSecondary: iconSecondary ?? this.iconSecondary,
       iconDisabled: iconDisabled ?? this.iconDisabled,
       textWarning: textWarning ?? this.textWarning,
+      brandPlate: brandPlate ?? this.brandPlate,
     );
   }
 
@@ -309,6 +318,7 @@ class AppColors extends ThemeExtension<AppColors> {
       iconSecondary: Color.lerp(iconSecondary, other.iconSecondary, t)!,
       iconDisabled: Color.lerp(iconDisabled, other.iconDisabled, t)!,
       textWarning: Color.lerp(textWarning, other.textWarning, t)!,
+      brandPlate: Color.lerp(brandPlate, other.brandPlate, t)!,
     );
   }
 }

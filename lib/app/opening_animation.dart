@@ -26,7 +26,7 @@ class _OpeningAnimationState extends State<OpeningAnimation> {
   bool _gone = kIsWeb;
 
   // The videos open on the opposite colour (the reveal grows from a dot), so the overlay is that colour until they run.
-  static const _lightStart = Color(0xFF09111E);
+  static const _lightStart = Color(0xFF0B1220);
   static const _darkStart = Color(0xFFF3F9FB);
 
   @override

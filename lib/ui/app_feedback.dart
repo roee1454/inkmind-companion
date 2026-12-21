@@ -6,6 +6,8 @@ import '../theme/app_theme.dart';
 import 'app_button.dart';
 import 'app_icons.dart';
 import 'app_usage.dart' show DataColors, UsageTone;
+import 'motion/ink_check.dart';
+import 'motion/ink_squiggle.dart';
 import 'motion/tactile_toast_wrapper.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
@@ -22,6 +24,9 @@ AppGlyph _toneIcon(FeedbackTone tone) => switch (tone) {
 
 /// Transient message at the top edge of the screen, below the status bar. It drops in on a spring and leaves after a
 /// few seconds, on a swipe up or sideways (see [TactileToastWrapper]), or when its action is tapped.
+///
+/// [done] marks an action that matters finishing (a session closed, a payment recorded, an appointment booked): its
+/// check writes itself in ink ([InkCheck]) instead of standing there. Keep it for those, so it still means something.
 abstract final class AppToast {
   static _ToastHandle? _current;
 
@@ -32,6 +37,7 @@ abstract final class AppToast {
     String? actionLabel,
     VoidCallback? onAction,
     Duration duration = const Duration(seconds: 4),
+    bool done = false,
   }) {
     final overlay = Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
@@ -46,6 +52,7 @@ abstract final class AppToast {
         actionLabel: actionLabel,
         onAction: onAction,
         duration: duration,
+        done: done && tone == FeedbackTone.success,
         colors: context.colors,
         onGone: () {
           entry.remove();
@@ -71,6 +78,7 @@ class _ToastView extends StatefulWidget {
     required this.actionLabel,
     required this.onAction,
     required this.duration,
+    required this.done,
     required this.colors,
     required this.onGone,
   });
@@ -81,6 +89,7 @@ class _ToastView extends StatefulWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
   final Duration duration;
+  final bool done;
   final AppColors colors;
   final VoidCallback onGone;
 
@@ -152,7 +161,10 @@ class _ToastViewState extends State<_ToastView> {
                   ),
                   child: Row(
                     children: [
-                      AppGlyphIcon(_toneIcon(widget.tone), color: c.textOnPrimary),
+                      if (widget.done)
+                        InkCheck(size: 24, color: c.textOnPrimary)
+                      else
+                        AppGlyphIcon(_toneIcon(widget.tone), color: c.textOnPrimary),
                       const SizedBox(width: Space.md),
                       Expanded(
                         child: Text(widget.message, style: AppText.bodyMedium.copyWith(color: c.textOnPrimary)),
@@ -281,7 +293,9 @@ class AppEmptyState extends StatelessWidget {
   }
 }
 
-/// Grey placeholder that pulses while content loads.
+/// Placeholder while content loads: a faint ink outline with its colour plate breathing in and out of register under
+/// it (2.4 s a breath). Every skeleton on screen breathes together, because they all read the same wall clock. When the
+/// device asks for less motion the plate stays in register and only fades.
 class AppSkeleton extends StatefulWidget {
   const AppSkeleton({super.key, this.width, required this.height, this.radius = 7, this.circle = false});
 
@@ -294,15 +308,27 @@ class AppSkeleton extends StatefulWidget {
   final double radius;
   final bool circle;
 
+  static const breath = Duration(milliseconds: 2400);
+
+  /// How far the plate drifts off register at the out-breath.
+  static const drift = 3.0;
+
   @override
   State<AppSkeleton> createState() => _AppSkeletonState();
 }
 
 class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStateMixin {
-  late final AnimationController _anim = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  )..repeat(reverse: true);
+  late final AnimationController _anim = AnimationController(vsync: this, duration: AppSkeleton.breath);
+
+  @override
+  void initState() {
+    super.initState();
+    // Start where every other skeleton is in its breath, so a list of them moves as one.
+    final ms = AppSkeleton.breath.inMilliseconds;
+    _anim
+      ..value = (DateTime.now().millisecondsSinceEpoch % ms) / ms
+      ..repeat();
+  }
 
   @override
   void dispose() {
@@ -313,16 +339,43 @@ class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStat
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return AnimatedBuilder(
-      animation: _anim,
-      builder: (_, _) => Container(
-        width: widget.width,
-        height: widget.height,
-        decoration: BoxDecoration(
-          color: Color.lerp(c.bgSubtle, c.borderDefault, Curves.easeInOut.transform(_anim.value)),
-          shape: widget.circle ? BoxShape.circle : BoxShape.rectangle,
-          borderRadius: widget.circle ? null : Radii.circular(widget.radius),
-        ),
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final shape = widget.circle ? BoxShape.circle : BoxShape.rectangle;
+    final radius = widget.circle ? null : Radii.circular(widget.radius);
+    return SizedBox(
+      width: widget.width,
+      height: widget.height,
+      child: AnimatedBuilder(
+        animation: _anim,
+        builder: (_, _) {
+          // 0 with the plate 3 px off register, 1 halfway through the breath with it in register.
+          final out = Curves.easeInOut.transform(1 - (2 * _anim.value - 1).abs());
+          final d = reduced ? 0.0 : AppSkeleton.drift * (1 - out);
+          final plateAlpha = reduced ? 0.35 + 0.25 * out : 0.6;
+          return Stack(
+            fit: StackFit.expand,
+            clipBehavior: Clip.none,
+            children: [
+              Transform.translate(
+                offset: Offset(d, d),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: c.brandPlate.withValues(alpha: plateAlpha),
+                    shape: shape,
+                    borderRadius: radius,
+                  ),
+                ),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(color: c.textBrand.withValues(alpha: 0.16), width: 2),
+                  shape: shape,
+                  borderRadius: radius,
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
@@ -444,16 +497,18 @@ class AppStepper extends StatelessWidget {
   }
 }
 
+/// The width of the [InkSquiggle] a spinner draws, and its ink width.
 enum SpinnerSize {
-  small(24, 3),
-  medium(40, 4),
-  large(56, 5);
+  small(32, 2.2),
+  medium(48, 2.8),
+  large(64, 3.4);
 
   const SpinnerSize(this.dimension, this.stroke);
   final double dimension;
   final double stroke;
 }
 
+/// Waiting for something: the hand-drawn squiggle in place of a spinning ring, everywhere in the app.
 class AppSpinner extends StatelessWidget {
   const AppSpinner({super.key, this.size = SpinnerSize.small, this.tone = ProgressTone.primary});
 
@@ -464,19 +519,20 @@ class AppSpinner extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final color = switch (tone) {
-      ProgressTone.primary => c.actionPrimary,
+      ProgressTone.primary => c.textBrand,
       ProgressTone.accent => c.actionSecondary,
       ProgressTone.neutral => c.textTertiary,
       ProgressTone.onPrimary => c.textOnPrimary,
       ProgressTone.warning => DataColors.usage(context, UsageTone.warn),
       ProgressTone.danger => DataColors.usage(context, UsageTone.over),
     };
-    return SizedBox.square(
-      dimension: size.dimension,
-      child: CircularProgressIndicator(
+    return Semantics(
+      label: 'טוען',
+      child: InkSquiggle(
+        width: size.dimension,
         strokeWidth: size.stroke,
         color: color,
-        backgroundColor: c.borderDefault,
+        plateColor: tone == ProgressTone.primary ? c.brandPlate : color.withValues(alpha: 0.3),
       ),
     );
   }

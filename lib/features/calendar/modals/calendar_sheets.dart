@@ -420,7 +420,7 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
         if (follow != null) {
           setState(() => _after = follow);
         } else {
-          AppToast.show(context, 'הסשן נסגר');
+          AppToast.show(context, 'הסשן נסגר', done: true);
           Navigator.pop(context);
         }
       } catch (e) {

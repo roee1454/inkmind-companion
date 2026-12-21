@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
@@ -288,8 +290,8 @@ void main() {
     expect(picked, '09:00');
   });
 
-  testWidgets('the loader brings its own Material and keeps the mark on the screen centre', (tester) async {
-    tester.view.physicalSize = const Size(600, 1400);
+  testWidgets('the loader brings its own Material and keeps the badge where the opening video left it', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     // No Scaffold around it, as on the splash route: this used to render black with yellow-underlined text.
@@ -313,9 +315,13 @@ void main() {
     expect(material, findsOneWidget);
     expect(tester.widget<Material>(material).color, AppTheme.light.scaffoldBackgroundColor);
     expect(DefaultTextStyle.of(tester.element(title)).style.decoration, isNot(TextDecoration.underline));
-    final mark = find.byWidgetPredicate((w) => w is SizedBox && w.width == 160);
-    expect(tester.getCenter(mark), const Offset(300, 700));
+    final mark = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'INK MIND TATTOO');
+    expect(tester.getCenter(mark), const Offset(195, 422));
+    // The video fills the screen (cover), so the badge has the size the video's last frame gave it.
+    final cover = math.max(390 / AppLoader.videoSize.width, 844 / AppLoader.videoSize.height);
+    expect(tester.getSize(mark).width, moreOrLessEquals(AppLoader.badgeSize.width * cover, epsilon: 0.01));
     expect(tester.getTopLeft(title).dy, greaterThan(tester.getBottomLeft(mark).dy));
+    expect(find.byType(InkSquiggle), findsOneWidget);
   });
 
   testWidgets('the code field fills one box per digit, ignores non-digits and reports the full code once', (tester) async {

@@ -67,7 +67,7 @@ class SettingsScreen extends ConsumerWidget {
       showBack: moreBack(context) != null,
       backTo: Paths.landing,
       actions: const [_ThemeQuickToggle()],
-      body: RefreshIndicator(
+      body: AppRefresh(
         onRefresh: () async {
           await Future.wait([
             ref.read(whatsappProvider.notifier).refresh(),

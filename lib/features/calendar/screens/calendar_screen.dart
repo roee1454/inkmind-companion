@@ -144,7 +144,7 @@ class CalendarScreen extends ConsumerWidget {
             child: UnderTopBar(child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),
-                child: RefreshIndicator(
+                child: AppRefresh(
                   onRefresh: ref.read(calendarDataProvider.notifier).refresh,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),

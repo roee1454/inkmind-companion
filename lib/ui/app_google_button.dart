@@ -2,6 +2,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'motion/ink_squiggle.dart';
 import 'pressable.dart';
 
 /// "Sign in with Google", drawn the way Google's branding rules ask: the four-colour G on a white button with a grey
@@ -42,7 +43,7 @@ class GoogleSignInButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (loading)
-                SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2, color: fg))
+                InkSquiggle(width: 26, strokeWidth: 2, color: fg, plateColor: fg.withValues(alpha: 0.3))
               else
                 SvgPicture.string(_logo, width: 20, height: 20),
               const SizedBox(width: Space.md),

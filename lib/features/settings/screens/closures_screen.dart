@@ -156,7 +156,7 @@ class ClosuresList extends StatelessWidget {
         ],
         today: DateTime(now.year, now.month, now.day),
       );
-      return onRefresh == null ? table : RefreshIndicator(onRefresh: onRefresh!, child: table);
+      return onRefresh == null ? table : AppRefresh(onRefresh: onRefresh!, child: table);
     }
     final list = ListView(
       physics: const AlwaysScrollableScrollPhysics(),
@@ -183,7 +183,7 @@ class ClosuresList extends StatelessWidget {
     );
     return onRefresh == null
         ? list
-        : RefreshIndicator(onRefresh: onRefresh!, child: list);
+        : AppRefresh(onRefresh: onRefresh!, child: list);
   }
 }
 

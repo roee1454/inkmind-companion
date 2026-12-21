@@ -21,7 +21,6 @@ import 'package:companion/features/projects/screens/projects_screen.dart';
 import 'package:companion/features/team/screens/team_screen.dart';
 import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show RefreshIndicator;
 
 import '../../support/fakes.dart';
 import '../../support/finders.dart';
@@ -265,7 +264,7 @@ void main() {
     await tester.scrollUntilVisible(
       button('התנתקות'),
       300,
-      scrollable: find.descendant(of: find.byType(RefreshIndicator), matching: find.byType(Scrollable)).first,
+      scrollable: find.descendant(of: find.byType(AppRefresh), matching: find.byType(Scrollable)).first,
     );
     expect(button('התנתקות'), findsOneWidget);
   });

@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import '../motion/ink_squiggle.dart';
 import 'logo_path.dart';
 
 Path? _cached;
@@ -43,43 +45,17 @@ Matrix4 _fit(Size size) {
 }
 
 class _LogoPainter extends CustomPainter {
-  _LogoPainter(this.color, {this.sweep, this.sweepColor, super.repaint});
+  _LogoPainter(this.color);
 
   final Color color;
 
-  /// 0 to 1 position of a light band moving across the mark, or null.
-  final Animation<double>? sweep;
-  final Color? sweepColor;
-
   @override
   void paint(Canvas canvas, Size size) {
-    final path = _logoPath().transform(_fit(size).storage);
-    canvas.drawPath(path, Paint()..color = color);
-    if (sweep != null && sweepColor != null) {
-      final t = sweep!.value * 2 - 1; // -1 .. 1
-      final shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [sweepColor!.withValues(alpha: 0), sweepColor!, sweepColor!.withValues(alpha: 0)],
-        stops: const [0.3, 0.5, 0.7],
-        transform: _Slide(t),
-      ).createShader(Offset.zero & size);
-      canvas.drawPath(path, Paint()..shader = shader);
-    }
+    canvas.drawPath(_logoPath().transform(_fit(size).storage), Paint()..color = color);
   }
 
   @override
-  bool shouldRepaint(_LogoPainter old) => old.color != color || old.sweepColor != sweepColor;
-}
-
-class _Slide extends GradientTransform {
-  const _Slide(this.t);
-
-  final double t;
-
-  @override
-  Matrix4? transform(Rect bounds, {TextDirection? textDirection}) =>
-      Matrix4.translationValues(bounds.width * t, bounds.height * t, 0);
+  bool shouldRepaint(_LogoPainter old) => old.color != color;
 }
 
 /// The Inkmind brain-and-face mark, drawn as a single colour.
@@ -128,77 +104,158 @@ class BrandLockup extends StatelessWidget {
   }
 }
 
-/// Full-screen loading state: the mark with a light streak running over it.
+/// Full-screen loading state, after the opening video: the full round badge in ink exactly where the video left it, its
+/// colour plate drifting slowly around it off register, and the squiggle under the words. When the device asks for
+/// less motion the plate stays in register.
 class AppLoader extends StatefulWidget {
-  const AppLoader({super.key, this.title = 'טוענים את הסטודיו', this.subtitle = 'זה ייקח רק רגע'});
+  const AppLoader({super.key, this.title = 'טוענים את הסטודיו', this.subtitle});
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
+
+  /// The opening video's frame (assets/splash), and the badge's box in it (assets/splash/badge.svg's viewBox).
+  static const videoSize = Size(720, 1560);
+  static const badgeSize = Size(580, 610);
+
+  /// Where the plate rests in the video's last frame, and how far it wanders from there, in video pixels.
+  static const plateRest = 8.0;
+  static const plateWander = 11.0;
+  static const orbit = Duration(milliseconds: 3200);
 
   @override
   State<AppLoader> createState() => _AppLoaderState();
 }
 
 class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMixin {
-  late final AnimationController _anim = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  )..repeat();
+  late final AnimationController _clock = AnimationController.unbounded(vsync: this);
+
+  @override
+  void initState() {
+    super.initState();
+    // Seconds since the loader appeared, without end.
+    _clock.animateWith(_Clock());
+  }
 
   @override
   void dispose() {
-    _anim.dispose();
+    _clock.dispose();
     super.dispose();
   }
-
-  /// The mark's size is also the one the native launch screens draw (android res/drawable, ios LaunchImage), so the
-  /// hand-over from the system splash to this loader does not move it.
-  static const double _markWidth = 160;
-  static const double _markHeight = _markWidth * logoHeight / logoWidth;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final mark = SizedBox(
-      width: _markWidth,
-      height: _markHeight,
-      child: CustomPaint(
-        painter: _LogoPainter(c.borderDefault, sweep: _anim, sweepColor: c.borderFocus, repaint: _anim),
-      ),
-    );
-    final texts = Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(widget.title, textAlign: TextAlign.center, style: AppText.titleMedium.copyWith(color: c.textPrimary)),
-        const SizedBox(height: Space.xs),
-        Text(widget.subtitle, textAlign: TextAlign.center, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
-      ],
-    );
+    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     // Runs before any Scaffold exists (the splash route), so it brings its own Material: without one the page is
     // black and Text falls back to the yellow-underlined debug style.
     return Material(
       color: c.bgCanvas,
       child: LayoutBuilder(
         builder: (context, box) {
+          final bounded = box.hasBoundedHeight && box.hasBoundedWidth;
+          // The video fills the screen (cover), so this scale puts the badge on the pixels the video's last frame had
+          // it on. A computer's window has no video and would blow it up: it stops at 360 wide.
+          final cover = bounded
+              ? math.max(box.maxWidth / AppLoader.videoSize.width, box.maxHeight / AppLoader.videoSize.height)
+              : 0.4;
+          final scale = math.min(cover, 360 / AppLoader.badgeSize.width);
+          final badge = AnimatedBuilder(
+            animation: _clock,
+            builder: (context, _) {
+              final t = _clock.value;
+              final a = t * 2 * math.pi * 1000 / AppLoader.orbit.inMilliseconds;
+              // The wander grows in from rest, so the first frame matches the video's last.
+              final wander = reduced ? 0.0 : AppLoader.plateWander * Curves.easeInOut.transform((t / 0.8).clamp(0, 1));
+              final plate = Offset(
+                AppLoader.plateRest + wander * math.cos(a),
+                AppLoader.plateRest + wander * math.sin(a),
+              );
+              return _Badge(scale: scale, plate: plate * scale, ink: c.textBrand, plateColor: c.brandPlate);
+            },
+          );
+          final texts = Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(widget.title, textAlign: TextAlign.center, style: AppText.titleMedium.copyWith(color: c.textPrimary)),
+              if (widget.subtitle != null) ...[
+                const SizedBox(height: Space.xs),
+                Text(widget.subtitle!, textAlign: TextAlign.center, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+              ],
+              const SizedBox(height: Space.md),
+              const InkSquiggle(width: 54),
+            ],
+          );
           if (!box.hasBoundedHeight) {
             return Padding(
               padding: const EdgeInsets.all(Space.xl),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [mark, const SizedBox(height: Space.xl), texts]),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [badge, const SizedBox(height: Space.xl), texts]),
             );
           }
-          // The mark stays on the screen's centre, like the native launch screen; the text hangs below it.
+          final badgeBottom = box.maxHeight / 2 + AppLoader.badgeSize.height * scale / 2;
           return Stack(
             children: [
-              Center(child: mark),
+              Center(child: badge),
               Positioned(
                 left: Space.xl,
                 right: Space.xl,
-                top: box.maxHeight / 2 + _markHeight / 2 + Space.xl,
+                // Three quarters down a phone, and never on the badge.
+                top: math.max(box.maxHeight * 0.75, badgeBottom + Space.xl),
                 child: texts,
               ),
             ],
           );
         },
+      ),
+    );
+  }
+}
+
+/// Seconds since start, for ever.
+class _Clock extends Simulation {
+  @override
+  double x(double time) => time;
+
+  @override
+  double dx(double time) => 1;
+
+  @override
+  bool isDone(double time) => false;
+}
+
+class _Badge extends StatelessWidget {
+  const _Badge({required this.scale, required this.plate, required this.ink, required this.plateColor});
+
+  final double scale;
+  final Offset plate;
+  final Color ink;
+  final Color plateColor;
+
+  static const asset = 'assets/splash/badge.svg';
+
+  @override
+  Widget build(BuildContext context) {
+    final w = AppLoader.badgeSize.width * scale;
+    final h = AppLoader.badgeSize.height * scale;
+    Widget layer(Color color) => SvgPicture.asset(
+      asset,
+      width: w,
+      height: h,
+      theme: SvgTheme(currentColor: color),
+      excludeFromSemantics: true,
+    );
+    return Semantics(
+      label: 'INK MIND TATTOO',
+      image: true,
+      child: SizedBox(
+        width: w,
+        height: h,
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Transform.translate(offset: plate, child: RepaintBoundary(child: layer(plateColor))),
+            RepaintBoundary(child: layer(ink)),
+          ],
+        ),
       ),
     );
   }

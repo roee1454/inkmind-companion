@@ -192,28 +192,58 @@ class _TintMapper extends ColorMapper {
 
 /// Draws an [AppGlyph] the way [Icon] draws a font icon: size and colour come from the surrounding [IconTheme] unless
 /// given.
+///
+/// [tintOffset] and [tintOpacity] move the colour plate away from where it is drawn (1.1, 1.1 in the 24 grid) and fade
+/// it, for motion that slides the plate into register (the selected tab, see [InkNavGlyph]).
 class AppGlyphIcon extends StatelessWidget {
-  const AppGlyphIcon(this.glyph, {super.key, this.size, this.color, this.semanticLabel});
+  const AppGlyphIcon(this.glyph, {super.key, this.size, this.color, this.semanticLabel, this.tintOffset, this.tintOpacity = 1});
 
   final AppGlyph glyph;
   final double? size;
   final Color? color;
   final String? semanticLabel;
 
+  /// Where the plate sits, in the glyph's 24 grid; null keeps it where it is drawn.
+  final Offset? tintOffset;
+
+  /// 0 to 1.
+  final double tintOpacity;
+
+  static const tintRest = Offset(1.1, 1.1);
+  static const _transparent = Color(0x00000000);
+
   @override
   Widget build(BuildContext context) {
     final theme = IconTheme.of(context);
     final s = size ?? theme.size ?? 24;
     final c = color ?? theme.color ?? const Color(0xFF000000);
-    Widget icon = SvgPicture.asset(
+    final tint = c.withValues(alpha: 0.22 * tintOpacity.clamp(0, 1));
+    Widget layer({required Color ink, required Color plate, bool label = false}) => SvgPicture.asset(
       glyph.asset,
       width: s,
       height: s,
-      theme: SvgTheme(currentColor: c),
-      colorMapper: _TintMapper(c.withValues(alpha: 0.22)),
-      semanticsLabel: semanticLabel,
-      excludeFromSemantics: semanticLabel == null,
+      theme: SvgTheme(currentColor: ink),
+      colorMapper: _TintMapper(plate),
+      semanticsLabel: label ? semanticLabel : null,
+      excludeFromSemantics: !label || semanticLabel == null,
     );
+    final offset = tintOffset;
+    Widget icon;
+    if (offset == null || offset == tintRest) {
+      icon = layer(ink: c, plate: tint, label: true);
+    } else {
+      // The plate on its own layer, moved; the ink on top without it.
+      icon = Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Transform.translate(
+            offset: (offset - tintRest) * (s / 24),
+            child: layer(ink: _transparent, plate: tint),
+          ),
+          layer(ink: c, plate: _transparent, label: true),
+        ],
+      );
+    }
     if (glyph.mirrorsInRtl && Directionality.of(context) == TextDirection.rtl) {
       icon = Transform.flip(flipX: true, child: icon);
     }

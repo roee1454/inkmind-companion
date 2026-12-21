@@ -8,6 +8,7 @@ import '../theme/app_theme.dart';
 import 'app_feedback.dart';
 import 'app_icons.dart';
 import 'app_messaging.dart';
+import 'motion/ink_squiggle.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
 
@@ -401,14 +402,7 @@ class _PlayButton extends StatelessWidget {
           ),
           alignment: Alignment.center,
           child: loading
-              ? SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: glyph,
-                  ),
-                )
+              ? InkSquiggle(width: 24, strokeWidth: 2, color: glyph, plateColor: glyph.withValues(alpha: 0.3))
               : AnimatedSwitcher(
                   duration: const Duration(milliseconds: 160),
                   transitionBuilder: (child, a) =>

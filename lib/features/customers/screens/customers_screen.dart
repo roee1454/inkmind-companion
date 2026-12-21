@@ -173,7 +173,7 @@ class _ListPane extends ConsumerWidget {
       }
     } else {
       final more = state?.hasMore ?? false;
-      body = RefreshIndicator(
+      body = AppRefresh(
         onRefresh: ref.read(customerListProvider.notifier).refresh,
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),

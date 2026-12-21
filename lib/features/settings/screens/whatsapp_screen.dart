@@ -24,7 +24,7 @@ class WhatsAppScreen extends ConsumerWidget {
       value: ref.watch(whatsappProvider),
       onRetry: ref.read(whatsappProvider.notifier).retry,
       skeleton: const FormSkeleton(fields: 2),
-      builder: (context, overview) => RefreshIndicator(
+      builder: (context, overview) => AppRefresh(
         onRefresh: ref.read(whatsappProvider.notifier).refresh,
         child: WhatsAppView(
           overview: overview,

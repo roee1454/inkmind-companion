@@ -193,7 +193,7 @@ class _ListPane extends ConsumerWidget {
         );
       }
       // One scroll under the bar; the stage chips stay pinned.
-      body = RefreshIndicator(
+      body = AppRefresh(
         onRefresh: ref.read(projectBoardProvider.notifier).refresh,
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),

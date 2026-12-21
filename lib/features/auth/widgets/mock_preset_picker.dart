@@ -63,7 +63,7 @@ class _PresetSheet extends StatelessWidget {
           future: MockPreset.index(rootBundle),
           builder: (context, snapshot) {
             final presets = snapshot.data;
-            if (presets == null) return const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()));
+            if (presets == null) return const Padding(padding: EdgeInsets.all(32), child: Center(child: AppSpinner(size: SpinnerSize.medium)));
             String? lastGroup;
             return ListView(
               shrinkWrap: true,

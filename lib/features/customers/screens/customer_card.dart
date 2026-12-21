@@ -110,7 +110,7 @@ class _CardBody extends ConsumerWidget {
     );
 
     // On a big screen the projects and the money stand beside the customer's details.
-    return RefreshIndicator(
+    return AppRefresh(
           onRefresh: () async {
             ref.invalidate(customerProvider(customer.id));
             ref.invalidate(customerOverviewProvider(customer.id));

@@ -93,7 +93,7 @@ class _CalendarSettingsScreenState extends ConsumerState<CalendarSettingsScreen>
                   CalendarLinkStatus.failed => IntegrationStatus.failed,
                   CalendarLinkStatus.idle => IntegrationStatus.notConnected,
                 };
-          return RefreshIndicator(
+          return AppRefresh(
             onRefresh: ref.read(calendarConnectionsProvider.notifier).refresh,
             child: CalendarView(
               status: status,

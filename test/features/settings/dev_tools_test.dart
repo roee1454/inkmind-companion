@@ -1,7 +1,8 @@
 import 'package:companion/features/settings/state/dev_tools_state.dart';
 import 'package:companion/core/auth/session.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show RefreshIndicator, Scrollable;
+import 'package:companion/ui/ui.dart' show AppRefresh;
+import 'package:material_ui/material_ui.dart' show Scrollable;
 
 import 'settings_support.dart';
 
@@ -11,7 +12,7 @@ Future<void> scrollToBottom(WidgetTester tester) async {
     await tester.drag(
       find
           .descendant(
-            of: find.byType(RefreshIndicator),
+            of: find.byType(AppRefresh),
             matching: find.byType(Scrollable),
           )
           .first,

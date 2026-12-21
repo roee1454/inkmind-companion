@@ -29,7 +29,7 @@ class AiConnectionsScreen extends ConsumerWidget {
               value: ref.watch(accessTokensProvider),
               onRetry: ref.read(accessTokensProvider.notifier).retry,
               skeleton: const FormSkeleton(fields: 2),
-              builder: (context, tokens) => RefreshIndicator(
+              builder: (context, tokens) => AppRefresh(
                 onRefresh: ref.read(accessTokensProvider.notifier).refresh,
                 child: AiConnectionsView(
                   tokens: tokens,

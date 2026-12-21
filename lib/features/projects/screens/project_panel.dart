@@ -187,7 +187,7 @@ class _PanelBody extends ConsumerWidget {
     const gap = SizedBox(height: Space.md);
     const section = SizedBox(height: Space.lg);
 
-    return RefreshIndicator(
+    return AppRefresh(
       onRefresh: () async {
         ref.invalidate(projectDetailProvider(d.id));
         ref.invalidate(projectFinanceProvider(d.id));
