@@ -1,12 +1,15 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The studio's own hand-drawn icons ("flash colour" style: 2.3 stroke on a 24px grid, round ends, a tinted fill
-/// shifted a little off the outline like a tattoo flash sheet). Source SVGs are in `assets/icons/`, one file per name.
+import '../theme/palette.dart';
+
+/// The studio's own icons, in the "spilled ink" style: heavy solid shapes that drip, with a rough paint splash behind
+/// them. Source SVGs are in `assets/icons/`, one file per name, on a 24px grid.
 ///
-/// To add one: draw it on the same grid with the stroke `currentColor` and the tint fill `#FF00FF` (the placeholder
-/// [AppGlyphIcon] swaps for a soft tint of the icon colour), save it as `assets/icons/<name>.svg`, add it here, and give
-/// it a role in [AppIcons].
+/// They are drawn by `tool/icons/build.js` (see the README there). To add one: describe it in that script, run it,
+/// add the name here, and give it a role in [AppIcons]. In the file the ink is `currentColor` and the splash is
+/// `#FF00FF`, the placeholder [AppGlyphIcon] swaps for the splash colour. Simple marks (chevrons, tick, plus) have no
+/// splash.
 class AppGlyph {
   const AppGlyph._(this.name, {this.mirrorsInRtl = false});
 
@@ -193,8 +196,8 @@ class _TintMapper extends ColorMapper {
 /// Draws an [AppGlyph] the way [Icon] draws a font icon: size and colour come from the surrounding [IconTheme] unless
 /// given.
 ///
-/// [tintOffset] and [tintOpacity] move the colour plate away from where it is drawn (1.1, 1.1 in the 24 grid) and fade
-/// it, for motion that slides the plate into register (the selected tab, see [InkNavGlyph]).
+/// [tintOffset] and [tintOpacity] move the paint splash away from where it is drawn and fade it, for motion that
+/// slides it into place (the selected tab, see [InkNavGlyph]).
 class AppGlyphIcon extends StatelessWidget {
   const AppGlyphIcon(this.glyph, {super.key, this.size, this.color, this.semanticLabel, this.tintOffset, this.tintOpacity = 1});
 
@@ -203,21 +206,34 @@ class AppGlyphIcon extends StatelessWidget {
   final Color? color;
   final String? semanticLabel;
 
-  /// Where the plate sits, in the glyph's 24 grid; null keeps it where it is drawn.
+  /// Where the splash sits, in the glyph's 24 grid; null keeps it where it is drawn.
   final Offset? tintOffset;
 
   /// 0 to 1.
   final double tintOpacity;
 
+  /// Where the splash is drawn in the file, in the units of [tintOffset].
   static const tintRest = Offset(1.1, 1.1);
   static const _transparent = Color(0x00000000);
+
+  /// The paint splash behind a glyph drawn in [ink]: light blue under dark ink and deep blue under light ink, so it
+  /// shows on the page and on a filled button alike. Under a signal colour (the red of a delete action, the green of
+  /// success) it is a soft tint of that colour instead.
+  static Color splashFor(Color ink) {
+    final hsl = HSLColor.fromColor(ink);
+    final signal = hsl.saturation >= 0.35 && (hsl.hue < 190 || hsl.hue > 260);
+    if (signal) return ink.withValues(alpha: ink.a * 0.3);
+    final blue = ink.computeLuminance() < 0.4 ? Palette.azure300 : Palette.azure600;
+    return blue.withValues(alpha: ink.a);
+  }
 
   @override
   Widget build(BuildContext context) {
     final theme = IconTheme.of(context);
     final s = size ?? theme.size ?? 24;
     final c = color ?? theme.color ?? const Color(0xFF000000);
-    final tint = c.withValues(alpha: 0.22 * tintOpacity.clamp(0, 1));
+    final splash = splashFor(c);
+    final tint = splash.withValues(alpha: splash.a * tintOpacity.clamp(0, 1));
     Widget layer({required Color ink, required Color plate, bool label = false}) => SvgPicture.asset(
       glyph.asset,
       width: s,
@@ -232,7 +248,7 @@ class AppGlyphIcon extends StatelessWidget {
     if (offset == null || offset == tintRest) {
       icon = layer(ink: c, plate: tint, label: true);
     } else {
-      // The plate on its own layer, moved; the ink on top without it.
+      // The splash on its own layer, moved; the ink on top without it.
       icon = Stack(
         clipBehavior: Clip.none,
         children: [

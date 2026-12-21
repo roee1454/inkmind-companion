@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Icon generator dependencies
+/tool/icons/node_modules/

@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_glyph.dart';
 
-/// A navigation icon whose colour plate shows only when its tab is selected, and arrives from the side of the tab that
-/// was selected before, the way the indicator moved under the finger (240 ms). Leaving, the plate fades where it is.
-/// When the device asks for less motion the plate only fades.
+/// A navigation icon whose paint splash shows only when its tab is selected, and arrives from the side of the tab that
+/// was selected before, the way the indicator moved under the finger (240 ms). Leaving, the splash fades where it is.
+/// When the device asks for less motion the splash only fades.
 class InkNavGlyph extends StatefulWidget {
   const InkNavGlyph({
     super.key,
