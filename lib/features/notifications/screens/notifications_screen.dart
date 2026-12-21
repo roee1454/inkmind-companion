@@ -87,6 +87,7 @@ class NotificationsScreen extends ConsumerWidget {
     final controller = ref.read(notificationListProvider.notifier);
     final empty = state != null && state.items.isEmpty && !state.hasMore;
     final unread = tab.unread(counts);
+    final wide = AppMotion.isWide(context);
 
     final listed =
         !(list.isLoading && state == null) &&
@@ -145,6 +146,28 @@ class NotificationsScreen extends ConsumerWidget {
           ),
         ),
       );
+    } else if (wide) {
+      // On a computer: a table per day across the page, the actions on each line.
+      final now = DateTime.now();
+      final list = ref.read(notificationListProvider.notifier);
+      body = RefreshIndicator(
+        onRefresh: controller.refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xxl),
+          children: [
+            const NotificationPermissionBanner(),
+            NotificationTable(
+              groups: groupByDay(state!.items, now),
+              now: now,
+              onOpen: (n) => _open(context, ref, n),
+              onMarkRead: (n) => _run(context, () => list.markRead(n)),
+              onDelete: (n) => _run(context, () => list.remove(n), done: 'ההתראה נמחקה'),
+            ),
+            if (state.hasMore) LoadMoreFooter(failed: state.moreFailed, onLoad: controller.loadMore),
+          ],
+        ),
+      );
     } else {
       final now = DateTime.now();
       final groups = groupByDay(state!.items, now);
@@ -182,7 +205,7 @@ class NotificationsScreen extends ConsumerWidget {
           AppTopBar(
             onBack: moreBack(context),
             title: 'התראות',
-            maxWidth: 760,
+            maxWidth: wide ? null : 760,
             notice: (state?.offline ?? false) ? OfflineBar(onRetry: controller.refresh) : null,
             index: tab.index,
             onChanged: (i) => ref.read(notificationTabProvider.notifier).set(NotificationTab.values[i]),
@@ -211,7 +234,7 @@ class NotificationsScreen extends ConsumerWidget {
             child: Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 760),
+                constraints: BoxConstraints(maxWidth: wide ? double.infinity : 760),
                 child: Column(
                   children: [
                     // In the list states that scroll, the banner is the list's first row; otherwise it sits here.

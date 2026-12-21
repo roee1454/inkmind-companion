@@ -17,6 +17,7 @@ import '../../notifications/state/notifications_state.dart';
 import '../../team/state/team_state.dart';
 import '../destinations.dart';
 import 'command_palette.dart';
+import 'modal_scrim.dart';
 
 /// The computer's frame around every signed-in page: the side navigation stays put and pages open beside it.
 ///
@@ -112,19 +113,25 @@ class _Frame extends ConsumerWidget {
     const items = destinations;
     return Material(
       color: c.bgCanvas,
-      child: Row(
+      child: Stack(
         children: [
-          SideNavigation(
-            items: [for (final d in items) SideNavItemData(icon: d.icon, label: d.label, count: countFor(d))],
-            index: items.indexOf(current),
-            onChanged: (i) => onGo(items[i].path),
-            profileName: staff?.name,
-            profileRole: staff == null ? null : roleLabel(staff.role),
-            profileInitials: staff == null ? null : initialsOf(staff.name),
-            profileImage: avatarUrl == null ? null : NetworkImage(avatarUrl),
+          Row(
+            children: [
+              SideNavigation(
+                items: [for (final d in items) SideNavItemData(icon: d.icon, label: d.label, count: countFor(d))],
+                index: items.indexOf(current),
+                onChanged: (i) => onGo(items[i].path),
+                profileName: staff?.name,
+                profileRole: staff == null ? null : roleLabel(staff.role),
+                profileInitials: staff == null ? null : initialsOf(staff.name),
+                profileImage: avatarUrl == null ? null : NetworkImage(avatarUrl),
+              ),
+              Container(width: 1, color: c.borderDefault),
+              Expanded(child: child),
+            ],
           ),
-          Container(width: 1, color: c.borderDefault),
-          Expanded(child: child),
+          // A dialog dims the whole window: its own barrier covers the page, this covers the navigation beside it.
+          const PositionedDirectional(start: 0, top: 0, bottom: 0, width: SideNavigation.defaultWidth + 1, child: ModalScrimLayer()),
         ],
       ),
     );

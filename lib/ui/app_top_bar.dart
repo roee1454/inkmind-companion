@@ -122,8 +122,20 @@ class _AppTopBarState extends State<AppTopBar> {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Flexible(child: Text(heading, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.titleMedium.copyWith(color: c.textPrimary))),
-                        if (useMenu) ...[const SizedBox(width: Space.md), Flexible(child: _FilterMenu(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged))],
+                        Flexible(
+                          child: Text(
+                            heading,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.titleMedium.copyWith(color: c.textPrimary),
+                          ),
+                        ),
+                        if (useMenu) ...[
+                          const SizedBox(width: Space.md),
+                          Flexible(
+                            child: _FilterMenu(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -156,18 +168,24 @@ class _AppTopBarState extends State<AppTopBar> {
           ),
         ),
         if (showTabs)
-          ScrubbableNavWrapper(
-            itemCount: widget.tabs.length,
-            selectedIndex: widget.index,
-            onSelected: widget.onChanged,
-            indicatorHeight: 3,
-            indicatorTop: 41,
-            lift: false,
-            indicator: ColoredBox(color: c.actionPrimary),
-            builder: (context, current) => Row(
-              children: [
-                for (var i = 0; i < widget.tabs.length; i++) Expanded(child: _Tab(widget.tabs[i], selected: i == current, onTap: () => widget.onChanged(i))),
-              ],
+          _TabRow(
+            count: widget.tabs.length,
+            child: ScrubbableNavWrapper(
+              itemCount: widget.tabs.length,
+              selectedIndex: widget.index,
+              onSelected: widget.onChanged,
+              indicatorHeight: 3,
+              indicatorTop: 41,
+              lift: false,
+              indicator: ColoredBox(color: c.actionPrimary),
+              builder: (context, current) => Row(
+                children: [
+                  for (var i = 0; i < widget.tabs.length; i++)
+                    Expanded(
+                      child: _Tab(widget.tabs[i], selected: i == current, onTap: () => widget.onChanged(i)),
+                    ),
+                ],
+              ),
             ),
           ),
         ?widget.below,
@@ -175,7 +193,10 @@ class _AppTopBarState extends State<AppTopBar> {
     );
     if (widget.maxWidth != null) {
       bar = Center(
-        child: ConstrainedBox(constraints: BoxConstraints(maxWidth: widget.maxWidth!), child: bar),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: widget.maxWidth!),
+          child: bar,
+        ),
       );
     }
     Widget surface = DecoratedBox(
@@ -201,6 +222,35 @@ class _AppTopBarState extends State<AppTopBar> {
   }
 }
 
+/// The filters' row. On a phone, and in a narrow pane, the filters share the width. A bar running across a computer's
+/// page would stretch three filters to a third of the screen each, far from their names: there they keep a tab's width
+/// at the start edge, under the page's name.
+class _TabRow extends StatelessWidget {
+  const _TabRow({required this.count, required this.child});
+  final int count;
+  final Widget child;
+
+  static const double desktopTabWidth = 160;
+
+  @override
+  Widget build(BuildContext context) {
+    if (MediaQuery.sizeOf(context).width < Breakpoints.desktop) return child;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final natural = count * desktopTabWidth;
+        if (box.maxWidth <= natural * 1.5) return child;
+        return Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(start: Space.sm),
+            child: SizedBox(width: natural, child: child),
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// One filter of the row under the title: the label centred in its share of the width. The underline under the chosen one
 /// is the row's indicator, which can be scrubbed across the filters.
 class _Tab extends StatelessWidget {
@@ -223,7 +273,14 @@ class _Tab extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Flexible(child: Text(data.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: selected ? c.textBrand : c.textSecondary))),
+            Flexible(
+              child: Text(
+                data.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppText.labelMedium.copyWith(color: selected ? c.textBrand : c.textSecondary),
+              ),
+            ),
             if (data.count != null) ...[const SizedBox(width: 4), CountBadge(data.count!)],
             if (data.tone != null) ...[const SizedBox(width: 6), TabToneDot(data.tone!)],
           ],

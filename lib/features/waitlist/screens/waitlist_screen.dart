@@ -23,7 +23,7 @@ class WaitlistScreen extends ConsumerWidget {
       title: 'רשימת המתנה',
       showBack: moreBack(context) != null,
       backTo: Paths.landing,
-      maxWidth: wide ? 1100 : 720,
+      maxWidth: wide ? double.infinity : 720,
       body: SectionView<List<WaitlistEntry>>(
         value: ref.watch(waitlistProvider),
         onRetry: () => ref.invalidate(waitlistProvider),

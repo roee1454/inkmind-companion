@@ -225,6 +225,33 @@ void main() {
   });
 
   group('closures', () {
+    testWidgets('on a computer the days are a table with the weekday, date, distance, length and repeat', (tester) async {
+      await pumpSettings(
+        tester,
+        FakeSettingsRepository(
+          closures: [
+            const Closure(id: 'a', date: '2099-05-01', reason: 'חופשה', isRecurring: false, fromHolidays: false),
+            const Closure(id: 'b', date: '2001-05-01', reason: 'אירוע', isRecurring: false, fromHolidays: false),
+            const Closure(id: 'c', date: '2001-03-03', reason: 'יום הולדת לסטודיו', isRecurring: true, fromHolidays: false),
+          ],
+        ),
+        at: '/closures',
+        size: const Size(1440, 900),
+      );
+      expect(find.byType(AppTable), findsNWidgets(2));
+      for (final h in ['סגירה', 'יום', 'תאריך', 'מתי', 'משך', 'חזרה']) {
+        expect(find.text(h), findsNWidgets(2), reason: h);
+      }
+      expect(find.text('חופשה'), findsOneWidget);
+      expect(find.text('פעם אחת'), findsNWidgets(2));
+      expect(find.text('כל שנה'), findsOneWidget, reason: 'a day that comes back every year is always ahead');
+      expect(find.textContaining('בעוד '), findsNWidgets(2));
+      expect(find.textContaining('לפני '), findsOneWidget);
+      await tester.tap(find.text('חופשה'));
+      await settleSettings(tester);
+      expect(find.text('עריכת יום סגירה'), findsOneWidget);
+    });
+
     testWidgets('lists upcoming and past, and an empty list invites to add', (
       tester,
     ) async {

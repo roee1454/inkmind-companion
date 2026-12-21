@@ -140,8 +140,10 @@ class SideNavigation extends StatelessWidget {
     this.profileRole,
     this.profileInitials,
     this.profileImage,
-    this.width = 240,
+    this.width = defaultWidth,
   });
+
+  static const double defaultWidth = 240;
 
   final List<SideNavItemData> items;
   final int index;

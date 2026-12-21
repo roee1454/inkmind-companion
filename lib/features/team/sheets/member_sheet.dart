@@ -26,14 +26,15 @@ class MemberSheet extends ConsumerStatefulWidget {
   ConsumerState<MemberSheet> createState() => _MemberSheetState();
 }
 
-class _MemberSheetState extends ConsumerState<MemberSheet> {
-  bool _busy = false;
+/// What can be done to a member from their details, shared by the sheet (phone) and the pane beside the list (computer).
+/// A refusal (`last_owner`, `forbidden`) is said in a toast and nothing else moves.
+mixin MemberActions<W extends ConsumerStatefulWidget> on ConsumerState<W> {
+  bool busy = false;
 
   TeamController get _team => ref.read(teamListProvider.notifier);
 
-  /// Runs one change; a refusal (`last_owner`, `forbidden`) is said in a toast and nothing else moves.
   Future<T?> _run<T>(Future<T> Function() change, {String? done}) async {
-    setState(() => _busy = true);
+    setState(() => busy = true);
     try {
       final result = await change();
       if (mounted && done != null) AppToast.show(context, done);
@@ -42,11 +43,11 @@ class _MemberSheetState extends ConsumerState<MemberSheet> {
       if (mounted) AppToast.show(context, e.message, tone: FeedbackTone.danger);
       return null;
     } finally {
-      if (mounted) setState(() => _busy = false);
+      if (mounted) setState(() => busy = false);
     }
   }
 
-  Future<void> _pickRole(TeamMember m) async {
+  Future<void> pickRole(TeamMember m) async {
     final picked = await showAppOptionsSheet<StaffRole>(
       context,
       title: 'תפקיד',
@@ -57,7 +58,7 @@ class _MemberSheetState extends ConsumerState<MemberSheet> {
     await _run(() => _team.save(m.id, role: picked), done: 'התפקיד עודכן ל${roleLabel(picked)}');
   }
 
-  Future<void> _setActive(TeamMember m, bool active) async {
+  Future<void> setActive(TeamMember m, bool active) async {
     if (!active) {
       final sure = await showAppDialog(
         context,
@@ -72,12 +73,12 @@ class _MemberSheetState extends ConsumerState<MemberSheet> {
     await _run(() => _team.save(m.id, active: active), done: active ? '${m.name} פעיל שוב' : '${m.name} הושבת');
   }
 
-  Future<void> _resend(TeamMember m) async {
+  Future<void> resend(TeamMember m) async {
     final invite = await _run(() => _team.resend(m.id));
     if (invite != null && mounted) await showInviteLinkSheet(context, name: m.name, invite: invite);
   }
 
-  Future<void> _delete(TeamMember m) async {
+  Future<void> deleteMember(TeamMember m) async {
     final sure = await showAppDialog(
       context,
       title: 'מחיקת ${m.name}',
@@ -92,14 +93,30 @@ class _MemberSheetState extends ConsumerState<MemberSheet> {
       return true;
     });
     if (removed == true && mounted) {
-      Navigator.of(context).pop();
       AppToast.show(context, '${m.name} נמחק מהצוות');
+      onDeleted();
     }
   }
 
-  Future<void> _edit(TeamMember m) => showEditMemberSheet(context, m);
+  /// After a member was deleted from here: the sheet closes, the pane moves on.
+  void onDeleted();
 
-  Future<void> _editHours(TeamMember m) => showEditHoursSheet(context, m);
+  Future<void> editMember(TeamMember m) => showEditMemberSheet(context, m);
+
+  Future<void> editHours(TeamMember m) => showEditHoursSheet(context, m);
+
+  /// The management controls, for an admin looking at someone else.
+  MemberManagement manageFor(TeamMember m) => MemberManagement(
+    busy: busy,
+    onPickRole: () => pickRole(m),
+    onToggleActive: (v) => setActive(m, v),
+    onDelete: () => deleteMember(m),
+  );
+}
+
+class _MemberSheetState extends ConsumerState<MemberSheet> with MemberActions<MemberSheet> {
+  @override
+  void onDeleted() => Navigator.of(context).pop();
 
   @override
   Widget build(BuildContext context) {
@@ -120,19 +137,12 @@ class _MemberSheetState extends ConsumerState<MemberSheet> {
       body: MemberDetails(
         member: member,
         isMe: isMe,
-        manage: viewer.isAdmin && !isMe
-            ? MemberManagement(
-                busy: _busy,
-                onPickRole: () => _pickRole(member),
-                onToggleActive: (v) => _setActive(member, v),
-                onDelete: () => _delete(member),
-              )
-            : null,
-        onEditHours: canEdit ? () => _editHours(member) : null,
-        onResend: viewer.isAdmin && member.status == MemberStatus.invited ? () => _resend(member) : null,
+        manage: viewer.isAdmin && !isMe ? manageFor(member) : null,
+        onEditHours: canEdit ? () => editHours(member) : null,
+        onResend: viewer.isAdmin && member.status == MemberStatus.invited ? () => resend(member) : null,
       ),
       footer: canEdit
-          ? SheetActions(primaryLabel: 'עריכת פרטים', onPrimary: _busy ? null : () => _edit(member), secondaryLabel: 'סגירה', onSecondary: () => Navigator.of(context).pop())
+          ? SheetActions(primaryLabel: 'עריכת פרטים', onPrimary: busy ? null : () => editMember(member), secondaryLabel: 'סגירה', onSecondary: () => Navigator.of(context).pop())
           : SheetActions(primaryLabel: 'סגירה', onPrimary: () => Navigator.of(context).pop()),
     );
   }
@@ -165,90 +175,122 @@ class MemberDetails extends StatelessWidget {
   final VoidCallback? onEditHours;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ...header(context),
+      const SizedBox(height: Space.lg),
+      ...contact(context),
+      const SizedBox(height: Space.md),
+      ...hours(context),
+      const SizedBox(height: Space.md),
+      ...calendar(context),
+      ...management(context),
+    ],
+  );
+
+  /// Picture, name and badges, and the invite's state while it is open. [trailing] sits at the end of the name's row (the
+  /// pane's buttons).
+  List<Widget> header(BuildContext context, {List<Widget> trailing = const []}) {
     final c = context.colors;
-    final hours = weekHours(member.workHours);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            MemberAvatar(member: member, size: AvatarSize.large),
-            const SizedBox(width: Space.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(member.name, style: AppText.titleMedium.copyWith(color: c.textPrimary)),
-                  const SizedBox(height: Space.xs),
-                  Wrap(
-                    spacing: Space.sm,
-                    runSpacing: Space.xs,
-                    children: [
-                      StatusBadge(label: roleLabel(member.role), tone: roleTone(member.role), dot: false),
-                      StatusBadge(label: statusLabel(member.status), tone: statusTone(member.status)),
-                      if (isMe) const StatusBadge(label: 'החשבון שלי', dot: false),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        if (member.status == MemberStatus.invited) ...[
-          const SizedBox(height: Space.lg),
-          AppBanner(
-            message: 'ההזמנה נשלחה ועדיין לא אושרה${member.inviteExpiresAt == null ? '' : ' · ${inviteExpiry(member.inviteExpiresAt)}'}.',
-            tone: FeedbackTone.warning,
-          ),
-          if (onResend != null) ...[
-            const SizedBox(height: Space.sm),
-            AppButton(label: 'שליחת הזמנה מחדש', style: AppButtonStyle.secondary, size: AppButtonSize.small, icon: AppIcons.send, expand: true, onPressed: onResend),
-          ],
-        ],
-        const SizedBox(height: Space.lg),
-        const SectionHeader(title: 'פרטי קשר'),
-        KeyValueRow(label: 'אימייל', valueWidget: _ltr(context, member.email)),
-        KeyValueRow(label: 'טלפון', valueWidget: member.phone == null ? _muted(context, 'לא הוזן') : _ltr(context, member.phone!)),
-        KeyValueRow(label: 'תיק עבודות', valueWidget: member.portfolioUrl == null ? _muted(context, 'לא הוזן') : _ltr(context, member.portfolioUrl!)),
-        KeyValueRow(label: 'חבר מאז', value: monthYear(member.createdAt)),
-        const SizedBox(height: Space.md),
-        SectionHeader(title: 'שעות עבודה', actionLabel: onEditHours == null ? null : 'עריכה', onAction: onEditHours),
-        if (hours.isEmpty)
-          Padding(padding: const EdgeInsets.symmetric(vertical: Space.sm), child: Text('לא הוגדרו שעות עבודה.', style: AppText.bodyMedium.copyWith(color: c.textTertiary)))
-        else
-          for (final (day, range) in hours) KeyValueRow(label: day, valueWidget: _ltr(context, range)),
-        const SizedBox(height: Space.md),
-        const SectionHeader(title: 'סנכרון יומן'),
-        KeyValueRow(
-          label: 'יומן גוגל',
-          valueWidget: StatusBadge(label: member.calendarConnected ? 'מחובר' : 'לא מחובר', tone: member.calendarConnected ? StatusTone.success : StatusTone.neutral),
-        ),
-        if (manage != null) ...[
-          const SizedBox(height: Space.md),
-          const SectionHeader(title: 'ניהול'),
-          const SizedBox(height: Space.sm),
-          AppSelectField(label: 'תפקיד', value: roleLabel(member.role), helper: roleHint(member.role), enabled: !manage!.busy, onTap: manage!.onPickRole),
-          const SizedBox(height: Space.md),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+    return [
+      Row(
+        children: [
+          MemberAvatar(member: member, size: AvatarSize.large),
+          const SizedBox(width: Space.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(member.name, style: AppText.titleMedium.copyWith(color: c.textPrimary)),
+                const SizedBox(height: Space.xs),
+                Wrap(
+                  spacing: Space.sm,
+                  runSpacing: Space.xs,
                   children: [
-                    Text('חשבון פעיל', style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                    Text('מי שמושבת לא יכול להתחבר.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    StatusBadge(label: roleLabel(member.role), tone: roleTone(member.role), dot: false),
+                    StatusBadge(label: statusLabel(member.status), tone: statusTone(member.status)),
+                    if (isMe) const StatusBadge(label: 'החשבון שלי', dot: false),
                   ],
                 ),
-              ),
-              AppSwitch(value: member.active, semanticLabel: 'חשבון פעיל', onChanged: manage!.busy ? null : manage!.onToggleActive),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: Space.lg),
-          AppButton(label: 'מחיקת איש צוות', style: AppButtonStyle.danger, size: AppButtonSize.small, icon: AppIcons.trash, expand: true, onPressed: manage!.busy ? null : manage!.onDelete),
+          for (final t in trailing) ...[const SizedBox(width: Space.sm), t],
+        ],
+      ),
+      if (member.status == MemberStatus.invited) ...[
+        const SizedBox(height: Space.lg),
+        AppBanner(
+          message: 'ההזמנה נשלחה ועדיין לא אושרה${member.inviteExpiresAt == null ? '' : ' · ${inviteExpiry(member.inviteExpiresAt)}'}.',
+          tone: FeedbackTone.warning,
+        ),
+        if (onResend != null) ...[
+          const SizedBox(height: Space.sm),
+          AppButton(label: 'שליחת הזמנה מחדש', style: AppButtonStyle.secondary, size: AppButtonSize.small, icon: AppIcons.send, expand: true, onPressed: onResend),
         ],
       ],
-    );
+    ];
+  }
+
+  List<Widget> contact(BuildContext context) => [
+    const SectionHeader(title: 'פרטי קשר'),
+    KeyValueRow(label: 'אימייל', valueWidget: _ltr(context, member.email)),
+    KeyValueRow(label: 'טלפון', valueWidget: member.phone == null ? _muted(context, 'לא הוזן') : _ltr(context, member.phone!)),
+    KeyValueRow(label: 'תיק עבודות', valueWidget: member.portfolioUrl == null ? _muted(context, 'לא הוזן') : _ltr(context, member.portfolioUrl!)),
+    KeyValueRow(label: 'חבר מאז', value: monthYear(member.createdAt)),
+  ];
+
+  List<Widget> hours(BuildContext context) {
+    final week = weekHours(member.workHours);
+    return [
+      SectionHeader(title: 'שעות עבודה', actionLabel: onEditHours == null ? null : 'עריכה', onAction: onEditHours),
+      if (week.isEmpty)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.sm),
+          child: Text('לא הוגדרו שעות עבודה.', style: AppText.bodyMedium.copyWith(color: context.colors.textTertiary)),
+        )
+      else
+        for (final (day, range) in week) KeyValueRow(label: day, valueWidget: _ltr(context, range)),
+    ];
+  }
+
+  List<Widget> calendar(BuildContext context) => [
+    const SectionHeader(title: 'סנכרון יומן'),
+    KeyValueRow(
+      label: 'יומן גוגל',
+      valueWidget: StatusBadge(label: member.calendarConnected ? 'מחובר' : 'לא מחובר', tone: member.calendarConnected ? StatusTone.success : StatusTone.neutral),
+    ),
+  ];
+
+  /// Role, status and deletion; empty unless [manage] is set. Starts with its own gap.
+  List<Widget> management(BuildContext context) {
+    final m = manage;
+    if (m == null) return const [];
+    final c = context.colors;
+    return [
+      const SizedBox(height: Space.md),
+      const SectionHeader(title: 'ניהול'),
+      const SizedBox(height: Space.sm),
+      AppSelectField(label: 'תפקיד', value: roleLabel(member.role), helper: roleHint(member.role), enabled: !m.busy, onTap: m.onPickRole),
+      const SizedBox(height: Space.md),
+      Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('חשבון פעיל', style: AppText.labelLarge.copyWith(color: c.textPrimary)),
+                Text('מי שמושבת לא יכול להתחבר.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+              ],
+            ),
+          ),
+          AppSwitch(value: member.active, semanticLabel: 'חשבון פעיל', onChanged: m.busy ? null : m.onToggleActive),
+        ],
+      ),
+      const SizedBox(height: Space.lg),
+      AppButton(label: 'מחיקת איש צוות', style: AppButtonStyle.danger, size: AppButtonSize.small, icon: AppIcons.trash, expand: true, onPressed: m.busy ? null : m.onDelete),
+    ];
   }
 
   /// E-mail, phone and times are Latin: they read left to right even on a right-to-left page, and stay on one line.

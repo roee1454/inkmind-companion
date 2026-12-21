@@ -58,9 +58,9 @@ class CalendarScreen extends ConsumerWidget {
       CalendarView.month => monthTitle(focus.month),
     };
 
-    // On a computer the week and the day are hour grids across the whole content area instead of a list in a phone-width
-    // column: the week a column per day, the day a column per artist.
-    final desktopWeek = AppMotion.isWide(context) && focus.view != CalendarView.month;
+    // On a computer every view fills the content area under one toolbar instead of a list in a phone-width column: the
+    // month a row per week, the week an hour grid with a column per day, the day one with a column per artist.
+    final desktop = AppMotion.isWide(context);
 
     return Scaffold(
       backgroundColor: c.bgCanvas,
@@ -68,7 +68,7 @@ class CalendarScreen extends ConsumerWidget {
         children: [
           AppTopBar(
             title: 'יומן',
-            maxWidth: desktopWeek ? null : 720,
+            maxWidth: desktop ? null : 720,
             notice: (data?.offline ?? false)
                 ? Container(
                     width: double.infinity,
@@ -134,10 +134,10 @@ class CalendarScreen extends ConsumerWidget {
           ),
           // Under the bar, not in it: the setup is about the studio, not this page.
           const StudioSetupStrip(),
-          if (desktopWeek)
+          if (desktop)
             Expanded(
               child: UnderTopBar(
-                child: _desktopWeek(context, ref, async, data, focus, title, showToday, filtered, filters),
+                child: _desktopGrid(context, ref, async, data, focus, title, showToday, filtered, filters),
               ),
             )
           else Expanded(
@@ -320,10 +320,10 @@ class CalendarScreen extends ConsumerWidget {
     };
   }
 
-  /// The week and day views on a computer: a toolbar row (previous, next, the range, back to today), then the hour grid
-  /// filling the rest of the page. The arrow keys move a week or a day (left is forward in right-to-left) and T returns
-  /// to today.
-  Widget _desktopWeek(
+  /// The views on a computer: a toolbar row (previous, next, the range, back to today), then the month board or the hour
+  /// grid filling the rest of the page. The arrow keys move a month, a week or a day (left is forward in right-to-left)
+  /// and T returns to today.
+  Widget _desktopGrid(
     BuildContext context,
     WidgetRef ref,
     AsyncValue<CalendarData> async,
@@ -351,8 +351,24 @@ class CalendarScreen extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  CalNavButton(icon: AppIcons.back, label: focus.view == CalendarView.week ? 'השבוע הקודם' : 'היום הקודם', onTap: () => focusCtl.step(-1)),
-                  CalNavButton(icon: AppIcons.forward, label: focus.view == CalendarView.week ? 'השבוע הבא' : 'היום הבא', onTap: () => focusCtl.step(1)),
+                  CalNavButton(
+                    icon: AppIcons.back,
+                    label: switch (focus.view) {
+                      CalendarView.month => 'החודש הקודם',
+                      CalendarView.week => 'השבוע הקודם',
+                      CalendarView.day => 'היום הקודם',
+                    },
+                    onTap: () => focusCtl.step(-1),
+                  ),
+                  CalNavButton(
+                    icon: AppIcons.forward,
+                    label: switch (focus.view) {
+                      CalendarView.month => 'החודש הבא',
+                      CalendarView.week => 'השבוע הבא',
+                      CalendarView.day => 'היום הבא',
+                    },
+                    onTap: () => focusCtl.step(1),
+                  ),
                   const SizedBox(width: Space.sm),
                   Text(title, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
                   const Spacer(),
@@ -385,6 +401,17 @@ class CalendarScreen extends ConsumerWidget {
               Expanded(
                 child: data == null
                     ? ListView(children: _body(context, ref, async, data, focus, dateOnly(ref.read(calendarClockProvider)())))
+                    : focus.view == CalendarView.month
+                    ? CalMonthBoard(
+                        data: data,
+                        month: focus.month,
+                        now: ref.read(calendarClockProvider)(),
+                        staffId: focus.staffId,
+                        onAppt: (a) => _openAppt(context, a),
+                        onBlock: (b) => _openBlock(context, b),
+                        onDay: focusCtl.openDay,
+                        menuFor: (a) => _apptMenu(context, a),
+                      )
                     : focus.view == CalendarView.day
                     ? CalDayGrid(
                         data: data,
