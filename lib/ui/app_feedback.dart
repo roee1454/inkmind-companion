@@ -7,6 +7,7 @@ import 'app_button.dart';
 import 'app_icons.dart';
 import 'app_usage.dart' show DataColors, UsageTone;
 import 'motion/ink_check.dart';
+import 'motion/ink_loading.dart';
 import 'motion/ink_squiggle.dart';
 import 'motion/tactile_toast_wrapper.dart';
 import 'pressable.dart';
@@ -293,9 +294,10 @@ class AppEmptyState extends StatelessWidget {
   }
 }
 
-/// Placeholder while content loads: a faint ink outline with its colour plate breathing in and out of register under
-/// it (2.4 s a breath). Every skeleton on screen breathes together, because they all read the same wall clock. When the
-/// device asks for less motion the plate stays in register and only fades.
+/// Placeholder while content loads, in spilled ink: the shape filled with pale ink, a sliver of paint slipping out
+/// from under it and drips under it growing as it breathes (2.4 s a breath). Every skeleton on screen breathes
+/// together, because they all read the same wall clock. When the device asks for less motion nothing moves: the shape
+/// only fades a little.
 class AppSkeleton extends StatefulWidget {
   const AppSkeleton({super.key, this.width, required this.height, this.radius = 7, this.circle = false});
 
@@ -310,8 +312,11 @@ class AppSkeleton extends StatefulWidget {
 
   static const breath = Duration(milliseconds: 2400);
 
-  /// How far the plate drifts off register at the out-breath.
+  /// How far the paint slips out from under the shape at the out-breath.
   static const drift = 3.0;
+
+  /// How much of the brand ink the shape is filled with.
+  static const tint = 0.14;
 
   @override
   State<AppSkeleton> createState() => _AppSkeletonState();
@@ -340,40 +345,23 @@ class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final c = context.colors;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final shape = widget.circle ? BoxShape.circle : BoxShape.rectangle;
-    final radius = widget.circle ? null : Radii.circular(widget.radius);
     return SizedBox(
       width: widget.width,
       height: widget.height,
       child: AnimatedBuilder(
         animation: _anim,
         builder: (_, _) {
-          // 0 with the plate 3 px off register, 1 halfway through the breath with it in register.
-          final out = Curves.easeInOut.transform(1 - (2 * _anim.value - 1).abs());
-          final d = reduced ? 0.0 : AppSkeleton.drift * (1 - out);
-          final plateAlpha = reduced ? 0.35 + 0.25 * out : 0.6;
-          return Stack(
-            fit: StackFit.expand,
-            clipBehavior: Clip.none,
-            children: [
-              Transform.translate(
-                offset: Offset(d, d),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: c.brandPlate.withValues(alpha: plateAlpha),
-                    shape: shape,
-                    borderRadius: radius,
-                  ),
-                ),
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border.all(color: c.textBrand.withValues(alpha: 0.16), width: 2),
-                  shape: shape,
-                  borderRadius: radius,
-                ),
-              ),
-            ],
+          // 0 at the out-breath (the paint slipped out, the drips run), 1 halfway through with all drawn back in.
+          final held = Curves.easeInOut.transform(1 - (2 * _anim.value - 1).abs());
+          return CustomPaint(
+            painter: InkSkeletonPainter(
+              circle: widget.circle,
+              radius: widget.radius,
+              ink: c.textBrand.withValues(alpha: reduced ? AppSkeleton.tint * (0.7 + 0.3 * held) : AppSkeleton.tint),
+              splash: AppGlyphIcon.splashFor(c.textBrand).withValues(alpha: 0.75),
+              slip: reduced ? 0 : AppSkeleton.drift * (1 - held),
+              grown: reduced ? 0.4 : 1 - held,
+            ),
           );
         },
       ),
@@ -415,6 +403,7 @@ class ListRowSkeleton extends StatelessWidget {
 /// colours of a budget that is about to run out or has (the same as [UsageMeter]'s).
 enum ProgressTone { primary, accent, neutral, onPrimary, warning, danger }
 
+/// How far along something is, as ink running down a track: wet at its head, dripping where it has passed.
 class AppProgressBar extends StatelessWidget {
   const AppProgressBar({super.key, required this.value, this.thick = false, this.tone = ProgressTone.primary});
 
@@ -435,27 +424,16 @@ class AppProgressBar extends StatelessWidget {
       ProgressTone.danger => DataColors.usage(context, UsageTone.over),
     };
     final h = thick ? 8.0 : 4.0;
-    return ClipRRect(
-      borderRadius: Radii.circular(h / 2),
-      child: SizedBox(
-        height: h,
-        child: Stack(
-          children: [
-            Positioned.fill(
-              child: ColoredBox(
-                color: tone == ProgressTone.onPrimary ? c.textOnPrimary.withValues(alpha: 0.25) : c.borderDefault,
-              ),
-            ),
-            Positioned.fill(
-              child: FractionallySizedBox(
-                alignment: AlignmentDirectional.centerStart,
-                widthFactor: value.clamp(0, 1),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(color: color, borderRadius: Radii.circular(h / 2)),
-                ),
-              ),
-            ),
-          ],
+    // The drips hang below the bar's own height, over whatever is under it.
+    return SizedBox(
+      width: double.infinity,
+      height: h,
+      child: CustomPaint(
+        painter: InkBarPainter(
+          value: value,
+          color: color,
+          track: tone == ProgressTone.onPrimary ? c.textOnPrimary.withValues(alpha: 0.25) : c.borderDefault,
+          rtl: Directionality.of(context) == TextDirection.rtl,
         ),
       ),
     );

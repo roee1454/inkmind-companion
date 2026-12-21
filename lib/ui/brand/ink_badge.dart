@@ -36,7 +36,7 @@ class InkBadge extends StatelessWidget {
   static const centre = Offset(359, 779);
 
   /// How far below the badge's centre ink can reach (the longest drip at its heaviest, and its drop), in frame units.
-  static const reachBelow = 611.0;
+  static const reachBelow = 614.0;
 
   static const asset = 'assets/splash/badge.svg';
 
@@ -74,14 +74,15 @@ class InkBadge extends StatelessWidget {
 final _blot = InkBlob(359, 779, 322, 23, points: 60, rough: 0.028, spikes: 5, spikeLength: 0.1);
 final _splash = InkBlob(380, 802, 338, 11, points: 52, rough: 0.06, spikes: 8, spikeLength: 0.2);
 
-/// Where ink runs from the blot's lower edge: x, y, resting length, width, seconds a round, where in its round it
-/// starts.
-const _drips = [
-  (452.0, 1078.0, 92.0, 20.0, 5.0, 0.1),
-  (392.0, 1092.0, 46.0, 14.0, 4.0, 0.55),
-  (300.0, 1090.0, 128.0, 22.0, 5.8, 0.35),
-  (232.0, 1066.0, 60.0, 15.0, 4.5, 0.8),
-  (516.0, 1040.0, 36.0, 12.0, 3.8, 0.25),
+/// Where ink runs from the blot's lower edge: x, the height its tip rests at, width, seconds a round, where in its
+/// round it starts. A drip grows heavy by a share of its length below [_dripFrom], about where the blot ends.
+const _dripFrom = 1086.0;
+const _dripMarks = [
+  (452.0, 1170.0, 30.0, 5.0, 0.1),
+  (384.0, 1138.0, 22.0, 4.0, 0.55),
+  (300.0, 1218.0, 34.0, 5.8, 0.35),
+  (226.0, 1126.0, 24.0, 4.5, 0.8),
+  (522.0, 1080.0, 19.0, 3.8, 0.25),
 ];
 
 /// Spatters round the blot: x, y, radius. Every second one is paint, the rest ink.
@@ -128,12 +129,15 @@ class _BlotPainter extends CustomPainter {
     canvas
       ..drawPath(_splash.path(time: time, wobble: breath * life, shift: shift), splashPaint)
       ..drawPath(_blot.path(time: time, wobble: breath * 0.45 * life), inkPaint);
-    for (final (x, y, length, width, seconds, start) in _drips) {
+    // The drips are fitted to the blot's edge as it is in this frame, so they stay joined to it while it breathes.
+    final edge = _blot.outline(time: time, wobble: breath * 0.45 * life);
+    for (final (x, tip, width, seconds, start) in _dripMarks) {
       final (grown, drop) = inkDripCycle((time / seconds + start) % 1);
-      canvas.drawPath(inkDrip(x, y, length * (1 + (grown - 1) * life), width), inkPaint);
+      final length = tip - _dripFrom;
+      canvas.drawPath(inkDripOffEdge(edge, x, _dripFrom + length * (1 + (grown - 1) * life), width), inkPaint);
       if (drop != null && life >= 1) {
-        final top = y + length * 1.55 + width * 0.3;
-        canvas.drawCircle(Offset(x, top + drop * drop * fall), width * 0.5 * (1 - drop), inkPaint);
+        final top = _dripFrom + length * 1.55 + width * 0.3;
+        canvas.drawPath(inkDrop(x, top + drop * drop * fall, width * 0.42 * (1 - drop)), inkPaint);
       }
     }
     for (var i = 0; i < _dots.length; i++) {

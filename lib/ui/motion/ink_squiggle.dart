@@ -98,6 +98,10 @@ Path _wave() => Path()
 
 final Path _wavePath = _wave();
 
+/// The wave's dip (its lowest point is 19, 17.75) bends like a circle of this radius round this middle.
+const Offset _dip = Offset(19, 14.85);
+const double _dipBend = 2.9;
+
 /// The part of [path] between fractions [from] and [to] of its length.
 Path partOf(Path path, double from, double to) {
   final out = Path();
@@ -188,9 +192,15 @@ class _SquigglePainter extends CustomPainter {
     // Ink gathers at the start of the line and in its dip, and runs.
     final fill = Paint()..color = inkColor;
     final dripWidth = inkWidth * 0.9;
+    // The first hangs from the round start of the line; the second flows out of the lower edge of the dip, which
+    // is close to a disc there.
+    final dipEdge = _dip.dy + _dipBend + inkWidth / 2;
     canvas
-      ..drawPath(inkDrip(4.6, 15.4, 8 * first, dripWidth, root: 1), fill)
-      ..drawPath(inkDrip(19, 18.2, 5.5 * second, dripWidth, root: 1), fill)
+      ..drawPath(inkDrip(4.3, 15.2, 8.2 * first, dripWidth, flow: 0, root: 1), fill)
+      ..drawPath(
+        inkDripOffDisc(_dip, _dipBend + inkWidth / 2, 19, dipEdge + (23.7 - dipEdge) * second, dripWidth),
+        fill,
+      )
       ..restore();
   }
 

@@ -41,6 +41,79 @@ void main() {
     expect(inkDrip(50, 100, 6, 10).getBounds().bottom, moreOrLessEquals(106, epsilon: 0.01));
   });
 
+  test('a drip flows out of the edge it hangs from: wider at the edge than at its drop, more so when longer', () {
+    // A long drip: 10 wide at its drop, with fillets of 5.5 on each side of a slightly narrower start.
+    final long = inkDrip(50, 100, 60, 10).getBounds();
+    expect(long.width, inInclusiveRange(17, 20));
+    expect(long.center.dx, moreOrLessEquals(50, epsilon: 0.01));
+    // A short one has room for a smaller fillet only, and one too short for any just bulges.
+    final short = inkDrip(50, 100, 8, 10).getBounds();
+    expect(short.width, lessThan(long.width));
+    expect(inkDrip(50, 100, 3, 10).getBounds().width, lessThanOrEqualTo(10.01));
+    // With no flow the drip carries on from a line of its own width.
+    expect(inkDrip(50, 100, 60, 10, flow: 0).getBounds().width, lessThanOrEqualTo(10.01));
+  });
+
+  test('a long drip narrows into a neck, a short one does not', () {
+    final long = InkDripSize(60, 10), short = InkDripSize(8, 10);
+    expect(long.drop, 5);
+    expect(long.neck, moreOrLessEquals(3.6, epsilon: 0.01));
+    expect(long.start, inExclusiveRange(long.neck, long.drop));
+    expect(short.neck, short.drop);
+    expect(short.necked, 0);
+  });
+
+  test('on a slope the ink comes down the slope into the drip', () {
+    // The edge falls to the right: the left fillet starts higher than the right one.
+    final b = inkDrip(50, 100, 60, 10, slope: 0.4, root: 0).getBounds();
+    final level = inkDrip(50, 100, 60, 10, root: 0).getBounds();
+    expect(b.top, lessThan(level.top - 2));
+    expect(b.bottom, moreOrLessEquals(160, epsilon: 0.01));
+  });
+
+  test('a drip from a disc leaves the disc on its edge', () {
+    const centre = Offset(12, 10.8);
+    final drip = inkDripOffDisc(centre, 8.5, 8.6, 22.4, 2.2);
+    final b = drip.getBounds();
+    expect(b.bottom, moreOrLessEquals(22.4, epsilon: 0.01));
+    // Its top is inside the disc, and it is wider up there than its drop.
+    expect(b.top, lessThan(10.8 + 8.5));
+    expect(b.width, greaterThan(2.2 * 1.5));
+    expect(inkDripOffDisc(centre, 8.5, 8.6, 18.6, 2.2).getBounds().isEmpty, isTrue, reason: 'no length yet');
+  });
+
+  test('a drip fitted to a blob stays joined to it while the blob breathes', () {
+    final blob = InkBlob(359, 779, 322, 23, points: 60, rough: 0.028, spikes: 5, spikeLength: 0.1);
+    for (final time in [0.0, 1.3, 2.9]) {
+      final outline = blob.outline(time: time, wobble: 0.0126);
+      final shape = blob.path(time: time, wobble: 0.0126);
+      final drip = inkDripOffEdge(outline, 300, 1218, 34);
+      final b = drip.getBounds();
+      expect(b.bottom, moreOrLessEquals(1218, epsilon: 0.01));
+      expect(b.width, greaterThan(34 * 1.5), reason: 'it flows out of the edge on both sides');
+      // Nothing of the drip floats free: together with the blob it is still one piece.
+      final both = Path.combine(PathOperation.union, shape, drip);
+      expect(both.computeMetrics().length, 1);
+    }
+    expect(inkDripOffEdge(blob.outline(), 5000, 1218, 34).getBounds().isEmpty, isTrue, reason: 'no edge there');
+  });
+
+  test('the outline of a blob follows its path', () {
+    final blob = InkBlob(0, 0, 100, 7);
+    final box = blob.path().getBounds().inflate(0.01);
+    final points = blob.outline();
+    expect(points.length, 44 * 5);
+    expect(points.every(box.contains), isTrue);
+  });
+
+  test('a falling drop is pointed at the top and round below', () {
+    final b = inkDrop(10, 20, 4).getBounds();
+    expect(b.bottom, moreOrLessEquals(24, epsilon: 0.01));
+    expect(b.top, moreOrLessEquals(20 - 4 * 2.1, epsilon: 0.01));
+    expect(b.width, moreOrLessEquals(8, epsilon: 0.01));
+    expect(inkDrop(10, 20, 0).getBounds().isEmpty, isTrue);
+  });
+
   test('a drip grows heavy, lets a drop go and comes back to rest', () {
     expect(inkDripCycle(0).$1, 1);
     expect(inkDripCycle(0).$2, isNull);

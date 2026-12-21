@@ -58,10 +58,44 @@ function splat(cx, cy, R, seed, n = 30, rough = 0.1, spikes = 5) {
   return d + 'Z';
 }
 
-// Ink drip hanging down from (x, y): a tapering neck that ends in a bulb.
-function drip(x, y, len, w) {
-  const h = w / 2, b = h * 1.05, yb = y + len;
-  return `M${f(x - h)} ${f(y)}C${f(x - h)} ${f(y + len * 0.45)} ${f(x - h * 0.45)} ${f(yb - b * 2.6)} ${f(x - b)} ${f(yb - b)}A${f(b)} ${f(b)} 0 1 0 ${f(x + b)} ${f(yb - b)}C${f(x + h * 0.45)} ${f(yb - b * 2.6)} ${f(x + h)} ${f(y + len * 0.45)} ${f(x + h)} ${f(y)}Z`;
+// The measures of a drip `len` long that ends in a drop `w` wide: `r` the radius of the drop, `n` the half width of
+// the neck at its thinnest, `n0` the half width where the drip starts, `ye` the height of the drop's middle above
+// the tip. A short drip has no neck; `neck` is how thin a long one gets (1 = as wide as the drop).
+function dripSize(len, w, neck = 0.72) {
+  const cl = (v) => Math.max(0, Math.min(1, v));
+  const h = w / 2, r = Math.min(h, len * 0.45), t = cl((len - 1.3 * w) / (1.7 * w));
+  const n = r * (1 - (1 - neck) * t), n0 = n + (h - n) * 0.4;
+  return { r, n, n0, t };
+}
+
+// Ink running down from a shape, with its middle on `x` and its lowest point at `tip`; `size` is its dripSize. On
+// each side it flows out of the shape's edge in a round fillet: `left` and `right` are { from: [x, y] where it leaves
+// the edge, at: the height where the fillet has turned straight down, round: the fillet's radius }. A side given as
+// null has no edge to flow out of (the drip hangs from a point, or from a line as thin as itself): there the drip
+// swells out of its middle, from `top` down to height `y`. Below that it narrows into a neck and ends in a round drop.
+function dripPath(x, y, top, tip, size, left, right) {
+  const { r, n, n0, t } = size;
+  const ye = tip - r, start = Math.min(Math.max(left ? left.at : y, right ? right.at : y), ye);
+  const yn = Math.min(start + r * 0.15, ye), yw = Math.max(yn, ye - r * (0.9 + 1.1 * t));
+  const P = (px, py) => `${f(px)} ${f(py)}`;
+  const swell = Math.min(y + r * (left || right ? 0.7 : 1.3), yw);
+  const down = left
+    ? `M${P(...left.from)}A${f(left.round)} ${f(left.round)} 0 0 1 ${P(x - n0, left.at)}`
+    : `M${P(x, top)}C${P(x - n0 * 0.15, top + (swell - top) * 0.6)} ${P(x - n0, swell - (swell - top) * 0.5)} ${P(x - n0, swell)}`;
+  const up = right
+    ? `L${P(x + n0, right.at)}A${f(right.round)} ${f(right.round)} 0 0 1 ${P(...right.from)}L${P(x, top)}`
+    : `L${P(x + n0, swell)}C${P(x + n0, swell - (swell - top) * 0.5)} ${P(x + n0 * 0.15, top + (swell - top) * 0.6)} ${P(x, top)}`;
+  return (
+    down +
+    `L${P(x - n0, yn)}` +
+    `C${P(x - n0, yn + (yw - yn) * 0.5)} ${P(x - n, yw - (yw - yn) * 0.5)} ${P(x - n, yw)}` +
+    `C${P(x - n, yw + (ye - yw) * 0.55)} ${P(x - r, ye - (ye - yw) * 0.5)} ${P(x - r, ye)}` +
+    `A${f(r)} ${f(r)} 0 0 0 ${P(x + r, ye)}` +
+    `C${P(x + r, ye - (ye - yw) * 0.5)} ${P(x + n, yw + (ye - yw) * 0.55)} ${P(x + n, yw)}` +
+    `C${P(x + n, yw - (yw - yn) * 0.5)} ${P(x + n0, yn + (yw - yn) * 0.5)} ${P(x + n0, yn)}` +
+    up +
+    'Z'
+  );
 }
 
 // Scattered splatter dots between two radii.
@@ -75,4 +109,4 @@ function splatter(cx, cy, r1, r2, n, seed, a0 = 0, a1 = 360) {
   return d;
 }
 
-module.exports = { f, sp, pol, circ, heart, gear, rng, splat, drip, splatter };
+module.exports = { f, sp, pol, circ, heart, gear, rng, splat, dripSize, dripPath, splatter };
