@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/app_theme.dart';
 import '../brand/ink_curtain.dart';
 import 'ink_live.dart';
+import 'ink_mesh.dart';
 
 /// The surface of a bottom sheet in the looks that flow: its top edge is a surface of ink that bulges with the speed of
 /// the sheet and sloshes when it stops. Ink shows behind the edge while it moves; in the lively look the ink comes up
@@ -165,47 +166,48 @@ class _SheetPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final surface = Paint()..color = color;
     final i = state._ink;
     if (i == null || i.still || i.width != size.width) {
       canvas.drawRRect(
         RRect.fromLTRBAndCorners(0, 0, size.width, size.height + _below, topLeft: Radius.circular(radius), topRight: Radius.circular(radius)),
-        surface,
+        Paint()..color = color,
       );
       return;
     }
-    Path body(double y, double k) {
+    void body(Color color, double y, double k) {
       double edge(double x) => y - i.lift(x) * k;
-      final w = size.width, r = radius;
-      final path = Path()
-        ..moveTo(0, size.height + _below)
-        ..lineTo(0, y + r)
-        ..quadraticBezierTo(0, edge(r * 0.42) + 2, r, edge(r));
-      for (var x = r + 6; x <= w - r; x += 6) {
-        path.lineTo(x, edge(x));
-      }
-      return path
-        ..quadraticBezierTo(w, edge(w - r * 0.42) + 2, w, y + r)
-        ..lineTo(w, size.height + _below)
-        ..close();
+      final w = size.width, r = radius, foot = size.height + _below;
+      // From the side of the sheet up to its edge, bent towards its corner.
+      List<Offset> corner(double side, double inner, double bend) => [
+        for (var n = 0; n <= 10; n++)
+          () {
+            final t = n / 10;
+            return Offset(side, y + r) * ((1 - t) * (1 - t)) + Offset(side, edge(bend) + 2) * (2 * t * (1 - t)) + Offset(inner, edge(inner)) * (t * t);
+          }(),
+      ];
+      drawInkShape(canvas, [
+        Offset(0, foot),
+        ...corner(0, r, r * 0.42),
+        for (var x = r + 6; x < w - r; x += 6) Offset(x, edge(x)),
+        ...corner(w, w - r, w - r * 0.42).reversed,
+        Offset(w, foot),
+      ], color);
     }
 
     if (state._lively) {
       final n = i.navy, z = i.azure;
       if (n != null && z != null) {
-        canvas
-          ..drawPath(body(z.x - i.y, 1.35), Paint()..color = splash)
-          ..drawPath(body(n.x - i.y, 1.15), Paint()..color = ink);
+        body(splash, z.x - i.y, 1.35);
+        body(ink, n.x - i.y, 1.15);
       }
     } else {
       final k = math.min(1.0, i.speed.abs() / 900);
       if (k > 0.02) {
-        canvas
-          ..drawPath(body(-12 * k, 1.2), Paint()..color = splash)
-          ..drawPath(body(-7 * k, 1.1), Paint()..color = ink);
+        body(splash, -12 * k, 1.2);
+        body(ink, -7 * k, 1.1);
       }
     }
-    canvas.drawPath(body(0, 1), surface);
+    body(color, 0, 1);
     i.drops.paint(canvas, ink);
   }
 

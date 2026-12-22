@@ -71,7 +71,8 @@ class AppBottomNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) => switch (DisplayScope.of(context).navigation) {
     NavLook.plain => _PlainBar(items: items, index: index, onChanged: onChanged),
-    NavLook.ink => _InkIsland(items: items, index: index, onChanged: onChanged),
+    // The ink moves by itself: the page beside it is not painted again for that.
+    NavLook.ink => RepaintBoundary(child: _InkIsland(items: items, index: index, onChanged: onChanged)),
   };
 }
 

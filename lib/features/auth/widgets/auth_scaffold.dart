@@ -260,14 +260,16 @@ class _LivingPageState extends State<_LivingPage> with SingleTickerProviderState
         logoKey: _logo,
         buttonKey: _button,
         behind: ExcludeSemantics(
-          child: CustomPaint(
-            key: _ground,
-            painter: _CurtainPainter(_curtain, _clock, _place, (
-              ink: colors.ink,
-              splash: colors.splash,
-              logo: colors.logo,
-              logoSplash: AppGlyphIcon.splashFor(colors.logo),
-            )),
+          child: RepaintBoundary(
+            child: CustomPaint(
+              key: _ground,
+              painter: _CurtainPainter(_curtain, _clock, _place, (
+                ink: colors.ink,
+                splash: colors.splash,
+                logo: colors.logo,
+                logoSplash: AppGlyphIcon.splashFor(colors.logo),
+              )),
+            ),
           ),
         ),
       ),

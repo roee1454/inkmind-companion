@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/app_theme.dart';
 import '../app_glyph.dart';
 import '../motion/ink_live.dart';
+import '../motion/ink_mesh.dart';
 import '../motion/ink_spill.dart';
 import 'logo_path.dart';
 
@@ -58,6 +59,27 @@ const _markDripFrom = 541.0;
 /// The blot's outline, for fitting the drips to it.
 final _markEdge = _markBlot.outline();
 
+final _mark = InkStamp<Color>((canvas, color) => canvas.drawPath(_logoPath(), Paint()..color = color));
+final _blot = InkStamp<Color>((canvas, color) => canvas.drawPath(_markBlot.path(), Paint()..color = color));
+
+/// The whole logo in its ink as it is at rest.
+final _stillMark = InkStamp<({Color ink, Color splash})>((canvas, colors) {
+  final ink = Paint()..color = colors.ink;
+  canvas
+    ..drawPath(_withoutLogo(_markSplash.path()), Paint()..color = colors.splash)
+    ..drawPath(_withoutLogo(_markBlot.path()), ink);
+  for (final (x, tip, width) in _markDripMarks) {
+    canvas.drawPath(inkDripOffEdge(_markEdge, x, tip, width), ink);
+  }
+});
+
+/// [shape] with the logo cut out of it. The logo lies wholly inside the blot and the splash, so where the rule is
+/// even-odd, adding it takes it out.
+Path _withoutLogo(Path shape) => Path()
+  ..fillType = PathFillType.evenOdd
+  ..addPath(shape, Offset.zero)
+  ..addPath(_logoPath(), Offset.zero);
+
 /// The drips of a logo whose ink is wet: now and then one lets a drop go. The page around it steps them and says where
 /// the drops fall ([place]).
 class InkLogoDrips {
@@ -107,39 +129,41 @@ class InkLogoDrips {
 
 /// Paints the logo into [box]: cut out of a blot of ink with a splash of paint behind it, or, without a [splash], the
 /// mark alone, as it was before the ink, with [light] over it.
-void paintLogoMark(Canvas canvas, Rect box, {required Color color, Color? splash, InkLogoDrips? drips, Shader? light}) {
+///
+/// Wet ink ([drips]) changes every frame. To cut the logo out of that would take a layer of its own each time, so there
+/// the logo is painted over it in the colour it stands on, the [ground].
+void paintLogoMark(Canvas canvas, Rect box, {required Color color, Color? splash, Color? ground, InkLogoDrips? drips, Shader? light}) {
+  assert(drips == null || ground != null);
+  final fit = _fit(box.size).storage;
   canvas
     ..save()
-    ..translate(box.left, box.top);
-  final fit = _fit(box.size).storage;
+    ..translate(box.left, box.top)
+    ..save()
+    ..transform(fit);
   if (splash == null) {
-    final mark = _logoPath().transform(fit);
-    canvas.drawPath(mark, Paint()..color = color);
-    if (light != null) canvas.drawPath(mark, Paint()..shader = light);
-    canvas.restore();
-    return;
-  }
-  final time = drips?.time ?? 0, wobble = 0.02 * (drips?.life ?? 0), turn = time * math.pi / 3;
-  final ink = Paint()..color = color;
-  // Everything on a layer of its own, so the logo can be cut out of the ink and the paint and show what is behind.
-  canvas
-    ..saveLayer(null, Paint())
-    ..drawPath(
-      _markSplash.path(time: time, wobble: wobble, shift: Offset(math.cos(turn), math.sin(turn)) * (wobble * 250)).transform(fit),
-      Paint()..color = splash,
-    )
-    ..drawPath(_markBlot.path().transform(fit), ink);
-  for (final (i, (x, tip, width)) in _markDripMarks.indexed) {
-    final r = drips?.runners[i];
-    canvas.drawPath(
-      inkDripOffEdge(_markEdge, x, r == null ? tip : _markDripFrom + r.current, width, bulb: r?.bulb ?? 1, pinch: r?.pinch ?? 0).transform(fit),
-      ink,
+    _mark.draw(canvas, color);
+  } else if (drips == null) {
+    _stillMark.draw(canvas, (ink: color, splash: splash));
+  } else {
+    final wobble = 0.02 * drips.life, turn = drips.time * math.pi / 3;
+    final shift = Offset(math.cos(turn), math.sin(turn)) * (wobble * 250);
+    drawInkStar(
+      canvas,
+      Offset(_markSplash.cx, _markSplash.cy) + shift,
+      _markSplash.outline(time: drips.time, wobble: wobble, shift: shift),
+      splash,
     );
+    _blot.draw(canvas, color);
+    final ink = Paint()..color = color;
+    for (final (i, (x, _, width)) in _markDripMarks.indexed) {
+      final r = drips.runners[i];
+      canvas.drawPath(inkDripOffEdge(_markEdge, x, _markDripFrom + r.current, width, bulb: r.bulb, pinch: r.pinch), ink);
+    }
+    _mark.draw(canvas, ground!);
   }
-  canvas
-    ..drawPath(_logoPath().transform(fit), Paint()..blendMode = BlendMode.clear)
-    ..restore()
-    ..restore();
+  canvas.restore();
+  if (light != null) canvas.drawPath(_logoPath().transform(fit), Paint()..shader = light);
+  canvas.restore();
 }
 
 class _LogoPainter extends CustomPainter {

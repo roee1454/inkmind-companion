@@ -3,6 +3,7 @@ import 'package:companion/app/theme_mode.dart';
 import 'package:companion/features/auth/widgets/auth_scaffold.dart';
 import 'package:companion/features/settings/settings_paths.dart';
 import 'package:companion/features/settings/widgets/display_examples.dart';
+import 'package:companion/features/settings/widgets/example_stage.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:flutter/services.dart';
@@ -169,15 +170,54 @@ void main() {
       expect(MediaQuery.disableAnimationsOf(tester.element(calm)), isTrue);
     });
 
-    testWidgets('play by themselves, the chosen one first, one at a time', (tester) async {
+    testWidgets('play by themselves, the chosen one first', (tester) async {
       await open(tester);
       await _wait(tester, 1400);
       expect(nav(tester, NavLook.ink).index, 2);
       expect(nav(tester, NavLook.plain).index, 0);
-      // Its script ends where it began, and the other one takes over.
+      // Its script ends where it began.
       await _wait(tester, 5600);
       expect(nav(tester, NavLook.ink).index, 0);
-      expect(nav(tester, NavLook.plain).index, isNot(0));
+    });
+
+    List<ExampleGroupState> groups(WidgetTester tester) => tester.stateList<ExampleGroupState>(find.byType(ExampleGroup)).toList();
+
+    testWidgets('never two at a time on the whole page, and every group has its turn', (tester) async {
+      await open(tester);
+      final all = groups(tester), played = [for (final _ in all) <Object>[]];
+      expect(all.length, greaterThan(1));
+      for (var t = 0; t < 45000; t += 100) {
+        await tester.pump(const Duration(milliseconds: 100));
+        final now = [for (final group in all) group.playing];
+        expect(now.nonNulls.length, lessThanOrEqualTo(1), reason: 'after $t ms');
+        for (final (i, id) in now.indexed) {
+          if (id != null && (played[i].isEmpty || played[i].last != id)) played[i].add(id);
+        }
+      }
+      // The icons hold still.
+      expect([for (final ids in played) ids.length > 1], [true, false, true, true], reason: '$played');
+      expect(played.first.take(2), [NavLook.ink, NavLook.plain]);
+    });
+
+    testWidgets('hold still while the page is scrolled, and go on where they were', (tester) async {
+      await open(tester, size: const Size(390, 844));
+      await _wait(tester, 1000);
+      final playing = groups(tester).map((g) => g.playing).nonNulls.single;
+      final finger = await tester.startGesture(const Offset(195, 700));
+      await finger.moveBy(const Offset(0, -30));
+      await finger.moveBy(const Offset(0, -10));
+      await tester.pump();
+      final was = nav(tester, NavLook.ink).index;
+      for (var i = 0; i < 60; i++) {
+        await finger.moveBy(Offset(0, i.isEven ? -1 : 1));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(groups(tester).map((g) => g.playing).nonNulls.single, playing);
+      expect(nav(tester, NavLook.ink).index, was);
+      await finger.up();
+      await _wait(tester, 6000);
+      expect(groups(tester).map((g) => g.playing).nonNulls, isNot([playing]));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('one that is tapped plays at once', (tester) async {
@@ -193,7 +233,8 @@ void main() {
       final example = find.byWidgetPredicate((w) => w is SignInExample && w.id == InkLook.lively);
       Finder inside(Type type) => find.descendant(of: example, matching: find.byType(type));
       expect(inside(AuthScaffold), findsOneWidget);
-      await _wait(tester, 4600);
+      await tester.tap(_tile('מסכי כניסה', 'חי'));
+      await _wait(tester, 4000);
       expect(inside(AppShow), findsOneWidget);
       expect(inside(AuthScaffold), findsNothing);
       await _wait(tester, 2400);
@@ -234,9 +275,10 @@ void main() {
       final was = nav(tester, NavLook.ink).index;
       await _wait(tester, 2500);
       expect((nav(tester, NavLook.ink).index, nav(tester, NavLook.plain).index), (was, 0));
+      expect(groups(tester).map((g) => g.playing).nonNulls, isEmpty);
       await tester.tap(_close);
       await _wait(tester, 2800);
-      expect(nav(tester, NavLook.plain).index, isNot(0));
+      expect(groups(tester).map((g) => g.playing).nonNulls, hasLength(1));
     });
   });
 

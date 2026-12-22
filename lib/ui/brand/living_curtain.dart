@@ -226,11 +226,11 @@ class LivingCurtain {
     double splashAt(double x) =>
         _edge + InkCurtainShape.splashAt(x) + _back.at(x) + _front.at(x) * 0.35 + math.min(1, pour * 1.25) * (size.height - _edge + 113);
 
-    canvas.drawPath(InkCurtainShape.field(_width, splashAt), paint);
+    InkCurtainShape.paintField(canvas, _width, splashAt, colors.splash);
     for (final (x, length) in InkCurtainShape.splashDrips(_width)) {
       canvas.drawPath(inkDrip(x, splashAt(x), length * grown * (1 + pour), 10, root: 16), paint);
     }
-    canvas.drawPath(InkCurtainShape.field(_width, inkAt), ink);
+    InkCurtainShape.paintField(canvas, _width, inkAt, colors.ink);
     for (final (i, d) in _drips.indexed) {
       final r = _runners[i], long = (_time > _run + 0.05 ? r.current : d.length * grown) * (1 + pour * 1.1);
       final slope = (inkAt(d.x + 1) - inkAt(d.x - 1)) / 2;
@@ -255,7 +255,7 @@ class LivingCurtain {
       );
     }
     final logo = _logoBox;
-    if (logo != null) paintLogoMark(canvas, logo, color: colors.logo, splash: colors.logoSplash, drips: _logo);
+    if (logo != null) paintLogoMark(canvas, logo, color: colors.logo, splash: colors.logoSplash, ground: colors.ink, drips: _logo);
     _white.paint(canvas, colors.logo);
   }
 }

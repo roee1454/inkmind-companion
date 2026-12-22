@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/display_look.dart';
 import 'ink_live.dart';
+import 'ink_mesh.dart';
 import 'press_touch.dart';
 
 /// Whether the ink of the shared components itself moves here: a look that flows, and nobody asked for less motion.
@@ -156,15 +157,15 @@ class _SoftBox {
   bool get still => !_held && _top.still && _bottom.still && _runs.isEmpty && _drops.still;
 
   void paint(Canvas canvas, Paint fill, Paint? line) {
-    final body = inkPolygon([
+    final body = [
       for (final (at, way) in _outline)
         Offset(at.dx, at.dy + (way.dy < 0 ? _top.at(at.dx) * way.dy : _bottom.at(at.dx) * way.dy)),
-    ]);
+    ];
     for (final r in _runs) {
       canvas.drawPath(r.path(size.height + _bottom.at(r.x) - 0.5, root: 4), fill);
     }
-    canvas.drawPath(body, fill);
-    if (line != null) canvas.drawPath(body, line);
+    drawInkShape(canvas, body, fill.color);
+    if (line != null) canvas.drawPath(inkPolygon(body), line);
     _drops.paint(canvas, fill.color);
   }
 }

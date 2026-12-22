@@ -194,7 +194,8 @@ class _LaunchLoaderState extends State<LaunchLoader> with SingleTickerProviderSt
       key: _space,
       fit: StackFit.expand,
       children: [
-        widget.child,
+        // In the looks that flow this one stays until the app has loaded, so the app's own loader is never seen.
+        AppLoaderCover(covered: _phase.index < _Phase.settling.index && _look!.signIn.flows, child: widget.child),
         if (_phase != _Phase.gone)
           Positioned.fill(
             child: AnimatedOpacity(

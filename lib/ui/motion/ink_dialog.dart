@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/app_theme.dart';
 import '../brand/ink_curtain.dart';
 import 'ink_live.dart';
+import 'ink_mesh.dart';
 import 'ink_soft.dart';
 import 'ink_spill.dart';
 import 'press_touch.dart';
@@ -162,10 +163,10 @@ class _RimPainter extends CustomPainter {
       ..save()
       ..translate(c.dx, c.dy)
       ..scale(k)
-      ..translate(-c.dx, -c.dy)
-      ..drawPath(inkPolygon([for (final (p, _) in outline) Offset(p.dx + 2 * out, p.dy + (p.dy > mid ? 8 * out : 0))]), Paint()..color = splash);
+      ..translate(-c.dx, -c.dy);
+    drawInkShape(canvas, [for (final (p, _) in outline) Offset(p.dx + 2 * out, p.dy + (p.dy > mid ? 8 * out : 0))], splash);
+    drawInkShape(canvas, [for (final (p, _) in outline) Offset(p.dx, p.dy + (p.dy > mid ? (5 + 1.6 * math.sin(p.dx * 0.09)) * out : 0))], ink);
     final fill = Paint()..color = ink;
-    canvas.drawPath(inkPolygon([for (final (p, _) in outline) Offset(p.dx, p.dy + (p.dy > mid ? (5 + 1.6 * math.sin(p.dx * 0.09)) * out : 0))]), fill);
     for (final (x, length, width) in _InkDialogCardState._hanging) {
       canvas.drawPath(inkDrip(size.width * x / _InkDialogCardState._wide, size.height + 4 * out, length * out * 0.9, width * 0.85, root: 8), fill);
     }
@@ -198,7 +199,7 @@ class _CoverPainter extends CustomPainter {
       final reach = inkLerp(12, c.distance, p.clamp(0.0, 1.0)), square = inkSmooth(inkSegment(p, 0.3, 0.95));
       final at = Offset.lerp(from, c, (p * 1.3).clamp(0.0, 1.0))!;
       final outline = inkBoxOutline(Offset.zero & size, state.widget.radius);
-      final body = inkPolygon([
+      final body = [
         for (final (q, _) in outline)
           if (square >= 0.999)
             q
@@ -207,27 +208,16 @@ class _CoverPainter extends CustomPainter {
               final angle = (q - c).direction;
               return Offset.lerp(at + Offset.fromDirection(angle, reach * _rough.reachAt(angle)), q, square)!;
             }(),
-      ]);
-      // What is left of the ink: everything under a line that runs down the card.
-      Path left(double below) {
-        final path = Path()..moveTo(-40, size.height + 80);
-        for (var x = -40.0; x <= size.width + 40; x += 6) {
-          path.lineTo(
-            x,
-            below + run * (size.height + 74) + edge.at(x) * math.min(1, run * 4) + 7 * math.sin(x * 0.03 + 2) * math.min(1, run * 3),
-          );
-        }
-        return path
-          ..lineTo(size.width + 40, size.height + 80)
-          ..close();
-      }
-
+      ];
       void cover(double below, Color color) {
-        canvas.save();
-        if (run > 0) canvas.clipPath(left(below));
-        canvas
-          ..drawPath(body, Paint()..color = color)
-          ..restore();
+        if (run < 0.0005) return drawInkStar(canvas, Offset.lerp(at, c, square)!, body, color);
+        // What is left of the ink: everything under a line that runs down the card.
+        drawInkBelow(
+          canvas,
+          body,
+          (x) => below + run * (size.height + 74) + edge.at(x) * math.min(1, run * 4) + 7 * math.sin(x * 0.03 + 2) * math.min(1, run * 3),
+          color,
+        );
       }
 
       cover(-14, splash);
