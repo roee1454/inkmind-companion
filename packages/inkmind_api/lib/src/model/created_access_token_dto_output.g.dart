@@ -15,6 +15,7 @@ CreatedAccessTokenDtoOutput _$CreatedAccessTokenDtoOutputFromJson(
       'id',
       'name',
       'prefix',
+      'access',
       'expiresAt',
       'lastUsedAt',
       'revokedAt',
@@ -26,6 +27,15 @@ CreatedAccessTokenDtoOutput _$CreatedAccessTokenDtoOutputFromJson(
     id: $checkedConvert('id', (v) => v as String),
     name: $checkedConvert('name', (v) => v as String),
     prefix: $checkedConvert('prefix', (v) => v as String),
+    access: $checkedConvert(
+      'access',
+      (v) => $enumDecode(
+        _$CreatedAccessTokenDtoOutputAccessEnumEnumMap,
+        v,
+        unknownValue:
+            CreatedAccessTokenDtoOutputAccessEnum.unknownDefaultOpenApi,
+      ),
+    ),
     expiresAt: $checkedConvert(
       'expiresAt',
       (v) => v == null ? null : DateTime.parse(v as String),
@@ -50,9 +60,17 @@ Map<String, dynamic> _$CreatedAccessTokenDtoOutputToJson(
   'id': instance.id,
   'name': instance.name,
   'prefix': instance.prefix,
+  'access': _$CreatedAccessTokenDtoOutputAccessEnumEnumMap[instance.access]!,
   'expiresAt': instance.expiresAt?.toIso8601String(),
   'lastUsedAt': instance.lastUsedAt?.toIso8601String(),
   'revokedAt': instance.revokedAt?.toIso8601String(),
   'createdAt': instance.createdAt.toIso8601String(),
   'token': instance.token,
+};
+
+const _$CreatedAccessTokenDtoOutputAccessEnumEnumMap = {
+  CreatedAccessTokenDtoOutputAccessEnum.read: 'read',
+  CreatedAccessTokenDtoOutputAccessEnum.staff: 'staff',
+  CreatedAccessTokenDtoOutputAccessEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
 };

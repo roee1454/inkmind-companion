@@ -16,6 +16,14 @@ CreateAccessTokenDto _$CreateAccessTokenDtoFromJson(
       'expiresInDays',
       (v) => (v as num?)?.toInt(),
     ),
+    access: $checkedConvert(
+      'access',
+      (v) => $enumDecodeNullable(
+        _$CreateAccessTokenDtoAccessEnumEnumMap,
+        v,
+        unknownValue: CreateAccessTokenDtoAccessEnum.unknownDefaultOpenApi,
+      ),
+    ),
   );
   return val;
 });
@@ -25,4 +33,12 @@ Map<String, dynamic> _$CreateAccessTokenDtoToJson(
 ) => <String, dynamic>{
   'name': instance.name,
   'expiresInDays': ?instance.expiresInDays,
+  'access': ?_$CreateAccessTokenDtoAccessEnumEnumMap[instance.access],
+};
+
+const _$CreateAccessTokenDtoAccessEnumEnumMap = {
+  CreateAccessTokenDtoAccessEnum.read: 'read',
+  CreateAccessTokenDtoAccessEnum.staff: 'staff',
+  CreateAccessTokenDtoAccessEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
 };

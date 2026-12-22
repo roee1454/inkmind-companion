@@ -24,6 +24,8 @@ class AccessTokenDtoOutput {
 
     required  this.prefix,
 
+    required  this.access,
+
     required  this.expiresAt,
 
     required  this.lastUsedAt,
@@ -66,6 +68,19 @@ class AccessTokenDtoOutput {
 
 
   final String prefix;
+
+
+
+  @JsonKey(
+    
+    name: r'access',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: AccessTokenDtoOutputAccessEnum.unknownDefaultOpenApi,
+  )
+
+
+  final AccessTokenDtoOutputAccessEnum access;
 
 
 
@@ -124,6 +139,7 @@ class AccessTokenDtoOutput {
       other.id == id &&
       other.name == name &&
       other.prefix == prefix &&
+      other.access == access &&
       other.expiresAt == expiresAt &&
       other.lastUsedAt == lastUsedAt &&
       other.revokedAt == revokedAt &&
@@ -134,6 +150,7 @@ class AccessTokenDtoOutput {
         id.hashCode +
         name.hashCode +
         prefix.hashCode +
+        access.hashCode +
         (expiresAt == null ? 0 : expiresAt.hashCode) +
         (lastUsedAt == null ? 0 : lastUsedAt.hashCode) +
         (revokedAt == null ? 0 : revokedAt.hashCode) +
@@ -149,4 +166,22 @@ class AccessTokenDtoOutput {
   }
 
 }
+
+
+enum AccessTokenDtoOutputAccessEnum {
+@JsonValue(r'read')
+read(r'read'),
+@JsonValue(r'staff')
+staff(r'staff'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const AccessTokenDtoOutputAccessEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
 

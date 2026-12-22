@@ -27,6 +27,8 @@ class ApproveDto {
     required  this.codeChallengeMethod,
 
      this.state,
+
+     this.access,
   });
 
   @JsonKey(
@@ -90,6 +92,19 @@ class ApproveDto {
 
 
 
+  @JsonKey(
+    
+    name: r'access',
+    required: false,
+    includeIfNull: false,
+  unknownEnumValue: ApproveDtoAccessEnum.unknownDefaultOpenApi,
+  )
+
+
+  final ApproveDtoAccessEnum? access;
+
+
+
 
 
     @override
@@ -98,7 +113,8 @@ class ApproveDto {
       other.redirectUri == redirectUri &&
       other.codeChallenge == codeChallenge &&
       other.codeChallengeMethod == codeChallengeMethod &&
-      other.state == state;
+      other.state == state &&
+      other.access == access;
 
     @override
     int get hashCode =>
@@ -106,7 +122,8 @@ class ApproveDto {
         redirectUri.hashCode +
         codeChallenge.hashCode +
         codeChallengeMethod.hashCode +
-        state.hashCode;
+        state.hashCode +
+        access.hashCode;
 
   factory ApproveDto.fromJson(Map<String, dynamic> json) => _$ApproveDtoFromJson(json);
 
@@ -127,6 +144,24 @@ s256(r'S256'),
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
 const ApproveDtoCodeChallengeMethodEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+
+enum ApproveDtoAccessEnum {
+@JsonValue(r'read')
+read(r'read'),
+@JsonValue(r'staff')
+staff(r'staff'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const ApproveDtoAccessEnum(this.value);
 
 final String value;
 

@@ -21,6 +21,8 @@ class CreateAccessTokenDto {
     required  this.name,
 
      this.expiresInDays,
+
+     this.access,
   });
 
   @JsonKey(
@@ -49,17 +51,32 @@ class CreateAccessTokenDto {
 
 
 
+  @JsonKey(
+    
+    name: r'access',
+    required: false,
+    includeIfNull: false,
+  unknownEnumValue: CreateAccessTokenDtoAccessEnum.unknownDefaultOpenApi,
+  )
+
+
+  final CreateAccessTokenDtoAccessEnum? access;
+
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is CreateAccessTokenDto &&
       other.name == name &&
-      other.expiresInDays == expiresInDays;
+      other.expiresInDays == expiresInDays &&
+      other.access == access;
 
     @override
     int get hashCode =>
         name.hashCode +
-        expiresInDays.hashCode;
+        expiresInDays.hashCode +
+        access.hashCode;
 
   factory CreateAccessTokenDto.fromJson(Map<String, dynamic> json) => _$CreateAccessTokenDtoFromJson(json);
 
@@ -71,4 +88,22 @@ class CreateAccessTokenDto {
   }
 
 }
+
+
+enum CreateAccessTokenDtoAccessEnum {
+@JsonValue(r'read')
+read(r'read'),
+@JsonValue(r'staff')
+staff(r'staff'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const CreateAccessTokenDtoAccessEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
 

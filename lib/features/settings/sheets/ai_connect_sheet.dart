@@ -26,6 +26,7 @@ class AiConnectSheet extends ConsumerStatefulWidget {
 }
 
 class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
+  AiAccess _access = AiAccess.read;
   AiAccessLifetime _lifetime = AiAccessLifetime.quarter;
   bool _busy = false;
   String? _error;
@@ -41,6 +42,7 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
           .read(accessTokensProvider.notifier)
           .create(
             name: widget.agent.tokenName(DateTime.now()),
+            access: _access,
             expiresInDays: _lifetime.days,
           );
       if (mounted) setState(() => _created = created);
@@ -71,13 +73,38 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
           spacing: Space.lg,
           children: [
             Text(
-              '${agent.label} יקבל גישה לנתוני הסטודיו: לקוחות, תורים, פרויקטים ותשלומים. הוא פועל בשמך ובתפקיד שלך, ואפשר לנתק אותו בכל רגע.',
+              '${agent.label} יתחבר לסטודיו בשמכם, ואפשר לנתק אותו בכל רגע.',
               style: AppText.bodyMedium.copyWith(
                 color: context.colors.textSecondary,
               ),
             ),
             if (_error != null)
               AppBanner(message: _error!, tone: FeedbackTone.danger),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.sm,
+              children: [
+                Text(
+                  'מה הוא יוכל לעשות',
+                  style: AppText.labelLarge.copyWith(
+                    color: context.colors.textPrimary,
+                  ),
+                ),
+                AppSegmentedControl(
+                  options: [for (final a in AiAccess.values) a.label],
+                  selectedIndex: _access.index,
+                  onChanged: _busy
+                      ? (_) {}
+                      : (i) => setState(() => _access = AiAccess.values[i]),
+                ),
+                Text(
+                  _access.meaning,
+                  style: AppText.bodySmall.copyWith(
+                    color: context.colors.textSecondary,
+                  ),
+                ),
+              ],
+            ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: Space.sm,
@@ -112,7 +139,7 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
     final command = connectCommand(agent, url: url, token: created.secret);
     return TeamSheetFrame(
       title: 'הגישה מוכנה',
-      subtitle: 'חיבור ל-${agent.label} · ${agent.tool}',
+      subtitle: '${created.token.access.label} · ${agent.tool}',
       onClose: () => Navigator.of(context).pop(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

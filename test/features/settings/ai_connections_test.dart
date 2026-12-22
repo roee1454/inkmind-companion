@@ -207,7 +207,7 @@ void main() {
         await settleSettings(tester);
         expect(
           repo.calls.where((c) => c.startsWith('createAccessToken Claude')),
-          hasLength(1),
+          [contains('access=read')],
         );
         expect(find.textContaining('claude mcp add'), findsOneWidget);
         expect(find.textContaining('פעם אחת בלבד'), findsOneWidget);
@@ -218,6 +218,37 @@ void main() {
         expect(copied, contains('Bearer ink_secret'));
       },
     );
+
+    testWidgets('an access that acts for the member is chosen, said in full, and shown in the list', (
+      tester,
+    ) async {
+      final repo = FakeSettingsRepository();
+      await pumpSettings(tester, repo, at: SettingsPaths.ai);
+      await tester.tap(find.text('Claude').last);
+      await settleSettings(tester);
+      expect(find.textContaining('לא משנה כלום'), findsOneWidget);
+      await tester.tap(find.text('נציג צוות'));
+      await settleSettings(tester);
+      expect(find.textContaining('הודעות וואטסאפ אמיתיות'), findsOneWidget);
+      await tester.tap(button('יצירת גישה'));
+      await settleSettings(tester);
+      expect(repo.calls, contains(allOf(startsWith('createAccessToken Claude'), contains('access=staff'))));
+      expect(find.textContaining('נציג צוות · Claude Code'), findsOneWidget);
+      expect(find.textContaining('נציג צוות · ', skipOffstage: false), findsNWidgets(2));
+    });
+
+    test('an access the app does not know, or none, only looks', () {
+      Map<String, dynamic> row(Object? access) => {
+        'id': 'a',
+        'name': 'n',
+        'prefix': 'ink_',
+        'createdAt': '2026-12-20T10:00:00.000Z',
+        'access': ?access,
+      };
+      expect(AccessToken.fromJson(row('staff')).access, AiAccess.staff);
+      expect(AccessToken.fromJson(row('something')).access, AiAccess.read);
+      expect(AccessToken.fromJson(row(null)).access, AiAccess.read);
+    });
 
     testWidgets('a chat app is connected with an address, without making an access', (
       tester,

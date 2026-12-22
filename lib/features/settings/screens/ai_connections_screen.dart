@@ -55,7 +55,7 @@ class AiConnectionsScreen extends ConsumerWidget {
     final sure = await showAppDialog(
       context,
       title: 'ניתוק "${token.name}"',
-      body: 'העוזר שמחובר עם הגישה הזאת יפסיק לראות את נתוני הסטודיו מיד. אפשר ליצור גישה חדשה בכל רגע.',
+      body: 'העוזר שמחובר עם הגישה הזאת יפסיק לעבוד עם הסטודיו מיד. אפשר ליצור גישה חדשה בכל רגע.',
       confirmLabel: 'ניתוק',
       cancelLabel: 'ביטול',
       destructive: true,
@@ -107,7 +107,7 @@ class AiConnectionsView extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
           child: Text(
-            'שאלו עוזר AI על הלקוחות, התורים והתשלומים, או בקשו ממנו לבדוק משהו בשבילכם. הוא רואה מה שאתם רואים, ופועל בשמכם.',
+            'שאלו עוזר AI על הלקוחות, התורים והתשלומים, או חברו אותו כנציג צוות שעובד באפליקציה בשמכם.',
             style: AppText.bodyMedium.copyWith(color: c.textSecondary),
           ),
         ),
@@ -151,7 +151,7 @@ class AiConnectionsView extends StatelessWidget {
           if (live.isNotEmpty)
             SettingsGroup(
               title: 'מחוברים · ${live.length}',
-              footer: 'ניתוק חותך את הגישה מיד.',
+              footer: 'ניתוק חותך את הגישה מיד. כדי לשנות מה עוזר יכול לעשות, מנתקים ומחברים אותו מחדש.',
               children: [
                 for (final t in live)
                   _TokenRow(
@@ -227,7 +227,7 @@ class _TokenRow extends StatelessWidget {
         : 'שימוש אחרון ${ago(token.lastUsedAt!, now: now)}';
     return AppListRow(
       title: token.name,
-      subtitle: [?account, used].join(' · '),
+      subtitle: [token.access.label, ?account, used].join(' · '),
       showChevron: false,
       showDivider: false,
       onTap: onTap,
