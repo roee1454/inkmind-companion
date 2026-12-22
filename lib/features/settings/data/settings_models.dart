@@ -325,12 +325,27 @@ class FaqEntry {
 
 /// A personal access token of the signed-in member, for an AI assistant that reads and acts on the studio's data as them.
 /// The secret itself is never listed: only its first characters ([prefix]) tell tokens apart.
+/// What an assistant holding an access may do: act as the member who made it, or only look.
+enum AiAccess {
+  staff('נציג צוות', 'עובד באפליקציה בשמכם, כמו איש צוות: נותן הערכות מחיר, מאשר מועדים, מנהל תורים ושולח ללקוחות הודעות וואטסאפ אמיתיות. לא משנה הגדרות סטודיו ולא מנהל את הצוות.'),
+  read('צפייה בלבד', 'רואה לקוחות, תורים, תשלומים ושיחות ועונה לכם עליהם. לא משנה כלום ולא שולח הודעות.');
+
+  const AiAccess(this.label, this.meaning);
+
+  final String label;
+  final String meaning;
+
+  /// Anything this app does not know counts as looking only.
+  static AiAccess parse(Object? value) => value == 'staff' ? staff : read;
+}
+
 class AccessToken {
   const AccessToken({
     required this.id,
     required this.name,
     required this.prefix,
     required this.createdAt,
+    this.access = AiAccess.read,
     this.lastUsedAt,
     this.expiresAt,
     this.revokedAt,
@@ -340,6 +355,7 @@ class AccessToken {
   final String name;
   final String prefix;
   final DateTime createdAt;
+  final AiAccess access;
   final DateTime? lastUsedAt;
   final DateTime? expiresAt;
   final DateTime? revokedAt;
@@ -355,6 +371,7 @@ class AccessToken {
     name: j['name'] as String,
     prefix: j['prefix'] as String,
     createdAt: DateTime.parse(j['createdAt'] as String),
+    access: AiAccess.parse(j['access']),
     lastUsedAt: _date(j['lastUsedAt']),
     expiresAt: _date(j['expiresAt']),
     revokedAt: _date(j['revokedAt']),

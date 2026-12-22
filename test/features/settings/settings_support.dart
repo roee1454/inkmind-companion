@@ -127,15 +127,17 @@ class FakeSettingsRepository implements SettingsRepository {
   @override
   Future<CreatedAccessToken> createAccessToken({
     required String name,
+    required AiAccess access,
     int? expiresInDays,
   }) async {
     await _enter('createAccessToken');
-    calls.add('createAccessToken $name days=$expiresInDays');
+    calls.add('createAccessToken $name access=${access.name} days=$expiresInDays');
     final token = AccessToken(
       id: 't${++_seq}',
       name: name,
       prefix: 'ink_Ab12',
       createdAt: DateTime.now(),
+      access: access,
     );
     tokenList.insert(0, token);
     return CreatedAccessToken(token: token, secret: 'ink_secret${token.id}');
@@ -152,6 +154,7 @@ class FakeSettingsRepository implements SettingsRepository {
       name: t.name,
       prefix: t.prefix,
       createdAt: t.createdAt,
+      access: t.access,
       lastUsedAt: t.lastUsedAt,
       revokedAt: DateTime.now(),
     );

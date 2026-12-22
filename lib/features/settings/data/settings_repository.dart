@@ -430,14 +430,15 @@ class SettingsRepository {
     ];
   });
 
-  /// Makes a token named [name]. It stops working after [expiresInDays] days; without it, never.
+  /// Makes a token named [name] that may do what [access] says. It stops working after [expiresInDays] days; without it, never.
   Future<CreatedAccessToken> createAccessToken({
     required String name,
+    required AiAccess access,
     int? expiresInDays,
   }) => guard(() async {
     final r = await _client.dio.post<Object?>(
       '/v1/access-tokens',
-      data: {'name': name, 'expiresInDays': ?expiresInDays},
+      data: {'name': name, 'access': access.name, 'expiresInDays': ?expiresInDays},
     );
     final j = Map<String, dynamic>.from(r.data! as Map);
     return CreatedAccessToken(

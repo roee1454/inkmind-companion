@@ -254,10 +254,12 @@ class AccessTokensSection extends SettingsSection<List<AccessToken>> {
   /// Makes a token and puts it at the top of the list; the caller shows the secret once.
   Future<CreatedAccessToken> create({
     required String name,
+    required AiAccess access,
     int? expiresInDays,
   }) async {
     final created = await repo.createAccessToken(
       name: name,
+      access: access,
       expiresInDays: expiresInDays,
     );
     put([created.token, ...?state.value]);

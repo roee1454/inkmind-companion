@@ -32,6 +32,14 @@ ApproveDto _$ApproveDtoFromJson(Map<String, dynamic> json) => $checkedCreate(
         ),
       ),
       state: $checkedConvert('state', (v) => v as String?),
+      access: $checkedConvert(
+        'access',
+        (v) => $enumDecodeNullable(
+          _$ApproveDtoAccessEnumEnumMap,
+          v,
+          unknownValue: ApproveDtoAccessEnum.unknownDefaultOpenApi,
+        ),
+      ),
     );
     return val;
   },
@@ -52,10 +60,17 @@ Map<String, dynamic> _$ApproveDtoToJson(
   'code_challenge_method':
       _$ApproveDtoCodeChallengeMethodEnumEnumMap[instance.codeChallengeMethod]!,
   'state': ?instance.state,
+  'access': ?_$ApproveDtoAccessEnumEnumMap[instance.access],
 };
 
 const _$ApproveDtoCodeChallengeMethodEnumEnumMap = {
   ApproveDtoCodeChallengeMethodEnum.s256: 'S256',
   ApproveDtoCodeChallengeMethodEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
+};
+
+const _$ApproveDtoAccessEnumEnumMap = {
+  ApproveDtoAccessEnum.read: 'read',
+  ApproveDtoAccessEnum.staff: 'staff',
+  ApproveDtoAccessEnum.unknownDefaultOpenApi: 'unknown_default_open_api',
 };
