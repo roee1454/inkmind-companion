@@ -27,8 +27,8 @@ String _mix(DisplayLook look) {
 }
 
 (String, String) navLookWords(NavLook look) => switch (look) {
-  NavLook.plain => ('רגיל', 'לבן, בלי דיו'),
-  NavLook.ink => ('דיו', 'לבן, עם שוליים רטובים'),
+  NavLook.plain => ('רגיל', 'נקי, בלי דיו'),
+  NavLook.ink => ('דיו', 'עם שוליים רטובים'),
 };
 
 (String, String) iconLookWords(IconLook look) => switch (look) {
