@@ -41,7 +41,12 @@ class WizardScaffold extends StatelessWidget {
 
   Widget _top(BuildContext context) {
     final c = context.colors;
-    if (number == null) return const Align(alignment: AlignmentDirectional.centerStart, child: LogoMark(height: 72));
+    if (number == null) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: LogoMark(height: 72, inked: DisplayScope.of(context).signIn.hasInk),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.md,

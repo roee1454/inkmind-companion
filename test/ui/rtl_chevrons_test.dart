@@ -44,6 +44,12 @@ void main() {
     expect(drawnPointing(tester, find.byGlyph(AppIcons.forward)), 'left');
   });
 
+  testWidgets('the plain chevrons point the same way as the ones in ink', (tester) async {
+    for (final glyph in [AppIcons.back, AppIcons.forward]) {
+      expect(glyph.regular.matchTextDirection, isTrue, reason: '$glyph mirrors itself in Hebrew');
+    }
+  });
+
   test('chevron glyphs are picked only in AppIcons, never by the layout direction', () {
     // The glyphs already mirror themselves; choosing one by Directionality flips them a second time (the old
     // AppIcons.forward(context) did, and every row and step in the calendar and projects pointed the wrong way).
@@ -51,7 +57,8 @@ void main() {
     for (final f in Directory(
       'lib',
     ).listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
-      if (f.path.endsWith('app_icons.dart')) continue;
+      // The two files that say what each glyph is.
+      if (f.path.endsWith('app_icons.dart') || f.path.endsWith('app_glyph.dart')) continue;
       final src = f.readAsStringSync();
       if (RegExp(
         r'Icons\.(chevron_(left|right)|arrow_(back|forward)|keyboard_arrow_(left|right)|navigate_(before|next))',

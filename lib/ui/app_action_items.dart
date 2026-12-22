@@ -239,6 +239,7 @@ class PendingActionBar extends StatelessWidget {
     return Pressable(
       onTap: onOpen,
       borderRadius: Radii.md,
+      wash: true,
       semanticLabel: '$title. פתיחת הפרטים',
       builder: (_, pressed) => Container(
         padding: const EdgeInsetsDirectional.fromSTEB(Space.sm, Space.sm, Space.xs, Space.sm),

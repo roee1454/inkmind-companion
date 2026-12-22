@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'motion/ink_focus.dart';
+import 'motion/ink_soft.dart' show inkFlows;
 
 /// Label above, bordered box, helper or error below. Shared by every input.
 class FieldFrame extends StatelessWidget {
@@ -44,6 +46,18 @@ class FieldFrame extends StatelessWidget {
         : c.borderStrong;
     final borderWidth = (focused && enabled) ? Strokes.thick : Strokes.thin;
     final below = error ?? helper;
+    // Where the ink moves it writes the focused border itself, over the resting one.
+    final written = inkFlows(context);
+    final box = Container(
+      height: height,
+      padding: padding,
+      decoration: BoxDecoration(
+        color: fill ?? (enabled ? c.bgSurface : c.bgSubtle),
+        borderRadius: Radii.circular(radius),
+        border: Border.all(color: written && focused && enabled && !hasError ? c.borderStrong : borderColor, width: written ? Strokes.thin : borderWidth),
+      ),
+      child: child,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,16 +73,17 @@ class FieldFrame extends StatelessWidget {
               ),
             ),
           ),
-        Container(
-          height: height,
-          padding: padding,
-          decoration: BoxDecoration(
-            color: fill ?? (enabled ? c.bgSurface : c.bgSubtle),
-            borderRadius: Radii.circular(radius),
-            border: Border.all(color: borderColor, width: borderWidth),
-          ),
-          child: child,
-        ),
+        if (written)
+          InkFocusRing(
+            focused: focused && enabled,
+            color: hasError ? c.borderDanger : c.borderFocus,
+            drips: !hasError,
+            radius: radius,
+            width: Strokes.thick,
+            child: box,
+          )
+        else
+          box,
         if (below != null)
           Padding(
             padding: const EdgeInsets.only(top: Space.xs),

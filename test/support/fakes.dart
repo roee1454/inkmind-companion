@@ -62,8 +62,14 @@ class FakeStudioRepository implements StudioRepository {
 
   bool completed;
 
+  /// Holds the answer back, as a slow server does.
+  Completer<void>? gate;
+
   @override
-  Future<bool> isOnboardingCompleted() async => completed;
+  Future<bool> isOnboardingCompleted() async {
+    await gate?.future;
+    return completed;
+  }
 }
 
 /// Scripted answers for setup and invites. Set a `*Error` to make that call fail; `gate` holds calls open.

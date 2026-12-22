@@ -4,8 +4,27 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/display_look.dart';
 import '../../theme/tactile_motion_config.dart';
+import 'ink_live.dart';
 import 'tactile_physics.dart';
+
+/// The indicator of a [ScrubbableNavWrapper] as a blot of ink that flows from item to item, in the looks where the ink
+/// itself moves ([InkLook.flows]). At rest it is the blot of an [InkBlotPainter] with the same numbers.
+class InkMark {
+  const InkMark({required this.color, required this.radius, this.rough = 1.2, this.seed = 5, this.fleck = false, this.dripWidth = 7});
+
+  final Color color;
+  final double radius;
+  final double rough;
+  final double seed;
+
+  /// The small drop beside the blot (see [InkBlotPainter.fleck]).
+  final bool fleck;
+
+  /// In the lively look a drip runs off the blot once it has arrived; 0 for none.
+  final double dripWidth;
+}
 
 /// A row of equal items (bottom bar, segmented control, tabs) that can be tapped, or pressed and scrubbed across.
 ///
@@ -36,6 +55,8 @@ class ScrubbableNavWrapper extends StatefulWidget {
     required this.indicator,
     required this.indicatorHeight,
     required this.builder,
+    this.mark,
+    this.flex,
     this.indicatorWidth,
     this.indicatorTop,
     this.padding = EdgeInsets.zero,
@@ -45,7 +66,7 @@ class ScrubbableNavWrapper extends StatefulWidget {
   final int itemCount;
 
   /// The item the indicator rests on. When the parent ignores a pick (a "More" item that opens a sheet), the indicator
-  /// goes back here.
+  /// goes back here. -1 when nothing is chosen: the indicator is not there until something is touched.
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
@@ -53,13 +74,20 @@ class ScrubbableNavWrapper extends StatefulWidget {
   final Widget indicator;
   final double indicatorHeight;
 
+  /// What takes the indicator's place where the ink itself moves; null keeps [indicator] in every look.
+  final InkMark? mark;
+
+  /// How wide the items are against each other, in reading order, when one needs more room than the rest; null when they
+  /// are all as wide. The items of [builder] need the same shares. Not for a [mark].
+  final List<double>? flex;
+
   /// Null: as wide as an item.
   final double? indicatorWidth;
 
   /// Distance from the top of the padded area; null centres it.
   final double? indicatorTop;
 
-  /// The space around the items; the items share the rest equally, in reading order (right to left in Hebrew).
+  /// The space around the items; the items share the rest, in reading order (right to left in Hebrew).
   final EdgeInsets padding;
 
   /// Off: the indicator keeps its height under the finger (a thin underline).
@@ -72,7 +100,7 @@ class ScrubbableNavWrapper extends StatefulWidget {
 }
 
 class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with TickerProviderStateMixin {
-  // Positions are in item widths along the row, from its left: slot s spans [s, s + 1].
+  // Positions are in items along the row, from its left: slot s spans [s, s + 1], however wide it is.
   late final _centre = SpringValue(this);
   // How far the indicator still lags behind the finger after a press; springs to 0, so it slides under the finger.
   late final _lag = SpringValue(this);
@@ -86,16 +114,113 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
   int? _pointer;
   Offset? _origin;
   double _finger = 0;
+  late int _rested = widget.selectedIndex;
   double _itemWidth = 0;
+
+  /// Where each slot starts, and where the last one ends, when they are not all as wide.
+  List<double>? _edges;
   double _halfWidth = 0.5;
   bool _placed = false;
   Timer? _settleCheck;
   Timer? _still;
 
+  // The ink of the indicator, where it moves by itself.
+  late final _ink = InkClock(this, _stepInk);
+  late final Listenable _inkMotion = Listenable.merge([_motion, _ink]);
+  late InkLook _look;
+  InkFlow? _flow;
+  final _drops = InkDrops(gravity: 1500);
+  InkRunner? _drip;
+  double? _feedIn;
+
+  @override
+  void initState() {
+    super.initState();
+    _motion.addListener(_wakeInk);
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     _config = TactileMotionConfig.of(context);
+    _look = DisplayScope.of(context).components;
+    if (!_flows) {
+      _flow = null;
+      _drops.clear();
+      _ink.stop();
+    }
+  }
+
+  bool get _flows => widget.mark != null && _look.flows && !_reduced;
+
+  void _wakeInk() {
+    if (_flow != null) _ink.wake();
+  }
+
+  double get _headAt => widget.padding.left + _pixels(_centre.value + _lag.value);
+
+  /// From items along the row to pixels, and back.
+  double _pixels(double units) {
+    final edges = _edges;
+    if (edges == null) return units * _itemWidth;
+    final slot = units.floor().clamp(0, widget.itemCount - 1);
+    return edges[slot] + (units - slot) * (edges[slot + 1] - edges[slot]);
+  }
+
+  double _units(double pixels) {
+    final edges = _edges;
+    if (edges == null) return pixels / _itemWidth;
+    var slot = 0;
+    while (slot < widget.itemCount - 1 && pixels >= edges[slot + 1]) {
+      slot++;
+    }
+    return slot + (pixels - edges[slot]) / (edges[slot + 1] - edges[slot]);
+  }
+
+  /// How wide the indicator is at rest here: as wide as the item, and in between two of them, in between.
+  double _restWidthAt(double units) {
+    final edges = _edges;
+    if (edges == null || widget.indicatorWidth != null) return _halfWidth * 2 * _itemWidth;
+    final at = (units - 0.5).clamp(0.0, widget.itemCount - 1.0), slot = math.min(at.floor(), widget.itemCount - 2);
+    double width(int s) => edges[s + 1] - edges[s];
+    return width(slot) + (width(slot + 1) - width(slot)) * (at - slot);
+  }
+
+  /// The blot for the size the indicator has now.
+  InkFlow _flowFor(InkMark mark) {
+    final size = Size(_halfWidth * 2 * _itemWidth, widget.indicatorHeight);
+    final sheds = _look == InkLook.lively;
+    final now = _flow;
+    if (now != null && now.size == size && now.sheds == sheds) return now;
+    _drip = sheds && mark.dripWidth > 0 ? InkRunner(x: 0, length: 9, width: mark.dripWidth, reach: 1.1, rest: 0) : null;
+    return _flow = InkFlow(size: size, radius: mark.radius, rough: mark.rough, seed: mark.seed, at: _headAt, sheds: sheds);
+  }
+
+  bool _stepInk(double dt) {
+    final flow = _flow;
+    if (flow == null) return false;
+    flow
+      ..head = _headAt
+      ..step(dt);
+    final drip = _drip, wait = _feedIn;
+    if (wait != null) {
+      _feedIn = wait - dt;
+      if (wait <= dt) {
+        _feedIn = null;
+        drip?.feed();
+      }
+    }
+    if (drip != null) {
+      final from = flow.size.height / 2 - 1;
+      drip.step(
+        dt,
+        (below, radius) => _drops.add(
+          InkFlight(flow.head, from + below, radius * 0.8, floor: (_) => from + 30, onLand: (d, y) => _drops.splat(d.x, y, d.radius)),
+        ),
+      );
+    }
+    _drops.step(dt);
+    return !(flow.still && _drops.still && _feedIn == null && (drip?.still ?? true) && !_centre.isAnimating && !_lag.isAnimating);
   }
 
   @override
@@ -108,6 +233,8 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
   void dispose() {
     _settleCheck?.cancel();
     _still?.cancel();
+    _motion.removeListener(_wakeInk);
+    _ink.dispose();
     _centre.dispose();
     _lag.dispose();
     _stretch.dispose();
@@ -122,13 +249,14 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
 
   int _indexAt(double units) => _slotOf((units.floor()).clamp(0, widget.itemCount - 1));
 
-  double _centreOf(int index) => _slotOf(index) + 0.5;
+  /// With nothing chosen the indicator stays, out of sight, on the item it was on.
+  double _centreOf(int index) => (index < 0 ? _centre.value.floor().clamp(0, widget.itemCount - 1) : _slotOf(index)) + 0.5;
 
   bool get _reduced => _config.navStretch == 0;
 
   /// The finger's place in item widths, with rubber-band resistance past the centres of the end items.
   double _fingerUnits(Offset local) {
-    final x = (local.dx - widget.padding.left) / _itemWidth;
+    final x = _units(local.dx - widget.padding.left);
     final lo = 0.5, hi = widget.itemCount - 0.5;
     double give(double over) => _config.rubberBand(over * _itemWidth, _config.navEdgeOverdrag) / _itemWidth;
     if (x > hi) return hi + give(x - hi);
@@ -153,6 +281,13 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
   }
 
   void _settle(int index, {double velocity = 0}) {
+    final flow = _flow;
+    if (flow != null) {
+      final to = widget.padding.left + _pixels(_centreOf(index));
+      if (_look == InkLook.lively && (index != _rested || (to - flow.head).abs() > 8)) _feedIn = 0.24;
+      flow.sendOff(to);
+    }
+    _rested = index;
     _current.value = index;
     _still?.cancel();
     _lift.springTo(1, _config.spring(stiffnessFactor: 1.6));
@@ -173,6 +308,9 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
     _origin = globalOrigin(context);
     _velocity.reset();
     _velocity.add(Offset.zero, e.timeStamp);
+    // A drop still hanging from the mark does not come along.
+    _feedIn = null;
+    _drip?.withdraw();
     final units = _finger = _fingerUnits(e.localPosition);
     _current.value = _indexAt(units);
     if (widget.lift) _lift.springTo(_config.navLift, _config.spring(stiffnessFactor: 2, minDampingRatio: 0.7));
@@ -236,6 +374,7 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
       if (itemWidth != _itemWidth || half != _halfWidth) {
         _itemWidth = itemWidth;
         _halfWidth = half;
+        _edges = _edgesIn(inner);
         if (_pointer == null) {
           _centre.stop();
           _lag.stop();
@@ -244,6 +383,11 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
           _lag.controller.value = 0;
         }
         _placed = true;
+      }
+      final mark = widget.mark;
+      if (mark != null && _flows) {
+        final flow = _flowFor(mark);
+        if (_pointer == null && !_centre.isAnimating && !_ink.running) flow.jump(_headAt);
       }
       return MouseRegion(
         cursor: SystemMouseCursors.click,
@@ -258,7 +402,23 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
           child: Stack(
             fit: StackFit.passthrough,
             children: [
-              AnimatedBuilder(animation: _motion, builder: (context, child) => _indicator(child!), child: widget.indicator),
+              if (mark != null && _flows)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(painter: InkFlowPainter(this, mark, _inkMotion)),
+                  ),
+                )
+              else
+                AnimatedBuilder(
+                  animation: _motion,
+                  builder: (context, child) => _indicator(child!),
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: _current,
+                    builder: (context, current, child) =>
+                        AnimatedOpacity(opacity: current < 0 ? 0 : 1, duration: const Duration(milliseconds: 150), child: child),
+                    child: widget.indicator,
+                  ),
+                ),
               Padding(
                 padding: widget.padding,
                 child: ValueListenableBuilder<int>(valueListenable: _current, builder: (context, current, _) => widget.builder(context, current)),
@@ -272,14 +432,23 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
     },
   );
 
+  List<double>? _edgesIn(double width) {
+    final flex = widget.flex;
+    if (flex == null) return null;
+    assert(flex.length == widget.itemCount && widget.mark == null);
+    final shares = _rtl ? flex.reversed : flex, whole = flex.fold(0.0, (sum, f) => sum + f);
+    var at = 0.0;
+    return [0, for (final share in shares) at += width * share / whole];
+  }
+
   Widget _indicator(Widget child) {
-    final restWidth = _halfWidth * 2 * _itemWidth;
+    final units = _centre.value + _lag.value, restWidth = _restWidthAt(units);
     // Held: stretched by the finger's speed. Let go: by its own speed on the way home.
     final stretch = _pointer != null
         ? _stretch.value
         : math.max(_stretch.value, (_centre.velocity.abs() * _itemWidth / _config.stretchVelocity).clamp(0.0, math.max(_config.navStretch, 0.0)));
     final width = restWidth * (1 + stretch);
-    final left = widget.padding.left + (_centre.value + _lag.value) * _itemWidth - width / 2;
+    final left = widget.padding.left + _pixels(units) - width / 2;
     final squash = math.pow(restWidth / width, 0.45).toDouble().clamp(0.75, 1.2);
     final lift = _lift.value;
     final body = SizedBox(
@@ -290,4 +459,50 @@ class _ScrubbableNavWrapperState extends State<ScrubbableNavWrapper> with Ticker
     if (top != null) return Positioned(left: left, width: width, top: widget.padding.top + top, height: widget.indicatorHeight, child: body);
     return Positioned(left: left, width: width, top: widget.padding.top, bottom: widget.padding.bottom, child: Center(child: body));
   }
+}
+
+/// Draws the flowing blot where the indicator is now, with what drips off it.
+class InkFlowPainter extends CustomPainter {
+  InkFlowPainter(this.state, this.mark, Listenable motion) : super(repaint: motion);
+
+  final _ScrubbableNavWrapperState state;
+  final InkMark mark;
+
+  /// The middle of the mark along the row.
+  @visibleForTesting
+  double get at => state._headAt;
+
+  /// How many drops are on their way down from it.
+  @visibleForTesting
+  int get dropping => state._drops.flights.length;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final flow = state._flow;
+    if (flow == null) return;
+    final w = state.widget, half = w.indicatorHeight / 2;
+    final top = w.indicatorTop;
+    final y = top != null ? w.padding.top + top + half : (w.padding.top + size.height - w.padding.bottom) / 2;
+    flow.head = state._headAt;
+    final lift = state._lift.value;
+    final fill = Paint()..color = mark.color;
+    canvas
+      ..save()
+      ..translate(flow.head, y)
+      ..scale(lift)
+      ..translate(-flow.head, 0);
+    final drip = state._drip;
+    if (drip != null && drip.current > 0.5) canvas.drawPath(drip.path(half - 1, at: flow.head, root: 5), fill);
+    canvas.drawPath(flow.path(0), fill);
+    if (mark.fleck) canvas.drawCircle(Offset(flow.head - flow.size.width / 2 - 3, half - 8), 1.8, fill);
+    canvas
+      ..restore()
+      ..save()
+      ..translate(0, y);
+    state._drops.paint(canvas, mark.color);
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(InkFlowPainter old) => old.state != state || old.mark.color != mark.color || old.mark.radius != mark.radius;
 }

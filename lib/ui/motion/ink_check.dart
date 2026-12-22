@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import '../app_glyph.dart';
+import '../app_icons.dart';
 import 'ink_spill.dart';
 import 'ink_squiggle.dart' show partOf;
 
@@ -11,6 +12,8 @@ import 'ink_squiggle.dart' show partOf;
 /// session closed): the paint splash lands, the ink blot spreads over it, the tick is written into the blot, and the
 /// ink starts to drip. Every stage settles on the app's spring, not on a straight line. When the device asks for less
 /// motion it fades in whole.
+///
+/// In the look without ink it is the glyph as it is, with nothing to play.
 ///
 /// It plays once when it first appears; give it a new [key] to play it again.
 class InkCheck extends StatefulWidget {
@@ -41,6 +44,7 @@ class _InkCheckState extends State<InkCheck> with SingleTickerProviderStateMixin
   @override
   Widget build(BuildContext context) {
     final color = widget.color ?? IconTheme.of(context).color ?? context.colors.iconPrimary;
+    if (!DisplayScope.of(context).components.hasInk) return AppGlyphIcon(AppIcons.check, size: widget.size, color: color);
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final painter = CustomPaint(
       size: Size.square(widget.size),

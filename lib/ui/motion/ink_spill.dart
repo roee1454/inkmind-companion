@@ -45,6 +45,20 @@ class InkBlob {
   /// Angle, reach (1 = on the radius), wobble speed and wobble phase of every point of the outline.
   final List<(double, double, double, double)> _points = [];
 
+  /// How far the outline is from the middle toward [angle], as a share of [radius].
+  double reachAt(double angle) {
+    final n = _points.length, turn = angle % (2 * math.pi);
+    for (var i = 0; i < n; i++) {
+      final a = _points[i], b = _points[(i + 1) % n];
+      final from = a.$1, to = b.$1 + (i == n - 1 ? 2 * math.pi : 0);
+      final at = turn < _points.first.$1 && i == n - 1 ? turn + 2 * math.pi : turn;
+      if (at < from || at > to) continue;
+      final u = (at - from) / (to - from);
+      return a.$2 + (b.$2 - a.$2) * u * u * (3 - 2 * u);
+    }
+    return 1;
+  }
+
   /// Points along the outline, [steps] to each of its curves, for fitting drips to it ([inkDripOffEdge]). Takes what
   /// [path] takes.
   List<Offset> outline({double scale = 1, double time = 0, double wobble = 0, Offset shift = Offset.zero, int steps = 5}) {
@@ -90,13 +104,18 @@ class InkBlob {
 /// The measures of a drip [length] long that ends in a drop [width] wide. A short drip has no neck; [thin] is how thin
 /// the neck of a long one gets (1 = as wide as the drop). The icons are drawn with the same numbers
 /// (tool/icons/shapes.js).
+///
+/// A drip that is about to let go is heavier at its end and thinner above it: [bulb] is how much fatter the drop is
+/// (1 = as drawn at rest), [pinch] how far the neck has closed, 0 at rest to 1, a thread about to snap.
 class InkDripSize {
-  InkDripSize(double length, double width, {double thin = 0.72}) {
+  InkDripSize(double length, double width, {double thin = 0.72, double bulb = 1, double pinch = 0}) {
     final half = width / 2;
-    drop = math.min(half, length * 0.45);
+    final rest = math.min(half, length * 0.45);
+    drop = math.min(half * bulb, length * 0.45);
     necked = ((length - 1.3 * width) / (1.7 * width)).clamp(0.0, 1.0);
-    neck = drop * (1 - (1 - thin) * necked);
-    start = neck + (half - neck) * 0.4;
+    final open = rest * (1 - (1 - thin) * necked);
+    start = open + (half - open) * 0.4;
+    neck = open + (width * 0.05 - open) * pinch;
   }
 
   /// The radius of the drop at the end.
@@ -175,7 +194,7 @@ Path inkDripPath(double x, double y, double top, double tip, InkDripSize size, I
 /// A drip of ink running [length] down from the point ([x], [y]) on the lower edge of a shape, ending in a drop
 /// [width] wide. The edge may slope ([slope], how much lower it gets per step to the right). The ink flows out of the
 /// edge in fillets [flow] drip widths wide; with [flow] 0 the drip just carries on from a line of its own width.
-/// The outline reaches [root] above the edge, into the shape.
+/// The outline reaches [root] above the edge, into the shape. [bulb] and [pinch]: see [InkDripSize].
 Path inkDrip(
   double x,
   double y,
@@ -184,14 +203,18 @@ Path inkDrip(
   double slope = 0,
   double flow = inkDripFlow,
   double root = 2,
+  double bulb = 1,
+  double pinch = 0,
 }) {
   if (length <= width * 0.08) return Path();
-  final size = InkDripSize(length, width);
+  final size = InkDripSize(length, width, bulb: bulb, pinch: pinch);
   final tip = y + length;
   final steep = math.sqrt(1 + slope * slope);
+  // A neck that is closing needs room between the fillets and the drop to narrow in.
+  final room = (size.start - size.neck) * 1.2 * math.min(1, pinch * 3);
   InkFillet? side(int s) => flow <= 0
       ? null
-      : inkFillet(width, tip - size.drop, flow, (round) {
+      : inkFillet(width, tip - size.drop - room, flow, (round) {
           // A ball of this radius, beside the drip, pushed up against the edge.
           final cx = x + s * (size.start + round);
           final cy = y + slope * (cx - x) + round * steep;
@@ -223,7 +246,16 @@ Path inkDripOffDisc(Offset centre, double radius, double x, double tip, double w
 /// A drip running down to the height [tip] from the lower edge of a shape whose outline is the closed line through
 /// [edge] (see [InkBlob.outline]), under [x]. The fillets are fitted to the outline as it is, so the drip stays joined
 /// to an edge that is rough or moving.
-Path inkDripOffEdge(List<Offset> edge, double x, double tip, double width, {double flow = inkDripFlow, double root = 12}) {
+Path inkDripOffEdge(
+  List<Offset> edge,
+  double x,
+  double tip,
+  double width, {
+  double flow = inkDripFlow,
+  double root = 12,
+  double bulb = 1,
+  double pinch = 0,
+}) {
   final n = edge.length;
   // The lowest place where the outline passes [x].
   double? under(double at) {
@@ -239,8 +271,9 @@ Path inkDripOffEdge(List<Offset> edge, double x, double tip, double width, {doub
 
   final y = under(x);
   if (y == null || tip - y <= width * 0.08) return Path();
-  final size = InkDripSize(tip - y, width);
-  InkFillet? side(int s) => inkFillet(width, tip - size.drop, flow, (round) {
+  final size = InkDripSize(tip - y, width, bulb: bulb, pinch: pinch);
+  final room = (size.start - size.neck) * 1.2 * math.min(1, pinch * 3);
+  InkFillet? side(int s) => inkFillet(width, tip - size.drop - room, flow, (round) {
     final cx = x + s * (size.start + round);
     // The stretch of outline a ball beside the drip can touch.
     final near = [

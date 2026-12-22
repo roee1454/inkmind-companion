@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_icons.dart';
+import 'motion/ink_soft.dart' show inkFlows;
+import 'motion/ink_toggles.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
 
@@ -32,19 +34,22 @@ class AppCheckbox extends StatelessWidget {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 120),
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                color: fill,
-                borderRadius: Radii.circular(Radii.xs),
-                border: border == null ? null : Border.all(color: border, width: Strokes.thick),
+            if (inkFlows(context))
+              InkCheckMark(value: value, enabled: enabled, tick: AppIcons.check)
+            else
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 120),
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  color: fill,
+                  borderRadius: Radii.circular(Radii.xs),
+                  border: border == null ? null : Border.all(color: border, width: Strokes.thick),
+                ),
+                child: value
+                    ? AppGlyphIcon(AppIcons.check, size: 18, color: enabled ? c.textOnPrimary : c.textDisabled)
+                    : null,
               ),
-              child: value
-                  ? AppGlyphIcon(AppIcons.check, size: 18, color: enabled ? c.textOnPrimary : c.textDisabled)
-                  : null,
-            ),
             if (label != null) ...[
               const SizedBox(width: Space.md),
               Flexible(
@@ -70,6 +75,7 @@ class AppRadio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (inkFlows(context)) return InkRadioMark(selected: selected);
     final c = context.colors;
     return AnimatedContainer(
       duration: const Duration(milliseconds: 120),
@@ -112,7 +118,7 @@ class AppSwitch extends StatelessWidget {
       onTap: enabled ? () => onChanged!(!value) : null,
       borderRadius: Radii.full,
       semanticLabel: semanticLabel,
-      builder: (_, _) => AnimatedContainer(
+      builder: (_, _) => inkFlows(context) ? InkSwitchMark(value: value, enabled: enabled) : AnimatedContainer(
         duration: const Duration(milliseconds: 160),
         width: 52,
         height: 32,

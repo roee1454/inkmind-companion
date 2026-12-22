@@ -66,6 +66,7 @@ class AppointmentCard extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.lg,
+      wash: true,
       semanticLabel: '$clientName, $time',
       builder: (_, pressed) => Container(
         padding: const EdgeInsets.all(Space.lg),
@@ -193,6 +194,7 @@ class EventBlock extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.md,
+      wash: true,
       semanticLabel: '$title $time',
       builder: (_, pressed) => Container(
         decoration: BoxDecoration(

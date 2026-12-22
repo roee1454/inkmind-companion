@@ -208,17 +208,17 @@ void main() {
     );
 
     testWidgets(
-      'one System section holds the monthly costs, permissions and theme',
+      'one System section holds the monthly costs, permissions and the display page',
       (tester) async {
         await pumpSettings(tester, FakeSettingsRepository());
-        await scrollTo(tester, find.text('ערכת נושא'));
+        await scrollTo(tester, find.text('תצוגה'));
         expect(find.text('מערכת'), findsOneWidget);
         expect(find.text('במכשיר הזה'), findsNothing);
         final system = find.ancestor(
           of: find.text('מערכת'),
           matching: find.byType(SettingsGroup),
         );
-        for (final t in ['עלויות חודשיות', 'הרשאות', 'ערכת נושא']) {
+        for (final t in ['עלויות חודשיות', 'הרשאות', 'תצוגה']) {
           expect(
             find.descendant(of: system, matching: find.text(t)),
             findsOneWidget,
@@ -239,7 +239,7 @@ void main() {
       },
     );
 
-    testWidgets('staff see permissions and theme but not the costs', (
+    testWidgets('staff see permissions and the display page but not the costs', (
       tester,
     ) async {
       await pumpSettings(
@@ -247,7 +247,7 @@ void main() {
         FakeSettingsRepository(),
         role: StaffRole.staff,
       );
-      await scrollTo(tester, find.text('ערכת נושא'));
+      await scrollTo(tester, find.text('תצוגה'));
       expect(find.text('מערכת'), findsOneWidget);
       expect(row('הרשאות'), findsOneWidget);
       expect(find.text('עלויות חודשיות'), findsNothing);
@@ -266,6 +266,7 @@ void main() {
       'יומן גוגל': SettingsPaths.calendar,
       'בוט לקוחות': SettingsPaths.customerBot,
       'מעקב לקוחות': SettingsPaths.tracking,
+      'תצוגה': SettingsPaths.display,
     };
     for (final e in targets.entries) {
       testWidgets(e.key, (tester) async {

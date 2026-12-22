@@ -7,6 +7,7 @@ import 'app_icons.dart';
 import 'brand/ink_curtain.dart';
 import 'motion/ink_check.dart';
 import 'motion/ink_island.dart';
+import 'motion/ink_soft.dart';
 import 'motion/ink_squiggle.dart';
 
 enum AppButtonStyle { primary, secondary, tertiary, inverse, danger }
@@ -52,45 +53,47 @@ class AppButton extends StatelessWidget {
       onTap: enabled ? onPressed : null,
       semanticLabel: label,
       builder: (context, pressed) {
-        final (Color bg, Color fg) = _colors(c, pressed, enabled);
+        // A filled button is soft where the ink moves: the dent under the finger shows the press, not a colour.
+        final soft = style != AppButtonStyle.tertiary && inkFlows(context);
+        final (Color bg, Color fg) = _colors(c, pressed && !soft, enabled);
         final border = style == AppButtonStyle.inverse
             ? Border.all(color: c.borderDefault, width: Strokes.thin)
             : null;
-        return Container(
-          height: medium ? Sizes.controlMd : Sizes.controlSm,
-          constraints: BoxConstraints(minWidth: expand ? double.infinity : 0),
-          padding: EdgeInsets.symmetric(
-            horizontal: medium ? Space.xl : Space.lg,
-          ),
-          decoration: BoxDecoration(
-            color: bg,
-            border: border,
-            borderRadius: Radii.circular(Radii.md),
-          ),
-          child: Row(
-            mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Loading keeps the label and puts the spinner before it, on the disabled look (as designed).
-              if (loading) ...[
-                InkSquiggle(width: 26, strokeWidth: 2, color: c.textLink, plateColor: c.textLink.withValues(alpha: 0.3)),
-                const SizedBox(width: Space.sm),
-              ] else if (done) ...[
-                InkCheck(size: Sizes.iconMd, color: fg),
-                const SizedBox(width: Space.sm),
-              ] else if (icon != null) ...[
-                AppGlyphIcon(icon!, size: Sizes.iconMd, color: fg),
-                const SizedBox(width: Space.sm),
-              ],
-              Flexible(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textStyle.copyWith(color: fg),
+        return InkSoft(
+          color: bg,
+          border: border,
+          radius: Radii.md,
+          enabled: enabled && soft,
+          drips: style == AppButtonStyle.primary || style == AppButtonStyle.secondary,
+          child: Container(
+            height: medium ? Sizes.controlMd : Sizes.controlSm,
+            constraints: BoxConstraints(minWidth: expand ? double.infinity : 0),
+            padding: EdgeInsets.symmetric(horizontal: medium ? Space.xl : Space.lg),
+            child: Row(
+              mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Loading keeps the label and puts the spinner before it, on the disabled look (as designed).
+                if (loading) ...[
+                  InkSquiggle(width: 26, strokeWidth: 2, color: c.textLink, plateColor: c.textLink.withValues(alpha: 0.3)),
+                  const SizedBox(width: Space.sm),
+                ] else if (done) ...[
+                  InkCheck(size: Sizes.iconMd, color: fg),
+                  const SizedBox(width: Space.sm),
+                ] else if (icon != null) ...[
+                  AppGlyphIcon(icon!, size: Sizes.iconMd, color: fg),
+                  const SizedBox(width: Space.sm),
+                ],
+                Flexible(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: textStyle.copyWith(color: fg),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },
@@ -195,7 +198,7 @@ class AppIconButton extends StatelessWidget {
 }
 
 /// The way back from a page one level down: a small island of ink with paint showing from under it, the size of an
-/// [AppIconButton]. Every page with a way back uses this one.
+/// [AppIconButton]. In the look without ink it is an [AppIconButton]. Every page with a way back uses this one.
 class AppBackButton extends StatelessWidget {
   const AppBackButton({super.key, required this.onPressed});
 
@@ -205,6 +208,7 @@ class AppBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!DisplayScope.of(context).components.hasInk) return AppIconButton(icon: AppIcons.back, onPressed: onPressed, semanticLabel: label);
     final curtain = inkCurtainColors(context);
     // With a mouse the label shows on hover; touch is left alone (no long-press tip), and screen readers already hear it.
     return Tooltip(

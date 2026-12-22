@@ -4,11 +4,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
 
-Widget _app(Widget child, {TextDirection dir = TextDirection.rtl, bool reduced = false}) => MaterialApp(
+Widget _app(Widget child, {TextDirection dir = TextDirection.rtl, bool reduced = false, InkLook look = InkLook.lively}) => MaterialApp(
   theme: AppTheme.light,
   home: MediaQuery(
     data: MediaQueryData(size: const Size(400, 800), disableAnimations: reduced),
-    child: Directionality(textDirection: dir, child: Scaffold(body: child)),
+    child: DisplayScope(
+      look: DisplayLook(components: look),
+      child: Directionality(textDirection: dir, child: Scaffold(body: child)),
+    ),
   ),
 );
 
@@ -159,7 +162,7 @@ void main() {
   });
 
   testWidgets('the progress bar fills its width from the side the text starts on', (tester) async {
-    Widget bar(TextDirection dir) => _app(const Center(child: SizedBox(width: 200, child: AppProgressBar(value: 0.5, thick: true))), dir: dir);
+    Widget bar(TextDirection dir) => _app(const Center(child: SizedBox(width: 200, child: AppProgressBar(value: 0.5, thick: true))), dir: dir, look: InkLook.regular);
     InkBarPainter ink() =>
         tester.widget<CustomPaint>(find.descendant(of: find.byType(AppProgressBar), matching: find.byType(CustomPaint))).painter! as InkBarPainter;
     await tester.pumpWidget(bar(TextDirection.rtl));

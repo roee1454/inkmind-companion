@@ -16,7 +16,69 @@ import '../motion/ink_spill.dart';
 }
 
 /// One drip of the curtain: where it hangs, how far and how wide.
-typedef _Drip = ({double x, double length, double width});
+typedef InkCurtainDrip = ({double x, double length, double width});
+
+/// The curtain's lower edge as it rests: what [InkCurtainEdge] draws and what the living curtain moves. Heights are
+/// from the top of the widget.
+abstract final class InkCurtainShape {
+  /// Where the edge rests, below the top of the widget.
+  static const rest = 22.0;
+
+  /// The height of a rough edge at [x]: two slow waves, the same on every device.
+  static double _wave(double x, double amp, double waves, double phase) {
+    final t = x / 390;
+    return amp * (0.62 * math.sin(t * waves * 2 + phase) + 0.38 * math.sin(t * waves * 5.3 + phase * 1.7));
+  }
+
+  static double inkAt(double x) => rest + _wave(x, 6, 2.3, 0.9);
+  static double splashAt(double x) => rest + 7 + _wave(x, 13, 1.4, 4.1);
+
+  /// Everything above [edge], up to [top].
+  static Path field(double width, double Function(double x) edge, {double top = -1}) {
+    final out = Path()
+      ..moveTo(0, top)
+      ..lineTo(0, edge(0));
+    for (var x = 6.0; x < width; x += 6) {
+      out.lineTo(x, edge(x));
+    }
+    return out
+      ..lineTo(width, edge(width))
+      ..lineTo(width, top)
+      ..close();
+  }
+
+  /// The long drips hang a fixed distance from the sides and the short ones next to them; a wide window gets more of
+  /// them between, kept short where the words are.
+  static List<InkCurtainDrip> drips(double width) {
+    final out = <InkCurtainDrip>[
+      (x: InkCurtainEdge._longLeft, length: 84, width: 16),
+      (x: 78, length: 34, width: 10),
+      (x: width - 92, length: 26, width: 9),
+      (x: width - InkCurtainEdge._longRight, length: 62, width: 13),
+    ];
+    const lengths = [58.0, 104.0, 30.0, 76.0, 40.0, 92.0];
+    const gaps = [96.0, 152.0, 118.0, 174.0, 104.0, 138.0];
+    var i = 0;
+    for (var x = 206.0; x < width - 190; x += gaps[i % gaps.length], i++) {
+      final overWords = (x - width / 2).abs() < 250;
+      final length = overWords ? 24.0 + (i % 3) * 5 : lengths[i % lengths.length];
+      out.add((x: x, length: length, width: 8 + length * 0.11));
+    }
+    return out;
+  }
+
+  /// The two short drips of paint: where, and how long.
+  static List<(double, double)> splashDrips(double width) => [
+    (InkCurtainEdge._longLeft + 26, 24),
+    (width - InkCurtainEdge._longRight - 30, 30),
+  ];
+
+  /// The drops that fell from the two long drips: where, how far below the edge's rest, how big.
+  static List<({double x, double below, double radius})> fallen(double width) => [
+    (x: InkCurtainEdge._longLeft, below: 97, radius: 3.6),
+    (x: width - InkCurtainEdge._longRight, below: 82, radius: 3),
+  ];
+}
 
 /// The lower edge of a field of ink, drawn over the top of what sits under it: a rough line with paint showing below
 /// it, drips, and two drops that already fell. The long drips hang near the sides, so a centred title that keeps
@@ -93,75 +155,32 @@ class _EdgePainter extends CustomPainter {
   /// 0 to 1: how far the drips have run.
   final double run;
 
-  /// Where the edge rests, below the top of the widget.
-  static const _rest = 22.0;
-
-  /// The height of a rough edge at [x]: two slow waves, the same on every device.
-  static double _wave(double x, double amp, double waves, double phase) {
-    final t = x / 390;
-    return amp * (0.62 * math.sin(t * waves * 2 + phase) + 0.38 * math.sin(t * waves * 5.3 + phase * 1.7));
-  }
-
-  double _inkAt(double x) => _rest + _wave(x, 6, 2.3, 0.9);
-  double _splashAt(double x) => _rest + 7 + _wave(x, 13, 1.4, 4.1);
-
-  Path _field(double width, double Function(double) edge) {
-    final out = Path()
-      ..moveTo(0, -1)
-      ..lineTo(0, edge(0));
-    for (var x = 6.0; x < width; x += 6) {
-      out.lineTo(x, edge(x));
-    }
-    return out
-      ..lineTo(width, edge(width))
-      ..lineTo(width, -1)
-      ..close();
-  }
-
-  /// The long drips hang a fixed distance from the sides and the short ones next to them; a wide window gets more of
-  /// them between, kept short where the words are.
-  List<_Drip> _drips(double width) {
-    final out = <_Drip>[
-      (x: InkCurtainEdge._longLeft, length: 84, width: 16),
-      (x: 78, length: 34, width: 10),
-      (x: width - 92, length: 26, width: 9),
-      (x: width - InkCurtainEdge._longRight, length: 62, width: 13),
-    ];
-    const lengths = [58.0, 104.0, 30.0, 76.0, 40.0, 92.0];
-    const gaps = [96.0, 152.0, 118.0, 174.0, 104.0, 138.0];
-    var i = 0;
-    for (var x = 206.0; x < width - 190; x += gaps[i % gaps.length], i++) {
-      final overWords = (x - width / 2).abs() < 250;
-      final length = overWords ? 24.0 + (i % 3) * 5 : lengths[i % lengths.length];
-      out.add((x: x, length: length, width: 8 + length * 0.11));
-    }
-    return out;
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final inkPaint = Paint()..color = ink;
     final splashPaint = Paint()..color = splash;
     final grown = 0.25 + 0.75 * run;
-    final drips = _drips(w);
+    double inkAt(double x) => InkCurtainShape.inkAt(x);
+    double splashAt(double x) => InkCurtainShape.splashAt(x);
 
-    canvas.drawPath(_field(w, _splashAt), splashPaint);
-    for (final (x, length) in [(drips.first.x + 26, 24.0), (drips[3].x - 30, 30.0)]) {
-      canvas.drawPath(inkDrip(x, _splashAt(x), length * grown, 10, root: 16), splashPaint);
+    canvas.drawPath(InkCurtainShape.field(w, splashAt), splashPaint);
+    for (final (x, length) in InkCurtainShape.splashDrips(w)) {
+      canvas.drawPath(inkDrip(x, splashAt(x), length * grown, 10, root: 16), splashPaint);
     }
-    canvas.drawPath(_field(w, _inkAt), inkPaint);
-    for (final d in drips) {
-      final slope = (_inkAt(d.x + 1) - _inkAt(d.x - 1)) / 2;
-      canvas.drawPath(inkDrip(d.x, _inkAt(d.x), d.length * grown, d.width, slope: slope, root: 16), inkPaint);
+    // A little way up under the ink above it: drawn at an odd scale, no line shows where the two meet.
+    canvas.drawPath(InkCurtainShape.field(w, inkAt, top: -4), inkPaint);
+    for (final d in InkCurtainShape.drips(w)) {
+      final slope = (inkAt(d.x + 1) - inkAt(d.x - 1)) / 2;
+      canvas.drawPath(inkDrip(d.x, inkAt(d.x), d.length * grown, d.width, slope: slope, root: 16), inkPaint);
     }
     // The drops that fell from the two long drips land once the drips have run.
     final landed = ((run - 0.6) / 0.4).clamp(0.0, 1.0);
     if (landed > 0) {
       final fallen = Paint()..color = ink.withValues(alpha: ink.a * landed);
-      canvas
-        ..drawCircle(Offset(drips.first.x, _inkAt(drips.first.x) + drips.first.length + 13), 3.6, fallen)
-        ..drawCircle(Offset(drips[3].x, _inkAt(drips[3].x) + drips[3].length + 20), 3, fallen);
+      for (final d in InkCurtainShape.fallen(w)) {
+        canvas.drawCircle(Offset(d.x, inkAt(d.x) + d.below), d.radius, fallen);
+      }
     }
   }
 

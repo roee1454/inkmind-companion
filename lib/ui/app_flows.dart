@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -126,7 +128,7 @@ class StageTimeline extends StatelessWidget {
 
 /// Three drops of ink: a quiet "working" marker for inline loading. Each in turn swells into a drip and lets a small
 /// drop fall (the drips hang below the widget's own height). They stand still with [animate] off or when the device
-/// asks for less motion.
+/// asks for less motion. In the look without ink they are three plain dots that take turns to fade.
 class AppDots extends StatefulWidget {
   const AppDots({super.key, this.size = 8, this.tone = ProgressTone.primary, this.animate = true});
 
@@ -145,8 +147,12 @@ class _AppDotsState extends State<AppDots> with SingleTickerProviderStateMixin {
   );
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Drops take longer than fading dots.
+    final round = Duration(milliseconds: DisplayScope.of(context).components.hasInk ? 1500 : 1000);
+    if (_anim.duration == round && _anim.isAnimating) return;
+    _anim.duration = round;
     if (widget.animate) _anim.repeat();
   }
 
@@ -169,6 +175,27 @@ class _AppDotsState extends State<AppDots> with SingleTickerProviderStateMixin {
     };
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    if (!DisplayScope.of(context).components.hasInk) {
+      return AnimatedBuilder(
+        animation: _anim,
+        builder: (_, _) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (var i = 0; i < 3; i++) ...[
+              if (i > 0) const SizedBox(width: Space.xs),
+              Opacity(
+                opacity: widget.animate && !reduced ? 0.3 + 0.7 * (math.sin(2 * math.pi * (_anim.value - i / 3)) + 1) / 2 : 1,
+                child: Container(
+                  width: widget.size,
+                  height: widget.size,
+                  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                ),
+              ),
+            ],
+          ],
+        ),
+      );
+    }
     return SizedBox(
       width: widget.size * 3 + Space.xs * 2,
       height: widget.size,

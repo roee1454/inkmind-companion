@@ -29,11 +29,28 @@ class SpringValue {
 
 /// The two kinds of haptic tick the app uses.
 abstract final class TactileHaptics {
+  static bool _silent = false;
+
   /// A step between items while scrubbing.
-  static void selection() => HapticFeedback.selectionClick();
+  static void selection() {
+    if (!_silent) HapticFeedback.selectionClick();
+  }
 
   /// A press that took effect, or something locking into place.
-  static void impact() => HapticFeedback.lightImpact();
+  static void impact() {
+    if (!_silent) HapticFeedback.lightImpact();
+  }
+
+  /// Runs [touch], a touch that no finger made (a live example plays itself), without the device answering it.
+  static void silently(VoidCallback touch) {
+    final was = _silent;
+    _silent = true;
+    try {
+      touch();
+    } finally {
+      _silent = was;
+    }
+  }
 }
 
 /// A finger's velocity, smoothed over the last moves, in logical pixels a second.

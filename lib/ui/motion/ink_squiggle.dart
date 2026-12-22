@@ -12,8 +12,10 @@ import 'ink_spill.dart';
 /// It writes itself from the start, then wipes away from the start, and again (1.6 s a round). The paint follows the
 /// ink a moment late. With [drawn] set it does not run: it shows that fraction of the line written (pull to refresh
 /// draws it by the distance pulled). When the device asks for less motion the whole line stays and only breathes.
+///
+/// In the look without ink it is a turning ring of about the same size.
 class InkSquiggle extends StatefulWidget {
-  const InkSquiggle({super.key, this.width = 40, this.color, this.plateColor, this.drawn, this.strokeWidth});
+  const InkSquiggle({super.key, this.width = 40, this.color, this.plateColor, this.drawn, this.strokeWidth, this.inked});
 
   final double width;
 
@@ -28,6 +30,9 @@ class InkSquiggle extends StatefulWidget {
 
   /// Ink width in logical pixels; scales with [width] when null.
   final double? strokeWidth;
+
+  /// Whether it is ink; by default as the shared components are. The loading screen has a look of its own.
+  final bool? inked;
 
   /// Width over height of the drawing.
   static const aspect = 40 / 24;
@@ -72,6 +77,17 @@ class _InkSquiggleState extends State<InkSquiggle> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final ink = widget.color ?? context.colors.textBrand;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (!(widget.inked ?? DisplayScope.of(context).components.hasInk)) {
+      return SizedBox.square(
+        dimension: widget.width * 0.75,
+        child: CircularProgressIndicator(
+          value: widget.drawn,
+          strokeWidth: widget.strokeWidth ?? 2.5,
+          color: ink,
+          semanticsLabel: '',
+        ),
+      );
+    }
     return SizedBox(
       width: widget.width,
       height: widget.width / InkSquiggle.aspect,
