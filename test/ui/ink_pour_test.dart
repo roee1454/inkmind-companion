@@ -1,7 +1,11 @@
+import 'dart:math' as math;
+import 'dart:typed_data';
+
 import 'package:companion/app/launch_loader.dart';
 import 'package:companion/features/auth/widgets/auth_scaffold.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,7 +21,7 @@ const _items = [
 
 Widget _host(Widget child, DisplayLook look, {ThemeData? theme}) => MaterialApp(
   theme: theme ?? AppTheme.light,
-  builder: (_, app) => DisplayScope(look: look, child: app!),
+  builder: (_, app) => RepaintBoundary(key: _screen, child: DisplayScope(look: look, child: app!)),
   home: Directionality(textDirection: TextDirection.rtl, child: child),
 );
 
@@ -39,6 +43,41 @@ void _size(WidgetTester tester, [Size size = _phone]) {
 Future<void> _wait(WidgetTester tester, int ms) async {
   for (var t = 0; t < ms; t += 16) {
     await tester.pump(const Duration(milliseconds: 16));
+  }
+}
+
+final _screen = GlobalKey();
+
+/// How much the foot of the screen changes with each frame, for [frames] frames.
+Future<List<double>> _changes(WidgetTester tester, int frames) async {
+  final changes = <double>[];
+  Uint8List? was;
+  for (var i = 0; i <= frames; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+    final layer = (_screen.currentContext!.findRenderObject()! as RenderRepaintBoundary).debugLayer! as OffsetLayer;
+    await tester.runAsync(() async {
+      final image = await layer.toImage(Rect.fromLTWH(0, _phone.height - 204, _phone.width, 204), pixelRatio: 0.5);
+      final now = (await image.toByteData())!.buffer.asUint8List();
+      image.dispose();
+      if (was case final was?) {
+        var sum = 0;
+        for (var k = 0; k < now.length; k += 4) {
+          sum += (now[k] - was[k]).abs();
+        }
+        changes.add(sum / (now.length / 4));
+      }
+      was = now;
+    });
+  }
+  return changes;
+}
+
+/// In a movement a frame changes about as much as the one before it or the one after it. One that changes far more than
+/// both is a jump.
+void _expectNoJump(List<double> changes) {
+  expect(changes.reduce(math.max), greaterThan(3), reason: 'something moves');
+  for (var i = 1; i < changes.length - 1; i++) {
+    expect(changes[i], lessThan(1.6 * math.max(changes[i - 1], changes[i + 1]) + 0.8), reason: 'frame $i of ${changes.map((c) => c.toStringAsFixed(1)).join(' ')}');
   }
 }
 
@@ -143,6 +182,13 @@ void main() {
       });
     }
 
+    testWidgets('turns into the navigation without a jump', (tester) async {
+      final s = await signIn(tester, _look(InkLook.lively));
+      s.signedIn.value = true;
+      expect(pour.currentState!.pour(), isTrue);
+      _expectNoJump(await _changes(tester, 160));
+    });
+
     testWidgets('the ink waits for a page that is still loading, but not for ever', (tester) async {
       for (final (wait, uncovered) in const [(640, 700), (9000, 1500)]) {
         var ready = false;
@@ -241,6 +287,14 @@ void main() {
         });
       }
     }
+
+    testWidgets('its pool turns into the navigation without a jump', (tester) async {
+      final video = ValueNotifier(true);
+      addTearDown(video.dispose);
+      final told = await launch(tester, _look(InkLook.lively), video: video);
+      _expectNoJump(await _changes(tester, 310));
+      expect(told, ['gone']);
+    });
 
     testWidgets('its drops go on falling until the app has loaded', (tester) async {
       final video = ValueNotifier(false);

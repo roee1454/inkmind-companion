@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'ink_live.dart';
+import 'ink_mesh.dart';
 import 'ink_spill.dart';
 
 /// The loading states in spilled ink: the placeholder shapes of a skeleton, the typing dots and the progress bar.
@@ -54,36 +56,38 @@ class InkSkeletonPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final box = Offset.zero & size;
-    final shape = Path();
-    if (circle) {
-      shape.addOval(box);
-    } else {
-      shape.addRRect(RRect.fromRectAndRadius(box, Radius.circular(math.min(radius, size.shortestSide / 2))));
-    }
+    final box = Offset.zero & size, corners = circle ? size.width / 2 : math.min(radius, size.shortestSide / 2);
     if (slip > 0.05) {
-      canvas.drawPath(
-        Path.combine(PathOperation.difference, shape.shift(Offset(slip, slip)), shape),
-        Paint()..color = splash,
-      );
+      final edge = _underside(box, corners);
+      drawInkRibbon(canvas, edge, [for (final p in edge) p + Offset(slip, slip)], splash);
     }
-    // The shape and its drips as one outline, so the pale ink is the same shade where they overlap.
-    var all = shape;
+    final fill = Paint()..color = ink;
+    circle ? canvas.drawOval(box, fill) : canvas.drawRRect(RRect.fromRectAndRadius(box, Radius.circular(corners)), fill);
+    // The drips only where the shape is not: the ink is pale, and twice of it would be darker.
     if (circle) {
       final r = size.width / 2, x = size.width * 0.38;
       final edge = r + math.sqrt(r * r - (x - r) * (x - r));
       final drip = inkDripOffDisc(Offset(r, r), r, x, edge + r * (0.2 + 0.3 * grown), math.max(3.5, r * 0.26));
-      all = Path.combine(PathOperation.union, all, drip);
-    } else {
-      final marks = dripsFor(size);
-      for (var i = 0; i < marks.length; i++) {
-        final (x, width, rest, more) = marks[i];
-        final run = i.isEven ? grown : 1 - grown;
-        final drip = inkDrip(x, size.height, rest + more * run, width, root: math.min(3, size.height / 2));
-        all = Path.combine(PathOperation.union, all, drip);
-      }
+      canvas.drawPath(Path.combine(PathOperation.difference, drip, Path()..addOval(box)), fill);
+      return;
     }
-    canvas.drawPath(all, Paint()..color = ink);
+    canvas
+      ..save()
+      ..clipRect(Rect.fromLTRB(0, size.height, size.width, size.height + 60));
+    for (final (i, (x, width, rest, more)) in dripsFor(size).indexed) {
+      final run = i.isEven ? grown : 1 - grown;
+      canvas.drawPath(inkDrip(x, size.height, rest + more * run, width, root: math.min(3, size.height / 2)), fill);
+    }
+    canvas.restore();
+  }
+
+  /// The edge of the shape that looks down and to the right, from its upper right corner round to its lower left one.
+  static List<Offset> _underside(Rect box, double corners) {
+    final inner = box.deflate(corners);
+    List<Offset> bend(Offset middle, double from, double to) => [
+      for (var i = 0; i <= 8; i++) middle + Offset.fromDirection(inkLerp(from, to, i / 8) * math.pi, corners),
+    ];
+    return [...bend(inner.topRight, -0.25, 0), ...bend(inner.bottomRight, 0, 0.5), ...bend(inner.bottomLeft, 0.5, 0.75)];
   }
 
   @override

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
+import '../motion/ink_mesh.dart';
 import '../motion/ink_spill.dart';
 
 /// The colours of the ink that hangs over the sign-in pages: the brand ink with the paint of the icons under it. In
@@ -33,19 +34,9 @@ abstract final class InkCurtainShape {
   static double inkAt(double x) => rest + _wave(x, 6, 2.3, 0.9);
   static double splashAt(double x) => rest + 7 + _wave(x, 13, 1.4, 4.1);
 
-  /// Everything above [edge], up to [top].
-  static Path field(double width, double Function(double x) edge, {double top = -1}) {
-    final out = Path()
-      ..moveTo(0, top)
-      ..lineTo(0, edge(0));
-    for (var x = 6.0; x < width; x += 6) {
-      out.lineTo(x, edge(x));
-    }
-    return out
-      ..lineTo(width, edge(width))
-      ..lineTo(width, top)
-      ..close();
-  }
+  /// Paints everything above [edge], up to [top].
+  static void paintField(Canvas canvas, double width, double Function(double x) edge, Color color, {double top = -1}) =>
+      drawInkField(canvas, color, left: 0, right: width, foot: top, edge: edge, step: 6);
 
   /// The long drips hang a fixed distance from the sides and the short ones next to them; a wide window gets more of
   /// them between, kept short where the words are.
@@ -164,12 +155,12 @@ class _EdgePainter extends CustomPainter {
     double inkAt(double x) => InkCurtainShape.inkAt(x);
     double splashAt(double x) => InkCurtainShape.splashAt(x);
 
-    canvas.drawPath(InkCurtainShape.field(w, splashAt), splashPaint);
+    InkCurtainShape.paintField(canvas, w, splashAt, splash);
     for (final (x, length) in InkCurtainShape.splashDrips(w)) {
       canvas.drawPath(inkDrip(x, splashAt(x), length * grown, 10, root: 16), splashPaint);
     }
     // A little way up under the ink above it: drawn at an odd scale, no line shows where the two meet.
-    canvas.drawPath(InkCurtainShape.field(w, inkAt, top: -4), inkPaint);
+    InkCurtainShape.paintField(canvas, w, inkAt, ink, top: -4);
     for (final d in InkCurtainShape.drips(w)) {
       final slope = (inkAt(d.x + 1) - inkAt(d.x - 1)) / 2;
       canvas.drawPath(inkDrip(d.x, inkAt(d.x), d.length * grown, d.width, slope: slope, root: 16), inkPaint);

@@ -89,7 +89,23 @@ class _AppLoadingPageState extends State<AppLoadingPage> {
   }
 
   @override
-  Widget build(BuildContext context) => SignInMotion(child: widget.title == null ? const AppLoader() : AppLoader(title: widget.title!));
+  Widget build(BuildContext context) => TickerMode(
+    enabled: !AppLoaderCover.of(context),
+    child: SignInMotion(child: widget.title == null ? const AppLoader() : AppLoader(title: widget.title!)),
+  );
+}
+
+/// Says that the loading screen of the opening covers everything in [child] until the app has loaded. A second one under
+/// it stands still then: the two would cost twice as much, and only one is seen.
+class AppLoaderCover extends InheritedWidget {
+  const AppLoaderCover({super.key, required this.covered, required super.child});
+
+  final bool covered;
+
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<AppLoaderCover>()?.covered ?? false;
+
+  @override
+  bool updateShouldNotify(AppLoaderCover old) => old.covered != covered;
 }
 
 class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMixin {

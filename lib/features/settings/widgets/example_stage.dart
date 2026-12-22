@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -10,8 +11,9 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/motion/tactile_physics.dart' show TactileHaptics;
 
 /// The examples of one group (four looks of the components) take turns: the chosen one ([first]) plays, then the others one
-/// by one, again and again while the group is on the screen. Never two at a time, so the eye can compare. One that is
-/// tapped plays at once ([ExampleGroupState.play]).
+/// by one, again and again while the group is on the screen. Never two at a time on the whole page, so the eye can
+/// compare: groups that are both on the screen take turns too. One that is tapped plays at once
+/// ([ExampleGroupState.play]). While the page is scrolled everything holds still, so the scroll has the device to itself.
 class ExampleGroup extends StatefulWidget {
   const ExampleGroup({super.key, required this.child, this.first});
 
@@ -31,15 +33,24 @@ class ExampleGroupState extends State<ExampleGroup> {
   /// How often it looks whether it is on the screen again, or whether there is something to play.
   static const _again = Duration(seconds: 1);
 
+  /// How often it looks whether another group is done; sooner than that one goes on.
+  static const _soon = Duration(milliseconds: 200);
+
+  /// The group that plays, and the ones that wait for it, the longest waiting first.
+  static ExampleGroupState? _busy;
+  static final _waiting = <ExampleGroupState>[];
+
   final _stages = <_ExampleStageState>[];
   final _playing = ValueNotifier<Object?>(null);
   Object? _last;
   Timer? _next;
   bool _shown = true;
+  ValueListenable<bool>? _scrolling;
 
   @override
   void initState() {
     super.initState();
+    _playing.addListener(_mark);
     _next = Timer(_first, _turn);
   }
 
@@ -49,17 +60,34 @@ class ExampleGroupState extends State<ExampleGroup> {
     // Off while another page or a full-size preview covers this one.
     _shown = TickerMode.valuesOf(context).enabled && (ModalRoute.isCurrentOf(context) ?? true);
     if (!_shown) SchedulerBinding.instance.addPostFrameCallback((_) => _stop());
+    _scrolling = Scrollable.maybeOf(context)?.position.isScrollingNotifier;
   }
 
   @override
   void dispose() {
+    if (_busy == this) _busy = null;
+    _waiting.remove(this);
     _next?.cancel();
     _playing.dispose();
     super.dispose();
   }
 
+  /// The id of the example that plays now.
+  @visibleForTesting
+  Object? get playing => _playing.value;
+
+  void _mark() {
+    if (_playing.value != null) {
+      _busy = this;
+    } else if (_busy == this) {
+      _busy = null;
+    }
+  }
+
   /// Plays the example with this id now, whatever else is playing.
   void play(Object id) {
+    if (_busy != this) _busy?._yield();
+    _waiting.remove(this);
     _next?.cancel();
     _last = id;
     if (_playing.value == id) _playing.value = null;
@@ -67,11 +95,15 @@ class ExampleGroupState extends State<ExampleGroup> {
   }
 
   void _stop() {
-    if (!mounted || _shown || _playing.value == null) return;
+    if (!mounted || _shown) return;
+    _waiting.remove(this);
+    if (_playing.value == null) return;
     _playing.value = null;
     _next?.cancel();
     _next = Timer(_again, _turn);
   }
+
+  void _yield() => _done(_playing.value!);
 
   void _done(Object id) {
     if (_playing.value != id) return;
@@ -82,16 +114,28 @@ class ExampleGroupState extends State<ExampleGroup> {
 
   void _turn() {
     if (!mounted) return;
-    if (_shown && _onScreen && _stages.isNotEmpty) {
-      // Before the first turn: one before the first.
-      final first = _last == null;
-      final from = _stages.indexWhere((s) => s.widget.id == (first ? widget.first : _last)) + (first ? _stages.length - 1 : 0);
-      for (var k = 1; k <= _stages.length; k++) {
-        final stage = _stages[(from + k) % _stages.length];
-        if (!stage.widget.quiet) return play(stage.widget.id);
-      }
+    final id = _shown && _onScreen ? _following : null;
+    if (id == null) {
+      _waiting.remove(this);
+      _next = Timer(_again, _turn);
+      return;
     }
-    _next = Timer(_again, _turn);
+    if (!_waiting.contains(this)) _waiting.add(this);
+    if (_busy != null && !_busy!._onScreen) _busy!._yield();
+    if (_busy == null && _waiting.first == this && !(_scrolling?.value ?? false)) return play(id);
+    _next = Timer(_soon, _turn);
+  }
+
+  /// Which example is next; null when none here plays by itself.
+  Object? get _following {
+    // Before the first turn: one before the first.
+    final first = _last == null;
+    final from = _stages.indexWhere((s) => s.widget.id == (first ? widget.first : _last)) + (first ? _stages.length - 1 : 0);
+    for (var k = 1; k <= _stages.length; k++) {
+      final stage = _stages[(from + k) % _stages.length];
+      if (!stage.widget.quiet) return stage.widget.id;
+    }
+    return null;
   }
 
   /// At least half of it, or half a screen of it, can be seen.
@@ -232,6 +276,10 @@ class _ExampleStageState extends State<ExampleStage> with SingleTickerProviderSt
   }
 
   void _tick(Duration now) {
+    if (_group._scrolling?.value ?? false) {
+      _was = now;
+      return;
+    }
     _time += math.min((now - _was).inMicroseconds / Duration.microsecondsPerSecond, 0.1);
     _was = now;
     final stage = _stage.currentContext?.findRenderObject();
@@ -266,7 +314,7 @@ class _ExampleStageState extends State<ExampleStage> with SingleTickerProviderSt
   Widget build(BuildContext context) {
     final scale = math.min(1.0, widget.width / widget.minWidth);
     final size = Size(widget.width / scale, widget.height);
-    return SizedBox(
+    final stage = SizedBox(
       width: widget.width,
       height: size.height * scale,
       child: ClipRect(
@@ -309,6 +357,14 @@ class _ExampleStageState extends State<ExampleStage> with SingleTickerProviderSt
             ),
           ),
         ),
+      ),
+    );
+    // Painted by itself: what plays does not have the others painted again.
+    return RepaintBoundary(
+      child: ValueListenableBuilder(
+        valueListenable: _group._scrolling ?? const AlwaysStoppedAnimation(false),
+        builder: (_, scrolling, child) => TickerMode(enabled: !scrolling, child: child!),
+        child: stage,
       ),
     );
   }

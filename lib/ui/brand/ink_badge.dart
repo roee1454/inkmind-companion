@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../motion/ink_live.dart';
+import '../motion/ink_mesh.dart';
 import '../motion/ink_spill.dart';
 
 /// The studio's round badge the way the opening video leaves it: cut out of a big blot of ink, with a splash of paint
@@ -153,11 +154,10 @@ class _BlotPainter extends CustomPainter {
     final splashPaint = Paint()..color = splash;
     final a = time * 2 * math.pi / round;
     final shift = Offset(math.cos(a), math.sin(a)) * (drift * life);
-    canvas
-      ..drawPath(_splash.path(time: time, wobble: breath * life, shift: shift), splashPaint)
-      ..drawPath(_blot.path(time: time, wobble: breath * 0.45 * life), inkPaint);
+    drawInkStar(canvas, Offset(_splash.cx, _splash.cy) + shift, _splash.outline(time: time, wobble: breath * life, shift: shift), splash);
     // The drips are fitted to the blot's edge as it is in this frame, so they stay joined to it while it breathes.
     final edge = _blot.outline(time: time, wobble: breath * 0.45 * life);
+    drawInkStar(canvas, Offset(_blot.cx, _blot.cy), edge, ink);
     for (final (i, (x, tip, width, seconds, start)) in _dripMarks.indexed) {
       final living = drips?[i];
       if (living != null) {

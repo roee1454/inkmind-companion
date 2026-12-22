@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import 'ink_live.dart';
+import 'ink_mesh.dart';
 
 /// Lets an [InkToastCard] be told to leave.
 class InkToastController {
@@ -159,22 +160,27 @@ class _ToastPainter extends CustomPainter {
       final still = left == null && s > _InkToastCardState._come && low.still;
       // Sideways it hardly passes its place, so it does not run over the edges of the screen.
       final wide = p > 1 ? 1 + (p - 1) * 0.3 : p;
-      final body = still
-          ? (Path()..addRRect(card))
-          : inkPolygon([
-            for (final (q, _) in inkBoxOutline(Offset.zero & size, radius))
-              () {
-                final angle = math.atan2((q.dy - c.dy) / size.height, (q.dx - c.dx) / size.width);
-                final from = Offset(c.dx, c.dy - 4) + Offset.fromDirection(angle, 15);
-                final at = Offset(inkLerp(from.dx, q.dx, wide), inkLerp(from.dy, q.dy, p));
-                return at.dy > c.dy ? at + Offset(0, low.at(q.dx) * inkSmooth(inkSegment(q.dy, c.dy, c.dy + 24))) : at;
-              }(),
-          ]);
       final lifted = left == null ? inkSegment(p, 0.7, 1) : 0.0;
       if (lifted > 0) {
-        canvas.drawPath(body.shift(shadow.offset), shadow.toPaint()..color = shadow.color.withValues(alpha: shadow.color.a * lifted));
+        final under = Rect.fromCenter(center: c + shadow.offset, width: size.width * math.min(wide, 1), height: size.height * math.min(p, 1));
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(under, Radius.circular(radius)),
+          shadow.toPaint()..color = shadow.color.withValues(alpha: shadow.color.a * lifted),
+        );
       }
-      canvas.drawPath(body, fill);
+      if (still) {
+        canvas.drawRRect(card, fill);
+      } else {
+        drawInkShape(canvas, [
+          for (final (q, _) in inkBoxOutline(Offset.zero & size, radius))
+            () {
+              final angle = math.atan2((q.dy - c.dy) / size.height, (q.dx - c.dx) / size.width);
+              final from = Offset(c.dx, c.dy - 4) + Offset.fromDirection(angle, 15);
+              final at = Offset(inkLerp(from.dx, q.dx, wide), inkLerp(from.dy, q.dy, p));
+              return at.dy > c.dy ? at + Offset(0, low.at(q.dx) * inkSmooth(inkSegment(q.dy, c.dy, c.dy + 24))) : at;
+            }(),
+        ], color);
+      }
       final drip = state._drip;
       if (drip != null && left == null && drip.current > 0.5) {
         canvas.drawPath(drip.path(size.height + low.at(drip.x) - 1, root: 5), fill);
