@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:companion/features/onboarding/data/setup_repository.dart';
 import 'package:companion/features/onboarding/state/setup_state.dart';
+import 'package:companion/app/display_look.dart';
 import 'package:companion/core/auth/passkeys/passkey_service.dart';
 import 'package:companion/core/auth/session.dart';
 import 'package:companion/core/errors/app_error.dart';
@@ -783,6 +784,11 @@ Future<SettingsHarness> pumpSettings(
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
+        builder: (context, child) => ValueListenableBuilder(
+          valueListenable: container.read(displayLookProvider),
+          builder: (context, look, app) => DisplayScope(look: look, child: app!),
+          child: child,
+        ),
       ),
     ),
   );

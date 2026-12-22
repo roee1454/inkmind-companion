@@ -12,6 +12,7 @@ class BrandPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final inked = DisplayScope.of(context).signIn.hasInk;
     return Container(
       width: width,
       color: c.bgInverse,
@@ -21,8 +22,8 @@ class BrandPanel extends StatelessWidget {
         children: [
           // The ink drips below the logo's own box: the words start under the longest drip.
           Padding(
-            padding: const EdgeInsets.only(bottom: 280 * LogoMark.spillBelow),
-            child: LogoMark(height: 280, color: c.textOnPrimary),
+            padding: EdgeInsets.only(bottom: inked ? 280 * LogoMark.spillBelow : 0),
+            child: LogoMark(height: 280, color: c.textOnPrimary, inked: inked),
           ),
           Text('כל הסטודיו במקום אחד', style: AppText.titleLarge.copyWith(color: c.textOnPrimary)),
           Opacity(

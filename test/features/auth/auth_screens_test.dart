@@ -9,7 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:companion/core/auth/passkeys/passkey_service.dart';
 import 'package:companion/features/auth/state/last_member.dart';
 import 'package:companion/features/auth/widgets/auth_scaffold.dart';
-import 'package:companion/ui/ui.dart' show AppBanner, InkCurtainEdge;
+import 'package:companion/ui/ui.dart' show AppBanner;
 
 import 'package:companion/features/onboarding/data/onboarding_models.dart';
 
@@ -94,7 +94,7 @@ void main() {
     testWidgets('the words and the buttons sit at the bottom of the page, under the ink', (tester) async {
       final app = TestApp();
       await app.pump(tester);
-      final edge = tester.getTopLeft(find.byType(InkCurtainEdge)).dy;
+      final edge = tester.getBottomLeft(find.byKey(AuthScaffold.ink)).dy;
       final page = tester.getSize(find.byType(AuthScaffold)).height;
       expect(edge, greaterThan(page / 2));
       expect(tester.getTopLeft(find.text('כניסה לסטודיו')).dy, greaterThan(edge));
@@ -104,7 +104,7 @@ void main() {
     testWidgets('a wide window is the same page, with the form in a narrow column under the ink', (tester) async {
       final app = TestApp();
       await app.pump(tester, size: const Size(1440, 900));
-      expect(find.byType(InkCurtainEdge), findsOneWidget);
+      expect(find.byKey(AuthScaffold.ink), findsOneWidget);
       expect(find.text('כניסה לסטודיו'), findsOneWidget);
       expect(tester.getSize(googleButton('התחברות עם Google')).width, lessThanOrEqualTo(380));
     });
@@ -189,7 +189,7 @@ void main() {
       final accounts = FakeAccountRepository()..verifyError = AppError.network;
       await open(tester, accounts: accounts);
       expect(button('נסו שוב'), findsOneWidget);
-      expect(find.byType(InkCurtainEdge), findsOneWidget);
+      expect(find.byKey(AuthScaffold.ink), findsOneWidget);
     });
   });
 

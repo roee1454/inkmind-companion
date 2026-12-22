@@ -6,9 +6,12 @@ import '../theme/app_theme.dart';
 import 'app_button.dart';
 import 'app_icons.dart';
 import 'app_usage.dart' show DataColors, UsageTone;
+import 'motion/ink_bar.dart';
 import 'motion/ink_check.dart';
 import 'motion/ink_loading.dart';
+import 'motion/ink_soft.dart' show inkFlows;
 import 'motion/ink_squiggle.dart';
+import 'motion/ink_toast.dart';
 import 'motion/tactile_toast_wrapper.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
@@ -100,6 +103,7 @@ class _ToastView extends StatefulWidget {
 
 class _ToastViewState extends State<_ToastView> {
   final _motion = TactileToastController();
+  final _ink = InkToastController();
   Timer? _timer;
   bool _leaving = false;
 
@@ -120,7 +124,13 @@ class _ToastViewState extends State<_ToastView> {
     if (_leaving || !mounted) return;
     _leaving = true;
     _timer?.cancel();
-    _motion.dismiss();
+    if (!_ink.leave()) _motion.dismiss();
+  }
+
+  void _gone() {
+    _leaving = true;
+    _timer?.cancel();
+    widget.onGone();
   }
 
   // A finger on the toast holds it; letting go (when it springs back) starts the clock again.
@@ -133,6 +143,7 @@ class _ToastViewState extends State<_ToastView> {
   Widget build(BuildContext context) {
     final c = widget.colors;
     final top = MediaQuery.paddingOf(context).top;
+    final flows = inkFlows(context);
     return Positioned(
       top: top + Space.sm,
       left: Space.lg,
@@ -144,22 +155,15 @@ class _ToastViewState extends State<_ToastView> {
           child: TactileToastWrapper(
             controller: _motion,
             onHoldChanged: _hold,
-            onDismissed: () {
-              _leaving = true;
-              _timer?.cancel();
-              widget.onGone();
-            },
+            dropsIn: !flows,
+            onDismissed: _gone,
             child: Material(
               type: MaterialType.transparency,
               child: Semantics(
                 liveRegion: true,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: c.actionPrimary,
-                    borderRadius: Radii.circular(Radii.md),
-                    boxShadow: [BoxShadow(color: const Color(0xFF0A1F4D).withValues(alpha: 0.28), offset: const Offset(0, 6), blurRadius: 18)],
-                  ),
+                child: ToastCard(
+                  controller: _ink,
+                  onGone: _gone,
                   child: Row(
                     children: [
                       if (widget.done)
@@ -197,6 +201,31 @@ class _ToastViewState extends State<_ToastView> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The surface of a toast, for the content of one: a plain filled box, or a drop that spreads into one where the ink
+/// moves ([InkToastCard]).
+class ToastCard extends StatelessWidget {
+  const ToastCard({super.key, required this.child, this.controller, this.onGone, this.above});
+
+  final Widget child;
+  final InkToastController? controller;
+  final VoidCallback? onGone;
+  final double? above;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final shadow = BoxShadow(color: const Color(0xFF0A1F4D).withValues(alpha: 0.28), offset: const Offset(0, 6), blurRadius: 18);
+    final content = Padding(padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14), child: child);
+    if (inkFlows(context)) {
+      return InkToastCard(color: c.actionPrimary, radius: Radii.md, shadow: shadow, controller: controller, onGone: onGone, above: above, child: content);
+    }
+    return DecoratedBox(
+      decoration: BoxDecoration(color: c.actionPrimary, borderRadius: Radii.circular(Radii.md), boxShadow: [shadow]),
+      child: content,
     );
   }
 }
@@ -297,7 +326,7 @@ class AppEmptyState extends StatelessWidget {
 /// Placeholder while content loads, in spilled ink: the shape filled with pale ink, a sliver of paint slipping out
 /// from under it and drips under it growing as it breathes (2.4 s a breath). Every skeleton on screen breathes
 /// together, because they all read the same wall clock. When the device asks for less motion nothing moves: the shape
-/// only fades a little.
+/// only fades a little. In the look without ink it is a grey shape that pulses.
 class AppSkeleton extends StatefulWidget {
   const AppSkeleton({super.key, this.width, required this.height, this.radius = 7, this.circle = false});
 
@@ -345,6 +374,20 @@ class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final c = context.colors;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    if (!DisplayScope.of(context).components.hasInk) {
+      return AnimatedBuilder(
+        animation: _anim,
+        builder: (_, _) => Container(
+          width: widget.width,
+          height: widget.height,
+          decoration: BoxDecoration(
+            color: Color.lerp(c.bgSubtle, c.borderDefault, Curves.easeInOut.transform(1 - (2 * _anim.value - 1).abs())),
+            shape: widget.circle ? BoxShape.circle : BoxShape.rectangle,
+            borderRadius: widget.circle ? null : Radii.circular(widget.radius),
+          ),
+        ),
+      );
+    }
     return SizedBox(
       width: widget.width,
       height: widget.height,
@@ -405,7 +448,8 @@ class ListRowSkeleton extends StatelessWidget {
 /// colours of a budget that is about to run out or has (the same as [UsageMeter]'s).
 enum ProgressTone { primary, accent, neutral, onPrimary, warning, danger }
 
-/// How far along something is, as ink running down a track: wet at its head, dripping where it has passed.
+/// How far along something is, as ink running down a track: wet at its head, dripping where it has passed. In the look
+/// without ink it is a plain bar.
 class AppProgressBar extends StatelessWidget {
   const AppProgressBar({super.key, required this.value, this.thick = false, this.tone = ProgressTone.primary});
 
@@ -426,18 +470,38 @@ class AppProgressBar extends StatelessWidget {
       ProgressTone.danger => DataColors.usage(context, UsageTone.over),
     };
     final h = thick ? 8.0 : 4.0;
+    final track = tone == ProgressTone.onPrimary ? c.textOnPrimary.withValues(alpha: 0.25) : c.borderDefault;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    if (!DisplayScope.of(context).components.hasInk) {
+      return ClipRRect(
+        borderRadius: Radii.circular(h / 2),
+        child: SizedBox(
+          height: h,
+          child: Stack(
+            children: [
+              Positioned.fill(child: ColoredBox(color: track)),
+              Positioned.fill(
+                child: FractionallySizedBox(
+                  alignment: AlignmentDirectional.centerStart,
+                  widthFactor: value.clamp(0, 1),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(color: color, borderRadius: Radii.circular(h / 2)),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     // The drips hang below the bar's own height, over whatever is under it.
     return SizedBox(
       width: double.infinity,
       height: h,
-      child: CustomPaint(
-        painter: InkBarPainter(
-          value: value,
-          color: color,
-          track: tone == ProgressTone.onPrimary ? c.textOnPrimary.withValues(alpha: 0.25) : c.borderDefault,
-          rtl: Directionality.of(context) == TextDirection.rtl,
-        ),
-      ),
+      // Red ink never drips, so a bar in the danger colour stays as it is.
+      child: inkFlows(context) && tone != ProgressTone.danger
+          ? InkLiveBar(value: value, color: color, track: track, rtl: rtl)
+          : CustomPaint(painter: InkBarPainter(value: value, color: color, track: track, rtl: rtl)),
     );
   }
 }
@@ -477,18 +541,21 @@ class AppStepper extends StatelessWidget {
   }
 }
 
-/// The width of the [InkSquiggle] a spinner draws, and its ink width.
+/// The width of the [InkSquiggle] a spinner draws and its ink width, and the same of the ring it is without ink.
 enum SpinnerSize {
-  small(32, 2.2),
-  medium(48, 2.8),
-  large(64, 3.4);
+  small(32, 2.2, ring: 24, ringStroke: 3),
+  medium(48, 2.8, ring: 40, ringStroke: 4),
+  large(64, 3.4, ring: 56, ringStroke: 5);
 
-  const SpinnerSize(this.dimension, this.stroke);
+  const SpinnerSize(this.dimension, this.stroke, {required this.ring, required this.ringStroke});
   final double dimension;
   final double stroke;
+  final double ring;
+  final double ringStroke;
 }
 
-/// Waiting for something: the hand-drawn squiggle in place of a spinning ring, everywhere in the app.
+/// Waiting for something: the hand-drawn squiggle in place of a spinning ring, everywhere in the app. In the look
+/// without ink it is the ring.
 class AppSpinner extends StatelessWidget {
   const AppSpinner({super.key, this.size = SpinnerSize.small, this.tone = ProgressTone.primary});
 
@@ -506,6 +573,12 @@ class AppSpinner extends StatelessWidget {
       ProgressTone.warning => DataColors.usage(context, UsageTone.warn),
       ProgressTone.danger => DataColors.usage(context, UsageTone.over),
     };
+    if (!DisplayScope.of(context).components.hasInk) {
+      return SizedBox.square(
+        dimension: size.ring,
+        child: CircularProgressIndicator(strokeWidth: size.ringStroke, color: color, backgroundColor: c.borderDefault, semanticsLabel: 'טוען'),
+      );
+    }
     return Semantics(
       label: 'טוען',
       child: InkSquiggle(

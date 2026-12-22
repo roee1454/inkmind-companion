@@ -9,10 +9,12 @@ import '../features/auth/state/last_member.dart';
 import '../features/shell/widgets/desktop_frame.dart';
 import '../theme/app_theme.dart';
 import 'app_router.dart';
+import 'display_look.dart';
 import 'live_sync.dart';
 import 'launch_loader.dart';
 import 'opening_animation.dart';
 import 'push_bridge.dart';
+import 'sign_in_pour.dart';
 import 'theme_mode.dart';
 
 class InkmindApp extends ConsumerWidget {
@@ -39,10 +41,16 @@ class InkmindApp extends ConsumerWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         routerConfig: ref.watch(routerProvider),
-        builder: (context, child) => OpeningAnimation(
-          child: LaunchLoader(
-            child: PushBridge(
-              child: DesktopFrame(child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => ValueListenableBuilder<DisplayLook>(
+          valueListenable: ref.watch(displayLookProvider),
+          builder: (context, look, app) => DisplayScope(look: look, child: app!),
+          child: OpeningAnimation(
+            child: LaunchLoader(
+              child: SignInPour(
+                child: PushBridge(
+                  child: DesktopFrame(child: child ?? const SizedBox.shrink()),
+                ),
+              ),
             ),
           ),
         ),

@@ -19,8 +19,8 @@ import '../destinations.dart';
 import 'command_palette.dart';
 import 'modal_scrim.dart';
 
-/// The computer's frame around every signed-in page: the side navigation, an island of ink floating on the page's own
-/// colour, stays put and pages open beside it.
+/// The computer's frame around every signed-in page: the side navigation, a white column or an
+/// island beside the page, stays put and pages open beside it.
 ///
 /// It wraps the root navigator, so a page that covers the whole phone screen (a conversation, a settings page) opens in
 /// the content area here, and the navigation never disappears. Under [Breakpoints.desktop], on the sign-in pages and
@@ -131,7 +131,7 @@ class _Frame extends ConsumerWidget {
             ],
           ),
           // A dialog dims the whole window: its own barrier covers the page, this covers the navigation beside it.
-          const PositionedDirectional(start: 0, top: 0, bottom: 0, width: SideNavigation.defaultWidth, child: ModalScrimLayer()),
+          PositionedDirectional(start: 0, top: 0, bottom: 0, width: SideNavigation.widthOf(context), child: const ModalScrimLayer()),
         ],
       ),
     );

@@ -63,6 +63,7 @@ class ProjectCard extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.lg,
+      wash: true,
       semanticLabel:
           '${p.title}, ${stageLabel(p.stage)}${balance == null ? '' : ', $balance'}${waiting == null ? '' : ', סשן ממתין לסגירה'}'
           '${questionWaiting && !p.closed ? ', שאלה מחכה לתשובה' : ''}',
@@ -359,6 +360,7 @@ class ApptTile extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.lg,
+      wash: true,
       semanticLabel: '${apptLabel(appt)}, ${whenText(appt.start)}',
       builder: (_, pressed) => Container(
         padding: const EdgeInsets.all(Space.lg),
@@ -419,6 +421,7 @@ class OptionTile extends StatelessWidget {
       child: Pressable(
         onTap: onTap,
         borderRadius: Radii.md,
+        wash: true,
         semanticLabel: title,
         builder: (_, pressed) => Container(
           constraints: const BoxConstraints(minHeight: 56),

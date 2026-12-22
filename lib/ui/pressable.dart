@@ -2,6 +2,9 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'motion/ink_soft.dart' show inkFlows;
+import 'motion/ink_wash.dart';
+import 'motion/press_touch.dart';
 import 'motion/tactile_physics.dart';
 import 'motion/tactile_spring_wrapper.dart';
 
@@ -34,6 +37,7 @@ class Pressable extends StatefulWidget {
     this.isButton = true,
     this.motion = PressMotion.spring,
     this.hoverTint = true,
+    this.wash = false,
   });
 
   final Widget Function(BuildContext context, bool pressed) builder;
@@ -47,6 +51,10 @@ class Pressable extends StatefulWidget {
   /// draw their own hover state turn it off.
   final bool hoverTint;
 
+  /// A card: where the ink itself moves, a press spreads thinned ink inside it from the finger ([InkWash]) instead of
+  /// the pressed colour.
+  final bool wash;
+
   @override
   State<Pressable> createState() => _PressableState();
 }
@@ -55,6 +63,7 @@ class _PressableState extends State<Pressable> {
   bool _pressed = false;
   bool _focused = false;
   bool _hovered = false;
+  final _touch = PressTouch();
 
   bool get _enabled => widget.onTap != null;
 
@@ -62,19 +71,40 @@ class _PressableState extends State<Pressable> {
     if (_pressed != v) setState(() => _pressed = v);
   }
 
+  @override
+  void dispose() {
+    _touch.dispose();
+    super.dispose();
+  }
+
+  void _tapDown(TapDownDetails details) {
+    _set(true);
+    _touch.down(details.localPosition);
+  }
+
+  void _tapCancel() {
+    _set(false);
+    _touch.up(cancelled: true);
+  }
+
   void _tapUp(TapUpDetails details) {
     _set(false);
+    _touch.up();
     final box = context.findRenderObject();
     if (box is! RenderBox) return;
     final margin = TactileMotionConfig.of(context).pressCancelMargin;
     if (!(Offset.zero & box.size).inflate(margin).contains(details.localPosition)) return;
     if (widget.motion != PressMotion.none) TactileHaptics.impact();
+    PressTouch.tapped(details.globalPosition);
     widget.onTap?.call();
   }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final washes = widget.wash && inkFlows(context);
+    Widget body = widget.builder(context, _pressed && !washes);
+    if (washes) body = InkWash(radius: widget.borderRadius, child: body);
     Widget content = DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
@@ -82,7 +112,7 @@ class _PressableState extends State<Pressable> {
         color: _hovered && widget.hoverTint && _enabled ? c.textPrimary.withValues(alpha: 0.05) : null,
         border: _focused ? Border.all(color: c.borderFocus, width: Strokes.thick) : null,
       ),
-      child: widget.builder(context, _pressed),
+      child: PressTouchScope(touch: _touch, child: body),
     );
     if (widget.motion != PressMotion.none) {
       content = TactileSpringWrapper(enabled: _enabled, follow: widget.motion == PressMotion.spring, child: content);
@@ -111,9 +141,9 @@ class _PressableState extends State<Pressable> {
                 // winning the arena does, and [_tapUp] ignores a release far outside the target.
                 () => TapGestureRecognizer(preAcceptSlopTolerance: null, postAcceptSlopTolerance: null, debugOwner: this),
                 (r) => r
-                  ..onTapDown = ((_) => _set(true))
+                  ..onTapDown = _tapDown
                   ..onTapUp = _tapUp
-                  ..onTapCancel = (() => _set(false)),
+                  ..onTapCancel = _tapCancel,
               ),
           },
           child: content,

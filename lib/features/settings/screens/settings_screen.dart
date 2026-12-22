@@ -17,6 +17,7 @@ import '../../onboarding/widgets/setup_card.dart';
 import '../../team/logic/team_format.dart' show initialsOf, roleLabel;
 import '../../team/state/team_state.dart' show myAvatarUrlProvider;
 import '../logic/customer_bot_format.dart' show botLevelLabel;
+import '../logic/display_words.dart' show displaySummary;
 import '../settings_paths.dart';
 import '../widgets/settings_workspace.dart';
 import '../state/settings_state.dart';
@@ -206,7 +207,14 @@ class SettingsScreen extends ConsumerWidget {
                   selected: isOpen(SettingsPaths.permissions),
                   onTap: () => openSettingsPage(context, SettingsPaths.permissions),
                 ),
-                const _ThemeModeRow(),
+                SettingsNavRow(
+                  icon: AppIcons.eye,
+                  title: 'תצוגה',
+                  subtitle: 'מראה, תנועה ומצב לילה',
+                  status: SettingsStateText(displaySummary(DisplayScope.of(context))),
+                  selected: isOpen(SettingsPaths.display),
+                  onTap: () => openSettingsPage(context, SettingsPaths.display),
+                ),
               ],
             ),
             ],
@@ -292,41 +300,6 @@ class _Account extends StatelessWidget {
                     style: AppText.bodySmall.copyWith(color: c.textTertiary),
                   ),
               ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-const _modeOptions = [ThemeMode.system, ThemeMode.light, ThemeMode.dark];
-
-/// System, light or dark. Saved on this device and applied at once.
-class _ThemeModeRow extends ConsumerWidget {
-  const _ThemeModeRow();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final notifier = ref.watch(themeModeProvider);
-    return Padding(
-      padding: const EdgeInsets.all(Space.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.md,
-        children: [
-          Text(
-            'ערכת נושא',
-            style: AppText.labelLarge.copyWith(
-              color: context.colors.textPrimary,
-            ),
-          ),
-          ValueListenableBuilder<ThemeMode>(
-            valueListenable: notifier,
-            builder: (context, mode, _) => AppSegmentedControl(
-              options: const ['לפי המכשיר', 'יום', 'לילה'],
-              selectedIndex: _modeOptions.indexOf(mode),
-              onChanged: (i) => notifier.value = _modeOptions[i],
             ),
           ),
         ],

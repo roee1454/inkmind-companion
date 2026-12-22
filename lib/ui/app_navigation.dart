@@ -5,10 +5,10 @@ import 'app_avatar.dart';
 import 'app_badge.dart';
 import 'brand/logo_mark.dart';
 import 'app_glyph.dart';
-import 'app_bottom_nav.dart' show AppBottomNav;
-import 'brand/ink_curtain.dart';
 import 'motion/ink_island.dart';
+import 'motion/ink_live.dart';
 import 'motion/ink_nav_glyph.dart';
+import 'motion/ink_wet_island.dart';
 import 'pressable.dart';
 
 class NavLinkData {
@@ -134,8 +134,9 @@ class SideNavItemData {
   final int? count;
 }
 
-/// Desktop side navigation: brand, items, profile at the bottom, on an island of ink floating beside the page (the
-/// computer's form of [AppBottomNav]). The chosen row stands on a light blot.
+/// Desktop side navigation: brand, items, profile at the bottom. The computer's form of [AppBottomNav], and white like it
+/// in both looks: a plain column at the window's edge, or an island beside the page whose lower edge is wet with ink,
+/// where the chosen row stands on a blot.
 class SideNavigation extends StatelessWidget {
   const SideNavigation({
     super.key,
@@ -146,14 +147,16 @@ class SideNavigation extends StatelessWidget {
     this.profileRole,
     this.profileInitials,
     this.profileImage,
-    this.width = defaultWidth,
   });
 
-  /// The island with the page showing around it.
-  static const double defaultWidth = 264;
+  /// The island with the page showing around it, and the plain column.
+  static const double islandWidth = 264;
+  static const double plainWidth = 240;
 
   /// The page shows this much around the island.
   static const double margin = 16;
+
+  static double widthOf(BuildContext context) => DisplayScope.of(context).navigation == NavLook.ink ? islandWidth : plainWidth;
 
   final List<SideNavItemData> items;
   final int index;
@@ -162,66 +165,128 @@ class SideNavigation extends StatelessWidget {
   final String? profileRole;
   final String? profileInitials;
   final ImageProvider? profileImage;
-  final double width;
 
   @override
   Widget build(BuildContext context) {
-    final curtain = inkCurtainColors(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
-    return SizedBox(
-      width: width,
-      child: Padding(
-        // More room under the island: its drip hangs there.
-        padding: const EdgeInsets.fromLTRB(margin, margin, margin, margin + Space.sm),
-        child: CustomPaint(
-          painter: InkIslandPainter(ink: curtain.ink, splash: curtain.splash, dripAt: rtl ? 0.72 : 0.28, dripLength: 14, dripWidth: 7, floats: true),
-          child: Padding(
-            padding: const EdgeInsets.all(Space.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
+    final c = context.colors;
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Padding(
+          padding: EdgeInsets.all(Space.md),
+          child: Align(alignment: AlignmentDirectional.centerStart, child: BrandLockup(markHeight: 32)),
+        ),
+        const SizedBox(height: Space.sm),
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(height: Space.xs),
+          SideNavItem(data: items[i], selected: i == index, onTap: () => onChanged(i), index: i, selectedIndex: index),
+        ],
+        const Spacer(),
+        if (profileName != null) ...[
+          Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: c.borderDefault),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.sm, Space.md, Space.sm, Space.sm),
+            child: Row(
               children: [
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.md),
-                  child: Align(alignment: AlignmentDirectional.centerStart, child: BrandLockup(markHeight: 32, color: AppBottomNav.onInk)),
-                ),
-                const SizedBox(height: Space.sm),
-                for (var i = 0; i < items.length; i++) ...[
-                  if (i > 0) const SizedBox(height: Space.xs),
-                  SideNavItem(data: items[i], selected: i == index, onTap: () => onChanged(i), index: i, selectedIndex: index),
-                ],
-                const Spacer(),
-                if (profileName != null) ...[
-                  Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: AppBottomNav.onInkQuiet.withValues(alpha: 0.24)),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(Space.sm, Space.md, Space.sm, Space.sm),
-                    child: Row(
-                      children: [
-                        AppAvatar(initials: profileInitials, image: profileImage),
-                        const SizedBox(width: Space.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(profileName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: AppBottomNav.onInk, height: 1.25)),
-                              if (profileRole != null)
-                                Text(profileRole!, style: AppText.caption.copyWith(color: AppBottomNav.onInkQuiet)),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
+                AppAvatar(initials: profileInitials, image: profileImage),
+                const SizedBox(width: Space.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(profileName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.25)),
+                      if (profileRole != null) Text(profileRole!, style: AppText.caption.copyWith(color: c.textSecondary)),
+                    ],
                   ),
-                ],
+                ),
               ],
             ),
           ),
+        ],
+      ],
+    );
+    if (DisplayScope.of(context).navigation == NavLook.plain) {
+      return Container(
+        width: plainWidth,
+        padding: const EdgeInsets.all(Space.md),
+        decoration: BoxDecoration(
+          color: c.bgSurface,
+          border: BorderDirectional(end: BorderSide(color: c.borderDefault)),
+        ),
+        child: content,
+      );
+    }
+    return SizedBox(
+      width: islandWidth,
+      child: Padding(
+        // More room under the island: its drips hang there.
+        padding: const EdgeInsets.fromLTRB(margin, margin, margin, margin + Space.md),
+        child: _SideIsland(
+          index: index,
+          // The profile stands clear of the wet edge.
+          child: Padding(padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, Space.lg), child: content),
         ),
       ),
     );
   }
 }
 
-/// One row of the side navigation, standing on its ink: light when it is not chosen, on a light blot when it is.
+/// The white island of the side navigation; its wet edge answers when another row is chosen.
+class _SideIsland extends StatefulWidget {
+  const _SideIsland({required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<_SideIsland> createState() => _SideIslandState();
+}
+
+class _SideIslandState extends State<_SideIsland> with SingleTickerProviderStateMixin {
+  late final _clock = InkClock(this, (dt) => _island?.step(dt) ?? false);
+  InkWetIsland? _island;
+
+  @override
+  void didUpdateWidget(_SideIsland old) {
+    super.didUpdateWidget(old);
+    final island = _island, look = DisplayScope.of(context).components;
+    if (old.index == widget.index || island == null || !look.flows || MediaQuery.disableAnimationsOf(context)) return;
+    island.knock(from: island.size.width * 0.75, to: island.size.width * 0.3, look: look);
+    _clock.wake();
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final size = box.biggest;
+        if (_island?.size != size) {
+          _island = InkWetIsland(size: size, wet: 7, drips: const [(at: 0.3, length: 17, width: 8), (at: 0.76, length: 10, width: 6)]);
+        }
+        return CustomPaint(
+          painter: InkWetIslandPainter(
+            _island!,
+            surface: c.bgSurface,
+            ink: c.textBrand,
+            splash: AppGlyphIcon.splashFor(c.textBrand),
+            repaint: _clock,
+          ),
+          child: widget.child,
+        );
+      },
+    );
+  }
+}
+
+/// One row of the side navigation. The chosen one stands on a blot of ink on the island, on a tinted ground in the plain
+/// column.
 class SideNavItem extends StatefulWidget {
   const SideNavItem({super.key, required this.data, required this.selected, required this.onTap, this.index, this.selectedIndex});
 
@@ -242,9 +307,11 @@ class _SideNavItemState extends State<SideNavItem> {
 
   @override
   Widget build(BuildContext context) {
+    final c = context.colors;
     final selected = widget.selected;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final lit = !selected && _hover;
+    final island = DisplayScope.of(context).navigation == NavLook.ink;
+    final onMark = island ? c.textOnPrimary : c.textBrand;
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
@@ -253,21 +320,13 @@ class _SideNavItemState extends State<SideNavItem> {
         borderRadius: Radii.lg,
         semanticLabel: widget.data.label,
         hoverTint: false,
-        // The chosen row stands on a blot of light ink, which soaks in when the row is picked.
-        builder: (_, pressed) => TweenAnimationBuilder<double>(
-          tween: Tween(end: selected ? 1 : 0),
-          duration: reduced ? Duration.zero : InkNavGlyph.duration,
-          curve: Curves.easeOutCubic,
-          builder: (context, shown, row) => CustomPaint(
-            painter: InkBlotPainter(color: AppBottomNav.blotColor, radius: 20, seed: 3.0 + (widget.index ?? 0), fleck: false, shown: shown),
-            child: row,
-          ),
-          child: Container(
+        builder: (_, pressed) {
+          final row = Container(
             height: Sizes.controlMd,
             padding: const EdgeInsets.symmetric(horizontal: Space.md),
             decoration: BoxDecoration(
-              color: lit || (!selected && pressed) ? AppBottomNav.onInk.withValues(alpha: 0.1) : Colors.transparent,
-              borderRadius: Radii.circular(Radii.lg),
+              color: selected ? (island ? null : c.bgAccentSubtle) : (_hover || pressed ? c.bgSubtle : null),
+              borderRadius: Radii.circular(island ? Radii.lg : Radii.md),
             ),
             child: Row(
               children: [
@@ -276,22 +335,32 @@ class _SideNavItemState extends State<SideNavItem> {
                   index: widget.index ?? (selected ? 0 : 1),
                   selectedIndex: widget.selectedIndex ?? 0,
                   axis: Axis.vertical,
-                  color: selected ? AppBottomNav.onBlot : AppBottomNav.onInk,
+                  color: selected ? onMark : (island ? c.textBrand : c.iconSecondary),
                 ),
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Text(
                     widget.data.label,
-                    style: (selected ? AppText.labelLarge : AppText.bodyMedium).copyWith(
-                      color: selected ? AppBottomNav.onBlot : AppBottomNav.onInkQuiet,
-                    ),
+                    style: (selected ? AppText.labelLarge : AppText.bodyMedium).copyWith(color: selected ? onMark : c.textSecondary),
                   ),
                 ),
                 if (widget.data.count != null) CountBadge(widget.data.count!),
               ],
             ),
-          ),
-        ),
+          );
+          if (!island) return row;
+          // The chosen row stands on a blot of ink, which soaks in when the row is picked.
+          return TweenAnimationBuilder<double>(
+            tween: Tween(end: selected ? 1 : 0),
+            duration: reduced ? Duration.zero : InkNavGlyph.duration,
+            curve: Curves.easeOutCubic,
+            builder: (context, shown, row) => CustomPaint(
+              painter: InkBlotPainter(color: c.textBrand, radius: 20, seed: 3.0 + (widget.index ?? 0), fleck: false, shown: shown),
+              child: row,
+            ),
+            child: row,
+          );
+        },
       ),
     );
   }

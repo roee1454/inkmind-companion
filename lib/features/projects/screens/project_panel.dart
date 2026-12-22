@@ -348,6 +348,7 @@ class _CustomerTile extends StatelessWidget {
     return Pressable(
       onTap: () => context.push('${Paths.customers}/${detail.customerId}'),
       borderRadius: Radii.lg,
+      wash: true,
       semanticLabel: 'כרטיס לקוח: $name',
       builder: (_, pressed) => Container(
         padding: const EdgeInsets.all(Space.lg),

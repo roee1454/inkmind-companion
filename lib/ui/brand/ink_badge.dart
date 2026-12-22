@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../motion/ink_live.dart';
 import '../motion/ink_spill.dart';
 
 /// The studio's round badge the way the opening video leaves it: cut out of a big blot of ink, with a splash of paint
@@ -21,6 +22,7 @@ class InkBadge extends StatelessWidget {
     required this.ground,
     this.time = 0,
     this.life = 0,
+    this.drips,
   });
 
   /// Screen pixels per unit of the video's frame.
@@ -30,6 +32,27 @@ class InkBadge extends StatelessWidget {
   final Color ground;
   final double time;
   final double life;
+
+  /// The drips when they live on their own ([livingDrips]); null for the round they run by [time].
+  final List<InkRunner>? drips;
+
+  /// Drips that let real drops go, in the video's frame, one for each drip of the badge. At rest they are where the
+  /// video leaves them.
+  static List<InkRunner> livingDrips({required bool lively}) => [
+    for (final (i, (x, tip, width, _, _)) in _dripMarks.indexed)
+      InkRunner(
+        x: x,
+        length: tip - dripBase(i),
+        width: width,
+        every: (lively ? const [2.9, 3.6, 2.5, 3.3, 4.4] : const [5.2, 6.2, 4.6, 6.8, 7.4])[i],
+        wait: (lively ? const [0.9, 1.7, 0.1, 1.2, 2.3] : const [0.7, 2.4, 0.1, 1.5, 3.1])[i],
+        reach: i == _shortest ? 6 : 0.55,
+        seed: i + 2,
+      ),
+  ];
+
+  /// The height in the frame that the lengths of [livingDrips] are measured from.
+  static double dripBase(int i) => i == _shortest ? 1072 : _dripFrom;
 
   /// The badge's box in the video's frame (the SVG's viewBox) and its centre there.
   static const box = Size(580, 610);
@@ -53,7 +76,7 @@ class InkBadge extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(
-              child: CustomPaint(painter: _BlotPainter(scale: scale, ink: ink, splash: splash, time: time, life: life)),
+              child: CustomPaint(painter: _BlotPainter(scale: scale, ink: ink, splash: splash, time: time, life: life, drips: drips)),
             ),
             RepaintBoundary(
               child: SvgPicture.asset(
@@ -85,6 +108,9 @@ const _dripMarks = [
   (522.0, 1080.0, 19.0, 3.8, 0.25),
 ];
 
+/// This one ends above the line the others are measured from.
+const _shortest = 4;
+
 /// Spatters round the blot: x, y, radius. Every second one is paint, the rest ink.
 const _dots = [
   (690.0, 640.0, 9.0),
@@ -100,13 +126,14 @@ const _dots = [
 ];
 
 class _BlotPainter extends CustomPainter {
-  _BlotPainter({required this.scale, required this.ink, required this.splash, required this.time, required this.life});
+  _BlotPainter({required this.scale, required this.ink, required this.splash, required this.time, required this.life, this.drips});
 
   final double scale;
   final Color ink;
   final Color splash;
   final double time;
   final double life;
+  final List<InkRunner>? drips;
 
   /// How far the splash drifts from its place, how much the edges breathe, how long a round of the drift takes, and
   /// how far a drop falls before it is gone (frame units).
@@ -131,7 +158,15 @@ class _BlotPainter extends CustomPainter {
       ..drawPath(_blot.path(time: time, wobble: breath * 0.45 * life), inkPaint);
     // The drips are fitted to the blot's edge as it is in this frame, so they stay joined to it while it breathes.
     final edge = _blot.outline(time: time, wobble: breath * 0.45 * life);
-    for (final (x, tip, width, seconds, start) in _dripMarks) {
+    for (final (i, (x, tip, width, seconds, start)) in _dripMarks.indexed) {
+      final living = drips?[i];
+      if (living != null) {
+        canvas.drawPath(
+          inkDripOffEdge(edge, x, InkBadge.dripBase(i) + living.current, width, bulb: living.bulb, pinch: living.pinch),
+          inkPaint,
+        );
+        continue;
+      }
       final (grown, drop) = inkDripCycle((time / seconds + start) % 1);
       final length = tip - _dripFrom;
       canvas.drawPath(inkDripOffEdge(edge, x, _dripFrom + length * (1 + (grown - 1) * life), width), inkPaint);
@@ -149,5 +184,5 @@ class _BlotPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_BlotPainter old) =>
-      old.time != time || old.life != life || old.scale != scale || old.ink != ink || old.splash != splash;
+      drips != null || old.time != time || old.life != life || old.scale != scale || old.ink != ink || old.splash != splash;
 }

@@ -93,6 +93,7 @@ class _MoreRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final tile = DisplayScope.of(context).icons == IconLook.regular;
     return Pressable(
       onTap: () => Navigator.of(context, rootNavigator: true).pop(destination),
       semanticLabel: destination.label,
@@ -102,11 +103,24 @@ class _MoreRow extends StatelessWidget {
         color: pressed ? c.bgSubtle : Colors.transparent,
         child: Row(
           children: [
-            // The icon stands on the row itself, in ink with its splash of paint, as on the navigation bar.
-            SizedBox(
+            // The icon stands on the row itself, in ink with its splash of paint, as on the navigation bar; without ink it
+            // has a tile of its own.
+            Container(
               width: 36,
               height: 36,
-              child: Center(child: AppGlyphIcon(destination.icon, size: 22, color: selected ? c.textBrand : c.iconPrimary)),
+              alignment: Alignment.center,
+              decoration: tile
+                  ? BoxDecoration(color: selected ? c.bgAccentSubtle : c.bgSubtle, borderRadius: Radii.circular(Radii.md))
+                  : null,
+              child: AppGlyphIcon(
+                destination.icon,
+                size: tile ? 20 : 22,
+                color: selected
+                    ? c.textBrand
+                    : tile
+                    ? c.iconSecondary
+                    : c.iconPrimary,
+              ),
             ),
             const SizedBox(width: Space.md),
             Expanded(

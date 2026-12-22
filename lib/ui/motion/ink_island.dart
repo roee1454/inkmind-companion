@@ -7,6 +7,20 @@ import 'ink_spill.dart';
 /// The outline of an island of ink: a rounded box pulled by hand, so its edge wanders by up to [rough] either way.
 /// [seed] gives two islands of one size different edges.
 Path inkIslandPath(Rect box, double radius, {double rough = 1.2, double seed = 0, double step = 12}) {
+  final edge = inkIslandCorners(box, radius, rough: rough, seed: seed, step: step);
+  // A smooth closed line through the middles of the sides.
+  final path = Path();
+  for (var i = 0; i < edge.length; i++) {
+    final before = edge[(i - 1 + edge.length) % edge.length], at = edge[i], after = edge[(i + 1) % edge.length];
+    final from = (before + at) / 2, to = (at + after) / 2;
+    if (i == 0) path.moveTo(from.dx, from.dy);
+    path.quadraticBezierTo(at.dx, at.dy, to.dx, to.dy);
+  }
+  return path..close();
+}
+
+/// The points [inkIslandPath] draws its line by.
+List<Offset> inkIslandCorners(Rect box, double radius, {double rough = 1.2, double seed = 0, double step = 12}) {
   final r = math.min(radius, box.shortestSide / 2);
   // Each point of the outline with the way out of the shape there.
   final pts = <(Offset, Offset)>[];
@@ -35,19 +49,10 @@ Path inkIslandPath(Rect box, double radius, {double rough = 1.2, double seed = 0
   line(Offset(box.left, box.bottom - r), Offset(box.left, box.top + r), const Offset(-1, 0));
   corner(Offset(box.left + r, box.top + r), math.pi);
 
-  final edge = [
+  return [
     for (var i = 0; i < pts.length; i++)
       pts[i].$1 + pts[i].$2 * (rough * (0.62 * math.sin(i * 2.4 + seed) + 0.38 * math.sin(i * 5.3 + seed * 1.7))),
   ];
-  // A smooth closed line through the middles of the sides.
-  final path = Path();
-  for (var i = 0; i < edge.length; i++) {
-    final before = edge[(i - 1 + edge.length) % edge.length], at = edge[i], after = edge[(i + 1) % edge.length];
-    final from = (before + at) / 2, to = (at + after) / 2;
-    if (i == 0) path.moveTo(from.dx, from.dy);
-    path.quadraticBezierTo(at.dx, at.dy, to.dx, to.dy);
-  }
-  return path..close();
 }
 
 /// An island of ink filling its box: the floating navigation, the way back of a page. Paint shows from under it at

@@ -31,6 +31,7 @@ class TactileToastWrapper extends StatefulWidget {
     required this.onDismissed,
     this.controller,
     this.sideways = true,
+    this.dropsIn = true,
     this.onHoldChanged,
   });
 
@@ -42,6 +43,9 @@ class TactileToastWrapper extends StatefulWidget {
 
   /// Off: only an upward swipe dismisses; sideways it gives a little and comes back.
   final bool sideways;
+
+  /// Off: it stands in its place from the start, because its child brings its own way in.
+  final bool dropsIn;
 
   /// True while a finger holds the toast (pause its timer), false when it springs back.
   final ValueChanged<bool>? onHoldChanged;
@@ -79,8 +83,10 @@ class _TactileToastWrapperState extends State<TactileToastWrapper> with TickerPr
       _entered = true;
       // Start above the screen edge and drop in. Started while building, the spring's clock begins with this frame.
       _hidden = MediaQuery.paddingOf(context).top + 96;
-      _y.controller.value = -_hidden;
-      _y.springTo(0, _config.spring());
+      if (widget.dropsIn) {
+        _y.controller.value = -_hidden;
+        _y.springTo(0, _config.spring());
+      }
       WidgetsBinding.instance.addPostFrameCallback((_) => _measure());
     }
   }

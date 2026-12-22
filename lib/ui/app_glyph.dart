@@ -1,6 +1,7 @@
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/display_look.dart';
 import '../theme/palette.dart';
 
 /// The studio's own icons, in the "spilled ink" style: heavy solid shapes that drip, with a rough paint splash behind
@@ -19,6 +20,88 @@ class AppGlyph {
   final bool mirrorsInRtl;
 
   String get asset => 'assets/icons/$name.svg';
+
+  /// The stock line icon that stands for the same thing, for the icon set without ink ([IconLook.regular]).
+  IconData get regular => _regular[name]!;
+
+  static const _regular = <String, IconData>{
+    'home': Icons.home_outlined,
+    'chat': Icons.chat_bubble_outline_rounded,
+    'calendar': Icons.calendar_today_outlined,
+    'projects': Icons.folder_outlined,
+    'more': Icons.more_horiz_rounded,
+    'customers': Icons.group_outlined,
+    'payments': Icons.account_balance_wallet_outlined,
+    'bell': Icons.notifications_none_rounded,
+    'settings': Icons.settings_outlined,
+    'check': Icons.check_rounded,
+    'checkDouble': Icons.done_all_rounded,
+    'checkCircle': Icons.check_circle_outline_rounded,
+    'close': Icons.close_rounded,
+    'plus': Icons.add_rounded,
+    'chevronForward': Icons.chevron_right_rounded,
+    'chevronBack': Icons.chevron_left_rounded,
+    'chevronDown': Icons.keyboard_arrow_down_rounded,
+    'chevronUp': Icons.keyboard_arrow_up_rounded,
+    'alertCircle': Icons.error_outline_rounded,
+    'info': Icons.info_outline_rounded,
+    'helpCircle': Icons.help_outline_rounded,
+    'clock': Icons.schedule_rounded,
+    'user': Icons.person_outline_rounded,
+    'userBlock': Icons.block_rounded,
+    'trash': Icons.delete_outline_rounded,
+    'edit': Icons.edit_outlined,
+    'refresh': Icons.refresh_rounded,
+    'search': Icons.search_rounded,
+    'send': Icons.send_rounded,
+    'mic': Icons.mic_rounded,
+    'link': Icons.link_rounded,
+    'fileText': Icons.description_outlined,
+    'file': Icons.insert_drive_file_outlined,
+    'copy': Icons.content_copy_rounded,
+    'sliders': Icons.tune_rounded,
+    'filter': Icons.filter_list_rounded,
+    'price': Icons.sell_outlined,
+    'mail': Icons.mail_outline_rounded,
+    'image': Icons.image_outlined,
+    'imageBroken': Icons.broken_image_outlined,
+    'camera': Icons.photo_camera_outlined,
+    'phone': Icons.phone_outlined,
+    'sparkle': Icons.auto_awesome_outlined,
+    'star': Icons.star_border_rounded,
+    'bolt': Icons.bolt_rounded,
+    'play': Icons.play_arrow_rounded,
+    'pause': Icons.pause_rounded,
+    'lock': Icons.lock_outline_rounded,
+    'fingerprint': Icons.fingerprint_rounded,
+    'health': Icons.favorite_border_rounded,
+    'receipt': Icons.receipt_long_outlined,
+    'logout': Icons.logout_rounded,
+    'download': Icons.download_rounded,
+    'deposit': Icons.currency_exchange_rounded,
+    'sun': Icons.light_mode_outlined,
+    'share': Icons.ios_share_rounded,
+    'plug': Icons.extension_outlined,
+    'music': Icons.music_note_outlined,
+    'paperclip': Icons.attach_file_rounded,
+    'eye': Icons.visibility_outlined,
+    'eyeOff': Icons.visibility_off_outlined,
+    'trendUp': Icons.trending_up_rounded,
+    'trendDown': Icons.trending_down_rounded,
+    'bot': Icons.smart_toy_outlined,
+    'team': Icons.badge_outlined,
+    'closures': Icons.event_busy_outlined,
+    'decisions': Icons.inbox_outlined,
+    'contacts': Icons.contacts_outlined,
+    'sort': Icons.swap_vert_rounded,
+    'shield': Icons.shield_outlined,
+    'shieldCheck': Icons.verified_user_outlined,
+    'moon': Icons.dark_mode_outlined,
+    'addBox': Icons.add_box_outlined,
+    'moreVertical': Icons.more_vert_rounded,
+    'installMobile': Icons.install_mobile_rounded,
+    'installDesktop': Icons.install_desktop_rounded,
+  };
 
   static const home = AppGlyph._('home');
   static const chat = AppGlyph._('chat');
@@ -194,7 +277,8 @@ class _TintMapper extends ColorMapper {
 }
 
 /// Draws an [AppGlyph] the way [Icon] draws a font icon: size and colour come from the surrounding [IconTheme] unless
-/// given.
+/// given. With the icon set without ink chosen on the display page ([DisplayLook.icons]) it draws [AppGlyph.regular]
+/// instead.
 ///
 /// [tintOffset] and [tintOpacity] move the paint splash away from where it is drawn and fade it, for motion that
 /// slides it into place (the selected tab, see [InkNavGlyph]).
@@ -232,6 +316,9 @@ class AppGlyphIcon extends StatelessWidget {
     final theme = IconTheme.of(context);
     final s = size ?? theme.size ?? 24;
     final c = color ?? theme.color ?? const Color(0xFF000000);
+    if (DisplayScope.of(context).icons == IconLook.regular) {
+      return Icon(glyph.regular, size: s, color: c, semanticLabel: semanticLabel);
+    }
     final splash = splashFor(c);
     final tint = splash.withValues(alpha: splash.a * tintOpacity.clamp(0, 1));
     Widget layer({required Color ink, required Color plate, bool label = false}) => SvgPicture.asset(

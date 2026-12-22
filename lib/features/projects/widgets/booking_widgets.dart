@@ -275,6 +275,7 @@ class SlotRadioRow extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.md,
+      wash: true,
       semanticLabel: slot.text,
       builder: (_, pressed) => AnimatedContainer(
         duration: const Duration(milliseconds: 120),

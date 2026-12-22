@@ -3,6 +3,13 @@ import 'package:companion/ui/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Long enough, frame by frame, for a toast to gather into its drop and fall out of sight.
+Future<void> leave(WidgetTester tester) async {
+  for (var i = 0; i < 90; i++) {
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+}
+
 void main() {
   Future<void> pumpToast(WidgetTester tester, {VoidCallback? onAction}) async {
     await tester.pumpWidget(
@@ -30,9 +37,7 @@ void main() {
     expect(find.text('נשמר'), findsOneWidget);
     expect(tester.getTopLeft(find.text('נשמר')).dy, lessThan(100));
     await tester.pump(const Duration(seconds: 4));
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump();
+    await leave(tester);
     expect(find.text('נשמר'), findsNothing);
   });
 
@@ -40,9 +45,7 @@ void main() {
     await pumpToast(tester);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.drag(find.text('נשמר'), const Offset(0, -80));
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump();
+    await leave(tester);
     expect(find.text('נשמר'), findsNothing);
   });
 
@@ -51,9 +54,7 @@ void main() {
     await pumpToast(tester, onAction: () => undone = true);
     await tester.pump(const Duration(milliseconds: 400));
     await tester.tap(find.text('ביטול'));
-    await tester.pump(const Duration(milliseconds: 50));
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump();
+    await leave(tester);
     expect(undone, isTrue);
     expect(find.text('נשמר'), findsNothing);
   });

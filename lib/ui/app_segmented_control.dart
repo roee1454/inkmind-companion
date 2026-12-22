@@ -12,9 +12,15 @@ class AppSegmentedControl extends StatelessWidget {
     required this.options,
     required this.selectedIndex,
     required this.onChanged,
+    this.flex,
   });
 
   final List<String> options;
+
+  /// How wide the options are against each other, when one has a longer name than the rest. Null: all as wide.
+  final List<int>? flex;
+
+  /// -1 when none of them is chosen.
   final int selectedIndex;
   final ValueChanged<int> onChanged;
 
@@ -31,6 +37,7 @@ class AppSegmentedControl extends StatelessWidget {
         itemCount: options.length,
         selectedIndex: selectedIndex,
         onSelected: onChanged,
+        flex: flex == null ? null : [for (final f in flex!) f.toDouble()],
         padding: const EdgeInsets.all(Space.xs),
         indicatorHeight: 44 - Space.xs * 2,
         indicatorTop: 0,
@@ -41,6 +48,7 @@ class AppSegmentedControl extends StatelessWidget {
           children: [
             for (var i = 0; i < options.length; i++)
               Expanded(
+                flex: flex?[i] ?? 1,
                 child: Pressable(
                   onTap: () => onChanged(i),
                   borderRadius: Radii.sm,

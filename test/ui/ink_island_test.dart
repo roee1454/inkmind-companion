@@ -3,10 +3,14 @@ import 'package:companion/ui/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-Widget _app(Widget child, {Brightness brightness = Brightness.light, bool reduced = false, Size size = const Size(390, 844)}) => MediaQuery(
+/// Ink that looks as it does in the app but does not move by itself, so what stands where can be measured.
+const _still = DisplayLook(components: InkLook.regular);
+
+Widget _app(Widget child, {Brightness brightness = Brightness.light, bool reduced = false, Size size = const Size(390, 844), DisplayLook look = _still}) => MediaQuery(
   data: MediaQueryData(size: size, disableAnimations: reduced),
   child: MaterialApp(
     theme: brightness == Brightness.light ? AppTheme.light : AppTheme.dark,
+    builder: (_, app) => DisplayScope(look: look, child: app!),
     home: Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(body: child),
@@ -62,10 +66,11 @@ void main() {
   });
 
   group('the navigation island', () {
-    Widget page(ValueNotifier<int> index, {VoidCallback? onPage, EdgeInsets viewPadding = EdgeInsets.zero, void Function(double)? room}) => MediaQuery(
+    Widget page(ValueNotifier<int> index, {DisplayLook look = _still, VoidCallback? onPage, EdgeInsets viewPadding = EdgeInsets.zero, void Function(double)? room}) => MediaQuery(
       data: MediaQueryData(size: const Size(390, 844), padding: viewPadding, viewPadding: viewPadding),
       child: MaterialApp(
         theme: AppTheme.light,
+        builder: (_, app) => DisplayScope(look: look, child: app!),
         home: Directionality(
           textDirection: TextDirection.rtl,
           child: ValueListenableBuilder<int>(
@@ -122,32 +127,48 @@ void main() {
       expect(page_, 3);
     });
 
-    testWidgets('the chosen item stands on the blot, dark on light; the others are light on the ink', (tester) async {
+    testWidgets('the chosen item stands on a dark blot, light on it; the others are quiet on the white', (tester) async {
       final index = ValueNotifier(0);
       await tester.pumpWidget(page(index));
       Color label(String text) => tester.widget<Text>(find.text(text)).style!.color!;
+      final colors = AppTheme.light.extension<AppColors>()!;
       expect(tester.getCenter(_blot(AppBottomNav)).dx, closeTo(tester.getCenter(find.text('שיחות')).dx, 1));
       expect(tester.getSize(_blot(AppBottomNav)), AppBottomNav.blot);
-      expect(label('שיחות'), AppBottomNav.onBlot);
-      expect(label('יומן'), AppBottomNav.onInkQuiet);
+      expect(label('שיחות'), colors.textOnPrimary);
+      expect(label('יומן'), colors.textSecondary);
 
       index.value = 2;
       await tester.pumpAndSettle();
       expect(tester.getCenter(_blot(AppBottomNav)).dx, closeTo(tester.getCenter(find.text('פרויקטים')).dx, 1));
-      expect(label('פרויקטים'), AppBottomNav.onBlot);
-      expect(label('שיחות'), AppBottomNav.onInkQuiet);
+      expect(label('פרויקטים'), colors.textOnPrimary);
+      expect(label('שיחות'), colors.textSecondary);
     });
 
-    testWidgets('is navy in both themes, with a drip and paint under it', (tester) async {
+    testWidgets('is the surface colour in both themes, wet with the text\'s ink along its lower edge', (tester) async {
       for (final brightness in Brightness.values) {
         await tester.pumpWidget(_app(Align(alignment: Alignment.bottomCenter, child: AppBottomNav(items: _items, index: 0, onChanged: (_) {})), brightness: brightness));
         await tester.pumpAndSettle();
-        final island = _painters<InkIslandPainter>(tester, AppBottomNav).single;
-        expect(island.ink.computeLuminance(), lessThan(0.05), reason: '$brightness');
-        expect(island.splash, isNotNull);
-        expect(island.dripAt, isNotNull);
-        expect(island.floats, isTrue);
+        final colors = (brightness == Brightness.light ? AppTheme.light : AppTheme.dark).extension<AppColors>()!;
+        final island = _painters<InkWetIslandPainter>(tester, AppBottomNav).single;
+        expect(island.surface, colors.bgSurface, reason: '$brightness');
+        expect(island.ink, colors.textBrand);
+        expect(island.island.wet, greaterThan(0));
       }
+    });
+
+    testWidgets('without ink it is a white bar the width of the screen, with a pill behind the icon and no ink at all', (tester) async {
+      _phone(tester);
+      final index = ValueNotifier(0);
+      await tester.pumpWidget(page(index, look: const DisplayLook(navigation: NavLook.plain)));
+      final bar = tester.getRect(find.byType(AppBottomNav));
+      expect((bar.left, bar.right, bar.bottom), (0.0, 390.0, 844.0));
+      expect(_painters<InkWetIslandPainter>(tester, AppBottomNav), isEmpty);
+      expect(_painters<InkBlotPainter>(tester, AppBottomNav), isEmpty);
+      final colors = AppTheme.light.extension<AppColors>()!;
+      expect(tester.widget<Text>(find.text('שיחות')).style!.color, colors.textBrand);
+      await tester.tapAt(tester.getCenter(find.text('יומן')));
+      await tester.pumpAndSettle();
+      expect(index.value, 1);
     });
   });
 
@@ -235,30 +256,32 @@ void main() {
       addTearDown(tester.view.reset);
     }
 
-    testWidgets('is an island of ink with the page showing all around it, navy in both themes', (tester) async {
+    testWidgets('is a white island with the page showing all around it, wet along its lower edge in both themes', (tester) async {
       desktop(tester);
       for (final brightness in Brightness.values) {
         await tester.pumpWidget(side(0, brightness: brightness));
         await tester.pumpAndSettle();
-        final island = _painters<InkIslandPainter>(tester, SideNavigation).single;
-        expect(island.ink.computeLuminance(), lessThan(0.05), reason: '$brightness');
-        expect(island.floats, isTrue);
+        final colors = (brightness == Brightness.light ? AppTheme.light : AppTheme.dark).extension<AppColors>()!;
+        final island = _painters<InkWetIslandPainter>(tester, SideNavigation).single;
+        expect(island.surface, colors.bgSurface, reason: '$brightness');
+        expect(island.ink, colors.textBrand);
         final box = tester.getRect(find.byType(SideNavigation));
         final row = tester.getRect(find.byType(SideNavItem).first);
-        expect(box.width, SideNavigation.defaultWidth);
+        expect(box.width, SideNavigation.islandWidth);
         expect(row.left - box.left, greaterThanOrEqualTo(SideNavigation.margin));
         expect(box.right - row.right, greaterThanOrEqualTo(SideNavigation.margin));
-        expect(tester.widget<Text>(find.text('דנה')).style!.color, AppBottomNav.onInk);
+        expect(tester.widget<Text>(find.text('דנה')).style!.color, colors.textPrimary);
       }
     });
 
-    testWidgets('only the chosen row stands on a blot, dark on light', (tester) async {
+    testWidgets('only the chosen row stands on a blot, light on dark', (tester) async {
       desktop(tester);
       await tester.pumpWidget(side(0));
       await tester.pumpAndSettle();
       expect(_painters<InkBlotPainter>(tester, SideNavigation).map((b) => b.shown), [1, 0]);
-      expect(tester.widget<Text>(find.text('שיחות')).style!.color, AppBottomNav.onBlot);
-      expect(tester.widget<Text>(find.text('יומן')).style!.color, AppBottomNav.onInkQuiet);
+      final colors = AppTheme.light.extension<AppColors>()!;
+      expect(tester.widget<Text>(find.text('שיחות')).style!.color, colors.textOnPrimary);
+      expect(tester.widget<Text>(find.text('יומן')).style!.color, isNot(colors.textOnPrimary));
     });
 
     testWidgets('choosing another row soaks its blot in; with less motion it is simply there', (tester) async {

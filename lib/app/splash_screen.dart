@@ -23,7 +23,7 @@ class SplashScreen extends ConsumerWidget {
         : (bootstrap.hasError
               ? bootstrap.error
               : (onboarding.hasError ? onboarding.error : null));
-    if (failure == null) return const AppLoader();
+    if (failure == null) return const AppLoadingPage();
 
     return AuthScaffold(
       title: 'אין חיבור לסטודיו',

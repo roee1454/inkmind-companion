@@ -30,6 +30,9 @@ class TopBarSearch {
 ///
 /// The ink is in what you touch: the chosen filter stands on a blot that follows the finger across the capsule, and
 /// the way back from a page one level down is a small island of ink.
+///
+/// In the look without ink ([InkLook.none]) it is a white bar that runs up under the status bar, a little lower, with a
+/// line under the chosen filter.
 class AppTopBar extends StatefulWidget {
   const AppTopBar({
     super.key,
@@ -79,6 +82,7 @@ class AppTopBar extends StatefulWidget {
   final double? maxWidth;
 
   static const double height = 56;
+  static const double plainHeight = 52;
 
   /// The filters' capsule, and one filter inside it.
   static const double tabsHeight = 44;
@@ -110,22 +114,23 @@ class _AppTopBarState extends State<AppTopBar> {
     final heading = titled ? widget.title! : widget.tabs.first.label;
     final showTabs = multi && !useMenu;
     final onBack = widget.onBack;
+    final ink = DisplayScope.of(context).components.hasInk;
     Widget bar = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         ?widget.notice,
         SizedBox(
-          height: AppTopBar.height,
+          height: ink ? AppTopBar.height : AppTopBar.plainHeight,
           child: Row(
             children: [
               if (onBack != null)
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(start: Space.md),
+                  padding: EdgeInsetsDirectional.only(start: ink ? Space.md : Space.xs),
                   child: AppBackButton(onPressed: onBack),
                 ),
               Expanded(
                 child: Padding(
-                  padding: EdgeInsetsDirectional.only(start: onBack != null ? Space.md : Space.lg),
+                  padding: EdgeInsetsDirectional.only(start: ink && onBack != null ? Space.md : Space.lg),
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     child: Row(
@@ -137,7 +142,11 @@ class _AppTopBarState extends State<AppTopBar> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             // A page of the navigation says its name loudest; a page one level down, a size quieter.
-                            style: (onBack != null ? AppText.titleLarge : AppText.titleLarge.copyWith(fontSize: 28, height: 36 / 28)).copyWith(color: c.textPrimary),
+                            style: switch ((ink, onBack != null)) {
+                              (false, _) => AppText.titleMedium,
+                              (true, true) => AppText.titleLarge,
+                              (true, false) => AppText.titleLarge.copyWith(fontSize: 28, height: 36 / 28),
+                            }.copyWith(color: c.textPrimary),
                           ),
                         ),
                         if (useMenu) ...[
@@ -177,12 +186,17 @@ class _AppTopBarState extends State<AppTopBar> {
                 : const SizedBox(width: double.infinity),
           ),
         ),
-        if (showTabs)
+        if (showTabs && !ink)
+          _TabRow(
+            count: widget.tabs.length,
+            child: AppFilterTabs(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged),
+          ),
+        if (showTabs && ink)
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.sm),
             child: _TabRow(
               count: widget.tabs.length,
-              child: _TabCapsule(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged),
+              child: AppFilterTabs(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged),
             ),
           ),
         ?widget.below,
@@ -196,8 +210,17 @@ class _AppTopBarState extends State<AppTopBar> {
         ),
       );
     }
-    // No surface: the name and the capsule stand on the page itself.
+    // With ink there is no surface: the name and the capsule stand on the page itself.
     Widget surface = SafeArea(bottom: false, child: bar);
+    if (!ink) {
+      surface = DecoratedBox(
+        decoration: BoxDecoration(
+          color: c.bgSurface,
+          border: Border(bottom: BorderSide(color: c.borderDefault)),
+        ),
+        child: surface,
+      );
+    }
     if (onBack != null) {
       // The system back (Android back, the browser's) goes where the button goes when the page has nothing under it to
       // pop to; otherwise the navigator pops as usual, with its own transition.
@@ -211,6 +234,21 @@ class _AppTopBarState extends State<AppTopBar> {
     }
     return surface;
   }
+}
+
+/// The filters of an [AppTopBar], [AppTopBar.tabsHeight] high: a capsule of its own, or in the look without ink a row on
+/// whatever surface it stands on.
+class AppFilterTabs extends StatelessWidget {
+  const AppFilterTabs({super.key, required this.tabs, required this.index, required this.onChanged});
+
+  final List<AppTabData> tabs;
+  final int index;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) => DisplayScope.of(context).components.hasInk
+      ? _TabCapsule(tabs: tabs, index: index, onChanged: onChanged)
+      : _TabLine(tabs: tabs, index: index, onChanged: onChanged);
 }
 
 /// The filters in a capsule floating on the page. The chosen one stands on a blot of ink, the capsule's indicator,
@@ -239,15 +277,52 @@ class _TabCapsule extends StatelessWidget {
         onSelected: onChanged,
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
         indicatorHeight: AppTopBar.tabHeight - 2,
+        mark: InkMark(color: c.textBrand, radius: AppTopBar.tabHeight / 2 - 1, rough: 0.8, dripWidth: 8),
         indicator: CustomPaint(size: Size.infinite, painter: InkBlotPainter(color: c.textBrand, radius: AppTopBar.tabHeight / 2 - 1, rough: 0.8, fleck: false)),
         builder: (context, current) => Row(
           children: [
             for (var i = 0; i < tabs.length; i++)
               Expanded(
-                child: _Tab(tabs[i], selected: i == current, onTap: () => onChanged(i)),
+                child: _Tab(tabs[i], color: i == current ? c.textOnPrimary : c.textSecondary, onTap: () => onChanged(i)),
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// The filters in the look without ink: a row on the bar's own surface, with a line under the chosen one that can be
+/// scrubbed across them.
+class _TabLine extends StatelessWidget {
+  const _TabLine({required this.tabs, required this.index, required this.onChanged});
+  final List<AppTabData> tabs;
+  final int index;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return ScrubbableNavWrapper(
+      itemCount: tabs.length,
+      selectedIndex: index,
+      onSelected: onChanged,
+      indicatorHeight: 3,
+      indicatorTop: AppTopBar.tabsHeight - 3,
+      lift: false,
+      indicator: ColoredBox(color: c.actionPrimary),
+      builder: (context, current) => Row(
+        children: [
+          for (var i = 0; i < tabs.length; i++)
+            Expanded(
+              child: _Tab(
+                tabs[i],
+                color: i == current ? c.textBrand : c.textSecondary,
+                height: AppTopBar.tabsHeight,
+                onTap: () => onChanged(i),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -279,24 +354,23 @@ class _TabRow extends StatelessWidget {
   }
 }
 
-/// One filter of the capsule: the label centred in its share of the width. The blot under the chosen one is the
-/// capsule's indicator.
+/// One filter: the label centred in its share of the width. What marks the chosen one is the row's indicator.
 class _Tab extends StatelessWidget {
-  const _Tab(this.data, {required this.selected, required this.onTap});
+  const _Tab(this.data, {required this.color, required this.onTap, this.height = AppTopBar.tabHeight});
   final AppTabData data;
-  final bool selected;
+  final Color color;
+  final double height;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.none,
       semanticLabel: data.label,
       motion: PressMotion.none,
       builder: (_, _) => Container(
-        height: AppTopBar.tabHeight,
+        height: height,
         alignment: Alignment.center,
         padding: const EdgeInsets.symmetric(horizontal: Space.xs),
         child: Row(
@@ -307,7 +381,7 @@ class _Tab extends StatelessWidget {
                 data.label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: AppText.labelMedium.copyWith(color: selected ? c.textOnPrimary : c.textSecondary),
+                style: AppText.labelMedium.copyWith(color: color),
               ),
             ),
             if (data.count != null) ...[const SizedBox(width: 4), CountBadge(data.count!)],

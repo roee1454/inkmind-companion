@@ -149,13 +149,16 @@ class InkDotsPainter extends CustomPainter {
 /// A progress bar of ink: the ink runs along the track with a wet, slightly swollen head, and drips where it has
 /// already passed.
 class InkBarPainter extends CustomPainter {
-  InkBarPainter({required this.value, required this.color, required this.track, required this.rtl});
+  InkBarPainter({required this.value, required this.color, required this.track, required this.rtl, this.moving = const []});
 
   /// 0 to 1.
   final double value;
   final Color color;
   final Color track;
   final bool rtl;
+
+  /// The drips that somebody else draws, because they move.
+  final List<bool> moving;
 
   /// Where along the track ink drips once it has passed, how long the drip gets and how wide it is (the last two in
   /// bar heights, plus a little so a thin bar still shows them).
@@ -171,7 +174,8 @@ class InkBarPainter extends CustomPainter {
     double along(double d) => rtl ? w - d : d;
     var ink = Path()
       ..addRRect(RRect.fromLTRBR(math.min(along(0), along(length)), 0, math.max(along(0), along(length)), h, round));
-    for (final (at, long, wide) in drips) {
+    for (final (i, (at, long, wide)) in drips.indexed) {
+      if (i < moving.length && moving[i]) continue;
       // A drip starts once the ink is past it, and runs as the ink moves on.
       final run = _easeOut(((v - at) * 5).clamp(0.0, 1.0));
       if (run <= 0) continue;

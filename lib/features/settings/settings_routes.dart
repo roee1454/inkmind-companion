@@ -14,6 +14,7 @@ import 'screens/calendar_screen.dart';
 import 'screens/closures_screen.dart';
 import 'screens/customer_bot_screen.dart';
 import 'screens/customer_tracking_screen.dart';
+import 'screens/display_screen.dart';
 import 'screens/faq_screen.dart';
 import 'screens/permissions_screen.dart';
 import 'screens/settings_screen.dart';
@@ -61,6 +62,7 @@ GoRoute settingsRoute(GlobalKey<NavigatorState> rootKey) => GoRoute(
       parentNavigatorKey: rootKey,
       pageBuilder: (context, state) => settingsPage(context, state, const PermissionsScreen()),
     ),
+    GoRoute(path: 'display', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const DisplayScreen())),
     GoRoute(path: 'notifications', redirect: (_, _) => SettingsPaths.permissions),
     GoRoute(path: 'ai', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const AiConnectionsScreen())),
     GoRoute(path: 'costs', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const CostsScreen())),

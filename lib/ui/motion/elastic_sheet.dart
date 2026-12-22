@@ -3,7 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/physics.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/app_tokens.dart';
+import '../../theme/display_look.dart';
 import '../../theme/tactile_motion_config.dart';
+import 'ink_sheet.dart';
+import 'ink_soft.dart' show inkFlows;
 import 'tactile_physics.dart';
 
 /// Makes a sheet, drawer or panel follow the finger one to one, give with rubber-band resistance when pulled past
@@ -244,10 +248,17 @@ class ElasticSheetRoute<T> extends PopupRoute<T> {
 
   @override
   AnimationController createAnimationController() {
-    final config = TactileMotionConfig.of(navigator!.context);
+    final context = navigator!.context;
+    final config = TactileMotionConfig.of(context);
+    // Where the ink moves the sheet takes a moment longer, so the ink that brings it can be seen.
+    final ink = inkFlows(context) ? DisplayScope.of(context).components : InkLook.regular;
     return _SpringRouteController(
       vsync: navigator!,
-      open: config.spring(stiffnessFactor: 0.95),
+      open: switch (ink) {
+        InkLook.lively => config.spring(stiffnessFactor: 0.6),
+        InkLook.gentle => config.spring(stiffnessFactor: 0.78),
+        _ => config.spring(stiffnessFactor: 0.95),
+      },
       close: config.spring(stiffnessFactor: 1.1, minDampingRatio: 0.9),
     );
   }
@@ -311,6 +322,10 @@ class _ElasticSheetFrameState<T> extends State<_ElasticSheetFrame<T>> {
     if (widget.route.isCurrent) Navigator.of(context).pop();
   }
 
+  Widget _surface({required bool flows, required Color color, required ShapeBorder shape, required Widget child}) => flows
+      ? InkSheetSurface(controller: widget.route.openness, color: color, radius: Radii.xl, child: child)
+      : Material(color: color, surfaceTintColor: Colors.transparent, shape: shape, clipBehavior: Clip.antiAlias, child: child);
+
   @override
   Widget build(BuildContext context) {
     final route = widget.route;
@@ -321,6 +336,7 @@ class _ElasticSheetFrameState<T> extends State<_ElasticSheetFrame<T>> {
     final scrim = sheetTheme.modalBarrierColor ?? const Color(0x66000000);
     final shape = sheetTheme.shape ?? const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28)));
     final localizations = MaterialLocalizations.of(context);
+    final flows = inkFlows(context);
     return Stack(
       children: [
         Positioned.fill(
@@ -348,13 +364,13 @@ class _ElasticSheetFrameState<T> extends State<_ElasticSheetFrame<T>> {
                   child: ElasticSheetWrapper(
                     controller: controller,
                     onDismiss: _dismiss,
-                    overflowColor: color,
+                    // The ink's surface goes on below the sheet by itself.
+                    overflowColor: flows ? null : color,
                     onStretch: (v) => _handleStretch.value = v,
-                    child: Material(
+                    child: _surface(
+                      flows: flows,
                       color: color,
-                      surfaceTintColor: Colors.transparent,
                       shape: shape,
-                      clipBehavior: Clip.antiAlias,
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.stretch,

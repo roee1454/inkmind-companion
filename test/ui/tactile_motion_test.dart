@@ -15,8 +15,9 @@ List<String> _recordHaptics(WidgetTester tester) {
   return calls;
 }
 
-Widget _app(Widget child, {bool reduceMotion = false}) => MaterialApp(
+Widget _app(Widget child, {bool reduceMotion = false, InkLook look = InkLook.lively}) => MaterialApp(
   theme: AppTheme.light,
+  builder: (_, app) => DisplayScope(look: DisplayLook(components: look), child: app!),
   home: Directionality(
     textDirection: TextDirection.rtl,
     child: Builder(
@@ -208,6 +209,7 @@ void main() {
               onChanged: (i) => more++,
             ),
           ),
+          look: InkLook.regular,
         ),
       );
       final home = gatheredAt(tester);
@@ -219,7 +221,7 @@ void main() {
 
     testWidgets('the indicator follows the finger 1:1 while held', (tester) async {
       final index = ValueNotifier(0);
-      await tester.pumpWidget(_app(nav(index)));
+      await tester.pumpWidget(_app(nav(index), look: InkLook.regular));
       final from = tester.getCenter(find.text('שיחות'));
       final to = tester.getCenter(find.text('יומן'));
       final gesture = await tester.startGesture(from);
@@ -236,6 +238,48 @@ void main() {
       await tester.pumpAndSettle();
       expect(index.value, 1);
       expect(gatheredAt(tester), closeTo(to.dx, 1));
+    });
+
+    testWidgets('where the ink moves the mark follows the finger just the same, and drips once it has arrived', (tester) async {
+      final index = ValueNotifier(0);
+      await tester.pumpWidget(
+        _app(
+          Align(
+            alignment: Alignment.topCenter,
+            child: ValueListenableBuilder<int>(
+              valueListenable: index,
+              builder: (_, i, _) => AppTopBar(title: 'שיחות', tabs: const [AppTabData('הכל'), AppTabData('בוט'), AppTabData('צוות')], index: i, onChanged: (v) => index.value = v),
+            ),
+          ),
+        ),
+      );
+      InkFlowPainter mark() => tester
+          .widgetList<CustomPaint>(find.descendant(of: find.byType(AppTopBar), matching: find.byType(CustomPaint)))
+          .map((p) => p.painter)
+          .whereType<InkFlowPainter>()
+          .single;
+      final row = tester.getRect(find.descendant(of: find.byType(AppTopBar), matching: find.byType(ScrubbableNavWrapper)));
+      double at() => row.left + mark().at;
+      final from = tester.getCenter(find.text('הכל')), to = tester.getCenter(find.text('בוט'));
+      expect(at(), closeTo(from.dx, 1));
+      final gesture = await tester.startGesture(from);
+      await tester.pump(const Duration(milliseconds: 400));
+      for (var i = 1; i <= 10; i++) {
+        await gesture.moveTo(Offset.lerp(from, to, i / 10 * 0.6)!);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(at(), closeTo(Offset.lerp(from, to, 0.6)!.dx, 1.5));
+      await gesture.up();
+      var dropped = 0;
+      for (var i = 0; i < 90; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        if (mark().dropping > dropped) dropped = mark().dropping;
+      }
+      expect(at(), closeTo(to.dx, 1));
+      expect(dropped, greaterThan(0));
+      await tester.pumpAndSettle();
+      expect(mark().dropping, 0, reason: 'at rest nothing moves');
     });
 
     testWidgets('the filters under a screen title can be tapped and scrubbed', (tester) async {

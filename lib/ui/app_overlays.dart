@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import 'app_button.dart';
 import 'app_icons.dart';
 import 'motion/elastic_sheet.dart';
+import 'motion/ink_dialog.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
 
@@ -168,22 +169,14 @@ Future<T?> showAdaptiveSheet<T>({
   }
   final c = context.colors;
   final maxHeight = MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor;
-  return showDialog<T>(
+  return showInkDialog<T>(
     context: context,
     useRootNavigator: useRootNavigator,
     barrierColor: c.bgOverlay,
-    builder: (dialogContext) => Dialog(
-      backgroundColor: backgroundColor ?? c.bgSurface,
-      surfaceTintColor: Colors.transparent,
-      insetPadding: const EdgeInsets.all(Space.xl),
-      shape: RoundedRectangleBorder(borderRadius: Radii.circular(Radii.xl)),
-      clipBehavior: Clip.antiAlias,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 560, maxHeight: maxHeight),
-        // The sheets' content leaves room for a drag handle at the top; a dialog has none.
-        child: Padding(padding: const EdgeInsets.only(top: Space.md), child: builder(dialogContext)),
-      ),
-    ),
+    color: backgroundColor,
+    constraints: BoxConstraints(maxWidth: 560, maxHeight: maxHeight),
+    // The sheets' content leaves room for a drag handle at the top; a dialog has none.
+    builder: (dialogContext) => Padding(padding: const EdgeInsets.only(top: Space.md), child: builder(dialogContext)),
   );
 }
 
@@ -248,45 +241,78 @@ Future<bool?> showAppDialog(
   String? cancelLabel,
   bool destructive = false,
 }) {
-  final c = context.colors;
-  return showDialog<bool>(
+  return showInkDialog<bool>(
     context: context,
-    builder: (dialogContext) => Dialog(
-      insetPadding: const EdgeInsets.all(Space.xl),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 400),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.lg),
-              child: SheetHeader(title: title, subtitle: subtitle),
-            ),
-            Container(height: 1, color: c.borderDefault),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(Space.xl),
-                child: Text(body, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
-              ),
-            ),
-            Container(height: 1, color: c.borderDefault),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xl),
-              child: SheetActions(
-                primaryLabel: confirmLabel,
-                onPrimary: () => Navigator.of(dialogContext).pop(true),
-                secondaryLabel: cancelLabel,
-                onSecondary: () => Navigator.of(dialogContext).pop(false),
-                stacked: false,
-                destructive: destructive,
-              ),
-            ),
-          ],
-        ),
-      ),
+    constraints: const BoxConstraints(maxWidth: 400),
+    builder: (dialogContext) => AppDialogContent(
+      title: title,
+      subtitle: subtitle,
+      body: body,
+      confirmLabel: confirmLabel,
+      onConfirm: () => Navigator.of(dialogContext).pop(true),
+      cancelLabel: cancelLabel,
+      onCancel: () => Navigator.of(dialogContext).pop(false),
+      destructive: destructive,
     ),
   );
+}
+
+/// What stands on the card of [showAppDialog]: header, body and the two buttons.
+class AppDialogContent extends StatelessWidget {
+  const AppDialogContent({
+    super.key,
+    required this.title,
+    this.subtitle,
+    required this.body,
+    required this.confirmLabel,
+    required this.onConfirm,
+    this.cancelLabel,
+    this.onCancel,
+    this.destructive = false,
+  });
+
+  final String title;
+  final String? subtitle;
+  final String body;
+  final String confirmLabel;
+  final VoidCallback? onConfirm;
+  final String? cancelLabel;
+  final VoidCallback? onCancel;
+  final bool destructive;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.lg),
+          child: SheetHeader(title: title, subtitle: subtitle),
+        ),
+        Container(height: 1, color: c.borderDefault),
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(Space.xl),
+            child: Text(body, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+          ),
+        ),
+        Container(height: 1, color: c.borderDefault),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xl),
+          child: SheetActions(
+            primaryLabel: confirmLabel,
+            onPrimary: onConfirm,
+            secondaryLabel: cancelLabel,
+            onSecondary: onCancel,
+            stacked: false,
+            destructive: destructive,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 class AppOption<T> {

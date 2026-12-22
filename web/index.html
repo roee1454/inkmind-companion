@@ -73,7 +73,8 @@
     }
 
     /* Opening animation (web/splash, made from the studio logo): plays once per launch on phones, above the app, in
-       the theme's version. The first frame is the opposite colour (ink that then runs down off the screen), so the overlay is
+       the theme's version. The look chosen in the app's display settings picks the film (in ink, or the one from before
+       it) or, when everything stands still, none. The first frame is the opposite colour (ink that then runs down off the screen), so the overlay is
        painted that colour until the video runs. It stays until the whole animation has played AND the app has drawn
        its first frame, then fades out. z-index sits just under #status-edge, which must stay on top. */
     #splash { position: fixed; inset: 0; z-index: 2147483646; overflow: hidden; transition: opacity .4s ease; }
@@ -150,7 +151,15 @@
       var root = document.documentElement;
       var t = root.getAttribute('data-theme');
       var dark = t ? t === 'dark' : !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
-      el.style.background = dark ? '#F3F9FB' : '#0B1220';
+      // The app keeps its display settings as JSON in a string, and shared_preferences wraps the string once more. The
+      // names are those of DisplayLook.encode (lib/theme/display_look.dart).
+      var look = {};
+      try { look = JSON.parse(JSON.parse(localStorage.getItem('flutter.display_look'))) || {}; } catch (e) {}
+      var still = look.calm ? look.calm === 'everything'
+        : !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (still) { el.remove(); window.inkmindSplashDone = true; return; }
+      var plain = look.signIn === 'none';
+      el.style.background = dark ? '#F3F9FB' : plain ? '#09111E' : '#0B1220';
       var videoDone = false, appReady = false, gone = false;
       function finish() {
         if (gone || !videoDone || !appReady) return;
@@ -175,7 +184,7 @@
       setTimeout(function () { if (!started) videoEnded(); }, 3000);
       // Nothing may keep the app hidden for ever.
       setTimeout(function () { videoDone = true; appReady = true; finish(); }, 20000);
-      v.src = 'splash/entrance_' + (dark ? 'dark' : 'light') + '.mp4';
+      v.src = 'splash/entrance_' + (plain ? 'plain_' : '') + (dark ? 'dark' : 'light') + '.mp4';
       var pr = v.play();
       if (pr && pr.catch) pr.catch(videoEnded);
     })();

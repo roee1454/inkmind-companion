@@ -39,5 +39,5 @@ class _GoogleReturnScreenState extends ConsumerState<GoogleReturnScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => const AppLoader(title: 'מסיימים את הכניסה');
+  Widget build(BuildContext context) => const AppLoadingPage(title: 'מסיימים את הכניסה');
 }

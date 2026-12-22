@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/app_theme.dart';
 import '../../ui/ui.dart';
 import '../play_widgets.dart';
 
@@ -19,6 +20,8 @@ class _SelectionSectionState extends State<SelectionSection> {
   int _tab = 0;
   int _toneTab = 1;
   int _nav = 1;
+  int _look = 1;
+  bool _calm = false;
   int _length = 120;
   String? _source;
   final Set<String> _statuses = {'מאושר'};
@@ -138,6 +141,33 @@ class _SelectionSectionState extends State<SelectionSection> {
             ],
             index: _toneTab,
             onChanged: (i) => setState(() => _toneTab = i),
+          ),
+        ),
+        PlayDemo(
+          label: 'בחירה בין מראות, עם דוגמה לכל אחד',
+          child: AppExampleGrid(
+            columns: (width) => 2,
+            count: IconLook.values.length,
+            builder: (i, _) => AppExampleTile(
+              title: i == 0 ? 'רגיל' : 'דיו',
+              note: i == 0 ? 'קווים נקיים' : 'ציורים בכתם',
+              selected: _look == i,
+              onTap: () => setState(() => _look = i),
+              example: DisplayScope(
+                look: DisplayScope.of(context).withIcons(IconLook.values[i]),
+                child: const SizedBox(height: 72, child: Center(child: AppGlyphIcon(AppIcons.calendar, size: 32))),
+              ),
+            ),
+          ),
+        ),
+        PlayDemo(
+          label: 'תוספת שאפשר להדליק, עם דוגמה',
+          child: AppExampleTile.toggle(
+            title: 'פחות תנועה',
+            note: 'אפשר להוסיף לכל מראה',
+            value: _calm,
+            onChanged: (v) => setState(() => _calm = v),
+            example: const SizedBox(height: 72, child: Center(child: AppGlyphIcon(AppIcons.calendar, size: 32))),
           ),
         ),
         PlayDemo(
