@@ -2,6 +2,8 @@ import '../../../ui/ui.dart' show AppGlyph, AppIcons;
 import '../../team/logic/team_format.dart' show dayName;
 import '../data/customer_bot_models.dart';
 import '../data/settings_models.dart';
+import '../data/template_wording_models.dart';
+import 'wording_rules.dart';
 
 /// The customer's way through the bot, in the order they meet it. Each step opens its own page with the settings and
 /// the messages that belong to it.
@@ -98,6 +100,24 @@ class BotSample {
         final v = values[m.group(1)];
         return v == null ? '' : m.group(0)!.replaceFirst('{${m.group(1)}}', v);
       }).trim();
+
+  /// A template text in the form staff write it (`{name}`, `{day}`), filled the way the server fills it. Hebrew takes
+  /// the values of the other previews; English takes the examples Meta's reviewers see.
+  String fillWordingOf(WordingTemplate t, WordingLanguage language, String body) {
+    final link = (reviewLink ?? '').trim();
+    final mine = {
+      'name': customer,
+      'day': '$weekday $date',
+      'time': time,
+      'artist': artist,
+      'hoursLeft': '$hoursLeft',
+      if (link.isNotEmpty) 'link': link,
+    };
+    return fillWording(body, {
+      for (final v in t.variables)
+        v.key: language == WordingLanguage.he ? (mine[v.key] ?? v.exampleHe) : v.exampleEn,
+    });
+  }
 
   /// A template body with its `{{n}}` parameters filled the way the server fills them.
   String fillTemplate(BotTemplate t, String body) {

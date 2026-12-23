@@ -15,6 +15,8 @@ TemplatesDtoOutputTemplatesInner _$TemplatesDtoOutputTemplatesInnerFromJson(
         requiredKeys: const [
           'id',
           'name',
+          'key',
+          'custom',
           'displayName',
           'description',
           'language',
@@ -28,6 +30,8 @@ TemplatesDtoOutputTemplatesInner _$TemplatesDtoOutputTemplatesInnerFromJson(
       final val = TemplatesDtoOutputTemplatesInner(
         id: $checkedConvert('id', (v) => v as String),
         name: $checkedConvert('name', (v) => v as String),
+        key: $checkedConvert('key', (v) => v as String),
+        custom: $checkedConvert('custom', (v) => v as bool),
         displayName: $checkedConvert('displayName', (v) => v as String),
         description: $checkedConvert('description', (v) => v as String),
         language: $checkedConvert('language', (v) => v as String),
@@ -54,6 +58,8 @@ Map<String, dynamic> _$TemplatesDtoOutputTemplatesInnerToJson(
 ) => <String, dynamic>{
   'id': instance.id,
   'name': instance.name,
+  'key': instance.key,
+  'custom': instance.custom,
   'displayName': instance.displayName,
   'description': instance.description,
   'language': instance.language,

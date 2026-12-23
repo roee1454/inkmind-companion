@@ -1,7 +1,11 @@
 [
-  { "method": "GET",  "path": "/v1/whatsapp/templates",         "file": "templates.json", "handler": "setup.templates" },
-  { "method": "GET",  "path": "/v1/whatsapp/connection-status", "handler": "setup.whatsappStatus" },
-  { "method": "GET",  "path": "/v1/whatsapp/settings",          "handler": "setup.waSettings" },
-  { "method": "POST", "path": "/v1/whatsapp/test-connection",   "handler": "setup.waTest" },
-  { "method": "GET",  "path": "/v1/whatsapp/error-log",         "handler": "setup.waErrors" }
+  { "method": "GET",    "path": "/v1/whatsapp/templates",                "handler": "wordings.templates" },
+  { "method": "GET",    "path": "/v1/whatsapp/template-wordings",        "handler": "wordings.list" },
+  { "method": "POST",   "path": "/v1/whatsapp/template-wordings",        "status": 201, "handler": "wordings.submit" },
+  { "method": "PUT",    "path": "/v1/whatsapp/template-wordings/in-use", "status": 204, "handler": "wordings.use" },
+  { "method": "DELETE", "path": "/v1/whatsapp/template-wordings/{id}",   "status": 204, "handler": "wordings.withdraw" },
+  { "method": "GET",    "path": "/v1/whatsapp/connection-status", "handler": "setup.whatsappStatus" },
+  { "method": "GET",    "path": "/v1/whatsapp/settings",          "handler": "setup.waSettings" },
+  { "method": "POST",   "path": "/v1/whatsapp/test-connection",   "handler": "setup.waTest" },
+  { "method": "GET",    "path": "/v1/whatsapp/error-log",         "handler": "setup.waErrors" }
 ]

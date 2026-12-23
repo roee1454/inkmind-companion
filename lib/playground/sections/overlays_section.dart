@@ -63,6 +63,17 @@ class _OverlaysSectionState extends State<OverlaysSection> {
                   ),
                 ),
               ),
+              AppButton(
+                label: 'דף תחתון · הפעולה בדרך',
+                style: AppButtonStyle.secondary,
+                onPressed: () => showAppSheet<void>(
+                  context,
+                  title: 'נוסח חדש',
+                  subtitle: 'הכפתורים נעולים עד שהשרת עונה',
+                  body: const AppBanner(message: 'כך נראה דף בזמן שהפעולה הראשית שלו רצה.'),
+                  footer: SheetActions(primaryLabel: 'שולח…', onPrimary: () {}, loading: true, secondaryLabel: 'ביטול'),
+                ),
+              ),
             ],
           ),
         ),

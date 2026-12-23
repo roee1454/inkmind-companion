@@ -16,6 +16,7 @@ import '../features/parked_questions/state/parked_questions_state.dart';
 import '../features/payments/state/payments_state.dart';
 import '../features/projects/state/projects_state.dart';
 import '../features/settings/state/settings_state.dart';
+import '../features/settings/state/template_wordings_state.dart';
 import '../features/team/state/team_state.dart';
 
 /// What to load again when the server says an entity changed. Chats and the open thread take their rows from the stream.
@@ -71,6 +72,7 @@ final Map<String, List<ProviderOrFamily>> _byEntity = {
   ],
   'time_block': [calendarDataProvider],
   'faq': [faqProvider, setupProvider],
+  'template_wording': [templateWordingsProvider, whatsappProvider],
   'google_credential': [
     calendarConnectionsProvider,
     calendarDataProvider,
