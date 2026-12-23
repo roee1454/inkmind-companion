@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_error.dart';
 import '../../calendar/data/calendar_models.dart' show Appointment, ApptKind;
-import '../../calendar/state/calendar_state.dart' show calendarDataProvider;
+import '../../calendar/state/calendar_state.dart' show calendarDataProvider, relatedAppointmentsProvider;
 import '../data/project_models.dart';
 import '../data/projects_repository.dart';
 
@@ -199,6 +199,7 @@ class ProjectActions {
   void _changed() {
     _ref.invalidate(projectDetailProvider);
     _ref.invalidate(projectFinanceProvider);
+    _ref.invalidate(relatedAppointmentsProvider);
     _ref.read(projectBoardProvider.notifier).refresh();
   }
 

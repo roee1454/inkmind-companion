@@ -4,7 +4,6 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../customers/logic/customer_format.dart';
 import '../../projects/data/project_models.dart';
-import '../../projects/widgets/project_widgets.dart' show InfoCard;
 import '../data/payment_models.dart';
 import '../logic/payment_format.dart';
 

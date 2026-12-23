@@ -34,27 +34,6 @@ class TimelineStep extends StatelessWidget {
     final c = context.colors;
     final done = data.state == TimelineState.done;
     final current = data.state == TimelineState.current;
-    final Widget dot = Container(
-      width: 24,
-      height: 24,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: done
-            ? c.actionPrimary
-            : current
-            ? c.bgAccentSubtle
-            : c.bgSurface,
-        border: done
-            ? null
-            : Border.all(color: current ? c.borderFocus : c.borderStrong, width: Strokes.thick),
-      ),
-      child: done
-          ? AppGlyphIcon(AppIcons.check, size: 16, color: c.textOnPrimary)
-          : current
-          ? Container(width: 8, height: 8, decoration: BoxDecoration(color: c.actionSecondary, shape: BoxShape.circle))
-          : null,
-    );
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63,7 +42,7 @@ class TimelineStep extends StatelessWidget {
             width: 24,
             child: Column(
               children: [
-                dot,
+                _StageDot(data.state),
                 if (!last)
                   Expanded(
                     child: Container(
@@ -100,6 +79,42 @@ class TimelineStep extends StatelessWidget {
   }
 }
 
+/// The marker of a stage: a check on ink for one that is behind, a dot in a ring for the current one, an empty ring for
+/// one still ahead.
+class _StageDot extends StatelessWidget {
+  const _StageDot(this.state);
+
+  final TimelineState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final done = state == TimelineState.done;
+    final current = state == TimelineState.current;
+    return Container(
+      width: 24,
+      height: 24,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: done
+            ? c.actionPrimary
+            : current
+            ? c.bgAccentSubtle
+            : c.bgSurface,
+        border: done
+            ? null
+            : Border.all(color: current ? c.borderFocus : c.borderStrong, width: Strokes.thick),
+      ),
+      child: done
+          ? AppGlyphIcon(AppIcons.check, size: 16, color: c.textOnPrimary)
+          : current
+          ? Container(width: 8, height: 8, decoration: BoxDecoration(color: c.actionSecondary, shape: BoxShape.circle))
+          : null,
+    );
+  }
+}
+
 /// A project's stages in order, done first, then the current one, then those
 /// still ahead.
 class StageTimeline extends StatelessWidget {
@@ -122,6 +137,59 @@ class StageTimeline extends StatelessWidget {
           for (var i = 0; i < steps.length; i++) TimelineStep(data: steps[i], last: i == steps.length - 1),
         ],
       ),
+    );
+  }
+}
+
+/// The same stages across the top of a page on a computer: one line, a marker and a name for each. Only the current
+/// stage carries its date ([TimelineStepData.date]); the check says enough for the ones behind it, and there is nothing
+/// to say about the ones ahead.
+class StageTrack extends StatelessWidget {
+  const StageTrack({super.key, required this.steps});
+
+  final List<TimelineStepData> steps;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    // Half a connector on each side of a marker, so it stands over the middle of its name whatever the name's length.
+    Widget line(bool show, bool done) => Expanded(child: show ? Container(height: 2, color: done ? c.actionPrimary : c.borderDefault) : const SizedBox());
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, s) in steps.indexed)
+          Expanded(
+            child: Semantics(
+              container: true,
+              label: '${s.label}, ${s.date}',
+              excludeSemantics: true,
+              child: Column(
+                children: [
+                  Row(
+                    children: [
+                      line(i > 0, s.state != TimelineState.upcoming),
+                      _StageDot(s.state),
+                      line(i < steps.length - 1, s.state == TimelineState.done),
+                    ],
+                  ),
+                  const SizedBox(height: Space.sm),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: Space.xxs),
+                    child: Text(
+                      s.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: AppText.labelSmall.copyWith(color: s.state == TimelineState.upcoming ? c.textTertiary : c.textPrimary),
+                    ),
+                  ),
+                  if (s.state == TimelineState.current)
+                    Text(s.date, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.caption.copyWith(color: c.textSecondary)),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
