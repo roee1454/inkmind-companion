@@ -47,6 +47,8 @@ abstract final class AppToast {
     if (overlay == null) return;
     _current?.dismiss();
     final handle = _ToastHandle();
+    // Read now: the toast can be built again after the screen that showed it is gone, and its context with it.
+    final colors = context.colors;
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (_) => _ToastView(
@@ -57,7 +59,7 @@ abstract final class AppToast {
         onAction: onAction,
         duration: duration,
         done: done && tone == FeedbackTone.success,
-        colors: context.colors,
+        colors: colors,
         onGone: () {
           entry.remove();
           if (identical(_current, handle)) _current = null;
