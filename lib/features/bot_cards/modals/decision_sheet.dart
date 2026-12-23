@@ -7,6 +7,7 @@ import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../chats/logic/chat_format.dart';
+import '../../customers/widgets/health_answers.dart';
 import '../../parked_questions/modals/answer_sheet.dart' show showParkedQuestionActions;
 import '../data/bot_card_models.dart';
 import '../logic/bot_card_format.dart';
@@ -124,7 +125,7 @@ class _DecisionSheet extends StatelessWidget {
                 if (card.kind == BotCardKind.proof) _Receipt(url: card.receiptUrl),
                 CardReferences(card: card),
                 _Facts(card: card),
-                if (card.kind == BotCardKind.healthForm) _HealthAnswers(answers: card.healthAnswers),
+                if (card.kind == BotCardKind.healthForm) HealthAnswersList(answers: card.healthAnswers),
               ],
             ),
           ),
@@ -215,42 +216,6 @@ class _Facts extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// What the customer answered in the health form, question over answer, so staff read it before approving. An
-/// answer that needs a look is marked with a warning tint.
-class _HealthAnswers extends StatelessWidget {
-  const _HealthAnswers({required this.answers});
-
-  final List<HealthAnswer> answers;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    if (answers.isEmpty) {
-      return Text('אין תשובות להצגה בהצהרה הזו.', style: AppText.bodySmall.copyWith(color: c.textSecondary));
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.sm,
-      children: [
-        Text('מה הלקוח ענה', style: AppText.labelMedium.copyWith(color: c.textSecondary)),
-        for (final a in answers)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
-            decoration: BoxDecoration(color: a.alert ? c.bgWarningSubtle : c.bgSubtle, borderRadius: Radii.circular(Radii.md)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Space.xxs,
-              children: [
-                Text(a.question, style: AppText.caption.copyWith(color: c.textSecondary)),
-                Text(a.answer, style: AppText.labelMedium.copyWith(color: a.alert ? c.textWarning : c.textPrimary)),
-              ],
-            ),
-          ),
-      ],
     );
   }
 }

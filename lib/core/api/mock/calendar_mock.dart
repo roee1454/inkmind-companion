@@ -197,7 +197,8 @@ class CalendarMock {
             if ((from == null || !DateTime.parse(a['startTime'] as String).isBefore(from)) &&
                 (to == null || DateTime.parse(a['startTime'] as String).isBefore(to)) &&
                 (params['q.staffId'] == null || a['staffId'] == params['q.staffId']) &&
-                (params['q.customerId'] == null || a['customerId'] == params['q.customerId']))
+                (params['q.customerId'] == null || a['customerId'] == params['q.customerId']) &&
+                (params['q.projectId'] == null || a['projectId'] == params['q.projectId']))
               a,
         ]..sort((a, b) => (a['startTime'] as String).compareTo(b['startTime'] as String));
         return rows;

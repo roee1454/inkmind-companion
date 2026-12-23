@@ -7,14 +7,16 @@ import '../../chats/widgets/media_viewer.dart' show openMediaLink;
 import '../../customers/logic/customer_format.dart' show paymentKindLabel, paymentStatusLabel, paymentStatusTone;
 import '../data/project_models.dart';
 import '../logic/project_format.dart';
-import 'project_widgets.dart';
 
 /// The customer's inspiration pictures for the piece (BC-072): a row of thumbnails that open full screen at full
 /// resolution, to zoom into and save while drawing. Files that are not pictures follow as rows.
 class ProjectInspiration extends ConsumerWidget {
-  const ProjectInspiration({super.key, required this.detail});
+  const ProjectInspiration({super.key, required this.detail, this.wrap = false});
 
   final ProjectDetail detail;
+
+  /// Thumbnails in rows, for a computer.
+  final bool wrap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,6 +33,7 @@ class ProjectInspiration extends ConsumerWidget {
         if (pictures.isNotEmpty)
           ImageStrip(
             urls: [for (final f in pictures) f.url],
+            wrap: wrap,
             onOpen: (index) => _view(context, ref, pictures, index, (f) => _sentLabel(detail, f)),
           ),
         if (others.isNotEmpty)

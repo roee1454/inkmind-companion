@@ -168,6 +168,26 @@ class KeyValueRow extends StatelessWidget {
   }
 }
 
+/// A titled group of rows on a card, hairlines between the rows.
+class InfoCard extends StatelessWidget {
+  const InfoCard({super.key, required this.rows});
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+      decoration: BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[if (i > 0) Container(height: 1, color: c.borderDefault), rows[i]],
+        ],
+      ),
+    );
+  }
+}
+
 class SectionHeader extends StatelessWidget {
   const SectionHeader({super.key, required this.title, this.actionLabel, this.onAction});
 

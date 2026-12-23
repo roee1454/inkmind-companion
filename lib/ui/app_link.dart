@@ -167,14 +167,33 @@ class AppLinkRow extends StatelessWidget {
   }
 }
 
-/// The rows of everything related to a record, in one bordered surface. The last row loses its line.
+/// The rows of everything related to a record, in one bordered surface. The last row loses its line. Given a wide place
+/// (under a table instead of beside it) the rows stand in two surfaces side by side, the first half at the start.
 class AppLinkList extends StatelessWidget {
   const AppLinkList({super.key, required this.rows});
 
   final List<AppLinkRow> rows;
 
+  /// From this width two columns of rows still have room for their words.
+  static const double _twoColumnsFrom = 560;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      if (box.maxWidth < _twoColumnsFrom || rows.length < 3) return _surface(context, rows);
+      final half = (rows.length + 1) ~/ 2;
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: _surface(context, rows.sublist(0, half))),
+          const SizedBox(width: Space.lg),
+          Expanded(child: _surface(context, rows.sublist(half))),
+        ],
+      );
+    },
+  );
+
+  static Widget _surface(BuildContext context, List<AppLinkRow> rows) {
     final c = context.colors;
     return Container(
       decoration: BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.md), border: Border.all(color: c.borderDefault)),
