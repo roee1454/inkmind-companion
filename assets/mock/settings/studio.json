@@ -2,6 +2,7 @@
   "studioName": "INK MIND Tattoo",
   "timezone": "Asia/Jerusalem",
   "currency": "ILS",
+  "address": null,
   "logoUrl": null,
   "onboardingCompleted": true
 }

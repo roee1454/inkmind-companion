@@ -4,12 +4,16 @@ class StudioInfo {
     required this.name,
     required this.timezone,
     required this.currency,
+    required this.address,
     required this.logoUrl,
   });
 
   final String name;
   final String timezone;
   final String currency;
+
+  /// Where customers come to, as the bot tells them; null until it is written.
+  final String? address;
 
   /// A time-limited link; null without a logo.
   final String? logoUrl;
