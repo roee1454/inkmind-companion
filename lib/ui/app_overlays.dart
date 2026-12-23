@@ -53,6 +53,7 @@ class SheetActions extends StatelessWidget {
     this.onSecondary,
     this.stacked = true,
     this.destructive = false,
+    this.loading = false,
   });
 
   final String primaryLabel;
@@ -62,12 +63,16 @@ class SheetActions extends StatelessWidget {
   final bool stacked;
   final bool destructive;
 
+  /// The main action is running: its button shows it and neither button takes a press.
+  final bool loading;
+
   @override
   Widget build(BuildContext context) {
     final primary = AppButton(
       label: primaryLabel,
       onPressed: onPrimary,
       style: destructive ? AppButtonStyle.danger : AppButtonStyle.primary,
+      loading: loading,
       expand: true,
     );
     // With the keyboard open a sheet has little room: only the main button stays, the rest returns with the keyboard down.
@@ -76,7 +81,7 @@ class SheetActions extends StatelessWidget {
         ? null
         : AppButton(
             label: secondaryLabel!,
-            onPressed: onSecondary,
+            onPressed: loading ? null : onSecondary,
             style: AppButtonStyle.tertiary,
             expand: true,
           );

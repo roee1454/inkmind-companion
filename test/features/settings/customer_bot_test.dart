@@ -258,6 +258,19 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('on a computer the templates staff send are the last group of the pages', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.botMessages, size: const Size(1440, 520));
+      await tester.tap(find.textContaining('תבניות · '), warnIfMissed: false);
+      await settleSettings(tester);
+      expectPageFits(tester);
+      final staff = find.descendant(of: find.byType(PagedList), matching: find.text('תבניות של הצוות')).hitTestable();
+      for (var i = 0; i < 5 && staff.evaluate().isEmpty; i++) {
+        await nextPage(tester);
+        await settleSettings(tester);
+      }
+      expect(staff, findsOneWidget);
+    });
+
     testWidgets('a phone keeps one scrolling list of steps', (tester) async {
       await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.botMessages);
       expect(find.byType(PagedList), findsNothing);
@@ -305,6 +318,8 @@ void main() {
       expect(find.text('תזכורת לשריון'), findsOneWidget);
       expect(find.text('תזכורת אחרי שקט'), findsOneWidget);
       expect(find.text('לא אושרה'), findsOneWidget);
+      // The row reads the wording customers get, with sample values in place of the variables.
+      expect(find.textContaining('המועד שלך ביום'), findsOneWidget);
     });
   });
 }
