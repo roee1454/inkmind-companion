@@ -4,6 +4,7 @@ import 'package:companion/features/bot_cards/data/bot_cards_repository.dart';
 import 'package:companion/features/bot_cards/logic/bot_card_format.dart';
 import 'package:companion/features/bot_cards/logic/decisions.dart';
 import 'package:companion/features/bot_cards/screens/decisions_screen.dart';
+import 'package:companion/features/bot_cards/widgets/decision_row.dart';
 import 'package:companion/features/chats/data/chat_models.dart';
 import 'package:companion/features/chats/state/chats_state.dart';
 import 'package:companion/features/bot_cards/widgets/thread_bot_cards.dart';
@@ -151,8 +152,14 @@ ChatSummary chat(String id, {bool handover = false, bool draft = false, String? 
   draftWaiting: draft,
 );
 
-Future<void> pumpCards(WidgetTester tester, FakeBotCardsRepository repo, {List<ChatSummary> chats = const [], String at = '/chats/decisions'}) async {
-  tester.view.physicalSize = const Size(390, 1400);
+Future<void> pumpCards(
+  WidgetTester tester,
+  FakeBotCardsRepository repo, {
+  List<ChatSummary> chats = const [],
+  String at = '/chats/decisions',
+  Size size = const Size(390, 1400),
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
@@ -298,6 +305,35 @@ void main() {
     testWidgets('says so when nothing waits', (tester) async {
       await pumpCards(tester, FakeBotCardsRepository([]));
       expect(find.text('אין החלטות פתוחות'), findsOneWidget);
+    });
+
+    testWidgets('on a computer a long list is in pages of whole cards that fit the window, under the type filter', (tester) async {
+      final waiting = [for (var i = 10; i < 30; i++) chat('$i', handover: true)];
+      await pumpCards(tester, FakeBotCardsRepository([estimateCard()]), chats: waiting, size: const Size(1440, 800));
+      expectPageFits(tester);
+      List<Rect> cards() => [for (final e in find.byType(DecisionRow).hitTestable().evaluate()) tester.getRect(find.byWidget(e.widget))];
+      final pager = tester.getRect(find.byType(AppPager));
+      final first = cards();
+      expect(first, isNotEmpty);
+      for (final card in first) {
+        expect(card.bottom, lessThanOrEqualTo(pager.top + 0.5), reason: 'a card is never cut by the pager');
+      }
+      expect(find.text('הכל 21'), findsOneWidget);
+      expect(find.text('לקוח 10'), findsOneWidget);
+
+      await nextPage(tester);
+      await settleCards(tester);
+      expectPageFits(tester);
+      expect(find.text('לקוח 10'), findsNothing);
+      expect(find.text('הכל 21'), findsOneWidget, reason: 'the filter stays over every page');
+      expect(pagerOf(tester).page, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a phone keeps one scrolling list', (tester) async {
+      await pumpCards(tester, FakeBotCardsRepository([estimateCard()]), chats: [for (var i = 10; i < 30; i++) chat('$i', handover: true)]);
+      expect(find.byType(PagedList), findsNothing);
+      expect(find.byType(AppPager), findsNothing);
     });
   });
 

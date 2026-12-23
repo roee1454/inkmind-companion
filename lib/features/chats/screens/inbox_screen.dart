@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
 import '../../../core/live/live_stream.dart';
+import '../../../core/routing/app_links.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../bot_cards/widgets/decisions_strip.dart';
@@ -136,7 +137,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                   // A right click on a computer.
                   entries: [
                     AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => _open(visible[i - 1].id)),
-                    AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: () => context.go('/customers/${visible[i - 1].customerId}')),
+                    AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: () => AppLinks.customer(context, visible[i - 1].customerId)),
                     AppMenuEntry(label: 'העתקת הטלפון', icon: AppIcons.copy, onSelected: () => copyText(context, visible[i - 1].customerPhone, done: 'הטלפון הועתק')),
                   ],
                   child: ChatRow(

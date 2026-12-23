@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/auth/session_controller.dart';
+import '../core/routing/app_links.dart';
 import '../core/routing/route_guard.dart';
 import '../features/auth/screens/google_return_screen.dart';
 import '../features/auth/screens/invite_screen.dart';
 import '../features/calendar/screens/calendar_screen.dart';
+import '../features/calendar/widgets/calendar_link.dart';
 import '../features/chats/screens/inbox_screen.dart';
 import '../features/chats/screens/thread_screen.dart';
 import '../features/customers/screens/customer_screen.dart';
@@ -148,8 +150,14 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
           GoRoute(
             path: ':id',
             parentNavigatorKey: rootKey,
-            builder: (_, state) =>
-                CustomerScreen(customerId: state.pathParameters['id']!),
+            // As with a conversation: a page of its own on a phone, and on a computer the customers page with this
+            // card open beside the list, so the address names the customer and the browser's back returns to it.
+            pageBuilder: (context, state) {
+              final id = state.pathParameters['id']!;
+              return AppMotion.isWide(context)
+                  ? NoTransitionPage(key: const ValueKey('customers-workspace'), child: CustomersScreen(selectedId: id))
+                  : MaterialPage(key: state.pageKey, child: CustomerScreen(customerId: id));
+            },
           ),
         ]
       : d.path == Paths.projects
@@ -157,8 +165,12 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
           GoRoute(
             path: ':id',
             parentNavigatorKey: rootKey,
-            builder: (_, state) =>
-                ProjectScreen(projectId: state.pathParameters['id']!),
+            pageBuilder: (context, state) {
+              final id = state.pathParameters['id']!;
+              return AppMotion.isWide(context)
+                  ? NoTransitionPage(key: const ValueKey('projects-workspace'), child: ProjectsScreen(selectedId: id))
+                  : MaterialPage(key: state.pageKey, child: ProjectScreen(projectId: id));
+            },
           ),
         ]
       : const [],
@@ -167,7 +179,12 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
       : d.path == Paths.customers
       ? (_, _) => const CustomersScreen()
       : d.path == Paths.calendar
-      ? (_, _) => const CalendarScreen()
+      // A link to a day (`/calendar?day=2026-12-29&staff=<id>`) opens the calendar on it.
+      ? (_, state) => CalendarLink(
+          day: AppLinks.dayOf(state.uri.queryParameters[AppLinks.dayParam]),
+          staffId: state.uri.queryParameters[AppLinks.staffParam],
+          child: const CalendarScreen(),
+        )
       : d.path == Paths.projects
       ? (_, _) => const ProjectsScreen()
       : d.path == Paths.notifications
@@ -175,7 +192,8 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
       : d.path == Paths.payments
       ? (_, _) => const PaymentsScreen()
       : d.path == Paths.team
-      ? (_, _) => const TeamScreen()
+      // A link to a member (`/team?member=<id>`) opens the team with that member shown.
+      ? (_, state) => TeamScreen(memberId: state.uri.queryParameters[AppLinks.memberParam])
       : d.path == Paths.waitlist
       ? (_, _) => const WaitlistScreen()
       : d.path == Paths.home

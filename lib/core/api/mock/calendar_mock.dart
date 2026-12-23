@@ -19,7 +19,7 @@ class CalendarMock {
   final Map<String, Map<String, dynamic>> _blocks = {};
   final List<Map<String, dynamic>> _closures = [];
   Map<String, Map<String, dynamic>> _staffNames = {};
-  var _loaded = false;
+  Future<void>? _loading;
   var _seq = 0;
 
   static DateTime _sunday() {
@@ -35,9 +35,11 @@ class CalendarMock {
 
   static String _iso(DateTime local) => local.toUtc().toIso8601String();
 
-  Future<void> _load(Map<String, String> staffNames) async {
-    if (_loaded) return;
-    _loaded = true;
+  /// One load, which every call waits for: a second request that arrives while the seed is still being read (an
+  /// appointment opened by its id while the calendar loads) must not find the store half empty.
+  Future<void> _load(Map<String, String> staffNames) => _loading ??= _read(staffNames);
+
+  Future<void> _read(Map<String, String> staffNames) async {
     _staffNames = {for (final e in staffNames.entries) e.key: {'name': e.value}};
     for (final s in (await _fresh('calendar/appointments.json') as List).cast<Map<String, dynamic>>()) {
       final start = _at(s, s['time'] as String);
@@ -195,7 +197,8 @@ class CalendarMock {
             if ((from == null || !DateTime.parse(a['startTime'] as String).isBefore(from)) &&
                 (to == null || DateTime.parse(a['startTime'] as String).isBefore(to)) &&
                 (params['q.staffId'] == null || a['staffId'] == params['q.staffId']) &&
-                (params['q.customerId'] == null || a['customerId'] == params['q.customerId']))
+                (params['q.customerId'] == null || a['customerId'] == params['q.customerId']) &&
+                (params['q.projectId'] == null || a['projectId'] == params['q.projectId']))
               a,
         ]..sort((a, b) => (a['startTime'] as String).compareTo(b['startTime'] as String));
         return rows;

@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/routing/app_links.dart';
+import '../../../core/routing/list_offset.dart';
+import '../../../core/routing/route_guard.dart' show Paths;
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../customers/logic/customer_format.dart' show sourceLabel;
@@ -17,16 +20,45 @@ import 'project_panel.dart';
 /// The projects page: the server's leads board as a list. Tabs split projects from customers who never asked to book;
 /// chips filter by stage. From 1024 px wide the project opens beside the list instead of on a page of its own.
 class ProjectsScreen extends ConsumerStatefulWidget {
-  const ProjectsScreen({super.key});
+  const ProjectsScreen({super.key, this.selectedId});
+
+  /// The project the address names (`/projects/<id>`), open beside the list on a computer. Without one the page shows
+  /// the project opened last, or the first in the list.
+  final String? selectedId;
   @override
   ConsumerState<ProjectsScreen> createState() => _ProjectsScreenState();
 }
 
 class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
-  final _search = TextEditingController();
+  // The other copy of the page starts with the search already typed.
+  late final _search = TextEditingController(text: ref.read(projectQueryProvider));
+  late final _offset = ref.read(listOffsetProvider(Paths.projects));
+  late final ScrollController _scroll = ScrollController(initialScrollOffset: _offset.value)..addListener(() => _offset.value = _scroll.offset);
+
+  @override
+  void initState() {
+    super.initState();
+    _remember();
+  }
+
+  @override
+  void didUpdateWidget(ProjectsScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.selectedId != old.selectedId) _remember();
+  }
+
+  /// The project of the address is also the one the bare page (`/projects`) shows when it is opened next.
+  void _remember() {
+    final id = widget.selectedId;
+    if (id == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(selectedProjectProvider.notifier).set(id);
+    });
+  }
 
   @override
   void dispose() {
+    _scroll.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -44,10 +76,13 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   }
 
   void _open(String id) {
+    final router = GoRouter.maybeOf(context);
     if (_wide) {
       ref.read(selectedProjectProvider.notifier).set(id);
+      // The address follows the project shown, so a reload, a copied link and the browser's back all find it.
+      router?.go(AppLinks.projectPath(id));
     } else {
-      context.push('/projects/$id');
+      router?.push(AppLinks.projectPath(id));
     }
   }
 
@@ -59,9 +94,9 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final selected = ref.watch(selectedProjectProvider);
+    final selected = widget.selectedId ?? ref.watch(selectedProjectProvider);
     _autoPick(selected, ref.watch(visibleProjectsProvider)?.firstOrNull?.projectId);
-    final pane = _ListPane(search: _search, onClearSearch: _clearSearch, onOpen: _open, selectedId: _wide ? selected : null);
+    final pane = _ListPane(search: _search, scroll: _scroll, onClearSearch: _clearSearch, onOpen: _open, selectedId: _wide ? selected : null);
     return Scaffold(
       backgroundColor: c.bgCanvas,
       body: _wide
@@ -81,8 +116,12 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
 }
 
 class _ListPane extends ConsumerWidget {
-  const _ListPane({required this.search, required this.onClearSearch, required this.onOpen, required this.selectedId});
+  const _ListPane({required this.search, required this.scroll, required this.onClearSearch, required this.onOpen, required this.selectedId});
+
+  /// Around the cards of the list.
+  static const _cardsPadding = EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg);
   final TextEditingController search;
+  final ScrollController scroll;
   final VoidCallback onClearSearch;
   final ValueChanged<String> onOpen;
   final String? selectedId;
@@ -108,6 +147,8 @@ class _ListPane extends ConsumerWidget {
     // an empty search is always one tap away.
     Widget? message;
     Widget? list;
+    // One row of the list that is shown (a project's card, or a customer who never asked to book).
+    Widget Function(int index)? row;
     Widget body;
     if (loading) {
       body = ListView(
@@ -137,14 +178,12 @@ class _ListPane extends ConsumerWidget {
               ? AppEmptyState(icon: AppIcons.search, title: 'לא נמצאו תוצאות', description: 'נסו שם או טלפון אחרים, או בדקו את האיות.', actionLabel: 'ניקוי החיפוש', onAction: onClearSearch)
               : const AppEmptyState(icon: AppIcons.users, title: 'אין פניות ללא פרויקט', description: 'לקוחות ששוחחו עם הבוט ולא ביקשו לקבוע תור יופיעו כאן.');
         } else {
-          list = SliverList.builder(
-            itemCount: leads.length,
-            itemBuilder: (_, i) => LeadTile(
-              lead: leads[i],
-              sourceText: sourceLabel(leads[i].source),
-              onTap: () => context.push(leads[i].conversationId == null ? '/customers/${leads[i].customerId}' : '/chats/${leads[i].conversationId}'),
-            ),
+          row = (i) => LeadTile(
+            lead: leads[i],
+            sourceText: sourceLabel(leads[i].source),
+            onTap: () => leads[i].conversationId == null ? AppLinks.customer(context, leads[i].customerId) : AppLinks.chat(context, leads[i].conversationId!),
           );
+          list = SliverList.builder(itemCount: leads.length, itemBuilder: (_, i) => row!(i));
         }
       } else if (projects!.isEmpty) {
         message = query.isNotEmpty
@@ -165,77 +204,104 @@ class _ListPane extends ConsumerWidget {
                 onAction: () => ref.read(projectFilterProvider.notifier).set(ProjectFilter.all),
               );
       } else {
+        row = (i) {
+          final p = projects[i];
+          final waiting = p.awaitingClose;
+          // A right click on a computer.
+          return AppContextMenu(
+            entries: [
+              AppMenuEntry(label: 'פתיחת הפרויקט', icon: AppIcons.folder, onSelected: () => onOpen(p.projectId)),
+              if (waiting != null) AppMenuEntry(label: 'סגירת סשן', icon: AppIcons.check, onSelected: () => showCloseSession(context, waiting.appointmentId)),
+              AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: () => context.go('/customers/${p.customerId}')),
+            ],
+            child: ProjectCard(
+              project: p,
+              questionWaiting: asking.contains(p.customerId),
+              selected: p.projectId == selectedId,
+              onTap: () => onOpen(p.projectId),
+              onCloseSession: waiting == null ? null : () => showCloseSession(context, waiting.appointmentId),
+            ),
+          );
+        };
         list = SliverPadding(
-          padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg),
+          padding: _cardsPadding,
           sliver: SliverList.separated(
             itemCount: projects.length,
             separatorBuilder: (_, _) => const SizedBox(height: Space.sm),
-            itemBuilder: (_, i) {
-              final waiting = projects[i].awaitingClose;
-              final p = projects[i];
-              // A right click on a computer.
-              return AppContextMenu(
-                entries: [
-                  AppMenuEntry(label: 'פתיחת הפרויקט', icon: AppIcons.folder, onSelected: () => onOpen(p.projectId)),
-                  if (waiting != null) AppMenuEntry(label: 'סגירת סשן', icon: AppIcons.check, onSelected: () => showCloseSession(context, waiting.appointmentId)),
-                  AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: () => context.go('/customers/${p.customerId}')),
-                ],
-                child: ProjectCard(
-                  project: p,
-                  questionWaiting: asking.contains(p.customerId),
-                  selected: p.projectId == selectedId,
-                  onTap: () => onOpen(p.projectId),
-                  onCloseSession: waiting == null ? null : () => showCloseSession(context, waiting.appointmentId),
-                ),
-              );
-            },
+            itemBuilder: (_, i) => row!(i),
           ),
         );
       }
-      // One scroll under the bar; the stage chips stay pinned.
-      body = AppRefresh(
-        onRefresh: ref.read(projectBoardProvider.notifier).refresh,
-        child: CustomScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            // A mouse cannot swipe a row of chips sideways, and the computer shows no chips: the stage is one dropdown, with
-            // "waiting to be closed" in it while sessions wait.
-            if (tab == 0 && AppMotion.isWide(context))
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.sm),
-                  child: AppDropdown<ProjectFilter>(
-                    value: filter,
-                    options: [
-                      for (final f in ProjectFilter.values)
-                        if (f != ProjectFilter.awaitingClose || awaiting > 0 || filter == f)
-                          (switch (f) {
-                            ProjectFilter.all => 'כל השלבים',
-                            ProjectFilter.awaitingClose => '${f.label} ($awaiting)',
-                            _ => f.label,
-                          }, f),
-                    ],
-                    onChanged: (f) => ref.read(projectFilterProvider.notifier).set(f ?? ProjectFilter.all),
-                  ),
-                ),
-              )
-            else if (tab == 0)
-              SliverPersistentHeader(
-                pinned: true,
-                delegate: _StageChips(
-                  awaiting: awaiting,
-                  selected: filter,
-                  onSelected: (f) => ref.read(projectFilterProvider.notifier).set(f),
-                  background: c.bgCanvas,
-                  line: c.borderDefault,
-                ),
-              ),
-            if (message != null) SliverFillRemaining(hasScrollBody: false, child: Center(child: message)) else ?list,
-            // The end of the list clears what floats over the page (the navigation island).
-            SliverPadding(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom)),
+      // A mouse cannot swipe a row of chips sideways, and the computer shows no chips: the stage is one dropdown, with
+      // "waiting to be closed" in it while sessions wait.
+      final stages = Padding(
+        padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.sm),
+        child: AppDropdown<ProjectFilter>(
+          value: filter,
+          options: [
+            for (final f in ProjectFilter.values)
+              if (f != ProjectFilter.awaitingClose || awaiting > 0 || filter == f)
+                (switch (f) {
+                  ProjectFilter.all => 'כל השלבים',
+                  ProjectFilter.awaitingClose => '${f.label} ($awaiting)',
+                  _ => f.label,
+                }, f),
           ],
+          onChanged: (f) => ref.read(projectFilterProvider.notifier).set(f ?? ProjectFilter.all),
         ),
       );
+      final wide = AppMotion.isWide(context);
+      if (wide && row != null) {
+        // On a computer the list is cut into pages that fit the window, under the stage dropdown.
+        body = tab == 1
+            ? PagedList(
+                key: const ValueKey('leads'),
+                count: leads!.length,
+                extent: 61,
+                keyOf: (i) => leads[i].customerId,
+                resetKey: query,
+                itemBuilder: (_, i) => row!(i),
+              )
+            : PagedList(
+                key: const ValueKey('projects'),
+                count: projects!.length,
+                extent: 96,
+                gap: Space.sm,
+                padding: _cardsPadding,
+                keyOf: (i) => projects[i].projectId,
+                resetKey: (query, filter),
+                position: ref.read(listOffsetProvider(Paths.projects)).page,
+                header: stages,
+                itemBuilder: (_, i) => row!(i),
+              );
+      } else {
+        // One scroll under the bar; the stage chips stay pinned.
+        body = AppRefresh(
+          onRefresh: ref.read(projectBoardProvider.notifier).refresh,
+          child: CustomScrollView(
+            controller: scroll,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              if (tab == 0 && wide)
+                SliverToBoxAdapter(child: stages)
+              else if (tab == 0)
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _StageChips(
+                    awaiting: awaiting,
+                    selected: filter,
+                    onSelected: (f) => ref.read(projectFilterProvider.notifier).set(f),
+                    background: c.bgCanvas,
+                    line: c.borderDefault,
+                  ),
+                ),
+              if (message != null) SliverFillRemaining(hasScrollBody: false, child: Center(child: message)) else ?list,
+              // The end of the list clears what floats over the page (the navigation island).
+              SliverPadding(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom)),
+            ],
+          ),
+        );
+      }
     }
 
     final showTools = state != null && !noData;
