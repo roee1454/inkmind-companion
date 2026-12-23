@@ -106,6 +106,56 @@ class _ListPane extends ConsumerWidget {
     if (picked != null) ref.read(waitlistArtistProvider.notifier).set(picked == everyone ? null : picked);
   }
 
+  /// The computer shows no chips: the artist is one dropdown above the list.
+  Widget _artistFilter(WidgetRef ref, String? artist, List<(String, String)> artists) => Padding(
+    padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+    child: AppDropdown<String>(value: artist, noneLabel: 'כל המקעקעים', options: artists, onChanged: ref.read(waitlistArtistProvider.notifier).set),
+  );
+
+  /// On a computer the list is cut into pages that fit the window. A day may go on in the next page, under its heading.
+  Widget _pages(
+    List<WaitlistDayGroup> days,
+    DateTime now,
+    List<AppMenuEntry> Function(WaitlistEntry) menuOf, {
+    required Object resetKey,
+    required Widget? header,
+  }) {
+    // Every row of the list by its day and its place in the day.
+    final rows = [
+      for (final day in days)
+        for (var i = 0; i < day.entries.length; i++) (day, i),
+    ];
+    return PagedList.table(
+      count: rows.length,
+      header: header,
+      padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.sm),
+      resetKey: resetKey,
+      // A row that opens a day or a page brings the heading; any other has a hairline above it.
+      extentOf: (i, first) => WaitlistDaySection.rowExtent + (first || rows[i].$2 == 0 ? WaitlistDaySection.headingExtent : 1),
+      pageBuilder: (context, start, end) {
+        final sections = <Widget>[];
+        for (var i = start; i < end;) {
+          final (day, from) = rows[i];
+          final to = (from + end - i).clamp(0, day.entries.length);
+          sections.add(
+            WaitlistDaySection(
+              key: ValueKey(day.day),
+              group: day,
+              from: from,
+              to: to,
+              now: now,
+              onOpen: onOpen,
+              menuOf: menuOf,
+              selectedId: selectedId,
+            ),
+          );
+          i += to - from;
+        }
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final list = ref.watch(waitlistProvider);
@@ -121,10 +171,15 @@ class _ListPane extends ConsumerWidget {
 
     List<AppMenuEntry> menuOf(WaitlistEntry e) => [
       AppMenuEntry(label: 'פתיחה', icon: AppIcons.clock, onSelected: () => onOpen(e)),
-      if (e.conversationId != null) AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => AppLinks.chat(context, e.conversationId!)),
+      if (e.conversationId != null)
+        AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => AppLinks.chat(context, e.conversationId!)),
       AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: () => AppLinks.customer(context, e.customerId)),
       if (e.customerPhone != null)
-        AppMenuEntry(label: 'העתקת הטלפון', icon: AppIcons.copy, onSelected: () => copyText(context, phoneDisplay(e.customerPhone!), done: 'הטלפון הועתק')),
+        AppMenuEntry(
+          label: 'העתקת הטלפון',
+          icon: AppIcons.copy,
+          onSelected: () => copyText(context, phoneDisplay(e.customerPhone!), done: 'הטלפון הועתק'),
+        ),
     ];
 
     Widget body;
@@ -180,31 +235,21 @@ class _ListPane extends ConsumerWidget {
     } else {
       final now = DateTime.now();
       final days = waitlistByDay(visible);
-      body = AppRefresh(
-        onRefresh: ref.read(waitlistProvider.notifier).refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.xl + MediaQuery.paddingOf(context).bottom),
-          children: [
-            // The computer shows no chips: the artist is one dropdown above the list.
-            if (wide && byArtist)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.sm),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: AppDropdown<String>(
-                    value: artist,
-                    noneLabel: 'כל המקעקעים',
-                    options: artists,
-                    onChanged: ref.read(waitlistArtistProvider.notifier).set,
-                  ),
-                ),
-              ),
-            for (final day in days)
-              WaitlistDaySection(key: ValueKey(day.day), group: day, now: now, onOpen: onOpen, menuOf: menuOf, selectedId: selectedId),
-          ],
-        ),
-      );
+      if (wide) {
+        body = _pages(days, now, menuOf, resetKey: (query, filter, artist), header: byArtist ? _artistFilter(ref, artist, artists) : null);
+      } else {
+        body = AppRefresh(
+          onRefresh: ref.read(waitlistProvider.notifier).refresh,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.xl + MediaQuery.paddingOf(context).bottom),
+            children: [
+              for (final day in days)
+                WaitlistDaySection(key: ValueKey(day.day), group: day, now: now, onOpen: onOpen, menuOf: menuOf, selectedId: selectedId),
+            ],
+          ),
+        );
+      }
     }
 
     return Column(
@@ -215,10 +260,19 @@ class _ListPane extends ConsumerWidget {
           index: filter.index,
           onChanged: (i) => ref.read(waitlistFilterProvider.notifier).set(WaitlistFilter.values[i]),
           tabs: [for (final f in WaitlistFilter.values) AppTabData(f.label)],
-          search: TopBarSearch(hint: 'חיפוש לפי שם, טלפון, מקעקע או תאריך', controller: search, onChanged: ref.read(waitlistQueryProvider.notifier).set),
+          search: TopBarSearch(
+            hint: 'חיפוש לפי שם, טלפון, מקעקע או תאריך',
+            controller: search,
+            onChanged: ref.read(waitlistQueryProvider.notifier).set,
+          ),
           actions: [
             if (!wide && byArtist)
-              AppIconButton(icon: AppIcons.filter, onPressed: () => _pickArtist(context, ref, artists), semanticLabel: 'סינון לפי מקעקע/ת', badge: artist != null),
+              AppIconButton(
+                icon: AppIcons.filter,
+                onPressed: () => _pickArtist(context, ref, artists),
+                semanticLabel: 'סינון לפי מקעקע/ת',
+                badge: artist != null,
+              ),
           ],
         ),
         Expanded(child: UnderTopBar(child: body)),

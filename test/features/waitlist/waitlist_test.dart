@@ -13,6 +13,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/finders.dart';
+
 class FakeWaitlistRepository implements WaitlistRepository {
   FakeWaitlistRepository(this.entries);
 
@@ -481,6 +483,35 @@ void main() {
       expect(find.text('${waitlistDate(_in(1))} · 10:00 עד 16:00'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       await settle(tester);
+    });
+
+    testWidgets('a long list turns in pages that fit the window, and a new search starts at the first', (tester) async {
+      WaitlistEntry nth(int i) => WaitlistEntry(
+        id: 'n$i',
+        customerId: 'u$i',
+        customerName: 'לקוח $i',
+        place: i,
+        status: WaitlistStatus.watching,
+        wantedStart: _in(i < 20 ? 1 : 2, 12),
+        joinedAt: _in(-60 + i),
+      );
+      await pumpWaitlist(tester, FakeWaitlistRepository([for (var i = 0; i < 30; i++) nth(i)]), size: desk);
+      expectPageFits(tester);
+      final tomorrow = waitlistDayTitle(_in(1), DateTime.now());
+      expect(find.text(tomorrow), findsOneWidget);
+      await nextPage(tester);
+      await settle(tester);
+      expectPageFits(tester);
+      // The day goes on: its heading is said again, with the length of its whole line.
+      expect(find.text(tomorrow), findsOneWidget);
+      expect(find.text('20'), findsOneWidget);
+      expect(pagerOf(tester).page, 1);
+      await tester.tap(find.bySemanticsLabel('חיפוש'));
+      await settle(tester);
+      await tester.enterText(find.byType(EditableText), 'לקוח');
+      await settle(tester);
+      expect(pagerOf(tester).page, 0);
+      expectPageFits(tester);
     });
 
     testWidgets('the artist filter is a dropdown, with no chips', (tester) async {
