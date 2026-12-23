@@ -14,11 +14,13 @@ import '../../projects/modals/project_booking_sheet.dart' show LastSessionClosed
 import '../../projects/state/projects_state.dart' show projectActionsProvider, projectDetailProvider, projectTitlesProvider;
 import '../state/calendar_state.dart';
 import '../widgets/calendar_widgets.dart';
+import 'artist_move_sheet.dart';
 import 'calendar_sheet_frame.dart';
 
 /// Sheets and dialogs of the calendar. Each maps to one thing the server can do with an appointment:
 /// details and status (PATCH /appointments/:id), close a session (POST /appointments/:id/close-session),
 /// move (PATCH startTime), new (POST /appointments), time blocks (POST/DELETE /time-blocks), retry Google sync.
+/// Handing an appointment to another artist is `artist_move_sheet.dart`.
 
 String _error(Object e) => e is AppError ? e.message : AppError.unexpected.message;
 
@@ -62,6 +64,8 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
     if (a == null) return const CalSheetFrame(title: 'פרטי התור', body: Text('התור לא נמצא.'));
     final c = context.colors;
     final ctl = _ctl(ref);
+    // Handing it over needs someone to hand it to.
+    final otherArtists = (ref.watch(calendarDataProvider).value?.staff ?? const <CalStaff>[]).any((s) => s.id != a.staffId);
     void openChat() {
       final router = GoRouter.of(context);
       Navigator.pop(context);
@@ -116,6 +120,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
       KeyValueRow(label: 'תאריך', value: longDate(a.day)),
       KeyValueRow(label: 'שעה', value: a.range),
       KeyValueRow(label: 'משך', value: duration(a.minutes)),
+      KeyValueRow(label: 'מקעקע/ת', value: a.artist),
       KeyValueRow(label: 'מחיר', valueWidget: price),
       if (a.deposit != null)
         KeyValueRow(label: 'מקדמה', valueWidget: StatusBadge(label: '${a.hasDeposit ? 'שולמה' : 'ממתינה'} · ${shekel(a.deposit!)}', tone: a.hasDeposit ? StatusTone.success : StatusTone.warning, dot: false)),
@@ -183,6 +188,8 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
             onTap: openChat,
           ),
         AppListRow(title: 'שינוי סטטוס', leading: AppGlyphIcon(AppIcons.sliders, color: c.iconSecondary), showChevron: true, onTap: () => _open(ChangeStatusSheet(id: a.id))),
+        if (a.isOpen && otherArtists)
+          AppListRow(title: 'העברה למקעקע אחר', leading: AppGlyphIcon(AppIcons.team, color: c.iconSecondary), showChevron: true, onTap: () => _open(MoveToArtistSheet(id: a.id))),
         if (a.sync == GoogleSync.pushFailed)
           AppListRow(title: 'ניסיון סנכרון חוזר ליומן גוגל', leading: AppGlyphIcon(AppIcons.refresh, color: c.iconSecondary), onTap: _busy ? null : () => _run(() => ctl.retryGoogleSync(a), done: 'הסנכרון נשלח שוב')),
         if (a.isOpen)
@@ -544,15 +551,12 @@ class ConflictNotice extends StatelessWidget {
 // ───────────── Move ─────────────
 
 class RescheduleSheet extends ConsumerStatefulWidget {
-  const RescheduleSheet({super.key, required this.id, this.day, this.minutes, this.staffId});
+  const RescheduleSheet({super.key, required this.id, this.day, this.minutes});
   final String id;
 
   /// Where the appointment was dropped on the computer's grid: the sheet opens with that time chosen, to confirm.
   final DateTime? day;
   final int? minutes;
-
-  /// Dropped in another artist's column: the appointment moves to that artist.
-  final String? staffId;
   @override
   ConsumerState<RescheduleSheet> createState() => _RescheduleState();
 }
@@ -569,9 +573,7 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
     if (a == null) return const CalSheetFrame(title: 'העברת מועד', body: Text('התור לא נמצא.'));
     final data = ref.watch(calendarDataProvider).value;
     final day = _day ?? a.day;
-    final staffId = widget.staffId ?? a.staffId;
-    final newArtist = widget.staffId != null && widget.staffId != a.staffId;
-    final artist = newArtist ? (data?.staffById(widget.staffId!)?.firstName ?? a.artist) : a.artist;
+    final staffId = a.staffId;
     final conflict = data == null || _minutes == null || staffId == null ? null : conflictReason(data, day, staffId, _minutes!, a.minutes, ignoreId: a.id);
     final chosen = _minutes == null ? null : '${shortDate(day)}, ${minutesToHhmm(_minutes!)}';
 
@@ -582,7 +584,7 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
       });
       try {
         final start = DateTime(day.year, day.month, day.day, _minutes! ~/ 60, _minutes! % 60);
-        await _ctl(ref).reschedule(a, start, staffId: newArtist ? staffId : null, allowException: conflict != null && _allow);
+        await _ctl(ref).reschedule(a, start, allowException: conflict != null && _allow);
         if (mounted) {
           AppToast.show(context, 'התור הועבר ל-${hhmm(start)}');
           Navigator.pop(context);
@@ -600,7 +602,6 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
         CalKeyValueCard(rows: [
           KeyValueRow(label: 'לקוח', value: a.clientName),
           KeyValueRow(label: 'מועד נוכחי', value: '${shortDate(a.day)}, ${a.startText}'),
-          if (newArtist) KeyValueRow(label: 'מקעקע/ת', value: '${a.artist} ← $artist'),
         ]),
         const SizedBox(height: Space.lg),
         AppSelectField(
@@ -613,7 +614,7 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
           },
         ),
         const SizedBox(height: Space.lg),
-        CalFieldLabel('שעות פנויות אצל $artist'),
+        CalFieldLabel('שעות פנויות אצל ${a.artist}'),
         SlotPicker(day: day, staffId: staffId, minutes: a.minutes, ignoreId: a.id, selected: _minutes, onChanged: (m) => setState(() => _minutes = m)),
         ConflictNotice(reason: conflict, allow: _allow, onAllow: (v) => setState(() => _allow = v)),
         if (_problem != null) ...[const SizedBox(height: Space.md), AppBanner(message: _problem!, tone: FeedbackTone.danger)],

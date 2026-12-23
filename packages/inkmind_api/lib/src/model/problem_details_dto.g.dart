@@ -55,6 +55,8 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.accessTokenNotFound: 'access_token_not_found',
   ProblemDetailsDtoCodeEnum.accountInactive: 'account_inactive',
   ProblemDetailsDtoCodeEnum.appointmentNotFound: 'appointment_not_found',
+  ProblemDetailsDtoCodeEnum.artistNotAvailable: 'artist_not_available',
+  ProblemDetailsDtoCodeEnum.artistUnchanged: 'artist_unchanged',
   ProblemDetailsDtoCodeEnum.attachmentTooLarge: 'attachment_too_large',
   ProblemDetailsDtoCodeEnum.closureNotFound: 'closure_not_found',
   ProblemDetailsDtoCodeEnum.completionRequiresFinalPrice:
@@ -71,6 +73,8 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.parkedQuestionNotOpen: 'parked_question_not_open',
   ProblemDetailsDtoCodeEnum.parkedAnswerMessageInvalid:
       'parked_answer_message_invalid',
+  ProblemDetailsDtoCodeEnum.simulationRunOpen: 'simulation_run_open',
+  ProblemDetailsDtoCodeEnum.simulationRunRequired: 'simulation_run_required',
   ProblemDetailsDtoCodeEnum.botSettingsInvalid: 'bot_settings_invalid',
   ProblemDetailsDtoCodeEnum.botCardNotOpen: 'bot_card_not_open',
   ProblemDetailsDtoCodeEnum.botCardActionInvalid: 'bot_card_action_invalid',
@@ -133,6 +137,7 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.refreshInvalid: 'refresh_invalid',
   ProblemDetailsDtoCodeEnum.sessionAlreadyClosed: 'session_already_closed',
   ProblemDetailsDtoCodeEnum.sessionCancelled: 'session_cancelled',
+  ProblemDetailsDtoCodeEnum.staffInactive: 'staff_inactive',
   ProblemDetailsDtoCodeEnum.staffNotFound: 'staff_not_found',
   ProblemDetailsDtoCodeEnum.statusChangeNotAllowed: 'status_change_not_allowed',
   ProblemDetailsDtoCodeEnum.timeBlockNotFound: 'time_block_not_found',

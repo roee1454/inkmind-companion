@@ -32,8 +32,6 @@ class BotCardsDtoOutputCardsInnerDetails {
 
      this.slotText,
 
-     this.slotSaidAt,
-
      this.insistEstimate,
 
      this.declinedArtists,
@@ -125,18 +123,6 @@ class BotCardsDtoOutputCardsInnerDetails {
 
   @JsonKey(
     
-    name: r'slotSaidAt',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final DateTime? slotSaidAt;
-
-
-
-  @JsonKey(
-    
     name: r'insistEstimate',
     required: false,
     includeIfNull: false,
@@ -170,7 +156,6 @@ class BotCardsDtoOutputCardsInnerDetails {
       other.bigPiece == bigPiece &&
       other.followUpAsked == followUpAsked &&
       other.slotText == slotText &&
-      other.slotSaidAt == slotSaidAt &&
       other.insistEstimate == insistEstimate &&
       other.declinedArtists == declinedArtists;
 
@@ -183,7 +168,6 @@ class BotCardsDtoOutputCardsInnerDetails {
         bigPiece.hashCode +
         followUpAsked.hashCode +
         slotText.hashCode +
-        slotSaidAt.hashCode +
         insistEstimate.hashCode +
         declinedArtists.hashCode;
 

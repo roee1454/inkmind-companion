@@ -75,6 +75,15 @@ class ProjectsMock {
     return at == -1 ? null : (number: at + 1, count: sessions.length);
   }
 
+  /// An appointment went to another artist with `moveProject`: its project follows. False when it was theirs already.
+  bool assignArtist(String projectId, String staffId, String? staffName) {
+    final p = _projects[projectId];
+    if (p == null || p.staffId == staffId) return false;
+    p.staffId = staffId;
+    p.staffName = staffName;
+    return true;
+  }
+
   /// The calendar changed one of this mock's appointments (status, time, or closing it with a price and what was paid).
   void applyCalendarChange(String id, {String? status, DateTime? start, int? finalPrice, bool? chargeWaived, List<Map<String, dynamic>> payments = const []}) {
     for (final p in _projects.values) {
@@ -102,9 +111,17 @@ class ProjectsMock {
   }
 
   /// Answers one of the projects routes (`projects.pipeline`, `projects.details`, ...). Throws [ProjectsMockProblem] for an error answer.
-  Future<Object?> handle(String name, Map<String, dynamic> body, Map<String, String> params) async {
+  Future<Object?> handle(String name, Map<String, dynamic> body, Map<String, String> params, {Map<String, String> staffNames = const {}}) async {
     await _load();
     switch (name) {
+      case 'projects.moveArtist':
+        final p = _get(params['id']);
+        final to = body['staffId'] as String?;
+        if (to == p.staffId) throw ProjectsMockProblem('artist_unchanged');
+        p.staffId = to;
+        p.staffName = staffNames[to];
+        // The appointments that went along live in the calendar mock: the adapter fills the list in.
+        return {'project': _details(p), 'movedAppointmentIds': <String>[], 'customerTold': body['notifyCustomer'] == true ? 'sent' : 'not_asked'};
       case 'projects.pipeline':
         final rows = _projects.values.toList()..sort((a, b) => b.stageChangedAt.compareTo(a.stageChangedAt));
         return {'projects': [for (final p in rows) _pipelineRow(p)], 'leadsWithoutProject': _leads};
@@ -396,8 +413,8 @@ class _Project {
   final String customerPhone;
   final String? source;
   final String? conversationId;
-  final String? staffId;
-  final String? staffName;
+  String? staffId;
+  String? staffName;
   String title;
   int? quoteMin;
   int? quoteMax;

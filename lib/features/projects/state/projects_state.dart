@@ -172,6 +172,23 @@ class ProjectActions {
   /// A session was closed (from the calendar or from here): the project's money, stage and "waiting to be closed" changed.
   void sessionClosed() => _changed();
 
+  /// An appointment went to another artist and took its project along (from the calendar): the board names the artist.
+  void artistChanged() => _changed();
+
+  /// Hands the project to another artist. Its open appointments may go along, so the calendar is loaded again.
+  Future<ProjectArtistMove> moveToArtist(
+    String id, {
+    required String staffId,
+    bool moveAppointments = true,
+    bool allowException = false,
+    bool notifyCustomer = false,
+  }) async {
+    final r = await _repo.moveToArtist(id, staffId: staffId, moveAppointments: moveAppointments, allowException: allowException, notifyCustomer: notifyCustomer);
+    _changed();
+    if (r.appointments > 0) _ref.invalidate(calendarDataProvider);
+    return r;
+  }
+
   /// Books a session for the project (`POST /appointments` with the project's id, confirmed): its stage moves to booked, and
   /// the project, the board and the calendar are loaded again.
   Future<Appointment> bookSession({

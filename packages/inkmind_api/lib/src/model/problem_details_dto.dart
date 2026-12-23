@@ -162,6 +162,10 @@ accessTokenNotFound(r'access_token_not_found'),
 accountInactive(r'account_inactive'),
 @JsonValue(r'appointment_not_found')
 appointmentNotFound(r'appointment_not_found'),
+@JsonValue(r'artist_not_available')
+artistNotAvailable(r'artist_not_available'),
+@JsonValue(r'artist_unchanged')
+artistUnchanged(r'artist_unchanged'),
 @JsonValue(r'attachment_too_large')
 attachmentTooLarge(r'attachment_too_large'),
 @JsonValue(r'closure_not_found')
@@ -188,6 +192,10 @@ parkedQuestionNotFound(r'parked_question_not_found'),
 parkedQuestionNotOpen(r'parked_question_not_open'),
 @JsonValue(r'parked_answer_message_invalid')
 parkedAnswerMessageInvalid(r'parked_answer_message_invalid'),
+@JsonValue(r'simulation_run_open')
+simulationRunOpen(r'simulation_run_open'),
+@JsonValue(r'simulation_run_required')
+simulationRunRequired(r'simulation_run_required'),
 @JsonValue(r'bot_settings_invalid')
 botSettingsInvalid(r'bot_settings_invalid'),
 @JsonValue(r'bot_card_not_open')
@@ -298,6 +306,8 @@ refreshInvalid(r'refresh_invalid'),
 sessionAlreadyClosed(r'session_already_closed'),
 @JsonValue(r'session_cancelled')
 sessionCancelled(r'session_cancelled'),
+@JsonValue(r'staff_inactive')
+staffInactive(r'staff_inactive'),
 @JsonValue(r'staff_not_found')
 staffNotFound(r'staff_not_found'),
 @JsonValue(r'status_change_not_allowed')

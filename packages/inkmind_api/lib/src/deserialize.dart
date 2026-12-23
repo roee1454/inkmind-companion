@@ -9,6 +9,8 @@ import 'package:inkmind_api/src/model/answer_parked_question_dto_save_as_faq.dar
 import 'package:inkmind_api/src/model/appointment_dto_output.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output_project_balance.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output_project_position.dart';
+import 'package:inkmind_api/src/model/appointment_moved_to_artist_dto_output.dart';
+import 'package:inkmind_api/src/model/appointment_moved_to_artist_dto_output_appointment.dart';
 import 'package:inkmind_api/src/model/approve_dto.dart';
 import 'package:inkmind_api/src/model/approve_result_dto_output.dart';
 import 'package:inkmind_api/src/model/bootstrap_status_dto_output.dart';
@@ -94,6 +96,8 @@ import 'package:inkmind_api/src/model/message_dto_output.dart';
 import 'package:inkmind_api/src/model/message_dto_output_audio.dart';
 import 'package:inkmind_api/src/model/messages_page_dto_output.dart';
 import 'package:inkmind_api/src/model/messages_page_dto_output_messages_inner.dart';
+import 'package:inkmind_api/src/model/move_appointment_to_artist_dto.dart';
+import 'package:inkmind_api/src/model/move_project_to_artist_dto.dart';
 import 'package:inkmind_api/src/model/moved_appointment_dto_output.dart';
 import 'package:inkmind_api/src/model/notification_list_dto_output.dart';
 import 'package:inkmind_api/src/model/notification_list_dto_output_items_inner.dart';
@@ -135,6 +139,8 @@ import 'package:inkmind_api/src/model/project_finance_dto_output.dart';
 import 'package:inkmind_api/src/model/project_finance_dto_output_appointments_inner.dart';
 import 'package:inkmind_api/src/model/project_finance_dto_output_balance.dart';
 import 'package:inkmind_api/src/model/project_finance_dto_output_payments_inner.dart';
+import 'package:inkmind_api/src/model/project_moved_to_artist_dto_output.dart';
+import 'package:inkmind_api/src/model/project_moved_to_artist_dto_output_project.dart';
 import 'package:inkmind_api/src/model/project_policy_settings_dto_output.dart';
 import 'package:inkmind_api/src/model/refresh_dto.dart';
 import 'package:inkmind_api/src/model/register_device_dto.dart';
@@ -224,6 +230,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return AppointmentDtoOutputProjectBalance.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AppointmentDtoOutputProjectPosition':
           return AppointmentDtoOutputProjectPosition.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AppointmentMovedToArtistDtoOutput':
+          return AppointmentMovedToArtistDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AppointmentMovedToArtistDtoOutputAppointment':
+          return AppointmentMovedToArtistDtoOutputAppointment.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ApproveDto':
           return ApproveDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ApproveResultDtoOutput':
@@ -394,6 +404,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return MessagesPageDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MessagesPageDtoOutputMessagesInner':
           return MessagesPageDtoOutputMessagesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MoveAppointmentToArtistDto':
+          return MoveAppointmentToArtistDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'MoveProjectToArtistDto':
+          return MoveProjectToArtistDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'MovedAppointmentDtoOutput':
           return MovedAppointmentDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'NotificationListDtoOutput':
@@ -476,6 +490,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ProjectFinanceDtoOutputBalance.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ProjectFinanceDtoOutputPaymentsInner':
           return ProjectFinanceDtoOutputPaymentsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ProjectMovedToArtistDtoOutput':
+          return ProjectMovedToArtistDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'ProjectMovedToArtistDtoOutputProject':
+          return ProjectMovedToArtistDtoOutputProject.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ProjectPolicySettingsDtoOutput':
           return ProjectPolicySettingsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'RefreshDto':

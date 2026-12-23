@@ -12,15 +12,17 @@ import '../data/project_models.dart';
 import '../logic/project_format.dart';
 import '../state/projects_state.dart';
 import '../widgets/project_widgets.dart';
+import 'project_artist_sheet.dart';
 
 // Sheets and dialogs of the project panel. Each one is one server action: PATCH /projects/:id (edit), POST /lost,
 // /complete and /reopen, PUT /projects/:id/appointments/:id (attach) and POST /projects/from-appointment/:id (split).
+// POST /projects/:id/artist (another artist) is `project_artist_sheet.dart`.
 
 /// Closes a started session: the calendar's close sheet, opened from the projects screen. It refreshes the board on success.
 Future<void> showCloseSession(BuildContext context, String appointmentId) => showCalSheet<void>(context, CloseSessionSheet(id: appointmentId));
 
 /// What the ⋮ menu of a project can do.
-enum ProjectAction { edit, attach, complete, lost, reopen }
+enum ProjectAction { edit, attach, moveArtist, complete, lost, reopen }
 
 /// ⋮ menu: which rows show depends on the stage and on what the customer has elsewhere.
 Future<void> showProjectActionsSheet(BuildContext context, ProjectDetail detail, ValueChanged<ProjectAction> onAction) => showAppActionSheet(
@@ -28,6 +30,7 @@ Future<void> showProjectActionsSheet(BuildContext context, ProjectDetail detail,
   entries: [
     if (!detail.closed) AppMenuEntry(label: 'עריכת פרטים', icon: AppIcons.edit, onSelected: () => onAction(ProjectAction.edit)),
     if (!detail.closed && detail.attachable.isNotEmpty) AppMenuEntry(label: 'שיוך תור קיים לפרויקט', icon: AppIcons.link, onSelected: () => onAction(ProjectAction.attach)),
+    if (!detail.closed) AppMenuEntry(label: 'העברה למקעקע אחר', icon: AppIcons.team, onSelected: () => onAction(ProjectAction.moveArtist)),
     if (!detail.closed) AppMenuEntry(label: 'סימון כהושלם', icon: AppIcons.check, onSelected: () => onAction(ProjectAction.complete)),
     if (!detail.closed) AppMenuEntry(label: 'סימון כאבוד', icon: AppIcons.close, danger: true, onSelected: () => onAction(ProjectAction.lost)),
     if (detail.closed) AppMenuEntry(label: 'פתיחה מחדש', icon: AppIcons.refresh, onSelected: () => onAction(ProjectAction.reopen)),
@@ -44,6 +47,9 @@ Future<void> runProjectAction(BuildContext context, WidgetRef ref, ProjectDetail
     case ProjectAction.attach:
       final done = await showSheet<bool>(context, (_) => AttachAppointmentSheet(detail: detail));
       if (done == true && context.mounted) AppToast.show(context, 'התור שויך לפרויקט');
+    case ProjectAction.moveArtist:
+      // The sheet says how it went itself: the words depend on what moved and on whether the customer heard.
+      await showSheet<bool>(context, (_) => ProjectArtistSheet(detail: detail));
     case ProjectAction.lost:
       final done = await showSheet<bool>(context, (_) => MarkLostSheet(detail: detail));
       if (done == true && context.mounted) AppToast.show(context, 'הפרויקט סומן כאבוד');

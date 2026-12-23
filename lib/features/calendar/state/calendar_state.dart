@@ -171,9 +171,22 @@ class CalendarDataController extends AsyncNotifier<CalendarData> {
     return r;
   }
 
-  Future<Appointment> reschedule(Appointment a, DateTime start, {String? staffId, bool allowException = false}) async {
-    final r = await _repo.reschedule(a.id, start, staffId: staffId, allowException: allowException);
+  Future<Appointment> reschedule(Appointment a, DateTime start, {bool allowException = false}) async {
+    final r = await _repo.reschedule(a.id, start, allowException: allowException);
     _replace(r);
+    return r;
+  }
+
+  Future<ArtistMove> moveToArtist(
+    Appointment a, {
+    required String staffId,
+    DateTime? start,
+    bool allowException = false,
+    bool moveProject = false,
+    bool notifyCustomer = false,
+  }) async {
+    final r = await _repo.moveToArtist(a.id, staffId: staffId, start: start, allowException: allowException, moveProject: moveProject, notifyCustomer: notifyCustomer);
+    _replace(r.appointment);
     return r;
   }
 
@@ -253,6 +266,9 @@ final fetchedAppointmentProvider = FutureProvider.autoDispose.family<Appointment
   (ref, id) => ref.read(calendarRepositoryProvider).appointment(id),
   retry: (_, _) => null,
 );
+
+/// The studio's artists, for a sheet opened where the calendar is not loaded (a project's panel).
+final artistsProvider = FutureProvider.autoDispose<List<CalStaff>>((ref) => ref.read(calendarRepositoryProvider).staff(), retry: (_, _) => null);
 
 /// Customers for the booking sheet's picker.
 final calendarCustomersProvider = FutureProvider.family<List<CalCustomer>, String>((ref, q) => ref.read(calendarRepositoryProvider).customers(query: q.trim().isEmpty ? null : q.trim()));

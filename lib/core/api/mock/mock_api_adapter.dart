@@ -207,9 +207,24 @@ class MockApiAdapter implements HttpClientAdapter {
       }
     }
     if (name.startsWith('projects.')) {
+      final staffNames = {for (final s in _staff.values) s['id'] as String: s['name'] as String};
+      // A project that changes hands takes its open appointments along, and those live in the calendar mock: it is asked
+      // first (all of them or none), then the project moves, then they follow.
+      final moving = name == 'projects.moveArtist';
+      final withAppointments = moving && b['moveAppointments'] != false;
       try {
-        return await _projectsMock.handle(name, b, params);
+        // The calendar files a project's appointments under the project's artist when it first loads: that has to be
+        // the artist they had before the move.
+        if (moving) await _calendarMock.ensureLoaded(staffNames);
+        if (withAppointments && b['allowException'] != true) _calendarMock.checkProjectMove(params['id']!, b['staffId'] as String);
+        final out = await _projectsMock.handle(name, b, params, staffNames: staffNames);
+        if (withAppointments && out is Map<String, dynamic>) {
+          out['movedAppointmentIds'] = _calendarMock.moveProjectTo(params['id']!, b['staffId'] as String, asException: b['allowException'] == true);
+        }
+        return out;
       } on ProjectsMockProblem catch (p) {
+        throw _Problem(p.file);
+      } on CalendarMockProblem catch (p) {
         throw _Problem(p.file);
       }
     }

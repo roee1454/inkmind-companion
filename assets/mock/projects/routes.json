@@ -48,6 +48,12 @@
     "handler": "projects.complete"
   },
   {
+    "method": "POST",
+    "path": "/v1/projects/{id}/artist",
+    "file": "seed.json",
+    "handler": "projects.moveArtist"
+  },
+  {
     "method": "PUT",
     "path": "/v1/projects/{id}/appointments/{appointmentId}",
     "file": "seed.json",

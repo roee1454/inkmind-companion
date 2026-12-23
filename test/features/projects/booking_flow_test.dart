@@ -11,9 +11,10 @@ import 'projects_support.dart';
 
 const wide = Size(1280, 2600);
 
-/// The projects and the calendar must share one offline server to see each other's changes.
-Future<({ProviderContainer container, ApiClient client})> openProject(WidgetTester tester, String id) async {
-  final client = mockApiClient();
+/// The projects and the calendar must share one offline server to see each other's changes. [server] is one a test has
+/// already changed.
+Future<({ProviderContainer container, ApiClient client})> openProject(WidgetTester tester, String id, {ApiClient? server}) async {
+  final client = server ?? mockApiClient();
   final container = await pumpProjects(
     tester,
     ProjectsRepository(client.api),
