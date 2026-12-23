@@ -19,8 +19,6 @@ class UpdateStudioSettingsDto {
   UpdateStudioSettingsDto({
 
     required  this.studioName,
-
-     this.address,
   });
 
   @JsonKey(
@@ -35,29 +33,15 @@ class UpdateStudioSettingsDto {
 
 
 
-  @JsonKey(
-    
-    name: r'address',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final String? address;
-
-
-
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is UpdateStudioSettingsDto &&
-      other.studioName == studioName &&
-      other.address == address;
+      other.studioName == studioName;
 
     @override
     int get hashCode =>
-        studioName.hashCode +
-        (address == null ? 0 : address.hashCode);
+        studioName.hashCode;
 
   factory UpdateStudioSettingsDto.fromJson(Map<String, dynamic> json) => _$UpdateStudioSettingsDtoFromJson(json);
 
