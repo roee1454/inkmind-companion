@@ -268,11 +268,13 @@ class _PushTaskHandler extends TaskHandler {
     for (final raw in items) {
       if (raw is! Map || raw['id'] != id || raw['read'] == true) continue;
       final title = raw['title'] as String? ?? 'INKMIND';
+      final message = raw['message'] as String? ?? '';
+      final whatsApp = raw['kind'] == 'whatsapp_message';
       try {
         await _notifier.show(
           id: id.hashCode & 0x7fffffff,
-          title: raw['kind'] == 'whatsapp_message' ? 'הודעה חדשה: $title' : title,
-          body: raw['message'] as String? ?? '',
+          title: whatsApp ? 'INKMIND' : title,
+          body: whatsApp ? '\u200F$title: $message' : message,
           payload: (raw['link'] as String?) ?? '/notifications',
         );
       } on Object catch (error, stack) {
