@@ -184,6 +184,53 @@ class CalendarMock {
     }).length;
   }
 
+  /// The artist already has an open appointment or a time block over [start]..+[minutes] (as the server's `slot_taken`).
+  bool _busy(String staffId, DateTime start, int minutes, {required String ignoreId}) {
+    final end = start.add(Duration(minutes: minutes));
+    bool over(String from, DateTime to) => DateTime.parse(from).isBefore(end) && to.isAfter(start);
+    return _appointments.values.any((a) =>
+            a['id'] != ignoreId &&
+            a['staffId'] == staffId &&
+            (a['status'] == 'pending' || a['status'] == 'confirmed') &&
+            over(a['startTime'] as String, DateTime.parse(a['startTime'] as String).add(Duration(minutes: a['durationMinutes'] as int)))) ||
+        _blocks.values.any((b) => b['staffId'] == staffId && over(b['startTime'] as String, DateTime.parse(b['endTime'] as String)));
+  }
+
+  /// The project's open appointments that are still ahead and not yet with [staffId]: what goes along when it changes hands.
+  List<Map<String, dynamic>> _openOf(String projectId, String staffId) => [
+    for (final a in _appointments.values)
+      if (a['projectId'] == projectId &&
+          a['staffId'] != staffId &&
+          (a['status'] == 'pending' || a['status'] == 'confirmed') &&
+          DateTime.parse(a['startTime'] as String).isAfter(DateTime.now()))
+        a,
+  ];
+
+  Future<void> ensureLoaded(Map<String, String> staffNames) => _load(staffNames);
+
+  /// A project is about to go to [staffId] with its open appointments: refused (409) when they are not free for one of
+  /// them, as the server refuses all or none. Nothing changes here.
+  void checkProjectMove(String projectId, String staffId) {
+    for (final a in _openOf(projectId, staffId)) {
+      if (a['isException'] != true && _busy(staffId, DateTime.parse(a['startTime'] as String), a['durationMinutes'] as int, ignoreId: a['id'] as String)) {
+        throw CalendarMockProblem('artist_not_available');
+      }
+    }
+  }
+
+  /// The project went to [staffId]: its open appointments follow. Returns their ids.
+  List<String> moveProjectTo(String projectId, String staffId, {required bool asException}) {
+    final moved = _openOf(projectId, staffId);
+    for (final a in moved) {
+      if (asException && _busy(staffId, DateTime.parse(a['startTime'] as String), a['durationMinutes'] as int, ignoreId: a['id'] as String)) a['isException'] = true;
+      a['staffId'] = staffId;
+      a['staffName'] = _staffNames[staffId]?['name'];
+      if (a['googleSyncStatus'] == 'synced') a['googleSyncStatus'] = 'pending';
+    }
+    _blocks.keys.toList().forEach(_recount);
+    return [for (final a in moved) a['id'] as String];
+  }
+
   /// Answers one of the calendar routes. [staffNames] maps a staff id to the name the adapter knows. Throws [CalendarMockProblem] for an error answer.
   Future<Object?> handle(String name, Object? template, Map<String, dynamic> body, Map<String, String> params, Map<String, String> staffNames) async {
     await _load(staffNames);
@@ -255,6 +302,26 @@ class CalendarMock {
           start: body['startTime'] is String ? DateTime.parse(body['startTime'] as String) : null,
         );
         return a;
+      case 'cal.moveArtist':
+        final a = byId();
+        final to = body['staffId'] as String;
+        if (to == a['staffId']) throw CalendarMockProblem('artist_unchanged');
+        final start = body['startTime'] is String ? DateTime.parse(body['startTime'] as String).toLocal() : DateTime.parse(a['startTime'] as String);
+        final open = a['status'] == 'pending' || a['status'] == 'confirmed';
+        final asked = open && start.isAfter(DateTime.now()) && a['isException'] != true && body['allowException'] != true;
+        if (asked && _busy(to, start, a['durationMinutes'] as int, ignoreId: a['id'] as String)) throw CalendarMockProblem('artist_not_available');
+        a['staffId'] = to;
+        a['staffName'] = _staffNames[to]?['name'];
+        a['startTime'] = _iso(start);
+        if (body['allowException'] == true) a['isException'] = true;
+        if (a['googleSyncStatus'] == 'synced') a['googleSyncStatus'] = 'pending';
+        _blocks.keys.toList().forEach(_recount);
+        _projects.applyCalendarChange(a['id'] as String, start: body['startTime'] is String ? start : null);
+        return {
+          'appointment': a,
+          'projectMoved': body['moveProject'] == true && _projects.assignArtist(a['projectId'] as String, to, _staffNames[to]?['name'] as String?),
+          'customerTold': body['notifyCustomer'] != true ? 'not_asked' : a['chatId'] == null ? 'no_conversation' : 'sent',
+        };
       case 'cal.closeSession':
         final a = byId();
         final waived = body['chargeWaived'] == true;

@@ -12,6 +12,7 @@ import '../data/calendar_models.dart';
 import '../logic/calendar_filter.dart';
 import '../logic/calendar_format.dart';
 import '../logic/calendar_slots.dart';
+import '../modals/artist_move_sheet.dart';
 import '../modals/calendar_filter_sheet.dart';
 import '../modals/calendar_sheet_frame.dart';
 import '../modals/calendar_sheets.dart';
@@ -406,7 +407,7 @@ class CalendarScreen extends ConsumerWidget {
                         onAppt: (a) => _openAppt(context, a),
                         onBlock: (b) => _openBlock(context, b),
                         onDay: focusCtl.openDay,
-                        menuFor: (a) => _apptMenu(context, a),
+                        menuFor: (a) => _apptMenu(context, a, data),
                       )
                     : focus.view == CalendarView.day
                     ? CalDayGrid(
@@ -418,7 +419,7 @@ class CalendarScreen extends ConsumerWidget {
                         onBlock: (b) => _openBlock(context, b),
                         onNew: (staff) => showCalSheet<void>(context, NewAppointmentSheet(day: focus.day, staffId: staff)),
                         onMove: (a, day, minutes, staff) => _confirmMove(context, a, day, minutes, staff),
-                        menuFor: (a) => _apptMenu(context, a),
+                        menuFor: (a) => _apptMenu(context, a, data),
                       )
                     : CalWeekGrid(
                         data: data,
@@ -430,7 +431,7 @@ class CalendarScreen extends ConsumerWidget {
                         onDay: focusCtl.openDay,
                         onNew: (d) => showCalSheet<void>(context, NewAppointmentSheet(day: d, staffId: focus.staffId)),
                         onMove: (a, day, minutes, staff) => _confirmMove(context, a, day, minutes, staff),
-                        menuFor: (a) => _apptMenu(context, a),
+                        menuFor: (a) => _apptMenu(context, a, data),
                       ),
               ),
             ],
@@ -446,15 +447,22 @@ class CalendarScreen extends ConsumerWidget {
   void _openBlock(BuildContext context, TimeBlock b) =>
       showCalSheet<void>(context, TimeBlockSheet(day: b.day, existing: b));
 
-  /// An appointment dropped on the grid: the move sheet opens with the new time (and artist) chosen, so nothing changes,
-  /// and no customer hears of it, before a click on "העברה".
-  void _confirmMove(BuildContext context, Appointment a, DateTime day, int minutes, String? staffId) =>
-      showCalSheet<void>(context, RescheduleSheet(id: a.id, day: day, minutes: minutes, staffId: staffId));
+  /// An appointment dropped on the grid: the move sheet opens with the new time chosen, so nothing changes, and no
+  /// customer hears of it, before a click on "העברה". Dropped in another artist's column it is the sheet that hands an
+  /// appointment over, with that artist chosen.
+  void _confirmMove(BuildContext context, Appointment a, DateTime day, int minutes, String? staffId) => showCalSheet<void>(
+    context,
+    staffId != null && staffId != a.staffId
+        ? MoveToArtistSheet(id: a.id, staffId: staffId, day: day, minutes: minutes)
+        : RescheduleSheet(id: a.id, day: day, minutes: minutes),
+  );
 
   /// A right click on an appointment in the grid.
-  List<AppMenuEntry> _apptMenu(BuildContext context, Appointment a) => [
+  List<AppMenuEntry> _apptMenu(BuildContext context, Appointment a, CalendarData data) => [
     AppMenuEntry(label: 'פרטי התור', icon: AppIcons.calendar, onSelected: () => _openAppt(context, a)),
     if (a.isOpen) AppMenuEntry(label: 'העברת מועד', icon: AppIcons.clock, onSelected: () => showCalSheet<void>(context, RescheduleSheet(id: a.id))),
+    if (a.isOpen && data.staff.any((s) => s.id != a.staffId))
+      AppMenuEntry(label: 'העברה למקעקע אחר', icon: AppIcons.team, onSelected: () => showCalSheet<void>(context, MoveToArtistSheet(id: a.id))),
     if (a.chatId != null) AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => context.go('${Paths.chats}/${a.chatId}')),
     AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: () => context.go('${Paths.customers}/${a.customerId}')),
   ];

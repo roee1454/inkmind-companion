@@ -3,6 +3,7 @@ import 'package:inkmind_api/inkmind_api.dart';
 
 import '../../../core/api/api_providers.dart';
 import '../../../core/api/problem_mapper.dart';
+import '../logic/artist_move.dart';
 import '../logic/calendar_format.dart';
 import 'calendar_models.dart';
 
@@ -16,6 +17,10 @@ enum PayMethod {
   final String value;
   final String label;
 }
+
+/// What `POST /appointments/:id/artist` answered: the appointment as it stands, whether its project went along, and what
+/// the customer heard.
+typedef ArtistMove = ({Appointment appointment, bool projectMoved, CustomerTold told});
 
 /// Everything the calendar asks the server. Screens never see the generated DTOs.
 class CalendarRepository {
@@ -98,13 +103,39 @@ class CalendarRepository {
     return _appointment(d);
   });
 
-  /// Moves the appointment to [start] (and to [staffId] when given). [allowException] books over a conflict or outside hours.
-  Future<Appointment> reschedule(String id, DateTime start, {String? staffId, bool allowException = false}) => guard(() async {
+  /// Moves the appointment to [start]. [allowException] books over a conflict or outside hours.
+  Future<Appointment> reschedule(String id, DateTime start, {bool allowException = false}) => guard(() async {
     final d = (await _appointments.appointmentsControllerUpdate(
       id: id,
-      updateAppointmentDto: UpdateAppointmentDto(startTime: start.toUtc(), staffId: staffId, allowException: allowException ? true : null),
+      updateAppointmentDto: UpdateAppointmentDto(startTime: start.toUtc(), allowException: allowException ? true : null),
     )).data!;
     return _appointment(d);
+  });
+
+  /// Hands the appointment to [staffId], at [start] when the time changes too. The server checks that artist's calendar
+  /// (409 `artist_not_available` unless [allowException]), moves the Google event and tells the team; [moveProject] makes
+  /// them the project's artist as well, and [notifyCustomer] sends the customer a short message.
+  Future<ArtistMove> moveToArtist(
+    String id, {
+    required String staffId,
+    DateTime? start,
+    bool allowException = false,
+    bool moveProject = false,
+    bool notifyCustomer = false,
+  }) => guard(() async {
+    final r = (await _appointments.appointmentArtistControllerMove(
+      id: id,
+      moveAppointmentToArtistDto: MoveAppointmentToArtistDto(
+        staffId: staffId,
+        startTime: start?.toUtc(),
+        allowException: allowException ? true : null,
+        moveProject: moveProject ? true : null,
+        notifyCustomer: notifyCustomer ? true : null,
+      ),
+    )).data!;
+    // The answer's appointment has the fields of any other, under a generated name of its own.
+    final d = AppointmentDtoOutput.fromJson(r.appointment.toJson());
+    return (appointment: _appointment(d), projectMoved: r.projectMoved, told: CustomerTold.parse(r.customerTold.value));
   });
 
   Future<Appointment> create({

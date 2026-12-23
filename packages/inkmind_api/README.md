@@ -71,6 +71,7 @@ Class | Method | HTTP request | Description
 [*AccessTokensApi*](doc/AccessTokensApi.md) | [**accessTokensControllerRevoke**](doc/AccessTokensApi.md#accesstokenscontrollerrevoke) | **DELETE** /v1/access-tokens/{id} | Revoke an access token
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**analyticsControllerInquiries**](doc/AnalyticsApi.md#analyticscontrollerinquiries) | **GET** /v1/analytics | Inquiries of a period by source, how far they got, where they stopped, and by artist and style
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**analyticsControllerSourceLinks**](doc/AnalyticsApi.md#analyticscontrollersourcelinks) | **GET** /v1/analytics/source-links | A WhatsApp link per place the studio advertises, so each place gets its own count
+[*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentArtistControllerMove**](doc/AppointmentsApi.md#appointmentartistcontrollermove) | **POST** /v1/appointments/{id}/artist | Hand an appointment to another artist
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerCreate**](doc/AppointmentsApi.md#appointmentscontrollercreate) | **POST** /v1/appointments | Book an appointment for a customer; a project is created unless one of the customer is given
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerGet**](doc/AppointmentsApi.md#appointmentscontrollerget) | **GET** /v1/appointments/{id} | 
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerList**](doc/AppointmentsApi.md#appointmentscontrollerlist) | **GET** /v1/appointments | Appointments, latest start first; optionally a time range
@@ -165,6 +166,7 @@ Class | Method | HTTP request | Description
 [*ParkedQuestionsApi*](doc/ParkedQuestionsApi.md) | [**parkedQuestionsControllerResolve**](doc/ParkedQuestionsApi.md#parkedquestionscontrollerresolve) | **POST** /v1/parked-questions/{id}/resolve | Close the question without sending: answered another way, or no answer is needed
 [*PaymentsApi*](doc/PaymentsApi.md) | [**paymentsControllerCloseSession**](doc/PaymentsApi.md#paymentscontrollerclosesession) | **POST** /v1/appointments/{id}/close-session | Close a tattoo session: final price (or no charge) and the payments taken, in one step
 [*PaymentsApi*](doc/PaymentsApi.md) | [**paymentsControllerFinance**](doc/PaymentsApi.md#paymentscontrollerfinance) | **GET** /v1/projects/{id}/finance | A project&#39;s appointments, payments and balance
+[*ProjectsApi*](doc/ProjectsApi.md) | [**projectArtistControllerMove**](doc/ProjectsApi.md#projectartistcontrollermove) | **POST** /v1/projects/{id}/artist | Hand a project to another artist, with its open appointments
 [*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerAttach**](doc/ProjectsApi.md#projectscontrollerattach) | **PUT** /v1/projects/{id}/appointments/{appointmentId} | File an appointment under this project (it must be the customer&#39;s)
 [*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerBoard**](doc/ProjectsApi.md#projectscontrollerboard) | **GET** /v1/projects/pipeline | The leads board: every project the viewer may see, plus customers who never asked to book
 [*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerComplete**](doc/ProjectsApi.md#projectscontrollercomplete) | **POST** /v1/projects/{id}/complete | Mark the project completed by hand (closing its last session does this too)
@@ -197,6 +199,7 @@ Class | Method | HTTP request | Description
 [*TimeBlocksApi*](doc/TimeBlocksApi.md) | [**timeBlocksControllerList**](doc/TimeBlocksApi.md#timeblockscontrollerlist) | **GET** /v1/time-blocks | Blocked time, soonest first; filter by artist and by overlap with a range
 [*TimeBlocksApi*](doc/TimeBlocksApi.md) | [**timeBlocksControllerRemove**](doc/TimeBlocksApi.md#timeblockscontrollerremove) | **DELETE** /v1/time-blocks/{id} | 
 [*WaitlistApi*](doc/WaitlistApi.md) | [**waitlistControllerList**](doc/WaitlistApi.md#waitlistcontrollerlist) | **GET** /v1/waitlist | Entries waiting or offered a slot, in line order
+[*WaitlistApi*](doc/WaitlistApi.md) | [**waitlistControllerRemove**](doc/WaitlistApi.md#waitlistcontrollerremove) | **DELETE** /v1/waitlist/{id} | Take an entry off the waitlist
 [*WebhooksApi*](doc/WebhooksApi.md) | [**healthDeclarationWebhookControllerPing**](doc/WebhooksApi.md#healthdeclarationwebhookcontrollerping) | **GET** /v1/webhooks/health-declaration | Liveness ping for the form script
 [*WebhooksApi*](doc/WebhooksApi.md) | [**healthDeclarationWebhookControllerSubmit**](doc/WebhooksApi.md#healthdeclarationwebhookcontrollersubmit) | **POST** /v1/webhooks/health-declaration | A submitted health declaration
 [*WhatsappApi*](doc/WhatsappApi.md) | [**templateWordingsControllerList**](doc/WhatsappApi.md#templatewordingscontrollerlist) | **GET** /v1/whatsapp/template-wordings | Every template with its original on Meta and the wordings sent for it
@@ -231,6 +234,8 @@ Class | Method | HTTP request | Description
  - [AppointmentDtoOutput](doc/AppointmentDtoOutput.md)
  - [AppointmentDtoOutputProjectBalance](doc/AppointmentDtoOutputProjectBalance.md)
  - [AppointmentDtoOutputProjectPosition](doc/AppointmentDtoOutputProjectPosition.md)
+ - [AppointmentMovedToArtistDtoOutput](doc/AppointmentMovedToArtistDtoOutput.md)
+ - [AppointmentMovedToArtistDtoOutputAppointment](doc/AppointmentMovedToArtistDtoOutputAppointment.md)
  - [ApproveDto](doc/ApproveDto.md)
  - [ApproveResultDtoOutput](doc/ApproveResultDtoOutput.md)
  - [BlacklistCustomerDto](doc/BlacklistCustomerDto.md)
@@ -319,6 +324,8 @@ Class | Method | HTTP request | Description
  - [MessageDtoOutputAudio](doc/MessageDtoOutputAudio.md)
  - [MessagesPageDtoOutput](doc/MessagesPageDtoOutput.md)
  - [MessagesPageDtoOutputMessagesInner](doc/MessagesPageDtoOutputMessagesInner.md)
+ - [MoveAppointmentToArtistDto](doc/MoveAppointmentToArtistDto.md)
+ - [MoveProjectToArtistDto](doc/MoveProjectToArtistDto.md)
  - [MovedAppointmentDtoOutput](doc/MovedAppointmentDtoOutput.md)
  - [NotificationListDtoOutput](doc/NotificationListDtoOutput.md)
  - [NotificationListDtoOutputItemsInner](doc/NotificationListDtoOutputItemsInner.md)
@@ -360,6 +367,8 @@ Class | Method | HTTP request | Description
  - [ProjectFinanceDtoOutputAppointmentsInner](doc/ProjectFinanceDtoOutputAppointmentsInner.md)
  - [ProjectFinanceDtoOutputBalance](doc/ProjectFinanceDtoOutputBalance.md)
  - [ProjectFinanceDtoOutputPaymentsInner](doc/ProjectFinanceDtoOutputPaymentsInner.md)
+ - [ProjectMovedToArtistDtoOutput](doc/ProjectMovedToArtistDtoOutput.md)
+ - [ProjectMovedToArtistDtoOutputProject](doc/ProjectMovedToArtistDtoOutputProject.md)
  - [ProjectPolicySettingsDtoOutput](doc/ProjectPolicySettingsDtoOutput.md)
  - [RefreshDto](doc/RefreshDto.md)
  - [RegisterDeviceDto](doc/RegisterDeviceDto.md)
