@@ -336,6 +336,10 @@ validationFailed(r'validation_failed'),
 voiceNoteTooLarge(r'voice_note_too_large'),
 @JsonValue(r'voice_note_unreadable')
 voiceNoteUnreadable(r'voice_note_unreadable'),
+@JsonValue(r'waitlist_entry_not_found')
+waitlistEntryNotFound(r'waitlist_entry_not_found'),
+@JsonValue(r'waitlist_entry_not_waiting')
+waitlistEntryNotWaiting(r'waitlist_entry_not_waiting'),
 @JsonValue(r'whatsapp_connection_failed')
 whatsappConnectionFailed(r'whatsapp_connection_failed'),
 @JsonValue(r'whatsapp_not_configured')

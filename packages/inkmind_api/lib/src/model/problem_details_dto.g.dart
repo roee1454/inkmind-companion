@@ -154,6 +154,9 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.validationFailed: 'validation_failed',
   ProblemDetailsDtoCodeEnum.voiceNoteTooLarge: 'voice_note_too_large',
   ProblemDetailsDtoCodeEnum.voiceNoteUnreadable: 'voice_note_unreadable',
+  ProblemDetailsDtoCodeEnum.waitlistEntryNotFound: 'waitlist_entry_not_found',
+  ProblemDetailsDtoCodeEnum.waitlistEntryNotWaiting:
+      'waitlist_entry_not_waiting',
   ProblemDetailsDtoCodeEnum.whatsappConnectionFailed:
       'whatsapp_connection_failed',
   ProblemDetailsDtoCodeEnum.whatsappNotConfigured: 'whatsapp_not_configured',

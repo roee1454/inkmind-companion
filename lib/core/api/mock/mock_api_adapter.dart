@@ -12,6 +12,7 @@ import 'notifications_mock.dart';
 import 'projects_mock.dart';
 import 'mock_presets.dart';
 import 'setup_mock.dart';
+import 'waitlist_mock.dart';
 import 'wordings_mock.dart';
 
 /// Offline mode: answers the app's HTTP calls from JSON files in `assets/mock/` instead of reaching the server.
@@ -57,6 +58,14 @@ class MockApiAdapter implements HttpClientAdapter {
   final List<Map<String, dynamic>> _parked = [];
   late final _customersMock = CustomersMock(_fresh);
   late final _calendarMock = CalendarMock(_fresh, _projectsMock);
+  late final _waitlistMock = WaitlistMock(_fresh, (id) async {
+    final staff = {for (final s in _staff.values) s['id'] as String: s['name'] as String};
+    try {
+      return ((await _calendarMock.handle('cal.get', null, const {}, {'id': id}, staff)) as Map<String, dynamic>)['startTime'] as String?;
+    } on CalendarMockProblem {
+      return null;
+    }
+  });
   late final _projectsMock = ProjectsMock(_fresh);
   late final _notificationsMock = NotificationsMock(_fresh);
   late final _costsMock = CostsMock(_fresh);
@@ -200,13 +209,19 @@ class MockApiAdapter implements HttpClientAdapter {
   }
 
   Future<Object?> _handle(String name, Object? template, Map<String, dynamic> b, Map<String, String> params) async {
-    if (name == 'waitlist.list') return _fresh('conversations/waitlist.json');
     if (name == 'cards.list') {
       // The server puts the customer's blacklist mark on every decision card.
       final cards = (template as Map<String, dynamic>)['cards'] as List;
       return {
         'cards': [for (final c in cards.cast<Map<String, dynamic>>()) {...c, 'customerBlacklist': await _customersMock.markOf(c['customerId'])}],
       };
+    }
+    if (name.startsWith('waitlist.')) {
+      try {
+        return await _waitlistMock.handle(name, params);
+      } on WaitlistMockProblem catch (p) {
+        throw _Problem(p.file);
+      }
     }
     if (name.startsWith('customers.')) {
       try {

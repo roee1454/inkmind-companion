@@ -367,7 +367,10 @@ class _WaitlistPanel extends ConsumerWidget {
                     subtitle: e.artistName == null ? null : 'אצל ${e.artistName}',
                     leading: CustomerAvatar(customerId: e.customerId, initials: (e.customerName ?? '').trim().isEmpty ? null : initialsOf(e.customerName!), size: AvatarSize.small),
                     showDivider: i < list.take(3).length - 1,
-                    onTap: () => context.go(Paths.waitlist),
+                    onTap: () {
+                      pickWaitlistEntry(ref, e.id);
+                      context.go(Paths.waitlist);
+                    },
                   ),
               ],
             ),
