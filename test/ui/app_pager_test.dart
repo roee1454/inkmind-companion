@@ -286,6 +286,30 @@ void main() {
       expect(find.text('טוען עוד').hitTestable(), findsNothing);
     });
 
+    testWidgets('a page kept outside opens in the next copy of the list, unless the search changed', (tester) async {
+      final position = PagedListPosition();
+      Widget list(String copy, String query) =>
+          PagedList(key: ValueKey(copy), count: 30, extent: 50, resetKey: query, position: position, itemBuilder: (_, i) => row(i));
+      await pump(tester, list('a', ''));
+      final first = shown(tester);
+      await tester.tap(find.bySemanticsLabel('העמוד הבא'));
+      await tester.pump();
+      await tester.pump();
+      final second = shown(tester);
+      expect(second.first, first.last + 1);
+
+      await pump(tester, list('b', ''));
+      await tester.pump();
+      expect(shown(tester), second);
+
+      await pump(tester, list('b', 'דנה'));
+      await tester.pump();
+      expect(shown(tester), first, reason: 'a new search starts from its first page');
+      await pump(tester, list('c', ''));
+      await tester.pump();
+      expect(shown(tester), first, reason: 'and the page of the old search is forgotten');
+    });
+
     testWidgets('a row taller than the window can be scrolled', (tester) async {
       await pump(tester, PagedList(count: 3, extent: 50, itemBuilder: (_, i) => row(i, height: 700)));
       expect(shown(tester), [0]);

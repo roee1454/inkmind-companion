@@ -101,6 +101,82 @@ class DisplaySection extends StatelessWidget {
           ),
         ),
         PlayDemo(
+          label: 'טבלה בתוך רשומה: שורה שדורשת טיפול, תפריט וסוף שנפתח',
+          padded: false,
+          child: AppTable(
+            arrows: true,
+            columns: const [AppTableColumn('תור', flex: 3), AppTableColumn('סטטוס', flex: 4)],
+            rows: [
+              AppTableRow(
+                warning: true,
+                onTap: () {},
+                menu: [AppMenuEntry(label: 'פרטי התור', icon: AppIcons.calendar, onSelected: () {})],
+                cells: const [
+                  Text('סשן 3'),
+                  Align(alignment: AlignmentDirectional.centerStart, child: StatusBadge(label: 'ממתין לסגירה', tone: StatusTone.warning)),
+                ],
+              ),
+              AppTableRow(
+                onTap: () {},
+                cells: const [
+                  Text('סשן 2'),
+                  Align(alignment: AlignmentDirectional.centerStart, child: StatusBadge(label: 'הושלם')),
+                ],
+              ),
+            ],
+            footer: AppLinkText('עוד 4 תורים', onTap: () {}),
+          ),
+        ),
+        const PlayDemo(
+          label: 'נתונים במבט אחד',
+          child: AppStatRow(
+            stats: [
+              AppStat('שולם', '₪2,250'),
+              AppStat('יתרה לתשלום', '₪1,100', tone: StatusTone.danger),
+              AppStat('ממתין לאימות', '₪350', tone: StatusTone.warning),
+            ],
+          ),
+        ),
+        PlayDemo(
+          label: 'ראש של רשומה ואזור עם פעולה (מחשב)',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              RecordHeader(
+                title: 'דנה לוי',
+                leading: const AppAvatar(initials: 'דל', size: AvatarSize.large),
+                badges: const [StatusBadge(label: 'לקוח', tone: StatusTone.success)],
+                details: const [Text('050-123-4567')],
+                actions: [AppIconButton(icon: AppIcons.more, semanticLabel: 'פעולות', onPressed: () {})],
+              ),
+              RecordSection(title: 'תורים (6)', actionLabel: 'קביעת תור', onAction: () {}, child: const Text('התוכן של האזור')),
+            ],
+          ),
+        ),
+        PlayDemo(
+          label: 'קישור פנימי בתוך טקסט',
+          child: PlayWrap(
+            children: [
+              AppLinkText('דנה לוי', icon: AppIcons.user, onTap: () {}),
+              AppLinkText('קעקוע שרוול · זרוע ימין', onTap: () {}),
+              const AppLinkText('רשומה שנמחקה', onTap: null),
+            ],
+          ),
+        ),
+        PlayDemo(
+          label: 'שורות של דברים קשורים',
+          padded: false,
+          child: AppLinkList(
+            rows: [
+              AppLinkRow(icon: AppIcons.user, leading: const AppAvatar(initials: 'דל', size: AvatarSize.small), label: 'לקוח', value: 'דנה לוי', detail: '050-123-4567', onTap: () {}),
+              AppLinkRow(icon: AppIcons.chat, label: 'שיחה בוואטסאפ', value: 'השיחה עם דנה', detail: 'הודעה אחרונה היום, 17:20', onTap: () {}),
+              AppLinkRow(icon: AppIcons.healthSigned, label: 'הצהרת בריאות', value: 'חתומה · 28.11.2025', onTap: () {}),
+              AppLinkRow(icon: AppIcons.calendar, value: 'הצגה ביומן', onTap: () {}),
+            ],
+          ),
+        ),
+        PlayDemo(
           label: 'שורות צפופות (מחשב)',
           padded: false,
           child: Column(

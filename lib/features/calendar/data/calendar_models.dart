@@ -175,10 +175,18 @@ class Appointment {
   String? projectLine(String? title) {
     final t = title?.trim();
     if (t == null || t.isEmpty) return null;
-    final n = sessionNumber, count = sessionCount;
-    final what = kind == ApptKind.session && n != null ? (count != null && count >= 2 && count >= n ? 'סשן $n מתוך $count' : 'סשן $n') : kind.label;
     return '$what · $t';
   }
+
+  /// Which appointment of its project this is: `סשן 2 מתוך 3`, `ייעוץ`.
+  String get what {
+    final n = sessionNumber, count = sessionCount;
+    if (kind != ApptKind.session || n == null) return kind.label;
+    return count != null && count >= 2 && count >= n ? 'סשן $n מתוך $count' : 'סשן $n';
+  }
+
+  /// A confirmed session or touch-up whose start has passed: it happened, and waits for its final price.
+  bool awaitingClose(DateTime now) => status == ApptStatus.confirmed && kind.billable && !start.isAfter(now);
 
   String? get position => sessionNumber == null || sessionCount == null || sessionCount! < 2 ? null : 'מפגש $sessionNumber מתוך $sessionCount';
 }

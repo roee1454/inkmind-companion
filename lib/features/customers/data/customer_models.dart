@@ -1,3 +1,7 @@
+import 'health_answer.dart';
+
+export 'health_answer.dart';
+
 /// Where a customer stands with the studio. The server derives it from the customer's projects on every read.
 enum Lifecycle { lead, prospect, client, returning, dormant }
 
@@ -20,6 +24,8 @@ class Customer {
     this.healthDate,
     this.allergies,
     this.medicalNotes,
+    this.healthUrl,
+    this.healthAnswers = const [],
   });
 
   final String id;
@@ -38,6 +44,12 @@ class Customer {
   final DateTime? healthDate;
   final String? allergies;
   final String? medicalNotes;
+
+  /// The form the customer filled in, when it was one with an address of its own (Google Forms).
+  final String? healthUrl;
+
+  /// Every question of the health declaration with its answer, in the form's order.
+  final List<HealthAnswer> healthAnswers;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -72,6 +84,8 @@ class CustomerProject {
     required this.sessionsDone,
     required this.due,
     required this.credit,
+    this.staffId,
+    this.staffName,
     this.estimatedSessions,
     this.quoteMin,
     this.quoteMax,
@@ -85,6 +99,9 @@ class CustomerProject {
 
   /// The server's stage: `inquiry`, `quoted`, `in_progress`, `completed`, `lost`...
   final String stage;
+  /// The artist who works on it.
+  final String? staffId;
+  final String? staffName;
   final int sessionsDone;
   final int? estimatedSessions;
   final int? quoteMin;
@@ -104,6 +121,7 @@ class CustomerPayment {
     required this.amount,
     required this.status,
     required this.createdAt,
+    required this.projectId,
     required this.projectTitle,
     this.receivedAt,
   });
@@ -121,6 +139,7 @@ class CustomerPayment {
   final String status;
   final DateTime? receivedAt;
   final DateTime createdAt;
+  final String projectId;
   final String projectTitle;
 }
 

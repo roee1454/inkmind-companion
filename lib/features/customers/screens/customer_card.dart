@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
 import '../../../core/platform/device_apis.dart';
+import '../../../core/routing/app_links.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../chats/modals/chat_modals.dart' show showNewConversationSheet;
@@ -12,6 +12,7 @@ import '../logic/customer_format.dart';
 import '../modals/customer_modals.dart';
 import '../state/customers_state.dart';
 import '../widgets/customer_widgets.dart';
+import 'customer_record.dart';
 
 /// A customer's card: who they are, their health declaration, projects and money.
 /// [onBack] is set on a phone (the card is a page); beside the list on desktop it is null.
@@ -22,8 +23,21 @@ class CustomerCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
     final customer = ref.watch(customerProvider(customerId));
+    final loaded = customer.value;
+    if (onBack == null && loaded != null) {
+      // Beside the list, and with room for tables: the record's own page. A narrower pane shows the card a phone does.
+      return LayoutBuilder(
+        builder: (context, box) => box.maxWidth < RecordColumns.minWidth
+            ? _card(context, ref, customer)
+            : CustomerRecord(customer: loaded, onChat: () => openCustomerChat(context, loaded)),
+      );
+    }
+    return _card(context, ref, customer);
+  }
+
+  Widget _card(BuildContext context, WidgetRef ref, AsyncValue<Customer> customer) {
+    final c = context.colors;
     // Beside the list on a large screen the card has no bar of its own: its header row carries the name and the actions.
     // Under [Breakpoints.wide] the pane is too narrow for that row and keeps the phone's header.
     final inPane = onBack == null && MediaQuery.sizeOf(context).width >= Breakpoints.wide;
@@ -61,21 +75,16 @@ class CustomerCard extends ConsumerWidget {
   }
 }
 
+/// Opens the customer's conversation, or, before there is one, the sheet that starts it with an approved template.
+Future<void> openCustomerChat(BuildContext context, Customer customer) async {
+  final id = customer.chatId ?? await showNewConversationSheet(context);
+  if (id != null && context.mounted) AppLinks.chat(context, id);
+}
+
 class _CardBody extends ConsumerWidget {
   const _CardBody({required this.customer, required this.inPane});
   final Customer customer;
   final bool inPane;
-
-  Future<void> _openChat(BuildContext context) async {
-    final chatId = customer.chatId;
-    if (chatId != null) {
-      context.go('/chats/$chatId');
-      return;
-    }
-    // No conversation yet: the new-conversation sheet starts one with an approved template.
-    final id = await showNewConversationSheet(context);
-    if (id != null && context.mounted) context.go('/chats/$id');
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -123,7 +132,7 @@ class _CardBody extends ConsumerWidget {
                   customer: customer,
                   trailing: [
                     AppButton(label: 'עריכה', icon: AppIcons.edit, style: AppButtonStyle.tertiary, size: AppButtonSize.small, onPressed: () => showCustomerFormSheet(context, customer: customer)),
-                    AppButton(label: chatLabel, icon: AppIcons.chat, size: AppButtonSize.small, onPressed: () => _openChat(context)),
+                    AppButton(label: chatLabel, icon: AppIcons.chat, size: AppButtonSize.small, onPressed: () => openCustomerChat(context, customer)),
                   ],
                 ),
                 const SizedBox(height: Space.lg),
@@ -135,7 +144,7 @@ class _CardBody extends ConsumerWidget {
                 const SizedBox(height: Space.lg),
                 Row(
                   children: [
-                    Expanded(child: AppButton(label: chatLabel, icon: AppIcons.chat, expand: true, onPressed: () => _openChat(context))),
+                    Expanded(child: AppButton(label: chatLabel, icon: AppIcons.chat, expand: true, onPressed: () => openCustomerChat(context, customer))),
                     const SizedBox(width: Space.sm),
                     Expanded(
                       child: AppButton(

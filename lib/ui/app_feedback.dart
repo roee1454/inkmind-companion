@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_button.dart';
 import 'app_icons.dart';
+import 'app_link.dart';
 import 'app_usage.dart' show DataColors, UsageTone;
 import 'motion/ink_bar.dart';
 import 'motion/ink_check.dart';
@@ -232,10 +233,14 @@ class ToastCard extends StatelessWidget {
 
 /// Inline message inside a screen (offline, token expired, takeover active).
 class AppBanner extends StatelessWidget {
-  const AppBanner({super.key, required this.message, this.tone = FeedbackTone.info, this.actionLabel, this.onAction});
+  const AppBanner({super.key, required this.message, this.tone = FeedbackTone.info, this.actionLabel, this.onAction, this.quiet = false});
 
   final String message;
   final FeedbackTone tone;
+
+  /// The way out as a link instead of a button, for a note on a page that has a main action of its own: the two must not
+  /// compete.
+  final bool quiet;
 
   /// One way out, as a small button at the end of the banner (retry, reconnect) instead of a full-width button under it.
   final String? actionLabel;
@@ -255,7 +260,7 @@ class AppBanner extends StatelessWidget {
       padding: const EdgeInsets.all(Space.md),
       decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.md)),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: quiet ? CrossAxisAlignment.center : CrossAxisAlignment.start,
         children: [
           AppGlyphIcon(_toneIcon(tone), color: icon),
           const SizedBox(width: Space.md),
@@ -267,7 +272,10 @@ class AppBanner extends StatelessWidget {
           ),
           if (actionLabel != null) ...[
             const SizedBox(width: Space.md),
-            AppButton(label: actionLabel!, size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: onAction),
+            if (quiet)
+              AppLinkText(actionLabel!, onTap: onAction)
+            else
+              AppButton(label: actionLabel!, size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: onAction),
           ],
         ],
       ),

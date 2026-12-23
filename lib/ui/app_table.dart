@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_glyph.dart';
+import 'app_icons.dart';
 import 'app_menu.dart';
 import 'pressable.dart';
 
@@ -13,11 +15,14 @@ class AppTableColumn {
 
 /// A row of an [AppTable]: one cell per column, what a click opens, what a right click offers.
 class AppTableRow {
-  const AppTableRow({required this.cells, this.onTap, this.menu = const [], this.semanticLabel, this.emphasized = false});
+  const AppTableRow({required this.cells, this.onTap, this.menu = const [], this.semanticLabel, this.emphasized = false, this.warning = false});
   final List<Widget> cells;
 
   /// A row that asks for attention (unread): a light tint of the accent.
   final bool emphasized;
+
+  /// A row that waits for somebody to act (a session to close): the warning tint.
+  final bool warning;
   final VoidCallback? onTap;
   final List<AppMenuEntry> menu;
   final String? semanticLabel;
@@ -26,7 +31,7 @@ class AppTableRow {
 /// Rows with the same fields read best as a table on a computer: a heading row, then one line per item, aligned in
 /// columns, highlighted under the mouse. A phone shows the same items as cards instead.
 class AppTable extends StatelessWidget {
-  const AppTable({super.key, required this.columns, required this.rows, this.showHeader = true});
+  const AppTable({super.key, required this.columns, required this.rows, this.showHeader = true, this.arrows = false, this.footer});
 
   final List<AppTableColumn> columns;
   final List<AppTableRow> rows;
@@ -44,10 +49,34 @@ class AppTable extends StatelessWidget {
   /// The heading row with the column names.
   static const double headerExtent = 32;
 
+  /// For a table that stands inside a page, where nothing else says that its rows lead on: a row that opens something
+  /// ends with an arrow, and one with a [AppTableRow.menu] with a ⋮ that opens it (the right click still does).
+  final bool arrows;
+
+  /// A last line under the rows ("4 more"), when the table shows only some of them.
+  final Widget? footer;
+
+  static const double _endWidth = 32;
+
+  Widget? _end(AppColors c, AppTableRow r) {
+    if (r.menu.isNotEmpty) {
+      return AppMenuButton(
+        entries: r.menu,
+        builder: (_, toggle) => Pressable(
+          onTap: toggle,
+          borderRadius: Radii.sm,
+          semanticLabel: 'אפשרויות נוספות',
+          builder: (_, _) => SizedBox(height: 32, child: Center(child: AppGlyphIcon(AppIcons.moreVertical, size: 20, color: c.iconSecondary))),
+        ),
+      );
+    }
+    return r.onTap == null ? null : Center(child: AppGlyphIcon(AppIcons.forward, size: 20, color: c.iconSecondary));
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    Widget line(List<Widget> cells) => Row(
+    Widget line(List<Widget> cells, {Widget? end}) => Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         for (var i = 0; i < columns.length; i++)
@@ -55,6 +84,7 @@ class AppTable extends StatelessWidget {
             flex: columns[i].flex,
             child: Padding(padding: const EdgeInsetsDirectional.only(end: Space.md), child: i < cells.length ? cells[i] : const SizedBox()),
           ),
+        if (arrows) SizedBox(width: _endWidth, child: end),
       ],
     );
     return Container(
@@ -85,13 +115,26 @@ class AppTable extends StatelessWidget {
                   constraints: const BoxConstraints(minHeight: 56),
                   padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
                   decoration: BoxDecoration(
-                    color: pressed ? c.bgSubtle : r.emphasized ? c.bgAccentSubtle.withValues(alpha: 0.45) : null,
+                    color: r.warning
+                        ? c.bgWarningSubtle.withValues(alpha: pressed ? 1 : 0.6)
+                        : pressed
+                        ? c.bgSubtle
+                        : r.emphasized
+                        ? c.bgAccentSubtle.withValues(alpha: 0.45)
+                        : null,
                     border: showHeader || i > 0 ? Border(top: BorderSide(color: c.borderDefault)) : null,
                   ),
                   alignment: AlignmentDirectional.centerStart,
-                  child: line(r.cells),
+                  child: line(r.cells, end: _end(c, r)),
                 ),
               ),
+            ),
+          if (footer != null)
+            Container(
+              constraints: const BoxConstraints(minHeight: 44),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(border: Border(top: BorderSide(color: c.borderDefault))),
+              child: footer,
             ),
         ],
       ),

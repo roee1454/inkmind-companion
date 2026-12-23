@@ -145,6 +145,15 @@ class _Gap extends StatelessWidget {
   );
 }
 
+/// The open page of a [PagedList], kept outside it: the row the page starts with, and the [PagedList.resetKey] it was
+/// opened under (a page of one search means nothing in another).
+///
+/// Every copy of a list that shares it shows the same page. On a computer opening a record moves to another copy of its
+/// list page, and without this the list would jump to its first page under the click.
+class PagedListPosition extends ValueNotifier<(Object?, int)> {
+  PagedListPosition() : super((null, 0));
+}
+
 /// A list on a computer, cut into pages instead of scrolling: each page holds as many rows as the height has room for, and
 /// the [AppPager] stands under them. Nothing is cut off: the rows are measured as they are laid out, so a page ends at
 /// the last row that fits whole, whatever each row's height. A list that fits in one page has no pager and looks like any
@@ -171,6 +180,7 @@ class PagedList extends StatefulWidget {
     this.padding = EdgeInsets.zero,
     this.gap = 0,
     this.resetKey,
+    this.position,
   }) : pageBuilder = null,
        extentOf = null;
 
@@ -184,6 +194,7 @@ class PagedList extends StatefulWidget {
     this.moreExtent = 64,
     this.padding = EdgeInsets.zero,
     this.resetKey,
+    this.position,
   }) : itemBuilder = null,
        extent = 0,
        keyOf = null,
@@ -220,6 +231,9 @@ class PagedList extends StatefulWidget {
   final double gap;
   final Object? resetKey;
 
+  /// Keeps the open page outside the list, for a list that is on screen in more than one copy.
+  final PagedListPosition? position;
+
   @override
   State<PagedList> createState() => _PagedListState();
 }
@@ -242,12 +256,48 @@ class _PagedListState extends State<PagedList> {
 
   static const _moreKey = #more;
 
+  /// The row [PagedList.position] keeps for this list, when it was kept for the same search and filter.
+  int get _kept => switch (widget.position?.value) {
+    (final key, final row) when key == widget.resetKey => row,
+    _ => 0,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    _anchor = _kept;
+    widget.position?.addListener(_follow);
+  }
+
+  @override
+  void dispose() {
+    widget.position?.removeListener(_follow);
+    super.dispose();
+  }
+
+  /// Another copy of the list turned its page.
+  void _follow() {
+    if (widget.position!.value.$1 != widget.resetKey || _kept == _anchor) return;
+    setState(() {
+      _anchor = _kept;
+      _generation++;
+    });
+  }
+
   @override
   void didUpdateWidget(PagedList old) {
     super.didUpdateWidget(old);
+    if (old.position != widget.position) {
+      old.position?.removeListener(_follow);
+      widget.position?.addListener(_follow);
+    }
     if (old.resetKey != widget.resetKey) {
-      _anchor = 0;
+      _anchor = _kept;
       _generation++;
+      // Not during a build: the other copies listen.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.position?.value = (widget.resetKey, _anchor);
+      });
       // Without ids a height was kept by place in the list, and the places now hold other rows.
       if (widget.keyOf == null) _heights.clear();
     }
@@ -255,10 +305,13 @@ class _PagedListState extends State<PagedList> {
 
   Object _key(int i) => i >= widget.count ? _moreKey : (widget.keyOf?.call(i) ?? i);
 
-  void _go(int anchor) => setState(() {
-    _anchor = anchor;
-    _generation++;
-  });
+  void _go(int anchor) {
+    setState(() {
+      _anchor = anchor;
+      _generation++;
+    });
+    widget.position?.value = (widget.resetKey, anchor);
+  }
 
   void _onFit(_Fit fit) {
     if (!mounted) return;

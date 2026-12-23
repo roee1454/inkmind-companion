@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/routing/app_links.dart';
+import '../../../core/routing/list_offset.dart';
+import '../../../core/routing/route_guard.dart' show Paths;
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../customers/logic/customer_format.dart' show sourceLabel;
@@ -17,16 +20,45 @@ import 'project_panel.dart';
 /// The projects page: the server's leads board as a list. Tabs split projects from customers who never asked to book;
 /// chips filter by stage. From 1024 px wide the project opens beside the list instead of on a page of its own.
 class ProjectsScreen extends ConsumerStatefulWidget {
-  const ProjectsScreen({super.key});
+  const ProjectsScreen({super.key, this.selectedId});
+
+  /// The project the address names (`/projects/<id>`), open beside the list on a computer. Without one the page shows
+  /// the project opened last, or the first in the list.
+  final String? selectedId;
   @override
   ConsumerState<ProjectsScreen> createState() => _ProjectsScreenState();
 }
 
 class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
-  final _search = TextEditingController();
+  // The other copy of the page starts with the search already typed.
+  late final _search = TextEditingController(text: ref.read(projectQueryProvider));
+  late final _offset = ref.read(listOffsetProvider(Paths.projects));
+  late final ScrollController _scroll = ScrollController(initialScrollOffset: _offset.value)..addListener(() => _offset.value = _scroll.offset);
+
+  @override
+  void initState() {
+    super.initState();
+    _remember();
+  }
+
+  @override
+  void didUpdateWidget(ProjectsScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.selectedId != old.selectedId) _remember();
+  }
+
+  /// The project of the address is also the one the bare page (`/projects`) shows when it is opened next.
+  void _remember() {
+    final id = widget.selectedId;
+    if (id == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(selectedProjectProvider.notifier).set(id);
+    });
+  }
 
   @override
   void dispose() {
+    _scroll.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -44,10 +76,13 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   }
 
   void _open(String id) {
+    final router = GoRouter.maybeOf(context);
     if (_wide) {
       ref.read(selectedProjectProvider.notifier).set(id);
+      // The address follows the project shown, so a reload, a copied link and the browser's back all find it.
+      router?.go(AppLinks.projectPath(id));
     } else {
-      context.push('/projects/$id');
+      router?.push(AppLinks.projectPath(id));
     }
   }
 
@@ -59,9 +94,9 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final selected = ref.watch(selectedProjectProvider);
+    final selected = widget.selectedId ?? ref.watch(selectedProjectProvider);
     _autoPick(selected, ref.watch(visibleProjectsProvider)?.firstOrNull?.projectId);
-    final pane = _ListPane(search: _search, onClearSearch: _clearSearch, onOpen: _open, selectedId: _wide ? selected : null);
+    final pane = _ListPane(search: _search, scroll: _scroll, onClearSearch: _clearSearch, onOpen: _open, selectedId: _wide ? selected : null);
     return Scaffold(
       backgroundColor: c.bgCanvas,
       body: _wide
@@ -81,11 +116,12 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
 }
 
 class _ListPane extends ConsumerWidget {
-  const _ListPane({required this.search, required this.onClearSearch, required this.onOpen, required this.selectedId});
+  const _ListPane({required this.search, required this.scroll, required this.onClearSearch, required this.onOpen, required this.selectedId});
 
   /// Around the cards of the list.
   static const _cardsPadding = EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg);
   final TextEditingController search;
+  final ScrollController scroll;
   final VoidCallback onClearSearch;
   final ValueChanged<String> onOpen;
   final String? selectedId;
@@ -145,7 +181,7 @@ class _ListPane extends ConsumerWidget {
           row = (i) => LeadTile(
             lead: leads[i],
             sourceText: sourceLabel(leads[i].source),
-            onTap: () => context.push(leads[i].conversationId == null ? '/customers/${leads[i].customerId}' : '/chats/${leads[i].conversationId}'),
+            onTap: () => leads[i].conversationId == null ? AppLinks.customer(context, leads[i].customerId) : AppLinks.chat(context, leads[i].conversationId!),
           );
           list = SliverList.builder(itemCount: leads.length, itemBuilder: (_, i) => row!(i));
         }
@@ -234,6 +270,7 @@ class _ListPane extends ConsumerWidget {
                 padding: _cardsPadding,
                 keyOf: (i) => projects[i].projectId,
                 resetKey: (query, filter),
+                position: ref.read(listOffsetProvider(Paths.projects)).page,
                 header: stages,
                 itemBuilder: (_, i) => row!(i),
               );
@@ -242,6 +279,7 @@ class _ListPane extends ConsumerWidget {
         body = AppRefresh(
           onRefresh: ref.read(projectBoardProvider.notifier).refresh,
           child: CustomScrollView(
+            controller: scroll,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               if (tab == 0 && wide)

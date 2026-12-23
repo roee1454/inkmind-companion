@@ -1028,41 +1028,46 @@ class _ZoomablePictureState extends State<_ZoomablePicture> with SingleTickerPro
 
 /// A row of square thumbnails (a request's inspiration pictures); a tap opens that picture full screen.
 class ImageStrip extends StatelessWidget {
-  const ImageStrip({super.key, required this.urls, required this.onOpen, this.extent = 104});
+  const ImageStrip({super.key, required this.urls, required this.onOpen, this.extent = 104, this.wrap = false});
 
   final List<String> urls;
   final ValueChanged<int> onOpen;
   final double extent;
 
+  /// Breaks into rows instead of scrolling sideways: a mouse has no way to swipe the row.
+  final bool wrap;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    Widget picture(int i) => Pressable(
+      onTap: () => onOpen(i),
+      borderRadius: Radii.md,
+      semanticLabel: 'פתיחת תמונה ${i + 1} מתוך ${urls.length}',
+      builder: (_, pressed) => AnimatedScale(
+        scale: pressed ? 0.97 : 1,
+        duration: const Duration(milliseconds: 120),
+        child: Container(
+          width: extent,
+          height: extent,
+          decoration: BoxDecoration(
+            color: c.bgSubtle,
+            borderRadius: Radii.circular(Radii.md),
+            border: Border.all(color: c.borderDefault),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: AppImage(url: urls[i], decodeWidth: extent),
+        ),
+      ),
+    );
+    if (wrap) return Wrap(spacing: Space.sm, runSpacing: Space.sm, children: [for (var i = 0; i < urls.length; i++) picture(i)]);
     return SizedBox(
       height: extent,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: urls.length,
         separatorBuilder: (_, _) => const SizedBox(width: Space.sm),
-        itemBuilder: (_, i) => Pressable(
-          onTap: () => onOpen(i),
-          borderRadius: Radii.md,
-          semanticLabel: 'פתיחת תמונה ${i + 1} מתוך ${urls.length}',
-          builder: (_, pressed) => AnimatedScale(
-            scale: pressed ? 0.97 : 1,
-            duration: const Duration(milliseconds: 120),
-            child: Container(
-              width: extent,
-              height: extent,
-              decoration: BoxDecoration(
-                color: c.bgSubtle,
-                borderRadius: Radii.circular(Radii.md),
-                border: Border.all(color: c.borderDefault),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: AppImage(url: urls[i], decodeWidth: extent),
-            ),
-          ),
-        ),
+        itemBuilder: (_, i) => picture(i),
       ),
     );
   }
