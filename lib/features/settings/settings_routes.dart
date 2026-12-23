@@ -6,6 +6,7 @@ import '../../theme/app_theme.dart';
 import '../costs/screens/costs_screen.dart';
 import 'logic/bot_journey.dart';
 import 'screens/ai_connections_screen.dart';
+import 'screens/bot_context_screen.dart';
 import 'screens/bot_hours_screen.dart';
 import 'screens/bot_messages_screen.dart';
 import 'screens/bot_staff_screen.dart';
@@ -47,6 +48,7 @@ GoRoute settingsRoute(GlobalKey<NavigatorState> rootKey) => GoRoute(
         GoRoute(path: 'staff', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const BotStaffScreen())),
         GoRoute(path: 'messages', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const BotMessagesScreen())),
         GoRoute(path: 'faq', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const FaqScreen())),
+        GoRoute(path: 'context', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const BotContextScreen())),
         GoRoute(
           path: 'templates/:key',
           parentNavigatorKey: rootKey,

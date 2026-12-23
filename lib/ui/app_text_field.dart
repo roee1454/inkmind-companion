@@ -196,6 +196,7 @@ class AppTextArea extends StatefulWidget {
     this.maxLines = 6,
     this.enabled = true,
     this.ltr = false,
+    this.enforceMax = true,
     this.onChanged,
   });
 
@@ -211,6 +212,9 @@ class AppTextArea extends StatefulWidget {
 
   /// The text is in a left-to-right language (a message in English): it starts at the left, the label stays where it is.
   final bool ltr;
+  /// False lets the text run past [maxLength] and counts it in the danger colour: a long paste is never cut without a
+  /// word, and the form that owns the field refuses to save it.
+  final bool enforceMax;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -249,6 +253,7 @@ class _AppTextAreaState extends State<AppTextArea> with _FocusTracking {
             maxLines: widget.maxLines,
             maxLength: widget.maxLength,
             textDirection: widget.ltr ? TextDirection.ltr : null,
+            maxLengthEnforcement: widget.enforceMax ? null : MaxLengthEnforcement.none,
             buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
             onChanged: (v) {
               setState(() {});
@@ -263,7 +268,9 @@ class _AppTextAreaState extends State<AppTextArea> with _FocusTracking {
           const SizedBox(height: Space.sm),
           Text(
             '${_controller.text.length}/${widget.maxLength}',
-            style: AppText.caption.copyWith(color: c.textTertiary),
+            style: _controller.text.length > widget.maxLength
+                ? AppText.caption.copyWith(color: c.textDanger, fontWeight: FontWeight.w700)
+                : AppText.caption.copyWith(color: c.textTertiary),
           ),
         ],
       ),
