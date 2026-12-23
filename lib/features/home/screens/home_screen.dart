@@ -54,34 +54,37 @@ class HomeScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            name == null ? greetingFor(now) : '${greetingFor(now)}, $name',
-                            style: AppText.titleLarge.copyWith(color: c.textPrimary),
-                          ),
-                          const SizedBox(height: Space.xs),
-                          Text(facts.join(' · '), style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
-                        ],
+                ArrivingPart(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              name == null ? greetingFor(now) : '${greetingFor(now)}, $name',
+                              style: AppText.titleLarge.copyWith(color: c.textPrimary),
+                            ),
+                            const SizedBox(height: Space.xs),
+                            Text(facts.join(' · '), style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+                          ],
+                        ),
                       ),
-                    ),
-                    AppButton(
-                      label: 'חיפוש  ·  Ctrl+K',
-                      icon: AppIcons.search,
-                      style: AppButtonStyle.tertiary,
-                      onPressed: () => showCommandPalette(context, onOpen: context.go),
-                    ),
-                    const SizedBox(width: Space.sm),
-                    AppButton(
-                      label: 'תור חדש',
-                      icon: AppIcons.plus,
-                      onPressed: () => showCalSheet<void>(context, NewAppointmentSheet(day: dateOnly(now))),
-                    ),
-                  ],
+                      AppButton(
+                        key: commandPaletteButton,
+                        label: 'חיפוש  ·  Ctrl+K',
+                        icon: AppIcons.search,
+                        style: AppButtonStyle.tertiary,
+                        onPressed: () => showCommandPalette(context, onOpen: context.go),
+                      ),
+                      const SizedBox(width: Space.sm),
+                      AppButton(
+                        label: 'תור חדש',
+                        icon: AppIcons.plus,
+                        onPressed: () => showCalSheet<void>(context, NewAppointmentSheet(day: dateOnly(now))),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: Space.xl),
                 if (setup != null && !setup.botReady) ...[

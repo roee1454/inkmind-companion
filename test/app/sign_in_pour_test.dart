@@ -20,10 +20,10 @@ void main() {
     }
   }
 
-  Future<TestApp> signIn(WidgetTester tester, {DisplayLook? look, Completer<void>? gate}) async {
+  Future<TestApp> signIn(WidgetTester tester, {DisplayLook? look, Completer<void>? gate, Size size = const Size(390, 844)}) async {
     final app = TestApp(studio: FakeStudioRepository()..gate = gate);
     if (look != null) app.container.read(displayLookProvider).value = look;
-    await app.pump(tester, size: const Size(390, 844));
+    await app.pump(tester, size: size);
     expect(app.location, '/login');
     await tester.tap(googleButton('התחברות עם Google'));
     await wait(tester, 160);
@@ -72,5 +72,42 @@ void main() {
       expect(app.location, '/chats');
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  group('on a computer', () {
+    const window = Size(1440, 900);
+
+    testWidgets('the ink is wiped aside into the side navigation, which stays', (tester) async {
+      final app = await signIn(tester, size: window);
+      expect(pouring(tester), isTrue);
+      await wait(tester, 900);
+      expect(app.location, '/home');
+      expect(find.byType(SideNavigation), findsOneWidget);
+      await wait(tester, 4000);
+      expect(pouring(tester), isFalse);
+      await tester.tap(find.descendant(of: find.byType(SideNavItem), matching: find.text('יומן')));
+      await settle(tester);
+      expect(app.location, '/calendar');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the gentle look lifts the ink out of the window, and waits for the next page', (tester) async {
+      final gate = Completer<void>();
+      final app = await signIn(tester, look: const DisplayLook(signIn: InkLook.gentle), size: window, gate: gate);
+      expect(pouring(tester), isTrue);
+      await wait(tester, 600);
+      expect(pouring(tester), isTrue);
+      gate.complete();
+      await wait(tester, 1400);
+      expect(app.location, '/home');
+      expect(pouring(tester), isFalse);
+      await wait(tester, 800);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('with the plain navigation the gentle look changes pages as anywhere', (tester) async {
+      await signIn(tester, look: const DisplayLook(signIn: InkLook.gentle, navigation: NavLook.plain), size: window);
+      expect(pouring(tester), isFalse);
+    });
   });
 }

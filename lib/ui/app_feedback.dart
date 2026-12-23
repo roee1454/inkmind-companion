@@ -43,7 +43,7 @@ abstract final class AppToast {
     Duration duration = const Duration(seconds: 4),
     bool done = false,
   }) {
-    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    final overlay = Navigator.maybeOf(context, rootNavigator: true)?.overlay ?? Overlay.maybeOf(context, rootOverlay: true);
     if (overlay == null) return;
     _current?.dismiss();
     final handle = _ToastHandle();

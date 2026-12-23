@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_glyph.dart';
+import 'motion/page_arrival.dart';
 
 /// A list beside the item it opened, for computers: the list at the start edge in a fixed width, a line, and the item
 /// filling the rest. With nothing open the item's side says what to do, under an icon. The open item's text can be
@@ -30,28 +31,30 @@ class MasterDetail extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(width: listWidth, child: list),
+        SizedBox(width: listWidth, child: ArrivingPart(child: list)),
         Container(width: 1, color: c.borderDefault),
         Expanded(
           // With a mouse, the open item's text can be selected and copied (a phone number, an address, a note).
-          child: detail != null
-              ? SelectionArea(child: detail!)
-              :
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-                      child: AppGlyphIcon(emptyIcon, size: 28, color: c.textBrand),
-                    ),
-                    const SizedBox(height: Space.md),
-                    Text(emptyText, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
-                  ],
+          child: ArrivingPart(
+            child: detail != null
+                ? SelectionArea(child: detail!)
+                :
+                Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 64,
+                        height: 64,
+                        decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
+                        child: AppGlyphIcon(emptyIcon, size: 28, color: c.textBrand),
+                      ),
+                      const SizedBox(height: Space.md),
+                      Text(emptyText, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+                    ],
+                  ),
                 ),
-              ),
+          ),
         ),
       ],
     );

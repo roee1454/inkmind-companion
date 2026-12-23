@@ -71,16 +71,32 @@ List<PaletteItem> paletteResults(WidgetRef ref, String query) {
 }
 
 /// Ctrl+K (⌘K on a Mac) on a computer: one field that finds a page, a conversation, a project or a customer, and opens
-/// it. The arrow keys move through the results, Enter opens the chosen one and Esc closes.
-Future<void> showCommandPalette(BuildContext context, {required ValueChanged<String> onOpen}) => showDialog<void>(
-  context: context,
-  barrierColor: context.colors.bgOverlay,
-  builder: (_) => _Palette(onOpen: onOpen),
-);
+/// it. The arrow keys move through the results, Enter opens the chosen one and Esc closes. In the looks that flow it
+/// swells out of the button that opened it, or out of [commandPaletteButton] when the keys did.
+Future<void> showCommandPalette(BuildContext context, {required ValueChanged<String> onOpen}) {
+  final from = PressTouch.recent ?? _paletteButton();
+  return showDialog<void>(
+    context: context,
+    barrierColor: context.colors.bgOverlay,
+    animationStyle: InkSwell.routeStyle(context),
+    builder: (_) => _Palette(onOpen: onOpen, from: from),
+  );
+}
+
+/// The key of the button on the home page that opens the palette.
+final commandPaletteButton = GlobalKey(debugLabel: 'command palette button');
+
+/// The middle of that button, when its page is the one on the screen.
+Offset? _paletteButton() {
+  final context = commandPaletteButton.currentContext, box = context?.findRenderObject();
+  if (context == null || box is! RenderBox || !box.hasSize || !TickerMode.valuesOf(context).enabled) return null;
+  return box.localToGlobal(box.size.center(Offset.zero));
+}
 
 class _Palette extends ConsumerStatefulWidget {
-  const _Palette({required this.onOpen});
+  const _Palette({required this.onOpen, this.from});
   final ValueChanged<String> onOpen;
+  final Offset? from;
 
   @override
   ConsumerState<_Palette> createState() => _PaletteState();
@@ -125,11 +141,10 @@ class _PaletteState extends ConsumerState<_Palette> {
 
     return Align(
       alignment: const Alignment(0, -0.6),
-      child: Material(
+      child: InkSwell(
         color: c.bgSurface,
-        borderRadius: Radii.circular(Radii.lg),
-        clipBehavior: Clip.antiAlias,
-        elevation: 12,
+        radius: Radii.lg,
+        from: widget.from,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 560, maxHeight: 520),
           child: CallbackShortcuts(

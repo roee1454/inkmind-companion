@@ -20,7 +20,8 @@ import 'logo_mark.dart';
 ///
 /// On a phone the badge has exactly the size and place the opening video ends on (the video fills the screen and ends
 /// with the badge at [videoEndScale]), so the loader reads as the video going on. With [fromVideo] the words come in
-/// once [entered] (the video has started to leave).
+/// once [entered] (the video has started to leave). A computer has a video of its own shape, with the same end.
+/// There the badge can go home at the end ([flyTo]): it flies to the logo at the head of the navigation and turns into it.
 class AppLoader extends StatefulWidget {
   const AppLoader({
     super.key,
@@ -30,6 +31,8 @@ class AppLoader extends StatefulWidget {
     this.fromVideo = false,
     this.entered = true,
     this.pool,
+    this.flyTo,
+    this.onLanded,
   });
 
   final String title;
@@ -44,6 +47,11 @@ class AppLoader extends StatefulWidget {
   /// Where the drops of the lively look collect, painted by whoever gave it; one of its own when null.
   final InkPool? pool;
 
+  /// Where the badge flies to once this is set, in this screen's coordinates: the box of the logo. The rest of the screen
+  /// goes on the way, and [onLanded] is called when it is there.
+  final Rect? flyTo;
+  final VoidCallback? onLanded;
+
   /// The opening video's frame (assets/splash), and the badge's box in it (assets/splash/badge.svg's viewBox).
   static const videoSize = Size(720, 1560);
   static const badgeSize = Size(580, 610);
@@ -51,7 +59,14 @@ class AppLoader extends StatefulWidget {
   /// The badge's size at the end of the opening video, relative to its full size in the video's frame.
   static const videoEndScale = 0.7;
 
-  /// Where there is no video (a computer's window, 768 px and wider) the badge is at most this wide.
+  /// The same for the video a computer's window gets.
+  static const wideVideoSize = Size(1600, 1000);
+  static const wideEndScale = 0.575;
+
+  /// How long the badge flies ([flyTo]), in seconds.
+  static const flight = 0.85;
+
+  /// Where there is no video (a tablet, 768 px and wider) the badge is this wide.
   static const badgeWidth = 220.0;
 
   /// How long the ink takes to come alive once the loader is in view.
@@ -119,6 +134,11 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
   double _settleFrom = 0;
   double _life = 0;
 
+  /// When the badge took off (clock seconds).
+  double? _flyAt;
+  bool _landed = false;
+  double get _flown => _flyAt == null ? 0 : math.max(0, _clock.value - _flyAt!);
+
   _FallingInk? _falling;
   double _stepped = 0;
 
@@ -142,17 +162,18 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
     } else if (!widget.settle) {
       _settleAt = null;
     }
+    if (widget.flyTo != null && _flyAt == null) _flyAt = _clock.value;
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     final look = DisplayScope.of(context).signIn;
-    final falls = look.flows && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    final falls = look.flows && !(MediaQuery.maybeDisableAnimationsOf(context) ?? false), wide = AppMotion.isWide(context);
     if (!falls) {
       _falling = null;
-    } else if (_falling?.lively != (look == InkLook.lively)) {
-      _falling = _FallingInk(lively: look == InkLook.lively, pool: widget.pool);
+    } else if (_falling?.lively != (look == InkLook.lively) || _falling?.wide != wide) {
+      _falling = _FallingInk(lively: look == InkLook.lively, wide: wide, pool: widget.pool);
     }
   }
 
@@ -172,6 +193,10 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
     for (; falling != null && left > 0; left -= 1 / 60) {
       falling.step(math.min(left, 1 / 60));
     }
+    if (!_landed && _flown >= AppLoader.flight) {
+      _landed = true;
+      widget.onLanded?.call();
+    }
   }
 
   @override
@@ -179,13 +204,21 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
     final c = context.colors;
     // Runs before any Scaffold exists (the splash route), so it brings its own Material: without one the page is
     // black and Text falls back to the yellow-underlined debug style.
+    if (!DisplayScope.of(context).signIn.hasInk) {
+      return Material(color: c.bgCanvas, child: _PlainLoader(title: widget.title, subtitle: widget.subtitle ?? 'זה ייקח רק רגע'));
+    }
     return Material(
-      color: c.bgCanvas,
-      child: DisplayScope.of(context).signIn.hasInk
-          ? LayoutBuilder(builder: _inked)
-          : _PlainLoader(title: widget.title, subtitle: widget.subtitle ?? 'זה ייקח רק רגע'),
+      type: MaterialType.transparency,
+      child: AnimatedBuilder(
+        animation: _clock,
+        // The app shows under the badge once it is on its way.
+        builder: (_, child) => ColoredBox(color: c.bgCanvas.withValues(alpha: 1 - _uncovered), child: child),
+        child: LayoutBuilder(builder: _inked),
+      ),
     );
   }
+
+  double get _uncovered => inkSmooth(inkSegment(_flown, 0.12, 0.5));
 
   Widget _words({required Color ink, required Color secondary, Color? mark}) => Column(
     mainAxisSize: MainAxisSize.min,
@@ -200,6 +233,9 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
     ],
   );
 
+  /// The room the words and the loading mark need at the foot of a low window.
+  static const _wordsHeight = 84.0;
+
   Widget _inked(BuildContext context, BoxConstraints box) {
     final c = context.colors;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
@@ -208,8 +244,12 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
     final cover = bounded
         ? math.max(box.maxWidth / AppLoader.videoSize.width, box.maxHeight / AppLoader.videoSize.height)
         : 390 / AppLoader.videoSize.width;
-    final wide = box.hasBoundedWidth && box.maxWidth >= 768;
-    final rest = wide ? AppLoader.badgeWidth / AppLoader.badgeSize.width : cover * AppLoader.videoEndScale;
+    final width = box.hasBoundedWidth ? box.maxWidth : 0;
+    final rest = width >= Breakpoints.desktop && bounded
+        ? math.max(box.maxWidth / AppLoader.wideVideoSize.width, box.maxHeight / AppLoader.wideVideoSize.height) * AppLoader.wideEndScale
+        : width >= 768
+        ? AppLoader.badgeWidth / AppLoader.badgeSize.width
+        : cover * AppLoader.videoEndScale;
     final falling = bounded ? (_falling?..measure(box.biggest, rest)) : null;
 
     final badge = AnimatedBuilder(
@@ -232,6 +272,7 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
           splash: AppGlyphIcon.splashFor(c.textBrand),
           ground: c.bgCanvas,
           drips: falling?.drips,
+          spread: 1 - inkSegment(_flown, 0, AppLoader.flight * 0.35),
         );
       },
     );
@@ -240,7 +281,7 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
     final words = AnimatedBuilder(
       animation: _clock,
       builder: (context, child) => Opacity(
-        opacity: widget.fromVideo ? ((_since - 0.45) / 0.3).clamp(0.0, 1.0) : 1.0,
+        opacity: (widget.fromVideo ? ((_since - 0.45) / 0.3).clamp(0.0, 1.0) : 1.0) * (1 - inkSegment(_flown, 0, 0.2)),
         child: child,
       ),
       child: _words(ink: c.textPrimary, secondary: c.textSecondary),
@@ -252,10 +293,10 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
       );
     }
     // The badge keeps the screen's centre (where the video has it); the words sit under the longest drip.
-    final top = box.maxHeight / 2 + below;
+    final top = width >= Breakpoints.desktop ? math.min(box.maxHeight / 2 + below, box.maxHeight - _wordsHeight) : box.maxHeight / 2 + below;
     return Stack(
       children: [
-        Center(child: badge),
+        Center(child: _Flight(clock: _clock, flown: () => _flown, from: box.biggest, scale: rest, to: widget.flyTo, child: badge)),
         Positioned(left: Space.xl, right: Space.xl, top: top, child: words),
         if (falling != null) ...[
           Positioned.fill(
@@ -291,17 +332,72 @@ class _AppLoaderState extends State<AppLoader> with SingleTickerProviderStateMix
   }
 }
 
+/// The badge on its way from the middle of the screen to the logo's box ([to]), in a low arc; there it is the logo. It
+/// stands still as long as there is nowhere to go.
+class _Flight extends StatelessWidget {
+  const _Flight({required this.clock, required this.flown, required this.from, required this.scale, required this.to, required this.child});
+
+  final Listenable clock;
+  final ValueGetter<double> flown;
+
+  /// The screen it flies over, and the badge's size in the middle of it.
+  final Size from;
+  final double scale;
+  final Rect? to;
+  final Widget child;
+
+  /// How wide the badge's blot is, in its own units, and the logo's beside its box.
+  static const _blot = 644.0;
+  static const _logoBlot = 1.21;
+
+  @override
+  Widget build(BuildContext context) {
+    final to = this.to, end = to == null ? 1.0 : to.height * _logoBlot / (_blot * scale);
+    final way = to == null ? Offset.zero : to.center - from.center(Offset.zero);
+    return AnimatedBuilder(
+      animation: clock,
+      child: child,
+      builder: (_, child) {
+        final u = inkSegment(flown(), 0.05, AppLoader.flight), across = inkEaseInOut(u);
+        final up = math.pow(inkSmooth(u), 2).toDouble(), size = inkLerp(1, end, across), turned = inkSmooth(inkSegment(u, 0.62, 0.96));
+        return Transform.translate(
+          offset: Offset(way.dx * across, way.dy * up),
+          child: Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              Opacity(
+                opacity: 1 - turned,
+                child: Transform.scale(scale: size, child: child),
+              ),
+              if (to != null && turned > 0)
+                Opacity(
+                  opacity: turned,
+                  child: Transform.scale(scale: size / end, child: LogoMark(height: to.height)),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// The drops that fall off the badge while the app loads.
 class _FallingInk {
-  _FallingInk({required this.lively, InkPool? pool}) : drips = InkBadge.livingDrips(lively: lively), _given = pool;
+  _FallingInk({required this.lively, required this.wide, InkPool? pool}) : drips = InkBadge.livingDrips(lively: lively), _given = pool;
 
   final bool lively;
+
+  /// In a computer's window the drops only splash on its lower edge, unless they were given a pool: the ink does not
+  /// run home from there.
+  final bool wide;
   final List<InkRunner> drips;
   final InkPool? _given;
   final InkDrops drops = InkDrops(gravity: 1450);
 
   /// The pool nobody else paints.
-  late final InkPool? own = lively && _given == null ? InkPool() : null;
+  late final InkPool? own = lively && !wide && _given == null ? InkPool() : null;
   InkPool? get _pool => lively ? _given ?? own : null;
 
   Size _size = Size.zero;
@@ -337,7 +433,7 @@ class _FallingInk {
     for (final (i, d) in drips.indexed) {
       d.step(dt, (below, radius) {
         final at = _size.center(Offset.zero) + (Offset(d.x, InkBadge.dripBase(i) + below) - InkBadge.centre) * _scale;
-        drops.add(InkFlight(at.dx, at.dy, radius * _scale * 1.08, tail: 1.5, floor: pool?.top, onLand: _land));
+        drops.add(InkFlight(at.dx, at.dy, radius * _scale * 1.08, tail: 1.5, floor: pool?.top ?? (wide ? (_) => _size.height : null), onLand: _land));
       });
     }
     drops.step(dt);
@@ -346,7 +442,13 @@ class _FallingInk {
   }
 
   void _land(InkFlight drop, double floor) {
-    final pool = _pool!..catchDrop(drop.x, drop.radius);
+    final pool = _pool;
+    if (pool == null) {
+      drops.splat(drop.x, floor, drop.radius);
+      if (lively) drops.spray(drop.x, floor - 2, drop.radius, 3);
+      return;
+    }
+    pool.catchDrop(drop.x, drop.radius);
     drops.spray(drop.x, floor - 2, drop.radius, 4, floor: pool.top, onLand: (d, _) => pool.ripple(d.x));
   }
 

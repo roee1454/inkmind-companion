@@ -9,6 +9,7 @@ import '../app_glyph.dart';
 import '../motion/ink_live.dart';
 import 'ink_curtain.dart';
 import 'ink_landing.dart';
+import 'ink_wipe.dart';
 import 'living_curtain.dart';
 
 /// Mixes the ink of a page into the ink of the components. In the dark theme they are far apart (a deep navy, almost
@@ -24,7 +25,11 @@ Color inkTurning(Color from, Color to, double t) {
 /// The page with the ink offers its [LivingCurtain] ([InkPourState.offer]). When that page is about to be replaced,
 /// call [InkPourState.pour]: the last picture of it stays up, the ink runs down over it, and by the time the screen is
 /// covered the next page is there. When it is not ([ready]) the ink waits for it, but not for long: after [patience] it
-/// drains away and shows whatever is there, a loading screen for one.
+/// drains away and shows whatever is there, a loading screen for one. On a computer it does not run into the navigation
+/// but is wiped aside into it ([InkWipe]).
+///
+/// The quiet way for a computer is [InkPourState.lift]: the page fades, the ink that hung over it goes up and out of the
+/// window, and the navigation comes up.
 class InkPour extends StatefulWidget {
   const InkPour({super.key, required this.child, required this.target, this.ready, this.onCovered, this.onDone});
 
@@ -47,6 +52,10 @@ class InkPour extends StatefulWidget {
   /// How long it keeps the screen covered for a page that is still loading, in seconds.
   static const patience = 1.4;
 
+  /// The quiet way: when the page is gone and the next one may show, and when the ink is out of the window, in seconds.
+  static const _uncovers = 0.22;
+  static const _lifted = 0.95;
+
   @override
   State<InkPour> createState() => InkPourState();
 }
@@ -62,7 +71,12 @@ class InkPourState extends State<InkPour> with SingleTickerProviderStateMixin {
   Size _ground = Size.zero;
   ui.Image? _picture;
   double _since = 0;
-  InkLanding? _landing;
+  InkArrival? _landing;
+
+  /// The quiet way: how long it has been on, without the wait for the next page. Null in the other one.
+  double? _lift;
+  double get _pictureLeft => _lift == null ? 1 : 1 - inkSegment(_lift!, 0, InkPour._uncovers);
+  double get _coverLeft => _lift == null ? 0 : 1 - inkSmooth(inkSegment(_lift!, InkPour._uncovers, 0.62));
 
   /// A page with living ink is on the screen; [ground] finds the box it is painted on.
   void offer(LivingCurtain curtain, RenderBox? Function() ground) {
@@ -81,6 +95,19 @@ class InkPourState extends State<InkPour> with SingleTickerProviderStateMixin {
   /// Starts to pour, over the page as it was last painted. False when there is no ink to pour: the pages then change as
   /// they do anywhere.
   bool pour() {
+    if (!_take()) return false;
+    _curtain!.gather();
+    return true;
+  }
+
+  /// The same change of pages without a flood.
+  bool lift() {
+    if (!_take()) return false;
+    _lift = 0;
+    return true;
+  }
+
+  bool _take() {
     final curtain = _offered, ground = _offeredGround?.call(), page = _page.currentContext?.findRenderObject();
     if (running || curtain == null || ground == null || !ground.hasSize || page is! RenderRepaintBoundary || !page.hasSize) return false;
     var painted = true;
@@ -97,7 +124,7 @@ class InkPourState extends State<InkPour> with SingleTickerProviderStateMixin {
     _at = ground.localToGlobal(Offset.zero, ancestor: page);
     _ground = ground.size;
     _since = 0;
-    curtain.gather();
+    _lift = null;
     setState(() => _curtain = curtain);
     _clock.wake();
     return true;
@@ -108,13 +135,15 @@ class InkPourState extends State<InkPour> with SingleTickerProviderStateMixin {
     final curtain = _curtain, landing = _landing;
     if (curtain != null) {
       curtain.step(dt);
+      if (_lift != null) return _lifting(dt);
       if (_since < InkPour.covered) return true;
       if (_since < InkPour.covered + InkPour.patience && !(widget.ready?.call() ?? true)) return true;
       final page = _page.currentContext!.findRenderObject()! as RenderBox;
       setState(() {
         _curtain = null;
         _drop();
-        _landing = InkLanding.whole(screen: page.size, target: widget.target(page));
+        final target = widget.target(page);
+        _landing = target?.vessel == null ? InkLanding.whole(screen: page.size, target: target) : InkWipe(screen: page.size, target: target!);
       });
       widget.onCovered?.call();
       return true;
@@ -122,6 +151,28 @@ class InkPourState extends State<InkPour> with SingleTickerProviderStateMixin {
     if (landing == null) return false;
     if (landing.step(dt)) return true;
     setState(() => _landing = null);
+    widget.onDone?.call();
+    return false;
+  }
+
+  bool _lifting(double dt) {
+    final was = _lift!;
+    if (was + dt >= InkPour._uncovers && was < InkPour._uncovers) {
+      // The page is gone; the next one has to be there before it shows.
+      if (_since < InkPour._uncovers + InkPour.patience && !(widget.ready?.call() ?? true)) {
+        _lift = InkPour._uncovers - 0.0001;
+        return true;
+      }
+      widget.target(_page.currentContext!.findRenderObject()! as RenderBox)?.vessel?.rise();
+      setState(_drop);
+      widget.onCovered?.call();
+    }
+    _lift = was + dt;
+    if (_lift! < InkPour._lifted) return true;
+    setState(() {
+      _curtain = null;
+      _lift = null;
+    });
     widget.onDone?.call();
     return false;
   }
@@ -147,9 +198,25 @@ class InkPourState extends State<InkPour> with SingleTickerProviderStateMixin {
         fit: StackFit.passthrough,
         children: [
           RepaintBoundary(key: _page, child: widget.child),
+          if (_lift != null)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _clock,
+                  builder: (_, _) => ColoredBox(color: c.bgCanvas.withValues(alpha: _coverLeft)),
+                ),
+              ),
+            ),
           if (picture != null)
             // The page is gone: nothing on it can be touched any more, and nothing under it yet.
-            Positioned.fill(child: AbsorbPointer(child: RawImage(image: picture, fit: BoxFit.fill))),
+            Positioned.fill(child: AbsorbPointer(
+                child: AnimatedBuilder(
+                  animation: _clock,
+                  builder: (_, child) => Opacity(opacity: _pictureLeft, child: child),
+                  child: RawImage(image: picture, fit: BoxFit.fill),
+                ),
+              ),
+            ),
           if (running)
             Positioned.fill(
               child: IgnorePointer(
@@ -185,18 +252,22 @@ class _PourPainter extends CustomPainter {
       canvas
         ..save()
         ..translate(state._at.dx, state._at.dy);
+      if (state._lift case final lift?) {
+        final up = inkSegment(lift, 0.1, InkPour._lifted);
+        canvas.translate(0, -(state._ground.height + 60) * up * up * (3 - 2 * up));
+      }
       pouring.paint(
         canvas,
         Size(state._ground.width, size.height - state._at.dy),
         (ink: curtain.ink, splash: curtain.splash, logo: curtain.logo, logoSplash: AppGlyphIcon.splashFor(curtain.logo)),
-        pour: inkEaseInOut(inkSegment(state._since, 0.02, 0.8)),
+        pour: state._lift != null ? 0 : inkEaseInOut(inkSegment(state._since, 0.02, 0.8)),
       );
       canvas.restore();
       return;
     }
     final landing = state._landing;
     if (landing == null) return;
-    final turned = landing.target?.island ?? false ? landing.turned : 0.0;
+    final turned = landing.turned;
     landing.paint(canvas, ink: inkTurning(curtain.ink, ink, turned), splash: Color.lerp(curtain.splash, splash, turned)!);
   }
 

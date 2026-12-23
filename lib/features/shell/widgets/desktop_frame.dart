@@ -113,27 +113,34 @@ class _Frame extends ConsumerWidget {
     };
     // A page opened by address stays listed, so the navigation always marks where you are.
     final items = [for (final d in destinations) if (!d.adminOnly || (staff?.isAdmin ?? false) || d == current) d];
-    return Material(
-      color: c.bgCanvas,
-      child: Stack(
-        children: [
-          Row(
+    // The overlay is for what covers the whole window, the navigation too; pages and dialogs have the navigator's own.
+    return Overlay.wrap(
+      child: PageArrival(
+        page: current.path,
+        child: Material(
+          color: c.bgCanvas,
+          child: Stack(
             children: [
-              SideNavigation(
-                items: [for (final d in items) SideNavItemData(icon: d.icon, label: d.label, count: countFor(d))],
-                index: items.indexOf(current),
-                onChanged: (i) => onGo(items[i].path),
-                profileName: staff?.name,
-                profileRole: staff == null ? null : roleLabel(staff.role),
-                profileInitials: staff == null ? null : initialsOf(staff.name),
-                profileImage: avatarUrl == null ? null : NetworkImage(avatarUrl),
+              Row(
+                children: [
+                  SideNavigation(
+                    key: SideNavigation.frameKey,
+                    items: [for (final d in items) SideNavItemData(icon: d.icon, label: d.label, count: countFor(d))],
+                    index: items.indexOf(current),
+                    onChanged: (i) => onGo(items[i].path),
+                    profileName: staff?.name,
+                    profileRole: staff == null ? null : roleLabel(staff.role),
+                    profileInitials: staff == null ? null : initialsOf(staff.name),
+                    profileImage: avatarUrl == null ? null : NetworkImage(avatarUrl),
+                  ),
+                  Expanded(child: child),
+                ],
               ),
-              Expanded(child: child),
+              // A dialog dims the whole window: its own barrier covers the page, this covers the navigation beside it.
+              PositionedDirectional(start: 0, top: 0, bottom: 0, width: SideNavigation.widthOf(context), child: const ModalScrimLayer()),
             ],
           ),
-          // A dialog dims the whole window: its own barrier covers the page, this covers the navigation beside it.
-          PositionedDirectional(start: 0, top: 0, bottom: 0, width: SideNavigation.widthOf(context), child: const ModalScrimLayer()),
-        ],
+        ),
       ),
     );
   }

@@ -14,10 +14,11 @@ import 'opening_animation.dart';
 ///
 /// It follows [DisplayLook.signIn]. In the looks that flow it stays until the app has loaded, because its drops are in
 /// the air; in the lively one the drops collect at the foot of the screen, and that ink runs into the navigation
-/// ([InkLanding]). Without ink there is no such moment: the video fades into the app. When the whole app stands still
+/// ([InkLanding]). On a computer the badge itself goes home instead: it flies to the head of the side navigation, and
+/// the ink runs down from there ([InkVessel]). Without ink there is no such moment: the video fades into the app. When the whole app stands still
 /// the badge shows briefly.
 class LaunchLoader extends StatefulWidget {
-  const LaunchLoader({super.key, required this.child, this.videoDone, this.loading, this.target, this.onGone});
+  const LaunchLoader({super.key, required this.child, this.videoDone, this.loading, this.target = navigationPlace, this.onGone});
 
   final Widget child;
 
@@ -25,7 +26,7 @@ class LaunchLoader extends StatefulWidget {
   /// page: whether what comes after it is still loading, where the ink runs to, and its end.
   final ValueListenable<bool>? videoDone;
   final ValueGetter<bool>? loading;
-  final InkTarget? Function(RenderBox space)? target;
+  final InkTarget? Function(RenderBox space) target;
   final VoidCallback? onGone;
 
   /// How long the ink is alive after the video, how long it takes to come to rest, and the fade.
@@ -37,6 +38,9 @@ class LaunchLoader extends StatefulWidget {
   static const livelyHold = Duration(milliseconds: 2100);
   static const calmHold = Duration(milliseconds: 600);
 
+  /// How long the badge gathers itself before it flies.
+  static const gather = Duration(milliseconds: 160);
+
   /// How long the pool fills up before it runs to the navigation.
   static const flood = Duration(milliseconds: 260);
 
@@ -47,7 +51,7 @@ class LaunchLoader extends StatefulWidget {
   State<LaunchLoader> createState() => _LaunchLoaderState();
 }
 
-enum _Phase { waiting, holding, settling, fading, gone }
+enum _Phase { waiting, holding, settling, flying, fading, gone }
 
 class _LaunchLoaderState extends State<LaunchLoader> with SingleTickerProviderStateMixin {
   _Phase _phase = _Phase.waiting;
@@ -58,6 +62,11 @@ class _LaunchLoaderState extends State<LaunchLoader> with SingleTickerProviderSt
   DisplayLook? _look;
   bool get _calm => _look!.signInCalm;
   bool get _pours => _look!.signIn == InkLook.lively && !_calm;
+
+  /// The badge flies home, on a computer with the ink navigation; nothing collects at the foot of the screen then.
+  bool _flies = false;
+  Rect? _flyTo;
+  InkVessel? _vessel;
 
   late final _clock = InkClock(this, _step);
   InkPool? _pool;
@@ -76,7 +85,8 @@ class _LaunchLoaderState extends State<LaunchLoader> with SingleTickerProviderSt
       if (widget.onGone != null) _video.addListener(_plainGone);
       return;
     }
-    if (_pours) {
+    _flies = _pours && AppMotion.isWide(context) && look.navigation == NavLook.ink;
+    if (_pours && !_flies) {
       _pool = InkPool();
       _clock.wake();
     }
@@ -114,8 +124,18 @@ class _LaunchLoaderState extends State<LaunchLoader> with SingleTickerProviderSt
     }
     _poll?.cancel();
     _go(_Phase.settling);
+    if (_flies) {
+      _timers.add(Timer(LaunchLoader.gather, _fly));
+      return;
+    }
     if (!_pours) {
-      _timers.add(Timer(LaunchLoader.lock, () => _go(_Phase.fading)));
+      _timers.add(
+        Timer(LaunchLoader.lock, () {
+          if (!mounted) return;
+          if (_look!.signIn.flows) _place()?.vessel?.rise();
+          _go(_Phase.fading);
+        }),
+      );
       return;
     }
     _pool!.flood();
@@ -124,13 +144,40 @@ class _LaunchLoaderState extends State<LaunchLoader> with SingleTickerProviderSt
         if (!mounted) return;
         final space = _space.currentContext?.findRenderObject();
         if (space is RenderBox && space.hasSize) {
-          final target = widget.target ?? AppBottomNav.placeIn;
-          _landing = InkLanding.pool(_pool!, screen: space.size, target: target(space));
+          final target = _place();
+          // A pool has no way into a navigation that stands on end: it drains away.
+          _landing = InkLanding.pool(_pool!, screen: space.size, target: target?.vessel == null ? target : null);
           _clock.wake();
         }
         _go(_Phase.fading);
       }),
     );
+  }
+
+  InkTarget? _place() {
+    final space = _space.currentContext?.findRenderObject();
+    return space is RenderBox && space.hasSize ? widget.target(space) : null;
+  }
+
+  /// The badge goes home; where there is no navigation (someone has to sign in first) the screen only fades.
+  void _fly() {
+    if (!mounted) return;
+    final vessel = _place()?.vessel;
+    if (vessel == null) return _go(_Phase.fading);
+    _vessel = vessel..hold();
+    _flyTo = vessel.logoIn(_space.currentContext!.findRenderObject()! as RenderBox);
+    _go(_Phase.flying);
+  }
+
+  void _landedHome() {
+    // Told in the middle of a frame.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _arrive());
+  }
+
+  void _arrive() {
+    _vessel?.runDown();
+    _vessel = null;
+    _go(_Phase.gone);
   }
 
   bool _step(double dt) {
@@ -151,7 +198,7 @@ class _LaunchLoaderState extends State<LaunchLoader> with SingleTickerProviderSt
     _landing = null;
     _pool = null;
     _clock.stop();
-    _go(_Phase.gone);
+    _arrive();
   }
 
   void _go(_Phase p) {
@@ -209,6 +256,8 @@ class _LaunchLoaderState extends State<LaunchLoader> with SingleTickerProviderSt
                   entered: _phase.index >= _Phase.holding.index,
                   settle: _phase.index >= _Phase.settling.index,
                   pool: pool,
+                  flyTo: _flyTo,
+                  onLanded: _landedHome,
                 ),
               ),
             ),

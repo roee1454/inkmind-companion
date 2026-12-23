@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../auth/widgets/auth_scaffold.dart';
@@ -196,7 +197,7 @@ class _SignInExampleState extends State<SignInExample> {
 }
 
 /// The sign-in page and the app behind it: its button goes in the way the app does, with the ink pouring into the
-/// navigation in the lively look. Nobody is signed in.
+/// navigation in the lively look, and lifted out of the way in the gentle one of a computer. Nobody is signed in.
 class SignInShow extends StatefulWidget {
   const SignInShow({super.key, this.onShow, this.onIn});
 
@@ -214,7 +215,7 @@ class SignInShowState extends State<SignInShow> {
   /// The button that goes in.
   final button = GlobalKey();
 
-  final _pour = GlobalKey<InkPourState>(), _navigation = GlobalKey();
+  final _pour = GlobalKey<InkPourState>(), _navigation = GlobalKey(), _side = GlobalKey<SideNavigationState>();
   bool _in = false;
   bool _pours = false;
 
@@ -227,8 +228,13 @@ class SignInShowState extends State<SignInShow> {
   /// Goes in, as the button does.
   void enter() {
     if (_in) return;
-    final look = DisplayScope.of(context);
-    final pours = look.signIn == InkLook.lively && !look.signInCalm && (_pour.currentState?.pour() ?? false);
+    final look = DisplayScope.of(context), pour = _pour.currentState;
+    final pours = switch (look.signIn) {
+      _ when look.signInCalm || pour == null => false,
+      InkLook.lively => pour.pour(),
+      InkLook.gentle => look.navigation == NavLook.ink && AppMotion.isWide(context) && pour.lift(),
+      _ => false,
+    };
     setState(() {
       _in = true;
       _pours = pours;
@@ -241,14 +247,14 @@ class SignInShowState extends State<SignInShow> {
     final calm = DisplayScope.of(context).signInCalm;
     return InkPour(
       key: _pour,
-      target: (space) => AppBottomNav.placeIn(space, key: _navigation),
+      target: (space) => navigationPlace(space, bottom: _navigation, side: _side),
       onDone: widget.onIn,
       child: AnimatedSwitcher(
         // The ink covers the change; without it the pages fade into each other.
         duration: _pours || calm ? Duration.zero : const Duration(milliseconds: 300),
         layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, ?current]),
         child: _in
-            ? AppShow(navigation: _navigation)
+            ? AppShow(navigation: _navigation, side: _side)
             : AuthScaffold(
                 title: 'כניסה לסטודיו',
                 subtitle: 'נכנסים עם חשבון Google של הסטודיו.',
@@ -261,10 +267,11 @@ class SignInShowState extends State<SignInShow> {
 
 /// A page of the app with made-up conversations, for something to stand behind the ink.
 class AppShow extends StatefulWidget {
-  const AppShow({super.key, required this.navigation});
+  const AppShow({super.key, required this.navigation, required this.side});
 
-  /// Finds its navigation; there is none on a wide screen.
+  /// Find its navigation: the bottom one, and the side one that a computer's window has instead.
   final GlobalKey navigation;
+  final GlobalKey<SideNavigationState> side;
 
   @override
   State<AppShow> createState() => _AppShowState();
@@ -272,6 +279,9 @@ class AppShow extends StatefulWidget {
 
 class _AppShowState extends State<AppShow> {
   int _page = 0, _tab = 0;
+
+  /// The conversations' place in the side navigation, where the pages of the computer are listed too.
+  int _sidePage = destinations.indexWhere((d) => d.path == Paths.chats);
 
   static const _people = [
     ('נועה בן־דוד', 'מתאים לי יום רביעי, תודה!', true),
@@ -282,10 +292,36 @@ class _AppShowState extends State<AppShow> {
   ];
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    extendBody: true,
-    backgroundColor: context.colors.bgCanvas,
-    body: Column(
+  Widget build(BuildContext context) {
+    final page = _conversations();
+    if (!AppMotion.isWide(context)) {
+      return Scaffold(
+        extendBody: true,
+        backgroundColor: context.colors.bgCanvas,
+        body: page,
+        bottomNavigationBar: AppBottomNav(key: widget.navigation, items: _navItems, index: _page, onChanged: (i) => setState(() => _page = i)),
+      );
+    }
+    return Scaffold(
+      backgroundColor: context.colors.bgCanvas,
+      body: PageArrival(
+        page: _sidePage,
+        child: Row(
+          children: [
+            SideNavigation(
+              key: widget.side,
+              items: [for (final d in destinations.where((d) => !d.adminOnly)) SideNavItemData(icon: d.icon, label: d.label)],
+              index: _sidePage,
+              onChanged: (i) => setState(() => _sidePage = i),
+            ),
+            Expanded(child: page),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _conversations() => Column(
       children: [
         AppTopBar(
           title: 'שיחות',
@@ -305,9 +341,5 @@ class _AppShowState extends State<AppShow> {
           ),
         ),
       ],
-    ),
-    bottomNavigationBar: AppMotion.isWide(context)
-        ? null
-        : AppBottomNav(key: widget.navigation, items: _navItems, index: _page, onChanged: (i) => setState(() => _page = i)),
   );
 }

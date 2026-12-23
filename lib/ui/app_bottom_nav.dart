@@ -62,10 +62,15 @@ class AppBottomNav extends StatelessWidget {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final slot = rtl ? n - 1 - widget.index : widget.index;
     if (DisplayScope.of(context).navigation == NavLook.plain) {
-      return (box: whole, mark: Offset(whole.left + whole.width * (slot + 0.5) / n, whole.top + Space.md + 16), island: false);
+      return (box: whole, mark: Offset(whole.left + whole.width * (slot + 0.5) / n, whole.top + Space.md + 16), island: false, vessel: null);
     }
     final island = Rect.fromLTWH(whole.left + margin, whole.top + Space.sm, whole.width - margin * 2, islandHeight);
-    return (box: island, mark: Offset(island.left + inset + (island.width - inset * 2) * (slot + 0.5) / n, island.center.dy), island: true);
+    return (
+      box: island,
+      mark: Offset(island.left + inset + (island.width - inset * 2) * (slot + 0.5) / n, island.center.dy),
+      island: true,
+      vessel: null,
+    );
   }
 
   @override
