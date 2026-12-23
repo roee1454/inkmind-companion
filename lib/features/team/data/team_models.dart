@@ -7,6 +7,18 @@ export '../../onboarding/data/onboarding_models.dart' show WorkWindow;
 /// Where a member stands: signed in before, invited but not yet in, or switched off by an admin.
 enum MemberStatus { active, invited, inactive }
 
+/// What a member chose to be told about. The server lists and pushes notifications by it; each level holds the one before.
+enum NotificationLevel {
+  /// Only what concerns them: their customers, and for an owner or admin what concerns nobody in particular.
+  mine,
+
+  /// Also every system notification.
+  system,
+
+  /// Also every customer's WhatsApp message.
+  everything,
+}
+
 /// One person on the studio's team, as the server describes them.
 class TeamMember {
   const TeamMember({
@@ -23,6 +35,8 @@ class TeamMember {
     required this.inviteExpiresAt,
     required this.createdAt,
     this.calendarConnected = false,
+    this.notificationsEnabled = true,
+    this.notificationLevel = NotificationLevel.everything,
   });
 
   final String id;
@@ -45,6 +59,10 @@ class TeamMember {
   /// Whether the member connected a Google calendar (from the studio's connections list, not the member itself).
   final bool calendarConnected;
 
+  /// Off: nothing is pushed to any of the member's devices. The list in the app still follows [notificationLevel].
+  final bool notificationsEnabled;
+  final NotificationLevel notificationLevel;
+
   /// Inactive wins: a switched-off member cannot sign in whether or not an invite is still open.
   MemberStatus get status => !active
       ? MemberStatus.inactive
@@ -54,7 +72,7 @@ class TeamMember {
 
   bool get isOwner => role == StaffRole.owner;
 
-  TeamMember copyWith({bool? calendarConnected}) => TeamMember(
+  TeamMember copyWith({bool? calendarConnected, bool? notificationsEnabled, NotificationLevel? notificationLevel}) => TeamMember(
     id: id,
     name: name,
     email: email,
@@ -68,6 +86,8 @@ class TeamMember {
     inviteExpiresAt: inviteExpiresAt,
     createdAt: createdAt,
     calendarConnected: calendarConnected ?? this.calendarConnected,
+    notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+    notificationLevel: notificationLevel ?? this.notificationLevel,
   );
 }
 

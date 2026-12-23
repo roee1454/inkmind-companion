@@ -3,9 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/platform/notification_permission.dart';
+import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../notifications/permission/notification_permission_state.dart';
+import '../../team/state/team_state.dart';
+import '../logic/notification_choice_words.dart';
+import '../settings_paths.dart';
+import '../state/settings_state.dart';
 import 'permission_row.dart';
+import 'settings_workspace.dart';
 
 /// What the badge on the permission cards and the settings list say for each notification state.
 ({String label, StatusTone tone})? notificationStatusBadge(NotificationPermission? p) => switch (p) {
@@ -16,8 +22,8 @@ import 'permission_row.dart';
 };
 
 /// Whether this device shows notifications. The permission is the device's (or browser's), so it is read from the device
-/// and changed here only by asking for it or by sending the user to the device settings; the server keeps no
-/// per-category choices, so there are no toggles.
+/// and changed here only by asking for it or by sending the user to the device settings. What the member is told about is
+/// theirs on every device, so it has a page of its own, opened from the link at the foot of the card.
 class NotificationPermissionCard extends ConsumerStatefulWidget {
   const NotificationPermissionCard({super.key, required this.status});
 
@@ -85,6 +91,56 @@ class _NotificationPermissionCardState extends ConsumerState<NotificationPermiss
             expand: true,
             onPressed: _openSettings,
           ),
+        const _ChoicesLink(),
+      ],
+    );
+  }
+}
+
+/// The way to the member's own choice of notifications, with the choice in a few words.
+class _ChoicesLink extends ConsumerWidget {
+  const _ChoicesLink();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final id = ref.watch(settingsViewerProvider).id;
+    final me = id == null ? null : ref.watch(memberProvider(id));
+    final choice = me == null
+        ? null
+        : me.notificationsEnabled
+        ? levelShort(me.notificationLevel, mine: true)
+        : 'כבוי בכל המכשירים';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(height: 1, color: c.borderDefault),
+        Pressable(
+          onTap: () => openSettingsPage(context, SettingsPaths.notificationChoices),
+          borderRadius: Radii.sm,
+          motion: PressMotion.none,
+          semanticLabel: choice == null ? 'ניהול התראות' : 'ניהול התראות, $choice',
+          builder: (_, _) => ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Sizes.controlMd),
+            child: Row(
+              spacing: Space.sm,
+              children: [
+                Text('ניהול התראות', style: AppText.labelLarge.copyWith(color: c.textPrimary)),
+                // The choice sits against the arrow and gives way first when the row is narrow.
+                Expanded(
+                  child: Text(
+                    choice ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
+                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                  ),
+                ),
+                AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }

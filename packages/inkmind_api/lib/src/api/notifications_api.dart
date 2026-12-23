@@ -28,6 +28,7 @@ class NotificationsApi {
   /// * [kind] 
   /// * [limit] 
   /// * [cursor] 
+  /// * [alerting] 
   /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
   /// * [headers] - Can be used to add additional headers to the request
   /// * [extras] - Can be used to add flags to the request
@@ -41,6 +42,7 @@ class NotificationsApi {
     String? kind,
     int? limit,
     String? cursor,
+    String? alerting,
     CancelToken? cancelToken,
     Map<String, dynamic>? headers,
     Map<String, dynamic>? extra,
@@ -71,6 +73,7 @@ class NotificationsApi {
       if (kind != null) r'kind': kind,
       if (limit != null) r'limit': limit,
       if (cursor != null) r'cursor': cursor,
+      if (alerting != null) r'alerting': alerting,
     };
 
     final _response = await _dio.request<Object>(
@@ -109,7 +112,7 @@ _responseData = rawData == null ? null : deserialize<NotificationListDtoOutput, 
     );
   }
 
-  /// Mark read: some by id, all of one kind, or everything (&#x60;{\&quot;all\&quot;: true}&#x60;). Exactly one selector is required.
+  /// Mark read: some by id, all of one kind, or everything (&#x60;{\&quot;all\&quot;: true}&#x60;), among the notifications that reach the caller. Exactly one selector is required.
   /// 
   ///
   /// Parameters:
@@ -204,7 +207,7 @@ _responseData = rawData == null ? null : deserialize<AffectedDtoOutput, Affected
     );
   }
 
-  /// Delete: some by id, all of one kind, or everything (&#x60;{\&quot;all\&quot;: true}&#x60;). Exactly one selector is required.
+  /// Delete: some by id, all of one kind, or everything (&#x60;{\&quot;all\&quot;: true}&#x60;), among the notifications that reach the caller. Exactly one selector is required.
   /// 
   ///
   /// Parameters:

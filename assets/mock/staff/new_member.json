@@ -7,6 +7,8 @@
   "workHours": [],
   "invitePending": true,
   "googleLinked": false,
+  "notificationsEnabled": true,
+  "notificationLevel": "everything",
   "inviteExpiresAt": "2099-01-01T00:00:00.000Z",
   "createdAt": "2026-01-01T09:00:00.000Z"
 }

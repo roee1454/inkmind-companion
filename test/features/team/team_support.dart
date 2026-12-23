@@ -21,6 +21,8 @@ TeamMember member(
   String? phone = '052-1112233',
   bool calendar = false,
   List<WorkWindow> hours = const [],
+  bool notifications = true,
+  NotificationLevel level = NotificationLevel.everything,
 }) => TeamMember(
   id: id,
   name: name,
@@ -35,6 +37,8 @@ TeamMember member(
   inviteExpiresAt: invited ? DateTime.now().add(const Duration(days: 5)) : null,
   createdAt: DateTime.utc(2026, 1, 1),
   calendarConnected: calendar,
+  notificationsEnabled: notifications,
+  notificationLevel: level,
 );
 
 WorkWindow window(int day, int from, int to) => WorkWindow(dayOfWeek: day, start: TimeOfDay(hour: from, minute: 0), end: TimeOfDay(hour: to, minute: 0));
@@ -50,12 +54,15 @@ List<TeamMember> sampleTeam() => [
 
 /// In-memory server: records what the screen asked and answers like the real one (last owner, taken e-mail).
 class FakeTeamRepository implements TeamRepository {
-  FakeTeamRepository({List<TeamMember>? members, this.listError, this.gate}) : members = members ?? sampleTeam();
+  FakeTeamRepository({List<TeamMember>? members, this.listError, this.updateError, this.gate}) : members = members ?? sampleTeam();
 
   List<TeamMember> members;
 
   /// Thrown by [list] while set.
   AppError? listError;
+
+  /// Thrown by [update] while set.
+  AppError? updateError;
 
   /// [list] waits for it: the loading state stays on screen until the test completes it.
   Completer<void>? gate;
@@ -75,8 +82,24 @@ class FakeTeamRepository implements TeamRepository {
   Future<TeamMember> get(String id) async => members.firstWhere((m) => m.id == id);
 
   @override
-  Future<TeamMember> update(String id, {String? name, String? phone, String? portfolioUrl, StaffRole? role, bool? active, List<WorkWindow>? workHours}) async {
-    calls.add('update $id name=$name phone=$phone portfolio=$portfolioUrl role=${role?.name} active=$active${workHours == null ? '' : ' hours=${workHours.map((w) => '${w.dayOfWeek}:${WorkWindow.format(w.start)}-${WorkWindow.format(w.end)}').join(',')}'}');
+  Future<TeamMember> update(
+    String id, {
+    String? name,
+    String? phone,
+    String? portfolioUrl,
+    StaffRole? role,
+    bool? active,
+    List<WorkWindow>? workHours,
+    bool? notificationsEnabled,
+    NotificationLevel? notificationLevel,
+  }) async {
+    calls.add(
+      'update $id name=$name phone=$phone portfolio=$portfolioUrl role=${role?.name} active=$active'
+      '${workHours == null ? '' : ' hours=${workHours.map((w) => '${w.dayOfWeek}:${WorkWindow.format(w.start)}-${WorkWindow.format(w.end)}').join(',')}'}'
+      '${notificationsEnabled == null ? '' : ' notifications=$notificationsEnabled'}'
+      '${notificationLevel == null ? '' : ' level=${notificationLevel.name}'}',
+    );
+    if (updateError != null) throw updateError!;
     final m = members.firstWhere((m) => m.id == id);
     final leaves = m.role == StaffRole.owner && m.active && ((role ?? m.role) != StaffRole.owner || active == false);
     if (leaves && !members.any((o) => o.id != id && o.role == StaffRole.owner && o.active)) {
@@ -95,6 +118,8 @@ class FakeTeamRepository implements TeamRepository {
       invitePending: m.invitePending,
       inviteExpiresAt: m.inviteExpiresAt,
       createdAt: m.createdAt,
+      notificationsEnabled: notificationsEnabled ?? m.notificationsEnabled,
+      notificationLevel: notificationLevel ?? m.notificationLevel,
     );
     members = [for (final x in members) x.id == id ? next : x];
     return next;
