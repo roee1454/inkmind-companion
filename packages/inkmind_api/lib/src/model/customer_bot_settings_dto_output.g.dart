@@ -31,6 +31,7 @@ CustomerBotSettingsDtoOutput _$CustomerBotSettingsDtoOutputFromJson(
       'depositConsultation',
       'depositSession',
       'depositTouchUp',
+      'botContext',
       'botTexts',
     ],
   );
@@ -124,6 +125,7 @@ CustomerBotSettingsDtoOutput _$CustomerBotSettingsDtoOutputFromJson(
       'depositTouchUp',
       (v) => (v as num?)?.toInt(),
     ),
+    botContext: $checkedConvert('botContext', (v) => v as String),
     botTexts: $checkedConvert(
       'botTexts',
       (v) => CustomerBotSettingsDtoOutputBotTexts.fromJson(
@@ -159,6 +161,7 @@ Map<String, dynamic> _$CustomerBotSettingsDtoOutputToJson(
   'depositConsultation': instance.depositConsultation,
   'depositSession': instance.depositSession,
   'depositTouchUp': instance.depositTouchUp,
+  'botContext': instance.botContext,
   'botTexts': instance.botTexts.toJson(),
 };
 

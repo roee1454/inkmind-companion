@@ -101,7 +101,7 @@ class FakeSettingsRepository implements SettingsRepository {
   final List<CalendarConnection> calendarList;
   final List<AccessToken> tokenList;
 
-  /// Sections that fail, by name (`studio`, `policy`, `projectPolicy`, `bot`, `whatsapp`, `calendar`, `closures`, `faq`, `holidays`, `testWhatsapp`, `calendarAuth`).
+  /// Sections that fail, by name (`studio`, `policy`, `projectPolicy`, `bot`, `whatsapp`, `calendar`, `closures`, `faq`, `holidays`, `testWhatsapp`, `calendarAuth`, `updateCustomerBot`).
   Map<String, AppError> errors;
 
   /// Sections that wait until their completer finishes, by the same names.
@@ -301,6 +301,8 @@ class FakeSettingsRepository implements SettingsRepository {
     Map<String, Object?> changes,
   ) async {
     calls.add('updateCustomerBot $changes');
+    final refused = errors['updateCustomerBot'];
+    if (refused != null) throw refused;
     final b = customerBotData;
     int? deposit(String key, int? old) =>
         changes.containsKey(key) ? changes[key] as int? : old;
@@ -358,6 +360,7 @@ class FakeSettingsRepository implements SettingsRepository {
         ...b.texts,
         ...?(changes['botTexts'] as Map?)?.cast<String, String>(),
       },
+      studioContext: changes['botContext'] as String? ?? b.studioContext,
     );
   }
 

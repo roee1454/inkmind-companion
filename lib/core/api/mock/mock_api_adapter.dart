@@ -328,6 +328,17 @@ class MockApiAdapter implements HttpClientAdapter {
       case 'settings.logoRemove':
         _studio['logoUrl'] = null;
         return _studio;
+      case 'settings.customerBot':
+        // A saved setting stays saved for the session, so a page shows what was just saved on it.
+        final bot = template! as Map;
+        for (final e in b.entries) {
+          bot[e.key] = switch (e.key) {
+            'botTexts' => {...bot['botTexts'] as Map, ...e.value as Map},
+            'botContext' => (e.value as String).trim(),
+            _ => e.value,
+          };
+        }
+        return bot;
       case 'staff.create':
         if (_staff.values.any((e) => e['email'] == (b['email'] as String).toLowerCase())) throw _Problem('email_taken');
         final token = 'mock-invite-${++_seq}';

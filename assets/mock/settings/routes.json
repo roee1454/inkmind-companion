@@ -22,6 +22,7 @@
   {
     "method": "PATCH",
     "path": "/v1/settings/customer-bot",
-    "file": "customer_bot.json"
+    "file": "customer_bot.json",
+    "handler": "settings.customerBot"
   }
 ]
