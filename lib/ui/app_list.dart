@@ -23,10 +23,14 @@ class AppListRow extends StatelessWidget {
     this.selected = false,
     this.dense = false,
     this.subtitleMaxLines = 1,
+    this.titleTrailing,
   });
 
   final String title;
   final String? subtitle;
+
+  /// A small mark right after the title (a badge); the title gives way to it when the row is narrow.
+  final Widget? titleTrailing;
 
   /// Lines the subtitle may take before it is cut; 2 for a row whose subtitle explains why it matters.
   final int subtitleMaxLines;
@@ -72,15 +76,22 @@ class AppListRow extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppText.labelLarge.copyWith(
-                              color: c.textPrimary,
-                              height: 1.375,
-                              fontWeight: unread ? FontWeight.w700 : null,
-                            ),
+                          Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: AppText.labelLarge.copyWith(
+                                    color: c.textPrimary,
+                                    height: 1.375,
+                                    fontWeight: unread ? FontWeight.w700 : null,
+                                  ),
+                                ),
+                              ),
+                              if (titleTrailing != null) ...[const SizedBox(width: Space.sm), titleTrailing!],
+                            ],
                           ),
                           if (subtitle != null)
                             Text(

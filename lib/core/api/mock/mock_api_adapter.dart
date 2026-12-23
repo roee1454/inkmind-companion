@@ -192,6 +192,13 @@ class MockApiAdapter implements HttpClientAdapter {
 
   Future<Object?> _handle(String name, Object? template, Map<String, dynamic> b, Map<String, String> params) async {
     if (name == 'waitlist.list') return _fresh('conversations/waitlist.json');
+    if (name == 'cards.list') {
+      // The server puts the customer's blacklist mark on every decision card.
+      final cards = (template as Map<String, dynamic>)['cards'] as List;
+      return {
+        'cards': [for (final c in cards.cast<Map<String, dynamic>>()) {...c, 'customerBlacklist': await _customersMock.markOf(c['customerId'])}],
+      };
+    }
     if (name.startsWith('customers.')) {
       try {
         return await _customersMock.handle(name, b, params);
@@ -387,6 +394,10 @@ class MockApiAdapter implements HttpClientAdapter {
       // ── conversations ──
       case 'chats.list':
         await _loadChats();
+        // The inbox row carries the customer's mark as it is now, also one set a moment ago.
+        for (final c in _chats.values) {
+          c['customerBlacklisted'] = await _customersMock.markOf(c['customerId']) != null;
+        }
         return _chats.values.toList();
 
       // ── parked questions ──
@@ -522,6 +533,7 @@ class MockApiAdapter implements HttpClientAdapter {
             'customerName': b['customerName'] ?? 'לקוח חדש',
             'customerPhone': b['phone'] ?? '',
             'customerSource': 'whatsapp',
+            'customerBlacklisted': false,
             'status': 'staff_handling',
             'staffCallReason': null,
             'staffCallDetails': null,
@@ -571,6 +583,7 @@ class MockApiAdapter implements HttpClientAdapter {
     if (_chatsLoaded) return;
     _chatsLoaded = true;
     for (final c in (await _fresh('conversations/list.json') as List).cast<Map<String, dynamic>>()) {
+      c.putIfAbsent('customerBlacklisted', () => false);
       _chats[c['id'] as String] = c;
     }
     _parked.addAll((await _fresh('conversations/parked_questions.json') as List).cast<Map<String, dynamic>>());

@@ -293,6 +293,7 @@ ChatSummary _summary(ConversationDtoOutput d) => ChatSummary(
   customerId: d.customerId,
   customerName: d.customerName,
   customerPhone: d.customerPhone,
+  customerBlacklisted: d.customerBlacklisted,
   status: switch (d.status.value) {
     'bot_active' => ChatStatus.botActive,
     'escalated' => ChatStatus.escalated,

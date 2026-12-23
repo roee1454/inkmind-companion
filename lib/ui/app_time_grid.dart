@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_avatar.dart';
+import 'app_glyph.dart';
+import 'app_icons.dart';
 import 'app_menu.dart';
 import 'pressable.dart';
 
@@ -17,6 +19,7 @@ class TimeGridEvent {
     this.colorKey,
     this.tentative = false,
     this.blocked = false,
+    this.warning = false,
     this.tooltip,
     this.onTap,
     this.onMove,
@@ -36,6 +39,9 @@ class TimeGridEvent {
 
   /// Time held without a customer (a time block): grey, no colour.
   final bool blocked;
+
+  /// The block is about someone staff were warned about (a blacklisted customer): a warning sign before the title.
+  final bool warning;
 
   /// Shown on hover with a mouse; defaults to the title and subtitle.
   final String? tooltip;
@@ -628,8 +634,20 @@ class _EventBlock extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(
-                      e.title,
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          if (e.warning)
+                            WidgetSpan(
+                              alignment: PlaceholderAlignment.middle,
+                              child: Padding(
+                                padding: const EdgeInsetsDirectional.only(end: 3),
+                                child: AppGlyphIcon(AppIcons.warning, size: 13, color: c.actionDanger, tintOpacity: 0),
+                              ),
+                            ),
+                          TextSpan(text: e.title),
+                        ],
+                      ),
                       maxLines: roomy ? 2 : 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppText.labelSmall.copyWith(color: e.blocked ? c.textSecondary : c.textPrimary, height: 1.25),

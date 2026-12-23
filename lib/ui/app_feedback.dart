@@ -47,6 +47,8 @@ abstract final class AppToast {
     if (overlay == null) return;
     _current?.dismiss();
     final handle = _ToastHandle();
+    // Read now: the toast outlives the sheet or page that showed it, and that context is gone when the overlay rebuilds.
+    final colors = context.colors;
     late final OverlayEntry entry;
     entry = OverlayEntry(
       builder: (_) => _ToastView(
@@ -57,7 +59,7 @@ abstract final class AppToast {
         onAction: onAction,
         duration: duration,
         done: done && tone == FeedbackTone.success,
-        colors: context.colors,
+        colors: colors,
         onGone: () {
           entry.remove();
           if (identical(_current, handle)) _current = null;
@@ -232,14 +234,33 @@ class ToastCard extends StatelessWidget {
 
 /// Inline message inside a screen (offline, token expired, takeover active).
 class AppBanner extends StatelessWidget {
-  const AppBanner({super.key, required this.message, this.tone = FeedbackTone.info, this.actionLabel, this.onAction});
+  const AppBanner({
+    super.key,
+    required this.message,
+    this.tone = FeedbackTone.info,
+    this.title,
+    this.icon,
+    this.actionLabel,
+    this.onAction,
+    this.quietAction = false,
+  });
 
   final String message;
   final FeedbackTone tone;
 
+  /// A short line above the message that names what the banner is about ("לקוח מושחר").
+  final String? title;
+
+  /// In place of the tone's own icon, when the subject has a sign of its own.
+  final AppGlyph? icon;
+
   /// One way out, as a small button at the end of the banner (retry, reconnect) instead of a full-width button under it.
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// The action as plain text: for a banner that stays on the page as a notice, where the button is a way to read
+  /// more and not the thing to do next.
+  final bool quietAction;
 
   @override
   Widget build(BuildContext context) {
@@ -257,17 +278,28 @@ class AppBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          AppGlyphIcon(_toneIcon(tone), color: icon),
+          AppGlyphIcon(this.icon ?? _toneIcon(tone), color: icon),
           const SizedBox(width: Space.md),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(message, style: AppText.bodySmall.copyWith(color: c.textPrimary)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (title != null) Text(title!, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
+                  Text(message, style: AppText.bodySmall.copyWith(color: c.textPrimary)),
+                ],
+              ),
             ),
           ),
           if (actionLabel != null) ...[
             const SizedBox(width: Space.md),
-            AppButton(label: actionLabel!, size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: onAction),
+            AppButton(
+              label: actionLabel!,
+              size: AppButtonSize.small,
+              style: quietAction ? AppButtonStyle.tertiary : AppButtonStyle.secondary,
+              onPressed: onAction,
+            ),
           ],
         ],
       ),

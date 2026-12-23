@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../customers/state/customers_state.dart' show blacklistOfProvider;
+import '../../customers/widgets/blacklist_widgets.dart' show BlacklistBadge;
 import '../data/calendar_models.dart';
 import '../../projects/state/projects_state.dart' show projectTitlesProvider;
 import '../logic/calendar_filter.dart';
@@ -135,7 +137,9 @@ class CalApptTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final a = appt;
     final line = a.projectLine(ref.watch(projectTitlesProvider)[a.projectId]);
+    final blacklisted = ref.watch(blacklistOfProvider(a.customerId)) != null;
     final flags = [
+      if (blacklisted) const BlacklistBadge(),
       if (a.isException) const StatusBadge(label: 'חריגה: מחוץ לשעות', tone: StatusTone.warning, dot: false),
       if (a.sync == GoogleSync.pushFailed) const StatusBadge(label: 'סנכרון גוגל נכשל', tone: StatusTone.danger, dot: false),
       if (a.sync == GoogleSync.pending) const StatusBadge(label: 'ממתין לסנכרון', dot: false),
@@ -153,6 +157,7 @@ class CalApptTile extends ConsumerWidget {
         deposit: amount,
         initials: a.initials,
         colorKey: a.customerId,
+        blackened: blacklisted,
         onTap: onTap,
       ),
       if (flags.isNotEmpty) Padding(padding: const EdgeInsets.only(top: Space.sm, left: Space.xs, right: Space.xs), child: Wrap(spacing: Space.sm, runSpacing: Space.xs, children: flags)),
@@ -197,6 +202,7 @@ class CalCompactTile extends ConsumerWidget {
     time: appt.plainRange,
     status: appt.status.eventStatus,
     statusLabel: appt.status.label,
+    warning: ref.watch(blacklistOfProvider(appt.customerId)) != null,
     onTap: onTap,
   );
 }

@@ -11,6 +11,7 @@ import 'package:inkmind_api/src/model/appointment_dto_output_project_balance.dar
 import 'package:inkmind_api/src/model/appointment_dto_output_project_position.dart';
 import 'package:inkmind_api/src/model/approve_dto.dart';
 import 'package:inkmind_api/src/model/approve_result_dto_output.dart';
+import 'package:inkmind_api/src/model/blacklist_customer_dto.dart';
 import 'package:inkmind_api/src/model/bootstrap_status_dto_output.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision.dart';
@@ -29,6 +30,7 @@ import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of9.dar
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of_estimate.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner.dart';
+import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_customer_blacklist.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_details.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_health_answers_inner.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart';
@@ -69,6 +71,7 @@ import 'package:inkmind_api/src/model/customer_bot_settings_dto_output.dart';
 import 'package:inkmind_api/src/model/customer_bot_settings_dto_output_bot_active_hours_inner.dart';
 import 'package:inkmind_api/src/model/customer_bot_settings_dto_output_bot_texts.dart';
 import 'package:inkmind_api/src/model/customer_dto_output.dart';
+import 'package:inkmind_api/src/model/customer_dto_output_blacklist.dart';
 import 'package:inkmind_api/src/model/customer_list_dto_output.dart';
 import 'package:inkmind_api/src/model/customer_list_dto_output_items_inner.dart';
 import 'package:inkmind_api/src/model/dev_reset_input_dto.dart';
@@ -228,6 +231,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ApproveDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'ApproveResultDtoOutput':
           return ApproveResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BlacklistCustomerDto':
+          return BlacklistCustomerDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BootstrapStatusDtoOutput':
           return BootstrapStatusDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardDecisionDto':
@@ -264,6 +269,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return BotCardsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardsDtoOutputCardsInner':
           return BotCardsDtoOutputCardsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardsDtoOutputCardsInnerCustomerBlacklist':
+          return BotCardsDtoOutputCardsInnerCustomerBlacklist.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardsDtoOutputCardsInnerDetails':
           return BotCardsDtoOutputCardsInnerDetails.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardsDtoOutputCardsInnerHealthAnswersInner':
@@ -344,6 +351,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return CustomerBotSettingsDtoOutputBotTexts.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CustomerDtoOutput':
           return CustomerDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'CustomerDtoOutputBlacklist':
+          return CustomerDtoOutputBlacklist.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CustomerListDtoOutput':
           return CustomerListDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'CustomerListDtoOutputItemsInner':

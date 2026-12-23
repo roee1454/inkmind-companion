@@ -54,18 +54,21 @@ class ToneMark extends StatelessWidget {
 
 /// An avatar with a [ToneMark] on its corner.
 class MarkedAvatar extends StatelessWidget {
-  const MarkedAvatar({super.key, required this.initials, required this.icon, this.tone = MarkTone.neutral, this.colorKey});
+  const MarkedAvatar({super.key, required this.initials, required this.icon, this.tone = MarkTone.neutral, this.colorKey, this.blackened = false});
 
   final String initials;
   final String? colorKey;
   final AppGlyph icon;
   final MarkTone tone;
 
+  /// The customer is blacklisted: see [AppAvatar.blackened].
+  final bool blackened;
+
   @override
   Widget build(BuildContext context) => Stack(
     clipBehavior: Clip.none,
     children: [
-      AppAvatar(initials: initials, colorKey: colorKey),
+      AppAvatar(initials: initials, colorKey: colorKey, blackened: blackened),
       PositionedDirectional(bottom: -4, end: -6, child: ToneMark(icon: icon, tone: tone, ring: context.colors.bgCanvas)),
     ],
   );
@@ -86,10 +89,14 @@ class ActionListRow extends StatelessWidget {
     this.actions = const [],
     this.onTap,
     this.semanticLabel,
+    this.titleTrailing,
   });
 
   final Widget leading;
   final String title;
+
+  /// Right after the title, on its line (a badge about the person).
+  final Widget? titleTrailing;
 
   /// What is asked, coloured by [labelTone].
   final String label;
@@ -139,7 +146,15 @@ class ActionListRow extends StatelessWidget {
                     spacing: Space.sm,
                     children: [
                       Expanded(
-                        child: Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                        child: Row(
+                          spacing: Space.sm,
+                          children: [
+                            Flexible(
+                              child: Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            ),
+                            ?titleTrailing,
+                          ],
+                        ),
                       ),
                       if (meta != null) Text(meta!, style: AppText.caption.copyWith(color: metaWarning ? c.textWarning : c.textTertiary)),
                     ],

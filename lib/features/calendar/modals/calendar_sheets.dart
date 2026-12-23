@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../customers/modals/blacklist_modals.dart' show offerBlacklistAfterNoShow;
+import '../../customers/state/customers_state.dart' show blacklistOfProvider;
+import '../../customers/widgets/blacklist_widgets.dart';
 import '../data/calendar_models.dart';
 import '../data/calendar_repository.dart';
 import '../logic/calendar_format.dart';
@@ -148,7 +153,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
       title: 'פרטי התור',
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          AppAvatar(initials: a.initials, colorKey: a.customerId, size: AvatarSize.large),
+          CustomerAvatar(customerId: a.customerId, initials: a.initials, size: AvatarSize.large),
           const SizedBox(width: Space.md),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -160,6 +165,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
         ]),
         const SizedBox(height: Space.lg),
         if (_problem != null) ...[AppBanner(message: _problem!, tone: FeedbackTone.danger), const SizedBox(height: Space.md)],
+        BlacklistNotice(customerId: a.customerId, customerName: a.clientName, padding: const EdgeInsets.only(bottom: Space.md)),
         if (a.isException) ...[const AppBanner(message: 'התור נקבע בכוונה מחוץ לשעות העבודה או ביום סגור (חריגה).', tone: FeedbackTone.warning), const SizedBox(height: Space.md)],
         if (a.sync == GoogleSync.pushFailed) ...[const AppBanner(message: 'התור לא עודכן ביומן גוגל של האמן. אפשר לנסות שוב.', tone: FeedbackTone.danger), const SizedBox(height: Space.md)],
         CalKeyValueCard(rows: rows),
@@ -237,6 +243,8 @@ class _StatusState extends ConsumerState<ChangeStatusSheet> {
     final a = ref.watch(appointmentProvider(widget.id));
     if (a == null) return const CalSheetFrame(title: 'שינוי סטטוס', body: Text('התור לא נמצא.'));
     final c = context.colors;
+    // After a no-show the sheet offers the blacklist, unless the customer is on it: the list is read while the sheet is open.
+    final onBlacklist = ref.watch(blacklistOfProvider(a.customerId)) != null;
     final target = _target ?? a.status;
     final needsClose = target == ApptStatus.completed && a.kind.billable && a.status != ApptStatus.completed;
     return CalSheetFrame(
@@ -276,7 +284,11 @@ class _StatusState extends ConsumerState<ChangeStatusSheet> {
                   await _ctl(ref).setStatus(a, target);
                   if (mounted) {
                     AppToast.show(context, 'הסטטוס עודכן: ${target.label}');
+                    // The page under the sheets outlives this one: the offer opens from there.
+                    final host = Navigator.of(context).context;
+                    final offer = target == ApptStatus.noShow && !onBlacklist;
                     Navigator.pop(context);
+                    if (offer && host.mounted) unawaited(offerBlacklistAfterNoShow(host, customerId: a.customerId, customerName: a.clientName));
                   }
                 } catch (e) {
                   if (mounted) setState(() => _problem = _error(e));
@@ -659,7 +671,7 @@ class _CalCustomerPickerState extends ConsumerState<CalCustomerPicker> {
                     AppListRow(
                       title: cu.name,
                       subtitle: cu.phone,
-                      leading: AppAvatar(initials: initialsOf(cu.name), colorKey: cu.id),
+                      leading: CustomerAvatar(customerId: cu.id, initials: initialsOf(cu.name)),
                       onTap: () => Navigator.pop(context, cu),
                     ),
                 ]),

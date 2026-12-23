@@ -164,6 +164,8 @@ accountInactive(r'account_inactive'),
 appointmentNotFound(r'appointment_not_found'),
 @JsonValue(r'attachment_too_large')
 attachmentTooLarge(r'attachment_too_large'),
+@JsonValue(r'blacklist_note_required')
+blacklistNoteRequired(r'blacklist_note_required'),
 @JsonValue(r'closure_not_found')
 closureNotFound(r'closure_not_found'),
 @JsonValue(r'completion_requires_final_price')
@@ -188,6 +190,10 @@ parkedQuestionNotFound(r'parked_question_not_found'),
 parkedQuestionNotOpen(r'parked_question_not_open'),
 @JsonValue(r'parked_answer_message_invalid')
 parkedAnswerMessageInvalid(r'parked_answer_message_invalid'),
+@JsonValue(r'simulation_run_open')
+simulationRunOpen(r'simulation_run_open'),
+@JsonValue(r'simulation_run_required')
+simulationRunRequired(r'simulation_run_required'),
 @JsonValue(r'bot_settings_invalid')
 botSettingsInvalid(r'bot_settings_invalid'),
 @JsonValue(r'bot_card_not_open')

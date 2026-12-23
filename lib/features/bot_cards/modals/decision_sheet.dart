@@ -7,6 +7,8 @@ import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../chats/logic/chat_format.dart';
+import '../../customers/state/customers_state.dart' show blacklistOfProvider;
+import '../../customers/widgets/blacklist_widgets.dart';
 import '../../parked_questions/modals/answer_sheet.dart' show showParkedQuestionActions;
 import '../data/bot_card_models.dart';
 import '../logic/bot_card_format.dart';
@@ -72,7 +74,7 @@ Future<void> openDecision(BuildContext context, WidgetRef ref, Decision d, {requ
   }
 }
 
-class _DecisionSheet extends StatelessWidget {
+class _DecisionSheet extends ConsumerWidget {
   const _DecisionSheet({required this.decision, required this.now, required this.inConversation});
 
   final Decision decision;
@@ -80,9 +82,10 @@ class _DecisionSheet extends StatelessWidget {
   final bool inConversation;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final card = decision.card!;
+    final blacklisted = card.customerBlacklist != null || ref.watch(blacklistOfProvider(card.customerId)) != null;
     final actions = orderedActions(card);
     final primary = actions.where((a) => a == primaryActionOf(card.kind));
     final rest = actions.where((a) => a != primaryActionOf(card.kind)).toList();
@@ -104,7 +107,7 @@ class _DecisionSheet extends StatelessWidget {
                   builder: (_, _) => Row(
                     spacing: Space.md,
                     children: [
-                      decisionAvatar(initialsOf(card.customerName ?? '?'), decision.type, colorKey: card.customerId),
+                      decisionAvatar(initialsOf(card.customerName ?? '?'), decision.type, colorKey: card.customerId, blackened: blacklisted),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -120,6 +123,8 @@ class _DecisionSheet extends StatelessWidget {
                     ],
                   ),
                 ),
+                // Before the facts: the decision is about this customer.
+                if (blacklisted) BlacklistNotice(customerId: card.customerId, customerName: card.customerName ?? 'לקוח ללא שם', known: card.customerBlacklist),
                 if (card.flagged == true) const AppBanner(message: 'בהצהרה יש תשובה שדורשת תשומת לב לפני שמקבלים את הלקוח.', tone: FeedbackTone.warning),
                 if (card.kind == BotCardKind.proof) _Receipt(url: card.receiptUrl),
                 CardReferences(card: card),

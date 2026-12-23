@@ -23,6 +23,7 @@ import '../../shell/widgets/command_palette.dart';
 import '../../waitlist/data/waitlist_models.dart';
 import '../../waitlist/state/waitlist_state.dart';
 import '../state/home_state.dart';
+import '../../customers/widgets/blacklist_widgets.dart' show CustomerAvatar;
 
 /// The home page, on computers only: what waits for you, today in the calendar, open money, projects that wait for a next
 /// step and the waitlist, each linking to its full page. A phone opens on the conversations instead.
@@ -363,7 +364,7 @@ class _WaitlistPanel extends ConsumerWidget {
                   AppListRow(
                     title: e.customerName ?? e.customerPhone ?? 'לקוח',
                     subtitle: e.artistName == null ? null : 'אצל ${e.artistName}',
-                    leading: AppAvatar(initials: (e.customerName ?? '').trim().isEmpty ? null : initialsOf(e.customerName!), colorKey: e.customerId, size: AvatarSize.small),
+                    leading: CustomerAvatar(customerId: e.customerId, initials: (e.customerName ?? '').trim().isEmpty ? null : initialsOf(e.customerName!), size: AvatarSize.small),
                     showDivider: i < list.take(3).length - 1,
                     onTap: () => context.go(Paths.waitlist),
                   ),

@@ -21,6 +21,7 @@ class DisplaySection extends StatelessWidget {
               StatusBadge(label: 'ממתין לאימות', tone: StatusTone.warning),
               StatusBadge(label: 'בוטל', tone: StatusTone.danger),
               StatusBadge(label: 'ללא נקודה', tone: StatusTone.success, dot: false),
+              StatusBadge(label: 'מושחר', tone: StatusTone.danger, icon: AppIcons.warning),
             ],
           ),
         ),
@@ -33,6 +34,19 @@ class DisplaySection extends StatelessWidget {
               AppAvatar(initials: 'דל', size: AvatarSize.large),
               AppAvatar(),
               AvatarStack(initials: ['דל', 'רכ', 'מא', 'יש', 'נב']),
+            ],
+          ),
+        ),
+        const PlayDemo(
+          label: 'אווטאר של לקוח מושחר',
+          child: PlayWrap(
+            children: [
+              AppAvatar(initials: 'יכ', size: AvatarSize.small, blackened: true),
+              AppAvatar(initials: 'יכ', blackened: true),
+              AppAvatar(initials: 'יכ', size: AvatarSize.large, blackened: true),
+              AppAvatar(blackened: true),
+              MarkedAvatar(initials: 'יכ', icon: AppIcons.calendar, tone: MarkTone.brand, blackened: true),
+              WarningMark(),
             ],
           ),
         ),
@@ -54,6 +68,14 @@ class DisplaySection extends StatelessWidget {
                 unread: true,
                 leading: const AppAvatar(initials: 'רכ'),
                 trailing: const ConversationTrailing(time: '14:32', unreadCount: 2),
+                onTap: () {},
+              ),
+              AppListRow(
+                title: 'יוסי כהן',
+                subtitle: 'שילמתי, הנה הקבלה',
+                titleTrailing: const StatusBadge(label: 'מושחר', tone: StatusTone.danger, icon: AppIcons.warning),
+                leading: const AppAvatar(initials: 'יכ', blackened: true),
+                trailing: const ConversationTrailing(time: '09:10'),
                 onTap: () {},
               ),
               AppListRow(

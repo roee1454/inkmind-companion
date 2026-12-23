@@ -28,6 +28,7 @@ CustomerListDtoOutputItemsInner _$CustomerListDtoOutputItemsInnerFromJson(
       'allergies',
       'medicalNotes',
       'healthDeclarationAnswers',
+      'blacklist',
     ],
   );
   final val = CustomerListDtoOutputItemsInner(
@@ -68,6 +69,12 @@ CustomerListDtoOutputItemsInner _$CustomerListDtoOutputItemsInnerFromJson(
       (v) =>
           (v as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as Object)),
     ),
+    blacklist: $checkedConvert(
+      'blacklist',
+      (v) => v == null
+          ? null
+          : CustomerDtoOutputBlacklist.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 }, fieldKeyMap: const {'source_': 'source'});
@@ -93,6 +100,7 @@ Map<String, dynamic> _$CustomerListDtoOutputItemsInnerToJson(
   'allergies': instance.allergies,
   'medicalNotes': instance.medicalNotes,
   'healthDeclarationAnswers': instance.healthDeclarationAnswers,
+  'blacklist': instance.blacklist?.toJson(),
 };
 
 const _$CustomerListDtoOutputItemsInnerLifecycleEnumEnumMap = {

@@ -56,6 +56,7 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.accountInactive: 'account_inactive',
   ProblemDetailsDtoCodeEnum.appointmentNotFound: 'appointment_not_found',
   ProblemDetailsDtoCodeEnum.attachmentTooLarge: 'attachment_too_large',
+  ProblemDetailsDtoCodeEnum.blacklistNoteRequired: 'blacklist_note_required',
   ProblemDetailsDtoCodeEnum.closureNotFound: 'closure_not_found',
   ProblemDetailsDtoCodeEnum.completionRequiresFinalPrice:
       'completion_requires_final_price',
@@ -71,6 +72,8 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.parkedQuestionNotOpen: 'parked_question_not_open',
   ProblemDetailsDtoCodeEnum.parkedAnswerMessageInvalid:
       'parked_answer_message_invalid',
+  ProblemDetailsDtoCodeEnum.simulationRunOpen: 'simulation_run_open',
+  ProblemDetailsDtoCodeEnum.simulationRunRequired: 'simulation_run_required',
   ProblemDetailsDtoCodeEnum.botSettingsInvalid: 'bot_settings_invalid',
   ProblemDetailsDtoCodeEnum.botCardNotOpen: 'bot_card_not_open',
   ProblemDetailsDtoCodeEnum.botCardActionInvalid: 'bot_card_action_invalid',

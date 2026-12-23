@@ -34,7 +34,15 @@
       "healthDeclarationUrl": null,
       "allergies": null,
       "medicalNotes": null,
-      "healthDeclarationAnswers": null
+      "healthDeclarationAnswers": null,
+      "blacklist": {
+        "reason": "no_show",
+        "note": "לא הגיע לשני תורים בלי להודיע מראש",
+        "since": "@now-12d",
+        "by": "staff",
+        "staffId": "mock-staff-owner",
+        "staffName": "רואי חיילי"
+      }
     },
     {
       "id": "cust-3",
@@ -142,7 +150,15 @@
       "healthDeclarationUrl": null,
       "allergies": null,
       "medicalNotes": null,
-      "healthDeclarationAnswers": null
+      "healthDeclarationAnswers": null,
+      "blacklist": {
+        "reason": "abusive",
+        "note": "הבוט סימן אחרי ההודעה: \"אתם חבורת גנבים, חצופים\"",
+        "since": "@now-2d",
+        "by": "bot",
+        "staffId": null,
+        "staffName": null
+      }
     },
     {
       "id": "cust-9",
