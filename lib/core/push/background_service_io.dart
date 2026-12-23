@@ -262,7 +262,8 @@ class _PushTaskHandler extends TaskHandler {
     if (session == null || id == null || !_shown.add(id)) return;
     // The app is open on screen: its own lists and badges already change.
     if (session.appRunning && session.onScreen) return;
-    final page = await session.get('/v1/notifications?limit=10');
+    // `alerting`: the server answers with nothing while this member's notifications are off.
+    final page = await session.get('/v1/notifications?limit=10&alerting=true');
     final items = page?['items'];
     if (items is! List) return;
     for (final raw in items) {

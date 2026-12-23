@@ -1,6 +1,7 @@
 import 'package:companion/app/display_look.dart';
 import 'package:companion/app/theme_mode.dart';
 import 'package:companion/features/auth/widgets/auth_scaffold.dart';
+import 'package:companion/features/settings/screens/display_screen.dart';
 import 'package:companion/features/settings/settings_paths.dart';
 import 'package:companion/features/settings/widgets/display_examples.dart';
 import 'package:companion/features/settings/widgets/example_stage.dart';
@@ -40,6 +41,69 @@ void main() {
   }
 
   bool chosen(WidgetTester tester, String group, String title) => tester.widget<AppExampleTile>(_tile(group, title)).selected;
+
+  group('on a computer', () {
+    const desktop = Size(1440, 900);
+    Finder tab(String label) => find.descendant(of: find.byType(AppTopBar), matching: find.text(label));
+    Future<void> openPart(WidgetTester tester, String label) async {
+      await tester.tap(tab(label), warnIfMissed: false);
+      await _wait(tester, 400);
+    }
+
+    testWidgets('the page is in four parts, as tabs under its name, and shows one part at a time', (tester) async {
+      await open(tester, size: desktop);
+      for (final part in DisplayScreen.sections) {
+        expect(tab(part), findsOneWidget, reason: part);
+      }
+      expect(find.text('כל האפליקציה'), findsOneWidget);
+      expect(find.text('ערכת נושא'), findsOneWidget);
+      expect(find.text('תפריט הניווט'), findsNothing);
+
+      await openPart(tester, 'תפריט ואייקונים');
+      expect(find.text('תפריט הניווט'), findsOneWidget);
+      expect(find.text('אייקונים'), findsOneWidget);
+      expect(find.text('כל האפליקציה'), findsNothing);
+
+      await openPart(tester, 'רכיבים');
+      expect(find.byType(AppExampleTile), findsNWidgets(InkLook.values.length + 1), reason: 'the four looks and the calm switch');
+      expect(find.text('תפריט הניווט'), findsNothing);
+
+      await openPart(tester, 'מסכי כניסה');
+      expect(button('צפייה בפתיחה'), findsOneWidget);
+      expect(button('צפייה בכניסה'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('no part needs scrolling in a usual window', (tester) async {
+      await open(tester, size: desktop);
+      for (final part in DisplayScreen.sections) {
+        await openPart(tester, part);
+        final list = tester.state<ScrollableState>(find.descendant(of: find.byType(DisplayScreen), matching: find.byType(Scrollable)).first);
+        expect(list.position.maxScrollExtent, 0, reason: part);
+      }
+    });
+
+    testWidgets('a choice made in one part is kept when another part is opened', (tester) async {
+      final look = await open(tester, size: desktop);
+      await openPart(tester, 'תפריט ואייקונים');
+      await tester.tap(_tile('תפריט הניווט', 'רגיל'));
+      await _wait(tester, 400);
+      await openPart(tester, 'כללי');
+      await openPart(tester, 'תפריט ואייקונים');
+      expect(chosen(tester, 'תפריט הניווט', 'רגיל'), isTrue);
+      expect(look.value.navigation, NavLook.plain);
+    });
+  });
+
+  testWidgets('a phone has no tabs: the whole page is one list', (tester) async {
+    await open(tester);
+    for (final part in DisplayScreen.sections) {
+      expect(find.descendant(of: find.byType(AppTopBar), matching: find.text(part)), findsNothing, reason: part);
+    }
+    for (final title in ['כל האפליקציה', 'תפריט הניווט', 'אייקונים', 'רכיבים', 'מסכי כניסה', 'צבעים']) {
+      expect(find.text(title), findsOneWidget, reason: title);
+    }
+  });
 
   group('choosing', () {
     testWidgets('every group has its looks and starts on the lively one, in ink', (tester) async {
@@ -323,6 +387,8 @@ void main() {
       testWidgets('$label fills a computer\'s window and ends in the side navigation', (tester) async {
         const window = Size(1440, 3000);
         await open(tester, size: window);
+        await tester.tap(find.descendant(of: find.byType(AppTopBar), matching: find.text('מסכי כניסה')), warnIfMissed: false);
+        await _wait(tester, 400);
         await tester.tap(button(label));
         await _wait(tester, 400);
         final app = find.byType(AppShow);

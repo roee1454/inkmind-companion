@@ -65,10 +65,22 @@ class TeamController extends AsyncNotifier<TeamSnapshot> {
     StaffRole? role,
     bool? active,
     List<WorkWindow>? workHours,
+    bool? notificationsEnabled,
+    NotificationLevel? notificationLevel,
   }) async {
     final saved = await ref
         .read(teamRepositoryProvider)
-        .update(id, name: name, phone: phone, portfolioUrl: portfolioUrl, role: role, active: active, workHours: workHours);
+        .update(
+          id,
+          name: name,
+          phone: phone,
+          portfolioUrl: portfolioUrl,
+          role: role,
+          active: active,
+          workHours: workHours,
+          notificationsEnabled: notificationsEnabled,
+          notificationLevel: notificationLevel,
+        );
     final member = saved.copyWith(calendarConnected: _find(id)?.calendarConnected ?? false);
     _put((l) => [for (final m in l) m.id == id ? member : m]);
     return member;

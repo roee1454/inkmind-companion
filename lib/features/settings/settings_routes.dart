@@ -10,6 +10,7 @@ import 'screens/bot_context_screen.dart';
 import 'screens/bot_hours_screen.dart';
 import 'screens/bot_messages_screen.dart';
 import 'screens/bot_staff_screen.dart';
+import 'screens/bot_template_screen.dart';
 import 'screens/bot_step_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/closures_screen.dart';
@@ -17,6 +18,7 @@ import 'screens/customer_bot_screen.dart';
 import 'screens/customer_tracking_screen.dart';
 import 'screens/display_screen.dart';
 import 'screens/faq_screen.dart';
+import 'screens/notification_choices_screen.dart';
 import 'screens/permissions_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/studio_screen.dart';
@@ -49,6 +51,11 @@ GoRoute settingsRoute(GlobalKey<NavigatorState> rootKey) => GoRoute(
         GoRoute(path: 'faq', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const FaqScreen())),
         GoRoute(path: 'context', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const BotContextScreen())),
         GoRoute(
+          path: 'templates/:key',
+          parentNavigatorKey: rootKey,
+          pageBuilder: (context, state) => settingsPage(context, state, BotTemplateScreen(templateKey: state.pathParameters['key']!)),
+        ),
+        GoRoute(
           path: 'step/:n',
           parentNavigatorKey: rootKey,
           redirect: (_, state) =>
@@ -63,6 +70,9 @@ GoRoute settingsRoute(GlobalKey<NavigatorState> rootKey) => GoRoute(
       path: 'permissions',
       parentNavigatorKey: rootKey,
       pageBuilder: (context, state) => settingsPage(context, state, const PermissionsScreen()),
+      routes: [
+        GoRoute(path: 'notifications', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const NotificationChoicesScreen())),
+      ],
     ),
     GoRoute(path: 'display', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const DisplayScreen())),
     GoRoute(path: 'notifications', redirect: (_, _) => SettingsPaths.permissions),

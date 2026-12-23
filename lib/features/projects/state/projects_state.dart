@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_error.dart';
 import '../../calendar/data/calendar_models.dart' show Appointment, ApptKind;
-import '../../calendar/state/calendar_state.dart' show calendarDataProvider;
+import '../../calendar/state/calendar_state.dart' show calendarDataProvider, relatedAppointmentsProvider;
 import '../data/project_models.dart';
 import '../data/projects_repository.dart';
 
@@ -172,6 +172,23 @@ class ProjectActions {
   /// A session was closed (from the calendar or from here): the project's money, stage and "waiting to be closed" changed.
   void sessionClosed() => _changed();
 
+  /// An appointment went to another artist and took its project along (from the calendar): the board names the artist.
+  void artistChanged() => _changed();
+
+  /// Hands the project to another artist. Its open appointments may go along, so the calendar is loaded again.
+  Future<ProjectArtistMove> moveToArtist(
+    String id, {
+    required String staffId,
+    bool moveAppointments = true,
+    bool allowException = false,
+    bool notifyCustomer = false,
+  }) async {
+    final r = await _repo.moveToArtist(id, staffId: staffId, moveAppointments: moveAppointments, allowException: allowException, notifyCustomer: notifyCustomer);
+    _changed();
+    if (r.appointments > 0) _ref.invalidate(calendarDataProvider);
+    return r;
+  }
+
   /// Books a session for the project (`POST /appointments` with the project's id, confirmed): its stage moves to booked, and
   /// the project, the board and the calendar are loaded again.
   Future<Appointment> bookSession({
@@ -199,6 +216,7 @@ class ProjectActions {
   void _changed() {
     _ref.invalidate(projectDetailProvider);
     _ref.invalidate(projectFinanceProvider);
+    _ref.invalidate(relatedAppointmentsProvider);
     _ref.read(projectBoardProvider.notifier).refresh();
   }
 

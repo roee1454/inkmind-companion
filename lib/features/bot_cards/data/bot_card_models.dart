@@ -1,3 +1,8 @@
+import '../../customers/data/customer_models.dart' show CustomerBlacklist;
+import '../../customers/data/health_answer.dart';
+
+export '../../customers/data/health_answer.dart';
+
 /// What a decision card is waiting for. Matches the server's `kind`.
 enum BotCardKind {
   estimate('estimate'),
@@ -69,15 +74,6 @@ class CardImage {
   final String name;
 }
 
-/// One question of a health form with the customer's answer; `alert` marks an answer staff should look at.
-class HealthAnswer {
-  const HealthAnswer({required this.question, required this.answer, required this.alert});
-
-  final String question;
-  final String answer;
-  final bool alert;
-}
-
 /// One thing the new bot engine waits for staff to decide. A card is not stored on the server: it is a request, a
 /// deposit or a health form in a waiting state, so it disappears once somebody decides, here or in the conversation.
 class BotCard {
@@ -99,6 +95,7 @@ class BotCard {
     this.flagged,
     this.referenceImages = const [],
     this.healthAnswers = const [],
+    this.customerBlacklist,
   });
 
   final BotCardKind kind;
@@ -110,6 +107,9 @@ class BotCard {
   /// The customer's conversation: the thread shows the card beside the messages.
   final String? conversationId;
   final String? customerName;
+
+  /// Set when the customer is on the studio's blacklist: staff see the warning before they decide.
+  final CustomerBlacklist? customerBlacklist;
 
   /// Who the card is for when the customer booked for someone else ("הבן שלי").
   final String? participant;

@@ -34,6 +34,11 @@
     "handler": "cal.googleSync"
   },
   {
+    "method": "POST",
+    "path": "/v1/appointments/{id}/artist",
+    "handler": "cal.moveArtist"
+  },
+  {
     "method": "GET",
     "path": "/v1/time-blocks",
     "handler": "cal.blocks"

@@ -157,6 +157,7 @@ class CalendarDataController extends AsyncNotifier<CalendarData> {
   }
 
   void _replace(Appointment a) {
+    ref.invalidate(relatedAppointmentsProvider);
     final cur = state.value;
     if (cur == null) return;
     final exists = cur.appointments.any((x) => x.id == a.id);
@@ -171,9 +172,22 @@ class CalendarDataController extends AsyncNotifier<CalendarData> {
     return r;
   }
 
-  Future<Appointment> reschedule(Appointment a, DateTime start, {String? staffId, bool allowException = false}) async {
-    final r = await _repo.reschedule(a.id, start, staffId: staffId, allowException: allowException);
+  Future<Appointment> reschedule(Appointment a, DateTime start, {bool allowException = false}) async {
+    final r = await _repo.reschedule(a.id, start, allowException: allowException);
     _replace(r);
+    return r;
+  }
+
+  Future<ArtistMove> moveToArtist(
+    Appointment a, {
+    required String staffId,
+    DateTime? start,
+    bool allowException = false,
+    bool moveProject = false,
+    bool notifyCustomer = false,
+  }) async {
+    final r = await _repo.moveToArtist(a.id, staffId: staffId, start: start, allowException: allowException, moveProject: moveProject, notifyCustomer: notifyCustomer);
+    _replace(r.appointment);
     return r;
   }
 
@@ -251,6 +265,25 @@ final appointmentProvider = Provider.family<Appointment?, String>((ref, id) =>
 /// An appointment fetched by id, for one the calendar has not loaded (the projects screen opens sessions from any date).
 final fetchedAppointmentProvider = FutureProvider.autoDispose.family<Appointment, String>(
   (ref, id) => ref.read(calendarRepositoryProvider).appointment(id),
+  retry: (_, _) => null,
+);
+
+/// The studio's artists, for a sheet opened where the calendar is not loaded (a project's panel).
+final artistsProvider = FutureProvider.autoDispose<List<CalStaff>>((ref) => ref.read(calendarRepositoryProvider).staff(), retry: (_, _) => null);
+
+/// One appointment by id wherever it is: as the calendar loaded it, else fetched. The sheets of an appointment read this,
+/// so they open from a project, a customer or a link for an appointment of any month.
+final anyAppointmentProvider = Provider.autoDispose.family<AsyncValue<Appointment>, String>((ref, id) {
+  final loaded = ref.watch(appointmentProvider(id));
+  return loaded != null ? AsyncData(loaded) : ref.watch(fetchedAppointmentProvider(id));
+});
+
+/// Whose appointments a record's page lists: a customer's, a project's, or an artist's from a day on.
+typedef RelatedTo = ({String? customerId, String? projectId, String? staffId, DateTime? from});
+
+/// The appointments of a customer, a project or an artist, newest first, whatever month the calendar shows.
+final relatedAppointmentsProvider = FutureProvider.autoDispose.family<List<Appointment>, RelatedTo>(
+  (ref, to) => ref.watch(calendarRepositoryProvider).related(customerId: to.customerId, projectId: to.projectId, staffId: to.staffId, from: to.from),
   retry: (_, _) => null,
 );
 

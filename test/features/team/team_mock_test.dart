@@ -71,6 +71,22 @@ void main() {
     expect((await r.update('mock-staff-owner', role: StaffRole.admin)).role, StaffRole.admin);
   });
 
+  test('each member carries their notification choice, and a change of it is kept', () async {
+    final r = repo();
+    final team = await r.list();
+    final quiet = team.firstWhere((m) => m.id == 'mock-staff-4');
+    expect((quiet.notificationsEnabled, quiet.notificationLevel), (false, NotificationLevel.system));
+    expect(team.firstWhere((m) => m.id == 'mock-staff-3').notificationLevel, NotificationLevel.mine);
+    expect(team.firstWhere((m) => m.role == StaffRole.owner).notificationLevel, NotificationLevel.everything);
+
+    final changed = await r.update('mock-staff-4', notificationsEnabled: true, notificationLevel: NotificationLevel.mine);
+    expect((changed.notificationsEnabled, changed.notificationLevel), (true, NotificationLevel.mine));
+    final again = (await r.list()).firstWhere((m) => m.id == 'mock-staff-4');
+    expect((again.notificationsEnabled, again.notificationLevel), (true, NotificationLevel.mine));
+    // A change of something else leaves the choice as it was.
+    expect((await r.update('mock-staff-4', name: 'נועם')).notificationLevel, NotificationLevel.mine);
+  });
+
   test('deleting removes the member', () async {
     final r = repo();
     await r.remove('mock-staff-4');

@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_customer_blacklist.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_details.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_health_answers_inner.dart';
@@ -30,6 +31,8 @@ class BotCardsDtoOutputCardsInner {
     required  this.conversationId,
 
     required  this.customerName,
+
+    required  this.customerBlacklist,
 
     required  this.participant,
 
@@ -114,6 +117,18 @@ class BotCardsDtoOutputCardsInner {
 
 
   final String? customerName;
+
+
+
+  @JsonKey(
+    
+    name: r'customerBlacklist',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final BotCardsDtoOutputCardsInnerCustomerBlacklist? customerBlacklist;
 
 
 
@@ -273,6 +288,7 @@ class BotCardsDtoOutputCardsInner {
       other.customerId == customerId &&
       other.conversationId == conversationId &&
       other.customerName == customerName &&
+      other.customerBlacklist == customerBlacklist &&
       other.participant == participant &&
       other.since == since &&
       other.actions == actions &&
@@ -293,6 +309,7 @@ class BotCardsDtoOutputCardsInner {
         customerId.hashCode +
         (conversationId == null ? 0 : conversationId.hashCode) +
         (customerName == null ? 0 : customerName.hashCode) +
+        (customerBlacklist == null ? 0 : customerBlacklist.hashCode) +
         (participant == null ? 0 : participant.hashCode) +
         since.hashCode +
         actions.hashCode +

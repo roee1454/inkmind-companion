@@ -55,6 +55,9 @@ class FlakyProjectsRepository implements ProjectsRepository {
   Future<void> attach(String projectId, String appointmentId) => _inner.attach(projectId, appointmentId);
   @override
   Future<String> split(String appointmentId) => _inner.split(appointmentId);
+  @override
+  Future<ProjectArtistMove> moveToArtist(String id, {required String staffId, bool moveAppointments = true, bool allowException = false, bool notifyCustomer = false}) =>
+      _inner.moveToArtist(id, staffId: staffId, moveAppointments: moveAppointments, allowException: allowException, notifyCustomer: notifyCustomer);
 }
 
 /// The offline server reads its JSON from the asset bundle, which is real I/O the test clock cannot wait for.

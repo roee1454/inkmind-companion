@@ -8,6 +8,8 @@ import '../../../core/platform/device_apis.dart';
 import '../../../core/platform/url_opener.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../customers/modals/blacklist_modals.dart';
+import '../../customers/state/customers_state.dart' show blacklistOfProvider;
 import '../data/chat_models.dart';
 import '../../settings/data/customer_bot_models.dart' show BotLevel;
 import '../data/chats_repository.dart';
@@ -813,6 +815,18 @@ Future<void> showThreadOverflow(
           label: chat.paused ? 'שינוי זמן ההשהיה' : 'השהיית הבוט',
           icon: AppIcons.clock,
           onSelected: () => showPauseBotSheet(context, ref, chatId: chat.id),
+        ),
+      if (chat.customerBlacklisted || ref.read(blacklistOfProvider(chat.customerId)) != null)
+        AppMenuEntry(
+          label: 'לקוח מושחר: פרטים והסרה',
+          icon: AppIcons.warning,
+          onSelected: () => showBlacklistDetails(context, ref, customerId: chat.customerId, customerName: chat.customerName),
+        )
+      else
+        AppMenuEntry(
+          label: 'סימון כלקוח מושחר',
+          icon: AppIcons.warning,
+          onSelected: () => showBlacklistSheet(context, customerId: chat.customerId),
         ),
       if (chat.blocked)
         AppMenuEntry(

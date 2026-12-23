@@ -149,9 +149,14 @@ void main() {
   });
 
   test('templates are the approved ones only', () async {
-    expect((await repo().templates()).length, 3);
-    final names = (await repo().templates(language: ChatLanguage.en)).where((t) => t.name == 'follow_up');
+    final he = await repo().templates();
+    expect(he.length, 13);
+    final names = (await repo().templates(language: ChatLanguage.en)).where((t) => t.name == 'booking_nudge');
     expect(names.length, 1, reason: 'one template per name, not one per language');
     expect(names.single.languageCode, 'en');
+    // The studio's own wording stands in place of the original it replaces, under its own name on Meta.
+    final hold = he.where((t) => t.displayName == 'תזכורת לשריון').single;
+    expect(hold.name, startsWith('hold_reminder_w'));
+    expect(hold.bodyText, contains('שמרתי לך את יום {{2}} בשעה {{3}}'));
   });
 }

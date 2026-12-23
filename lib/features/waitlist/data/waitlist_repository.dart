@@ -5,7 +5,7 @@ import '../../../core/api/api_providers.dart';
 import '../../../core/api/problem_mapper.dart';
 import 'waitlist_models.dart';
 
-/// The studio's waitlist (`GET /v1/waitlist`). The screens never see the generated DTOs.
+/// The studio's waitlist (`/v1/waitlist`). The screens never see the generated DTOs.
 class WaitlistRepository {
   WaitlistRepository(this._client);
 
@@ -28,6 +28,8 @@ class WaitlistRepository {
           joinedAt: e.joinedAt,
           customerName: e.customerName,
           customerPhone: e.customerPhone,
+          conversationId: e.conversationId,
+          artistId: e.artistId,
           artistName: e.artistName,
           wantedStart: e.wantedStart,
           window: e.window == null
@@ -37,11 +39,19 @@ class WaitlistRepository {
                   from: e.window!.from,
                   to: e.window!.to,
                 ),
+          currentAppointmentId: e.currentAppointmentId,
           currentAppointmentStart: e.currentAppointmentStart,
+          projectId: e.projectId,
+          projectTitle: e.projectTitle,
           offeredStart: e.offeredStart,
         ),
     ];
   });
+
+  /// Takes an entry off the list (`DELETE /v1/waitlist/:id`). The customer is not told.
+  Future<void> remove(String id) => guard(
+    () => _client.api.getWaitlistApi().waitlistControllerRemove(id: id),
+  );
 }
 
 final waitlistRepositoryProvider = Provider<WaitlistRepository>(

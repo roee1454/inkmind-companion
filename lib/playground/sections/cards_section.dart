@@ -32,6 +32,7 @@ class _CardsSectionState extends State<CardsSection> {
               const AppointmentCard(time: '17:00 – 18:00', clientName: 'רון כהן', service: 'ייעוץ · יואב', status: AppointmentStatus.pending, deposit: 300),
               const AppointmentCard(time: '10:00 – 11:30', clientName: 'מאיה אברהם', service: 'קעקוע קטן · נועה', status: AppointmentStatus.cancelled),
               const AppointmentCard(time: '09:00 – 10:00', clientName: 'איתי שמש', service: 'תיקון · נועה', status: AppointmentStatus.completed, deposit: 150),
+              const AppointmentCard(time: '15:00 – 16:00', clientName: 'יוסי כהן', service: 'תיקון · נועה', status: AppointmentStatus.confirmed, blackened: true),
               const AppointmentCard(time: '12:00 – 13:00', clientName: 'נועם בר', service: 'קעקוע גדול · יואב', status: AppointmentStatus.noShow),
             ],
           ),
@@ -44,6 +45,7 @@ class _CardsSectionState extends State<CardsSection> {
               EventBlock(title: 'דנה לוי', time: '09:00 – 10:00', status: EventStatus.confirmed, compact: true),
               EventBlock(title: 'רון כהן', time: '10:30 – 12:00', status: EventStatus.pending, subtitle: 'קעקוע בינוני'),
               EventBlock(title: 'מאיה אברהם', time: '13:00 – 14:00', status: EventStatus.cancelled, subtitle: 'קעקוע קטן'),
+              EventBlock(title: 'יוסי כהן', time: '15:00 – 16:00', status: EventStatus.confirmed, subtitle: 'תיקון', warning: true),
               EventBlock(title: 'חג', time: 'כל היום', status: EventStatus.closure, subtitle: 'הסטודיו סגור'),
             ],
           ),
@@ -59,6 +61,7 @@ class _CardsSectionState extends State<CardsSection> {
               columns: [
                 TimeGridColumn(title: 'ראשון', subtitle: '21.12', badge: '2', events: [
                   TimeGridEvent(start: 600, end: 690, title: 'דנה לוי', subtitle: '10:00 – 11:30 · יואב', colorKey: 'yoav', onTap: () {}),
+                  TimeGridEvent(start: 800, end: 880, title: 'יוסי כהן', subtitle: '13:20 – 14:40 · נועה', colorKey: 'noa', warning: true, onTap: () {}),
                   TimeGridEvent(start: 660, end: 780, title: 'רון כהן', subtitle: '11:00 – 13:00 · נועה', colorKey: 'noa', tentative: true, onTap: () {}),
                 ]),
                 TimeGridColumn(title: 'שני', subtitle: '22.12', highlighted: true, badge: '1', events: [
@@ -158,6 +161,17 @@ class _CardsSectionState extends State<CardsSection> {
               TimelineStepData(label: 'הצעת מחיר', date: '10.11', state: TimelineState.done),
               TimelineStepData(label: 'תור נקבע', date: '12.11', state: TimelineState.current),
               TimelineStepData(label: 'בעבודה', date: 'בהמשך', state: TimelineState.upcoming),
+              TimelineStepData(label: 'הושלם', date: 'בהמשך', state: TimelineState.upcoming),
+            ],
+          ),
+        ),
+        const PlayDemo(
+          label: 'שלבי פרויקט לרוחב (מחשב)',
+          child: StageTrack(
+            steps: [
+              TimelineStepData(label: 'פנייה', date: 'בוצע', state: TimelineState.done),
+              TimelineStepData(label: 'הצעת מחיר', date: 'בוצע', state: TimelineState.done),
+              TimelineStepData(label: 'בעבודה', date: 'מאז 18.12', state: TimelineState.current),
               TimelineStepData(label: 'הושלם', date: 'בהמשך', state: TimelineState.upcoming),
             ],
           ),

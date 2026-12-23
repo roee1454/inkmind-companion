@@ -71,6 +71,7 @@ Class | Method | HTTP request | Description
 [*AccessTokensApi*](doc/AccessTokensApi.md) | [**accessTokensControllerRevoke**](doc/AccessTokensApi.md#accesstokenscontrollerrevoke) | **DELETE** /v1/access-tokens/{id} | Revoke an access token
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**analyticsControllerInquiries**](doc/AnalyticsApi.md#analyticscontrollerinquiries) | **GET** /v1/analytics | Inquiries of a period by source, how far they got, where they stopped, and by artist and style
 [*AnalyticsApi*](doc/AnalyticsApi.md) | [**analyticsControllerSourceLinks**](doc/AnalyticsApi.md#analyticscontrollersourcelinks) | **GET** /v1/analytics/source-links | A WhatsApp link per place the studio advertises, so each place gets its own count
+[*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentArtistControllerMove**](doc/AppointmentsApi.md#appointmentartistcontrollermove) | **POST** /v1/appointments/{id}/artist | Hand an appointment to another artist
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerCreate**](doc/AppointmentsApi.md#appointmentscontrollercreate) | **POST** /v1/appointments | Book an appointment for a customer; a project is created unless one of the customer is given
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerGet**](doc/AppointmentsApi.md#appointmentscontrollerget) | **GET** /v1/appointments/{id} | 
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerList**](doc/AppointmentsApi.md#appointmentscontrollerlist) | **GET** /v1/appointments | Appointments, latest start first; optionally a time range
@@ -126,9 +127,11 @@ Class | Method | HTTP request | Description
 [*CostsApi*](doc/CostsApi.md) | [**costsControllerMonthly**](doc/CostsApi.md#costscontrollermonthly) | **GET** /v1/costs/monthly | 
 [*CostsApi*](doc/CostsApi.md) | [**costsControllerRefresh**](doc/CostsApi.md#costscontrollerrefresh) | **POST** /v1/costs/refresh | 
 [*CostsApi*](doc/CostsApi.md) | [**costsControllerUpdateSettings**](doc/CostsApi.md#costscontrollerupdatesettings) | **PUT** /v1/costs/settings | 
+[*CustomersApi*](doc/CustomersApi.md) | [**customersControllerBlacklist**](doc/CustomersApi.md#customerscontrollerblacklist) | **PUT** /v1/customers/{id}/blacklist | Put the customer on the studio&#39;s blacklist, or change why they are on it (BC-102)
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerCreate**](doc/CustomersApi.md#customerscontrollercreate) | **POST** /v1/customers | 
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerGet**](doc/CustomersApi.md#customerscontrollerget) | **GET** /v1/customers/{id} | 
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerList**](doc/CustomersApi.md#customerscontrollerlist) | **GET** /v1/customers | Customers the signed-in member may see (admins: all; artists: their own conversations and appointments)
+[*CustomersApi*](doc/CustomersApi.md) | [**customersControllerUnblacklist**](doc/CustomersApi.md#customerscontrollerunblacklist) | **DELETE** /v1/customers/{id}/blacklist | Take the customer off the blacklist (BC-102)
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerUpdate**](doc/CustomersApi.md#customerscontrollerupdate) | **PATCH** /v1/customers/{id} | 
 [*DevToolsApi*](doc/DevToolsApi.md) | [**devToolsControllerReset**](doc/DevToolsApi.md#devtoolscontrollerreset) | **POST** /v1/dev-tools/reset | 
 [*DevToolsApi*](doc/DevToolsApi.md) | [**devToolsControllerStatus**](doc/DevToolsApi.md#devtoolscontrollerstatus) | **GET** /v1/dev-tools | 
@@ -149,8 +152,8 @@ Class | Method | HTTP request | Description
 [*HealthApi*](doc/HealthApi.md) | [**healthControllerCheck**](doc/HealthApi.md#healthcontrollercheck) | **GET** /v1/health | 
 [*LifecycleApi*](doc/LifecycleApi.md) | [**lifecycleControllerTick**](doc/LifecycleApi.md#lifecyclecontrollertick) | **POST** /v1/lifecycle/tick | Run the lifecycle tick now (it also runs every 15 minutes by itself)
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsControllerList**](doc/NotificationsApi.md#notificationscontrollerlist) | **GET** /v1/notifications | 
-[*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsControllerMarkRead**](doc/NotificationsApi.md#notificationscontrollermarkread) | **POST** /v1/notifications/read | Mark read: some by id, all of one kind, or everything (&#x60;{\&quot;all\&quot;: true}&#x60;). Exactly one selector is required.
-[*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsControllerRemoveMany**](doc/NotificationsApi.md#notificationscontrollerremovemany) | **POST** /v1/notifications/delete | Delete: some by id, all of one kind, or everything (&#x60;{\&quot;all\&quot;: true}&#x60;). Exactly one selector is required.
+[*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsControllerMarkRead**](doc/NotificationsApi.md#notificationscontrollermarkread) | **POST** /v1/notifications/read | Mark read: some by id, all of one kind, or everything (&#x60;{\&quot;all\&quot;: true}&#x60;), among the notifications that reach the caller. Exactly one selector is required.
+[*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsControllerRemoveMany**](doc/NotificationsApi.md#notificationscontrollerremovemany) | **POST** /v1/notifications/delete | Delete: some by id, all of one kind, or everything (&#x60;{\&quot;all\&quot;: true}&#x60;), among the notifications that reach the caller. Exactly one selector is required.
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsControllerRemoveOne**](doc/NotificationsApi.md#notificationscontrollerremoveone) | **DELETE** /v1/notifications/{id} | 
 [*NotificationsApi*](doc/NotificationsApi.md) | [**notificationsControllerUnreadCount**](doc/NotificationsApi.md#notificationscontrollerunreadcount) | **GET** /v1/notifications/unread-count | 
 [*OnboardingApi*](doc/OnboardingApi.md) | [**onboardingControllerComplete**](doc/OnboardingApi.md#onboardingcontrollercomplete) | **POST** /v1/onboarding/complete | 
@@ -163,6 +166,7 @@ Class | Method | HTTP request | Description
 [*ParkedQuestionsApi*](doc/ParkedQuestionsApi.md) | [**parkedQuestionsControllerResolve**](doc/ParkedQuestionsApi.md#parkedquestionscontrollerresolve) | **POST** /v1/parked-questions/{id}/resolve | Close the question without sending: answered another way, or no answer is needed
 [*PaymentsApi*](doc/PaymentsApi.md) | [**paymentsControllerCloseSession**](doc/PaymentsApi.md#paymentscontrollerclosesession) | **POST** /v1/appointments/{id}/close-session | Close a tattoo session: final price (or no charge) and the payments taken, in one step
 [*PaymentsApi*](doc/PaymentsApi.md) | [**paymentsControllerFinance**](doc/PaymentsApi.md#paymentscontrollerfinance) | **GET** /v1/projects/{id}/finance | A project&#39;s appointments, payments and balance
+[*ProjectsApi*](doc/ProjectsApi.md) | [**projectArtistControllerMove**](doc/ProjectsApi.md#projectartistcontrollermove) | **POST** /v1/projects/{id}/artist | Hand a project to another artist, with its open appointments
 [*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerAttach**](doc/ProjectsApi.md#projectscontrollerattach) | **PUT** /v1/projects/{id}/appointments/{appointmentId} | File an appointment under this project (it must be the customer&#39;s)
 [*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerBoard**](doc/ProjectsApi.md#projectscontrollerboard) | **GET** /v1/projects/pipeline | The leads board: every project the viewer may see, plus customers who never asked to book
 [*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerComplete**](doc/ProjectsApi.md#projectscontrollercomplete) | **POST** /v1/projects/{id}/complete | Mark the project completed by hand (closing its last session does this too)
@@ -195,8 +199,13 @@ Class | Method | HTTP request | Description
 [*TimeBlocksApi*](doc/TimeBlocksApi.md) | [**timeBlocksControllerList**](doc/TimeBlocksApi.md#timeblockscontrollerlist) | **GET** /v1/time-blocks | Blocked time, soonest first; filter by artist and by overlap with a range
 [*TimeBlocksApi*](doc/TimeBlocksApi.md) | [**timeBlocksControllerRemove**](doc/TimeBlocksApi.md#timeblockscontrollerremove) | **DELETE** /v1/time-blocks/{id} | 
 [*WaitlistApi*](doc/WaitlistApi.md) | [**waitlistControllerList**](doc/WaitlistApi.md#waitlistcontrollerlist) | **GET** /v1/waitlist | Entries waiting or offered a slot, in line order
+[*WaitlistApi*](doc/WaitlistApi.md) | [**waitlistControllerRemove**](doc/WaitlistApi.md#waitlistcontrollerremove) | **DELETE** /v1/waitlist/{id} | Take an entry off the waitlist
 [*WebhooksApi*](doc/WebhooksApi.md) | [**healthDeclarationWebhookControllerPing**](doc/WebhooksApi.md#healthdeclarationwebhookcontrollerping) | **GET** /v1/webhooks/health-declaration | Liveness ping for the form script
 [*WebhooksApi*](doc/WebhooksApi.md) | [**healthDeclarationWebhookControllerSubmit**](doc/WebhooksApi.md#healthdeclarationwebhookcontrollersubmit) | **POST** /v1/webhooks/health-declaration | A submitted health declaration
+[*WhatsappApi*](doc/WhatsappApi.md) | [**templateWordingsControllerList**](doc/WhatsappApi.md#templatewordingscontrollerlist) | **GET** /v1/whatsapp/template-wordings | Every template with its original on Meta and the wordings sent for it
+[*WhatsappApi*](doc/WhatsappApi.md) | [**templateWordingsControllerSubmit**](doc/WhatsappApi.md#templatewordingscontrollersubmit) | **POST** /v1/whatsapp/template-wordings | Send a new wording of a template to Meta for approval
+[*WhatsappApi*](doc/WhatsappApi.md) | [**templateWordingsControllerUse**](doc/WhatsappApi.md#templatewordingscontrolleruse) | **PUT** /v1/whatsapp/template-wordings/in-use | Choose what customers get for a template: an approved wording, or the original
+[*WhatsappApi*](doc/WhatsappApi.md) | [**templateWordingsControllerWithdraw**](doc/WhatsappApi.md#templatewordingscontrollerwithdraw) | **DELETE** /v1/whatsapp/template-wordings/{id} | Remove a wording, here and on Meta
 [*WhatsappApi*](doc/WhatsappApi.md) | [**whatsAppDiagnosticsControllerErrorLog**](doc/WhatsappApi.md#whatsappdiagnosticscontrollererrorlog) | **GET** /v1/whatsapp/error-log | 
 [*WhatsappApi*](doc/WhatsappApi.md) | [**whatsAppDiagnosticsControllerSettings**](doc/WhatsappApi.md#whatsappdiagnosticscontrollersettings) | **GET** /v1/whatsapp/settings | 
 [*WhatsappApi*](doc/WhatsappApi.md) | [**whatsAppDiagnosticsControllerTestConnection**](doc/WhatsappApi.md#whatsappdiagnosticscontrollertestconnection) | **POST** /v1/whatsapp/test-connection | 
@@ -225,8 +234,11 @@ Class | Method | HTTP request | Description
  - [AppointmentDtoOutput](doc/AppointmentDtoOutput.md)
  - [AppointmentDtoOutputProjectBalance](doc/AppointmentDtoOutputProjectBalance.md)
  - [AppointmentDtoOutputProjectPosition](doc/AppointmentDtoOutputProjectPosition.md)
+ - [AppointmentMovedToArtistDtoOutput](doc/AppointmentMovedToArtistDtoOutput.md)
+ - [AppointmentMovedToArtistDtoOutputAppointment](doc/AppointmentMovedToArtistDtoOutputAppointment.md)
  - [ApproveDto](doc/ApproveDto.md)
  - [ApproveResultDtoOutput](doc/ApproveResultDtoOutput.md)
+ - [BlacklistCustomerDto](doc/BlacklistCustomerDto.md)
  - [BootstrapStatusDtoOutput](doc/BootstrapStatusDtoOutput.md)
  - [BotCardDecisionDto](doc/BotCardDecisionDto.md)
  - [BotCardDecisionDtoDecision](doc/BotCardDecisionDtoDecision.md)
@@ -245,6 +257,7 @@ Class | Method | HTTP request | Description
  - [BotCardDecisionDtoDecisionOneOfEstimate](doc/BotCardDecisionDtoDecisionOneOfEstimate.md)
  - [BotCardsDtoOutput](doc/BotCardsDtoOutput.md)
  - [BotCardsDtoOutputCardsInner](doc/BotCardsDtoOutputCardsInner.md)
+ - [BotCardsDtoOutputCardsInnerCustomerBlacklist](doc/BotCardsDtoOutputCardsInnerCustomerBlacklist.md)
  - [BotCardsDtoOutputCardsInnerDetails](doc/BotCardsDtoOutputCardsInnerDetails.md)
  - [BotCardsDtoOutputCardsInnerHealthAnswersInner](doc/BotCardsDtoOutputCardsInnerHealthAnswersInner.md)
  - [BotCardsDtoOutputCardsInnerReferenceImagesInner](doc/BotCardsDtoOutputCardsInnerReferenceImagesInner.md)
@@ -285,6 +298,7 @@ Class | Method | HTTP request | Description
  - [CustomerBotSettingsDtoOutputBotActiveHoursInner](doc/CustomerBotSettingsDtoOutputBotActiveHoursInner.md)
  - [CustomerBotSettingsDtoOutputBotTexts](doc/CustomerBotSettingsDtoOutputBotTexts.md)
  - [CustomerDtoOutput](doc/CustomerDtoOutput.md)
+ - [CustomerDtoOutputBlacklist](doc/CustomerDtoOutputBlacklist.md)
  - [CustomerListDtoOutput](doc/CustomerListDtoOutput.md)
  - [CustomerListDtoOutputItemsInner](doc/CustomerListDtoOutputItemsInner.md)
  - [DevResetInputDto](doc/DevResetInputDto.md)
@@ -310,6 +324,8 @@ Class | Method | HTTP request | Description
  - [MessageDtoOutputAudio](doc/MessageDtoOutputAudio.md)
  - [MessagesPageDtoOutput](doc/MessagesPageDtoOutput.md)
  - [MessagesPageDtoOutputMessagesInner](doc/MessagesPageDtoOutputMessagesInner.md)
+ - [MoveAppointmentToArtistDto](doc/MoveAppointmentToArtistDto.md)
+ - [MoveProjectToArtistDto](doc/MoveProjectToArtistDto.md)
  - [MovedAppointmentDtoOutput](doc/MovedAppointmentDtoOutput.md)
  - [NotificationListDtoOutput](doc/NotificationListDtoOutput.md)
  - [NotificationListDtoOutputItemsInner](doc/NotificationListDtoOutputItemsInner.md)
@@ -351,6 +367,8 @@ Class | Method | HTTP request | Description
  - [ProjectFinanceDtoOutputAppointmentsInner](doc/ProjectFinanceDtoOutputAppointmentsInner.md)
  - [ProjectFinanceDtoOutputBalance](doc/ProjectFinanceDtoOutputBalance.md)
  - [ProjectFinanceDtoOutputPaymentsInner](doc/ProjectFinanceDtoOutputPaymentsInner.md)
+ - [ProjectMovedToArtistDtoOutput](doc/ProjectMovedToArtistDtoOutput.md)
+ - [ProjectMovedToArtistDtoOutputProject](doc/ProjectMovedToArtistDtoOutputProject.md)
  - [ProjectPolicySettingsDtoOutput](doc/ProjectPolicySettingsDtoOutput.md)
  - [RefreshDto](doc/RefreshDto.md)
  - [RegisterDeviceDto](doc/RegisterDeviceDto.md)
@@ -372,6 +390,15 @@ Class | Method | HTTP request | Description
  - [StartWithTemplateDto](doc/StartWithTemplateDto.md)
  - [StartWithTemplateResultDtoOutput](doc/StartWithTemplateResultDtoOutput.md)
  - [StudioSettingsDtoOutput](doc/StudioSettingsDtoOutput.md)
+ - [SubmitWordingDto](doc/SubmitWordingDto.md)
+ - [TemplateWordingDtoOutput](doc/TemplateWordingDtoOutput.md)
+ - [TemplateWordingsDtoOutput](doc/TemplateWordingsDtoOutput.md)
+ - [TemplateWordingsDtoOutputTemplatesInner](doc/TemplateWordingsDtoOutputTemplatesInner.md)
+ - [TemplateWordingsDtoOutputTemplatesInnerLanguagesInner](doc/TemplateWordingsDtoOutputTemplatesInnerLanguagesInner.md)
+ - [TemplateWordingsDtoOutputTemplatesInnerLanguagesInnerOriginal](doc/TemplateWordingsDtoOutputTemplatesInnerLanguagesInnerOriginal.md)
+ - [TemplateWordingsDtoOutputTemplatesInnerLanguagesInnerWordingsInner](doc/TemplateWordingsDtoOutputTemplatesInnerLanguagesInnerWordingsInner.md)
+ - [TemplateWordingsDtoOutputTemplatesInnerVariablesInner](doc/TemplateWordingsDtoOutputTemplatesInnerVariablesInner.md)
+ - [TemplateWordingsDtoOutputTemplatesInnerVariablesInnerExample](doc/TemplateWordingsDtoOutputTemplatesInnerVariablesInnerExample.md)
  - [TemplatesDtoOutput](doc/TemplatesDtoOutput.md)
  - [TemplatesDtoOutputCatalogInner](doc/TemplatesDtoOutputCatalogInner.md)
  - [TemplatesDtoOutputTemplatesInner](doc/TemplatesDtoOutputTemplatesInner.md)
@@ -395,6 +422,7 @@ Class | Method | HTTP request | Description
  - [UpdateStaffDto](doc/UpdateStaffDto.md)
  - [UpdateStaffDtoWorkHoursInner](doc/UpdateStaffDtoWorkHoursInner.md)
  - [UpdateStudioSettingsDto](doc/UpdateStudioSettingsDto.md)
+ - [UseWordingDto](doc/UseWordingDto.md)
  - [VapidKeyDtoOutput](doc/VapidKeyDtoOutput.md)
  - [WaitlistDtoOutput](doc/WaitlistDtoOutput.md)
  - [WaitlistDtoOutputEntriesInner](doc/WaitlistDtoOutputEntriesInner.md)

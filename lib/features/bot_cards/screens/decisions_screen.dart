@@ -92,6 +92,17 @@ class _List extends ConsumerWidget {
             onAction: () => ref.read(decisionTypeFilterProvider.notifier).set(null),
           );
 
+    // On a computer the rows are cut into pages that fit the window, under the type's dropdown.
+    if (AppMotion.isWide(context) && visible.isNotEmpty) {
+      return PagedList(
+        count: visible.length,
+        extent: 96,
+        keyOf: (i) => visible[i].id,
+        resetKey: type,
+        header: _TypeChips(all: all, selected: type),
+        itemBuilder: (_, i) => DecisionRow(decision: visible[i], now: now, notify: notify),
+      );
+    }
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: Space.xxl),

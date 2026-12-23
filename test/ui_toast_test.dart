@@ -58,4 +58,41 @@ void main() {
     expect(undone, isTrue);
     expect(find.text('נשמר'), findsNothing);
   });
+
+  testWidgets('a toast outlives the screen that showed it', (tester) async {
+    final shown = ValueNotifier(true);
+    addTearDown(shown.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: Scaffold(
+          body: ValueListenableBuilder(
+            valueListenable: shown,
+            builder: (_, there, _) => there
+                ? Builder(
+                    builder: (context) => TextButton(onPressed: () => AppToast.show(context, 'נשמר'), child: const Text('show')),
+                  )
+                : const Text('elsewhere'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('show'));
+    await tester.pump(const Duration(milliseconds: 400));
+    shown.value = false;
+    await tester.pump();
+
+    // Anything else that opens over the page (a tooltip, a menu) builds the toast again.
+    final other = OverlayEntry(builder: (_) => const SizedBox.shrink());
+    addTearDown(other.dispose);
+    tester.state<OverlayState>(find.byType(Overlay).first).insert(other);
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    expect(find.text('נשמר'), findsOneWidget);
+
+    other.remove();
+    await tester.pump(const Duration(seconds: 4));
+    await leave(tester);
+    expect(find.text('נשמר'), findsNothing);
+  });
 }

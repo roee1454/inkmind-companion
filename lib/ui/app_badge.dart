@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_glyph.dart';
 
 enum StatusTone { neutral, info, success, warning, danger }
 
@@ -15,11 +16,14 @@ enum StatusTone { neutral, info, success, warning, danger }
 
 /// Small coloured pill with the state of something (appointment, payment).
 class StatusBadge extends StatelessWidget {
-  const StatusBadge({super.key, required this.label, this.tone = StatusTone.neutral, this.dot = true});
+  const StatusBadge({super.key, required this.label, this.tone = StatusTone.neutral, this.dot = true, this.icon});
 
   final String label;
   final StatusTone tone;
   final bool dot;
+
+  /// A glyph in place of the dot, for a state with a sign of its own (the warning of a blacklisted customer).
+  final AppGlyph? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -32,11 +36,14 @@ class StatusBadge extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (dot) ...[
+          if (icon != null) ...[
+            AppGlyphIcon(icon!, size: 14, color: fg, tintOpacity: 0),
+            const SizedBox(width: 4),
+          ] else if (dot) ...[
             Container(width: 6, height: 6, decoration: BoxDecoration(color: fg, shape: BoxShape.circle)),
             const SizedBox(width: 6),
           ],
-          Text(label, style: AppText.labelSmall.copyWith(color: fg)),
+          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelSmall.copyWith(color: fg))),
         ],
       ),
     );

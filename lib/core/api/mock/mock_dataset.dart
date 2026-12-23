@@ -197,6 +197,8 @@ class MockDataset {
             'avatarUrl': null,
             'invitePending': isPending,
             'googleLinked': false,
+            'notificationsEnabled': true,
+            'notificationLevel': 'everything',
             'inviteExpiresAt': isPending ? soon : null,
             'createdAt': '2026-01-01T09:00:00.000Z',
             'id': 'mock-staff-${i + 2}',
@@ -241,6 +243,7 @@ class MockDataset {
       'allergies': null,
       'medicalNotes': null,
       'healthDeclarationAnswers': null,
+      'blacklist': null,
     };
   }
 
@@ -262,6 +265,7 @@ class MockDataset {
       'allergies': null,
       'medicalNotes': null,
       'healthDeclarationAnswers': null,
+      'blacklist': null,
     };
     return [
       c(1, null, '050-000-0001'),

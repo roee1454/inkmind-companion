@@ -6,9 +6,11 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/customer_bot_models.dart';
 import '../data/settings_models.dart';
+import '../data/template_wording_models.dart';
 import '../logic/bot_journey.dart';
 import '../settings_paths.dart';
 import '../state/settings_state.dart';
+import '../state/template_wordings_state.dart';
 import 'settings_frame.dart';
 
 /// Everything the "בוט לקוחות" pages read: the bot's own settings, the studio policy (payment, cancellation, health form,
@@ -22,6 +24,7 @@ class BotPageData {
     required this.templates,
     required this.catalog,
     required this.faq,
+    this.wordings,
   });
 
   final CustomerBotSettings bot;
@@ -34,6 +37,20 @@ class BotPageData {
   /// Every template the bot sends (the server's one catalog); null with `templates`.
   final List<BotTemplate>? catalog;
   final List<FaqEntry>? faq;
+
+  /// The studio's own wordings of the templates; null while they have not come (or failed): the pages then show the
+  /// originals only.
+  final TemplateWordingsData? wordings;
+
+  /// The Hebrew text customers get for [t] now, filled with sample values; null while it is not approved or unknown.
+  String? sentText(BotTemplate t) {
+    final mine = wordings?.of(t.name);
+    final body = mine?.of(WordingLanguage.he).sentBody;
+    if (mine != null && body != null) return sample.fillWordingOf(mine, WordingLanguage.he, body);
+    final approved = templates == null ? null : t.approvedIn(templates!);
+    // The numbers of a wording follow its own order, which only the wordings know.
+    return approved == null || approved.custom ? null : sample.fillTemplate(t, approved.bodyText);
+  }
 
   BotSample get sample => BotSample(
     bot: bot,
@@ -50,6 +67,7 @@ AsyncValue<BotPageData> watchBotPage(WidgetRef ref) {
   final project = ref.watch(projectPolicyProvider);
   final whatsapp = ref.watch(whatsappProvider).value;
   final faq = ref.watch(faqProvider).value;
+  final wordings = ref.watch(templateWordingsProvider).value;
   for (final v in [bot, policy, project]) {
     if (!v.hasValue && v.hasError) return AsyncError(v.error!, v.stackTrace ?? StackTrace.empty);
   }
@@ -62,6 +80,7 @@ AsyncValue<BotPageData> watchBotPage(WidgetRef ref) {
       templates: whatsapp?.templates,
       catalog: whatsapp?.catalog,
       faq: faq,
+      wordings: wordings,
     ),
   );
 }
@@ -224,12 +243,32 @@ class BotIntro extends StatelessWidget {
   );
 }
 
-/// The state of a template on its row: nothing while unknown, a warning while Meta has not approved it.
-Widget? templateBadge(BotTemplate t, List<WhatsAppTemplate>? templates) {
-  if (templates == null) return null;
-  return t.approvedIn(templates) == null
-      ? const StatusBadge(label: 'לא אושרה', tone: StatusTone.warning, dot: false)
-      : const StatusBadge(label: 'מאושרת', tone: StatusTone.success, dot: false);
+/// The state of a template on its row: where the studio's own wording stands when it has one, otherwise whether the
+/// template is approved (nothing while unknown).
+Widget? templateBadge(BotTemplate t, BotPageData data) => wordingBadge(data.wordings?.of(t.name)) ??
+    (data.templates == null
+        ? null
+        : t.approvedIn(data.templates!) == null
+        ? const StatusBadge(label: 'לא אושרה', tone: StatusTone.warning, dot: false)
+        : const StatusBadge(label: 'מאושרת', tone: StatusTone.success, dot: false));
+
+/// Where the studio's own wording of a template stands, in any language; null for a template without one. One at
+/// Meta comes first (it is what staff wait to hear about), then one Meta turned down, then one that is in use.
+Widget? wordingBadge(WordingTemplate? t) {
+  if (t == null) return null;
+  if (t.languages.any((l) => l.waiting != null)) {
+    return const StatusBadge(label: 'ממתין למטא', tone: StatusTone.info, dot: false);
+  }
+  final turnedDown = t.languages.map((l) => l.turnedDown).nonNulls.firstOrNull;
+  if (turnedDown != null) {
+    return turnedDown.state == WordingState.marketing
+        ? const StatusBadge(label: 'סווג כשיווקי', tone: StatusTone.warning, dot: false)
+        : const StatusBadge(label: 'נוסח נדחה', tone: StatusTone.danger, dot: false);
+  }
+  if (t.languages.any((l) => l.inUse != null)) {
+    return const StatusBadge(label: 'הנוסח שלכם', tone: StatusTone.success, dot: false);
+  }
+  return null;
 }
 
 /// Templates of the whole journey that Meta has not approved yet (null while unknown).

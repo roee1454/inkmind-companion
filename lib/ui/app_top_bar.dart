@@ -407,7 +407,8 @@ class _FilterMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final current = tabs[index];
     return AppMenuPill(
-      label: _text(current),
+      // The button is narrow: it names the chosen filter, and the counts are in the list it opens.
+      label: current.label,
       semanticLabel: 'סינון: ${current.label}',
       entries: [
         for (var i = 0; i < tabs.length; i++) AppMenuEntry(label: _text(tabs[i]), onSelected: () => onChanged(i), icon: i == index ? AppIcons.check : null),

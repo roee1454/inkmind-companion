@@ -5,6 +5,7 @@ import '../../../ui/ui.dart';
 import '../../customers/logic/customer_format.dart' show lostReasonLabel, shekels, stageLabel, stageTone;
 import '../data/project_models.dart';
 import '../logic/project_format.dart';
+import '../../customers/widgets/blacklist_widgets.dart' show CustomerAvatar;
 
 /// One project of the board, as compact as a list row. Three lines, always: the project (and what is owed on it, the one
 /// figure that asks for action, as the only filled shape of the card), who it is for and how far along, and where it stands
@@ -82,7 +83,7 @@ class ProjectCard extends StatelessWidget {
               child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AppAvatar(initials: rowInitials(p.customerName), colorKey: p.customerId, size: AvatarSize.medium),
+            CustomerAvatar(customerId: p.customerId, initials: rowInitials(p.customerName)),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(
@@ -272,7 +273,7 @@ class LeadTile extends StatelessWidget {
     return AppListRow(
       title: name,
       subtitle: [if (lead.name?.trim().isNotEmpty == true) _phone(lead.phone), ?sourceText].join(' · '),
-      leading: AppAvatar(initials: rowInitials(lead.name), colorKey: lead.customerId),
+      leading: CustomerAvatar(customerId: lead.customerId, initials: rowInitials(lead.name)),
       trailing: Text(agoText(lead.updatedAt), style: AppText.caption.copyWith(color: c.textTertiary)),
       showChevron: true,
       onTap: onTap,
@@ -280,26 +281,6 @@ class LeadTile extends StatelessWidget {
   }
 
   String _phone(String p) => customerLabel(null, p);
-}
-
-/// A titled group of rows on a card, hairlines between the rows.
-class InfoCard extends StatelessWidget {
-  const InfoCard({super.key, required this.rows});
-  final List<Widget> rows;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-      decoration: BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
-      child: Column(
-        children: [
-          for (var i = 0; i < rows.length; i++) ...[if (i > 0) Container(height: 1, color: c.borderDefault), rows[i]],
-        ],
-      ),
-    );
-  }
 }
 
 /// A note with an optional action: "waiting for the customer", "this customer has an appointment in another project".

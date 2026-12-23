@@ -10,11 +10,13 @@ import 'package:inkmind_api/src/deserialize.dart';
 import 'package:dio/dio.dart';
 
 import 'package:inkmind_api/src/model/mark_lost_dto.dart';
+import 'package:inkmind_api/src/model/move_project_to_artist_dto.dart';
 import 'package:inkmind_api/src/model/moved_appointment_dto_output.dart';
 import 'package:inkmind_api/src/model/open_project_dto_output.dart';
 import 'package:inkmind_api/src/model/pipeline_dto_output.dart';
 import 'package:inkmind_api/src/model/problem_details_dto.dart';
 import 'package:inkmind_api/src/model/project_details_dto_output.dart';
+import 'package:inkmind_api/src/model/project_moved_to_artist_dto_output.dart';
 import 'package:inkmind_api/src/model/update_project_dto.dart';
 
 class ProjectsApi {
@@ -22,6 +24,103 @@ class ProjectsApi {
   final Dio _dio;
 
   const ProjectsApi(this._dio);
+
+  /// Hand a project to another artist, with its open appointments
+  /// BC-131. The artist manages the project from now on and the bot books its next sessions with them. Unless &#x60;moveAppointments&#x60; is false, its pending and confirmed appointments that are still ahead go with it, all or none. 409 &#x60;artist_not_available&#x60; says why the artist is not free then (send &#x60;allowException&#x60; to move it anyway), &#x60;artist_unchanged&#x60; when it is already theirs, &#x60;staff_inactive&#x60; for a member who left. 403 for an artist moving what is not theirs.
+  ///
+  /// Parameters:
+  /// * [id] 
+  /// * [moveProjectToArtistDto] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future] containing a [Response] with a [ProjectMovedToArtistDtoOutput] as data
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<ProjectMovedToArtistDtoOutput>> projectArtistControllerMove({ 
+    required String id,
+    required MoveProjectToArtistDto moveProjectToArtistDto,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/projects/{id}/artist'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+_bodyData=jsonEncode(moveProjectToArtistDto);
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    ProjectMovedToArtistDtoOutput? _responseData;
+
+    try {
+final rawData = _response.data;
+_responseData = rawData == null ? null : deserialize<ProjectMovedToArtistDtoOutput, ProjectMovedToArtistDtoOutput>(rawData, 'ProjectMovedToArtistDtoOutput', growable: true);
+    } catch (error, stackTrace) {
+      throw DioException(
+        requestOptions: _response.requestOptions,
+        response: _response,
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    return Response<ProjectMovedToArtistDtoOutput>(
+      data: _responseData,
+      headers: _response.headers,
+      isRedirect: _response.isRedirect,
+      requestOptions: _response.requestOptions,
+      redirects: _response.redirects,
+      statusCode: _response.statusCode,
+      statusMessage: _response.statusMessage,
+      extra: _response.extra,
+    );
+  }
 
   /// File an appointment under this project (it must be the customer&#39;s)
   /// 

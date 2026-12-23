@@ -28,7 +28,7 @@ class PermissionsScreen extends ConsumerWidget {
           SettingsGroup(
             title: 'במכשיר הזה',
             margin: EdgeInsets.zero,
-            footer: 'ההרשאות האלה נקבעות לכל מכשיר ודפדפן בנפרד.',
+            footer: 'ההרשאות האלה נקבעות לכל מכשיר ודפדפן בנפרד. מה שבוחרים בניהול התראות חל על כל המכשירים.',
             children: [
               SectionView<NotificationPermission>(
                 value: notifications,

@@ -24,10 +24,14 @@ class AppListRow extends StatelessWidget {
     this.selected = false,
     this.dense = false,
     this.subtitleMaxLines = 1,
+    this.titleTrailing,
   });
 
   final String title;
   final String? subtitle;
+
+  /// A small mark right after the title (a badge); the title gives way to it when the row is narrow.
+  final Widget? titleTrailing;
 
   /// Lines the subtitle may take before it is cut; 2 for a row whose subtitle explains why it matters.
   final int subtitleMaxLines;
@@ -76,15 +80,22 @@ class AppListRow extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
-                              title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.labelLarge.copyWith(
-                                color: c.textPrimary,
-                                height: 1.375,
-                                fontWeight: unread ? FontWeight.w700 : null,
-                              ),
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppText.labelLarge.copyWith(
+                                      color: c.textPrimary,
+                                      height: 1.375,
+                                      fontWeight: unread ? FontWeight.w700 : null,
+                                    ),
+                                  ),
+                                ),
+                                if (titleTrailing != null) ...[const SizedBox(width: Space.sm), titleTrailing!],
+                              ],
                             ),
                             if (subtitle != null)
                               Text(
@@ -167,6 +178,26 @@ class KeyValueRow extends StatelessWidget {
                   Text(value!, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A titled group of rows on a card, hairlines between the rows.
+class InfoCard extends StatelessWidget {
+  const InfoCard({super.key, required this.rows});
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+      decoration: BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[if (i > 0) Container(height: 1, color: c.borderDefault), rows[i]],
         ],
       ),
     );

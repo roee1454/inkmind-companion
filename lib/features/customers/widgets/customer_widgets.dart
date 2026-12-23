@@ -1,9 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/platform/url_opener.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/customer_models.dart';
 import '../logic/customer_format.dart';
+import 'blacklist_widgets.dart';
+import 'health_answers.dart';
 
 /// Status badge for a customer's lifecycle.
 class LifecycleBadge extends StatelessWidget {
@@ -15,6 +19,7 @@ class LifecycleBadge extends StatelessWidget {
 }
 
 /// One row of the customers list: avatar, name (+VIP star), phone and source, lifecycle badge and health status.
+/// A blacklisted customer has the inked avatar and the "מושחר" badge in place of the lifecycle.
 class CustomerRow extends StatelessWidget {
   const CustomerRow({super.key, required this.customer, required this.onTap, this.selected = false});
   final Customer customer;
@@ -33,6 +38,8 @@ class CustomerRow extends StatelessWidget {
       color: customer.healthSigned ? c.textSuccess : c.textTertiary,
     );
     final healthText = customer.healthSigned ? 'הצהרה חתומה' : 'אין הצהרה';
+    final mark = customer.blacklist;
+    final status = mark == null ? LifecycleBadge(customer.lifecycle) : const BlacklistBadge();
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.none,
@@ -46,7 +53,7 @@ class CustomerRow extends StatelessWidget {
         ),
         child: Row(
           children: [
-            AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.id),
+            AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.id, blackened: mark != null),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(
@@ -93,13 +100,13 @@ class CustomerRow extends StatelessWidget {
             if (wide) ...[
               Tooltip(message: healthText, excludeFromSemantics: true, child: Semantics(label: healthText, child: health)),
               const SizedBox(width: Space.sm),
-              LifecycleBadge(customer.lifecycle),
+              status,
             ] else
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  LifecycleBadge(customer.lifecycle),
+                  status,
                   const SizedBox(height: 6),
                   Row(
                     mainAxisSize: MainAxisSize.min,
@@ -138,6 +145,7 @@ class CustomerProfileHeader extends StatelessWidget {
       style: (inline ? AppText.titleSmall : AppText.titleMedium).copyWith(color: c.textPrimary),
     );
     final badges = [
+      if (customer.blacklisted) const BlacklistBadge(),
       LifecycleBadge(customer.lifecycle),
       if (customer.isVip) const StatusBadge(label: 'VIP', tone: StatusTone.warning, dot: false),
     ];
@@ -146,7 +154,7 @@ class CustomerProfileHeader extends StatelessWidget {
     if (inline) {
       return Row(
         children: [
-          AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.id, size: AvatarSize.large),
+          AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.id, size: AvatarSize.large, blackened: customer.blacklisted),
           const SizedBox(width: Space.md),
           Expanded(
             child: Column(
@@ -169,7 +177,7 @@ class CustomerProfileHeader extends StatelessWidget {
     }
     return Column(
       children: [
-        AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.id, size: AvatarSize.large),
+        AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.id, size: AvatarSize.large, blackened: customer.blacklisted),
         const SizedBox(height: Space.md),
         name,
         const SizedBox(height: Space.sm),
@@ -295,7 +303,8 @@ class HealthCard extends StatelessWidget {
   }
 }
 
-/// The full health declaration, in a bottom sheet.
+/// The full health declaration: its state, what the customer must be careful with, every question with its answer and
+/// the form itself.
 Future<void> showHealthDeclarationSheet(BuildContext context, Customer customer) {
   final c = context.colors;
   Widget line(String k, String? v) => Padding(
@@ -309,16 +318,19 @@ Future<void> showHealthDeclarationSheet(BuildContext context, Customer customer)
       ],
     ),
   );
+  final (label, tone) = healthState(customer);
+  final form = Uri.tryParse(customer.healthUrl ?? '');
   return showAppSheet<void>(
     context,
     title: 'הצהרת בריאות',
+    subtitle: customer.displayName,
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
           children: [
-            const StatusBadge(label: 'חתומה', tone: StatusTone.success),
+            StatusBadge(label: label, tone: tone),
             const Spacer(),
             if (customer.healthDate != null) Text(dateText(customer.healthDate!), style: AppText.caption.copyWith(color: c.textTertiary)),
           ],
@@ -326,6 +338,21 @@ Future<void> showHealthDeclarationSheet(BuildContext context, Customer customer)
         const SizedBox(height: Space.sm),
         line('אלרגיות', customer.allergies),
         line('הערות רפואיות', customer.medicalNotes),
+        if (customer.healthAnswers.isNotEmpty) ...[
+          const SizedBox(height: Space.sm),
+          HealthAnswersList(answers: customer.healthAnswers),
+        ],
+        if (form != null && form.isScheme('https')) ...[
+          const SizedBox(height: Space.md),
+          Consumer(
+            builder: (_, ref, _) => AppButton(
+              label: 'הטופס שהלקוח מילא',
+              icon: AppIcons.link,
+              style: AppButtonStyle.tertiary,
+              onPressed: () => ref.read(urlOpenerProvider).open(form),
+            ),
+          ),
+        ],
       ],
     ),
   );
