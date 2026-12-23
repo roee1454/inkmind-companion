@@ -27,9 +27,13 @@ class WaitlistDtoOutputEntriesInner {
 
     required  this.customerPhone,
 
+    required  this.conversationId,
+
     required  this.status,
 
     required  this.place,
+
+    required  this.artistId,
 
     required  this.artistName,
 
@@ -37,7 +41,13 @@ class WaitlistDtoOutputEntriesInner {
 
     required  this.window,
 
+    required  this.currentAppointmentId,
+
     required  this.currentAppointmentStart,
+
+    required  this.projectId,
+
+    required  this.projectTitle,
 
     required  this.offeredStart,
 
@@ -94,6 +104,18 @@ class WaitlistDtoOutputEntriesInner {
 
   @JsonKey(
     
+    name: r'conversationId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? conversationId;
+
+
+
+  @JsonKey(
+    
     name: r'status',
     required: true,
     includeIfNull: false,
@@ -116,6 +138,18 @@ class WaitlistDtoOutputEntriesInner {
 
 
   final int place;
+
+
+
+  @JsonKey(
+    
+    name: r'artistId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? artistId;
 
 
 
@@ -157,6 +191,18 @@ class WaitlistDtoOutputEntriesInner {
 
   @JsonKey(
     
+    name: r'currentAppointmentId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? currentAppointmentId;
+
+
+
+  @JsonKey(
+    
     name: r'currentAppointmentStart',
     required: true,
     includeIfNull: true,
@@ -164,6 +210,30 @@ class WaitlistDtoOutputEntriesInner {
 
 
   final DateTime? currentAppointmentStart;
+
+
+
+  @JsonKey(
+    
+    name: r'projectId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? projectId;
+
+
+
+  @JsonKey(
+    
+    name: r'projectTitle',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? projectTitle;
 
 
 
@@ -199,12 +269,17 @@ class WaitlistDtoOutputEntriesInner {
       other.customerId == customerId &&
       other.customerName == customerName &&
       other.customerPhone == customerPhone &&
+      other.conversationId == conversationId &&
       other.status == status &&
       other.place == place &&
+      other.artistId == artistId &&
       other.artistName == artistName &&
       other.wantedStart == wantedStart &&
       other.window == window &&
+      other.currentAppointmentId == currentAppointmentId &&
       other.currentAppointmentStart == currentAppointmentStart &&
+      other.projectId == projectId &&
+      other.projectTitle == projectTitle &&
       other.offeredStart == offeredStart &&
       other.joinedAt == joinedAt;
 
@@ -214,12 +289,17 @@ class WaitlistDtoOutputEntriesInner {
         customerId.hashCode +
         (customerName == null ? 0 : customerName.hashCode) +
         (customerPhone == null ? 0 : customerPhone.hashCode) +
+        (conversationId == null ? 0 : conversationId.hashCode) +
         status.hashCode +
         place.hashCode +
+        (artistId == null ? 0 : artistId.hashCode) +
         (artistName == null ? 0 : artistName.hashCode) +
         (wantedStart == null ? 0 : wantedStart.hashCode) +
         (window == null ? 0 : window.hashCode) +
+        (currentAppointmentId == null ? 0 : currentAppointmentId.hashCode) +
         (currentAppointmentStart == null ? 0 : currentAppointmentStart.hashCode) +
+        (projectId == null ? 0 : projectId.hashCode) +
+        (projectTitle == null ? 0 : projectTitle.hashCode) +
         (offeredStart == null ? 0 : offeredStart.hashCode) +
         joinedAt.hashCode;
 
