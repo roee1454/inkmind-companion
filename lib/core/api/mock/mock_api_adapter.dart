@@ -12,6 +12,7 @@ import 'notifications_mock.dart';
 import 'projects_mock.dart';
 import 'mock_presets.dart';
 import 'setup_mock.dart';
+import 'wordings_mock.dart';
 
 /// Offline mode: answers the app's HTTP calls from JSON files in `assets/mock/` instead of reaching the server.
 ///
@@ -59,6 +60,7 @@ class MockApiAdapter implements HttpClientAdapter {
   late final _projectsMock = ProjectsMock(_fresh);
   late final _notificationsMock = NotificationsMock(_fresh);
   late final _costsMock = CostsMock(_fresh);
+  late final _wordingsMock = WordingsMock(_fresh);
   late final _analyticsMock = AnalyticsMock(_fresh);
   late final _setupMock = SetupMock(preset.setup);
 
@@ -114,6 +116,10 @@ class MockApiAdapter implements HttpClientAdapter {
   }
 
   Map<String, dynamic>? get _owner => _ownerId == null ? null : _staff[_ownerId];
+
+  /// Who the mock signs in: the preset's default role when it names one, else the owner.
+  Map<String, dynamic>? get _member =>
+      (preset.defaultRole == null ? null : _staff.values.where((e) => e['role'] == preset.defaultRole && e['active'] == true).firstOrNull) ?? _owner;
 
   /// The setup steps that depend on the team, as the server works them out for the signed-in owner.
   Map<String, bool> _setupFacts() {
@@ -182,7 +188,8 @@ class MockApiAdapter implements HttpClientAdapter {
       }
       return _problem(await _error('not_implemented', {'method': method, 'path': path}));
     } on _Problem catch (p) {
-      return _problem(await _error(p.file));
+      final body = await _error(p.file);
+      return _problem(p.detail == null ? body : {...body, 'detail': p.detail});
     }
   }
 
@@ -237,6 +244,13 @@ class MockApiAdapter implements HttpClientAdapter {
         throw _Problem(p.file);
       }
     }
+    if (name.startsWith('wordings.')) {
+      try {
+        return await _wordingsMock.handle(name, b, params, configured: _setupMock.whatsappConfigured, member: _member);
+      } on WordingsMockProblem catch (p) {
+        throw _Problem(p.file, p.detail);
+      }
+    }
     final chatId = params['id'];
     if (name.startsWith('chats.') && chatId != null) {
       await _loadChats();
@@ -260,8 +274,7 @@ class MockApiAdapter implements HttpClientAdapter {
           _cookieSession = true;
           return _session(owner);
         }
-        final asRole = preset.defaultRole == null ? null : _staff.values.where((e) => e['role'] == preset.defaultRole && e['active'] == true).firstOrNull;
-        final member = asRole ?? _owner;
+        final member = _member;
         if (member == null) throw _Problem('google_handoff_invalid');
         _cookieSession = true;
         return _session(member);
@@ -705,6 +718,9 @@ class _Route {
 }
 
 class _Problem implements Exception {
-  _Problem(this.file);
+  _Problem(this.file, [this.detail]);
   final String file;
+
+  /// Replaces the file's `detail`, where the answer has words of its own.
+  final String? detail;
 }
