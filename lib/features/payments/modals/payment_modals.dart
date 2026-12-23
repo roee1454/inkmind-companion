@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
-import '../../../core/routing/route_guard.dart';
+import '../../../core/routing/app_links.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../chats/modals/sheet_frame.dart';
@@ -125,10 +124,7 @@ class _DepositSheetState extends ConsumerState<DepositSheet> {
               expand: true,
               onPressed: _saving
                   ? null
-                  : () {
-                      Navigator.of(context).pop();
-                      context.push('${Paths.chats}/${d.chatId}');
-                    },
+                  : () => AppLinks.chat(context, d.chatId!, leaveSheet: true),
             ),
           ],
         ],

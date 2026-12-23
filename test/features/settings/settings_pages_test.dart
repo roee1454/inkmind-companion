@@ -270,6 +270,43 @@ void main() {
       expect(find.text('עריכת יום סגירה'), findsOneWidget);
     });
 
+    testWidgets('on a computer a long list of days is in pages that fit the window, and every page names its table', (tester) async {
+      String month(int i) => '$i'.padLeft(2, '0');
+      await pumpSettings(
+        tester,
+        FakeSettingsRepository(
+          closures: [
+            for (var i = 1; i <= 12; i++) Closure(id: 'u$i', date: '2099-${month(i)}-05', reason: 'חופשה $i', isRecurring: false, fromHolidays: false),
+            for (var i = 1; i <= 9; i++) Closure(id: 'p$i', date: '2001-${month(i)}-05', reason: 'אירוע $i', isRecurring: false, fromHolidays: false),
+          ],
+        ),
+        at: '/closures',
+        size: const Size(1440, 700),
+      );
+      final day = RegExp(r'^(חופשה|אירוע) \d+$');
+      final seen = <String>[];
+      for (var page = 0; ; page++) {
+        expectPageFits(tester);
+        expect(pagerOf(tester).page, page);
+        final onPage = [
+          for (final e in find.byType(Text).hitTestable().evaluate())
+            if (day.hasMatch((e.widget as Text).data ?? '')) (e.widget as Text).data!,
+        ];
+        expect(onPage, isNotEmpty);
+        // The name of a table is over its lines on every page they are on, with how many it has in all.
+        expect(find.text('קרובים · 12').hitTestable(), onPage.any((d) => d.startsWith('חופשה')) ? findsOneWidget : findsNothing);
+        expect(find.text('בעבר · 9').hitTestable(), onPage.any((d) => d.startsWith('אירוע')) ? findsOneWidget : findsNothing);
+        seen.addAll(onPage);
+        if (page == pagerOf(tester).pages - 1) break;
+        await nextPage(tester);
+        await settleSettings(tester);
+      }
+      expect(seen, hasLength(21), reason: 'no day is on two pages');
+      expect(seen.toSet(), hasLength(21), reason: 'and none is skipped');
+      // A table that is not as high as its lines were counted reports it in a debug build.
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('lists upcoming and past, and an empty list invites to add', (
       tester,
     ) async {
@@ -479,6 +516,23 @@ void main() {
   });
 
   group('FAQ', () {
+    testWidgets('on a computer a long list of questions is in pages that fit the window; a phone scrolls', (tester) async {
+      FakeSettingsRepository many() => FakeSettingsRepository(faq: [for (var i = 1; i <= 25; i++) FaqEntry(id: 'f$i', question: 'שאלה מספר $i', answer: 'תשובה $i')]);
+      await pumpSettings(tester, many(), at: SettingsPaths.botFaq, size: const Size(1440, 700));
+      expectPageFits(tester);
+      expect(find.text('שאלה מספר 1').hitTestable(), findsOneWidget);
+      await nextPage(tester);
+      await settleSettings(tester);
+      expectPageFits(tester);
+      expect(find.text('שאלה מספר 1').hitTestable(), findsNothing);
+      expect(pagerOf(tester).page, 1);
+      expect(tester.takeException(), isNull);
+
+      await pumpSettings(tester, many(), at: SettingsPaths.botFaq);
+      expect(find.byType(PagedList), findsNothing);
+      expect(find.byType(AppPager), findsNothing);
+    });
+
     testWidgets('lists the questions; an empty list invites to add', (
       tester,
     ) async {

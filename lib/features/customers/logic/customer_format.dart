@@ -32,6 +32,14 @@ StatusTone lifecycleTone(Lifecycle l) => switch (l) {
   Lifecycle.dormant => StatusTone.warning,
 };
 
+/// Where the health declaration stands. Answers without a signature are a form staff still have to approve: something in
+/// it needs a look.
+(String, StatusTone) healthState(Customer c) => c.healthSigned
+    ? ('חתומה', StatusTone.success)
+    : c.healthAnswers.isNotEmpty
+    ? ('מחכה לאישור הצוות', StatusTone.warning)
+    : ('לא נחתמה', StatusTone.neutral);
+
 /// What each lifecycle means, for the empty state of a filter.
 String lifecycleEmptyTitle(Lifecycle l) => switch (l) {
   Lifecycle.lead => 'אין לידים',

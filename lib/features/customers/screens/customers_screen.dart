@@ -6,6 +6,9 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/routing/app_links.dart';
+import '../../../core/routing/list_offset.dart';
+import '../../../core/routing/route_guard.dart' show Paths;
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/customer_models.dart';
@@ -18,18 +21,47 @@ import 'customer_card.dart';
 /// The customers page: search, filter chips and the list, with loading, empty, error and offline states.
 /// From 1024 px wide the customer's card opens beside the list instead of on a page of its own.
 class CustomersScreen extends ConsumerStatefulWidget {
-  const CustomersScreen({super.key});
+  const CustomersScreen({super.key, this.selectedId});
+
+  /// The customer the address names (`/customers/<id>`), open beside the list on a computer. Without one the page shows
+  /// the customer opened last, or the first in the list.
+  final String? selectedId;
   @override
   ConsumerState<CustomersScreen> createState() => _CustomersScreenState();
 }
 
 class _CustomersScreenState extends ConsumerState<CustomersScreen> {
-  final _search = TextEditingController();
+  // The other copy of the page starts with the search already typed.
+  late final _search = TextEditingController(text: ref.read(customerQueryProvider));
+  late final _offset = ref.read(listOffsetProvider(Paths.customers));
+  late final ScrollController _scroll = ScrollController(initialScrollOffset: _offset.value)..addListener(() => _offset.value = _scroll.offset);
   Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    _remember();
+  }
+
+  @override
+  void didUpdateWidget(CustomersScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.selectedId != old.selectedId) _remember();
+  }
+
+  /// The customer of the address is also the one the bare page (`/customers`) shows when it is opened next.
+  void _remember() {
+    final id = widget.selectedId;
+    if (id == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(selectedCustomerProvider.notifier).set(id);
+    });
+  }
 
   @override
   void dispose() {
     _debounce?.cancel();
+    _scroll.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -61,10 +93,13 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   }
 
   void _open(String id) {
+    final router = GoRouter.maybeOf(context);
     if (_wide) {
       ref.read(selectedCustomerProvider.notifier).set(id);
+      // The address follows the customer shown, so a reload, a copied link and the browser's back all find them.
+      router?.go(AppLinks.customerPath(id));
     } else {
-      context.push('/customers/$id');
+      router?.push(AppLinks.customerPath(id));
     }
   }
 
@@ -76,9 +111,9 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final selected = ref.watch(selectedCustomerProvider);
+    final selected = widget.selectedId ?? ref.watch(selectedCustomerProvider);
     _autoPick(selected, ref.watch(visibleCustomersProvider)?.firstOrNull?.id);
-    final pane = _ListPane(search: _search, onSearch: _onSearch, onClearSearch: _clearSearch, onOpen: _open, onAdd: _add, selectedId: _wide ? selected : null);
+    final pane = _ListPane(search: _search, scroll: _scroll, onSearch: _onSearch, onClearSearch: _clearSearch, onOpen: _open, onAdd: _add, selectedId: _wide ? selected : null);
     return Scaffold(
       backgroundColor: c.bgCanvas,
       body: _wide
@@ -99,6 +134,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
 class _ListPane extends ConsumerWidget {
   const _ListPane({
     required this.search,
+    required this.scroll,
     required this.onSearch,
     required this.onClearSearch,
     required this.onOpen,
@@ -107,6 +143,7 @@ class _ListPane extends ConsumerWidget {
   });
 
   final TextEditingController search;
+  final ScrollController scroll;
   final ValueChanged<String> onSearch;
   final VoidCallback onClearSearch;
   final ValueChanged<String> onOpen;
@@ -173,30 +210,45 @@ class _ListPane extends ConsumerWidget {
       }
     } else {
       final more = state?.hasMore ?? false;
-      body = AppRefresh(
-        onRefresh: ref.read(customerListProvider.notifier).refresh,
-        child: ListView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: visible.length + (more ? 1 : 0),
-          itemBuilder: (_, i) {
-            if (i == visible.length) {
-              return LoadMoreFooter(failed: state!.moreFailed, onLoad: ref.read(customerListProvider.notifier).loadMore);
-            }
-            final customer = visible[i];
-            final chatId = customer.chatId;
-            // A right click on a computer: the row's main actions without opening the card first.
-            return AppContextMenu(
-              entries: [
-                AppMenuEntry(label: 'פתיחת הכרטיס', icon: AppIcons.user, onSelected: () => onOpen(customer.id)),
-                if (chatId != null) AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => context.go('/chats/$chatId')),
-                AppMenuEntry(label: 'עריכה', icon: AppIcons.edit, onSelected: () => showCustomerFormSheet(context, customer: customer)),
-                AppMenuEntry(label: 'העתקת הטלפון', icon: AppIcons.copy, onSelected: () => copyText(context, phoneDisplay(customer.phone), done: 'הטלפון הועתק')),
-              ],
-              child: CustomerRow(customer: customer, selected: customer.id == selectedId, onTap: () => onOpen(customer.id)),
+      final loadMore = ref.read(customerListProvider.notifier).loadMore;
+      Widget row(int i) {
+        final customer = visible[i];
+        final chatId = customer.chatId;
+        // A right click on a computer: the row's main actions without opening the card first.
+        return AppContextMenu(
+          entries: [
+            AppMenuEntry(label: 'פתיחת הכרטיס', icon: AppIcons.user, onSelected: () => onOpen(customer.id)),
+            if (chatId != null) AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => AppLinks.chat(context, chatId)),
+            AppMenuEntry(label: 'עריכה', icon: AppIcons.edit, onSelected: () => showCustomerFormSheet(context, customer: customer)),
+            AppMenuEntry(label: 'העתקת הטלפון', icon: AppIcons.copy, onSelected: () => copyText(context, phoneDisplay(customer.phone), done: 'הטלפון הועתק')),
+          ],
+          child: CustomerRow(customer: customer, selected: customer.id == selectedId, onTap: () => onOpen(customer.id)),
+        );
+      }
+
+      body = AppMotion.isWide(context)
+          // On a computer the list is cut into pages that fit the window; the next rows are asked for as a page reaches
+          // the last loaded one.
+          ? PagedList(
+              count: visible.length,
+              extent: 60,
+              keyOf: (i) => visible[i].id,
+              resetKey: (query, sort, filter),
+              position: ref.read(listOffsetProvider(Paths.customers)).page,
+              // The filter is applied here to what was loaded, so a load can add no row: the footer is rebuilt (and asks
+              // again) for every batch that arrives.
+              more: more ? LoadMoreFooter(key: ValueKey(state!.items.length), failed: state.moreFailed, onLoad: loadMore) : null,
+              itemBuilder: (_, i) => row(i),
+            )
+          : AppRefresh(
+              onRefresh: ref.read(customerListProvider.notifier).refresh,
+              child: ListView.builder(
+                controller: scroll,
+                physics: const AlwaysScrollableScrollPhysics(),
+                itemCount: visible.length + (more ? 1 : 0),
+                itemBuilder: (_, i) => i == visible.length ? LoadMoreFooter(failed: state!.moreFailed, onLoad: loadMore) : row(i),
+              ),
             );
-          },
-        ),
-      );
     }
 
     return Column(

@@ -1,3 +1,7 @@
+import '../../customers/data/health_answer.dart';
+
+export '../../customers/data/health_answer.dart';
+
 /// What a decision card is waiting for. Matches the server's `kind`.
 enum BotCardKind {
   estimate('estimate'),
@@ -67,15 +71,6 @@ class CardImage {
   final String url;
   final String downloadUrl;
   final String name;
-}
-
-/// One question of a health form with the customer's answer; `alert` marks an answer staff should look at.
-class HealthAnswer {
-  const HealthAnswer({required this.question, required this.answer, required this.alert});
-
-  final String question;
-  final String answer;
-  final bool alert;
 }
 
 /// One thing the new bot engine waits for staff to decide. A card is not stored on the server: it is a request, a
