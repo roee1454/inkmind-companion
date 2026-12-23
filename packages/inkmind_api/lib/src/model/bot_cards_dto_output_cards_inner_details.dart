@@ -24,6 +24,8 @@ class BotCardsDtoOutputCardsInnerDetails {
 
      this.size,
 
+     this.style,
+
     required  this.references,
 
      this.bigPiece,
@@ -31,8 +33,6 @@ class BotCardsDtoOutputCardsInnerDetails {
     required  this.followUpAsked,
 
      this.slotText,
-
-     this.slotSaidAt,
 
      this.insistEstimate,
 
@@ -72,6 +72,19 @@ class BotCardsDtoOutputCardsInnerDetails {
 
 
   final Object? size;
+
+
+
+  @JsonKey(
+    
+    name: r'style',
+    required: false,
+    includeIfNull: false,
+  unknownEnumValue: BotCardsDtoOutputCardsInnerDetailsStyleEnum.unknownDefaultOpenApi,
+  )
+
+
+  final BotCardsDtoOutputCardsInnerDetailsStyleEnum? style;
 
 
 
@@ -125,18 +138,6 @@ class BotCardsDtoOutputCardsInnerDetails {
 
   @JsonKey(
     
-    name: r'slotSaidAt',
-    required: false,
-    includeIfNull: false,
-  )
-
-
-  final DateTime? slotSaidAt;
-
-
-
-  @JsonKey(
-    
     name: r'insistEstimate',
     required: false,
     includeIfNull: false,
@@ -166,11 +167,11 @@ class BotCardsDtoOutputCardsInnerDetails {
       other.description == description &&
       other.placement == placement &&
       other.size == size &&
+      other.style == style &&
       other.references == references &&
       other.bigPiece == bigPiece &&
       other.followUpAsked == followUpAsked &&
       other.slotText == slotText &&
-      other.slotSaidAt == slotSaidAt &&
       other.insistEstimate == insistEstimate &&
       other.declinedArtists == declinedArtists;
 
@@ -179,11 +180,11 @@ class BotCardsDtoOutputCardsInnerDetails {
         description.hashCode +
         placement.hashCode +
         (size == null ? 0 : size.hashCode) +
+        style.hashCode +
         references.hashCode +
         bigPiece.hashCode +
         followUpAsked.hashCode +
         slotText.hashCode +
-        slotSaidAt.hashCode +
         insistEstimate.hashCode +
         declinedArtists.hashCode;
 
@@ -197,4 +198,38 @@ class BotCardsDtoOutputCardsInnerDetails {
   }
 
 }
+
+
+enum BotCardsDtoOutputCardsInnerDetailsStyleEnum {
+@JsonValue(r'fine_line')
+fineLine(r'fine_line'),
+@JsonValue(r'lettering')
+lettering(r'lettering'),
+@JsonValue(r'realism')
+realism(r'realism'),
+@JsonValue(r'traditional')
+traditional(r'traditional'),
+@JsonValue(r'blackwork')
+blackwork(r'blackwork'),
+@JsonValue(r'geometric')
+geometric(r'geometric'),
+@JsonValue(r'watercolor')
+watercolor(r'watercolor'),
+@JsonValue(r'anime')
+anime(r'anime'),
+@JsonValue(r'japanese')
+japanese(r'japanese'),
+@JsonValue(r'other')
+other(r'other'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const BotCardsDtoOutputCardsInnerDetailsStyleEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
 

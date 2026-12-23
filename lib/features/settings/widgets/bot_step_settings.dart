@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
@@ -8,9 +7,7 @@ import '../data/settings_models.dart';
 import '../logic/bot_journey.dart';
 import '../logic/customer_bot_format.dart';
 import '../logic/settings_format.dart';
-import '../settings_paths.dart';
 import '../sheets/bot_sheets.dart';
-import '../sheets/faq_sheet.dart';
 import '../state/settings_state.dart';
 import 'bot_widgets.dart';
 import 'settings_frame.dart';
@@ -152,7 +149,6 @@ class BotStepSettings {
 
   List<Widget> _inquiry() {
     final b = data.bot;
-    final faq = data.faq;
     return [
       SettingsGroup(
         title: 'כשהלקוח משתתק',
@@ -175,24 +171,6 @@ class BotStepSettings {
             choices: abandonChoices.where((h) => h > b.requestNudgeHours).toList(),
             labelOf: botHours,
             onSaved: (v) => _bot({'requestAbandonHours': v}),
-          ),
-        ],
-      ),
-      SettingsGroup(
-        title: faq == null ? 'שאלות נפוצות' : 'שאלות נפוצות · ${faq.length}',
-        footer: 'הבוט עונה מתוך השאלות האלה ופרטי הסטודיו. מה שהוא לא יודע עובר לצוות.',
-        children: [
-          for (final f in (faq ?? const <FaqEntry>[]).take(3))
-            SettingsNavRow(
-              icon: AppIcons.helpCircle,
-              title: f.question,
-              subtitle: f.answer,
-              onTap: () => showFaqSheet(context, entry: f, canEdit: canEdit),
-            ),
-          SettingsNavRow(
-            icon: AppIcons.plus,
-            title: faq == null || faq.length <= 3 ? 'ניהול השאלות' : 'כל השאלות',
-            onTap: () => context.push(SettingsPaths.botFaq),
           ),
         ],
       ),

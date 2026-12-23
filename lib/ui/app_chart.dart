@@ -135,8 +135,8 @@ class _DailyBarsChartState extends State<DailyBarsChart> {
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       if (widget.series.length > 1)
-        for (final s in widget.series) _Key(color: s.color, label: s.label),
-      if (widget.budgetLabel != null) _Key(color: c.textSecondary, label: widget.budgetLabel!, dashed: true),
+        for (final s in widget.series) ChartKey(color: s.color, label: s.label),
+      if (widget.budgetLabel != null) ChartKey(color: c.textSecondary, label: widget.budgetLabel!, dashed: true),
     ],
   );
 
@@ -154,14 +154,15 @@ class _DailyBarsChartState extends State<DailyBarsChart> {
         ),
         if (widget.series.length > 1)
           for (var i = 0; i < widget.series.length; i++)
-            _Key(color: widget.series[i].color, label: '${widget.series[i].label} ${widget.formatValue(values[i])}'),
+            ChartKey(color: widget.series[i].color, label: '${widget.series[i].label} ${widget.formatValue(values[i])}'),
       ],
     );
   }
 }
 
-class _Key extends StatelessWidget {
-  const _Key({required this.color, required this.label, this.dashed = false});
+/// One entry of a chart's legend: a swatch in the series colour and its name. [dashed] is the key of a line.
+class ChartKey extends StatelessWidget {
+  const ChartKey({super.key, required this.color, required this.label, this.dashed = false});
 
   final Color color;
   final String label;
