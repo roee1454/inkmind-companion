@@ -254,5 +254,12 @@ final fetchedAppointmentProvider = FutureProvider.autoDispose.family<Appointment
   retry: (_, _) => null,
 );
 
+/// One appointment by id wherever it is: as the calendar loaded it, else fetched. The sheets of an appointment read this,
+/// so they open from a project, a customer or a link for an appointment of any month.
+final anyAppointmentProvider = Provider.autoDispose.family<AsyncValue<Appointment>, String>((ref, id) {
+  final loaded = ref.watch(appointmentProvider(id));
+  return loaded != null ? AsyncData(loaded) : ref.watch(fetchedAppointmentProvider(id));
+});
+
 /// Customers for the booking sheet's picker.
 final calendarCustomersProvider = FutureProvider.family<List<CalCustomer>, String>((ref, q) => ref.read(calendarRepositoryProvider).customers(query: q.trim().isEmpty ? null : q.trim()));

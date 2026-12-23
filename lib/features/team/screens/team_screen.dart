@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/routing/back_navigation.dart' show moreBack;
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/routing/app_links.dart';
 import '../../../core/routing/route_guard.dart' show Paths;
 import '../../onboarding/widgets/setup_card.dart' show SetupPageContext;
 import '../../../theme/app_theme.dart';
@@ -18,7 +20,10 @@ import 'member_pane.dart';
 /// Tapping a member opens their details (a sheet on a phone, beside the list on a computer); admins can invite from the
 /// header.
 class TeamScreen extends ConsumerStatefulWidget {
-  const TeamScreen({super.key});
+  const TeamScreen({super.key, this.memberId});
+
+  /// The member the address names (`/team?member=<id>`): shown beside the list on a computer, in a sheet on a phone.
+  final String? memberId;
 
   @override
   ConsumerState<TeamScreen> createState() => _TeamScreenState();
@@ -29,13 +34,39 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
 
   /// The member open beside the list on a computer. The first one in the list opens by itself, so the page never starts
   /// half empty; a member who leaves the list (filtered out, deleted) hands over to the first one still in it.
-  String? _selected;
+  late String? _selected = widget.memberId;
 
   bool get _wide => MediaQuery.sizeOf(context).width >= Breakpoints.desktop;
+
+  @override
+  void initState() {
+    super.initState();
+    _followAddress();
+  }
+
+  @override
+  void didUpdateWidget(TeamScreen old) {
+    super.didUpdateWidget(old);
+    if (widget.memberId != old.memberId) {
+      _selected = widget.memberId ?? _selected;
+      _followAddress();
+    }
+  }
+
+  /// A phone has no place beside the list, so the member of the address opens the way a tap on their row would.
+  void _followAddress() {
+    final id = widget.memberId;
+    if (id == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_wide) showMemberSheet(context, id);
+    });
+  }
 
   void _open(String id) {
     if (_wide) {
       setState(() => _selected = id);
+      // The address follows the member shown, so a reload, a copied link and the browser's back all find them.
+      GoRouter.maybeOf(context)?.go(AppLinks.memberPath(id));
     } else {
       showMemberSheet(context, id);
     }

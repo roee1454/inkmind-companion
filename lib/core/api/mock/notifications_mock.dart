@@ -10,11 +10,13 @@ class NotificationsMock {
   final Future<Object?> Function(String relative) _fresh;
 
   final List<Map<String, dynamic>> _items = [];
-  var _loaded = false;
+  Future<void>? _loading;
 
-  Future<void> _load() async {
-    if (_loaded) return;
-    _loaded = true;
+  /// One load, which every call waits for: a request that arrives while the seed is still being read must not find the
+  /// store half empty.
+  Future<void> _load() => _loading ??= _read();
+
+  Future<void> _read() async {
     final seed =
         ((await _fresh('notifications/list.json')
                     as Map<String, dynamic>)['items']

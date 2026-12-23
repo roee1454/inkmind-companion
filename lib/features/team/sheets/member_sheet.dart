@@ -123,6 +123,9 @@ class _MemberSheetState extends ConsumerState<MemberSheet> with MemberActions<Me
     final member = ref.watch(memberProvider(widget.memberId));
     final viewer = ref.watch(teamViewerProvider);
     if (member == null) {
+      // Opened by a link from another page, the team may still be on its way from the server.
+      final team = ref.watch(teamListProvider);
+      if (team.isLoading && team.value == null) return const TeamSheetFrame(title: 'פרטי איש צוות', body: AppSkeleton.block(height: 160));
       // Deleted from here or by someone else: nothing left to show.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && Navigator.of(context).canPop()) Navigator.of(context).pop();

@@ -16,6 +16,7 @@ export 'app_flows.dart';
 export 'app_google_button.dart';
 export 'app_icons.dart';
 export 'app_layouts.dart';
+export 'app_link.dart';
 export 'app_list.dart';
 export 'app_media.dart';
 export 'app_glyph.dart';

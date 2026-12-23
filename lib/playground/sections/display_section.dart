@@ -82,6 +82,28 @@ class DisplaySection extends StatelessWidget {
           ),
         ),
         PlayDemo(
+          label: 'קישור פנימי בתוך טקסט',
+          child: PlayWrap(
+            children: [
+              AppLinkText('דנה לוי', icon: AppIcons.user, onTap: () {}),
+              AppLinkText('קעקוע שרוול · זרוע ימין', onTap: () {}),
+              const AppLinkText('רשומה שנמחקה', onTap: null),
+            ],
+          ),
+        ),
+        PlayDemo(
+          label: 'שורות של דברים קשורים',
+          padded: false,
+          child: AppLinkList(
+            rows: [
+              AppLinkRow(icon: AppIcons.user, leading: const AppAvatar(initials: 'דל', size: AvatarSize.small), label: 'לקוח', value: 'דנה לוי', detail: '050-123-4567', onTap: () {}),
+              AppLinkRow(icon: AppIcons.chat, label: 'שיחה בוואטסאפ', value: 'השיחה עם דנה', detail: 'הודעה אחרונה היום, 17:20', onTap: () {}),
+              AppLinkRow(icon: AppIcons.healthSigned, label: 'הצהרת בריאות', value: 'חתומה · 28.11.2025', onTap: () {}),
+              AppLinkRow(icon: AppIcons.calendar, value: 'הצגה ביומן', onTap: () {}),
+            ],
+          ),
+        ),
+        PlayDemo(
           label: 'שורות צפופות (מחשב)',
           padded: false,
           child: Column(

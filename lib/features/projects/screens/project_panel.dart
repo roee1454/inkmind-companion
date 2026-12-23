@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/routing/app_links.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
@@ -346,7 +347,7 @@ class _CustomerTile extends StatelessWidget {
     final c = context.colors;
     final name = customerLabel(detail.customerName, detail.customerPhone);
     return Pressable(
-      onTap: () => context.push('${Paths.customers}/${detail.customerId}'),
+      onTap: () => AppLinks.customer(context, detail.customerId),
       borderRadius: Radii.lg,
       wash: true,
       semanticLabel: 'כרטיס לקוח: $name',
