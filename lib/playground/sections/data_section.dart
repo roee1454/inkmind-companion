@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../ui/ui.dart';
 import '../play_widgets.dart';
 
-/// Meters and charts: how much of a ceiling is used, and what a month looked like day by day.
+/// Meters and charts: how much of a ceiling is used, what a month looked like day by day, and ranked bars.
 class DataSection extends StatelessWidget {
   const DataSection({super.key});
 
@@ -70,6 +70,30 @@ class DataSection extends StatelessWidget {
             forecastPerDay: 18.9,
             budgetPerDay: 16.5,
             budgetLabel: 'תקציב יומי 16 ₪',
+          ),
+        ),
+        const PlayDemo(
+          label: 'שורות עמודה: חלק מתוך שלם, עמודה מודגשת ותג',
+          child: Column(
+            spacing: 14,
+            children: [
+              BarRow(label: 'אינסטגרם', value: 19, max: 19, part: 7, detail: '7 לתור'),
+              BarRow(label: 'המלצה של חבר', value: 8, max: 19, part: 5, detail: '5 לתור'),
+              BarRow(label: 'המלצה של חבר', value: 8, figure: '5 מתוך 8', max: 8, part: 5),
+              BarRow(label: 'כתבו ולא ביקשו לקבוע', value: 8, max: 19, strong: true),
+              BarRow(
+                label: 'מחכים לתשובה מהסטודיו',
+                value: 4,
+                max: 19,
+                badge: StatusBadge(label: 'תלוי בסטודיו', tone: StatusTone.warning, dot: false),
+              ),
+            ],
+          ),
+        ),
+        const PlayDemo(
+          label: 'שלבים של מסלול',
+          child: StepBars(
+            steps: [('פנו לסטודיו', 46), ('ביקשו לקבוע', 38), ('קיבלו הצעת מחיר', 27), ('שריינו מועד', 20), ('תור מאושר', 17)],
           ),
         ),
         const PlayDemo(

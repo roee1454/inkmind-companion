@@ -14,6 +14,13 @@ class _InputsSectionState extends State<InputsSection> {
   String? _tattooType;
   int? _amount;
   String _name = '';
+  final _long = TextEditingController(text: 'הסטודיו בקומה השנייה, בלי מעלית. חניה בכחול־לבן ברחוב.');
+
+  @override
+  void dispose() {
+    _long.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +52,17 @@ class _InputsSectionState extends State<InputsSection> {
         const PlayDemo(
           label: 'שדה טקסט ארוך',
           child: AppTextArea(label: 'הערות', hint: 'הוסיפו הערה על הלקוח', helper: 'ההערה גלויה רק לצוות'),
+        ),
+        PlayDemo(
+          label: 'שדה טקסט ארוך · מעבר למגבלה, בלי לחתוך',
+          child: AppTextArea(
+            label: 'מידע',
+            controller: _long,
+            maxLength: 40,
+            enforceMax: false,
+            errorText: _long.text.length > 40 ? 'ארוך מדי ב-${_long.text.length - 40} תווים.' : null,
+            onChanged: (_) => setState(() {}),
+          ),
         ),
         PlayDemo(
           label: 'סכום · מטבע קטן, מספר גדול',

@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
 import 'calendar_mock.dart';
+import 'analytics_mock.dart';
 import 'costs_mock.dart';
 import 'customers_mock.dart';
 import 'notifications_mock.dart';
@@ -58,6 +59,7 @@ class MockApiAdapter implements HttpClientAdapter {
   late final _projectsMock = ProjectsMock(_fresh);
   late final _notificationsMock = NotificationsMock(_fresh);
   late final _costsMock = CostsMock(_fresh);
+  late final _analyticsMock = AnalyticsMock(_fresh);
   late final _setupMock = SetupMock(preset.setup);
 
   /// Completes when the preset and the seed data are loaded. Tests call it to read [preset] before the first request.
@@ -242,6 +244,7 @@ class MockApiAdapter implements HttpClientAdapter {
         throw _Problem(p.file);
       }
     }
+    if (name.startsWith('analytics.')) return _analyticsMock.handle(name, params);
     if (name.startsWith('setup.')) {
       try {
         return _setupMock.handle(name, b, params, template, _setupFacts());
@@ -340,6 +343,17 @@ class MockApiAdapter implements HttpClientAdapter {
       case 'settings.logoRemove':
         _studio['logoUrl'] = null;
         return _studio;
+      case 'settings.customerBot':
+        // A saved setting stays saved for the session, so a page shows what was just saved on it.
+        final bot = template! as Map;
+        for (final e in b.entries) {
+          bot[e.key] = switch (e.key) {
+            'botTexts' => {...bot['botTexts'] as Map, ...e.value as Map},
+            'botContext' => (e.value as String).trim(),
+            _ => e.value,
+          };
+        }
+        return bot;
       case 'staff.create':
         if (_staff.values.any((e) => e['email'] == (b['email'] as String).toLowerCase())) throw _Problem('email_taken');
         final token = 'mock-invite-${++_seq}';

@@ -8,6 +8,8 @@ import 'package:companion/features/settings/screens/closures_screen.dart';
 import 'package:companion/features/settings/screens/customer_tracking_screen.dart';
 import 'package:companion/features/settings/screens/settings_screen.dart';
 import 'package:companion/features/waitlist/screens/waitlist_screen.dart';
+import 'package:companion/features/analytics/screens/analytics_screen.dart';
+import 'package:companion/core/auth/session.dart';
 import 'package:companion/features/shell/destinations.dart';
 import 'package:companion/features/shell/widgets/destination_page.dart';
 import 'package:companion/ui/ui.dart';
@@ -43,6 +45,7 @@ Finder page(Destination d) => switch (d.path) {
   Paths.closures => find.byType(ClosuresScreen),
   Paths.waitlist => find.byType(WaitlistScreen),
   Paths.home => find.byType(HomeScreen),
+  Paths.analytics => find.byType(AnalyticsScreen),
   '/chats' => find.byType(InboxScreen),
   '/team' => find.byType(TeamScreen),
   '/customers' => find.byType(CustomersScreen),
@@ -195,6 +198,43 @@ void main() {
       expect(app.location, '/settings');
       expect(find.bySemanticsLabel('חזרה'), findsOneWidget, reason: 'the list is a page under More: back arrow, no bar');
       expect(find.byType(AppBottomNav), findsNothing);
+    });
+  });
+
+  group('admins only', () {
+    const artist = SessionStaff(id: 's2', name: 'מיכל לוי', email: 'michal@studio.com', phone: null, role: StaffRole.staff, isAdmin: false);
+    Future<TestApp> signedInAsArtist(WidgetTester tester, Size size) async {
+      final auth = FakeAuthRepository()..onRefresh = (_) => const AuthSession(accessToken: 'a', refreshToken: 'r', staff: artist);
+      final app = TestApp(store: MemoryTokenStore(token: 'r'), auth: auth);
+      await app.pump(tester, size: size);
+      return app;
+    }
+
+    test('the analytics are an admins\' page', () {
+      expect(listedDestinations(admin: true), destinations);
+      expect([for (final d in destinations) if (d.adminOnly) d.path], [Paths.analytics]);
+      expect(listedDestinations(admin: false).map((d) => d.path), isNot(contains(Paths.analytics)));
+    });
+
+    testWidgets('More lists the analytics for an owner and not for the rest of the team', (tester) async {
+      await signedIn(tester);
+      await tester.tap(find.descendant(of: find.byType(AppBottomNav), matching: find.text('עוד')));
+      await settle(tester);
+      expect(find.text('אנליטיקה'), findsOneWidget);
+    });
+
+    testWidgets('a member who is not an admin sees no analytics under More or in the side navigation', (tester) async {
+      await signedInAsArtist(tester, const Size(390, 844));
+      await tester.tap(find.descendant(of: find.byType(AppBottomNav), matching: find.text('עוד')));
+      await settle(tester);
+      expect(find.text('רשימת המתנה'), findsOneWidget);
+      expect(find.text('אנליטיקה'), findsNothing);
+    });
+
+    testWidgets('the side navigation of a member who is not an admin leaves the analytics out', (tester) async {
+      await signedInAsArtist(tester, const Size(1440, 900));
+      final nav = tester.widget<SideNavigation>(find.byType(SideNavigation));
+      expect(nav.items.map((i) => i.label), [for (final d in listedDestinations(admin: false)) d.label]);
     });
   });
 

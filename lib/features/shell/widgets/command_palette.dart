@@ -8,6 +8,7 @@ import '../../chats/state/chats_state.dart';
 import '../../customers/state/customers_state.dart';
 import '../../projects/state/projects_state.dart';
 import '../../settings/settings_paths.dart';
+import '../../../core/auth/session_controller.dart' show isAdminProvider;
 import '../destinations.dart';
 
 /// One thing the palette can open.
@@ -45,7 +46,7 @@ List<PaletteItem> paletteResults(WidgetRef ref, String query) {
   final q = query.trim().toLowerCase();
   final digits = q.replaceAll(RegExp(r'\D'), '');
   final pages = [
-    for (final d in destinations) PaletteItem(icon: d.icon, title: d.label, path: d.path, kind: 'עמוד'),
+    for (final d in listedDestinations(admin: ref.read(isAdminProvider))) PaletteItem(icon: d.icon, title: d.label, path: d.path, kind: 'עמוד'),
     for (final (label, path) in _settingsPages) PaletteItem(icon: AppIcons.settings, title: label, subtitle: 'הגדרות', path: path, kind: 'עמוד'),
   ];
   if (q.isEmpty) return pages;

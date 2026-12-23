@@ -8,6 +8,7 @@ import '../../theme/app_theme.dart';
 import '../../ui/ui.dart';
 import '../chats/state/chats_state.dart';
 import '../notifications/state/notifications_state.dart';
+import '../../core/auth/session_controller.dart' show isAdminProvider;
 import '../../core/routing/route_guard.dart';
 import '../auth/widgets/biometric_offer_gate.dart';
 import '../notifications/permission/notification_permission_gate.dart';
@@ -37,6 +38,7 @@ class AppShell extends ConsumerWidget {
       }
     });
     final moreCount = unreadNotifications + (setupCount ?? 0);
+    final admin = ref.watch(isAdminProvider);
     final content = DeviceApisSync(child: PwaInstallGate(child: NotificationPermissionGate(child: BiometricOfferGate(child: Builder(
       builder: (context) {
         // On a computer the side navigation is drawn around the whole app by [DesktopFrame]. Decided by the window, as
@@ -57,7 +59,7 @@ class AppShell extends ConsumerWidget {
             ],
             // The last branch holds every page under "More".
             index: navigationShell.currentIndex,
-            onChanged: (i) => i < tabDestinations.length ? context.go(tabDestinations[i].path) : _openMore(context, unreadNotifications, setupCount),
+            onChanged: (i) => i < tabDestinations.length ? context.go(tabDestinations[i].path) : _openMore(context, unreadNotifications, setupCount, admin),
           ),
         );
       },
@@ -75,8 +77,8 @@ class AppShell extends ConsumerWidget {
     );
   }
 
-  Future<void> _openMore(BuildContext context, int unreadNotifications, int? setupCount) async {
-    final picked = await showMoreSheet(context, selected: destinationFor(location), unreadNotifications: unreadNotifications, setupCount: setupCount);
+  Future<void> _openMore(BuildContext context, int unreadNotifications, int? setupCount, bool admin) async {
+    final picked = await showMoreSheet(context, selected: destinationFor(location), unreadNotifications: unreadNotifications, setupCount: setupCount, admin: admin);
     if (picked != null && context.mounted) context.go(picked.path);
   }
 }

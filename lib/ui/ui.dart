@@ -2,6 +2,7 @@ export 'app_accordion.dart';
 export 'app_action_items.dart';
 export 'app_avatar.dart';
 export 'app_badge.dart';
+export 'app_bars.dart';
 export 'app_bottom_nav.dart';
 export 'app_button.dart';
 export 'app_code_field.dart';
