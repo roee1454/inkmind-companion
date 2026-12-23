@@ -5,6 +5,7 @@ import 'package:companion/features/customers/screens/customer_record.dart';
 import 'package:companion/features/projects/screens/project_record.dart';
 import 'package:companion/features/projects/state/projects_state.dart';
 import 'package:companion/features/projects/widgets/project_table.dart';
+import 'package:companion/features/projects/widgets/project_widgets.dart' show ProjectCard;
 import 'package:companion/features/team/data/team_models.dart' show StaffRole;
 import 'package:companion/features/team/data/team_repository.dart';
 import 'package:companion/ui/ui.dart';
@@ -58,6 +59,30 @@ void main() {
 
   // The page left behind stays in the tree for a while: only what can be clicked counts.
   Finder linkRow(String label) => find.descendant(of: find.byType(AppLinkList), matching: find.text(label)).hitTestable();
+
+  testWidgets('opening a project keeps the page of the list it was picked from, and so does going back', (tester) async {
+    final (app, router) = await open(tester, '/projects', size: const Size(1440, 900));
+    // The page left behind stays in the tree: only what can be clicked counts.
+    AppPager pager() => tester.widget<AppPager>(find.ancestor(of: find.bySemanticsLabel('העמוד הקודם').hitTestable(), matching: find.byType(AppPager)));
+    Future<void> next() => follow(tester, find.bySemanticsLabel('העמוד הבא').hitTestable());
+    expect(pager().page, 0);
+    await next();
+    expect(pager().page, 1);
+
+    final card = find.byType(ProjectCard).hitTestable().first;
+    final id = tester.widget<ProjectCard>(card).project.projectId;
+    await tester.tap(card);
+    await settleProjects(tester);
+    expect(app.location, '/projects/$id');
+    expect(pager().page, 1, reason: 'the list does not jump to its first page under the click');
+
+    await next();
+    expect(pager().page, 2);
+    router.go('/projects');
+    await settleProjects(tester);
+    expect(pager().page, 2, reason: 'both copies of the list show the same page');
+    expect(tester.takeException(), isNull);
+  });
 
   group('a customer', () {
     testWidgets('shows projects, appointments, payments and the health declaration', (tester) async {

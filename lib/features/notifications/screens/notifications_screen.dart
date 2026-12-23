@@ -147,25 +147,27 @@ class NotificationsScreen extends ConsumerWidget {
         ),
       );
     } else if (wide) {
-      // On a computer: a table per day across the page, the actions on each line.
+      // On a computer: a table per day across the page, the actions on each line, cut into pages that fit the window.
       final now = DateTime.now();
       final list = ref.read(notificationListProvider.notifier);
-      body = AppRefresh(
-        onRefresh: controller.refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xxl),
-          children: [
-            const NotificationPermissionBanner(),
-            NotificationTable(
-              groups: groupByDay(state!.items, now),
-              now: now,
-              onOpen: (n) => _open(context, ref, n),
-              onMarkRead: (n) => _run(context, () => list.markRead(n)),
-              onDelete: (n) => _run(context, () => list.remove(n), done: 'ההתראה נמחקה'),
-            ),
-            if (state.hasMore) LoadMoreFooter(failed: state.moreFailed, onLoad: controller.loadMore),
-          ],
+      final items = state!.items;
+      body = PagedList.table(
+        count: items.length,
+        resetKey: tab,
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.lg),
+        header: const Padding(padding: EdgeInsets.symmetric(horizontal: Space.xl), child: NotificationPermissionBanner()),
+        // The footer asks for the next rows when it is built: a page that reaches the last loaded row has them ready.
+        more: state.hasMore ? LoadMoreFooter(key: ValueKey(items.length), failed: state.moreFailed, onLoad: controller.loadMore) : null,
+        extentOf: (i, first) => NotificationTable.extentOf(
+          first: first,
+          opensDay: i > 0 && dayGroupOf(items[i].createdAt, now) != dayGroupOf(items[i - 1].createdAt, now),
+        ),
+        pageBuilder: (context, start, end) => NotificationTable(
+          groups: groupByDay(items.sublist(start, end), now),
+          now: now,
+          onOpen: (n) => _open(context, ref, n),
+          onMarkRead: (n) => _run(context, () => list.markRead(n)),
+          onDelete: (n) => _run(context, () => list.remove(n), done: 'ההתראה נמחקה'),
         ),
       );
     } else {

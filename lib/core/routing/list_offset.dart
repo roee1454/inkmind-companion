@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Where a list page was scrolled to.
+import '../../ui/app_pager.dart' show PagedListPosition;
+
+/// Where a list page was scrolled to and, on a computer, which of its pages is open.
 class ListOffset {
   double value = 0;
+  final page = PagedListPosition();
 }
 
 /// The scroll position of a list page, by its path, kept outside the page.

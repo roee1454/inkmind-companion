@@ -187,6 +187,38 @@ void main() {
   });
 
   group('the project panel beside the list (desktop)', () {
+    testWidgets('the cards are in pages that fit the window, under the stage filter', (tester) async {
+      await pumpProjects(tester, mockProjectsRepository(), size: const Size(1280, 800));
+      expectPageFits(tester);
+      List<String> onPage() => [for (final e in find.byType(ProjectCard).hitTestable().evaluate()) (e.widget as ProjectCard).project.projectId];
+      final pager = tester.getRect(find.byType(AppPager));
+      final first = onPage();
+      expect(first, isNotEmpty);
+      for (final e in find.byType(ProjectCard).hitTestable().evaluate()) {
+        expect(tester.getRect(find.byWidget(e.widget)).bottom, lessThanOrEqualTo(pager.top + 0.5), reason: 'a card is never cut by the pager');
+      }
+
+      await nextPage(tester);
+      await settleProjects(tester);
+      expectPageFits(tester);
+      expect(onPage().toSet().intersection(first.toSet()), isEmpty, reason: 'no project is on two pages');
+      expect(find.text('כל השלבים'), findsOneWidget, reason: 'the stage filter stays over every page');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('another stage starts again from the first page', (tester) async {
+      final container = await pumpProjects(tester, mockProjectsRepository(), size: const Size(1280, 800));
+      await nextPage(tester);
+      await settleProjects(tester);
+      expect(pagerOf(tester).page, 1);
+      container.read(projectFilterProvider.notifier).set(ProjectFilter.lost);
+      await settleProjects(tester);
+      container.read(projectFilterProvider.notifier).set(ProjectFilter.all);
+      await settleProjects(tester);
+      expect(pagerOf(tester).page, 0);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('opens the first project by itself, then the one whose card is tapped', (tester) async {
       final container = await pumpProjects(tester, mockProjectsRepository(), size: wide);
       expect(find.text('בחרו פרויקט כדי לראות את הפרטים שלו'), findsNothing, reason: 'a computer never starts with an empty half');
