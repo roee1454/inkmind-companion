@@ -21,6 +21,7 @@ import '../features/auth/screens/login_screen.dart';
 import '../features/auth/state/biometric_offer.dart';
 import '../features/bot_cards/screens/decisions_screen.dart';
 import '../features/waitlist/screens/waitlist_screen.dart';
+import '../features/analytics/screens/analytics_screen.dart';
 import '../features/auth/screens/setup_screen.dart';
 import '../features/onboarding/screens/onboarding_screen.dart';
 import '../features/shell/app_shell.dart';
@@ -179,6 +180,8 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
       ? (_, _) => const WaitlistScreen()
       : d.path == Paths.home
       ? (_, _) => const HomeScreen()
+      : d.path == Paths.analytics
+      ? (_, _) => const AnalyticsScreen()
       : (_, _) => DestinationPage(destination: d),
 );
 

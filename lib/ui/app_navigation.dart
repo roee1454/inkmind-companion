@@ -177,11 +177,26 @@ class SideNavigation extends StatelessWidget {
           child: Align(alignment: AlignmentDirectional.centerStart, child: BrandLockup(markHeight: 32)),
         ),
         const SizedBox(height: Space.sm),
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const SizedBox(height: Space.xs),
-          SideNavItem(data: items[i], selected: i == index, onTap: () => onChanged(i), index: i, selectedIndex: index),
-        ],
-        const Spacer(),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, box) {
+              final pages = Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (var i = 0; i < items.length; i++) ...[
+                    if (i > 0) const SizedBox(height: Space.xs),
+                    SideNavItem(data: items[i], selected: i == index, onTap: () => onChanged(i), index: i, selectedIndex: index),
+                  ],
+                ],
+              );
+              // A window too short for every page scrolls them. One that fits them is not clipped, so the ink under the
+              // chosen row stays whole.
+              final needed = items.length * Sizes.controlMd + (items.length - 1) * Space.xs;
+              return needed <= box.maxHeight ? Align(alignment: Alignment.topCenter, child: pages) : SingleChildScrollView(child: pages);
+            },
+          ),
+        ),
         if (profileName != null) ...[
           Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: c.borderDefault),
           Padding(

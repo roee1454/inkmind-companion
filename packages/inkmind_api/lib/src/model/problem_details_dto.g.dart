@@ -71,6 +71,8 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.parkedQuestionNotOpen: 'parked_question_not_open',
   ProblemDetailsDtoCodeEnum.parkedAnswerMessageInvalid:
       'parked_answer_message_invalid',
+  ProblemDetailsDtoCodeEnum.simulationRunOpen: 'simulation_run_open',
+  ProblemDetailsDtoCodeEnum.simulationRunRequired: 'simulation_run_required',
   ProblemDetailsDtoCodeEnum.botSettingsInvalid: 'bot_settings_invalid',
   ProblemDetailsDtoCodeEnum.botCardNotOpen: 'bot_card_not_open',
   ProblemDetailsDtoCodeEnum.botCardActionInvalid: 'bot_card_action_invalid',
