@@ -24,6 +24,7 @@ export 'app_messaging.dart';
 export 'app_voice.dart';
 export 'app_navigation.dart';
 export 'app_overlays.dart';
+export 'app_pager.dart';
 export 'app_panel.dart';
 export 'app_top_bar.dart';
 export 'app_pickers.dart';

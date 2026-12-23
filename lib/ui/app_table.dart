@@ -34,6 +34,16 @@ class AppTable extends StatelessWidget {
   /// Off for several tables stacked under their own headings (a day each), where the column names would repeat.
   final bool showHeader;
 
+  /// What a paged table counts with ([PagedList.table]). A line is at least this high. Every line under another carries a
+  /// hairline, so a line that is full to the brim (a 40 px control in it: an icon button, an avatar) is one more.
+  static const double lineExtent = 56;
+
+  /// The frame around the lines, top and bottom together.
+  static const double frameExtent = 2;
+
+  /// The heading row with the column names.
+  static const double headerExtent = 32;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;

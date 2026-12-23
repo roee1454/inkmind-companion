@@ -80,17 +80,22 @@ class FaqList extends StatelessWidget {
       );
     }
     final c = context.colors;
+    Widget row(int i) => AppListRow(
+      title: entries[i].question,
+      subtitle: entries[i].answer,
+      showDivider: i < entries.length - 1,
+      onTap: onOpen == null ? null : () => onOpen!(entries[i]),
+      trailing: AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
+    );
+    // On a computer a long list of questions is cut into pages that fit the window.
+    if (AppMotion.isWide(context)) {
+      return PagedList(count: entries.length, extent: 61, keyOf: (i) => entries[i].id, itemBuilder: (_, i) => row(i));
+    }
     final list = ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: Space.xxl),
       itemCount: entries.length,
-      itemBuilder: (_, i) => AppListRow(
-        title: entries[i].question,
-        subtitle: entries[i].answer,
-        showDivider: i < entries.length - 1,
-        onTap: onOpen == null ? null : () => onOpen!(entries[i]),
-        trailing: AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
-      ),
+      itemBuilder: (_, i) => row(i),
     );
     return onRefresh == null
         ? list

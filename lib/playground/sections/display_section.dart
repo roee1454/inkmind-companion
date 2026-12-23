@@ -81,6 +81,25 @@ class DisplaySection extends StatelessWidget {
             ],
           ),
         ),
+        const PlayDemo(label: 'עמודים של רשימה (מחשב): שבעה מספרים, חמישה בחלונית צרה, ומילים במקום צר מאוד', child: _PagerDemo()),
+        PlayDemo(
+          label: 'רשימה בעמודים (מחשב): בכל עמוד השורות שנכנסות בגובה, בלי גלילה',
+          padded: false,
+          child: SizedBox(
+            height: 300,
+            child: PagedList(
+              count: 14,
+              extent: 49,
+              itemBuilder: (_, i) => AppListRow(
+                title: 'לקוח ${i + 1}',
+                subtitle: '050-000-00${(i + 10)}',
+                dense: true,
+                leading: AppAvatar(initials: '${i + 1}', colorKey: '$i', size: AvatarSize.small),
+                onTap: () {},
+              ),
+            ),
+          ),
+        ),
         PlayDemo(
           label: 'שורות צפופות (מחשב)',
           padded: false,
@@ -142,4 +161,27 @@ class DisplaySection extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The pager in its three widths, each turning its own pages.
+class _PagerDemo extends StatefulWidget {
+  const _PagerDemo();
+
+  @override
+  State<_PagerDemo> createState() => _PagerDemoState();
+}
+
+class _PagerDemoState extends State<_PagerDemo> {
+  final _pages = [4, 4, 4];
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final (i, width) in const [double.infinity, 400.0, 260.0].indexed)
+        SizedBox(
+          width: width,
+          child: AppPager(page: _pages[i], pages: 12, more: i == 1, onPage: (page) => setState(() => _pages[i] = page)),
+        ),
+    ],
+  );
 }

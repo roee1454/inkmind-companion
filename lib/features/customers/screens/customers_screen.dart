@@ -173,30 +173,43 @@ class _ListPane extends ConsumerWidget {
       }
     } else {
       final more = state?.hasMore ?? false;
-      body = AppRefresh(
-        onRefresh: ref.read(customerListProvider.notifier).refresh,
-        child: ListView.builder(
-          physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: visible.length + (more ? 1 : 0),
-          itemBuilder: (_, i) {
-            if (i == visible.length) {
-              return LoadMoreFooter(failed: state!.moreFailed, onLoad: ref.read(customerListProvider.notifier).loadMore);
-            }
-            final customer = visible[i];
-            final chatId = customer.chatId;
-            // A right click on a computer: the row's main actions without opening the card first.
-            return AppContextMenu(
-              entries: [
-                AppMenuEntry(label: 'פתיחת הכרטיס', icon: AppIcons.user, onSelected: () => onOpen(customer.id)),
-                if (chatId != null) AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => context.go('/chats/$chatId')),
-                AppMenuEntry(label: 'עריכה', icon: AppIcons.edit, onSelected: () => showCustomerFormSheet(context, customer: customer)),
-                AppMenuEntry(label: 'העתקת הטלפון', icon: AppIcons.copy, onSelected: () => copyText(context, phoneDisplay(customer.phone), done: 'הטלפון הועתק')),
-              ],
-              child: CustomerRow(customer: customer, selected: customer.id == selectedId, onTap: () => onOpen(customer.id)),
+      final loadMore = ref.read(customerListProvider.notifier).loadMore;
+      Widget row(int i) {
+        final customer = visible[i];
+        final chatId = customer.chatId;
+        // A right click on a computer: the row's main actions without opening the card first.
+        return AppContextMenu(
+          entries: [
+            AppMenuEntry(label: 'פתיחת הכרטיס', icon: AppIcons.user, onSelected: () => onOpen(customer.id)),
+            if (chatId != null) AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => context.go('/chats/$chatId')),
+            AppMenuEntry(label: 'עריכה', icon: AppIcons.edit, onSelected: () => showCustomerFormSheet(context, customer: customer)),
+            AppMenuEntry(label: 'העתקת הטלפון', icon: AppIcons.copy, onSelected: () => copyText(context, phoneDisplay(customer.phone), done: 'הטלפון הועתק')),
+          ],
+          child: CustomerRow(customer: customer, selected: customer.id == selectedId, onTap: () => onOpen(customer.id)),
+        );
+      }
+
+      body = AppMotion.isWide(context)
+          // On a computer the list is cut into pages that fit the window; the next rows are asked for as a page reaches
+          // the last loaded one.
+          ? PagedList(
+              count: visible.length,
+              extent: 60,
+              keyOf: (i) => visible[i].id,
+              resetKey: (query, sort, filter),
+              // The filter is applied here to what was loaded, so a load can add no row: the footer is rebuilt (and asks
+              // again) for every batch that arrives.
+              more: more ? LoadMoreFooter(key: ValueKey(state!.items.length), failed: state.moreFailed, onLoad: loadMore) : null,
+              itemBuilder: (_, i) => row(i),
+            )
+          : AppRefresh(
+              onRefresh: ref.read(customerListProvider.notifier).refresh,
+              child: ListView.builder(
+                physics: const AlwaysScrollableScrollPhysics(),
+                itemCount: visible.length + (more ? 1 : 0),
+                itemBuilder: (_, i) => i == visible.length ? LoadMoreFooter(failed: state!.moreFailed, onLoad: loadMore) : row(i),
+              ),
             );
-          },
-        ),
-      );
     }
 
     return Column(
