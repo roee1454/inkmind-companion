@@ -164,6 +164,8 @@ accountInactive(r'account_inactive'),
 appointmentNotFound(r'appointment_not_found'),
 @JsonValue(r'attachment_too_large')
 attachmentTooLarge(r'attachment_too_large'),
+@JsonValue(r'blacklist_note_required')
+blacklistNoteRequired(r'blacklist_note_required'),
 @JsonValue(r'closure_not_found')
 closureNotFound(r'closure_not_found'),
 @JsonValue(r'completion_requires_final_price')

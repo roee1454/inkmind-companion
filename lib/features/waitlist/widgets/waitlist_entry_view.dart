@@ -8,6 +8,7 @@ import '../../../ui/ui.dart';
 import '../../calendar/logic/calendar_format.dart' show hhmm;
 import '../../chats/logic/chat_format.dart' show initialsOf;
 import '../../customers/logic/customer_format.dart' show phoneDisplay;
+import '../../customers/widgets/blacklist_widgets.dart' show CustomerAvatar;
 import '../../settings/widgets/settings_frame.dart' show SettingsCard;
 import '../data/waitlist_models.dart';
 import '../logic/waitlist_format.dart';
@@ -74,7 +75,7 @@ class _WaitlistEntryViewState extends ConsumerState<WaitlistEntryView> {
 
     final header = Row(
       children: [
-        AppAvatar(initials: e.customerName == null ? null : initialsOf(_name), colorKey: e.customerId, size: AvatarSize.large),
+        CustomerAvatar(customerId: e.customerId, initials: e.customerName == null ? null : initialsOf(_name), size: AvatarSize.large),
         const SizedBox(width: Space.md),
         Expanded(
           child: Column(

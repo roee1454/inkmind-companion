@@ -1,14 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../customers/state/customers_state.dart' show blacklistOfProvider;
+import '../../customers/widgets/blacklist_widgets.dart';
 import '../data/chat_models.dart';
 import '../logic/chat_format.dart';
 import '../logic/thread_view.dart';
 import '../voice/voice_note_message.dart';
 
-/// One inbox row.
-class ChatRow extends StatelessWidget {
+/// One inbox row. A blacklisted customer has the inked avatar and "מושחר" after the name.
+class ChatRow extends ConsumerWidget {
   const ChatRow({
     super.key,
     required this.chat,
@@ -28,9 +31,11 @@ class ChatRow extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final unread = chat.unreadCount > 0;
+    // The row's own flag, or a mark set a moment ago that the row has not caught up with.
+    final blacklisted = chat.customerBlacklisted || ref.watch(blacklistOfProvider(chat.customerId)) != null;
     final prefix = switch (chat.lastMessageSender) {
       MessageSender.bot => 'הבוט: ',
       MessageSender.staff => 'את/ה: ',
@@ -54,10 +59,11 @@ class ChatRow extends StatelessWidget {
       unread: unread,
       selected: selected,
       onTap: onTap,
+      titleTrailing: blacklisted ? const BlacklistBadge() : null,
       leading: Stack(
         clipBehavior: Clip.none,
         children: [
-          AppAvatar(initials: initialsOf(chat.customerName), colorKey: chat.customerId),
+          AppAvatar(initials: initialsOf(chat.customerName), colorKey: chat.customerId, blackened: blacklisted),
           if (chat.needsStaff || chat.draftWaiting || cardWaiting || chat.openParkedQuestions > 0)
             PositionedDirectional(
               top: -2,
@@ -118,11 +124,7 @@ class ThreadHeader extends StatelessWidget {
             const SizedBox(width: Space.md),
           ] else
             const SizedBox(width: Space.sm),
-          AppAvatar(
-            initials: initialsOf(chat.customerName),
-            colorKey: chat.customerId,
-            size: AvatarSize.medium,
-          ),
+          CustomerAvatar(customerId: chat.customerId, initials: initialsOf(chat.customerName), blacklisted: chat.customerBlacklisted),
           const SizedBox(width: Space.md),
           Expanded(
             child: Column(

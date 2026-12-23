@@ -94,7 +94,8 @@
   {
     "method": "GET",
     "path": "/v1/bot-cards",
-    "file": "bot_cards.json"
+    "file": "bot_cards.json",
+    "handler": "cards.list"
   },
   {
     "method": "GET",

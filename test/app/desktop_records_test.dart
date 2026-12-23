@@ -1,7 +1,9 @@
 import 'package:companion/app/app_router.dart';
 import 'package:companion/core/api/api_providers.dart';
 import 'package:companion/features/calendar/widgets/appointment_table.dart';
+import 'package:companion/features/customers/modals/blacklist_modals.dart';
 import 'package:companion/features/customers/screens/customer_record.dart';
+import 'package:companion/features/customers/widgets/blacklist_widgets.dart';
 import 'package:companion/features/projects/screens/project_record.dart';
 import 'package:companion/features/projects/state/projects_state.dart';
 import 'package:companion/features/projects/widgets/project_table.dart';
@@ -133,6 +135,20 @@ void main() {
       expect(find.byType(CustomerRecord), findsOneWidget);
       expect(find.text('כל 11 התשובות'), findsNothing);
       expect(find.byType(AppointmentTable).evaluate().length + find.text('אין תורים עדיין.').evaluate().length, 1);
+    });
+
+    testWidgets('a blacklisted one carries the warning across the page; anyone else can be marked from it', (tester) async {
+      final (_, router) = await open(tester, '/customers/cust-2');
+      final page = find.byType(CustomerRecord);
+      expect(find.descendant(of: page, matching: find.byType(BlacklistBadge)), findsOneWidget);
+      expect(find.descendant(of: page, matching: find.text('הברזה מתור')), findsOneWidget);
+      expect(find.descendant(of: page, matching: find.text('סימון כלקוח מושחר')), findsNothing);
+
+      router.go('/customers/cust-1');
+      await settleProjects(tester);
+      expect(find.byType(BlacklistBlock).hitTestable(), findsNothing);
+      await follow(tester, find.text('סימון כלקוח מושחר').hitTestable());
+      expect(find.byType(BlacklistFormSheet), findsOneWidget);
     });
   });
 

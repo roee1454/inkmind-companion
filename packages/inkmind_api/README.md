@@ -126,9 +126,11 @@ Class | Method | HTTP request | Description
 [*CostsApi*](doc/CostsApi.md) | [**costsControllerMonthly**](doc/CostsApi.md#costscontrollermonthly) | **GET** /v1/costs/monthly | 
 [*CostsApi*](doc/CostsApi.md) | [**costsControllerRefresh**](doc/CostsApi.md#costscontrollerrefresh) | **POST** /v1/costs/refresh | 
 [*CostsApi*](doc/CostsApi.md) | [**costsControllerUpdateSettings**](doc/CostsApi.md#costscontrollerupdatesettings) | **PUT** /v1/costs/settings | 
+[*CustomersApi*](doc/CustomersApi.md) | [**customersControllerBlacklist**](doc/CustomersApi.md#customerscontrollerblacklist) | **PUT** /v1/customers/{id}/blacklist | Put the customer on the studio&#39;s blacklist, or change why they are on it (BC-102)
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerCreate**](doc/CustomersApi.md#customerscontrollercreate) | **POST** /v1/customers | 
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerGet**](doc/CustomersApi.md#customerscontrollerget) | **GET** /v1/customers/{id} | 
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerList**](doc/CustomersApi.md#customerscontrollerlist) | **GET** /v1/customers | Customers the signed-in member may see (admins: all; artists: their own conversations and appointments)
+[*CustomersApi*](doc/CustomersApi.md) | [**customersControllerUnblacklist**](doc/CustomersApi.md#customerscontrollerunblacklist) | **DELETE** /v1/customers/{id}/blacklist | Take the customer off the blacklist (BC-102)
 [*CustomersApi*](doc/CustomersApi.md) | [**customersControllerUpdate**](doc/CustomersApi.md#customerscontrollerupdate) | **PATCH** /v1/customers/{id} | 
 [*DevToolsApi*](doc/DevToolsApi.md) | [**devToolsControllerReset**](doc/DevToolsApi.md#devtoolscontrollerreset) | **POST** /v1/dev-tools/reset | 
 [*DevToolsApi*](doc/DevToolsApi.md) | [**devToolsControllerStatus**](doc/DevToolsApi.md#devtoolscontrollerstatus) | **GET** /v1/dev-tools | 
@@ -231,6 +233,7 @@ Class | Method | HTTP request | Description
  - [AppointmentDtoOutputProjectPosition](doc/AppointmentDtoOutputProjectPosition.md)
  - [ApproveDto](doc/ApproveDto.md)
  - [ApproveResultDtoOutput](doc/ApproveResultDtoOutput.md)
+ - [BlacklistCustomerDto](doc/BlacklistCustomerDto.md)
  - [BootstrapStatusDtoOutput](doc/BootstrapStatusDtoOutput.md)
  - [BotCardDecisionDto](doc/BotCardDecisionDto.md)
  - [BotCardDecisionDtoDecision](doc/BotCardDecisionDtoDecision.md)
@@ -249,6 +252,7 @@ Class | Method | HTTP request | Description
  - [BotCardDecisionDtoDecisionOneOfEstimate](doc/BotCardDecisionDtoDecisionOneOfEstimate.md)
  - [BotCardsDtoOutput](doc/BotCardsDtoOutput.md)
  - [BotCardsDtoOutputCardsInner](doc/BotCardsDtoOutputCardsInner.md)
+ - [BotCardsDtoOutputCardsInnerCustomerBlacklist](doc/BotCardsDtoOutputCardsInnerCustomerBlacklist.md)
  - [BotCardsDtoOutputCardsInnerDetails](doc/BotCardsDtoOutputCardsInnerDetails.md)
  - [BotCardsDtoOutputCardsInnerHealthAnswersInner](doc/BotCardsDtoOutputCardsInnerHealthAnswersInner.md)
  - [BotCardsDtoOutputCardsInnerReferenceImagesInner](doc/BotCardsDtoOutputCardsInnerReferenceImagesInner.md)
@@ -289,6 +293,7 @@ Class | Method | HTTP request | Description
  - [CustomerBotSettingsDtoOutputBotActiveHoursInner](doc/CustomerBotSettingsDtoOutputBotActiveHoursInner.md)
  - [CustomerBotSettingsDtoOutputBotTexts](doc/CustomerBotSettingsDtoOutputBotTexts.md)
  - [CustomerDtoOutput](doc/CustomerDtoOutput.md)
+ - [CustomerDtoOutputBlacklist](doc/CustomerDtoOutputBlacklist.md)
  - [CustomerListDtoOutput](doc/CustomerListDtoOutput.md)
  - [CustomerListDtoOutputItemsInner](doc/CustomerListDtoOutputItemsInner.md)
  - [DevResetInputDto](doc/DevResetInputDto.md)

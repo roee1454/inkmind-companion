@@ -13,7 +13,7 @@ class _CountingCustomers implements CustomersRepository {
   int lists = 0;
 
   @override
-  Future<CustomerPage> list({String? query, CustomerSort sort = CustomerSort.recent, String? cursor, int limit = 50}) async {
+  Future<CustomerPage> list({String? query, CustomerSort sort = CustomerSort.recent, String? cursor, int limit = 50, bool blacklisted = false}) async {
     lists++;
     return const CustomerPage(items: []);
   }

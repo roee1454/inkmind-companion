@@ -12,7 +12,8 @@ import '../../calendar/widgets/appointment_table.dart';
 import '../../chats/modals/sheet_frame.dart' show showSheet;
 import '../../customers/logic/customer_format.dart'
     show dateText, paymentKindLabel, paymentMethodLabel, paymentStatusLabel, paymentStatusTone, phoneDisplay, quoteText, sourceLabel, stageLabel, stageTone;
-import '../../customers/state/customers_state.dart' show customerProvider;
+import '../../customers/state/customers_state.dart' show blacklistOfProvider, customerProvider;
+import '../../customers/widgets/blacklist_widgets.dart';
 import '../../customers/widgets/health_link.dart';
 import '../data/project_models.dart';
 import '../logic/project_format.dart';
@@ -63,6 +64,7 @@ class ProjectRecord extends ConsumerWidget {
           badges: [StatusBadge(label: stageLabel(d.stage), tone: stageTone(d.stage))],
           details: [
             AppLinkText(who, icon: AppIcons.user, semanticLabel: 'כרטיס הלקוח: $who', onTap: () => AppLinks.customer(context, d.customerId)),
+            if (ref.watch(blacklistOfProvider(d.customerId)) != null) const BlacklistBadge(),
             if (staffName != null)
               AppLinkText(staffName, icon: AppIcons.team, semanticLabel: 'המקעקע: $staffName', onTap: staffId == null ? null : () => AppLinks.member(context, staffId)),
           ],
@@ -313,7 +315,7 @@ class _Related extends ConsumerWidget {
       rows: [
         AppLinkRow(
           icon: AppIcons.user,
-          leading: AppAvatar(initials: rowInitials(d.customerName), colorKey: d.customerId, size: AvatarSize.small),
+          leading: CustomerAvatar(customerId: d.customerId, initials: rowInitials(d.customerName), size: AvatarSize.small),
           label: 'לקוח',
           value: who,
           detail: d.customerName == null ? null : ltrRange(phoneDisplay(d.customerPhone)),

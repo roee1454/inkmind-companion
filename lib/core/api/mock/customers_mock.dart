@@ -1,5 +1,6 @@
-/// The customers routes of the offline (mock) API: list with search, sort and paging, one customer, create, edit and the
-/// customer card's overview. State lives for the life of the app, so an added or edited customer shows up in the list.
+/// The customers routes of the offline (mock) API: list with search, sort and paging, one customer, create, edit, the
+/// blacklist and the customer card's overview. State lives for the life of the app, so an added, edited or
+/// blacklisted customer shows up in the list.
 ///
 /// The seed is `assets/mock/customers/list.json`; `overviews.json` holds the card's projects and money per customer.
 class CustomersMock {
@@ -23,9 +24,18 @@ class CustomersMock {
     for (var i = 0; i < items.length; i++) {
       // The seed keeps its order under "recent first": each customer was touched a minute before the previous one.
       items[i]['updatedAt'] = now.subtract(Duration(days: 1, minutes: i)).toUtc().toIso8601String();
+      // Seeds written before the blacklist have no mark.
+      items[i].putIfAbsent('blacklist', () => null);
       _customers[items[i]['id'] as String] = items[i];
     }
     _overviews = Map<String, dynamic>.from(await _fresh('customers/overviews.json') as Map);
+  }
+
+  /// The blacklist mark of a customer as the server puts it on a decision card (`{reason, note}`), or null.
+  Future<Map<String, dynamic>?> markOf(Object? customerId) async {
+    await _load();
+    final mark = _customers[customerId]?['blacklist'] as Map<String, dynamic>?;
+    return mark == null ? null : {'reason': mark['reason'], 'note': mark['note']};
   }
 
   /// Answers one of the customers routes (`customers.list`, `customers.get`, ...). Throws [CustomersMockProblem] for an error answer.
@@ -34,8 +44,15 @@ class CustomersMock {
     switch (name) {
       case 'customers.list':
         final q = (params['q.q'] ?? '').trim().toLowerCase();
-        final rows = [for (final c in _customers.values) if (_matches(c, q)) c];
-        if (params['q.sort'] == 'name') {
+        final marked = params['q.blacklisted'];
+        final rows = [
+          for (final c in _customers.values)
+            if (_matches(c, q) && (marked == null || (c['blacklist'] != null) == (marked == 'true'))) c,
+        ];
+        if (marked == 'true') {
+          // The newest mark first, as the server lists them.
+          rows.sort((a, b) => '${(b['blacklist'] as Map)['since']}'.compareTo('${(a['blacklist'] as Map)['since']}'));
+        } else if (params['q.sort'] == 'name') {
           // Hebrew order, customers without a name last.
           rows.sort((a, b) => '${a['name'] ?? '￿'}'.compareTo('${b['name'] ?? '￿'}'));
         } else {
@@ -79,8 +96,28 @@ class CustomersMock {
           'allergies': null,
           'medicalNotes': null,
           'healthDeclarationAnswers': null,
+          'blacklist': null,
         };
         _customers[id] = c;
+        return c;
+      case 'customers.blacklist':
+        final c = _customers[params['id']] ?? (throw CustomersMockProblem('customer_not_found'));
+        final note = _text(body['note']);
+        if (body['reason'] == 'other' && note == null) throw CustomersMockProblem('blacklist_note_required');
+        final before = c['blacklist'] as Map<String, dynamic>?;
+        // Changing the reason keeps who marked and when.
+        c['blacklist'] = {
+          'reason': body['reason'],
+          'note': note,
+          'since': before?['since'] ?? DateTime.now().toUtc().toIso8601String(),
+          'by': before?['by'] ?? 'staff',
+          'staffId': before == null ? 'mock-staff-owner' : before['staffId'],
+          'staffName': before == null ? 'רואי חיילי' : before['staffName'],
+        };
+        return c;
+      case 'customers.unblacklist':
+        final c = _customers[params['id']] ?? (throw CustomersMockProblem('customer_not_found'));
+        c['blacklist'] = null;
         return c;
       case 'customers.update':
         final c = _customers[params['id']] ?? (throw CustomersMockProblem('customer_not_found'));

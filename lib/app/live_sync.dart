@@ -36,6 +36,7 @@ final Map<String, List<ProviderOrFamily>> _byEntity = {
     customerProvider,
     customerOverviewProvider,
     calendarCustomersProvider,
+    blacklistProvider,
   ],
   'project': [
     projectBoardProvider,

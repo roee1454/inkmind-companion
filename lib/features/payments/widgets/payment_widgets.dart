@@ -6,6 +6,7 @@ import '../../customers/logic/customer_format.dart';
 import '../../projects/data/project_models.dart';
 import '../data/payment_models.dart';
 import '../logic/payment_format.dart';
+import '../../customers/widgets/blacklist_widgets.dart' show CustomerAvatar;
 
 /// The two totals at the top: what customers owe and what deposits are missing. Each one opens its list.
 class PaymentsSummary extends StatelessWidget {
@@ -86,7 +87,7 @@ class DebtTile extends StatelessWidget {
     return Container(
       color: selected ? c.bgAccentSubtle : null,
       child: AppListRow(
-        leading: AppAvatar(initials: initialsOf(debt.displayName), colorKey: debt.customerId),
+        leading: CustomerAvatar(customerId: debt.customerId, initials: initialsOf(debt.displayName)),
         title: debt.displayName,
         subtitle: debtSubtitle(debt),
         trailing: Column(
@@ -115,7 +116,7 @@ class DepositTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final overdue = depositOverdue(deposit, now: now);
     return AppListRow(
-      leading: AppAvatar(initials: initialsOf(deposit.customerName), colorKey: deposit.customerId),
+      leading: CustomerAvatar(customerId: deposit.customerId, initials: initialsOf(deposit.customerName)),
       title: deposit.customerName,
       subtitle: depositSubtitle(deposit, now: now),
       trailing: Column(
