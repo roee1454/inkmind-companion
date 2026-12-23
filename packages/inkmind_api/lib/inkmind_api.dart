@@ -59,6 +59,7 @@ export 'package:inkmind_api/src/model/appointment_dto_output_project_balance.dar
 export 'package:inkmind_api/src/model/appointment_dto_output_project_position.dart';
 export 'package:inkmind_api/src/model/approve_dto.dart';
 export 'package:inkmind_api/src/model/approve_result_dto_output.dart';
+export 'package:inkmind_api/src/model/blacklist_customer_dto.dart';
 export 'package:inkmind_api/src/model/bootstrap_status_dto_output.dart';
 export 'package:inkmind_api/src/model/bot_card_decision_dto.dart';
 export 'package:inkmind_api/src/model/bot_card_decision_dto_decision.dart';
@@ -77,6 +78,7 @@ export 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of9.dar
 export 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of_estimate.dart';
 export 'package:inkmind_api/src/model/bot_cards_dto_output.dart';
 export 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner.dart';
+export 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_customer_blacklist.dart';
 export 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_details.dart';
 export 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_health_answers_inner.dart';
 export 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart';
@@ -117,6 +119,7 @@ export 'package:inkmind_api/src/model/customer_bot_settings_dto_output.dart';
 export 'package:inkmind_api/src/model/customer_bot_settings_dto_output_bot_active_hours_inner.dart';
 export 'package:inkmind_api/src/model/customer_bot_settings_dto_output_bot_texts.dart';
 export 'package:inkmind_api/src/model/customer_dto_output.dart';
+export 'package:inkmind_api/src/model/customer_dto_output_blacklist.dart';
 export 'package:inkmind_api/src/model/customer_list_dto_output.dart';
 export 'package:inkmind_api/src/model/customer_list_dto_output_items_inner.dart';
 export 'package:inkmind_api/src/model/dev_reset_input_dto.dart';

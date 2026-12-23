@@ -4,6 +4,9 @@ import 'app_glyph.dart';
 /// glyph can be redrawn or swapped here without touching them.
 abstract final class AppIcons {
   static const AppGlyph alertCircle = AppGlyph.alertCircle;
+
+  /// A serious warning about a person or a thing (a blacklisted customer), heavier than [alertCircle].
+  static const AppGlyph warning = AppGlyph.warning;
   static const AppGlyph bell = AppGlyph.bell;
   static const AppGlyph fingerprint = AppGlyph.fingerprint;
   static const AppGlyph bolt = AppGlyph.bolt;

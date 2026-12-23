@@ -56,6 +56,7 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.accountInactive: 'account_inactive',
   ProblemDetailsDtoCodeEnum.appointmentNotFound: 'appointment_not_found',
   ProblemDetailsDtoCodeEnum.attachmentTooLarge: 'attachment_too_large',
+  ProblemDetailsDtoCodeEnum.blacklistNoteRequired: 'blacklist_note_required',
   ProblemDetailsDtoCodeEnum.closureNotFound: 'closure_not_found',
   ProblemDetailsDtoCodeEnum.completionRequiresFinalPrice:
       'completion_requires_final_price',

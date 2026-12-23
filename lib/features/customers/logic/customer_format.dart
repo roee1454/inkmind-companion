@@ -132,6 +132,16 @@ String dateText(DateTime d) {
   return '${_two(l.day)}.${_two(l.month)}.${l.year}';
 }
 
+/// "סומן ב־14.03.2026 על ידי דנה": when a customer went on the blacklist and who put them there.
+String blacklistByLine(CustomerBlacklist mark) {
+  final since = mark.since;
+  final who = mark.byBot ? 'הבוט' : mark.staffName;
+  return [
+    since == null ? 'סומן' : 'סומן ב־${dateText(since)}',
+    if (who != null && who.trim().isNotEmpty) 'על ידי $who',
+  ].join(' ');
+}
+
 /// `14.03`
 String dayMonth(DateTime d) {
   final l = d.toLocal();

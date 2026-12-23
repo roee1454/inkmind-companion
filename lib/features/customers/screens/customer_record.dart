@@ -17,8 +17,10 @@ import '../../projects/modals/project_modals.dart' show showCloseSession;
 import '../../projects/widgets/project_table.dart';
 import '../data/customer_models.dart';
 import '../logic/customer_format.dart';
+import '../modals/blacklist_modals.dart';
 import '../modals/customer_modals.dart';
 import '../state/customers_state.dart';
+import '../widgets/blacklist_widgets.dart';
 import '../widgets/customer_widgets.dart';
 
 /// A customer beside the list on a computer: their projects, appointments and payments as tables, and at the side the
@@ -46,9 +48,10 @@ class CustomerRecord extends ConsumerWidget {
       },
       child: RecordColumns(
         header: RecordHeader(
-          leading: AppAvatar(initials: p.hasName ? initialsOf(p.displayName) : null, colorKey: p.id, size: AvatarSize.large),
+          leading: AppAvatar(initials: p.hasName ? initialsOf(p.displayName) : null, colorKey: p.id, size: AvatarSize.large, blackened: p.blacklisted),
           title: p.hasName ? p.displayName : ltrRange(phoneDisplay(p.phone)),
           badges: [
+            if (p.blacklisted) const BlacklistBadge(),
             LifecycleBadge(p.lifecycle),
             if (p.isVip) const StatusBadge(label: 'VIP', tone: StatusTone.warning, dot: false),
           ],
@@ -78,11 +81,21 @@ class CustomerRecord extends ConsumerWidget {
               ),
           ],
         ),
+        top: [if (p.blacklisted) BlacklistBlock(customer: p)],
         main: [_Projects(customerId: p.id), _Appointments(customerId: p.id), _Money(customerId: p.id)],
         side: [
           RecordSection(title: 'הצהרת בריאות', child: _Health(customer: p)),
           _Related(customer: p),
           RecordSection(title: 'פרטים', child: _Details(customer: p)),
+          // A rare step, so it waits quietly under everything there is to read.
+          if (!p.blacklisted)
+            AppButton(
+              label: 'סימון כלקוח מושחר',
+              icon: AppIcons.warning,
+              style: AppButtonStyle.tertiary,
+              expand: true,
+              onPressed: () => showBlacklistSheet(context, customerId: p.id),
+            ),
         ],
         rest: [_Payments(customerId: p.id)],
       ),

@@ -19,6 +19,7 @@ import '../state/projects_state.dart';
 import '../widgets/project_files.dart';
 import '../widgets/project_notices.dart';
 import '../widgets/project_widgets.dart';
+import '../../customers/widgets/blacklist_widgets.dart' show CustomerAvatar;
 import 'project_record.dart';
 
 /// One project's panel: where it stands, what was agreed, what is owed, the appointments and the actions the server allows.
@@ -343,7 +344,7 @@ class _CustomerTile extends StatelessWidget {
         decoration: BoxDecoration(color: pressed ? c.bgSubtle : c.bgSurface, borderRadius: Radii.circular(Radii.lg), border: Border.all(color: c.borderDefault)),
         child: Row(
           children: [
-            AppAvatar(initials: rowInitials(detail.customerName), colorKey: detail.customerId),
+            CustomerAvatar(customerId: detail.customerId, initials: rowInitials(detail.customerName)),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(

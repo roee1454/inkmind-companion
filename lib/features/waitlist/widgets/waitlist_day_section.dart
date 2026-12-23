@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../chats/logic/chat_format.dart' show initialsOf;
+import '../../customers/widgets/blacklist_widgets.dart' show CustomerAvatar;
 import '../../settings/widgets/settings_frame.dart' show settingsPanel;
 import '../data/waitlist_models.dart';
 import '../logic/waitlist_format.dart';
@@ -77,7 +78,7 @@ class WaitlistDaySection extends StatelessWidget {
                     key: ValueKey(e.id),
                     title: e.customerName ?? 'לקוח ללא שם',
                     subtitle: waitlistLine(e),
-                    leading: AppAvatar(initials: e.customerName == null ? null : initialsOf(e.customerName!), colorKey: e.customerId),
+                    leading: CustomerAvatar(customerId: e.customerId, initials: e.customerName == null ? null : initialsOf(e.customerName!)),
                     trailing: e.offered ? const StatusBadge(label: 'הוצע מקום', tone: StatusTone.warning) : null,
                     // Beside the open entry a row selects; the arrow is for the phone, where it opens a sheet.
                     showChevron: !AppMotion.isWide(context),

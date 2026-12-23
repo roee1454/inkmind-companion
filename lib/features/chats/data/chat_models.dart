@@ -33,12 +33,16 @@ class ChatSummary {
     this.pausedUntil,
     this.draftWaiting = false,
     this.openParkedQuestions = 0,
+    this.customerBlacklisted = false,
   });
 
   final String id;
   final String customerId;
   final String customerName;
   final String customerPhone;
+
+  /// The customer is on the studio's blacklist: the row and the conversation's header carry the warning.
+  final bool customerBlacklisted;
   final ChatStatus status;
   final ChatControl control;
 
@@ -93,6 +97,7 @@ class ChatSummary {
     customerId: customerId,
     customerName: customerName,
     customerPhone: customerPhone,
+    customerBlacklisted: customerBlacklisted,
     status: status ?? this.status,
     control: control,
     pausedUntil: pausedUntil,

@@ -13,8 +13,10 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/customer_models.dart';
 import '../logic/customer_format.dart';
+import '../modals/blacklist_modals.dart';
 import '../modals/customer_modals.dart';
 import '../state/customers_state.dart';
+import '../widgets/blacklist_widgets.dart';
 import '../widgets/customer_widgets.dart';
 import 'customer_card.dart';
 
@@ -160,12 +162,25 @@ class _ListPane extends ConsumerWidget {
     final sort = ref.watch(customerSortProvider);
     final offline = list.value?.offline ?? false;
     final reloading = list.isLoading && list.value != null;
+    // The blacklist tab shows its own list, whole: the pages of the customers list do not matter there.
+    final onBlacklist = filter == CustomerFilter.blacklisted;
+    final marks = ref.watch(blacklistProvider);
     final state = list.value;
 
     Widget body;
-    if (list.isLoading && state == null) {
+    if (onBlacklist && visible == null && marks.hasError) {
+      body = Center(
+        child: AppEmptyState(
+          icon: AppIcons.alertCircle,
+          title: 'לא הצלחנו לטעון את רשימת המושחרים',
+          description: 'יש בעיה בחיבור לשרת. נסו שוב.',
+          actionLabel: 'ניסיון חוזר',
+          onAction: () => ref.invalidate(blacklistProvider),
+        ),
+      );
+    } else if (visible == null || (list.isLoading && state == null && !onBlacklist)) {
       body = ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < 7; i++) const ListRowSkeleton()]);
-    } else if (list.hasError && state == null) {
+    } else if (list.hasError && state == null && !onBlacklist) {
       final network = list.error is AppError && (list.error as AppError).code == AppError.network.code;
       body = Center(
         child: AppEmptyState(
@@ -176,8 +191,18 @@ class _ListPane extends ConsumerWidget {
           onAction: ref.read(customerListProvider.notifier).retry,
         ),
       );
-    } else if (visible!.isEmpty && !(state?.hasMore ?? false)) {
-      if (query.isNotEmpty) {
+    } else if (visible.isEmpty && (onBlacklist || !(state?.hasMore ?? false))) {
+      if (onBlacklist && query.isEmpty) {
+        body = Center(
+          child: AppEmptyState(
+            icon: AppIcons.warning,
+            title: 'אין לקוחות מושחרים',
+            description: 'לקוח שהבריז, קילל או היה לא נעים אפשר לסמן מכרטיס הלקוח או מהשיחה. הוא ימשיך לקבל שירות, והצוות יראה אזהרה.',
+            actionLabel: 'הצגת כל הלקוחות',
+            onAction: () => ref.read(customerFilterProvider.notifier).set(CustomerFilter.all),
+          ),
+        );
+      } else if (query.isNotEmpty) {
         body = Center(
           child: AppEmptyState(
             icon: AppIcons.search,
@@ -209,11 +234,12 @@ class _ListPane extends ConsumerWidget {
         );
       }
     } else {
-      final more = state?.hasMore ?? false;
+      final more = !onBlacklist && (state?.hasMore ?? false);
       final loadMore = ref.read(customerListProvider.notifier).loadMore;
       Widget row(int i) {
         final customer = visible[i];
         final chatId = customer.chatId;
+        final mark = customer.blacklist;
         // A right click on a computer: the row's main actions without opening the card first.
         return AppContextMenu(
           entries: [
@@ -221,12 +247,23 @@ class _ListPane extends ConsumerWidget {
             if (chatId != null) AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => AppLinks.chat(context, chatId)),
             AppMenuEntry(label: 'עריכה', icon: AppIcons.edit, onSelected: () => showCustomerFormSheet(context, customer: customer)),
             AppMenuEntry(label: 'העתקת הטלפון', icon: AppIcons.copy, onSelected: () => copyText(context, phoneDisplay(customer.phone), done: 'הטלפון הועתק')),
+            if (mark == null)
+              AppMenuEntry(label: 'סימון כלקוח מושחר', icon: AppIcons.warning, danger: true, onSelected: () => showBlacklistSheet(context, customerId: customer.id))
+            else
+              AppMenuEntry(
+                label: 'הסרה מרשימת המושחרים',
+                icon: AppIcons.warning,
+                onSelected: () => confirmUnblacklist(context, ref, customerId: customer.id, customerName: customer.displayName),
+              ),
           ],
-          child: CustomerRow(customer: customer, selected: customer.id == selectedId, onTap: () => onOpen(customer.id)),
+          child: onBlacklist && mark != null
+              ? BlacklistedCustomerRow(customer: customer, mark: mark, selected: customer.id == selectedId, onTap: () => onOpen(customer.id))
+              : CustomerRow(customer: customer, selected: customer.id == selectedId, onTap: () => onOpen(customer.id)),
         );
       }
 
-      body = AppMotion.isWide(context)
+      // The marked customers are few and their rows are as tall as their notes, so that list is never cut into pages.
+      body = AppMotion.isWide(context) && !onBlacklist
           // On a computer the list is cut into pages that fit the window; the next rows are asked for as a page reaches
           // the last loaded one.
           ? PagedList(
@@ -241,7 +278,7 @@ class _ListPane extends ConsumerWidget {
               itemBuilder: (_, i) => row(i),
             )
           : AppRefresh(
-              onRefresh: ref.read(customerListProvider.notifier).refresh,
+              onRefresh: onBlacklist ? () async => ref.invalidate(blacklistProvider) : ref.read(customerListProvider.notifier).refresh,
               child: ListView.builder(
                 controller: scroll,
                 physics: const AlwaysScrollableScrollPhysics(),
@@ -272,7 +309,11 @@ class _ListPane extends ConsumerWidget {
               : null,
           index: filter.index,
           onChanged: (i) => ref.read(customerFilterProvider.notifier).set(CustomerFilter.values[i]),
-          tabs: [for (final f in CustomerFilter.values) AppTabData(f.label)],
+          tabs: [
+            for (final f in CustomerFilter.values)
+              // The blacklist tab says how many are on it, so an empty list is not opened to find out.
+              AppTabData(f.label, count: f == CustomerFilter.blacklisted && (marks.value?.isNotEmpty ?? false) ? marks.value!.length : null),
+          ],
           search: TopBarSearch(hint: 'חיפוש לפי שם, טלפון או אימייל', controller: search, onChanged: onSearch),
           actions: [
             AppIconButton(icon: AppIcons.sort, onPressed: () => showCustomerSortSheet(context, ref), semanticLabel: 'מיון', badge: sort != CustomerSort.recent),

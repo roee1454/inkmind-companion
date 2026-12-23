@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../ui/ui.dart';
 import '../../chats/logic/chat_format.dart';
+import '../../customers/state/customers_state.dart' show blacklistOfProvider;
+import '../../customers/widgets/blacklist_widgets.dart' show BlacklistBadge;
 import '../../parked_questions/modals/answer_sheet.dart' show answerParkedQuestion;
 import '../data/bot_card_models.dart';
 import '../logic/bot_card_format.dart';
@@ -28,9 +30,11 @@ class DecisionRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final d = decision;
     final card = d.card;
+    final blacklisted = card?.customerBlacklist != null || (d.chat?.customerBlacklisted ?? false) || ref.watch(blacklistOfProvider(d.customerId)) != null;
     return ActionListRow(
-      leading: decisionAvatar(initialsOf(card?.customerName ?? d.customerName), d.type, colorKey: card?.customerId ?? d.customerId),
+      leading: decisionAvatar(initialsOf(card?.customerName ?? d.customerName), d.type, colorKey: card?.customerId ?? d.customerId, blackened: blacklisted),
       title: d.customerName,
+      titleTrailing: blacklisted ? const BlacklistBadge() : null,
       label: d.question,
       labelTone: decisionTone(d.type),
       detail: d.facts,

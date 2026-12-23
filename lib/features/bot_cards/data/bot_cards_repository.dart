@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/api/api_client.dart';
 import '../../../core/api/api_providers.dart';
 import '../../../core/api/problem_mapper.dart';
+import '../../customers/data/customer_models.dart' show BlacklistReason, CustomerBlacklist;
 import 'bot_card_models.dart';
 
 /// The decision cards of the new bot engine (`/v1/bot-cards`). The screens never see the generated DTOs.
@@ -27,6 +28,9 @@ class BotCardsRepository {
           customerId: c.customerId,
           conversationId: c.conversationId,
           customerName: c.customerName,
+          customerBlacklist: c.customerBlacklist == null
+              ? null
+              : CustomerBlacklist(reason: BlacklistReason.fromWire(c.customerBlacklist!.reason.value), note: c.customerBlacklist!.note),
           participant: c.participant,
           since: c.since,
           actions: [for (final a in c.actions) ?BotCardAction.fromWire(a)],

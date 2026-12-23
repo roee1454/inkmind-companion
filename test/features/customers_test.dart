@@ -98,6 +98,96 @@ void main() {
     });
   });
 
+  group('the blacklist against the offline server', () {
+    test('a customer carries the mark: what happened, the note, who marked and when', () async {
+      final all = {for (final c in (await repo().list()).items) c.id: c};
+      expect(all['cust-1']!.blacklisted, isFalse);
+      final byStaff = all['cust-2']!.blacklist!;
+      expect(byStaff.reason, BlacklistReason.noShow);
+      expect(byStaff.note, 'לא הגיע לשני תורים בלי להודיע מראש');
+      expect(byStaff.byBot, isFalse);
+      expect(byStaff.staffName, 'רואי חיילי');
+      expect(byStaff.since, isNotNull);
+      final byBot = all['cust-8']!.blacklist!;
+      expect(byBot.reason, BlacklistReason.abusive);
+      expect(byBot.byBot, isTrue);
+      expect(byBot.staffName, isNull);
+    });
+
+    test('the list of marked customers has only them, the newest mark first', () async {
+      final r = repo();
+      expect((await r.list(blacklisted: true)).items.map((c) => c.id), ['cust-8', 'cust-2']);
+      expect((await r.blacklisted()).map((c) => c.id), ['cust-8', 'cust-2']);
+    });
+
+    test('marking puts a customer on the list, editing keeps who and when, clearing takes them off', () async {
+      final r = repo();
+      final marked = await r.blacklist('cust-1', reason: BlacklistReason.unpleasant, note: '  ');
+      expect(marked.blacklist!.reason, BlacklistReason.unpleasant);
+      expect(marked.blacklist!.note, isNull, reason: 'an empty note is no note');
+      expect(marked.blacklist!.byBot, isFalse);
+      expect((await r.blacklisted()).first.id, 'cust-1');
+
+      final edited = await r.blacklist('cust-1', reason: BlacklistReason.abusive, note: 'קילל את המקעקע בטלפון');
+      expect(edited.blacklist!.reason, BlacklistReason.abusive);
+      expect(edited.blacklist!.note, 'קילל את המקעקע בטלפון');
+      expect(edited.blacklist!.since, marked.blacklist!.since);
+
+      final cleared = await r.unblacklist('cust-1');
+      expect(cleared.blacklisted, isFalse);
+      expect((await r.blacklisted()).map((c) => c.id), ['cust-8', 'cust-2']);
+    });
+
+    test('"another reason" needs the note, and a customer that does not exist is refused', () async {
+      final r = repo();
+      await expectLater(
+        r.blacklist('cust-1', reason: BlacklistReason.other),
+        throwsA(isA<AppError>().having((e) => e.code, 'code', 'blacklist_note_required')),
+      );
+      expect((await r.get('cust-1')).blacklisted, isFalse);
+      await expectLater(r.blacklist('nope', reason: BlacklistReason.noShow), throwsA(isA<AppError>().having((e) => e.code, 'code', 'customer_not_found')));
+      await expectLater(r.unblacklist('nope'), throwsA(isA<AppError>().having((e) => e.code, 'code', 'customer_not_found')));
+    });
+
+    test('a reason the app does not know yet reads as "another reason"', () {
+      expect(BlacklistReason.fromWire('no_show'), BlacklistReason.noShow);
+      expect(BlacklistReason.fromWire('something_new'), BlacklistReason.other);
+    });
+  });
+
+  group('how a mark reads', () {
+    CustomerBlacklist mark(BlacklistReason reason, {String? note, bool byBot = false, String? staff = 'דנה כהן', DateTime? since}) =>
+        CustomerBlacklist(reason: reason, note: note, since: since ?? DateTime(2030, 3, 9, 14), byBot: byBot, staffName: staff);
+
+    test('the headline is the reason, and the note is the detail under it', () {
+      final m = mark(BlacklistReason.noShow, note: 'פעמיים ברצף');
+      expect(m.headline, 'הברזה מתור');
+      expect(m.detail, 'פעמיים ברצף');
+      expect(mark(BlacklistReason.abusive).detail, isNull);
+    });
+
+    test('"another reason" is headed by what staff wrote, not by the words "another reason"', () {
+      final m = mark(BlacklistReason.other, note: 'צילם את המקעקע בלי רשות');
+      expect(m.headline, 'צילם את המקעקע בלי רשות');
+      expect(m.detail, isNull, reason: 'the note is not said twice');
+      expect(mark(BlacklistReason.other).headline, 'סיבה אחרת');
+    });
+
+    test('a notice cuts a long note short; the card shows all of it', () {
+      final long = 'א' * 200;
+      final m = mark(BlacklistReason.other, note: long);
+      expect(m.brief, '${'א' * 80}…');
+      expect(m.headline, long);
+      expect(m.inOwnWords, isTrue);
+      expect(mark(BlacklistReason.noShow, note: long).brief, 'הברזה מתור');
+    });
+
+    test('the by-line says when and who: a member by name, or the bot', () {
+      expect(blacklistByLine(mark(BlacklistReason.noShow)), 'סומן ב־09.03.2030 על ידי דנה כהן');
+      expect(blacklistByLine(mark(BlacklistReason.abusive, byBot: true, staff: null)), 'סומן ב־09.03.2030 על ידי הבוט');
+    });
+  });
+
   group('the health declaration', () {
     test('every question comes in the order of the form, without what is not a question', () {
       final answers = healthAnswersOf({

@@ -63,6 +63,17 @@ class _ActionItemsSectionState extends State<ActionItemsSection> {
                 ],
               ),
               ActionListRow(
+                leading: const MarkedAvatar(initials: 'יכ', icon: AppIcons.calendar, tone: MarkTone.brand, blackened: true),
+                title: 'יוסי כהן',
+                titleTrailing: const StatusBadge(label: 'מושחר', tone: StatusTone.danger, icon: AppIcons.warning),
+                label: 'בחר מועד. לאשר?',
+                labelTone: MarkTone.brand,
+                detail: 'פגישת ייעוץ · יום שני 09:00',
+                meta: 'לפני שעה',
+                onTap: () {},
+                actions: [AppButton(label: 'לאשר', size: AppButtonSize.small, onPressed: () {})],
+              ),
+              ActionListRow(
                 leading: const MarkedAvatar(initials: 'אש', icon: AppIcons.bot, tone: MarkTone.danger),
                 title: 'אורי שמש',
                 label: 'הבוט קרא לך',

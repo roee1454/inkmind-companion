@@ -241,6 +241,7 @@ class MockDataset {
       'allergies': null,
       'medicalNotes': null,
       'healthDeclarationAnswers': null,
+      'blacklist': null,
     };
   }
 
@@ -262,6 +263,7 @@ class MockDataset {
       'allergies': null,
       'medicalNotes': null,
       'healthDeclarationAnswers': null,
+      'blacklist': null,
     };
     return [
       c(1, null, '050-000-0001'),

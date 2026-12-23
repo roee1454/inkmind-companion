@@ -44,6 +44,7 @@ class AppGlyph {
     'chevronDown': Icons.keyboard_arrow_down_rounded,
     'chevronUp': Icons.keyboard_arrow_up_rounded,
     'alertCircle': Icons.error_outline_rounded,
+    'warning': Icons.warning_amber_rounded,
     'info': Icons.info_outline_rounded,
     'helpCircle': Icons.help_outline_rounded,
     'clock': Icons.schedule_rounded,
@@ -122,6 +123,7 @@ class AppGlyph {
   static const chevronDown = AppGlyph._('chevronDown');
   static const chevronUp = AppGlyph._('chevronUp');
   static const alertCircle = AppGlyph._('alertCircle');
+  static const warning = AppGlyph._('warning');
   static const info = AppGlyph._('info');
   static const helpCircle = AppGlyph._('helpCircle');
   static const clock = AppGlyph._('clock');
@@ -200,6 +202,7 @@ class AppGlyph {
     chevronDown,
     chevronUp,
     alertCircle,
+    warning,
     info,
     helpCircle,
     clock,
