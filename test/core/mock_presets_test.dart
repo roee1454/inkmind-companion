@@ -74,6 +74,13 @@ void main() {
         await costs.costsControllerMonthly();
         await costs.costsControllerMonthly(month: _monthKey(DateTime.now().month == 1 ? DateTime(DateTime.now().year - 1, 12) : DateTime(DateTime.now().year, DateTime.now().month - 1)));
         await costs.costsControllerRefresh();
+        final analytics = c.api.getAnalyticsApi();
+        for (final period in const ['30d', '90d', '365d']) {
+          final report = (await analytics.analyticsControllerInquiries(period: period)).data!;
+          expect(report.sources.fold(0, (a, s) => a + s.inquiries), report.inquiries, reason: '$reason $period');
+          expect(report.stops.fold(0, (a, s) => a + s.count), report.inquiries - report.journey.booked, reason: '$reason $period');
+        }
+        await analytics.analyticsControllerSourceLinks();
 
         final board = PipelineDtoOutput.fromJson(await getMap(c, '/v1/projects/pipeline'));
         for (final p in board.projects) {
