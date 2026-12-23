@@ -25,6 +25,9 @@ abstract final class SettingsPaths {
   static String botStep(int n) => '$customerBot/step/$n';
   static const permissions = '${Paths.settings}/permissions';
 
+  /// What the signed-in member is told about, and for owners and admins what each member of the team is told about.
+  static const notificationChoices = '$permissions/notifications';
+
   /// How the app looks and moves on this device.
   static const display = '${Paths.settings}/display';
 
@@ -48,6 +51,7 @@ abstract final class SettingsPaths {
     botFaq,
     botContext,
     permissions,
+    notificationChoices,
     notifications,
     display,
     ai,

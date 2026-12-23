@@ -20,6 +20,7 @@ import 'package:companion/features/settings/data/settings_repository.dart';
 import 'package:companion/features/settings/settings_routes.dart';
 import 'package:companion/features/settings/state/dev_tools_state.dart';
 import 'package:companion/features/settings/state/settings_state.dart';
+import 'package:companion/features/team/data/team_repository.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
@@ -33,6 +34,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fakes.dart';
 import '../../support/passkey_fakes.dart';
+import '../team/team_support.dart';
 
 const _plainPolicy = StudioPolicy(
   paymentInstructions: 'ביט: 050-1234567',
@@ -722,7 +724,7 @@ class SettingsHarness {
 }
 
 /// Pumps the settings routes on a phone-sized view, in Hebrew, starting at [at]. `/team` is a stub and `/closures`
-/// the real page, as in the app.
+/// the real page, as in the app. The team is the viewer alone unless [team] says otherwise.
 Future<SettingsHarness> pumpSettings(
   WidgetTester tester,
   FakeSettingsRepository repo, {
@@ -735,6 +737,7 @@ Future<SettingsHarness> pumpSettings(
   FakePasskeys? passkeys,
   MicrophonePermissionService? microphone,
   StudioSetup? setup,
+  FakeTeamRepository? team,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -744,6 +747,7 @@ Future<SettingsHarness> pumpSettings(
     overrides: [
       settingsRepositoryProvider.overrideWithValue(repo),
       settingsViewerProvider.overrideWithValue(viewerOf(role: role)),
+      teamRepositoryProvider.overrideWithValue(team ?? FakeTeamRepository(members: [member('s1', 'דנה כהן', role: role)])),
       devToolsRepositoryProvider.overrideWithValue(devTools ?? FakeDevTools()),
       urlOpenerProvider.overrideWithValue(opener),
       passkeyPlatformProvider.overrideWithValue(

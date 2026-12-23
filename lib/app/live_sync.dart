@@ -53,6 +53,9 @@ final Map<String, List<ProviderOrFamily>> _byEntity = {
     teamListProvider,
     calendarConnectionsProvider,
     setupProvider,
+    // A member's notification level decides what their list holds.
+    notificationListProvider,
+    unreadCountsProvider,
   ],
   'settings': [
     studioProvider,

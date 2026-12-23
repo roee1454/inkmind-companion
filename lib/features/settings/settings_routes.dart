@@ -17,6 +17,7 @@ import 'screens/customer_bot_screen.dart';
 import 'screens/customer_tracking_screen.dart';
 import 'screens/display_screen.dart';
 import 'screens/faq_screen.dart';
+import 'screens/notification_choices_screen.dart';
 import 'screens/permissions_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/studio_screen.dart';
@@ -63,6 +64,9 @@ GoRoute settingsRoute(GlobalKey<NavigatorState> rootKey) => GoRoute(
       path: 'permissions',
       parentNavigatorKey: rootKey,
       pageBuilder: (context, state) => settingsPage(context, state, const PermissionsScreen()),
+      routes: [
+        GoRoute(path: 'notifications', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const NotificationChoicesScreen())),
+      ],
     ),
     GoRoute(path: 'display', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const DisplayScreen())),
     GoRoute(path: 'notifications', redirect: (_, _) => SettingsPaths.permissions),

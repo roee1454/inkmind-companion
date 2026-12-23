@@ -32,6 +32,10 @@ class UpdateStaffDto {
      this.bio,
 
      this.workHours,
+
+     this.notificationsEnabled,
+
+     this.notificationLevel,
   });
 
   @JsonKey(
@@ -119,6 +123,31 @@ class UpdateStaffDto {
 
 
 
+  @JsonKey(
+    
+    name: r'notificationsEnabled',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? notificationsEnabled;
+
+
+
+  @JsonKey(
+    
+    name: r'notificationLevel',
+    required: false,
+    includeIfNull: false,
+  unknownEnumValue: UpdateStaffDtoNotificationLevelEnum.unknownDefaultOpenApi,
+  )
+
+
+  final UpdateStaffDtoNotificationLevelEnum? notificationLevel;
+
+
+
 
 
     @override
@@ -129,7 +158,9 @@ class UpdateStaffDto {
       other.active == active &&
       other.portfolioUrl == portfolioUrl &&
       other.bio == bio &&
-      other.workHours == workHours;
+      other.workHours == workHours &&
+      other.notificationsEnabled == notificationsEnabled &&
+      other.notificationLevel == notificationLevel;
 
     @override
     int get hashCode =>
@@ -139,7 +170,9 @@ class UpdateStaffDto {
         active.hashCode +
         portfolioUrl.hashCode +
         (bio == null ? 0 : bio.hashCode) +
-        workHours.hashCode;
+        workHours.hashCode +
+        notificationsEnabled.hashCode +
+        notificationLevel.hashCode;
 
   factory UpdateStaffDto.fromJson(Map<String, dynamic> json) => _$UpdateStaffDtoFromJson(json);
 
@@ -164,6 +197,26 @@ staff(r'staff'),
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
 const UpdateStaffDtoRoleEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+
+enum UpdateStaffDtoNotificationLevelEnum {
+@JsonValue(r'mine')
+mine(r'mine'),
+@JsonValue(r'system')
+system(r'system'),
+@JsonValue(r'everything')
+everything(r'everything'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const UpdateStaffDtoNotificationLevelEnum(this.value);
 
 final String value;
 
