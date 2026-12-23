@@ -374,6 +374,7 @@ class MockApiAdapter implements HttpClientAdapter {
         return null;
       case 'settings.studio':
         if (b['studioName'] is String) _studio['studioName'] = b['studioName'];
+        if (b['address'] case final String a) _studio['address'] = a.trim().isEmpty ? null : a.trim();
         return _studio;
       case 'settings.logoRemove':
         _studio['logoUrl'] = null;

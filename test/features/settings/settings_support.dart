@@ -56,6 +56,7 @@ class FakeSettingsRepository implements SettingsRepository {
       name: 'INK MIND',
       timezone: 'Asia/Jerusalem',
       currency: 'ILS',
+      address: null,
       logoUrl: null,
     ),
     this.policyData = _plainPolicy,
@@ -171,12 +172,15 @@ class FakeSettingsRepository implements SettingsRepository {
   }
 
   @override
-  Future<StudioInfo> renameStudio(String name) async {
-    calls.add('rename $name');
+  Future<StudioInfo> saveStudio({required String name, String? address}) async {
+    calls.add('studio $name, address ${address ?? 'unchanged'}');
     return studioInfo = StudioInfo(
       name: name,
       timezone: studioInfo.timezone,
       currency: studioInfo.currency,
+      address: address == null
+          ? studioInfo.address
+          : (address.isEmpty ? null : address),
       logoUrl: studioInfo.logoUrl,
     );
   }
@@ -188,6 +192,7 @@ class FakeSettingsRepository implements SettingsRepository {
       name: studioInfo.name,
       timezone: studioInfo.timezone,
       currency: studioInfo.currency,
+      address: studioInfo.address,
       logoUrl: null,
     );
   }

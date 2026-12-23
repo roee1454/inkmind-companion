@@ -32,10 +32,28 @@ void main() {
         await tester.pump();
         await tapSave(tester);
         await settleSettings(tester);
-        expect(repo.calls, contains('rename סטודיו חדש'));
-        expect(find.text('שם הסטודיו נשמר'), findsOneWidget);
+        expect(repo.calls, contains('studio סטודיו חדש, address unchanged'));
+        expect(find.text('פרטי הסטודיו נשמרו'), findsOneWidget);
       },
     );
+
+    testWidgets('an admin writes the address, and clears it again', (
+      tester,
+    ) async {
+      final repo = FakeSettingsRepository();
+      await pumpSettings(tester, repo, at: SettingsPaths.studio);
+      await type(tester, 'כתובת הסטודיו', ' הרצל 5, תל אביב ');
+      await tester.pump();
+      await tapSave(tester);
+      await settleSettings(tester);
+      expect(repo.calls, contains('studio INK MIND, address הרצל 5, תל אביב'));
+      await type(tester, 'כתובת הסטודיו', '');
+      await tester.pump();
+      await tapSave(tester);
+      await settleSettings(tester);
+      expect(repo.calls.last, 'studio INK MIND, address ');
+      expect(repo.studioInfo.address, isNull);
+    });
 
     testWidgets('a name that is too short is refused before anything is sent', (
       tester,
@@ -50,7 +68,7 @@ void main() {
         find.text('נא להזין שם סטודיו תקין (לפחות 2 תווים)'),
         findsOneWidget,
       );
-      expect(repo.calls.where((c) => c.startsWith('rename')), isEmpty);
+      expect(repo.calls.where((c) => c.startsWith('studio ')), isEmpty);
     });
 
     testWidgets('an artist can read it but not change it', (tester) async {

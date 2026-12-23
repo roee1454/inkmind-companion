@@ -10,7 +10,7 @@ import '../state/settings_state.dart';
 import '../widgets/settings_frame.dart';
 import '../widgets/submit_mixin.dart';
 
-/// The studio's name and logo. The time zone and currency are fixed when the server is set up, so they are shown, not offered.
+/// The studio's name, address and logo. The time zone and currency are fixed when the server is set up, so they are shown, not offered.
 class StudioScreen extends ConsumerWidget {
   const StudioScreen({super.key});
 
@@ -43,14 +43,18 @@ class StudioForm extends ConsumerStatefulWidget {
 
 class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
   late final _name = TextEditingController(text: widget.studio.name);
+  late final _address = TextEditingController(text: _savedAddress);
 
   @override
   void dispose() {
     _name.dispose();
+    _address.dispose();
     super.dispose();
   }
 
-  bool get _dirty => _name.text.trim() != widget.studio.name;
+  String get _savedAddress => widget.studio.address ?? '';
+  bool get _addressChanged => _address.text.trim() != _savedAddress;
+  bool get _dirty => _name.text.trim() != widget.studio.name || _addressChanged;
 
   String? _checkName() {
     final text = _name.text.trim();
@@ -58,10 +62,19 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
     return text.length < 2 ? 'נא להזין שם סטודיו תקין (לפחות 2 תווים)' : null;
   }
 
+  String? _checkAddress() => _address.text.trim().length > 200
+      ? 'הכתובת ארוכה מדי (עד 200 תווים)'
+      : null;
+
   Future<void> _save() => send(
-    {'studioName': _checkName()},
-    () => ref.read(studioProvider.notifier).rename(_name.text.trim()),
-    done: 'שם הסטודיו נשמר',
+    {'studioName': _checkName(), 'address': _checkAddress()},
+    () => ref
+        .read(studioProvider.notifier)
+        .save(
+          name: _name.text.trim(),
+          address: _addressChanged ? _address.text.trim() : null,
+        ),
+    done: 'פרטי הסטודיו נשמרו',
   );
 
   Future<void> _removeLogo() async {
@@ -133,9 +146,22 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
           controller: _name,
           enabled: widget.canEdit && !busy,
           errorText: fieldError('studioName'),
-          textInputAction: TextInputAction.done,
+          textInputAction: TextInputAction.next,
           onChanged: (_) {
             clearError('studioName');
+            setState(() {});
+          },
+        ),
+        AppTextField(
+          label: 'כתובת הסטודיו',
+          hint: 'רחוב, מספר, קומה ועיר',
+          helper: 'הבוט כותב אותה ללקוח בהודעת "התור נקבע" וכששואלים איפה אתם.',
+          controller: _address,
+          enabled: widget.canEdit && !busy,
+          errorText: fieldError('address'),
+          textInputAction: TextInputAction.done,
+          onChanged: (_) {
+            clearError('address');
             setState(() {});
           },
           onSubmitted: (_) => _dirty ? _save() : null,
