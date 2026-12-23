@@ -412,7 +412,7 @@ class MockApiAdapter implements HttpClientAdapter {
         if (name == 'staff.update') {
           final leavesOwnership = s['role'] == 'owner' && s['active'] == true && ((b['role'] ?? s['role']) != 'owner' || (b['active'] ?? true) == false);
           if (leavesOwnership && !_staff.values.any((o) => o['id'] != s['id'] && o['role'] == 'owner' && o['active'] == true)) throw _Problem('last_owner');
-          for (final k in ['name', 'phone', 'portfolioUrl', 'bio', 'workHours', 'role', 'active']) {
+          for (final k in ['name', 'phone', 'portfolioUrl', 'bio', 'workHours', 'role', 'active', 'notificationsEnabled', 'notificationLevel']) {
             if (b.containsKey(k)) s[k] = b[k];
           }
         }
