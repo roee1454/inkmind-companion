@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -12,26 +11,28 @@ import 'display_examples.dart';
 /// What the display page can show again at its real size.
 enum DisplayPreview { opening, signIn }
 
-/// Plays the opening or the sign-in over the whole screen, in the look that is chosen now, and goes back by itself. On a
-/// wide window it plays in the frame of a phone, over the page. Whoever touches the app it ends in stays there until they
-/// close it.
+/// Plays the opening or the sign-in over the whole screen, in the look that is chosen now, and goes back by itself. In a
+/// computer's window it is the computer's own. Whoever touches the app it ends in stays there until they close it.
 Future<void> showDisplayPreview(BuildContext context, DisplayPreview what) {
   final c = context.colors;
   return showGeneralDialog<void>(
     context: context,
-    barrierColor: c.bgOverlay,
+    barrierColor: AppMotion.isWide(context) ? Colors.transparent : c.bgOverlay,
     barrierDismissible: true,
     barrierLabel: 'סגירה',
     transitionDuration: const Duration(milliseconds: 200),
-    transitionBuilder: (_, animation, _, child) => FadeTransition(opacity: animation, child: child),
-    pageBuilder: (_, _, _) => _Preview(what),
+    transitionBuilder: (_, _, _, child) => child,
+    pageBuilder: (_, animation, _) => FadeTransition(opacity: animation, child: _Preview(what, animation)),
   );
 }
 
 class _Preview extends StatefulWidget {
-  const _Preview(this.what);
+  const _Preview(this.what, this.animation);
 
   final DisplayPreview what;
+
+  /// How far it has come in.
+  final Animation<double> animation;
 
   @override
   State<_Preview> createState() => _PreviewState();
@@ -42,8 +43,9 @@ class _PreviewState extends State<_Preview> {
   static const _before = Duration(milliseconds: 3600);
   static const _after = Duration(milliseconds: 1800);
 
-  final _navigation = GlobalKey();
+  final _navigation = GlobalKey(), _side = GlobalKey<SideNavigationState>();
   final _videoDone = ValueNotifier(false);
+  final _window = OverlayPortalController()..show();
   SignInShowState? _show;
   Timer? _timer;
   bool _ended = false;
@@ -82,9 +84,9 @@ class _PreviewState extends State<_Preview> {
       child: LaunchLoader(
         videoDone: _videoDone,
         loading: () => false,
-        target: (space) => AppBottomNav.placeIn(space, key: _navigation),
+        target: (space) => navigationPlace(space, bottom: _navigation, side: _side),
         onGone: _end,
-        child: AppShow(navigation: _navigation),
+        child: AppShow(navigation: _navigation, side: _side),
       ),
     ),
     DisplayPreview.signIn => SignInShow(onShow: (show) => _show = show, onIn: _end),
@@ -93,33 +95,22 @@ class _PreviewState extends State<_Preview> {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    Widget screen = Listener(onPointerDown: (_) => _touched(), child: _content());
-    final wide = AppMotion.isWide(context);
-    if (wide) {
-      // The frame of a phone.
-      final size = Size(390, math.min(844, media.size.height - Space.xxxl * 2));
-      screen = Center(
-        child: ClipRRect(
-          borderRadius: Radii.circular(Radii.xl),
-          child: SizedBox.fromSize(
-            size: size,
-            child: MediaQuery(
-              data: media.copyWith(size: size, padding: EdgeInsets.zero, viewPadding: EdgeInsets.zero),
-              child: screen,
-            ),
-          ),
-        ),
-      );
-    }
-    return Stack(
+    final screen = Stack(
       children: [
-        Positioned.fill(child: Material(type: MaterialType.transparency, child: screen)),
+        Positioned.fill(child: Material(type: MaterialType.transparency, child: Listener(onPointerDown: (_) => _touched(), child: _content()))),
         PositionedDirectional(
-          top: (wide ? 0 : media.padding.top) + Space.md,
+          top: media.padding.top + Space.md,
           end: Space.md,
           child: _CloseButton(onPressed: _close),
         ),
       ],
+    );
+    if (!AppMotion.isWide(context)) return screen;
+    // On a computer the pages lie beside the navigation; this covers the whole window, the navigation too.
+    return OverlayPortal(
+      controller: _window,
+      overlayLocation: OverlayChildLocation.rootOverlay,
+      overlayChildBuilder: (_) => FadeTransition(opacity: widget.animation, child: screen),
     );
   }
 }

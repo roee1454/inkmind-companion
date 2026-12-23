@@ -7,9 +7,39 @@ import '../motion/ink_live.dart';
 import '../motion/ink_mesh.dart';
 import '../motion/ink_wet_island.dart';
 
-/// Where ink runs to: the navigation's box and the middle of its chosen item. [island]: it is the island with a blot
-/// under the chosen item; the plain bar has nothing to gather in.
-typedef InkTarget = ({Rect box, Offset mark, bool island});
+/// Where ink that covers the screen, or a pool of it, runs to: the [box] of the navigation, the middle of its chosen item
+/// ([mark]), and whether it is an [island]; ink has nowhere to run to in a plain bar. On a computer the navigation is a
+/// tall [vessel], which takes the ink over once it has come to its box.
+typedef InkTarget = ({Rect box, Offset mark, bool island, InkVessel? vessel});
+
+/// A navigation that ink can fill, and build: the computer's side one.
+abstract interface class InkVessel {
+  /// The logo at its head, in [space]'s coordinates.
+  Rect logoIn(RenderBox space);
+
+  /// It is not there until ink brings it with one of the others.
+  void hold();
+
+  /// The logo has just come to its place, and ink runs down from it. The navigation is there as far as the ink has run.
+  void runDown();
+
+  /// It stands full of ink, which came in at some [speed] and now sinks to its lower edge.
+  void sink({double speed = 0});
+
+  /// It comes up from a little lower, and then its lower edge gets wet.
+  void rise();
+}
+
+/// What becomes of ink that came over the screen.
+abstract interface class InkArrival {
+  /// How far the ink's colour has turned from the page's into the navigation's, 0 to 1.
+  double get turned;
+
+  /// False once there is nothing left to paint.
+  bool step(double dt);
+
+  void paint(Canvas canvas, {required Color ink, required Color splash});
+}
 
 /// Ink that collects at the foot of the screen, drop by drop, while the app loads.
 class InkPool extends ChangeNotifier {
@@ -154,7 +184,7 @@ abstract final class _Sides {
 ///
 /// It is one shape all the way. It starts as the pool is, passes exactly over the island and ends exactly on the mark,
 /// so nothing jumps where one turns into the next.
-class InkLanding {
+class InkLanding implements InkArrival {
   /// From a pool.
   InkLanding.pool(InkPool pool, {required this.screen, this.target}) : _wave = pool.wave, _from = pool.surface, _whole = false {
     _start();
@@ -243,10 +273,10 @@ class InkLanding {
   double get _near => inkEaseOut((_home.x * 2.2).clamp(0.0, 1.0));
   double get _far => inkSmooth(_home.x.clamp(0.0, 1.0));
 
-  /// How far the ink's colour has turned from the page's into the navigation's, 0 to 1.
-  double get turned => inkSmooth(inkSegment(time, 0.1, 0.85));
+  @override
+  double get turned => _gathers ? inkSmooth(inkSegment(time, 0.1, 0.85)) : 0;
 
-  /// False once there is nothing left to paint.
+  @override
   bool step(double dt) {
     time += dt;
     _wave.step(dt);
@@ -280,6 +310,7 @@ class InkLanding {
     return time < 2.4 && !(_home.x > 0.995 && _bits.isEmpty && _drops.still);
   }
 
+  @override
   void paint(Canvas canvas, {required Color ink, required Color splash}) {
     if (!_gathers) return _drain(canvas, ink, splash);
     // From here on the chosen item shows through the mark: what is under the ink there is the same blot.
@@ -415,7 +446,7 @@ class InkArrivalPainter extends CustomPainter {
   InkArrivalPainter({required super.repaint, required this.pool, required this.landing, required this.ink, required this.splash});
 
   final InkPool? pool;
-  final ValueGetter<InkLanding?> landing;
+  final ValueGetter<InkArrival?> landing;
   final Color ink;
   final Color splash;
 

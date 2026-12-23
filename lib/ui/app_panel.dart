@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
+import 'motion/page_arrival.dart';
 import 'pressable.dart';
 
 /// A titled block of a dashboard on a wide screen: a surface with a header row (the title, an optional count, and a link
@@ -21,51 +22,53 @@ class AppPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Container(
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: Radii.circular(Radii.md),
-        border: Border.all(color: c.borderDefault),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(Space.lg, Space.md, Space.sm, Space.md),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppText.titleSmall.copyWith(color: c.textPrimary),
+    return ArrivingPart(
+      child: Container(
+        decoration: BoxDecoration(
+          color: c.bgSurface,
+          borderRadius: Radii.circular(Radii.md),
+          border: Border.all(color: c.borderDefault),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(Space.lg, Space.md, Space.sm, Space.md),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.titleSmall.copyWith(color: c.textPrimary),
+                          ),
                         ),
-                      ),
-                      if ((count ?? 0) > 0) ...[const SizedBox(width: Space.sm), CountBadge(count!)],
-                    ],
-                  ),
-                ),
-                if (actionLabel != null)
-                  Pressable(
-                    onTap: onAction,
-                    borderRadius: Radii.sm,
-                    builder: (_, _) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),
-                      child: Text(actionLabel!, style: AppText.labelMedium.copyWith(color: c.textLink)),
+                        if ((count ?? 0) > 0) ...[const SizedBox(width: Space.sm), CountBadge(count!)],
+                      ],
                     ),
                   ),
-              ],
+                  if (actionLabel != null)
+                    Pressable(
+                      onTap: onAction,
+                      borderRadius: Radii.sm,
+                      builder: (_, _) => Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xs),
+                        child: Text(actionLabel!, style: AppText.labelMedium.copyWith(color: c.textLink)),
+                      ),
+                    ),
+                ],
+              ),
             ),
-          ),
-          Container(height: 1, color: c.borderDefault),
-          child,
-        ],
+            Container(height: 1, color: c.borderDefault),
+            child,
+          ],
+        ),
       ),
     );
   }

@@ -383,6 +383,29 @@ void main() {
       }
     }
 
+    for (final label in ['צפייה בפתיחה', 'צפייה בכניסה']) {
+      testWidgets('$label fills a computer\'s window and ends in the side navigation', (tester) async {
+        const window = Size(1440, 3000);
+        await open(tester, size: window);
+        await tester.tap(find.descendant(of: find.byType(AppTopBar), matching: find.text('מסכי כניסה')), warnIfMissed: false);
+        await _wait(tester, 400);
+        await tester.tap(button(label));
+        await _wait(tester, 400);
+        final app = find.byType(AppShow);
+        bool full() => app.evaluate().any((e) => e.size == window);
+        for (var i = 0; i < 20 && !full(); i++) {
+          await _wait(tester, 320);
+        }
+        expect(full(), isTrue);
+        expect(find.descendant(of: app, matching: find.byType(SideNavigation)), findsOneWidget);
+        for (var i = 0; i < 40 && full(); i++) {
+          await _wait(tester, 320);
+        }
+        expect(full(), isFalse);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('stays when the app in it is touched, until it is closed', (tester) async {
       await watch(tester, 'צפייה בכניסה', look: const DisplayLook(signIn: InkLook.none));
       await tester.tap(googleButton('התחברות עם Google').last);

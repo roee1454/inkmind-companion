@@ -313,7 +313,8 @@ void main() {
     final title = find.text('טוענים את הסטודיו');
     final material = find.ancestor(of: title, matching: find.byType(Material));
     expect(material, findsOneWidget);
-    expect(tester.widget<Material>(material).color, AppTheme.light.scaffoldBackgroundColor);
+    final ground = find.ancestor(of: title, matching: find.byWidgetPredicate((w) => w is ColoredBox && w.color == AppTheme.light.scaffoldBackgroundColor));
+    expect(ground, findsOneWidget);
     expect(DefaultTextStyle.of(tester.element(title)).style.decoration, isNot(TextDecoration.underline));
     final mark = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'INK MIND TATTOO');
     expect(tester.getCenter(mark), const Offset(195, 422));
@@ -340,14 +341,22 @@ void main() {
     expect(tester.getCenter(mark), const Offset(195, 422));
   });
 
-  testWidgets('on a computer, where no video plays, the badge stays modest', (tester) async {
-    tester.view.physicalSize = const Size(1440, 900);
+  testWidgets('on a tablet, where no video plays, the badge stays modest; on a computer it is as its own video ends', (tester) async {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(theme: AppTheme.light, home: const AppLoader()));
-    await tester.pump();
     final mark = find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'INK MIND TATTOO');
-    expect(tester.getSize(mark).width, AppLoader.badgeWidth);
+    for (final (size, width) in [
+      (const Size(900, 1200), AppLoader.badgeWidth),
+      (const Size(1440, 900), AppLoader.badgeSize.width * 0.9 * AppLoader.wideEndScale),
+      (const Size(1366, 650), AppLoader.badgeSize.width * 1366 / 1600 * AppLoader.wideEndScale),
+    ]) {
+      tester.view.physicalSize = size;
+      await tester.pumpWidget(MaterialApp(key: UniqueKey(), theme: AppTheme.light, home: const AppLoader()));
+      await tester.pump();
+      expect(tester.getSize(mark).width, moreOrLessEquals(width, epsilon: 0.01), reason: '$size');
+      expect(tester.getCenter(mark), size.center(Offset.zero));
+      expect(tester.getBottomLeft(find.byType(InkSquiggle)).dy, lessThanOrEqualTo(size.height), reason: '$size');
+    }
   });
 
   testWidgets('the code field fills one box per digit, ignores non-digits and reports the full code once', (tester) async {

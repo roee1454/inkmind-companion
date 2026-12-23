@@ -72,15 +72,16 @@
       background-color: var(--bg); -webkit-background-clip: text; background-clip: text; color: transparent;
     }
 
-    /* Opening animation (web/splash, made from the studio logo): plays once per launch on phones, above the app, in
-       the theme's version. The look chosen in the app's display settings picks the film (in ink, or the one from before
+    /* Opening animation (web/splash, made from the studio logo): plays once per launch on phones and on computers (from
+       1024px, a film of its own shape), above the app, in the theme's version. In between, on a tablet, there is none,
+       and on a computer the look without ink has none. The look chosen in the app's display settings picks the film (in ink, or the one from before
        it) or, when everything stands still, none. The first frame is the opposite colour (ink that then runs down off the screen), so the overlay is
        painted that colour until the video runs. It stays until the whole animation has played AND the app has drawn
        its first frame, then fades out. z-index sits just under #status-edge, which must stay on top. */
     #splash { position: fixed; inset: 0; z-index: 2147483646; overflow: hidden; transition: opacity .4s ease; }
     #splash.out { opacity: 0; pointer-events: none; }
     #splash video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-    @media (min-width: 768px) { #splash { display: none; } }
+    @media (min-width: 768px) and (max-width: 1023.98px) { #splash { display: none; } }
   </style>
   <script>
     // Apply the saved choice before the first paint (shared_preferences keeps it as flutter.theme_mode).
@@ -146,7 +147,7 @@
     (function () {
       var el = document.getElementById('splash');
       var v = el.firstElementChild;
-      // The app shows its loading screen once this is set (no video on a wide screen: at once).
+      // The app shows its loading screen once this is set (no video on a tablet: at once).
       if (getComputedStyle(el).display === 'none') { el.remove(); window.inkmindSplashDone = true; return; }
       var root = document.documentElement;
       var t = root.getAttribute('data-theme');
@@ -157,8 +158,9 @@
       try { look = JSON.parse(JSON.parse(localStorage.getItem('flutter.display_look'))) || {}; } catch (e) {}
       var still = look.calm ? look.calm === 'everything'
         : !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-      if (still) { el.remove(); window.inkmindSplashDone = true; return; }
       var plain = look.signIn === 'none';
+      var wide = window.innerWidth >= 1024;
+      if (still || (wide && plain)) { el.remove(); window.inkmindSplashDone = true; return; }
       el.style.background = dark ? '#F3F9FB' : plain ? '#09111E' : '#0B1220';
       var videoDone = false, appReady = false, gone = false;
       function finish() {
@@ -184,7 +186,7 @@
       setTimeout(function () { if (!started) videoEnded(); }, 3000);
       // Nothing may keep the app hidden for ever.
       setTimeout(function () { videoDone = true; appReady = true; finish(); }, 20000);
-      v.src = 'splash/entrance_' + (plain ? 'plain_' : '') + (dark ? 'dark' : 'light') + '.mp4';
+      v.src = 'splash/entrance_' + (plain ? 'plain_' : wide ? 'wide_' : '') + (dark ? 'dark' : 'light') + '.mp4';
       var pr = v.play();
       if (pr && pr.catch) pr.catch(videoEnded);
     })();

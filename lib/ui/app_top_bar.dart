@@ -8,6 +8,7 @@ import 'app_menu.dart';
 import 'app_tabs.dart' show AppTabData, TabToneDot;
 import 'app_text_field.dart' show AppSearchField;
 import 'motion/ink_island.dart';
+import 'motion/page_arrival.dart';
 import 'motion/scrubbable_nav_wrapper.dart';
 import 'pressable.dart';
 
@@ -232,7 +233,7 @@ class _AppTopBarState extends State<AppTopBar> {
         child: surface,
       );
     }
-    return surface;
+    return ArrivingPart(child: surface);
   }
 }
 
@@ -424,5 +425,7 @@ class UnderTopBar extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => MediaQuery.removePadding(context: context, removeTop: true, child: child);
+  Widget build(BuildContext context) => ArrivingPart(
+    child: MediaQuery.removePadding(context: context, removeTop: true, child: child),
+  );
 }

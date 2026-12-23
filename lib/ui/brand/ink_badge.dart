@@ -24,6 +24,7 @@ class InkBadge extends StatelessWidget {
     this.time = 0,
     this.life = 0,
     this.drips,
+    this.spread = 1,
   });
 
   /// Screen pixels per unit of the video's frame.
@@ -36,6 +37,9 @@ class InkBadge extends StatelessWidget {
 
   /// The drips when they live on their own ([livingDrips]); null for the round they run by [time].
   final List<InkRunner>? drips;
+
+  /// How far the drips and the spatters are out of the blot: 1 at rest, 0 when the badge has gathered to travel.
+  final double spread;
 
   /// Drips that let real drops go, in the video's frame, one for each drip of the badge. At rest they are where the
   /// video leaves them.
@@ -77,7 +81,7 @@ class InkBadge extends StatelessWidget {
           clipBehavior: Clip.none,
           children: [
             Positioned.fill(
-              child: CustomPaint(painter: _BlotPainter(scale: scale, ink: ink, splash: splash, time: time, life: life, drips: drips)),
+              child: CustomPaint(painter: _BlotPainter(scale: scale, ink: ink, splash: splash, time: time, life: life, drips: drips, spread: spread)),
             ),
             RepaintBoundary(
               child: SvgPicture.asset(
@@ -127,7 +131,7 @@ const _dots = [
 ];
 
 class _BlotPainter extends CustomPainter {
-  _BlotPainter({required this.scale, required this.ink, required this.splash, required this.time, required this.life, this.drips});
+  _BlotPainter({required this.scale, required this.ink, required this.splash, required this.time, required this.life, this.drips, this.spread = 1});
 
   final double scale;
   final Color ink;
@@ -135,6 +139,7 @@ class _BlotPainter extends CustomPainter {
   final double time;
   final double life;
   final List<InkRunner>? drips;
+  final double spread;
 
   /// How far the splash drifts from its place, how much the edges breathe, how long a round of the drift takes, and
   /// how far a drop falls before it is gone (frame units).
@@ -159,17 +164,19 @@ class _BlotPainter extends CustomPainter {
     final edge = _blot.outline(time: time, wobble: breath * 0.45 * life);
     drawInkStar(canvas, Offset(_blot.cx, _blot.cy), edge, ink);
     for (final (i, (x, tip, width, seconds, start)) in _dripMarks.indexed) {
+      if (spread < 0.02) break;
       final living = drips?[i];
       if (living != null) {
+        final end = InkBadge.dripBase(i) + living.current;
         canvas.drawPath(
-          inkDripOffEdge(edge, x, InkBadge.dripBase(i) + living.current, width, bulb: living.bulb, pinch: living.pinch),
+          inkDripOffEdge(edge, x, _dripFrom + (end - _dripFrom) * spread, width, bulb: living.bulb, pinch: living.pinch),
           inkPaint,
         );
         continue;
       }
       final (grown, drop) = inkDripCycle((time / seconds + start) % 1);
       final length = tip - _dripFrom;
-      canvas.drawPath(inkDripOffEdge(edge, x, _dripFrom + length * (1 + (grown - 1) * life), width), inkPaint);
+      canvas.drawPath(inkDripOffEdge(edge, x, _dripFrom + length * (1 + (grown - 1) * life) * spread, width), inkPaint);
       if (drop != null && life >= 1) {
         final top = _dripFrom + length * 1.55 + width * 0.3;
         canvas.drawPath(inkDrop(x, top + drop * drop * fall, width * 0.42 * (1 - drop)), inkPaint);
@@ -177,12 +184,12 @@ class _BlotPainter extends CustomPainter {
     }
     for (var i = 0; i < _dots.length; i++) {
       final (x, y, r) = _dots[i];
-      canvas.drawCircle(Offset(x, y), r, i.isOdd ? splashPaint : inkPaint);
+      canvas.drawCircle(Offset(x, y), r * spread, i.isOdd ? splashPaint : inkPaint);
     }
     canvas.restore();
   }
 
   @override
   bool shouldRepaint(_BlotPainter old) =>
-      drips != null || old.time != time || old.life != life || old.scale != scale || old.ink != ink || old.splash != splash;
+      drips != null || old.spread != spread || old.time != time || old.life != life || old.scale != scale || old.ink != ink || old.splash != splash;
 }

@@ -13,7 +13,8 @@ import 'app_router.dart';
 
 /// Signing in, in the lively look: when the app leaves the sign-in pages, the ink that hangs over them pours over the
 /// screen and runs into the navigation (see [InkPour]). Right after signing in the app still has to ask the server about
-/// the studio; the ink covers that wait. In the other looks the pages change as they do anywhere.
+/// the studio; the ink covers that wait. On a computer the gentle look has a quiet version of it ([InkPourState.lift]). In
+/// the other looks the pages change as they do anywhere.
 class SignInPour extends ConsumerStatefulWidget {
   const SignInPour({super.key, required this.child});
 
@@ -52,10 +53,11 @@ class _SignInPourState extends ConsumerState<SignInPour> {
     // Another page with the ink comes next.
     if (ref.read(biometricOfferPendingProvider)) return;
     final look = DisplayScope.of(context);
-    if (look.signIn != InkLook.lively || look.signInCalm) return;
+    final lifts = look.signIn == InkLook.gentle && look.navigation == NavLook.ink && AppMotion.isWide(context);
+    if (look.signInCalm || !(lifts || look.signIn == InkLook.lively)) return;
     // The picture of the page that leaves can only be taken between frames.
     if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.persistentCallbacks) return;
-    _ink.currentState?.pour();
+    lifts ? _ink.currentState?.lift() : _ink.currentState?.pour();
   }
 
   @override
@@ -67,6 +69,6 @@ class _SignInPourState extends ConsumerState<SignInPour> {
   @override
   Widget build(BuildContext context) {
     _follow(ref.watch(routerProvider));
-    return InkPour(key: _ink, target: AppBottomNav.placeIn, ready: () => _arrived, child: widget.child);
+    return InkPour(key: _ink, target: navigationPlace, ready: () => _arrived, child: widget.child);
   }
 }

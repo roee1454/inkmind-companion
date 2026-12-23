@@ -12,7 +12,7 @@ import 'web_splash.dart';
 /// Any failure (no player on this platform, a broken file) drops the overlay at once: the app never waits for it.
 ///
 /// [DisplayLook.signIn] says which video it is, the one in ink or the one from before it; when the whole app stands
-/// still there is none.
+/// still there is none. The one in ink also comes in the shape of a computer's window.
 class OpeningAnimation extends StatefulWidget {
   const OpeningAnimation({super.key, required this.child, this.preview});
 
@@ -78,7 +78,7 @@ class _OpeningAnimationState extends State<OpeningAnimation> {
       return;
     }
     final dark = Theme.of(context).brightness == Brightness.dark;
-    unawaited(_play(look.signIn.hasInk ? 'entrance' : 'entrance_plain', dark));
+    unawaited(_play(!look.signIn.hasInk ? 'entrance_plain' : AppMotion.isWide(context) ? 'entrance_wide' : 'entrance', dark));
   }
 
   Future<void> _play(String name, bool dark) async {

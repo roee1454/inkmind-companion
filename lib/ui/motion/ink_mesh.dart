@@ -86,9 +86,9 @@ void drawInkRibbon(Canvas canvas, List<Offset> one, List<Offset> other, Color co
   mesh.draw(canvas, color);
 }
 
-/// What is left of the shape inside [outline] (see [drawInkShape]) once everything above the line [level] is gone. It can
-/// be in several pieces.
-void drawInkBelow(Canvas canvas, List<Offset> outline, double Function(double x) level, Color color) {
+/// What is left of the shape inside [outline] (see [drawInkShape]) once everything above the line [level] is gone, and
+/// everything under the line [foot]. It can be in several pieces.
+void drawInkBelow(Canvas canvas, List<Offset> outline, double Function(double x) level, Color color, {double Function(double x)? foot}) {
   final (:upper, :lower) = inkSides(outline);
   final from = upper.first.dx, to = upper.last.dx;
   final along = {
@@ -98,6 +98,7 @@ void drawInkBelow(Canvas canvas, List<Offset> outline, double Function(double x)
   final tops = inkHeights(upper, along), feet = inkHeights(lower, along);
   for (final (i, x) in along.indexed) {
     tops[i] = math.max(tops[i], level(x));
+    if (foot != null) feet[i] = math.min(feet[i], foot(x));
   }
   final piece = <Offset>[], under = <Offset>[];
   void end() {

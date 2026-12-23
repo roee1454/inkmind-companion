@@ -118,7 +118,11 @@ void main() {
 
     testWidgets('choosing an item opens its page and selects it', (tester) async {
       final app = await signedIn(tester, size: const Size(1440, 900));
-      await tester.tap(find.descendant(of: find.byType(SideNavigation), matching: find.text('הגדרות')));
+      // The opening's ink builds the navigation; a row can be chosen once it is there.
+      await settle(tester);
+      await settle(tester);
+      await settle(tester);
+      await tester.tap(find.descendant(of: find.byType(SideNavItem), matching: find.text('הגדרות')));
       await settle(tester);
       expect(app.location, '/settings/whatsapp', reason: 'on a computer the settings open with their first page');
       expect(tester.widget<SideNavigation>(find.byType(SideNavigation)).index, destinations.length - 1);

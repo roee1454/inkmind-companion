@@ -6,6 +6,7 @@ import 'app_icons.dart';
 import 'format.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
+import 'motion/ink_hover.dart';
 
 /// Row of a list: leading (avatar), title and subtitle, trailing (chevron,
 /// time, badge), hairline divider underneath.
@@ -58,64 +59,68 @@ class AppListRow extends StatelessWidget {
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.none,
-      builder: (_, pressed) => Container(
-        color: pressed ? c.bgSubtle : selected ? c.bgAccentSubtle : c.bgSurface,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // A row whose subtitle may wrap grows with it; the usual height stays the least.
-            ConstrainedBox(
-              constraints: BoxConstraints.tightFor(height: subtitleMaxLines > 1 ? null : _height(context)).copyWith(minHeight: _height(context)),
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: Space.lg, vertical: subtitleMaxLines > 1 ? Space.sm : 0),
-                child: Row(
-                  children: [
-                    if (leading != null) ...[leading!, const SizedBox(width: Space.md)],
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  title,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: AppText.labelLarge.copyWith(
-                                    color: c.textPrimary,
-                                    height: 1.375,
-                                    fontWeight: unread ? FontWeight.w700 : null,
+      hoverTint: !InkHover.of(context),
+      builder: (_, pressed) => InkHover(
+        enabled: onTap != null,
+        child: Container(
+          color: pressed ? c.bgSubtle : selected ? c.bgAccentSubtle : c.bgSurface,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // A row whose subtitle may wrap grows with it; the usual height stays the least.
+              ConstrainedBox(
+                constraints: BoxConstraints.tightFor(height: subtitleMaxLines > 1 ? null : _height(context)).copyWith(minHeight: _height(context)),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: Space.lg, vertical: subtitleMaxLines > 1 ? Space.sm : 0),
+                  child: Row(
+                    children: [
+                      if (leading != null) ...[leading!, const SizedBox(width: Space.md)],
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Flexible(
+                                  child: Text(
+                                    title,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppText.labelLarge.copyWith(
+                                      color: c.textPrimary,
+                                      height: 1.375,
+                                      fontWeight: unread ? FontWeight.w700 : null,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              if (titleTrailing != null) ...[const SizedBox(width: Space.sm), titleTrailing!],
-                            ],
-                          ),
-                          if (subtitle != null)
-                            Text(
-                              subtitle!,
-                              maxLines: subtitleMaxLines,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.bodySmall.copyWith(
-                                color: unread ? c.textPrimary : c.textSecondary,
-                              ),
+                                if (titleTrailing != null) ...[const SizedBox(width: Space.sm), titleTrailing!],
+                              ],
                             ),
-                        ],
+                            if (subtitle != null)
+                              Text(
+                                subtitle!,
+                                maxLines: subtitleMaxLines,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.bodySmall.copyWith(
+                                  color: unread ? c.textPrimary : c.textSecondary,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
-                    ),
-                    if (trailing != null) ...[const SizedBox(width: Space.md), trailing!],
-                    if (showChevron) ...[
-                      const SizedBox(width: Space.sm),
-                      AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
+                      if (trailing != null) ...[const SizedBox(width: Space.md), trailing!],
+                      if (showChevron) ...[
+                        const SizedBox(width: Space.sm),
+                        AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-            ),
-            if (showDivider) Container(height: 1, color: c.borderDefault),
-          ],
+              if (showDivider) Container(height: 1, color: c.borderDefault),
+            ],
+          ),
         ),
       ),
     );
