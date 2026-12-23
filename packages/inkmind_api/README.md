@@ -195,6 +195,10 @@ Class | Method | HTTP request | Description
 [*WaitlistApi*](doc/WaitlistApi.md) | [**waitlistControllerList**](doc/WaitlistApi.md#waitlistcontrollerlist) | **GET** /v1/waitlist | Entries waiting or offered a slot, in line order
 [*WebhooksApi*](doc/WebhooksApi.md) | [**healthDeclarationWebhookControllerPing**](doc/WebhooksApi.md#healthdeclarationwebhookcontrollerping) | **GET** /v1/webhooks/health-declaration | Liveness ping for the form script
 [*WebhooksApi*](doc/WebhooksApi.md) | [**healthDeclarationWebhookControllerSubmit**](doc/WebhooksApi.md#healthdeclarationwebhookcontrollersubmit) | **POST** /v1/webhooks/health-declaration | A submitted health declaration
+[*WhatsappApi*](doc/WhatsappApi.md) | [**templateWordingsControllerList**](doc/WhatsappApi.md#templatewordingscontrollerlist) | **GET** /v1/whatsapp/template-wordings | Every template with its original on Meta and the wordings sent for it
+[*WhatsappApi*](doc/WhatsappApi.md) | [**templateWordingsControllerSubmit**](doc/WhatsappApi.md#templatewordingscontrollersubmit) | **POST** /v1/whatsapp/template-wordings | Send a new wording of a template to Meta for approval
+[*WhatsappApi*](doc/WhatsappApi.md) | [**templateWordingsControllerUse**](doc/WhatsappApi.md#templatewordingscontrolleruse) | **PUT** /v1/whatsapp/template-wordings/in-use | Choose what customers get for a template: an approved wording, or the original
+[*WhatsappApi*](doc/WhatsappApi.md) | [**templateWordingsControllerWithdraw**](doc/WhatsappApi.md#templatewordingscontrollerwithdraw) | **DELETE** /v1/whatsapp/template-wordings/{id} | Remove a wording, here and on Meta
 [*WhatsappApi*](doc/WhatsappApi.md) | [**whatsAppDiagnosticsControllerErrorLog**](doc/WhatsappApi.md#whatsappdiagnosticscontrollererrorlog) | **GET** /v1/whatsapp/error-log | 
 [*WhatsappApi*](doc/WhatsappApi.md) | [**whatsAppDiagnosticsControllerSettings**](doc/WhatsappApi.md#whatsappdiagnosticscontrollersettings) | **GET** /v1/whatsapp/settings | 
 [*WhatsappApi*](doc/WhatsappApi.md) | [**whatsAppDiagnosticsControllerTestConnection**](doc/WhatsappApi.md#whatsappdiagnosticscontrollertestconnection) | **POST** /v1/whatsapp/test-connection | 
@@ -360,6 +364,15 @@ Class | Method | HTTP request | Description
  - [StartWithTemplateDto](doc/StartWithTemplateDto.md)
  - [StartWithTemplateResultDtoOutput](doc/StartWithTemplateResultDtoOutput.md)
  - [StudioSettingsDtoOutput](doc/StudioSettingsDtoOutput.md)
+ - [SubmitWordingDto](doc/SubmitWordingDto.md)
+ - [TemplateWordingDtoOutput](doc/TemplateWordingDtoOutput.md)
+ - [TemplateWordingsDtoOutput](doc/TemplateWordingsDtoOutput.md)
+ - [TemplateWordingsDtoOutputTemplatesInner](doc/TemplateWordingsDtoOutputTemplatesInner.md)
+ - [TemplateWordingsDtoOutputTemplatesInnerLanguagesInner](doc/TemplateWordingsDtoOutputTemplatesInnerLanguagesInner.md)
+ - [TemplateWordingsDtoOutputTemplatesInnerLanguagesInnerOriginal](doc/TemplateWordingsDtoOutputTemplatesInnerLanguagesInnerOriginal.md)
+ - [TemplateWordingsDtoOutputTemplatesInnerLanguagesInnerWordingsInner](doc/TemplateWordingsDtoOutputTemplatesInnerLanguagesInnerWordingsInner.md)
+ - [TemplateWordingsDtoOutputTemplatesInnerVariablesInner](doc/TemplateWordingsDtoOutputTemplatesInnerVariablesInner.md)
+ - [TemplateWordingsDtoOutputTemplatesInnerVariablesInnerExample](doc/TemplateWordingsDtoOutputTemplatesInnerVariablesInnerExample.md)
  - [TemplatesDtoOutput](doc/TemplatesDtoOutput.md)
  - [TemplatesDtoOutputCatalogInner](doc/TemplatesDtoOutputCatalogInner.md)
  - [TemplatesDtoOutputTemplatesInner](doc/TemplatesDtoOutputTemplatesInner.md)
@@ -383,6 +396,7 @@ Class | Method | HTTP request | Description
  - [UpdateStaffDto](doc/UpdateStaffDto.md)
  - [UpdateStaffDtoWorkHoursInner](doc/UpdateStaffDtoWorkHoursInner.md)
  - [UpdateStudioSettingsDto](doc/UpdateStudioSettingsDto.md)
+ - [UseWordingDto](doc/UseWordingDto.md)
  - [VapidKeyDtoOutput](doc/VapidKeyDtoOutput.md)
  - [WaitlistDtoOutput](doc/WaitlistDtoOutput.md)
  - [WaitlistDtoOutputEntriesInner](doc/WaitlistDtoOutputEntriesInner.md)

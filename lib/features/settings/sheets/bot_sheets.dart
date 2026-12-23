@@ -4,12 +4,11 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../team/widgets/team_sheet.dart';
 import '../data/customer_bot_models.dart';
-import '../data/settings_models.dart';
 import '../logic/bot_journey.dart';
 import '../logic/customer_bot_format.dart';
 
 /// The sheets the "בוט לקוחות" pages open from a row: a wheel for a number, a field for a link or a short text, the
-/// hold reminders, a fixed message to edit, and a template to read. Each returns the new value, or null when closed.
+/// hold reminders and a fixed message to edit. Each returns the new value, or null when closed.
 
 /// A number on a wheel ("48 שעות"). [choices] already holds the saved value.
 Future<int?> showBotWheelSheet(
@@ -346,49 +345,6 @@ class _BotMessageSheetState extends State<BotMessageSheet> {
     );
   }
 }
-
-/// A template, to read: Meta approved it once, and a new wording goes through Meta again.
-Future<void> showBotTemplateSheet(
-  BuildContext context, {
-  required BotTemplate template,
-  required WhatsAppTemplate? approved,
-  required BotSample sample,
-}) => showTeamSheet<void>(
-  context,
-  (sheetContext) => TeamSheetFrame(
-    title: template.label,
-    subtitle: template.when,
-    onClose: () => Navigator.of(sheetContext).pop(),
-    body: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.md,
-      children: [
-        if (approved == null)
-          const AppBanner(
-            message: 'התבנית עוד לא אושרה במטא. עד שתאושר, אחרי 24 שעות שקט הבוט לא יכול לשלוח אותה, והצוות מקבל התראה במקומה.',
-            tone: FeedbackTone.warning,
-          )
-        else ...[
-          const AppBanner(
-            message: 'וואטסאפ מאפשר לכתוב ללקוח שלא ענה 24 שעות רק בתבנית שמטא אישרה. שינוי נוסח עובר אישור מחדש, ולכן אי אפשר לערוך אותה כאן.',
-            tone: FeedbackTone.neutral,
-          ),
-          BotPreviewPanel(
-            children: [
-              MessageBubble(
-                text: sample.fillTemplate(template, approved.bodyText),
-                sender: MessageSender.bot,
-                senderLabel: 'תבנית',
-                time: '10:00',
-              ),
-            ],
-          ),
-        ],
-      ],
-    ),
-    footer: SheetActions(primaryLabel: 'סגירה', onPrimary: () => Navigator.of(sheetContext).pop()),
-  ),
-);
 
 /// The chat background the customer's view sits on, inside a settings panel.
 class BotPreviewPanel extends StatelessWidget {

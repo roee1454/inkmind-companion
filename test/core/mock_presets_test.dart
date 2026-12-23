@@ -66,6 +66,7 @@ void main() {
         await c.api.getFaqApi().faqControllerList();
         await c.api.getClosuresApi().closuresControllerList();
         await c.api.getWhatsappApi().whatsAppStaffControllerList();
+        await c.api.getWhatsappApi().templateWordingsControllerList();
         await c.api.getWhatsappApi().whatsAppDiagnosticsControllerSettings();
         await c.api.getWhatsappApi().whatsAppDiagnosticsControllerErrorLog();
         await c.api.getSettingsApi().projectPolicyControllerGet();

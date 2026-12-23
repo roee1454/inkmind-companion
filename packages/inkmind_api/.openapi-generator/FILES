@@ -194,6 +194,15 @@ lib/src/model/staff_dto_output.dart
 lib/src/model/start_with_template_dto.dart
 lib/src/model/start_with_template_result_dto_output.dart
 lib/src/model/studio_settings_dto_output.dart
+lib/src/model/submit_wording_dto.dart
+lib/src/model/template_wording_dto_output.dart
+lib/src/model/template_wordings_dto_output.dart
+lib/src/model/template_wordings_dto_output_templates_inner.dart
+lib/src/model/template_wordings_dto_output_templates_inner_languages_inner.dart
+lib/src/model/template_wordings_dto_output_templates_inner_languages_inner_original.dart
+lib/src/model/template_wordings_dto_output_templates_inner_languages_inner_wordings_inner.dart
+lib/src/model/template_wordings_dto_output_templates_inner_variables_inner.dart
+lib/src/model/template_wordings_dto_output_templates_inner_variables_inner_example.dart
 lib/src/model/templates_dto_output.dart
 lib/src/model/templates_dto_output_catalog_inner.dart
 lib/src/model/templates_dto_output_templates_inner.dart
@@ -217,6 +226,7 @@ lib/src/model/update_project_policy_settings_dto.dart
 lib/src/model/update_staff_dto.dart
 lib/src/model/update_staff_dto_work_hours_inner.dart
 lib/src/model/update_studio_settings_dto.dart
+lib/src/model/use_wording_dto.dart
 lib/src/model/vapid_key_dto_output.dart
 lib/src/model/waitlist_dto_output.dart
 lib/src/model/waitlist_dto_output_entries_inner.dart

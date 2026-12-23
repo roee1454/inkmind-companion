@@ -274,6 +274,8 @@ void main() {
       expect(find.text('תזכורת לשריון'), findsOneWidget);
       expect(find.text('תזכורת אחרי שקט'), findsOneWidget);
       expect(find.text('לא אושרה'), findsOneWidget);
+      // The row reads the wording customers get, with sample values in place of the variables.
+      expect(find.textContaining('המועד שלך ביום'), findsOneWidget);
     });
   });
 }

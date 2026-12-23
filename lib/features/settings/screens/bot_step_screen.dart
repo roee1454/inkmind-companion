@@ -39,7 +39,7 @@ class BotStepScreen extends ConsumerWidget {
               title: 'ההודעות בשלב הזה',
               footer: step.templatesIn(data.catalog ?? const []).isEmpty
                   ? 'לחיצה על הודעה פותחת אותה לעריכה.'
-                  : 'לחיצה על הודעה קבועה פותחת אותה לעריכה. תבנית וואטסאפ לקריאה בלבד, כי שינוי נוסח עובר אישור מחדש במטא.',
+                  : 'לחיצה על הודעה קבועה פותחת אותה לעריכה. לתבנית וואטסאפ אפשר לכתוב נוסח חדש, והוא נכנס לשימוש אחרי שמטא מאשרת אותו.',
               children: [
                 for (final t in step.texts) textRow(context, ref, t, data, canEdit),
                 for (final t in step.templatesIn(data.catalog ?? const [])) templateRow(context, t, data),

@@ -195,6 +195,7 @@ class AppTextArea extends StatefulWidget {
     this.minLines = 3,
     this.maxLines = 6,
     this.enabled = true,
+    this.ltr = false,
     this.onChanged,
   });
 
@@ -207,6 +208,9 @@ class AppTextArea extends StatefulWidget {
   final int minLines;
   final int maxLines;
   final bool enabled;
+
+  /// The text is in a left-to-right language (a message in English): it starts at the left, the label stays where it is.
+  final bool ltr;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -244,6 +248,7 @@ class _AppTextAreaState extends State<AppTextArea> with _FocusTracking {
             minLines: widget.minLines,
             maxLines: widget.maxLines,
             maxLength: widget.maxLength,
+            textDirection: widget.ltr ? TextDirection.ltr : null,
             buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
             onChanged: (v) {
               setState(() {});

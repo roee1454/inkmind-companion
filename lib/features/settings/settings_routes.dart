@@ -9,6 +9,7 @@ import 'screens/ai_connections_screen.dart';
 import 'screens/bot_hours_screen.dart';
 import 'screens/bot_messages_screen.dart';
 import 'screens/bot_staff_screen.dart';
+import 'screens/bot_template_screen.dart';
 import 'screens/bot_step_screen.dart';
 import 'screens/calendar_screen.dart';
 import 'screens/closures_screen.dart';
@@ -46,6 +47,11 @@ GoRoute settingsRoute(GlobalKey<NavigatorState> rootKey) => GoRoute(
         GoRoute(path: 'staff', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const BotStaffScreen())),
         GoRoute(path: 'messages', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const BotMessagesScreen())),
         GoRoute(path: 'faq', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const FaqScreen())),
+        GoRoute(
+          path: 'templates/:key',
+          parentNavigatorKey: rootKey,
+          pageBuilder: (context, state) => settingsPage(context, state, BotTemplateScreen(templateKey: state.pathParameters['key']!)),
+        ),
         GoRoute(
           path: 'step/:n',
           parentNavigatorKey: rootKey,
