@@ -27,8 +27,11 @@ enum _Step {
 /// New appointment as a wizard: one decision per page, a fixed-height sheet, a progress bar on top and
 /// back / continue at the bottom. Same server call as before (`calendarDataProvider.create`), same conflict rules.
 class NewAppointmentSheet extends ConsumerStatefulWidget {
-  const NewAppointmentSheet({super.key, required this.day, this.staffId});
+  const NewAppointmentSheet({super.key, required this.day, this.staffId, this.customer});
   final DateTime day;
+
+  /// Whose appointment it is, when it is booked from their card; they can still be changed.
+  final CalCustomer? customer;
   final String? staffId;
   @override
   ConsumerState<NewAppointmentSheet> createState() => _NewState();
@@ -52,6 +55,7 @@ class _NewState extends ConsumerState<NewAppointmentSheet> {
   void initState() {
     super.initState();
     _staffId = widget.staffId;
+    _customer = widget.customer;
   }
 
   @override

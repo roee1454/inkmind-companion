@@ -42,3 +42,29 @@ extension GlyphFinders on CommonFinders {
   /// Finds a drawn [AppGlyphIcon] by the glyph it shows (the replacement of `find.byIcon`).
   Finder byGlyph(AppGlyph glyph) => find.byWidgetPredicate((w) => w is AppGlyphIcon && w.glyph == glyph, description: 'AppGlyphIcon(${glyph.name})');
 }
+
+/// What a page of a [PagedList] promises on a computer: it has a pager, nothing scrolls and the pager stays inside the
+/// list's box.
+void expectPageFits(WidgetTester tester) {
+  final list = find.byType(PagedList);
+  expect(list, findsOneWidget);
+  final pager = find.descendant(of: list, matching: find.byType(AppPager));
+  expect(pagerShown(tester), isTrue, reason: 'more than one page');
+  final scroll = tester.state<ScrollableState>(find.descendant(of: list, matching: find.byType(Scrollable)).first);
+  expect(scroll.position.maxScrollExtent, 0, reason: 'a page fits its window, so it never scrolls');
+  expect(tester.getRect(pager).bottom, lessThanOrEqualTo(tester.getRect(list).bottom));
+}
+
+/// The pager of the list on screen.
+AppPager pagerOf(WidgetTester tester) => tester.widget<AppPager>(find.byType(AppPager));
+
+/// A list that fits its window keeps its pager out of sight (it is built, and not drawn): its arrows tell.
+bool pagerShown(WidgetTester tester) =>
+    find.descendant(of: find.byType(AppPager), matching: find.byType(AppIconButton)).hitTestable().evaluate().isNotEmpty;
+
+/// Turns to the next page of the list on screen.
+Future<void> nextPage(WidgetTester tester) async {
+  await tester.tap(find.bySemanticsLabel('העמוד הבא'));
+  await tester.pump();
+  await tester.pump();
+}

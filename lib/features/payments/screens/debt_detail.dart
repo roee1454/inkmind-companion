@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/routing/app_links.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
@@ -24,7 +24,7 @@ class DebtDetail extends ConsumerWidget {
 
   void _go(BuildContext context, String path) {
     onNavigate?.call();
-    context.push(path);
+    AppLinks.open(context, path);
   }
 
   /// Where to go from here: the project, the conversation when there is one, the customer.

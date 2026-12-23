@@ -25,6 +25,7 @@ final Map<String, List<ProviderOrFamily>> _byEntity = {
   'appointment': [
     calendarDataProvider,
     fetchedAppointmentProvider,
+    relatedAppointmentsProvider,
     projectBoardProvider,
     projectDetailProvider,
     customerOverviewProvider,

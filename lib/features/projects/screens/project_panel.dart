@@ -3,21 +3,23 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/routing/app_links.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../chats/modals/sheet_frame.dart' show showSheet;
 import '../../customers/logic/customer_format.dart'
-    show lostReasonLabel, paymentKindLabel, paymentMethodLabel, paymentStatusLabel, paymentStatusTone, quoteText, sourceLabel, phoneDisplay, stageLabel, stageTone;
+    show paymentKindLabel, paymentMethodLabel, paymentStatusLabel, paymentStatusTone, quoteText, sourceLabel, phoneDisplay, stageLabel, stageTone;
 import '../data/project_models.dart';
 import '../logic/booking_logic.dart';
 import '../logic/project_format.dart';
 import '../modals/project_booking_sheet.dart';
 import '../modals/project_modals.dart';
 import '../state/projects_state.dart';
-import '../widgets/booking_widgets.dart';
 import '../widgets/project_files.dart';
+import '../widgets/project_notices.dart';
 import '../widgets/project_widgets.dart';
+import 'project_record.dart';
 
 /// One project's panel: where it stands, what was agreed, what is owed, the appointments and the actions the server allows.
 /// [onBack] is set on a phone (the panel is a page); beside the list on desktop it is null.
@@ -28,7 +30,6 @@ class ProjectPanel extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
     final detail = ref.watch(projectDetailProvider(projectId));
     final value = detail.value;
     final row = _boardRow(ref, projectId);
@@ -41,10 +42,6 @@ class ProjectPanel extends ConsumerWidget {
     // Nothing planned and nothing to close: the next thing to do is to book a session.
     final nextStep = value == null ? null : nextStepOf(value);
 
-    // On a phone the actions sit in a bar at the bottom; beside the list on a large screen they join the header, as small
-    // buttons, so the panel does not end in two half-screen-wide slabs. Under [Breakpoints.wide] the panel is too narrow
-    // for the title and the buttons on one line, so the bar stays.
-    final wide = onBack == null && MediaQuery.sizeOf(context).width >= Breakpoints.wide;
     final actions = value == null || !value.canManage
         ? const <_PanelAction>[]
         : value.closed
@@ -69,6 +66,38 @@ class ProjectPanel extends ConsumerWidget {
             _PanelAction('סימון כהושלם', style: AppButtonStyle.secondary, onPressed: () => run(ProjectAction.complete)),
           ];
 
+    if (onBack == null && value != null) {
+      // Beside the list, and with room for tables: the record's own page. A narrower pane shows it as a phone does.
+      return LayoutBuilder(
+        builder: (context, box) => box.maxWidth < RecordColumns.minWidth
+            ? _narrow(context, ref, detail, value, row, actions, run)
+            : ProjectRecord(
+                detail: value,
+                row: row,
+                onAction: run,
+                actions: [
+                  for (final a in actions.reversed) AppButton(label: a.label, icon: a.icon, style: a.style, size: AppButtonSize.small, onPressed: a.onPressed),
+                ],
+              ),
+      );
+    }
+    return _narrow(context, ref, detail, value, row, actions, run);
+  }
+
+  Widget _narrow(
+    BuildContext context,
+    WidgetRef ref,
+    AsyncValue<ProjectDetail> detail,
+    ProjectDetail? value,
+    ProjectRow? row,
+    List<_PanelAction> actions,
+    ValueChanged<ProjectAction> run,
+  ) {
+    final c = context.colors;
+    // On a phone the actions sit in a bar at the bottom; beside the list on a large screen they join the header, as small
+    // buttons, so the panel does not end in two half-screen-wide slabs. Under [Breakpoints.wide] the panel is too narrow
+    // for the title and the buttons on one line, so the bar stays.
+    final wide = onBack == null && MediaQuery.sizeOf(context).width >= Breakpoints.wide;
     return Column(
       children: [
         SizedBox(
@@ -179,9 +208,7 @@ class _PanelBody extends ConsumerWidget {
     final upcoming = d.timeline.where((a) => (a.status == 'pending' || a.status == 'confirmed') && a.start.isAfter(now)).toList();
     final next = upcoming.isEmpty ? null : upcoming.first;
     final estimate = d.estimatedSessions;
-    final nextStep = nextStepOf(d, now: now);
     final progress = estimate == null || estimate <= 0 ? null : (done / estimate).clamp(0.0, 1.0);
-    final attachCount = d.attachable.length;
     final currentIndex = completed ? projectFunnel.length : projectFunnel.indexOf(d.stage);
     final source = sourceLabel(row?.source);
     const gap = SizedBox(height: Space.md);
@@ -196,46 +223,7 @@ class _PanelBody extends ConsumerWidget {
       // On a big screen the stages and the appointments stand beside the summary and the money.
       child: AdaptiveColumns(
         primary: [
-          if (!d.canManage) ...[const AppBanner(message: 'הפרויקט של מקעקע אחר. אפשר לצפות בו אבל לא לערוך.', tone: FeedbackTone.neutral), gap],
-          if (nextStep != null) ...[
-            NextStepCard(
-              warning: nextStep.kind == NextStepKind.between,
-              title: nextStep.kind == NextStepKind.first
-                  ? 'הצעד הבא: ${nextStep.number == 1 ? 'לקבוע את הסשן הראשון' : 'לקבוע את סשן ${nextStep.number}'}'
-                  : 'אין סשן הבא${nextStep.weeks == null || nextStep.weeks! < 1 ? '' : ' · ${weeksPassedText(nextStep.weeks!)}'}',
-              description: nextStep.kind == NextStepKind.first
-                  ? (quote == null
-                        ? 'הייעוץ הסתיים. אפשר לקבוע עכשיו את הסשן.'
-                        : 'הצעת המחיר $quote${estimate == null ? '' : ' · מוערך ב־$estimate סשנים'}. כשהלקוח מוכן, קובעים את הסשן.')
-                  : '$done${estimate == null ? ' סשנים הושלמו' : ' מתוך ~$estimate סשנים הושלמו'}. כדאי לקבוע את ${nextStep.number == 1 ? 'הסשן הראשון' : 'סשן ${nextStep.number}'} לפני שהלקוח מתקרר.',
-              onTap: () => showProjectBooking(context, d),
-            ),
-            gap,
-          ],
-          if (lost) ...[
-            AppBanner(
-              message: 'סומן כאבוד · ${lostReasonLabel(d.lostReason)}${d.lostNote == null || d.lostNote!.trim().isEmpty ? '' : '\n${d.lostNote}'}',
-              tone: FeedbackTone.danger,
-            ),
-            gap,
-          ],
-          if (completed) ...[const AppBanner(message: 'הפרויקט הושלם.', tone: FeedbackTone.success), gap],
-          if (d.stage == 'quoted') ...[
-            ActionPanel(
-              title: 'ממתינים לתשובת הלקוח',
-              description: 'הצעת המחיר${quote == null ? '' : ' $quote'} נשלחה. אם הלקוח לא יענה, הפרויקט יסומן כאבוד אוטומטית.',
-            ),
-            gap,
-          ],
-          if (d.canManage && !d.closed && attachCount > 0) ...[
-            ActionPanel(
-              title: 'יש ללקוח תור בפרויקט אחר',
-              description: '${attachCount == 1 ? 'תור אחד' : '$attachCount תורים'} של ${customerLabel(d.customerName, d.customerPhone)} ${attachCount == 1 ? 'משויך' : 'משויכים'} לפרויקט אחר. אפשר לשייך ${attachCount == 1 ? 'אותו' : 'אותם'} לכאן.',
-              actionLabel: 'שיוך תור',
-              onAction: () => onAction(ProjectAction.attach),
-            ),
-            gap,
-          ],
+          for (final n in projectNotices(context, d, onAction: onAction)) ...[n, gap],
           _CustomerTile(detail: d),
           section,
           const SectionHeader(title: 'סיכום'),
@@ -346,7 +334,7 @@ class _CustomerTile extends StatelessWidget {
     final c = context.colors;
     final name = customerLabel(detail.customerName, detail.customerPhone);
     return Pressable(
-      onTap: () => context.push('${Paths.customers}/${detail.customerId}'),
+      onTap: () => AppLinks.customer(context, detail.customerId),
       borderRadius: Radii.lg,
       wash: true,
       semanticLabel: 'כרטיס לקוח: $name',

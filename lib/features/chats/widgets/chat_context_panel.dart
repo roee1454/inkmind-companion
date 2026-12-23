@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/routing/app_links.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../customers/data/customer_models.dart';
@@ -104,7 +104,7 @@ class _Content extends ConsumerWidget {
           icon: AppIcons.user,
           style: AppButtonStyle.secondary,
           expand: true,
-          onPressed: () => context.push('/customers/$customerId'),
+          onPressed: () => AppLinks.customer(context, customerId),
         ),
       ],
     );
@@ -127,7 +127,7 @@ class _ProjectTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Pressable(
-    onTap: () => context.push('/projects/${project.id}'),
+    onTap: () => AppLinks.project(context, project.id),
     borderRadius: Radii.sm,
     motion: PressMotion.none,
     semanticLabel: project.title,

@@ -31,41 +31,66 @@ class _BotMessagesScreenState extends ConsumerState<BotMessagesScreen> {
   Widget build(BuildContext context) => BotPage(
     title: 'כל ההודעות והתבניות',
     backTo: SettingsPaths.customerBot,
-    builder: (context, data, canEdit) => ListView(
-      padding: const EdgeInsets.only(bottom: Space.xxl),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-          child: AppSegmentedControl(
-            options: [
-              'קבועות · ${BotTextKey.values.length}',
-              'תבניות · ${data.wordings?.templates.length ?? data.catalog?.length ?? '…'}',
-            ],
-            selectedIndex: _templates ? 1 : 0,
-            onChanged: (i) => setState(() => _templates = i == 1),
+    builder: (context, data, canEdit) {
+      final catalog = data.catalog ?? const <BotTemplate>[];
+      // Which kind is shown, and what that kind is, over the steps.
+      final head = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+            child: AppSegmentedControl(
+              options: [
+                'קבועות · ${BotTextKey.values.length}',
+                'תבניות · ${data.wordings?.templates.length ?? data.catalog?.length ?? '…'}',
+              ],
+              selectedIndex: _templates ? 1 : 0,
+              onChanged: (i) => setState(() => _templates = i == 1),
+            ),
           ),
-        ),
-        BotIntro(
-          _templates
-              ? 'אחרי 24 שעות שהלקוח לא כתב, וואטסאפ מאפשר לשלוח לו רק תבנית שמטא אישרה. לכל תבנית אפשר לכתוב נוסח משלכם: הוא נשלח לאישור של מטא ונכנס לשימוש רק אחרי שאושר.'
-              : 'הודעות שנשלחות כמו שהן. כל השאר הבוט מנסח בעצמו.',
-        ),
+          BotIntro(
+            _templates
+                ? 'אחרי 24 שעות שהלקוח לא כתב, וואטסאפ מאפשר לשלוח לו רק תבנית שמטא אישרה. לכל תבנית אפשר לכתוב נוסח משלכם: הוא נשלח לאישור של מטא ונכנס לשימוש רק אחרי שאושר.'
+                : 'הודעות שנשלחות כמו שהן. כל השאר הבוט מנסח בעצמו.',
+          ),
+        ],
+      );
+      final staffOnly = _templates ? data.wordings?.staffOnly ?? const <WordingTemplate>[] : const <WordingTemplate>[];
+      final groups = [
         for (final step in BotStep.values)
-          if (_templates ? step.templatesIn(data.catalog ?? const []).isNotEmpty : step.texts.isNotEmpty)
+          if (_templates ? step.templatesIn(catalog).isNotEmpty : step.texts.isNotEmpty)
             SettingsGroup(
+              key: ValueKey(step),
               title: '${step.number}. ${step.title}',
               children: _templates
-                  ? [for (final t in step.templatesIn(data.catalog ?? const [])) templateRow(context, t, data)]
+                  ? [for (final t in step.templatesIn(catalog)) templateRow(context, t, data)]
                   : [for (final t in step.texts) textRow(context, ref, t, data, canEdit)],
             ),
-        if (_templates && (data.wordings?.staffOnly ?? const []).isNotEmpty)
+        if (staffOnly.isNotEmpty)
           SettingsGroup(
+            key: const ValueKey('staff'),
             title: 'תבניות של הצוות',
             footer: 'לא שייכות לשלב במסע הלקוח: הצוות בוחר אותן בשיחה, או שהן נשלחות אחרי פעולה של הצוות.',
-            children: [for (final t in data.wordings!.staffOnly) staffTemplateRow(context, t, data)],
+            children: [for (final t in staffOnly) staffTemplateRow(context, t, data)],
           ),
-      ],
-    ),
+      ];
+      // On a computer the groups are cut into pages that fit the window, under the switch between the two kinds.
+      if (AppMotion.isWide(context)) {
+        return PagedList(
+          count: groups.length,
+          extent: 180,
+          keyOf: (i) => groups[i].key!,
+          resetKey: _templates,
+          header: head,
+          padding: const EdgeInsets.only(bottom: Space.lg),
+          itemBuilder: (_, i) => groups[i],
+        );
+      }
+      return ListView(
+        padding: const EdgeInsets.only(bottom: Space.xxl),
+        children: [head, ...groups],
+      );
+    },
   );
 }
 

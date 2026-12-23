@@ -3,7 +3,8 @@ import 'package:companion/features/settings/data/customer_bot_models.dart';
 import 'package:companion/features/settings/logic/customer_bot_format.dart';
 import 'package:companion/features/settings/settings_paths.dart';
 import 'package:companion/features/team/widgets/team_sheet.dart';
-import 'package:companion/ui/ui.dart' show AppButton, AppSwitch, StatusBadge;
+import 'package:companion/features/settings/widgets/settings_frame.dart' show SettingsGroup;
+import 'package:companion/ui/ui.dart' show AppButton, AppPager, AppSegmentedControl, AppSwitch, PagedList, StatusBadge;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -233,6 +234,49 @@ void main() {
   });
 
   group('the messages', () {
+    testWidgets('on a computer the steps are in pages that fit the window, under the switch between the two kinds', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.botMessages, size: const Size(1440, 700));
+      expectPageFits(tester);
+      final kinds = find.byType(AppSegmentedControl);
+      // The steps of the open page (the settings list beside the page has groups of its own).
+      final steps = find.descendant(of: find.byType(PagedList), matching: find.byType(SettingsGroup)).hitTestable();
+      expect(kinds.hitTestable(), findsOneWidget);
+      // Every step is whole on its page: none is cut by the pager.
+      final pager = tester.getRect(find.byType(AppPager));
+      final first = [for (final e in steps.evaluate()) (e.widget as SettingsGroup).title];
+      expect(first, isNotEmpty);
+      for (final e in steps.evaluate()) {
+        expect(tester.getRect(find.byWidget(e.widget)).bottom, lessThanOrEqualTo(pager.top + 0.5));
+      }
+
+      await nextPage(tester);
+      await settleSettings(tester);
+      expectPageFits(tester);
+      final second = [for (final e in steps.evaluate()) (e.widget as SettingsGroup).title];
+      expect(second.toSet().intersection(first.toSet()), isEmpty, reason: 'no step is on two pages');
+      expect(kinds.hitTestable(), findsOneWidget, reason: 'the switch stays over every page');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('on a computer the templates staff send are the last group of the pages', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.botMessages, size: const Size(1440, 520));
+      await tester.tap(find.textContaining('תבניות · '), warnIfMissed: false);
+      await settleSettings(tester);
+      expectPageFits(tester);
+      final staff = find.descendant(of: find.byType(PagedList), matching: find.text('תבניות של הצוות')).hitTestable();
+      for (var i = 0; i < 5 && staff.evaluate().isEmpty; i++) {
+        await nextPage(tester);
+        await settleSettings(tester);
+      }
+      expect(staff, findsOneWidget);
+    });
+
+    testWidgets('a phone keeps one scrolling list of steps', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.botMessages);
+      expect(find.byType(PagedList), findsNothing);
+      expect(find.byType(AppPager), findsNothing);
+    });
+
     testWidgets(
       'a placeholder the text does not take is refused, and only the edited text is sent',
       (tester) async {
