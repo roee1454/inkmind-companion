@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../core/routing/app_links.dart';
 import '../../../core/routing/back_navigation.dart' show moreBack;
+import '../../../core/routing/list_offset.dart';
+import '../../../core/routing/route_guard.dart' show Paths;
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../customers/logic/customer_format.dart' show phoneDisplay;
@@ -117,6 +119,7 @@ class _ListPane extends ConsumerWidget {
     List<WaitlistDayGroup> days,
     DateTime now,
     List<AppMenuEntry> Function(WaitlistEntry) menuOf, {
+    required PagedListPosition position,
     required Object resetKey,
     required Widget? header,
   }) {
@@ -129,6 +132,7 @@ class _ListPane extends ConsumerWidget {
       count: rows.length,
       header: header,
       padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.sm),
+      position: position,
       resetKey: resetKey,
       // A row that opens a day or a page brings the heading; any other has a hairline above it.
       extentOf: (i, first) => WaitlistDaySection.rowExtent + (first || rows[i].$2 == 0 ? WaitlistDaySection.headingExtent : 1),
@@ -236,7 +240,14 @@ class _ListPane extends ConsumerWidget {
       final now = DateTime.now();
       final days = waitlistByDay(visible);
       if (wide) {
-        body = _pages(days, now, menuOf, resetKey: (query, filter, artist), header: byArtist ? _artistFilter(ref, artist, artists) : null);
+        body = _pages(
+          days,
+          now,
+          menuOf,
+          position: ref.read(listOffsetProvider(Paths.waitlist)).page,
+          resetKey: (query, filter, artist),
+          header: byArtist ? _artistFilter(ref, artist, artists) : null,
+        );
       } else {
         body = AppRefresh(
           onRefresh: ref.read(waitlistProvider.notifier).refresh,

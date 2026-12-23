@@ -506,6 +506,13 @@ void main() {
       expect(find.text(tomorrow), findsOneWidget);
       expect(find.text('20'), findsOneWidget);
       expect(pagerOf(tester).page, 1);
+      // Following a link and coming back finds the page that was open.
+      final router = GoRouter.of(tester.element(find.byType(WaitlistScreen)));
+      router.go('/customers/u3');
+      await settle(tester);
+      router.go('/waitlist');
+      await settle(tester);
+      expect(pagerOf(tester).page, 1);
       await tester.tap(find.bySemanticsLabel('חיפוש'));
       await settle(tester);
       await tester.enterText(find.byType(EditableText), 'לקוח');
