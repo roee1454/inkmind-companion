@@ -127,6 +127,9 @@ const botPlaceholderMeaning = {
   'hoursLeft': 'שעות שנשארו',
 };
 
+/// The most characters the studio's own context may hold (the server's limit).
+const botContextMax = 4000;
+
 /// The settings of the new bot engine (`/v1/settings/customer-bot`).
 class CustomerBotSettings {
   const CustomerBotSettings({
@@ -149,6 +152,7 @@ class CustomerBotSettings {
     required this.depositConsultation,
     required this.depositSession,
     required this.depositTouchUp,
+    this.studioContext = '',
     required this.texts,
   });
 
@@ -178,6 +182,10 @@ class CustomerBotSettings {
   final int? depositConsultation;
   final int? depositSession;
   final int? depositTouchUp;
+
+  /// What the studio wrote about itself for the bot, in its own words; empty when it wrote nothing. The bot reads it
+  /// before every reply as information, never as orders.
+  final String studioContext;
 
   /// By [BotTextKey.key].
   final Map<String, String> texts;

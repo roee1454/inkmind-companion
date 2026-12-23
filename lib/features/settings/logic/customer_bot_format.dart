@@ -15,6 +15,19 @@ String botLevelDescription(BotLevel l) => switch (l) {
   BotLevel.free => 'הבוט שולח את התשובות בעצמו, ומעביר לצוות מה שדורש החלטה.',
 };
 
+/// The studio's context on one row: where its text starts, or that nothing was written yet.
+String botContextSummary(String text) {
+  final first = text.split('\n').map((l) => l.trim()).firstWhere((l) => l.isNotEmpty, orElse: () => '');
+  return first.isEmpty ? 'עוד לא נכתב' : first;
+}
+
+/// How far the studio's context runs past its limit, or null while it fits. Counted as the field's own counter counts,
+/// spaces at the ends included, so the two numbers on the page agree.
+String? botContextTooLong(String text) {
+  final over = text.length - botContextMax;
+  return over <= 0 ? null : (over == 1 ? 'ארוך מדי בתו אחד. קצרו את הטקסט כדי לשמור.' : 'ארוך מדי ב-$over תווים. קצרו את הטקסט כדי לשמור.');
+}
+
 /// "יום ראשון" for 0, the way the server counts weekdays.
 String botDayName(int day) => dayName(day);
 

@@ -2,7 +2,7 @@ import '../../core/routing/route_guard.dart';
 
 /// Where each part of the settings lives. The list is `/settings`; its parts are pages under it, so each has its own web
 /// address (and the setup checklist can point straight at one). Closures and the team keep the paths the navigation gives
-/// them ([Paths.closures], [Paths.team]); the FAQ lives under the bot, beside the step that answers questions.
+/// them ([Paths.closures], [Paths.team]); the FAQ lives under the bot, beside the studio's own context: what the bot knows.
 abstract final class SettingsPaths {
   static const home = Paths.settings;
   static const studio = '${Paths.settings}/studio';
@@ -14,6 +14,9 @@ abstract final class SettingsPaths {
   static const botStaff = '$customerBot/staff';
   static const botMessages = '$customerBot/messages';
   static const botFaq = '$customerBot/faq';
+
+  /// What the studio tells the bot about itself, in its own words.
+  static const botContext = '$customerBot/context';
 
   /// The step where the customer fills the health form and pays the deposit (step 4).
   static const botDeposit = '$customerBot/step/4';
@@ -43,6 +46,7 @@ abstract final class SettingsPaths {
     botStaff,
     botMessages,
     botFaq,
+    botContext,
     permissions,
     notifications,
     display,

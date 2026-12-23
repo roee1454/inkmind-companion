@@ -7,14 +7,15 @@ import '../../../ui/ui.dart';
 import '../data/customer_bot_models.dart';
 import '../logic/bot_journey.dart';
 import '../logic/customer_bot_format.dart';
+import '../logic/settings_format.dart';
 import '../settings_paths.dart';
 import '../state/settings_state.dart';
 import '../widgets/bot_widgets.dart';
 import '../widgets/settings_frame.dart';
 
-/// "בוט לקוחות": how free the bot is and when it answers, then the customer's way through it step by step. Each step
-/// opens its own page with its settings, its messages and what the customer sees. Staff reminders and every message in
-/// one list sit underneath.
+/// "בוט לקוחות": how free the bot is and when it answers, what it knows (the studio's own context and the FAQ), then the
+/// customer's way through it step by step. Each step opens its own page with its settings, its messages and what the
+/// customer sees. Staff reminders and every message in one list sit underneath.
 class CustomerBotScreen extends ConsumerWidget {
   const CustomerBotScreen({super.key});
 
@@ -45,6 +46,25 @@ class CustomerBotScreen extends ConsumerWidget {
                       ? null
                       : SettingsStateText(upcoming == 1 ? 'סגירה אחת' : '$upcoming סגירות'),
                   onTap: () => context.push(SettingsPaths.botHours),
+                ),
+              ],
+            ),
+            SettingsGroup(
+              title: 'מה הבוט יודע',
+              footer: 'את המידע הבוט מנסח במילים שלו. תשובה לשאלה נפוצה נשלחת בדיוק כמו שנכתבה.',
+              children: [
+                SettingsNavRow(
+                  icon: AppIcons.fileText,
+                  title: 'מידע על הסטודיו',
+                  subtitle: botContextSummary(bot.studioContext),
+                  onTap: () => context.push(SettingsPaths.botContext),
+                ),
+                SettingsNavRow(
+                  icon: AppIcons.helpCircle,
+                  title: 'שאלות נפוצות',
+                  subtitle: 'תשובות קבועות',
+                  status: data.faq == null ? null : SettingsStateText(faqCount(data.faq!.length)),
+                  onTap: () => context.push(SettingsPaths.botFaq),
                 ),
               ],
             ),
@@ -101,7 +121,7 @@ class CustomerBotScreen extends ConsumerWidget {
   static String _summary(BotStep step, BotPageData d) {
     final b = d.bot;
     return switch (step) {
-      BotStep.inquiry => 'שאלות נפוצות · תזכורת אחרי ${botHours(b.requestNudgeHours)}',
+      BotStep.inquiry => 'תזכורת אחרי ${botHours(b.requestNudgeHours)}',
       BotStep.slot => 'עד ${botDays(b.bookingHorizonDays)} קדימה${b.staffApprovalBeforeHold ? ' · הצוות מאשר' : ''}',
       BotStep.hold => 'נשמר ${botHours(b.holdHours)} · ${b.holdReminderHours.isEmpty ? 'בלי תזכורות' : '${b.holdReminderHours.length} תזכורות'}',
       BotStep.formDeposit => b.depositSession == null ? 'הצהרה, בלי מקדמה לקעקוע' : 'הצהרה ו-${botMoney(b.depositSession)} מקדמה לקעקוע',
