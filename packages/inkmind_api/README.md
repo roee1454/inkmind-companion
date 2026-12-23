@@ -69,6 +69,8 @@ Class | Method | HTTP request | Description
 [*AccessTokensApi*](doc/AccessTokensApi.md) | [**accessTokensControllerCreate**](doc/AccessTokensApi.md#accesstokenscontrollercreate) | **POST** /v1/access-tokens | Create an access token for an MCP client
 [*AccessTokensApi*](doc/AccessTokensApi.md) | [**accessTokensControllerList**](doc/AccessTokensApi.md#accesstokenscontrollerlist) | **GET** /v1/access-tokens | The signed-in member’s access tokens for the MCP endpoint
 [*AccessTokensApi*](doc/AccessTokensApi.md) | [**accessTokensControllerRevoke**](doc/AccessTokensApi.md#accesstokenscontrollerrevoke) | **DELETE** /v1/access-tokens/{id} | Revoke an access token
+[*AnalyticsApi*](doc/AnalyticsApi.md) | [**analyticsControllerInquiries**](doc/AnalyticsApi.md#analyticscontrollerinquiries) | **GET** /v1/analytics | Inquiries of a period by source, how far they got, where they stopped, and by artist and style
+[*AnalyticsApi*](doc/AnalyticsApi.md) | [**analyticsControllerSourceLinks**](doc/AnalyticsApi.md#analyticscontrollersourcelinks) | **GET** /v1/analytics/source-links | A WhatsApp link per place the studio advertises, so each place gets its own count
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerCreate**](doc/AppointmentsApi.md#appointmentscontrollercreate) | **POST** /v1/appointments | Book an appointment for a customer; a project is created unless one of the customer is given
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerGet**](doc/AppointmentsApi.md#appointmentscontrollerget) | **GET** /v1/appointments/{id} | 
 [*AppointmentsApi*](doc/AppointmentsApi.md) | [**appointmentsControllerList**](doc/AppointmentsApi.md#appointmentscontrollerlist) | **GET** /v1/appointments | Appointments, latest start first; optionally a time range
@@ -214,6 +216,14 @@ Class | Method | HTTP request | Description
  - [ActiveProjectResultDtoOutputActiveProject](doc/ActiveProjectResultDtoOutputActiveProject.md)
  - [ActiveProjectResultDtoOutputActiveProjectAwaitingClose](doc/ActiveProjectResultDtoOutputActiveProjectAwaitingClose.md)
  - [AffectedDtoOutput](doc/AffectedDtoOutput.md)
+ - [AnalyticsDtoOutput](doc/AnalyticsDtoOutput.md)
+ - [AnalyticsDtoOutputArtistsInner](doc/AnalyticsDtoOutputArtistsInner.md)
+ - [AnalyticsDtoOutputBestSource](doc/AnalyticsDtoOutputBestSource.md)
+ - [AnalyticsDtoOutputJourney](doc/AnalyticsDtoOutputJourney.md)
+ - [AnalyticsDtoOutputPeriod](doc/AnalyticsDtoOutputPeriod.md)
+ - [AnalyticsDtoOutputSourcesInner](doc/AnalyticsDtoOutputSourcesInner.md)
+ - [AnalyticsDtoOutputStopsInner](doc/AnalyticsDtoOutputStopsInner.md)
+ - [AnalyticsDtoOutputStylesInner](doc/AnalyticsDtoOutputStylesInner.md)
  - [AnswerParkedQuestionDto](doc/AnswerParkedQuestionDto.md)
  - [AnswerParkedQuestionDtoSaveAsFaq](doc/AnswerParkedQuestionDtoSaveAsFaq.md)
  - [AppointmentDtoOutput](doc/AppointmentDtoOutput.md)
@@ -360,6 +370,8 @@ Class | Method | HTTP request | Description
  - [SetMediaCategoryDto](doc/SetMediaCategoryDto.md)
  - [SetupDtoOutput](doc/SetupDtoOutput.md)
  - [SetupDtoOutputStepsInner](doc/SetupDtoOutputStepsInner.md)
+ - [SourceLinksDtoOutput](doc/SourceLinksDtoOutput.md)
+ - [SourceLinksDtoOutputLinksInner](doc/SourceLinksDtoOutputLinksInner.md)
  - [StaffDtoOutput](doc/StaffDtoOutput.md)
  - [StartWithTemplateDto](doc/StartWithTemplateDto.md)
  - [StartWithTemplateResultDtoOutput](doc/StartWithTemplateResultDtoOutput.md)

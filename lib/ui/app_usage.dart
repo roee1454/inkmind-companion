@@ -16,6 +16,14 @@ abstract final class DataColors {
   static List<Color> series(BuildContext context) =>
       _dark(context) ? const [Palette.navy500, Palette.azure400] : const [Palette.navy600, Palette.azure400];
 
+  /// The part of a bar that counts (the inquiries that became an appointment). One hue with [barRest], so the two read
+  /// as a part of a whole, not as two series.
+  static Color barPart(BuildContext context) => _dark(context) ? Palette.navy100 : Palette.navy900;
+
+  /// The rest of that bar, and a bar with no part to point at. Under 3:1 on the surface, so its number is always
+  /// written beside it.
+  static Color barRest(BuildContext context) => _dark(context) ? Palette.night500 : Palette.navy300;
+
   /// The fill of a usage at [tone].
   static Color usage(BuildContext context, UsageTone tone) {
     final c = context.colors;

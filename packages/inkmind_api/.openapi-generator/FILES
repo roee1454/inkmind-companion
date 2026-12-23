@@ -6,6 +6,7 @@ build.yaml
 lib/inkmind_api.dart
 lib/src/api.dart
 lib/src/api/access_tokens_api.dart
+lib/src/api/analytics_api.dart
 lib/src/api/appointments_api.dart
 lib/src/api/auth_api.dart
 lib/src/api/bot_cards_api.dart
@@ -44,6 +45,14 @@ lib/src/model/active_project_result_dto_output_active.dart
 lib/src/model/active_project_result_dto_output_active_project.dart
 lib/src/model/active_project_result_dto_output_active_project_awaiting_close.dart
 lib/src/model/affected_dto_output.dart
+lib/src/model/analytics_dto_output.dart
+lib/src/model/analytics_dto_output_artists_inner.dart
+lib/src/model/analytics_dto_output_best_source.dart
+lib/src/model/analytics_dto_output_journey.dart
+lib/src/model/analytics_dto_output_period.dart
+lib/src/model/analytics_dto_output_sources_inner.dart
+lib/src/model/analytics_dto_output_stops_inner.dart
+lib/src/model/analytics_dto_output_styles_inner.dart
 lib/src/model/answer_parked_question_dto.dart
 lib/src/model/answer_parked_question_dto_save_as_faq.dart
 lib/src/model/appointment_dto_output.dart
@@ -190,6 +199,8 @@ lib/src/model/session_staff_dto_output.dart
 lib/src/model/set_media_category_dto.dart
 lib/src/model/setup_dto_output.dart
 lib/src/model/setup_dto_output_steps_inner.dart
+lib/src/model/source_links_dto_output.dart
+lib/src/model/source_links_dto_output_links_inner.dart
 lib/src/model/staff_dto_output.dart
 lib/src/model/start_with_template_dto.dart
 lib/src/model/start_with_template_result_dto_output.dart
