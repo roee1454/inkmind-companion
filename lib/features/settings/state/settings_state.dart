@@ -76,7 +76,8 @@ class StudioSection extends SettingsSection<StudioInfo> {
   @override
   Future<StudioInfo> load() => repo.studio();
 
-  Future<void> rename(String name) async => put(await repo.renameStudio(name));
+  Future<void> save({required String name, String? address}) async =>
+      put(await repo.saveStudio(name: name, address: address));
   Future<void> removeLogo() async => put(await repo.removeLogo());
 }
 

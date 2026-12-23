@@ -26,13 +26,18 @@ class SettingsRepository {
     () async => _studio((await _settings.studioSettingsControllerGet()).data!),
   );
 
-  Future<StudioInfo> renameStudio(String name) => guard(
-    () async => _studio(
-      (await _settings.studioSettingsControllerUpdate(
-        updateStudioSettingsDto: UpdateStudioSettingsDto(studioName: name),
-      )).data!,
-    ),
-  );
+  /// [address] is left as it is when null, and cleared on the server when `''`.
+  Future<StudioInfo> saveStudio({required String name, String? address}) =>
+      guard(
+        () async => _studio(
+          (await _settings.studioSettingsControllerUpdate(
+            updateStudioSettingsDto: UpdateStudioSettingsDto(
+              studioName: name,
+              address: address,
+            ),
+          )).data!,
+        ),
+      );
 
   Future<StudioInfo> removeLogo() => guard(
     () async =>
@@ -43,6 +48,7 @@ class SettingsRepository {
     name: s.studioName,
     timezone: s.timezone,
     currency: s.currency,
+    address: s.address,
     logoUrl: s.logoUrl,
   );
 
