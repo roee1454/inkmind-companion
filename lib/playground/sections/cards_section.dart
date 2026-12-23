@@ -165,6 +165,17 @@ class _CardsSectionState extends State<CardsSection> {
             ],
           ),
         ),
+        const PlayDemo(
+          label: 'שלבי פרויקט לרוחב (מחשב)',
+          child: StageTrack(
+            steps: [
+              TimelineStepData(label: 'פנייה', date: 'בוצע', state: TimelineState.done),
+              TimelineStepData(label: 'הצעת מחיר', date: 'בוצע', state: TimelineState.done),
+              TimelineStepData(label: 'בעבודה', date: 'מאז 18.12', state: TimelineState.current),
+              TimelineStepData(label: 'הושלם', date: 'בהמשך', state: TimelineState.upcoming),
+            ],
+          ),
+        ),
         PlayDemo(
           label: 'הכנת הסטודיו · שלבים',
           child: Column(

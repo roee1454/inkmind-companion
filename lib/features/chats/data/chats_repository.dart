@@ -231,10 +231,11 @@ class ChatsRepository {
         languageCode: t.language,
         params: [for (final p in t.params) p.label],
       );
-      final have = byName[t.name];
+      // A wording of the studio's own has its own name on Meta; `key` is the template it stands for.
+      final have = byName[t.key];
       final wanted = t.language.startsWith(language.wire);
       if (have == null || (wanted && !have.languageCode.startsWith(language.wire))) {
-        byName[t.name] = picked;
+        byName[t.key] = picked;
       }
     }
     return byName.values.toList();

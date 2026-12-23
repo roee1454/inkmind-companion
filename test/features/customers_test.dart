@@ -8,6 +8,7 @@ import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/features/customers/data/customer_models.dart';
 import 'package:companion/features/customers/data/customers_repository.dart';
 import 'package:companion/features/customers/logic/customer_format.dart';
+import 'package:companion/features/customers/logic/health_answers.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -184,6 +185,38 @@ void main() {
     test('the by-line says when and who: a member by name, or the bot', () {
       expect(blacklistByLine(mark(BlacklistReason.noShow)), 'סומן ב־09.03.2030 על ידי דנה כהן');
       expect(blacklistByLine(mark(BlacklistReason.abusive, byBot: true, staff: null)), 'סומן ב־09.03.2030 על ידי הבוט');
+    });
+  });
+
+  group('the health declaration', () {
+    test('every question comes in the order of the form, without what is not a question', () {
+      final answers = healthAnswersOf({
+        'האם יש לך אלרגיות?': 'לטקס',
+        'שם מלא': 'דנה לוי',
+        'האם את/ה נוטל/ת תרופות?': 'לא',
+        'form_url': 'https://example.com/form',
+        'שאלה ריקה': ' ',
+        '_order': ['שם מלא', 'האם את/ה נוטל/ת תרופות?', 'האם יש לך אלרגיות?'],
+      });
+      expect([for (final a in answers) a.question], ['שם מלא', 'האם את/ה נוטל/ת תרופות?', 'האם יש לך אלרגיות?']);
+      expect([for (final a in answers) a.alert], [false, false, true], reason: 'only a medical question answered with something');
+    });
+
+    test('lists and yes or no read as words, and no answers at all is an empty list', () {
+      final answers = healthAnswersOf({
+        'בעיות רפואיות': ['אסטמה', 'סוכרת'],
+        'הריון': false,
+        'סמים': true,
+      });
+      expect([for (final a in answers) a.answer], ['אסטמה, סוכרת', 'לא', 'כן']);
+      expect([for (final a in answers) a.alert], [true, false, true]);
+      expect(healthAnswersOf(null), isEmpty);
+    });
+
+    test('the customer carries them from the server', () async {
+      final dana = await repo().get('cust-1');
+      expect(dana.healthAnswers, hasLength(11));
+      expect(dana.healthAnswers.where((a) => a.alert), hasLength(1));
     });
   });
 

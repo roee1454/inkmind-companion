@@ -3,6 +3,7 @@ import 'package:inkmind_api/inkmind_api.dart';
 
 import '../../../core/api/api_providers.dart';
 import '../../../core/api/problem_mapper.dart';
+import '../logic/health_answers.dart';
 import 'customer_models.dart';
 
 /// Everything the customers feature asks the server. Screens never see the generated DTOs.
@@ -40,6 +41,8 @@ class CustomersRepository {
             healthDate: d.healthDeclarationDate,
             allergies: d.allergies,
             medicalNotes: d.medicalNotes,
+            healthUrl: d.healthDeclarationUrl,
+            healthAnswers: d.healthDeclarationAnswers,
             createdAt: d.createdAt,
             updatedAt: d.updatedAt,
             blacklist: _blacklistOf(d.blacklist),
@@ -136,6 +139,7 @@ class CustomersRepository {
             status: x.status.value,
             receivedAt: x.receivedAt,
             createdAt: x.receivedAt ?? DateTime.fromMillisecondsSinceEpoch(0),
+            projectId: mine[i].projectId,
             projectTitle: mine[i].title,
           ),
         );
@@ -150,6 +154,8 @@ class CustomersRepository {
             id: p.projectId,
             title: p.title,
             stage: p.stage.value,
+            staffId: p.staffId,
+            staffName: p.staffName,
             sessionsDone: p.sessionsDone,
             estimatedSessions: p.estimatedSessions,
             quoteMin: p.quoteMin,
@@ -182,6 +188,8 @@ Customer _fromDto(CustomerDtoOutput d) => _build(
   healthDate: d.healthDeclarationDate,
   allergies: d.allergies,
   medicalNotes: d.medicalNotes,
+  healthUrl: d.healthDeclarationUrl,
+  healthAnswers: d.healthDeclarationAnswers,
   createdAt: d.createdAt,
   updatedAt: d.updatedAt,
   blacklist: _blacklistOf(d.blacklist),
@@ -210,6 +218,8 @@ Customer _build({
   required DateTime? healthDate,
   required String? allergies,
   required String? medicalNotes,
+  required String? healthUrl,
+  required Map<String, Object?>? healthAnswers,
   required DateTime createdAt,
   required DateTime updatedAt,
   CustomerBlacklist? blacklist,
@@ -226,6 +236,8 @@ Customer _build({
   healthDate: healthDate,
   allergies: allergies,
   medicalNotes: medicalNotes,
+  healthUrl: healthUrl,
+  healthAnswers: healthAnswersOf(healthAnswers),
   createdAt: createdAt,
   updatedAt: updatedAt,
   blacklist: blacklist,

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/session.dart';
 import '../../../core/auth/session_controller.dart';
+import '../../../core/routing/app_links.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
@@ -274,7 +275,7 @@ class _MoneyPanel extends ConsumerWidget {
               subtitle: d.title,
               showDivider: i < debts.take(3).length - 1,
               trailing: AmountDisplay(d.due, size: AmountSize.small),
-              onTap: () => context.push('/projects/${d.projectId}'),
+              onTap: () => AppLinks.project(context, d.projectId),
             ),
         ],
       ),

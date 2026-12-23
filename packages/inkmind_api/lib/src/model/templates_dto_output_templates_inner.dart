@@ -23,6 +23,10 @@ class TemplatesDtoOutputTemplatesInner {
 
     required  this.name,
 
+    required  this.key,
+
+    required  this.custom,
+
     required  this.displayName,
 
     required  this.description,
@@ -61,6 +65,30 @@ class TemplatesDtoOutputTemplatesInner {
 
 
   final String name;
+
+
+
+  @JsonKey(
+    
+    name: r'key',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String key;
+
+
+
+  @JsonKey(
+    
+    name: r'custom',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool custom;
 
 
 
@@ -168,6 +196,8 @@ class TemplatesDtoOutputTemplatesInner {
     bool operator ==(Object other) => identical(this, other) || other is TemplatesDtoOutputTemplatesInner &&
       other.id == id &&
       other.name == name &&
+      other.key == key &&
+      other.custom == custom &&
       other.displayName == displayName &&
       other.description == description &&
       other.language == language &&
@@ -181,6 +211,8 @@ class TemplatesDtoOutputTemplatesInner {
     int get hashCode =>
         id.hashCode +
         name.hashCode +
+        key.hashCode +
+        custom.hashCode +
         displayName.hashCode +
         description.hashCode +
         language.hashCode +

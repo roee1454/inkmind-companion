@@ -185,6 +185,30 @@ void main() {
     });
   });
 
+  testWidgets('on a computer a long list of debts is in pages that fit the window, and the other tab starts from its first page', (tester) async {
+    await pumpPayments(tester, mockPaymentsRepository(preset: 'unpaid_deposits'), size: const Size(1280, 640));
+    expectPageFits(tester);
+    final first = find.byType(DebtTile).hitTestable().evaluate().length;
+    expect(first, inExclusiveRange(0, 8), reason: 'eight projects owe money, and they do not fit');
+    await nextPage(tester);
+    await settlePayments(tester);
+    expectPageFits(tester);
+    expect(pagerOf(tester).page, 1);
+
+    await tapTopTab(tester, 'מקדמות');
+    await settlePayments(tester);
+    expect(find.byType(DepositTile).hitTestable(), findsWidgets);
+    expect(pagerOf(tester).page, 0);
+    expectPageFits(tester);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a phone keeps one scrolling list of debts', (tester) async {
+    await pumpPayments(tester, mockPaymentsRepository(preset: 'unpaid_deposits'));
+    expect(find.byType(PagedList), findsNothing);
+    expect(find.byType(AppPager), findsNothing);
+  });
+
   testWidgets('on a wide screen a debt opens beside the list', (tester) async {
     await pumpPayments(tester, mockPaymentsRepository(), size: const Size(1280, 900));
     expect(find.text('בחרו חוב כדי לראות את הכספים של הפרויקט'), findsNothing, reason: 'the largest debt opens by itself');

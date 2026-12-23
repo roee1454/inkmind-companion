@@ -26,6 +26,8 @@ void main() {
     expect(find.text('ניהול'), findsOneWidget);
     expect(find.text('מחיקת איש צוות'), findsOneWidget);
     expect(find.text('עריכת פרטים'), findsOneWidget);
+    expect(find.text('היומן של יובל'), findsWidgets, reason: 'the button and the link to their calendar');
+    expect(find.text('חסימת שעות ביומן'), findsOneWidget);
   });
 
   testWidgets('a member filtered out of the list hands the pane to the first one left', (tester) async {

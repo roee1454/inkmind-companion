@@ -167,6 +167,15 @@ import 'package:inkmind_api/src/model/staff_dto_output.dart';
 import 'package:inkmind_api/src/model/start_with_template_dto.dart';
 import 'package:inkmind_api/src/model/start_with_template_result_dto_output.dart';
 import 'package:inkmind_api/src/model/studio_settings_dto_output.dart';
+import 'package:inkmind_api/src/model/submit_wording_dto.dart';
+import 'package:inkmind_api/src/model/template_wording_dto_output.dart';
+import 'package:inkmind_api/src/model/template_wordings_dto_output.dart';
+import 'package:inkmind_api/src/model/template_wordings_dto_output_templates_inner.dart';
+import 'package:inkmind_api/src/model/template_wordings_dto_output_templates_inner_languages_inner.dart';
+import 'package:inkmind_api/src/model/template_wordings_dto_output_templates_inner_languages_inner_original.dart';
+import 'package:inkmind_api/src/model/template_wordings_dto_output_templates_inner_languages_inner_wordings_inner.dart';
+import 'package:inkmind_api/src/model/template_wordings_dto_output_templates_inner_variables_inner.dart';
+import 'package:inkmind_api/src/model/template_wordings_dto_output_templates_inner_variables_inner_example.dart';
 import 'package:inkmind_api/src/model/templates_dto_output.dart';
 import 'package:inkmind_api/src/model/templates_dto_output_catalog_inner.dart';
 import 'package:inkmind_api/src/model/templates_dto_output_templates_inner.dart';
@@ -190,6 +199,7 @@ import 'package:inkmind_api/src/model/update_project_policy_settings_dto.dart';
 import 'package:inkmind_api/src/model/update_staff_dto.dart';
 import 'package:inkmind_api/src/model/update_staff_dto_work_hours_inner.dart';
 import 'package:inkmind_api/src/model/update_studio_settings_dto.dart';
+import 'package:inkmind_api/src/model/use_wording_dto.dart';
 import 'package:inkmind_api/src/model/vapid_key_dto_output.dart';
 import 'package:inkmind_api/src/model/waitlist_dto_output.dart';
 import 'package:inkmind_api/src/model/waitlist_dto_output_entries_inner.dart';
@@ -553,6 +563,24 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return StartWithTemplateResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StudioSettingsDtoOutput':
           return StudioSettingsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SubmitWordingDto':
+          return SubmitWordingDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TemplateWordingDtoOutput':
+          return TemplateWordingDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TemplateWordingsDtoOutput':
+          return TemplateWordingsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TemplateWordingsDtoOutputTemplatesInner':
+          return TemplateWordingsDtoOutputTemplatesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TemplateWordingsDtoOutputTemplatesInnerLanguagesInner':
+          return TemplateWordingsDtoOutputTemplatesInnerLanguagesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TemplateWordingsDtoOutputTemplatesInnerLanguagesInnerOriginal':
+          return TemplateWordingsDtoOutputTemplatesInnerLanguagesInnerOriginal.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TemplateWordingsDtoOutputTemplatesInnerLanguagesInnerWordingsInner':
+          return TemplateWordingsDtoOutputTemplatesInnerLanguagesInnerWordingsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TemplateWordingsDtoOutputTemplatesInnerVariablesInner':
+          return TemplateWordingsDtoOutputTemplatesInnerVariablesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'TemplateWordingsDtoOutputTemplatesInnerVariablesInnerExample':
+          return TemplateWordingsDtoOutputTemplatesInnerVariablesInnerExample.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TemplatesDtoOutput':
           return TemplatesDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'TemplatesDtoOutputCatalogInner':
@@ -599,6 +627,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return UpdateStaffDtoWorkHoursInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'UpdateStudioSettingsDto':
           return UpdateStudioSettingsDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'UseWordingDto':
+          return UseWordingDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'VapidKeyDtoOutput':
           return VapidKeyDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'WaitlistDtoOutput':

@@ -1,10 +1,13 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/platform/url_opener.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/customer_models.dart';
 import '../logic/customer_format.dart';
 import 'blacklist_widgets.dart';
+import 'health_answers.dart';
 
 /// Status badge for a customer's lifecycle.
 class LifecycleBadge extends StatelessWidget {
@@ -300,7 +303,8 @@ class HealthCard extends StatelessWidget {
   }
 }
 
-/// The full health declaration, in a bottom sheet.
+/// The full health declaration: its state, what the customer must be careful with, every question with its answer and
+/// the form itself.
 Future<void> showHealthDeclarationSheet(BuildContext context, Customer customer) {
   final c = context.colors;
   Widget line(String k, String? v) => Padding(
@@ -314,16 +318,19 @@ Future<void> showHealthDeclarationSheet(BuildContext context, Customer customer)
       ],
     ),
   );
+  final (label, tone) = healthState(customer);
+  final form = Uri.tryParse(customer.healthUrl ?? '');
   return showAppSheet<void>(
     context,
     title: 'הצהרת בריאות',
+    subtitle: customer.displayName,
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         Row(
           children: [
-            const StatusBadge(label: 'חתומה', tone: StatusTone.success),
+            StatusBadge(label: label, tone: tone),
             const Spacer(),
             if (customer.healthDate != null) Text(dateText(customer.healthDate!), style: AppText.caption.copyWith(color: c.textTertiary)),
           ],
@@ -331,6 +338,21 @@ Future<void> showHealthDeclarationSheet(BuildContext context, Customer customer)
         const SizedBox(height: Space.sm),
         line('אלרגיות', customer.allergies),
         line('הערות רפואיות', customer.medicalNotes),
+        if (customer.healthAnswers.isNotEmpty) ...[
+          const SizedBox(height: Space.sm),
+          HealthAnswersList(answers: customer.healthAnswers),
+        ],
+        if (form != null && form.isScheme('https')) ...[
+          const SizedBox(height: Space.md),
+          Consumer(
+            builder: (_, ref, _) => AppButton(
+              label: 'הטופס שהלקוח מילא',
+              icon: AppIcons.link,
+              style: AppButtonStyle.tertiary,
+              onPressed: () => ref.read(urlOpenerProvider).open(form),
+            ),
+          ),
+        ],
       ],
     ),
   );

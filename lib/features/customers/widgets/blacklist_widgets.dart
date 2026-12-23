@@ -140,7 +140,7 @@ class BlacklistNotice extends ConsumerWidget {
         title: 'לקוח מושחר',
         message: mark?.brief ?? 'הסיבה בפרטי הסימון',
         actionLabel: 'פרטים',
-        quietAction: true,
+        quiet: true,
         onAction: () => showBlacklistDetails(context, ref, customerId: customerId, customerName: customerName, known: mark),
       ),
     );
