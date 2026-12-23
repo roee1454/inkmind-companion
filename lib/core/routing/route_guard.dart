@@ -27,6 +27,8 @@ abstract final class Paths {
   static const botCards = '/bot-cards';
   static const waitlist = '/waitlist';
   static const closures = '/closures';
+  /// What the new customers of a period did; owners and admins only.
+  static const analytics = '/analytics';
   static const settings = '/settings';
   static const playground = '/playground';
 }

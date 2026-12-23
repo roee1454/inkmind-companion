@@ -10,6 +10,7 @@ export 'package:inkmind_api/src/auth/oauth.dart';
 
 
 export 'package:inkmind_api/src/api/access_tokens_api.dart';
+export 'package:inkmind_api/src/api/analytics_api.dart';
 export 'package:inkmind_api/src/api/appointments_api.dart';
 export 'package:inkmind_api/src/api/auth_api.dart';
 export 'package:inkmind_api/src/api/bot_cards_api.dart';
@@ -43,6 +44,14 @@ export 'package:inkmind_api/src/model/active_project_result_dto_output_active.da
 export 'package:inkmind_api/src/model/active_project_result_dto_output_active_project.dart';
 export 'package:inkmind_api/src/model/active_project_result_dto_output_active_project_awaiting_close.dart';
 export 'package:inkmind_api/src/model/affected_dto_output.dart';
+export 'package:inkmind_api/src/model/analytics_dto_output.dart';
+export 'package:inkmind_api/src/model/analytics_dto_output_artists_inner.dart';
+export 'package:inkmind_api/src/model/analytics_dto_output_best_source.dart';
+export 'package:inkmind_api/src/model/analytics_dto_output_journey.dart';
+export 'package:inkmind_api/src/model/analytics_dto_output_period.dart';
+export 'package:inkmind_api/src/model/analytics_dto_output_sources_inner.dart';
+export 'package:inkmind_api/src/model/analytics_dto_output_stops_inner.dart';
+export 'package:inkmind_api/src/model/analytics_dto_output_styles_inner.dart';
 export 'package:inkmind_api/src/model/answer_parked_question_dto.dart';
 export 'package:inkmind_api/src/model/answer_parked_question_dto_save_as_faq.dart';
 export 'package:inkmind_api/src/model/appointment_dto_output.dart';
@@ -192,6 +201,8 @@ export 'package:inkmind_api/src/model/session_staff_dto_output.dart';
 export 'package:inkmind_api/src/model/set_media_category_dto.dart';
 export 'package:inkmind_api/src/model/setup_dto_output.dart';
 export 'package:inkmind_api/src/model/setup_dto_output_steps_inner.dart';
+export 'package:inkmind_api/src/model/source_links_dto_output.dart';
+export 'package:inkmind_api/src/model/source_links_dto_output_links_inner.dart';
 export 'package:inkmind_api/src/model/staff_dto_output.dart';
 export 'package:inkmind_api/src/model/start_with_template_dto.dart';
 export 'package:inkmind_api/src/model/start_with_template_result_dto_output.dart';

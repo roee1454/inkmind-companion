@@ -8,6 +8,7 @@ import 'package:inkmind_api/src/auth/basic_auth.dart';
 import 'package:inkmind_api/src/auth/bearer_auth.dart';
 import 'package:inkmind_api/src/auth/oauth.dart';
 import 'package:inkmind_api/src/api/access_tokens_api.dart';
+import 'package:inkmind_api/src/api/analytics_api.dart';
 import 'package:inkmind_api/src/api/appointments_api.dart';
 import 'package:inkmind_api/src/api/auth_api.dart';
 import 'package:inkmind_api/src/api/bot_cards_api.dart';
@@ -90,6 +91,12 @@ class InkmindApi {
   /// by doing that all interceptors will not be executed
   AccessTokensApi getAccessTokensApi() {
     return AccessTokensApi(dio);
+  }
+
+  /// Get AnalyticsApi instance, base route and serializer can be overridden by a given but be careful,
+  /// by doing that all interceptors will not be executed
+  AnalyticsApi getAnalyticsApi() {
+    return AnalyticsApi(dio);
   }
 
   /// Get AppointmentsApi instance, base route and serializer can be overridden by a given but be careful,

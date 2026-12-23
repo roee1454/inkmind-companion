@@ -111,7 +111,8 @@ class _Frame extends ConsumerWidget {
       Paths.notifications when unreadNotifications > 0 => unreadNotifications,
       _ => null,
     };
-    const items = destinations;
+    // A page opened by address stays listed, so the navigation always marks where you are.
+    final items = [for (final d in destinations) if (!d.adminOnly || (staff?.isAdmin ?? false) || d == current) d];
     return Material(
       color: c.bgCanvas,
       child: Stack(

@@ -1,0 +1,13 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/analytics",
+    "file": "inquiries.json",
+    "handler": "analytics.inquiries"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/analytics/source-links",
+    "file": "source_links.json"
+  }
+]

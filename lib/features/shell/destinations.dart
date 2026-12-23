@@ -3,7 +3,7 @@ import '../../ui/ui.dart';
 
 /// One page of the app: where it lives, what it is called and how it looks in the navigation.
 class Destination {
-  const Destination({required this.path, required this.label, required this.icon, this.tab = false, this.desktopOnly = false});
+  const Destination({required this.path, required this.label, required this.icon, this.tab = false, this.desktopOnly = false, this.adminOnly = false});
 
   /// The path is the web URL, the in-app route and the deep link, all one string.
   final String path;
@@ -15,6 +15,9 @@ class Destination {
 
   /// Only in the side navigation of a computer; a phone never lists or opens it.
   final bool desktopOnly;
+
+  /// Listed only for owners and admins. The server refuses the rest, and the page says so when opened by address.
+  final bool adminOnly;
 }
 
 /// The single list behind the bottom bar, the side navigation, the More sheet and the router.
@@ -29,11 +32,15 @@ const destinations = [
   Destination(path: Paths.team, label: 'צוות', icon: AppIcons.team),
   Destination(path: Paths.closures, label: 'סגירות', icon: AppIcons.closures),
   Destination(path: Paths.waitlist, label: 'רשימת המתנה', icon: AppIcons.clock),
+  Destination(path: Paths.analytics, label: 'אנליטיקה', icon: AppIcons.trendUp, adminOnly: true),
   Destination(path: Paths.settings, label: 'הגדרות', icon: AppIcons.settings),
 ];
 
 final tabDestinations = [for (final d in destinations) if (d.tab) d];
 final moreDestinations = [for (final d in destinations) if (!d.tab && !d.desktopOnly) d];
+
+/// What the navigation lists for this member: everything, without the admins' pages for the rest of the team.
+List<Destination> listedDestinations({required bool admin}) => [for (final d in destinations) if (admin || !d.adminOnly) d];
 
 /// The pages of the shell's last branch: everything under "More", and the computer-only pages.
 final otherDestinations = [for (final d in destinations) if (!d.tab) d];

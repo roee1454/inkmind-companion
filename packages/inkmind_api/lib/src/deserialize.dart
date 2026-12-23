@@ -4,6 +4,14 @@ import 'package:inkmind_api/src/model/active_project_result_dto_output_active.da
 import 'package:inkmind_api/src/model/active_project_result_dto_output_active_project.dart';
 import 'package:inkmind_api/src/model/active_project_result_dto_output_active_project_awaiting_close.dart';
 import 'package:inkmind_api/src/model/affected_dto_output.dart';
+import 'package:inkmind_api/src/model/analytics_dto_output.dart';
+import 'package:inkmind_api/src/model/analytics_dto_output_artists_inner.dart';
+import 'package:inkmind_api/src/model/analytics_dto_output_best_source.dart';
+import 'package:inkmind_api/src/model/analytics_dto_output_journey.dart';
+import 'package:inkmind_api/src/model/analytics_dto_output_period.dart';
+import 'package:inkmind_api/src/model/analytics_dto_output_sources_inner.dart';
+import 'package:inkmind_api/src/model/analytics_dto_output_stops_inner.dart';
+import 'package:inkmind_api/src/model/analytics_dto_output_styles_inner.dart';
 import 'package:inkmind_api/src/model/answer_parked_question_dto.dart';
 import 'package:inkmind_api/src/model/answer_parked_question_dto_save_as_faq.dart';
 import 'package:inkmind_api/src/model/appointment_dto_output.dart';
@@ -153,6 +161,8 @@ import 'package:inkmind_api/src/model/session_staff_dto_output.dart';
 import 'package:inkmind_api/src/model/set_media_category_dto.dart';
 import 'package:inkmind_api/src/model/setup_dto_output.dart';
 import 'package:inkmind_api/src/model/setup_dto_output_steps_inner.dart';
+import 'package:inkmind_api/src/model/source_links_dto_output.dart';
+import 'package:inkmind_api/src/model/source_links_dto_output_links_inner.dart';
 import 'package:inkmind_api/src/model/staff_dto_output.dart';
 import 'package:inkmind_api/src/model/start_with_template_dto.dart';
 import 'package:inkmind_api/src/model/start_with_template_result_dto_output.dart';
@@ -217,6 +227,22 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return ActiveProjectResultDtoOutputActiveProjectAwaitingClose.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AffectedDtoOutput':
           return AffectedDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AnalyticsDtoOutput':
+          return AnalyticsDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AnalyticsDtoOutputArtistsInner':
+          return AnalyticsDtoOutputArtistsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AnalyticsDtoOutputBestSource':
+          return AnalyticsDtoOutputBestSource.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AnalyticsDtoOutputJourney':
+          return AnalyticsDtoOutputJourney.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AnalyticsDtoOutputPeriod':
+          return AnalyticsDtoOutputPeriod.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AnalyticsDtoOutputSourcesInner':
+          return AnalyticsDtoOutputSourcesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AnalyticsDtoOutputStopsInner':
+          return AnalyticsDtoOutputStopsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'AnalyticsDtoOutputStylesInner':
+          return AnalyticsDtoOutputStylesInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AnswerParkedQuestionDto':
           return AnswerParkedQuestionDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'AnswerParkedQuestionDtoSaveAsFaq':
@@ -515,6 +541,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SetupDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SetupDtoOutputStepsInner':
           return SetupDtoOutputStepsInner.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SourceLinksDtoOutput':
+          return SourceLinksDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SourceLinksDtoOutputLinksInner':
+          return SourceLinksDtoOutputLinksInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StaffDtoOutput':
           return StaffDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'StartWithTemplateDto':
