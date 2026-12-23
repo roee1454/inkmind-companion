@@ -16,6 +16,12 @@ final authRepositoryProvider = Provider<AuthRepository>((ref) => AuthRepository(
 
 final sessionProvider = NotifierProvider<SessionController, SessionState>(SessionController.new);
 
+/// Whether the signed-in member is an owner or an admin: what decides which pages the navigation lists.
+final isAdminProvider = Provider<bool>((ref) {
+  final session = ref.watch(sessionProvider);
+  return session is SignedIn && session.staff.isAdmin;
+});
+
 /// Owns who is signed in: restores the session at startup, signs in and out, and refreshes the access token.
 class SessionController extends Notifier<SessionState> {
   late final AuthRepository _auth = ref.read(authRepositoryProvider);

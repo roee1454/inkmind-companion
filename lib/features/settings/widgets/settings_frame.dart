@@ -121,6 +121,7 @@ class SettingsForm extends StatelessWidget {
     this.onSave,
     this.dirty = false,
     this.busy = false,
+    this.canSave = true,
     this.readOnly = false,
   });
 
@@ -128,6 +129,10 @@ class SettingsForm extends StatelessWidget {
   final VoidCallback? onSave;
   final bool dirty;
   final bool busy;
+
+  /// False while the form holds something that cannot be saved as it is (a text past its limit): the bar stays where it
+  /// is and its button waits, so the way to save does not vanish while the reason is on the page.
+  final bool canSave;
 
   /// The viewer may read but not change this page.
   final bool readOnly;
@@ -169,7 +174,7 @@ class SettingsForm extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(Space.md),
                       child: SaveButton(
-                        dirty: dirty,
+                        dirty: dirty && canSave,
                         busy: busy,
                         onSave: onSave!,
                       ),

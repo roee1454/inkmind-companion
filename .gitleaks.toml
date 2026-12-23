@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+# Names of WhatsApp templates. The API calls the field "key", so the scanner reads a name that holds a digit as a key.
+[[allowlists]]
+description = "WhatsApp template names"
+regexes = ['''^appointment_reminder_(1d|3d)$''']

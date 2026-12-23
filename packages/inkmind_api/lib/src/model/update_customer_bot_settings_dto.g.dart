@@ -99,6 +99,7 @@ UpdateCustomerBotSettingsDto _$UpdateCustomerBotSettingsDtoFromJson(
       'depositTouchUp',
       (v) => (v as num?)?.toInt(),
     ),
+    botContext: $checkedConvert('botContext', (v) => v as String?),
     botTexts: $checkedConvert(
       'botTexts',
       (v) => v == null
@@ -136,6 +137,7 @@ Map<String, dynamic> _$UpdateCustomerBotSettingsDtoToJson(
   'depositConsultation': ?instance.depositConsultation,
   'depositSession': ?instance.depositSession,
   'depositTouchUp': ?instance.depositTouchUp,
+  'botContext': ?instance.botContext,
   'botTexts': ?instance.botTexts?.toJson(),
 };
 

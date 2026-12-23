@@ -28,4 +28,24 @@ void main() {
     expect((await api.getOnboardingApi().onboardingControllerGaps()).data, isEmpty);
     expect((await api.getGoogleCalendarApi().googleCalendarControllerConnections()).data!.length, 3);
   });
+
+  test('a saved bot setting is what the next read returns, and the rest stays', () async {
+    final client = offline();
+    final settings = client.api.getSettingsApi();
+    final before = (await settings.customerBotSettingsControllerGet()).data!;
+    expect(before.botContext, isNotEmpty);
+    await client.dio.patch<Object?>(
+      '/v1/settings/customer-bot',
+      data: {
+        'botContext': '  חניה ברחוב.\n',
+        'botTexts': {'holdExpired': 'המועד שוחרר.'},
+      },
+    );
+    final after = (await settings.customerBotSettingsControllerGet()).data!;
+    expect(after.botContext, 'חניה ברחוב.');
+    expect(after.holdHours, before.holdHours);
+    final texts = after.toJson()['botTexts'] as Map;
+    expect(texts['holdExpired'], 'המועד שוחרר.');
+    expect(texts.length, (before.toJson()['botTexts'] as Map).length);
+  });
 }
