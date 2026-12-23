@@ -38,6 +38,13 @@ class CalendarRepository {
     return [for (final d in dtos) _appointment(d)];
   });
 
+  /// Every appointment of a customer or of a project, or an artist's from [from] on, newest first.
+  Future<List<Appointment>> related({String? customerId, String? projectId, String? staffId, DateTime? from}) => guard(() async {
+    final dtos = (await _appointments.appointmentsControllerList(customerId: customerId, projectId: projectId, staffId: staffId, from: from?.toUtc())).data!;
+    await _loadNames({for (final d in dtos) d.customerId});
+    return [for (final d in dtos) _appointment(d)]..sort((a, b) => b.start.compareTo(a.start));
+  });
+
   Future<Appointment> appointment(String id) => guard(() async {
     final d = (await _appointments.appointmentsControllerGet(id: id)).data!;
     await _loadNames({d.customerId});

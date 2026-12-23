@@ -56,11 +56,12 @@ class _MoveToArtistState extends ConsumerState<MoveToArtistSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final a = ref.watch(appointmentProvider(widget.id));
-    if (a == null) return const CalSheetFrame(title: 'העברה למקעקע אחר', body: Text('התור לא נמצא.'));
+    final found = ref.watch(anyAppointmentProvider(widget.id));
+    final a = found.value;
+    if (a == null) return CalSheetFrame(title: 'העברה למקעקע אחר', body: found.isLoading ? const AppSkeleton.block(height: 160) : const Text('התור לא נמצא.'));
     final data = ref.watch(calendarDataProvider).value;
     final others = [for (final s in data?.staff ?? const <CalStaff>[]) if (s.id != a.staffId) s];
-    if (!_seeded) {
+    if (!_seeded && data != null) {
       _seeded = true;
       if (_staffId == null && others.length == 1) _staffId = others.first.id;
       final dropped = widget.day != null && widget.minutes != null;

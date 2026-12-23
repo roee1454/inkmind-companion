@@ -45,6 +45,10 @@ class CreateStaffResultDtoOutputStaff {
 
     required  this.googleLinked,
 
+    required  this.notificationsEnabled,
+
+    required  this.notificationLevel,
+
     required  this.createdAt,
   });
 
@@ -207,6 +211,31 @@ class CreateStaffResultDtoOutputStaff {
 
   @JsonKey(
     
+    name: r'notificationsEnabled',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool notificationsEnabled;
+
+
+
+  @JsonKey(
+    
+    name: r'notificationLevel',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: CreateStaffResultDtoOutputStaffNotificationLevelEnum.unknownDefaultOpenApi,
+  )
+
+
+  final CreateStaffResultDtoOutputStaffNotificationLevelEnum notificationLevel;
+
+
+
+  @JsonKey(
+    
     name: r'createdAt',
     required: true,
     includeIfNull: false,
@@ -234,6 +263,8 @@ class CreateStaffResultDtoOutputStaff {
       other.invitePending == invitePending &&
       other.inviteExpiresAt == inviteExpiresAt &&
       other.googleLinked == googleLinked &&
+      other.notificationsEnabled == notificationsEnabled &&
+      other.notificationLevel == notificationLevel &&
       other.createdAt == createdAt;
 
     @override
@@ -251,6 +282,8 @@ class CreateStaffResultDtoOutputStaff {
         invitePending.hashCode +
         (inviteExpiresAt == null ? 0 : inviteExpiresAt.hashCode) +
         googleLinked.hashCode +
+        notificationsEnabled.hashCode +
+        notificationLevel.hashCode +
         createdAt.hashCode;
 
   factory CreateStaffResultDtoOutputStaff.fromJson(Map<String, dynamic> json) => _$CreateStaffResultDtoOutputStaffFromJson(json);
@@ -276,6 +309,26 @@ staff(r'staff'),
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
 const CreateStaffResultDtoOutputStaffRoleEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+
+enum CreateStaffResultDtoOutputStaffNotificationLevelEnum {
+@JsonValue(r'mine')
+mine(r'mine'),
+@JsonValue(r'system')
+system(r'system'),
+@JsonValue(r'everything')
+everything(r'everything'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const CreateStaffResultDtoOutputStaffNotificationLevelEnum(this.value);
 
 final String value;
 

@@ -27,10 +27,21 @@ class SettingsPageFrame extends StatelessWidget {
     this.backTo = SettingsPaths.home,
     this.notice,
     this.maxWidth = 720,
+    this.sections,
+    this.section = 0,
+    this.onSection,
   });
 
   final String title;
   final Widget body;
+
+  /// The parts of a long page, as tabs under its name: the page shows one part at a time instead of scrolling through
+  /// them all (a computer, where a page should not scroll far). At most [AppTopBar.maxTabs].
+  final List<String>? sections;
+
+  /// The open part.
+  final int section;
+  final ValueChanged<int>? onSection;
 
   /// The page's column. A table on a computer takes more than the form column.
   final double maxWidth;
@@ -70,9 +81,10 @@ class SettingsPageFrame extends StatelessWidget {
             onBack: showBack && !(backTo == SettingsPaths.home && SettingsWorkspace.of(context))
                 ? () => goBack(context, fallback: backTo)
                 : null,
-            tabs: [AppTabData(title)],
-            index: 0,
-            onChanged: (_) {},
+            title: title,
+            tabs: [if (sections case final parts?) for (final part in parts) AppTabData(part) else AppTabData(title)],
+            index: sections == null ? 0 : section,
+            onChanged: (i) => onSection?.call(i),
             actions: actions,
           ),
           // Which setup stage this page belongs to, while a step it sets is still open.

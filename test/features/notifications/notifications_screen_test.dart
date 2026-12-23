@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/finders.dart';
 import 'notifications_support.dart';
 
 Finder row(String title) =>
@@ -102,6 +103,61 @@ void main() {
         );
       },
     );
+  });
+
+  group('on a computer', () {
+    const desktop = Size(1440, 900);
+
+    List<String> onPage(WidgetTester tester) => [
+      for (final (_, items) in tester.widget<NotificationTable>(find.byType(NotificationTable)).groups) ...items.map((n) => n.id),
+    ];
+
+    testWidgets('the table is in pages that fit the window, and the next page goes on where the first stopped', (tester) async {
+      final p = await pumpNotifications(tester, mockNotificationsRepository(preset: 'busy_day'), size: desktop);
+      expectPageFits(tester);
+      final loaded = [for (final n in p.container.read(notificationListProvider).value!.items) n.id];
+      final first = onPage(tester);
+      expect(first, loaded.take(first.length));
+
+      await nextPage(tester);
+      await settleNotifications(tester);
+      expectPageFits(tester);
+      final second = onPage(tester);
+      expect(second, loaded.skip(first.length).take(second.length), reason: 'no notification is skipped and none is on two pages');
+      // A table that is not as high as its rows were counted reports it in a debug build.
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('the last loaded page brings the next notifications, and the pager grows', (tester) async {
+      final p = await pumpNotifications(tester, mockNotificationsRepository(preset: 'busy_day'), size: desktop);
+      expect(p.container.read(notificationListProvider).value!.items.length, 30);
+      final pages = pagerOf(tester).pages;
+      expect(pagerOf(tester).more, isTrue);
+
+      await tester.tap(find.descendant(of: find.byType(AppPager), matching: find.text('$pages')));
+      await settleNotifications(tester);
+      expect(p.container.read(notificationListProvider).value!.items.length, greaterThan(30));
+      expect(pagerOf(tester).pages, greaterThan(pages));
+      expectPageFits(tester);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('another tab starts from its first page', (tester) async {
+      await pumpNotifications(tester, mockNotificationsRepository(preset: 'busy_day'), size: desktop);
+      await nextPage(tester);
+      await settleNotifications(tester);
+      expect(pagerOf(tester).page, 1);
+      await tapTab(tester, 'מערכת');
+      expect(pagerOf(tester).page, 0);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a short list has no pager', (tester) async {
+      await pumpNotifications(tester, mockNotificationsRepository(), size: const Size(1440, 1400));
+      expect(find.byType(NotificationTable), findsOneWidget);
+      expect(pagerShown(tester), isFalse);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('opening a notification', () {

@@ -27,10 +27,15 @@ class WaitlistEntry {
     required this.joinedAt,
     this.customerName,
     this.customerPhone,
+    this.conversationId,
+    this.artistId,
     this.artistName,
     this.wantedStart,
     this.window,
+    this.currentAppointmentId,
     this.currentAppointmentStart,
+    this.projectId,
+    this.projectTitle,
     this.offeredStart,
   });
 
@@ -41,14 +46,26 @@ class WaitlistEntry {
   final DateTime joinedAt;
   final String? customerName;
   final String? customerPhone;
+
+  /// The customer's conversation, when they have one.
+  final String? conversationId;
+
+  /// The artist they wait for; null when any artist will do.
+  final String? artistId;
   final String? artistName;
 
-  /// The earlier slot they would rather have, when they already hold an appointment.
+  /// The time they wait for: the exact slot when they hold an appointment, else the day first asked for, with the
+  /// hours in [window].
   final DateTime? wantedStart;
   final WaitlistWindow? window;
 
   /// The appointment they hold now and would give up for [wantedStart].
+  final String? currentAppointmentId;
   final DateTime? currentAppointmentStart;
+
+  /// The piece: of [currentAppointmentId] when there is one, else the one the conversation is about.
+  final String? projectId;
+  final String? projectTitle;
 
   /// The freed place offered to them, when [status] is offered.
   final DateTime? offeredStart;

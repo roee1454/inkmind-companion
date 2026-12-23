@@ -166,10 +166,11 @@ class BotTemplate {
 
   bool get approved => approvedLanguages.isNotEmpty;
 
-  /// The approved Hebrew copy on Meta, or null while it is not approved (Meta lists only approved ones).
+  /// The approved Hebrew copy on Meta, or null while it is not approved (Meta lists only approved ones). It is the
+  /// studio's own wording when one is in use, under that wording's name on Meta.
   WhatsAppTemplate? approvedIn(List<WhatsAppTemplate> approved) {
     for (final t in approved) {
-      if (t.name == name && t.language.startsWith('he') && t.approved) return t;
+      if (t.key == name && t.language.startsWith('he') && t.approved) return t;
     }
     return null;
   }
@@ -179,15 +180,23 @@ class WhatsAppTemplate {
   const WhatsAppTemplate({
     required this.id,
     this.name = '',
+    String? key,
+    this.custom = false,
     this.language = 'he',
     required this.displayName,
     required this.category,
     required this.status,
     required this.bodyText,
     this.step,
-  });
+  }) : key = key ?? name;
 
   final String id;
+
+  /// The template of the catalog this is: [name] itself, or the template a wording of the studio's own replaces.
+  final String key;
+
+  /// The studio's own wording, sent in place of the original. Its `{{n}}` follow the wording's order, not the catalog's.
+  final bool custom;
 
   /// The step of the customer's journey (1 to 7) the template belongs to, null for one only staff send.
   final int? step;

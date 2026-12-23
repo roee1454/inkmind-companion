@@ -16,6 +16,7 @@ import 'package:companion/features/onboarding/data/onboarding_repository.dart';
 import 'package:companion/features/settings/data/settings_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../features/settings/settings_support.dart';
@@ -33,6 +34,7 @@ class TestApp {
     TokenStore? store,
     FakePasskeys? passkeys,
     FakeGoogleSignIn? google,
+    List<Override> overrides = const [],
   }) : google = google ?? FakeGoogleSignIn(),
        passkeys = passkeys ?? FakePasskeys(supported: false),
        auth = auth ?? FakeAuthRepository(),
@@ -61,6 +63,7 @@ class TestApp {
           ref.onDispose(live.dispose);
           return live;
         }),
+        ...overrides,
       ],
     );
   }

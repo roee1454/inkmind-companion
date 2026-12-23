@@ -53,6 +53,8 @@ class FeedbackSection extends StatelessWidget {
               const AppBanner(message: 'לא ניתן לשלוח הודעה מחוץ לחלון 24 השעות.', tone: FeedbackTone.danger),
               AppBanner(message: 'תור אחד לא עודכן ביומן גוגל.', tone: FeedbackTone.danger, actionLabel: 'ניסיון חוזר', onAction: () {}),
               const AppBanner(message: 'הפיקדון אומת.', tone: FeedbackTone.success),
+              AppBanner(title: 'לקוח מושחר', message: 'הברזה מתור', tone: FeedbackTone.danger, icon: AppIcons.warning, actionLabel: 'פרטים', quiet: true, onAction: () {}),
+              AppBanner(message: 'לדנה לוי יש תור שרשום בפרויקט אחר.', quiet: true, actionLabel: 'שיוך תור לכאן', onAction: () {}),
             ],
           ),
         ),

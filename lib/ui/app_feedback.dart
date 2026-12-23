@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_button.dart';
 import 'app_icons.dart';
+import 'app_link.dart';
 import 'app_usage.dart' show DataColors, UsageTone;
 import 'motion/ink_bar.dart';
 import 'motion/ink_check.dart';
@@ -47,7 +48,7 @@ abstract final class AppToast {
     if (overlay == null) return;
     _current?.dismiss();
     final handle = _ToastHandle();
-    // Read now: the toast can be built again after the screen that showed it is gone, and its context with it.
+    // Read now: the toast outlives the sheet or page that showed it, and that context is gone when the overlay rebuilds.
     final colors = context.colors;
     late final OverlayEntry entry;
     entry = OverlayEntry(
@@ -234,10 +235,29 @@ class ToastCard extends StatelessWidget {
 
 /// Inline message inside a screen (offline, token expired, takeover active).
 class AppBanner extends StatelessWidget {
-  const AppBanner({super.key, required this.message, this.tone = FeedbackTone.info, this.actionLabel, this.onAction});
+  const AppBanner({
+    super.key,
+    required this.message,
+    this.tone = FeedbackTone.info,
+    this.title,
+    this.icon,
+    this.actionLabel,
+    this.onAction,
+    this.quiet = false,
+  });
 
   final String message;
   final FeedbackTone tone;
+
+  /// A short line above the message that names what the banner is about ("לקוח מושחר").
+  final String? title;
+
+  /// In place of the tone's own icon, when the subject has a sign of its own.
+  final AppGlyph? icon;
+
+  /// The way out as a link instead of a button, for a note on a page that has a main action of its own: the two must not
+  /// compete.
+  final bool quiet;
 
   /// One way out, as a small button at the end of the banner (retry, reconnect) instead of a full-width button under it.
   final String? actionLabel;
@@ -257,19 +277,28 @@ class AppBanner extends StatelessWidget {
       padding: const EdgeInsets.all(Space.md),
       decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.md)),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: quiet ? CrossAxisAlignment.center : CrossAxisAlignment.start,
         children: [
-          AppGlyphIcon(_toneIcon(tone), color: icon),
+          AppGlyphIcon(this.icon ?? _toneIcon(tone), color: icon),
           const SizedBox(width: Space.md),
           Expanded(
             child: Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Text(message, style: AppText.bodySmall.copyWith(color: c.textPrimary)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (title != null) Text(title!, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
+                  Text(message, style: AppText.bodySmall.copyWith(color: c.textPrimary)),
+                ],
+              ),
             ),
           ),
           if (actionLabel != null) ...[
             const SizedBox(width: Space.md),
-            AppButton(label: actionLabel!, size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: onAction),
+            if (quiet)
+              AppLinkText(actionLabel!, onTap: onAction)
+            else
+              AppButton(label: actionLabel!, size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: onAction),
           ],
         ],
       ),

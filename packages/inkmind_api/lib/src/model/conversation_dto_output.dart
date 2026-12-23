@@ -28,6 +28,8 @@ class ConversationDtoOutput {
 
     required  this.customerSource,
 
+    required  this.customerBlacklisted,
+
     required  this.status,
 
     required  this.staffCallReason,
@@ -116,6 +118,18 @@ class ConversationDtoOutput {
 
 
   final String? customerSource;
+
+
+
+  @JsonKey(
+    
+    name: r'customerBlacklisted',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool customerBlacklisted;
 
 
 
@@ -318,6 +332,7 @@ class ConversationDtoOutput {
       other.customerName == customerName &&
       other.customerPhone == customerPhone &&
       other.customerSource == customerSource &&
+      other.customerBlacklisted == customerBlacklisted &&
       other.status == status &&
       other.staffCallReason == staffCallReason &&
       other.staffCallDetails == staffCallDetails &&
@@ -341,6 +356,7 @@ class ConversationDtoOutput {
         customerName.hashCode +
         customerPhone.hashCode +
         (customerSource == null ? 0 : customerSource.hashCode) +
+        customerBlacklisted.hashCode +
         status.hashCode +
         (staffCallReason == null ? 0 : staffCallReason.hashCode) +
         (staffCallDetails == null ? 0 : staffCallDetails.hashCode) +

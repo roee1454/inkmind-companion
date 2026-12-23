@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../ui/ui.dart';
+import '../../customers/state/customers_state.dart' show blacklistProvider;
 import '../../projects/state/projects_state.dart' show projectTitlesProvider;
 import '../data/calendar_models.dart';
 import '../logic/calendar_format.dart';
@@ -76,6 +77,7 @@ class CalWeekGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final titles = ref.watch(projectTitlesProvider);
+    final marked = ref.watch(blacklistProvider).value ?? const {};
     final start = weekStart(weekOf);
     final (fromHour, toHour) = hourRange(data, weekOf, staffId: staffId);
     final today = dateOnly(now);
@@ -100,11 +102,13 @@ class CalWeekGrid extends ConsumerWidget {
               subtitle: '${a.plainRange} · ${a.artist}',
               colorKey: a.staffId,
               tentative: a.status == ApptStatus.pending,
+              warning: marked.containsKey(a.customerId),
               tooltip: [
                 a.forWhom,
                 '${a.plainRange} · ${a.artist}',
                 ?project,
                 if (a.status == ApptStatus.pending) 'ממתין לאישור',
+                if (marked.containsKey(a.customerId)) 'לקוח מושחר',
               ].join('\n'),
               onTap: () => onAppt(a),
               onMove: onMove == null || !a.isOpen ? null : (column, start) => onMove!(a, addDays(weekStart(weekOf), column), start, null),
@@ -184,6 +188,7 @@ class CalDayGrid extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final titles = ref.watch(projectTitlesProvider);
+    final marked = ref.watch(blacklistProvider).value ?? const {};
     final closure = data.closureOn(day);
     final closed = closure != null || isSaturday(day);
     final entries = closed ? const <AgendaEntry>[] : data.agendaOn(day, staffId: staffId);
@@ -204,7 +209,14 @@ class CalDayGrid extends ConsumerWidget {
         subtitle: project == null ? a.plainRange : '${a.plainRange} · $project',
         colorKey: a.staffId,
         tentative: a.status == ApptStatus.pending,
-        tooltip: [a.forWhom, a.plainRange, ?project, if (a.status == ApptStatus.pending) 'ממתין לאישור'].join('\n'),
+        warning: marked.containsKey(a.customerId),
+        tooltip: [
+          a.forWhom,
+          a.plainRange,
+          ?project,
+          if (a.status == ApptStatus.pending) 'ממתין לאישור',
+          if (marked.containsKey(a.customerId)) 'לקוח מושחר',
+        ].join('\n'),
         onTap: () => onAppt(a),
         // A column is an artist: dropped in another one, the appointment moves to that artist ("ללא אמן" keeps its own).
         onMove: onMove == null || !a.isOpen ? null : (column, start) => onMove!(a, day, start, column < staff.length ? staff[column].id : null),
@@ -275,6 +287,7 @@ class CalMonthBoard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final titles = ref.watch(projectTitlesProvider);
+    final marked = ref.watch(blacklistProvider).value ?? const {};
     final first = DateTime(month.year, month.month);
     final start = weekStart(first);
     final end = addDays(weekStart(DateTime(month.year, month.month + 1, 0)), 7);
@@ -297,7 +310,14 @@ class CalMonthBoard extends ConsumerWidget {
                 title: a.forWhom,
                 colorKey: a.staffId,
                 tentative: a.status == ApptStatus.pending,
-                tooltip: [a.forWhom, '${a.plainRange} · ${a.artist}', ?project, if (a.status == ApptStatus.pending) 'ממתין לאישור'].join('\n'),
+                warning: marked.containsKey(a.customerId),
+                tooltip: [
+                  a.forWhom,
+                  '${a.plainRange} · ${a.artist}',
+                  ?project,
+                  if (a.status == ApptStatus.pending) 'ממתין לאישור',
+                  if (marked.containsKey(a.customerId)) 'לקוח מושחר',
+                ].join('\n'),
                 onTap: () => onAppt(a),
                 menu: menuFor?.call(a) ?? const [],
               ),

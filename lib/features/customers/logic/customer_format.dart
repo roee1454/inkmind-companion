@@ -32,6 +32,14 @@ StatusTone lifecycleTone(Lifecycle l) => switch (l) {
   Lifecycle.dormant => StatusTone.warning,
 };
 
+/// Where the health declaration stands. Answers without a signature are a form staff still have to approve: something in
+/// it needs a look.
+(String, StatusTone) healthState(Customer c) => c.healthSigned
+    ? ('חתומה', StatusTone.success)
+    : c.healthAnswers.isNotEmpty
+    ? ('מחכה לאישור הצוות', StatusTone.warning)
+    : ('לא נחתמה', StatusTone.neutral);
+
 /// What each lifecycle means, for the empty state of a filter.
 String lifecycleEmptyTitle(Lifecycle l) => switch (l) {
   Lifecycle.lead => 'אין לידים',
@@ -122,6 +130,16 @@ StatusTone paymentStatusTone(String status) => switch (status) {
 String dateText(DateTime d) {
   final l = d.toLocal();
   return '${_two(l.day)}.${_two(l.month)}.${l.year}';
+}
+
+/// "סומן ב־14.03.2026 על ידי דנה": when a customer went on the blacklist and who put them there.
+String blacklistByLine(CustomerBlacklist mark) {
+  final since = mark.since;
+  final who = mark.byBot ? 'הבוט' : mark.staffName;
+  return [
+    since == null ? 'סומן' : 'סומן ב־${dateText(since)}',
+    if (who != null && who.trim().isNotEmpty) 'על ידי $who',
+  ].join(' ');
 }
 
 /// `14.03`

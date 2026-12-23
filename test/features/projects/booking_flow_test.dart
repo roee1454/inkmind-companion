@@ -82,7 +82,7 @@ void main() {
       expect(find.textContaining('משך: 2:30 שעות, כמו הסשן הקודם'), findsOneWidget);
       await tester.tap(find.text('מועד אחר'));
       await settleProjects(tester);
-      expect(find.text('תאריך'), findsOneWidget);
+      expect(find.text('תאריך'), findsNWidgets(2), reason: 'the field, beside the column of the payments table under the sheet');
       expect(find.text('שעה אחרת'), findsOneWidget);
     });
   });

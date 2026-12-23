@@ -232,6 +232,8 @@ class _ClosureTable extends StatelessWidget {
     final c = context.colors;
     final ink = past ? c.textTertiary : c.textPrimary;
     final quiet = past ? c.textTertiary : c.textSecondary;
+    // One line each, so every line of the table is as high as the pages count it ([AppTable.lineExtent]).
+    Widget cell(String text, Color color) => Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: color));
     return AppTableRow(
       onTap: l.onTap,
       semanticLabel: '${l.name}, ${closureDateLabel(l.day)}',
@@ -249,14 +251,17 @@ class _ClosureTable extends StatelessWidget {
             Expanded(child: Text(l.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: ink))),
           ],
         ),
-        Text(dayName(l.day.weekday % 7), style: AppText.bodySmall.copyWith(color: quiet)),
-        Text(fullDate(l.day), style: AppText.bodySmall.copyWith(color: ink)),
-        Text(_when(l.day), style: AppText.bodySmall.copyWith(color: quiet)),
-        Text(l.days == 1 ? 'יום אחד' : '${l.days} ימים', style: AppText.bodySmall.copyWith(color: quiet)),
-        Text(l.kind, style: AppText.bodySmall.copyWith(color: quiet)),
+        cell(dayName(l.day.weekday % 7), quiet),
+        cell(fullDate(l.day), ink),
+        cell(_when(l.day), quiet),
+        cell(l.days == 1 ? 'יום אחד' : '${l.days} ימים', quiet),
+        cell(l.kind, quiet),
       ],
     );
   }
+
+  /// The name over a table with the space under it, the table's heading row and its frame.
+  static const double _opening = 20 + Space.sm + AppTable.headerExtent + AppTable.frameExtent;
 
   @override
   Widget build(BuildContext context) {
@@ -265,20 +270,27 @@ class _ClosureTable extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: Space.sm),
       child: Text(text, style: AppText.labelMedium.copyWith(color: c.textSecondary)),
     );
-    return ListView(
-      physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xxl),
-      children: [
-        if (upcoming.isNotEmpty) ...[
-          heading('קרובים · ${upcoming.length}'),
-          AppTable(columns: _columns, rows: [for (final l in upcoming) _row(context, l, past: false)]),
+    // What is coming, then what has passed, as one run of lines cut into pages that fit the window. A page that opens in
+    // the middle of a table carries that table's name and column names again.
+    final coming = upcoming.length;
+    return PagedList.table(
+      count: coming + past.length,
+      padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.lg),
+      extentOf: (i, first) => AppTable.lineExtent + (first ? _opening : (i == coming ? Space.xl + _opening : 0)),
+      pageBuilder: (context, start, end) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (start < coming) ...[
+            heading('קרובים · $coming'),
+            AppTable(columns: _columns, rows: [for (final l in upcoming.sublist(start, end < coming ? end : coming)) _row(context, l, past: false)]),
+          ],
+          if (end > coming) ...[
+            if (start < coming) const SizedBox(height: Space.xl),
+            heading('בעבר · ${past.length}'),
+            AppTable(columns: _columns, rows: [for (final l in past.sublist(start > coming ? start - coming : 0, end - coming)) _row(context, l, past: true)]),
+          ],
         ],
-        if (past.isNotEmpty) ...[
-          if (upcoming.isNotEmpty) const SizedBox(height: Space.xl),
-          heading('בעבר · ${past.length}'),
-          AppTable(columns: _columns, rows: [for (final l in past) _row(context, l, past: true)]),
-        ],
-      ],
+      ),
     );
   }
 }

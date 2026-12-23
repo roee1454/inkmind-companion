@@ -62,6 +62,7 @@ lib/src/model/appointment_moved_to_artist_dto_output.dart
 lib/src/model/appointment_moved_to_artist_dto_output_appointment.dart
 lib/src/model/approve_dto.dart
 lib/src/model/approve_result_dto_output.dart
+lib/src/model/blacklist_customer_dto.dart
 lib/src/model/bootstrap_status_dto_output.dart
 lib/src/model/bot_card_decision_dto.dart
 lib/src/model/bot_card_decision_dto_decision.dart
@@ -80,6 +81,7 @@ lib/src/model/bot_card_decision_dto_decision_one_of9.dart
 lib/src/model/bot_card_decision_dto_decision_one_of_estimate.dart
 lib/src/model/bot_cards_dto_output.dart
 lib/src/model/bot_cards_dto_output_cards_inner.dart
+lib/src/model/bot_cards_dto_output_cards_inner_customer_blacklist.dart
 lib/src/model/bot_cards_dto_output_cards_inner_details.dart
 lib/src/model/bot_cards_dto_output_cards_inner_health_answers_inner.dart
 lib/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart
@@ -120,6 +122,7 @@ lib/src/model/customer_bot_settings_dto_output.dart
 lib/src/model/customer_bot_settings_dto_output_bot_active_hours_inner.dart
 lib/src/model/customer_bot_settings_dto_output_bot_texts.dart
 lib/src/model/customer_dto_output.dart
+lib/src/model/customer_dto_output_blacklist.dart
 lib/src/model/customer_list_dto_output.dart
 lib/src/model/customer_list_dto_output_items_inner.dart
 lib/src/model/dev_reset_input_dto.dart
@@ -211,6 +214,15 @@ lib/src/model/staff_dto_output.dart
 lib/src/model/start_with_template_dto.dart
 lib/src/model/start_with_template_result_dto_output.dart
 lib/src/model/studio_settings_dto_output.dart
+lib/src/model/submit_wording_dto.dart
+lib/src/model/template_wording_dto_output.dart
+lib/src/model/template_wordings_dto_output.dart
+lib/src/model/template_wordings_dto_output_templates_inner.dart
+lib/src/model/template_wordings_dto_output_templates_inner_languages_inner.dart
+lib/src/model/template_wordings_dto_output_templates_inner_languages_inner_original.dart
+lib/src/model/template_wordings_dto_output_templates_inner_languages_inner_wordings_inner.dart
+lib/src/model/template_wordings_dto_output_templates_inner_variables_inner.dart
+lib/src/model/template_wordings_dto_output_templates_inner_variables_inner_example.dart
 lib/src/model/templates_dto_output.dart
 lib/src/model/templates_dto_output_catalog_inner.dart
 lib/src/model/templates_dto_output_templates_inner.dart
@@ -234,6 +246,7 @@ lib/src/model/update_project_policy_settings_dto.dart
 lib/src/model/update_staff_dto.dart
 lib/src/model/update_staff_dto_work_hours_inner.dart
 lib/src/model/update_studio_settings_dto.dart
+lib/src/model/use_wording_dto.dart
 lib/src/model/vapid_key_dto_output.dart
 lib/src/model/waitlist_dto_output.dart
 lib/src/model/waitlist_dto_output_entries_inner.dart

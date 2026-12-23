@@ -12,6 +12,8 @@ import 'notifications_mock.dart';
 import 'projects_mock.dart';
 import 'mock_presets.dart';
 import 'setup_mock.dart';
+import 'waitlist_mock.dart';
+import 'wordings_mock.dart';
 
 /// Offline mode: answers the app's HTTP calls from JSON files in `assets/mock/` instead of reaching the server.
 ///
@@ -56,9 +58,18 @@ class MockApiAdapter implements HttpClientAdapter {
   final List<Map<String, dynamic>> _parked = [];
   late final _customersMock = CustomersMock(_fresh);
   late final _calendarMock = CalendarMock(_fresh, _projectsMock);
+  late final _waitlistMock = WaitlistMock(_fresh, (id) async {
+    final staff = {for (final s in _staff.values) s['id'] as String: s['name'] as String};
+    try {
+      return ((await _calendarMock.handle('cal.get', null, const {}, {'id': id}, staff)) as Map<String, dynamic>)['startTime'] as String?;
+    } on CalendarMockProblem {
+      return null;
+    }
+  });
   late final _projectsMock = ProjectsMock(_fresh);
   late final _notificationsMock = NotificationsMock(_fresh);
   late final _costsMock = CostsMock(_fresh);
+  late final _wordingsMock = WordingsMock(_fresh);
   late final _analyticsMock = AnalyticsMock(_fresh);
   late final _setupMock = SetupMock(preset.setup);
 
@@ -114,6 +125,10 @@ class MockApiAdapter implements HttpClientAdapter {
   }
 
   Map<String, dynamic>? get _owner => _ownerId == null ? null : _staff[_ownerId];
+
+  /// Who the mock signs in: the preset's default role when it names one, else the owner.
+  Map<String, dynamic>? get _member =>
+      (preset.defaultRole == null ? null : _staff.values.where((e) => e['role'] == preset.defaultRole && e['active'] == true).firstOrNull) ?? _owner;
 
   /// The setup steps that depend on the team, as the server works them out for the signed-in owner.
   Map<String, bool> _setupFacts() {
@@ -182,7 +197,8 @@ class MockApiAdapter implements HttpClientAdapter {
       }
       return _problem(await _error('not_implemented', {'method': method, 'path': path}));
     } on _Problem catch (p) {
-      return _problem(await _error(p.file));
+      final body = await _error(p.file);
+      return _problem(p.detail == null ? body : {...body, 'detail': p.detail});
     }
   }
 
@@ -193,7 +209,20 @@ class MockApiAdapter implements HttpClientAdapter {
   }
 
   Future<Object?> _handle(String name, Object? template, Map<String, dynamic> b, Map<String, String> params) async {
-    if (name == 'waitlist.list') return _fresh('conversations/waitlist.json');
+    if (name == 'cards.list') {
+      // The server puts the customer's blacklist mark on every decision card.
+      final cards = (template as Map<String, dynamic>)['cards'] as List;
+      return {
+        'cards': [for (final c in cards.cast<Map<String, dynamic>>()) {...c, 'customerBlacklist': await _customersMock.markOf(c['customerId'])}],
+      };
+    }
+    if (name.startsWith('waitlist.')) {
+      try {
+        return await _waitlistMock.handle(name, params);
+      } on WaitlistMockProblem catch (p) {
+        throw _Problem(p.file);
+      }
+    }
     if (name.startsWith('customers.')) {
       try {
         return await _customersMock.handle(name, b, params);
@@ -252,6 +281,13 @@ class MockApiAdapter implements HttpClientAdapter {
         throw _Problem(p.file);
       }
     }
+    if (name.startsWith('wordings.')) {
+      try {
+        return await _wordingsMock.handle(name, b, params, configured: _setupMock.whatsappConfigured, member: _member);
+      } on WordingsMockProblem catch (p) {
+        throw _Problem(p.file, p.detail);
+      }
+    }
     final chatId = params['id'];
     if (name.startsWith('chats.') && chatId != null) {
       await _loadChats();
@@ -275,8 +311,7 @@ class MockApiAdapter implements HttpClientAdapter {
           _cookieSession = true;
           return _session(owner);
         }
-        final asRole = preset.defaultRole == null ? null : _staff.values.where((e) => e['role'] == preset.defaultRole && e['active'] == true).firstOrNull;
-        final member = asRole ?? _owner;
+        final member = _member;
         if (member == null) throw _Problem('google_handoff_invalid');
         _cookieSession = true;
         return _session(member);
@@ -416,6 +451,10 @@ class MockApiAdapter implements HttpClientAdapter {
       // ── conversations ──
       case 'chats.list':
         await _loadChats();
+        // The inbox row carries the customer's mark as it is now, also one set a moment ago.
+        for (final c in _chats.values) {
+          c['customerBlacklisted'] = await _customersMock.markOf(c['customerId']) != null;
+        }
         return _chats.values.toList();
 
       // ── parked questions ──
@@ -551,6 +590,7 @@ class MockApiAdapter implements HttpClientAdapter {
             'customerName': b['customerName'] ?? 'לקוח חדש',
             'customerPhone': b['phone'] ?? '',
             'customerSource': 'whatsapp',
+            'customerBlacklisted': false,
             'status': 'staff_handling',
             'staffCallReason': null,
             'staffCallDetails': null,
@@ -600,6 +640,7 @@ class MockApiAdapter implements HttpClientAdapter {
     if (_chatsLoaded) return;
     _chatsLoaded = true;
     for (final c in (await _fresh('conversations/list.json') as List).cast<Map<String, dynamic>>()) {
+      c.putIfAbsent('customerBlacklisted', () => false);
       _chats[c['id'] as String] = c;
     }
     _parked.addAll((await _fresh('conversations/parked_questions.json') as List).cast<Map<String, dynamic>>());
@@ -720,6 +761,9 @@ class _Route {
 }
 
 class _Problem implements Exception {
-  _Problem(this.file);
+  _Problem(this.file, [this.detail]);
   final String file;
+
+  /// Replaces the file's `detail`, where the answer has words of its own.
+  final String? detail;
 }

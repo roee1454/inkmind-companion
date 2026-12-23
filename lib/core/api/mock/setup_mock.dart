@@ -145,6 +145,9 @@ class SetupMock {
   ];
 
   final bool _whatsapp;
+
+  /// The server holds WhatsApp credentials (the line is connected).
+  bool get whatsappConfigured => _whatsapp;
   final bool _waTestFails;
   final int _waErrors;
 
@@ -210,8 +213,6 @@ class SetupMock {
       // ── WhatsApp ──
       case 'setup.whatsappStatus':
         return {'configured': _whatsapp};
-      case 'setup.templates':
-        return _whatsapp ? template : {'templates': [], 'hasApprovedTemplates': false, 'catalog': []};
       case 'setup.waSettings':
         return {
           'phoneNumberId': _whatsapp ? '1012345678901234' : '',

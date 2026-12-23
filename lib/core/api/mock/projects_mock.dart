@@ -14,12 +14,14 @@ class ProjectsMock {
 
   final Map<String, _Project> _projects = {};
   List<Map<String, dynamic>> _leads = [];
-  var _loaded = false;
+  Future<void>? _loading;
   var _seq = 0;
 
-  Future<void> _load() async {
-    if (_loaded) return;
-    _loaded = true;
+  /// One load, which every call waits for: a request that arrives while the seed is still being read must not find the
+  /// store half empty.
+  Future<void> _load() => _loading ??= _read();
+
+  Future<void> _read() async {
     final seed = await _fresh('projects/seed.json') as Map<String, dynamic>;
     for (final raw in (seed['projects'] as List).cast<Map<String, dynamic>>()) {
       final p = _Project(raw);

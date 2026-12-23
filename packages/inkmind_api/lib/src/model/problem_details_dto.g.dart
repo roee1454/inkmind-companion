@@ -58,6 +58,7 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.artistNotAvailable: 'artist_not_available',
   ProblemDetailsDtoCodeEnum.artistUnchanged: 'artist_unchanged',
   ProblemDetailsDtoCodeEnum.attachmentTooLarge: 'attachment_too_large',
+  ProblemDetailsDtoCodeEnum.blacklistNoteRequired: 'blacklist_note_required',
   ProblemDetailsDtoCodeEnum.closureNotFound: 'closure_not_found',
   ProblemDetailsDtoCodeEnum.completionRequiresFinalPrice:
       'completion_requires_final_price',
@@ -145,9 +146,20 @@ const _$ProblemDetailsDtoCodeEnumEnumMap = {
   ProblemDetailsDtoCodeEnum.touchUpDaysRequired: 'touch_up_days_required',
   ProblemDetailsDtoCodeEnum.unauthorized: 'unauthorized',
   ProblemDetailsDtoCodeEnum.unsupportedImage: 'unsupported_image',
+  ProblemDetailsDtoCodeEnum.templateNotFound: 'template_not_found',
+  ProblemDetailsDtoCodeEnum.templateSubmitFailed: 'template_submit_failed',
+  ProblemDetailsDtoCodeEnum.templateWordingInvalid: 'template_wording_invalid',
+  ProblemDetailsDtoCodeEnum.templateWordingNotApproved:
+      'template_wording_not_approved',
+  ProblemDetailsDtoCodeEnum.templateWordingNotFound:
+      'template_wording_not_found',
+  ProblemDetailsDtoCodeEnum.templateWordingWaiting: 'template_wording_waiting',
   ProblemDetailsDtoCodeEnum.validationFailed: 'validation_failed',
   ProblemDetailsDtoCodeEnum.voiceNoteTooLarge: 'voice_note_too_large',
   ProblemDetailsDtoCodeEnum.voiceNoteUnreadable: 'voice_note_unreadable',
+  ProblemDetailsDtoCodeEnum.waitlistEntryNotFound: 'waitlist_entry_not_found',
+  ProblemDetailsDtoCodeEnum.waitlistEntryNotWaiting:
+      'waitlist_entry_not_waiting',
   ProblemDetailsDtoCodeEnum.whatsappConnectionFailed:
       'whatsapp_connection_failed',
   ProblemDetailsDtoCodeEnum.whatsappNotConfigured: 'whatsapp_not_configured',

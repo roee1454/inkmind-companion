@@ -15,6 +15,10 @@ abstract final class SettingsPaths {
   static const botMessages = '$customerBot/messages';
   static const botFaq = '$customerBot/faq';
 
+  /// One WhatsApp template: the wording customers get, and a new wording on its way through Meta. The server's
+  /// notifications about a wording link here.
+  static String botTemplate(String key) => '$customerBot/templates/$key';
+
   /// What the studio tells the bot about itself, in its own words.
   static const botContext = '$customerBot/context';
 

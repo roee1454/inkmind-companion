@@ -53,6 +53,10 @@ class _InputsSectionState extends State<InputsSection> {
           label: 'שדה טקסט ארוך',
           child: AppTextArea(label: 'הערות', hint: 'הוסיפו הערה על הלקוח', helper: 'ההערה גלויה רק לצוות'),
         ),
+        const PlayDemo(
+          label: 'שדה טקסט ארוך · טקסט באנגלית נכתב משמאל',
+          child: AppTextArea(label: 'הנוסח באנגלית', hint: 'Hi {name}, your slot is still held for you', ltr: true, maxLength: 1024),
+        ),
         PlayDemo(
           label: 'שדה טקסט ארוך · מעבר למגבלה, בלי לחתוך',
           child: AppTextArea(

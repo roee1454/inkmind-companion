@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/routing/app_links.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
@@ -9,6 +9,7 @@ import '../../customers/logic/customer_format.dart';
 import '../../projects/state/projects_state.dart';
 import '../data/payment_models.dart';
 import '../widgets/payment_widgets.dart';
+import '../../customers/widgets/blacklist_widgets.dart' show CustomerAvatar;
 
 /// One project's money: who owes, the balance, the ledger and where to go next. It is the body of the sheet on a phone and
 /// the pane beside the list on a wide screen; [onNavigate] runs before leaving for another page (the sheet closes itself).
@@ -24,7 +25,7 @@ class DebtDetail extends ConsumerWidget {
 
   void _go(BuildContext context, String path) {
     onNavigate?.call();
-    context.push(path);
+    AppLinks.open(context, path);
   }
 
   /// Where to go from here: the project, the conversation when there is one, the customer.
@@ -44,7 +45,7 @@ class DebtDetail extends ConsumerWidget {
       children: [
         Row(
           children: [
-            AppAvatar(initials: initialsOf(debt.displayName), colorKey: debt.customerId, size: AvatarSize.large),
+            CustomerAvatar(customerId: debt.customerId, initials: initialsOf(debt.displayName), size: AvatarSize.large),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(

@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:inkmind_api/src/model/customer_dto_output_blacklist.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'customer_list_dto_output_items_inner.g.dart';
@@ -49,6 +50,8 @@ class CustomerListDtoOutputItemsInner {
     required  this.medicalNotes,
 
     required  this.healthDeclarationAnswers,
+
+    required  this.blacklist,
   });
 
   @JsonKey(
@@ -244,6 +247,18 @@ class CustomerListDtoOutputItemsInner {
 
 
 
+  @JsonKey(
+    
+    name: r'blacklist',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final CustomerDtoOutputBlacklist? blacklist;
+
+
+
 
 
     @override
@@ -263,7 +278,8 @@ class CustomerListDtoOutputItemsInner {
       other.healthDeclarationUrl == healthDeclarationUrl &&
       other.allergies == allergies &&
       other.medicalNotes == medicalNotes &&
-      other.healthDeclarationAnswers == healthDeclarationAnswers;
+      other.healthDeclarationAnswers == healthDeclarationAnswers &&
+      other.blacklist == blacklist;
 
     @override
     int get hashCode =>
@@ -282,7 +298,8 @@ class CustomerListDtoOutputItemsInner {
         (healthDeclarationUrl == null ? 0 : healthDeclarationUrl.hashCode) +
         (allergies == null ? 0 : allergies.hashCode) +
         (medicalNotes == null ? 0 : medicalNotes.hashCode) +
-        (healthDeclarationAnswers == null ? 0 : healthDeclarationAnswers.hashCode);
+        (healthDeclarationAnswers == null ? 0 : healthDeclarationAnswers.hashCode) +
+        (blacklist == null ? 0 : blacklist.hashCode);
 
   factory CustomerListDtoOutputItemsInner.fromJson(Map<String, dynamic> json) => _$CustomerListDtoOutputItemsInnerFromJson(json);
 

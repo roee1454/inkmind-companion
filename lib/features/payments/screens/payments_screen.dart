@@ -131,33 +131,52 @@ class _ListPane extends ConsumerWidget {
       final overview = state!.overview;
       final rowCount = tab == 0 ? debts!.length : deposits!.length;
       final Widget list;
+      var paged = false;
       if (rowCount == 0) {
         list = _EmptyList(tab: tab, nothingAtAll: tab == 0 ? overview.debts.isEmpty : overview.deposits.isEmpty, filtered: filtered, onClearFilters: () {
           onClearSearch();
           ref.read(paymentsMinAmountProvider.notifier).set(null);
         });
       } else {
-        list = tab == 0
-            ? ListView.builder(
-                physics: const AlwaysScrollableScrollPhysics(),
-                itemCount: debts!.length,
-                itemBuilder: (_, i) => DebtTile(debt: debts[i], selected: debts[i].projectId == selectedId, onTap: () => onDebt(debts[i])),
-              )
-            : ListView.builder(
-                physics: const AlwaysScrollableScrollPhysics(),
-                itemCount: deposits!.length,
-                itemBuilder: (_, i) => DepositTile(deposit: deposits[i], onTap: () => onDeposit(deposits[i])),
-              );
+        Widget debt(int i) => DebtTile(debt: debts![i], selected: debts[i].projectId == selectedId, onTap: () => onDebt(debts[i]));
+        Widget deposit(int i) => DepositTile(deposit: deposits![i], onTap: () => onDeposit(deposits[i]));
+        if (AppMotion.isWide(context)) {
+          // On a computer the list is cut into pages that fit the window.
+          paged = true;
+          list = tab == 0
+              ? PagedList(
+                  key: const ValueKey('debts'),
+                  count: rowCount,
+                  extent: 61,
+                  keyOf: (i) => debts![i].projectId,
+                  resetKey: (query, min),
+                  itemBuilder: (_, i) => debt(i),
+                )
+              : PagedList(
+                  key: const ValueKey('deposits'),
+                  count: rowCount,
+                  extent: 61,
+                  keyOf: (i) => deposits![i].appointmentId,
+                  resetKey: (query, min),
+                  itemBuilder: (_, i) => deposit(i),
+                );
+        } else {
+          list = tab == 0
+              ? ListView.builder(physics: const AlwaysScrollableScrollPhysics(), itemCount: rowCount, itemBuilder: (_, i) => debt(i))
+              : ListView.builder(physics: const AlwaysScrollableScrollPhysics(), itemCount: rowCount, itemBuilder: (_, i) => deposit(i));
+        }
       }
       body = Column(
         children: [
           PaymentsSummary(overview: overview, tab: tab),
           Expanded(
-            child: AppRefresh(
-              onRefresh: controller.refresh,
-              // An empty list still has to be pull-to-refreshable, so it scrolls too.
-              child: rowCount == 0 ? LayoutBuilder(builder: (_, box) => SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(), child: SizedBox(height: box.maxHeight, child: list))) : list,
-            ),
+            child: paged
+                ? list
+                : AppRefresh(
+                    onRefresh: controller.refresh,
+                    // An empty list still has to be pull-to-refreshable, so it scrolls too.
+                    child: rowCount == 0 ? LayoutBuilder(builder: (_, box) => SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(), child: SizedBox(height: box.maxHeight, child: list))) : list,
+                  ),
           ),
         ],
       );

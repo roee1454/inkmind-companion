@@ -26,6 +26,6 @@ MarkTone decisionTone(DecisionType t) => switch (t) {
   DecisionType.draft || DecisionType.settlement => MarkTone.neutral,
 };
 
-/// The customer's initials with the decision type's mark on the corner.
-Widget decisionAvatar(String initials, DecisionType t, {String? colorKey}) =>
-    MarkedAvatar(initials: initials, icon: decisionIcon(t), tone: decisionTone(t), colorKey: colorKey);
+/// The customer's initials with the decision type's mark on the corner. [blackened] for a blacklisted customer.
+Widget decisionAvatar(String initials, DecisionType t, {String? colorKey, bool blackened = false}) =>
+    MarkedAvatar(initials: initials, icon: decisionIcon(t), tone: decisionTone(t), colorKey: colorKey, blackened: blackened);

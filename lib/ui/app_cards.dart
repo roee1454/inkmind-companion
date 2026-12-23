@@ -38,10 +38,14 @@ class AppointmentCard extends StatelessWidget {
     this.colorKey,
     this.onTap,
     this.statusLabel,
+    this.blackened = false,
   });
 
   /// Replaces the badge text (the calendar uses the server's labels).
   final String? statusLabel;
+
+  /// The customer is on the studio's blacklist: the avatar is inked black with a warning mark (see [AppAvatar.blackened]).
+  final bool blackened;
 
   /// "14:30 – 16:00".
   final String time;
@@ -102,7 +106,7 @@ class AppointmentCard extends StatelessWidget {
             ),
             Row(
               children: [
-                AppAvatar(initials: initials ?? _initialsOf(clientName), colorKey: colorKey ?? clientName),
+                AppAvatar(initials: initials ?? _initialsOf(clientName), colorKey: colorKey ?? clientName, blackened: blackened),
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Column(
@@ -143,10 +147,14 @@ class EventBlock extends StatelessWidget {
     this.subtitle,
     this.statusLabel,
     this.compact = false,
+    this.warning = false,
     this.onTap,
   });
 
   final String title;
+
+  /// The event is about someone staff were warned about (a blacklisted customer): a warning sign before the title.
+  final bool warning;
 
   /// "10:00" or "10:00 – 11:30" (or "כל היום").
   final String time;
@@ -215,7 +223,16 @@ class EventBlock extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
+                    if (warning)
+                      Row(
+                        children: [
+                          AppGlyphIcon(AppIcons.warning, size: 16, color: c.actionDanger, tintOpacity: 0),
+                          const SizedBox(width: Space.xs),
+                          Flexible(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle)),
+                        ],
+                      )
+                    else
+                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
                     if (subtitle != null && subtitle!.isNotEmpty)
                       Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
                   ],

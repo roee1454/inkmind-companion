@@ -12,10 +12,14 @@ UpdateStudioSettingsDto _$UpdateStudioSettingsDtoFromJson(
   $checkKeys(json, requiredKeys: const ['studioName']);
   final val = UpdateStudioSettingsDto(
     studioName: $checkedConvert('studioName', (v) => v as String),
+    address: $checkedConvert('address', (v) => v as String?),
   );
   return val;
 });
 
 Map<String, dynamic> _$UpdateStudioSettingsDtoToJson(
   UpdateStudioSettingsDto instance,
-) => <String, dynamic>{'studioName': instance.studioName};
+) => <String, dynamic>{
+  'studioName': instance.studioName,
+  'address': ?instance.address,
+};

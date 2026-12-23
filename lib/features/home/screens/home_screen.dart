@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/session.dart';
 import '../../../core/auth/session_controller.dart';
+import '../../../core/routing/app_links.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
@@ -23,6 +24,7 @@ import '../../shell/widgets/command_palette.dart';
 import '../../waitlist/data/waitlist_models.dart';
 import '../../waitlist/state/waitlist_state.dart';
 import '../state/home_state.dart';
+import '../../customers/widgets/blacklist_widgets.dart' show CustomerAvatar;
 
 /// The home page, on computers only: what waits for you, today in the calendar, open money, projects that wait for a next
 /// step and the waitlist, each linking to its full page. A phone opens on the conversations instead.
@@ -273,7 +275,7 @@ class _MoneyPanel extends ConsumerWidget {
               subtitle: d.title,
               showDivider: i < debts.take(3).length - 1,
               trailing: AmountDisplay(d.due, size: AmountSize.small),
-              onTap: () => context.push('/projects/${d.projectId}'),
+              onTap: () => AppLinks.project(context, d.projectId),
             ),
         ],
       ),
@@ -363,9 +365,12 @@ class _WaitlistPanel extends ConsumerWidget {
                   AppListRow(
                     title: e.customerName ?? e.customerPhone ?? 'לקוח',
                     subtitle: e.artistName == null ? null : 'אצל ${e.artistName}',
-                    leading: AppAvatar(initials: (e.customerName ?? '').trim().isEmpty ? null : initialsOf(e.customerName!), colorKey: e.customerId, size: AvatarSize.small),
+                    leading: CustomerAvatar(customerId: e.customerId, initials: (e.customerName ?? '').trim().isEmpty ? null : initialsOf(e.customerName!), size: AvatarSize.small),
                     showDivider: i < list.take(3).length - 1,
-                    onTap: () => context.go(Paths.waitlist),
+                    onTap: () {
+                      pickWaitlistEntry(ref, e.id);
+                      context.go(Paths.waitlist);
+                    },
                   ),
               ],
             ),
