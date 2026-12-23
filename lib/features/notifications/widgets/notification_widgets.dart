@@ -221,6 +221,17 @@ class NotificationTable extends StatelessWidget {
     AppTableColumn('', flex: 2),
   ];
 
+  /// The height a notification takes in the table, for cutting the list into pages: its line, and when it is the first
+  /// of the table ([first]) or of its day ([opensDay]) the day's name over it and the table's frame.
+  static double extentOf({required bool first, required bool opensDay}) =>
+      _line + (first ? _opening : (opensDay ? Space.lg + _opening : 0));
+
+  /// A line holds icon buttons, so it is full to the brim and carries its hairline on top.
+  static const double _line = AppTable.lineExtent + 1;
+
+  /// The day's name with the space under it, and the frame of the day's table (whose first line has no hairline).
+  static const double _opening = 20 + Space.sm + AppTable.frameExtent - 1;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -275,7 +286,14 @@ class NotificationTable extends StatelessWidget {
           ],
         ),
         Text(n.message, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary, height: 1.35)),
-        Text(notificationTime(n.createdAt, now), style: AppText.caption.copyWith(color: unread ? c.textLink : c.textTertiary)),
+        // Two lines at most, like the message: a line of the table is then never higher than its buttons, which is the
+        // height the pages count with ([extentOf]).
+        Text(
+          notificationTime(n.createdAt, now),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: AppText.caption.copyWith(color: unread ? c.textLink : c.textTertiary),
+        ),
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: Row(

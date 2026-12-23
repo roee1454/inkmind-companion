@@ -28,32 +28,54 @@ class _BotMessagesScreenState extends ConsumerState<BotMessagesScreen> {
   Widget build(BuildContext context) => BotPage(
     title: 'כל ההודעות והתבניות',
     backTo: SettingsPaths.customerBot,
-    builder: (context, data, canEdit) => ListView(
-      padding: const EdgeInsets.only(bottom: Space.xxl),
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-          child: AppSegmentedControl(
-            options: ['קבועות · ${BotTextKey.values.length}', 'תבניות · ${data.catalog?.length ?? '…'}'],
-            selectedIndex: _templates ? 1 : 0,
-            onChanged: (i) => setState(() => _templates = i == 1),
-          ),
-        ),
-        BotIntro(
-          _templates
-              ? 'אחרי 24 שעות שהלקוח לא כתב, וואטסאפ מאפשר לשלוח לו רק תבנית שמטא אישרה. התבניות לקריאה בלבד: שינוי נוסח עובר אישור מחדש.'
-              : 'הודעות שנשלחות כמו שהן. כל השאר הבוט מנסח בעצמו.',
-        ),
-        for (final step in BotStep.values)
-          if (_templates ? step.templatesIn(data.catalog ?? const []).isNotEmpty : step.texts.isNotEmpty)
-            SettingsGroup(
-              title: '${step.number}. ${step.title}',
-              children: _templates
-                  ? [for (final t in step.templatesIn(data.catalog ?? const [])) templateRow(context, t, data)]
-                  : [for (final t in step.texts) textRow(context, ref, t, data, canEdit)],
+    builder: (context, data, canEdit) {
+      final catalog = data.catalog ?? const <BotTemplate>[];
+      // Which kind is shown, and what that kind is, over the steps.
+      final head = Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+            child: AppSegmentedControl(
+              options: ['קבועות · ${BotTextKey.values.length}', 'תבניות · ${data.catalog?.length ?? '…'}'],
+              selectedIndex: _templates ? 1 : 0,
+              onChanged: (i) => setState(() => _templates = i == 1),
             ),
-      ],
-    ),
+          ),
+          BotIntro(
+            _templates
+                ? 'אחרי 24 שעות שהלקוח לא כתב, וואטסאפ מאפשר לשלוח לו רק תבנית שמטא אישרה. התבניות לקריאה בלבד: שינוי נוסח עובר אישור מחדש.'
+                : 'הודעות שנשלחות כמו שהן. כל השאר הבוט מנסח בעצמו.',
+          ),
+        ],
+      );
+      final steps = [
+        for (final step in BotStep.values)
+          if (_templates ? step.templatesIn(catalog).isNotEmpty : step.texts.isNotEmpty) step,
+      ];
+      Widget group(BotStep step) => SettingsGroup(
+        title: '${step.number}. ${step.title}',
+        children: _templates
+            ? [for (final t in step.templatesIn(catalog)) templateRow(context, t, data)]
+            : [for (final t in step.texts) textRow(context, ref, t, data, canEdit)],
+      );
+      // On a computer the steps are cut into pages that fit the window, under the switch between the two kinds.
+      if (AppMotion.isWide(context)) {
+        return PagedList(
+          count: steps.length,
+          extent: 180,
+          keyOf: (i) => steps[i],
+          resetKey: _templates,
+          header: head,
+          padding: const EdgeInsets.only(bottom: Space.lg),
+          itemBuilder: (_, i) => group(steps[i]),
+        );
+      }
+      return ListView(
+        padding: const EdgeInsets.only(bottom: Space.xxl),
+        children: [head, for (final step in steps) group(step)],
+      );
+    },
   );
 }
 

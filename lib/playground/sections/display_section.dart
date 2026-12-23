@@ -81,6 +81,79 @@ class DisplaySection extends StatelessWidget {
             ],
           ),
         ),
+        const PlayDemo(label: 'עמודים של רשימה (מחשב): שבעה מספרים, חמישה בחלונית צרה, ומילים במקום צר מאוד', child: _PagerDemo()),
+        PlayDemo(
+          label: 'רשימה בעמודים (מחשב): בכל עמוד השורות שנכנסות בגובה, בלי גלילה',
+          padded: false,
+          child: SizedBox(
+            height: 300,
+            child: PagedList(
+              count: 14,
+              extent: 49,
+              itemBuilder: (_, i) => AppListRow(
+                title: 'לקוח ${i + 1}',
+                subtitle: '050-000-00${(i + 10)}',
+                dense: true,
+                leading: AppAvatar(initials: '${i + 1}', colorKey: '$i', size: AvatarSize.small),
+                onTap: () {},
+              ),
+            ),
+          ),
+        ),
+        PlayDemo(
+          label: 'טבלה בתוך רשומה: שורה שדורשת טיפול, תפריט וסוף שנפתח',
+          padded: false,
+          child: AppTable(
+            arrows: true,
+            columns: const [AppTableColumn('תור', flex: 3), AppTableColumn('סטטוס', flex: 4)],
+            rows: [
+              AppTableRow(
+                warning: true,
+                onTap: () {},
+                menu: [AppMenuEntry(label: 'פרטי התור', icon: AppIcons.calendar, onSelected: () {})],
+                cells: const [
+                  Text('סשן 3'),
+                  Align(alignment: AlignmentDirectional.centerStart, child: StatusBadge(label: 'ממתין לסגירה', tone: StatusTone.warning)),
+                ],
+              ),
+              AppTableRow(
+                onTap: () {},
+                cells: const [
+                  Text('סשן 2'),
+                  Align(alignment: AlignmentDirectional.centerStart, child: StatusBadge(label: 'הושלם')),
+                ],
+              ),
+            ],
+            footer: AppLinkText('עוד 4 תורים', onTap: () {}),
+          ),
+        ),
+        const PlayDemo(
+          label: 'נתונים במבט אחד',
+          child: AppStatRow(
+            stats: [
+              AppStat('שולם', '₪2,250'),
+              AppStat('יתרה לתשלום', '₪1,100', tone: StatusTone.danger),
+              AppStat('ממתין לאימות', '₪350', tone: StatusTone.warning),
+            ],
+          ),
+        ),
+        PlayDemo(
+          label: 'ראש של רשומה ואזור עם פעולה (מחשב)',
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 16,
+            children: [
+              RecordHeader(
+                title: 'דנה לוי',
+                leading: const AppAvatar(initials: 'דל', size: AvatarSize.large),
+                badges: const [StatusBadge(label: 'לקוח', tone: StatusTone.success)],
+                details: const [Text('050-123-4567')],
+                actions: [AppIconButton(icon: AppIcons.more, semanticLabel: 'פעולות', onPressed: () {})],
+              ),
+              RecordSection(title: 'תורים (6)', actionLabel: 'קביעת תור', onAction: () {}, child: const Text('התוכן של האזור')),
+            ],
+          ),
+        ),
         PlayDemo(
           label: 'קישור פנימי בתוך טקסט',
           child: PlayWrap(
@@ -164,4 +237,27 @@ class DisplaySection extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The pager in its three widths, each turning its own pages.
+class _PagerDemo extends StatefulWidget {
+  const _PagerDemo();
+
+  @override
+  State<_PagerDemo> createState() => _PagerDemoState();
+}
+
+class _PagerDemoState extends State<_PagerDemo> {
+  final _pages = [4, 4, 4];
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final (i, width) in const [double.infinity, 400.0, 260.0].indexed)
+        SizedBox(
+          width: width,
+          child: AppPager(page: _pages[i], pages: 12, more: i == 1, onPage: (page) => setState(() => _pages[i] = page)),
+        ),
+    ],
+  );
 }

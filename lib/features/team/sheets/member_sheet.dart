@@ -222,8 +222,12 @@ class MemberDetails extends StatelessWidget {
           for (final t in trailing) ...[const SizedBox(width: Space.sm), t],
         ],
       ),
-      if (member.status == MemberStatus.invited) ...[
-        const SizedBox(height: Space.lg),
+      if (member.status == MemberStatus.invited) ...[const SizedBox(height: Space.lg), ...inviteNotice()],
+    ];
+  }
+
+  /// That the invite is still open, with a way to send it again.
+  List<Widget> inviteNotice() => [
         AppBanner(
           message: 'ההזמנה נשלחה ועדיין לא אושרה${member.inviteExpiresAt == null ? '' : ' · ${inviteExpiry(member.inviteExpiresAt)}'}.',
           tone: FeedbackTone.warning,
@@ -232,22 +236,25 @@ class MemberDetails extends StatelessWidget {
           const SizedBox(height: Space.sm),
           AppButton(label: 'שליחת הזמנה מחדש', style: AppButtonStyle.secondary, size: AppButtonSize.small, icon: AppIcons.send, expand: true, onPressed: onResend),
         ],
-      ],
-    ];
-  }
+      ];
 
-  List<Widget> contact(BuildContext context) => [
-    const SectionHeader(title: 'פרטי קשר'),
+  List<Widget> contact(BuildContext context) => [const SectionHeader(title: 'פרטי קשר'), ...contactRows(context)];
+
+  List<Widget> contactRows(BuildContext context) => [
     KeyValueRow(label: 'אימייל', valueWidget: _ltr(context, member.email)),
     KeyValueRow(label: 'טלפון', valueWidget: member.phone == null ? _muted(context, 'לא הוזן') : _ltr(context, member.phone!)),
     KeyValueRow(label: 'תיק עבודות', valueWidget: member.portfolioUrl == null ? _muted(context, 'לא הוזן') : _ltr(context, member.portfolioUrl!)),
     KeyValueRow(label: 'חבר מאז', value: monthYear(member.createdAt)),
   ];
 
-  List<Widget> hours(BuildContext context) {
+  List<Widget> hours(BuildContext context) => [
+    SectionHeader(title: 'שעות עבודה', actionLabel: onEditHours == null ? null : 'עריכה', onAction: onEditHours),
+    ...hoursRows(context),
+  ];
+
+  List<Widget> hoursRows(BuildContext context) {
     final week = weekHours(member.workHours);
     return [
-      SectionHeader(title: 'שעות עבודה', actionLabel: onEditHours == null ? null : 'עריכה', onAction: onEditHours),
       if (week.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: Space.sm),
@@ -260,21 +267,25 @@ class MemberDetails extends StatelessWidget {
 
   List<Widget> calendar(BuildContext context) => [
     const SectionHeader(title: 'סנכרון יומן'),
-    KeyValueRow(
-      label: 'יומן גוגל',
-      valueWidget: StatusBadge(label: member.calendarConnected ? 'מחובר' : 'לא מחובר', tone: member.calendarConnected ? StatusTone.success : StatusTone.neutral),
-    ),
+    googleRow(),
   ];
+
+  Widget googleRow() => KeyValueRow(
+    label: 'יומן גוגל',
+    valueWidget: StatusBadge(label: member.calendarConnected ? 'מחובר' : 'לא מחובר', tone: member.calendarConnected ? StatusTone.success : StatusTone.neutral),
+  );
 
   /// Role, status and deletion; empty unless [manage] is set. Starts with its own gap.
   List<Widget> management(BuildContext context) {
+    if (manage == null) return const [];
+    return [const SizedBox(height: Space.md), const SectionHeader(title: 'ניהול'), const SizedBox(height: Space.sm), ...managementControls(context)];
+  }
+
+  List<Widget> managementControls(BuildContext context) {
     final m = manage;
     if (m == null) return const [];
     final c = context.colors;
     return [
-      const SizedBox(height: Space.md),
-      const SectionHeader(title: 'ניהול'),
-      const SizedBox(height: Space.sm),
       AppSelectField(label: 'תפקיד', value: roleLabel(member.role), helper: roleHint(member.role), enabled: !m.busy, onTap: m.onPickRole),
       const SizedBox(height: Space.md),
       Row(

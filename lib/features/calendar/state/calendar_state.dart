@@ -157,6 +157,7 @@ class CalendarDataController extends AsyncNotifier<CalendarData> {
   }
 
   void _replace(Appointment a) {
+    ref.invalidate(relatedAppointmentsProvider);
     final cur = state.value;
     if (cur == null) return;
     final exists = cur.appointments.any((x) => x.id == a.id);
@@ -260,6 +261,15 @@ final anyAppointmentProvider = Provider.autoDispose.family<AsyncValue<Appointmen
   final loaded = ref.watch(appointmentProvider(id));
   return loaded != null ? AsyncData(loaded) : ref.watch(fetchedAppointmentProvider(id));
 });
+
+/// Whose appointments a record's page lists: a customer's, a project's, or an artist's from a day on.
+typedef RelatedTo = ({String? customerId, String? projectId, String? staffId, DateTime? from});
+
+/// The appointments of a customer, a project or an artist, newest first, whatever month the calendar shows.
+final relatedAppointmentsProvider = FutureProvider.autoDispose.family<List<Appointment>, RelatedTo>(
+  (ref, to) => ref.watch(calendarRepositoryProvider).related(customerId: to.customerId, projectId: to.projectId, staffId: to.staffId, from: to.from),
+  retry: (_, _) => null,
+);
 
 /// Customers for the booking sheet's picker.
 final calendarCustomersProvider = FutureProvider.family<List<CalCustomer>, String>((ref, q) => ref.read(calendarRepositoryProvider).customers(query: q.trim().isEmpty ? null : q.trim()));
