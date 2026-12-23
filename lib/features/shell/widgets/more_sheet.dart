@@ -8,17 +8,18 @@ import '../destinations.dart';
 /// What the "More" sheet shows, in order. A group answers one question; the settings stand alone at the end.
 const _groups = <(String?, List<String>)>[
   (null, [Paths.notifications, Paths.customers, Paths.payments]),
-  ('הסטודיו', [Paths.team, Paths.closures, Paths.waitlist]),
+  ('הסטודיו', [Paths.team, Paths.closures, Paths.waitlist, Paths.analytics]),
   (null, [Paths.settings]),
 ];
 
 /// The sheet behind the "More" tab: every page that is not a tab, grouped, with the unread count on the notifications and
-/// the setup steps left on the settings.
+/// the setup steps left on the settings. The admins' pages are listed for an [admin] only.
 Future<Destination?> showMoreSheet(
   BuildContext context, {
   Destination? selected,
   int unreadNotifications = 0,
   int? setupCount,
+  bool admin = false,
 }) => showAppSheet<Destination>(
   context,
   body: Builder(
@@ -35,11 +36,11 @@ Future<Destination?> showMoreSheet(
             const SizedBox(height: Space.lg),
           _Group(
             children: [
-              for (final path in paths)
+              for (final d in moreDestinations.where((d) => paths.contains(d.path) && (admin || !d.adminOnly)).toList()..sort((a, b) => paths.indexOf(a.path) - paths.indexOf(b.path)))
                 _MoreRow(
-                  destination: moreDestinations.firstWhere((d) => d.path == path),
-                  selected: selected?.path == path,
-                  count: switch (path) {
+                  destination: d,
+                  selected: selected?.path == d.path,
+                  count: switch (d.path) {
                     Paths.notifications when unreadNotifications > 0 => unreadNotifications,
                     // Steps left in the current setup stage.
                     Paths.settings => setupCount,

@@ -180,6 +180,7 @@ class SettingsRepository {
         depositConsultation: s.depositConsultation,
         depositSession: s.depositSession,
         depositTouchUp: s.depositTouchUp,
+        studioContext: s.botContext,
         texts: {
           'slotConfirmation': s.botTexts.slotConfirmation,
           'depositNotice': s.botTexts.depositNotice,

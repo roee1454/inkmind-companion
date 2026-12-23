@@ -58,6 +58,8 @@ class CustomerBotSettingsDtoOutput {
 
     required  this.depositTouchUp,
 
+    required  this.botContext,
+
     required  this.botTexts,
   });
 
@@ -319,6 +321,18 @@ class CustomerBotSettingsDtoOutput {
 
   @JsonKey(
     
+    name: r'botContext',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final String botContext;
+
+
+
+  @JsonKey(
+    
     name: r'botTexts',
     required: true,
     includeIfNull: false,
@@ -352,6 +366,7 @@ class CustomerBotSettingsDtoOutput {
       other.depositConsultation == depositConsultation &&
       other.depositSession == depositSession &&
       other.depositTouchUp == depositTouchUp &&
+      other.botContext == botContext &&
       other.botTexts == botTexts;
 
     @override
@@ -375,6 +390,7 @@ class CustomerBotSettingsDtoOutput {
         (depositConsultation == null ? 0 : depositConsultation.hashCode) +
         (depositSession == null ? 0 : depositSession.hashCode) +
         (depositTouchUp == null ? 0 : depositTouchUp.hashCode) +
+        botContext.hashCode +
         botTexts.hashCode;
 
   factory CustomerBotSettingsDtoOutput.fromJson(Map<String, dynamic> json) => _$CustomerBotSettingsDtoOutputFromJson(json);

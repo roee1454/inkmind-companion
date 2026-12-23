@@ -188,6 +188,10 @@ parkedQuestionNotFound(r'parked_question_not_found'),
 parkedQuestionNotOpen(r'parked_question_not_open'),
 @JsonValue(r'parked_answer_message_invalid')
 parkedAnswerMessageInvalid(r'parked_answer_message_invalid'),
+@JsonValue(r'simulation_run_open')
+simulationRunOpen(r'simulation_run_open'),
+@JsonValue(r'simulation_run_required')
+simulationRunRequired(r'simulation_run_required'),
 @JsonValue(r'bot_settings_invalid')
 botSettingsInvalid(r'bot_settings_invalid'),
 @JsonValue(r'bot_card_not_open')
