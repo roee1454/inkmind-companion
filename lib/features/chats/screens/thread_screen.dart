@@ -9,6 +9,7 @@ import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../bot_cards/widgets/thread_bot_cards.dart';
+import '../../customers/widgets/blacklist_widgets.dart';
 import '../../parked_questions/data/parked_question_models.dart';
 import '../../parked_questions/state/parked_questions_state.dart';
 import '../../parked_questions/widgets/parked_questions_bar.dart';
@@ -180,6 +181,13 @@ class _Body extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
             child: AppBanner(message: view.banner!, tone: view.bannerTone),
           ),
+        // Before the first line is read: who is writing.
+        BlacklistNotice(
+          customerId: state.chat.customerId,
+          customerName: state.chat.customerName,
+          flagged: state.chat.customerBlacklisted,
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+        ),
         Expanded(
           child: _Messages(
             state: state,

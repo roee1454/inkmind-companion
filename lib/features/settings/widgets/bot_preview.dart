@@ -52,12 +52,13 @@ class BotStepPreview extends StatelessWidget {
     final templates = data.templates;
     final t = data.catalog?.where((c) => c.name == name).firstOrNull;
     if (templates == null || t == null) return null;
-    final approved = t.approvedIn(templates);
-    if (approved == null) {
+    if (t.approvedIn(templates) == null) {
       return AppBanner(message: 'התבנית "${t.label}" עוד לא אושרה במטא.', tone: FeedbackTone.warning);
     }
+    final text = data.sentText(t);
+    if (text == null) return null;
     return MessageBubble(
-      text: _s.fillTemplate(t, approved.bodyText),
+      text: text,
       sender: MessageSender.bot,
       senderLabel: 'תבנית · ${t.label}',
       time: '10:00',

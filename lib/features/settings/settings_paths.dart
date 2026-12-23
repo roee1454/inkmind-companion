@@ -15,6 +15,10 @@ abstract final class SettingsPaths {
   static const botMessages = '$customerBot/messages';
   static const botFaq = '$customerBot/faq';
 
+  /// One WhatsApp template: the wording customers get, and a new wording on its way through Meta. The server's
+  /// notifications about a wording link here.
+  static String botTemplate(String key) => '$customerBot/templates/$key';
+
   /// What the studio tells the bot about itself, in its own words.
   static const botContext = '$customerBot/context';
 
@@ -24,6 +28,9 @@ abstract final class SettingsPaths {
   /// One step of the customer's way through the bot, 1 to 7.
   static String botStep(int n) => '$customerBot/step/$n';
   static const permissions = '${Paths.settings}/permissions';
+
+  /// What the signed-in member is told about, and for owners and admins what each member of the team is told about.
+  static const notificationChoices = '$permissions/notifications';
 
   /// How the app looks and moves on this device.
   static const display = '${Paths.settings}/display';
@@ -48,6 +55,7 @@ abstract final class SettingsPaths {
     botFaq,
     botContext,
     permissions,
+    notificationChoices,
     notifications,
     display,
     ai,

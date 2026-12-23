@@ -30,6 +30,8 @@ class TeamRepository {
     StaffRole? role,
     bool? active,
     List<WorkWindow>? workHours,
+    bool? notificationsEnabled,
+    NotificationLevel? notificationLevel,
   }) => guard(
     () async => _member(
       (await _staff.staffControllerUpdate(
@@ -46,6 +48,10 @@ class TeamRepository {
                   for (final w in workHours)
                     UpdateStaffDtoWorkHoursInner(dayOfWeek: w.dayOfWeek, startTime: WorkWindow.format(w.start), endTime: WorkWindow.format(w.end)),
                 ],
+          notificationsEnabled: notificationsEnabled,
+          notificationLevel: notificationLevel == null
+              ? null
+              : UpdateStaffDtoNotificationLevelEnum.values.firstWhere((e) => e.value == notificationLevel.name),
         ),
       )).data!,
       false,
@@ -71,6 +77,8 @@ class TeamRepository {
       invitePending: s.invitePending,
       inviteExpiresAt: s.inviteExpiresAt,
       createdAt: s.createdAt,
+      notificationsEnabled: s.notificationsEnabled,
+      notificationLevel: _level(s.notificationLevel.value),
     );
     return (member, MemberInvite(inviteUrl: result.inviteUrl, emailSent: result.emailSent));
   });
@@ -96,6 +104,10 @@ class TeamRepository {
 
   static StaffRole _role(String value) => StaffRole.values.firstWhere((r) => r.name == value, orElse: () => StaffRole.staff);
 
+  /// A level a newer server adds reads as the widest one: the list then shows whatever the server sends.
+  static NotificationLevel _level(String value) =>
+      NotificationLevel.values.firstWhere((l) => l.name == value, orElse: () => NotificationLevel.everything);
+
   static WorkWindow _window(int day, String start, String end) =>
       WorkWindow(dayOfWeek: day, start: WorkWindow.parse(start), end: WorkWindow.parse(end));
 
@@ -113,6 +125,8 @@ class TeamRepository {
     inviteExpiresAt: s.inviteExpiresAt,
     createdAt: s.createdAt,
     calendarConnected: calendarConnected,
+    notificationsEnabled: s.notificationsEnabled,
+    notificationLevel: _level(s.notificationLevel.value),
   );
 }
 

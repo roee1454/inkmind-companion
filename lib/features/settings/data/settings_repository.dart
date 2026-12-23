@@ -243,6 +243,8 @@ class SettingsRepository {
           WhatsAppTemplate(
             id: t.id,
             name: t.name,
+            key: t.key,
+            custom: t.custom,
             language: t.language,
             displayName: t.displayName,
             category: t.category,

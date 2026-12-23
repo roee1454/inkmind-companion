@@ -17,6 +17,7 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
       'customerName',
       'customerPhone',
       'customerSource',
+      'customerBlacklisted',
       'status',
       'staffCallReason',
       'staffCallDetails',
@@ -40,6 +41,10 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
     customerName: $checkedConvert('customerName', (v) => v as String),
     customerPhone: $checkedConvert('customerPhone', (v) => v as String),
     customerSource: $checkedConvert('customerSource', (v) => v as String?),
+    customerBlacklisted: $checkedConvert(
+      'customerBlacklisted',
+      (v) => v as bool,
+    ),
     status: $checkedConvert(
       'status',
       (v) => $enumDecode(
@@ -127,6 +132,7 @@ Map<String, dynamic> _$ConversationDtoOutputToJson(
   'customerName': instance.customerName,
   'customerPhone': instance.customerPhone,
   'customerSource': instance.customerSource,
+  'customerBlacklisted': instance.customerBlacklisted,
   'status': _$ConversationDtoOutputStatusEnumEnumMap[instance.status]!,
   'staffCallReason': instance.staffCallReason,
   'staffCallDetails': instance.staffCallDetails,

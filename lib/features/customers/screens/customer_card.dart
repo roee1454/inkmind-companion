@@ -9,8 +9,10 @@ import '../../../ui/ui.dart';
 import '../../chats/modals/chat_modals.dart' show showNewConversationSheet;
 import '../data/customer_models.dart';
 import '../logic/customer_format.dart';
+import '../modals/blacklist_modals.dart';
 import '../modals/customer_modals.dart';
 import '../state/customers_state.dart';
+import '../widgets/blacklist_widgets.dart';
 import '../widgets/customer_widgets.dart';
 import 'customer_record.dart';
 
@@ -118,6 +120,21 @@ class _CardBody extends ConsumerWidget {
       ),
     );
 
+    // A rare step, so it waits quietly: at the end of the card on a phone, under the customer's details on a big screen.
+    final markAction = [
+      if (!customer.blacklisted)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: Space.md),
+          child: AppButton(
+            label: 'סימון כלקוח מושחר',
+            icon: AppIcons.warning,
+            style: AppButtonStyle.tertiary,
+            expand: true,
+            onPressed: () => showBlacklistSheet(context, customerId: customer.id),
+          ),
+        ),
+    ];
+
     // On a big screen the projects and the money stand beside the customer's details.
     return AppRefresh(
           onRefresh: () async {
@@ -136,12 +153,14 @@ class _CardBody extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: Space.lg),
+                if (customer.blacklisted) ...[BlacklistBlock(customer: customer), const SizedBox(height: Space.lg)],
               ],
             ],
             primary: [
               if (!inPane) ...[
                 CustomerProfileHeader(customer: customer),
                 const SizedBox(height: Space.lg),
+                if (customer.blacklisted) ...[BlacklistBlock(customer: customer), const SizedBox(height: Space.lg)],
                 Row(
                   children: [
                     Expanded(child: AppButton(label: chatLabel, icon: AppIcons.chat, expand: true, onPressed: () => openCustomerChat(context, customer))),
@@ -183,11 +202,13 @@ class _CardBody extends ConsumerWidget {
               const SizedBox(height: Space.md),
               CardBlock(title: 'הצהרת בריאות', child: HealthCard(customer: customer)),
               const SizedBox(height: Space.md),
+              if (inPane) ...markAction,
             ],
             secondary: [
               CardBlock(title: 'פרויקטים', child: projects),
               const SizedBox(height: Space.md),
               CardBlock(title: 'כסף', child: money),
+              if (!inPane) ...markAction,
             ],
           ),
     );

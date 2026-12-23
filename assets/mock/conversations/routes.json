@@ -94,13 +94,19 @@
   {
     "method": "GET",
     "path": "/v1/bot-cards",
-    "file": "bot_cards.json"
+    "file": "bot_cards.json",
+    "handler": "cards.list"
   },
   {
     "method": "GET",
     "path": "/v1/waitlist",
-    "file": "waitlist.json",
     "handler": "waitlist.list"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/waitlist/{id}",
+    "status": 204,
+    "handler": "waitlist.remove"
   },
   {
     "method": "POST",

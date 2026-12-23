@@ -28,6 +28,7 @@ CustomerDtoOutput _$CustomerDtoOutputFromJson(
       'allergies',
       'medicalNotes',
       'healthDeclarationAnswers',
+      'blacklist',
     ],
   );
   final val = CustomerDtoOutput(
@@ -67,6 +68,12 @@ CustomerDtoOutput _$CustomerDtoOutputFromJson(
       (v) =>
           (v as Map<String, dynamic>?)?.map((k, e) => MapEntry(k, e as Object)),
     ),
+    blacklist: $checkedConvert(
+      'blacklist',
+      (v) => v == null
+          ? null
+          : CustomerDtoOutputBlacklist.fromJson(v as Map<String, dynamic>),
+    ),
   );
   return val;
 }, fieldKeyMap: const {'source_': 'source'});
@@ -90,6 +97,7 @@ Map<String, dynamic> _$CustomerDtoOutputToJson(
   'allergies': instance.allergies,
   'medicalNotes': instance.medicalNotes,
   'healthDeclarationAnswers': instance.healthDeclarationAnswers,
+  'blacklist': instance.blacklist?.toJson(),
 };
 
 const _$CustomerDtoOutputLifecycleEnumEnumMap = {

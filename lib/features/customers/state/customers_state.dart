@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/api/api_providers.dart';
 import '../../../core/errors/app_error.dart';
 import '../data/customer_models.dart';
 import '../data/customers_repository.dart';
 
-/// The list's filter chips. Lifecycle chips filter the loaded customers; VIP keeps the starred ones.
+/// The list's filter chips. Lifecycle chips filter the loaded customers; VIP keeps the starred ones; the blacklist is
+/// its own list from the server, so a blacklisted customer shows there even when the pages loaded so far miss them.
 enum CustomerFilter {
   all('הכל'),
   lead('לידים'),
@@ -12,7 +14,8 @@ enum CustomerFilter {
   client('לקוחות'),
   returning('חוזרים'),
   dormant('רדומים'),
-  vip('VIP');
+  vip('VIP'),
+  blacklisted('מושחרים');
 
   const CustomerFilter(this.label);
   final String label;
@@ -30,6 +33,7 @@ enum CustomerFilter {
   bool matches(Customer c) => switch (this) {
     CustomerFilter.all => true,
     CustomerFilter.vip => c.isVip,
+    CustomerFilter.blacklisted => c.blacklisted,
     _ => c.lifecycle == lifecycle,
   };
 }
@@ -155,6 +159,9 @@ class CustomerListController extends AsyncNotifier<CustomerListState> {
     return saved;
   }
 
+  /// A customer changed somewhere else (the blacklist): the row on screen follows without a reload.
+  void replace(Customer saved) => _put(saved);
+
   void _put(Customer saved, {bool first = false}) {
     final current = state.value;
     if (current == null) return;
@@ -168,13 +175,82 @@ class CustomerListController extends AsyncNotifier<CustomerListState> {
   }
 }
 
-/// The list after the filter chip. Null while loading. The search itself runs on the server.
+/// The list after the filter chip. Null while loading. The search itself runs on the server, except on the blacklist
+/// tab, whose whole list is already here.
 final visibleCustomersProvider = Provider<List<Customer>?>((ref) {
+  final filter = ref.watch(customerFilterProvider);
+  if (filter == CustomerFilter.blacklisted) {
+    final marked = ref.watch(blacklistProvider).value;
+    if (marked == null) return null;
+    final q = ref.watch(customerQueryProvider).trim().toLowerCase();
+    final digits = q.replaceAll(RegExp(r'\D'), '');
+    bool found(Customer c) =>
+        q.isEmpty ||
+        (c.name ?? '').toLowerCase().contains(q) ||
+        (c.email ?? '').toLowerCase().contains(q) ||
+        (digits.isNotEmpty && c.phone.replaceAll(RegExp(r'\D'), '').contains(digits));
+    final rows = [for (final c in marked.values) if (found(c)) c];
+    // The newest mark first, as the server lists them.
+    rows.sort((a, b) => (b.blacklist?.since ?? b.updatedAt).compareTo(a.blacklist?.since ?? a.updatedAt));
+    return rows;
+  }
   final list = ref.watch(customerListProvider).value;
   if (list == null) return null;
-  final filter = ref.watch(customerFilterProvider);
-  return [for (final c in list.items) if (filter.matches(c)) c];
+  final marked = ref.watch(blacklistProvider).value ?? const <String, Customer>{};
+  // A mark set or cleared a moment ago is newer than the page the list loaded.
+  return [for (final c in list.items) if (filter.matches(c)) marked[c.id] ?? c];
 });
+
+/// The customers on the studio's blacklist that the signed-in member may see, by id. Every place a customer shows
+/// reads the mark from here, so it loads once and follows the live stream like the customers list.
+final blacklistProvider = AsyncNotifierProvider<BlacklistController, Map<String, Customer>>(BlacklistController.new);
+
+class BlacklistController extends AsyncNotifier<Map<String, Customer>> {
+  CustomersRepository get _repo => ref.read(customersRepositoryProvider);
+
+  @override
+  Future<Map<String, Customer>> build() async {
+    // Every customer avatar reads this list, also on a screen shown before anyone signed in: nothing to ask for then.
+    if (ref.watch(sessionTokensProvider).accessToken == null) return const {};
+    return {for (final c in await _repo.blacklisted()) c.id: c};
+  }
+
+  /// Puts the customer on the list, or changes the reason and the note. Throws an [AppError] for the sheet to show.
+  Future<Customer> mark(String customerId, {required BlacklistReason reason, String? note}) async {
+    final saved = await _repo.blacklist(customerId, reason: reason, note: note);
+    _apply(saved);
+    return saved;
+  }
+
+  Future<Customer> clear(String customerId) async {
+    final saved = await _repo.unblacklist(customerId);
+    _apply(saved);
+    return saved;
+  }
+
+  void _apply(Customer saved) {
+    final loaded = state.value;
+    if (loaded == null) {
+      // The list was still loading, or failed: it loads again, now with this change in it.
+      ref.invalidateSelf();
+    } else {
+      final marked = {...loaded};
+      if (saved.blacklisted) {
+        marked[saved.id] = saved;
+      } else {
+        marked.remove(saved.id);
+      }
+      state = AsyncData(marked);
+    }
+    ref.read(customerListProvider.notifier).replace(saved);
+    ref.invalidate(customerProvider(saved.id));
+  }
+}
+
+/// The mark of one customer; null when they are not on the list.
+final blacklistOfProvider = Provider.family<CustomerBlacklist?, String>(
+  (ref, customerId) => ref.watch(blacklistProvider.select((s) => s.value?[customerId]?.blacklist)),
+);
 
 /// One customer, fresh each time a card opens.
 final customerProvider = FutureProvider.autoDispose.family<Customer, String>((ref, id) => ref.watch(customersRepositoryProvider).get(id));

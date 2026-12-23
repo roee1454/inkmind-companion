@@ -25,6 +25,8 @@ CreateStaffResultDtoOutputStaff _$CreateStaffResultDtoOutputStaffFromJson(
       'invitePending',
       'inviteExpiresAt',
       'googleLinked',
+      'notificationsEnabled',
+      'notificationLevel',
       'createdAt',
     ],
   );
@@ -62,6 +64,19 @@ CreateStaffResultDtoOutputStaff _$CreateStaffResultDtoOutputStaffFromJson(
       (v) => v == null ? null : DateTime.parse(v as String),
     ),
     googleLinked: $checkedConvert('googleLinked', (v) => v as bool),
+    notificationsEnabled: $checkedConvert(
+      'notificationsEnabled',
+      (v) => v as bool,
+    ),
+    notificationLevel: $checkedConvert(
+      'notificationLevel',
+      (v) => $enumDecode(
+        _$CreateStaffResultDtoOutputStaffNotificationLevelEnumEnumMap,
+        v,
+        unknownValue: CreateStaffResultDtoOutputStaffNotificationLevelEnum
+            .unknownDefaultOpenApi,
+      ),
+    ),
     createdAt: $checkedConvert('createdAt', (v) => DateTime.parse(v as String)),
   );
   return val;
@@ -83,6 +98,10 @@ Map<String, dynamic> _$CreateStaffResultDtoOutputStaffToJson(
   'invitePending': instance.invitePending,
   'inviteExpiresAt': instance.inviteExpiresAt?.toIso8601String(),
   'googleLinked': instance.googleLinked,
+  'notificationsEnabled': instance.notificationsEnabled,
+  'notificationLevel':
+      _$CreateStaffResultDtoOutputStaffNotificationLevelEnumEnumMap[instance
+          .notificationLevel]!,
   'createdAt': instance.createdAt.toIso8601String(),
 };
 
@@ -91,5 +110,13 @@ const _$CreateStaffResultDtoOutputStaffRoleEnumEnumMap = {
   CreateStaffResultDtoOutputStaffRoleEnum.admin: 'admin',
   CreateStaffResultDtoOutputStaffRoleEnum.staff: 'staff',
   CreateStaffResultDtoOutputStaffRoleEnum.unknownDefaultOpenApi:
+      'unknown_default_open_api',
+};
+
+const _$CreateStaffResultDtoOutputStaffNotificationLevelEnumEnumMap = {
+  CreateStaffResultDtoOutputStaffNotificationLevelEnum.mine: 'mine',
+  CreateStaffResultDtoOutputStaffNotificationLevelEnum.system: 'system',
+  CreateStaffResultDtoOutputStaffNotificationLevelEnum.everything: 'everything',
+  CreateStaffResultDtoOutputStaffNotificationLevelEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

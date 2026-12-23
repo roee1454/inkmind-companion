@@ -58,6 +58,7 @@ class AppAvatar extends StatelessWidget {
     this.size = AvatarSize.medium,
     this.ring = false,
     this.colorKey,
+    this.blackened = false,
   });
 
   /// One or two letters. Ignored when [image] is set.
@@ -73,10 +74,15 @@ class AppAvatar extends StatelessWidget {
   /// Leave null for staff and the signed-in user, who keep the brand colour.
   final String? colorKey;
 
+  /// A blacklisted customer: the circle is inked black, whatever colour the customer had, and a [WarningMark] sits on
+  /// its corner. Nothing else in the app is drawn this way, so it reads before the name does.
+  final bool blackened;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final dark = Theme.of(context).brightness == Brightness.dark;
+    if (blackened) return _blackened(c, dark);
     final key = colorKey?.trim();
     final hue = key == null || key.isEmpty ? null : _hueFor(key);
     final style = switch (size) {
@@ -105,6 +111,60 @@ class AppAvatar extends StatelessWidget {
           : placeholder
           ? AppGlyphIcon(AppIcons.user, size: size.dimension / 2, color: c.iconSecondary)
           : Text(initials!, style: style.copyWith(color: hue == null ? c.textBrand : (dark ? hue.darkFg : hue.lightFg))),
+    );
+  }
+
+  Widget _blackened(AppColors c, bool dark) {
+    final style = switch (size) {
+      AvatarSize.small => AppText.labelSmall,
+      AvatarSize.medium => AppText.labelMedium,
+      AvatarSize.large => AppText.titleSmall,
+    };
+    final mark = size == AvatarSize.large ? 24.0 : (size == AvatarSize.small ? 16.0 : 18.0);
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: size.dimension,
+          height: size.dimension,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Palette.navy950,
+            // On a dark page the ink disc is close to the surface, so a line holds its edge.
+            border: ring
+                ? Border.all(color: c.bgSurface, width: 2)
+                : dark
+                ? Border.all(color: c.borderStrong)
+                : null,
+          ),
+          child: initials == null
+              ? AppGlyphIcon(AppIcons.user, size: size.dimension / 2, color: Palette.slate300, tintOpacity: 0)
+              : Text(initials!, style: style.copyWith(color: Palette.white)),
+        ),
+        PositionedDirectional(top: -mark * 0.28, start: -mark * 0.28, child: WarningMark(size: mark)),
+      ],
+    );
+  }
+}
+
+/// The red warning triangle of a blacklisted customer, on a disc of the surface colour so it stays whole on the corner
+/// of an avatar or beside a name.
+class WarningMark extends StatelessWidget {
+  const WarningMark({super.key, this.size = 18, this.semanticLabel});
+
+  final double size;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: c.bgSurface, shape: BoxShape.circle),
+      child: AppGlyphIcon(AppIcons.warning, size: size * 0.78, color: c.actionDanger, tintOpacity: 0, semanticLabel: semanticLabel),
     );
   }
 }

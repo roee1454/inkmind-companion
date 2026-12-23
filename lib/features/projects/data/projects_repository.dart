@@ -3,7 +3,11 @@ import 'package:inkmind_api/inkmind_api.dart';
 
 import '../../../core/api/api_providers.dart';
 import '../../../core/api/problem_mapper.dart';
+import '../../calendar/logic/artist_move.dart';
 import 'project_models.dart';
+
+/// What `POST /projects/:id/artist` answered: how many open appointments went with the project, and what the customer heard.
+typedef ProjectArtistMove = ({int appointments, CustomerTold told});
 
 /// Everything the projects feature asks the server. Screens never see the generated DTOs.
 class ProjectsRepository {
@@ -108,6 +112,28 @@ class ProjectsRepository {
   /// Files an appointment of the same customer under [projectId].
   Future<void> attach(String projectId, String appointmentId) =>
       guard(() async => _projects.projectsControllerAttach(id: projectId, appointmentId: appointmentId));
+
+  /// Hands the project to [staffId]: the bot books its next sessions with them. With [moveAppointments] every open appointment
+  /// still ahead goes along, all of them or none (409 `artist_not_available` unless [allowException]); [notifyCustomer] sends
+  /// the customer a short message.
+  Future<ProjectArtistMove> moveToArtist(
+    String id, {
+    required String staffId,
+    bool moveAppointments = true,
+    bool allowException = false,
+    bool notifyCustomer = false,
+  }) => guard(() async {
+    final r = (await _projects.projectArtistControllerMove(
+      id: id,
+      moveProjectToArtistDto: MoveProjectToArtistDto(
+        staffId: staffId,
+        moveAppointments: moveAppointments,
+        allowException: allowException ? true : null,
+        notifyCustomer: notifyCustomer ? true : null,
+      ),
+    )).data!;
+    return (appointments: r.movedAppointmentIds.length, told: CustomerTold.parse(r.customerTold.value));
+  });
 
   /// Moves one appointment into a project of its own. Returns the new project's id.
   Future<String> split(String appointmentId) => guard(() async => (await _projects.projectsControllerSplit(appointmentId: appointmentId)).data!.projectId);

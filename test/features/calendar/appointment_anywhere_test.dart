@@ -1,5 +1,7 @@
 import 'package:companion/core/api/api_providers.dart';
 import 'package:companion/core/routing/app_links.dart';
+import 'package:companion/features/calendar/modals/artist_move_sheet.dart';
+import 'package:companion/features/calendar/modals/calendar_sheet_frame.dart';
 import 'package:companion/features/calendar/modals/calendar_sheets.dart';
 import 'package:companion/features/calendar/state/calendar_state.dart';
 import 'package:companion/features/projects/data/projects_repository.dart';
@@ -71,6 +73,15 @@ void main() {
     await settleProjects(tester);
     expect(find.byType(ChangeStatusSheet), findsOneWidget);
     expect(find.text('התור לא נמצא.'), findsNothing);
+  });
+
+  testWidgets('the sheet that hands it to another artist finds it too', (tester) async {
+    final r = await pumpOpener(tester);
+    showCalSheet<void>(tester.element(find.text('פתיחה')), MoveToArtistSheet(id: r.id));
+    await settleProjects(tester);
+    expect(find.text('התור לא נמצא.'), findsNothing);
+    expect(find.text('כרגע אצל'), findsOneWidget);
+    expect(find.text('דנה לוי'), findsWidgets);
   });
 
   testWidgets('an appointment that does not exist says so instead of loading forever', (tester) async {

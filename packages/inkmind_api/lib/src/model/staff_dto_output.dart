@@ -45,6 +45,10 @@ class StaffDtoOutput {
 
     required  this.googleLinked,
 
+    required  this.notificationsEnabled,
+
+    required  this.notificationLevel,
+
     required  this.createdAt,
   });
 
@@ -207,6 +211,31 @@ class StaffDtoOutput {
 
   @JsonKey(
     
+    name: r'notificationsEnabled',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool notificationsEnabled;
+
+
+
+  @JsonKey(
+    
+    name: r'notificationLevel',
+    required: true,
+    includeIfNull: false,
+  unknownEnumValue: StaffDtoOutputNotificationLevelEnum.unknownDefaultOpenApi,
+  )
+
+
+  final StaffDtoOutputNotificationLevelEnum notificationLevel;
+
+
+
+  @JsonKey(
+    
     name: r'createdAt',
     required: true,
     includeIfNull: false,
@@ -234,6 +263,8 @@ class StaffDtoOutput {
       other.invitePending == invitePending &&
       other.inviteExpiresAt == inviteExpiresAt &&
       other.googleLinked == googleLinked &&
+      other.notificationsEnabled == notificationsEnabled &&
+      other.notificationLevel == notificationLevel &&
       other.createdAt == createdAt;
 
     @override
@@ -251,6 +282,8 @@ class StaffDtoOutput {
         invitePending.hashCode +
         (inviteExpiresAt == null ? 0 : inviteExpiresAt.hashCode) +
         googleLinked.hashCode +
+        notificationsEnabled.hashCode +
+        notificationLevel.hashCode +
         createdAt.hashCode;
 
   factory StaffDtoOutput.fromJson(Map<String, dynamic> json) => _$StaffDtoOutputFromJson(json);
@@ -276,6 +309,26 @@ staff(r'staff'),
 unknownDefaultOpenApi(r'unknown_default_open_api');
 
 const StaffDtoOutputRoleEnum(this.value);
+
+final String value;
+
+@override
+String toString() => value;
+}
+
+
+
+enum StaffDtoOutputNotificationLevelEnum {
+@JsonValue(r'mine')
+mine(r'mine'),
+@JsonValue(r'system')
+system(r'system'),
+@JsonValue(r'everything')
+everything(r'everything'),
+@JsonValue(r'unknown_default_open_api')
+unknownDefaultOpenApi(r'unknown_default_open_api');
+
+const StaffDtoOutputNotificationLevelEnum(this.value);
 
 final String value;
 

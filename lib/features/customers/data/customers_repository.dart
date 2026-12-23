@@ -15,13 +15,15 @@ class CustomersRepository {
 
   /// The customers the signed-in member may see: all for an admin, their own for an artist.
   /// [query] matches name, email or phone (any format). Pass the previous page's `nextCursor` as [cursor].
-  Future<CustomerPage> list({String? query, CustomerSort sort = CustomerSort.recent, String? cursor, int limit = 50}) => guard(() async {
+  /// [blacklisted] keeps only the customers on the studio's blacklist, the newest mark first.
+  Future<CustomerPage> list({String? query, CustomerSort sort = CustomerSort.recent, String? cursor, int limit = 50, bool blacklisted = false}) => guard(() async {
     final q = query?.trim();
     final page = (await _customers.customersControllerList(
       q: q == null || q.isEmpty ? null : q,
       sort: sort == CustomerSort.name ? 'name' : 'recent',
       limit: limit,
       cursor: cursor,
+      blacklisted: blacklisted ? 'true' : null,
     )).data!;
     return CustomerPage(
       items: [
@@ -43,11 +45,42 @@ class CustomersRepository {
             healthAnswers: d.healthDeclarationAnswers,
             createdAt: d.createdAt,
             updatedAt: d.updatedAt,
+            blacklist: _blacklistOf(d.blacklist),
           ),
       ],
       nextCursor: page.nextCursor,
     );
   });
+
+  /// Every customer on the blacklist that the signed-in member may see. The list is short by nature; [maxPages] only
+  /// keeps a broken answer from looping.
+  Future<List<Customer>> blacklisted({int maxPages = 10}) async {
+    final all = <Customer>[];
+    String? cursor;
+    for (var i = 0; i < maxPages; i++) {
+      final page = await list(blacklisted: true, cursor: cursor, limit: 100);
+      all.addAll(page.items);
+      cursor = page.nextCursor;
+      if (cursor == null) break;
+    }
+    return all;
+  }
+
+  /// Puts the customer on the blacklist, or changes why they are on it. "Other" needs a note (`blacklist_note_required`).
+  Future<Customer> blacklist(String id, {required BlacklistReason reason, String? note}) => guard(
+    () async => _fromDto(
+      (await _customers.customersControllerBlacklist(
+        id: id,
+        blacklistCustomerDto: BlacklistCustomerDto(
+          reason: BlacklistCustomerDtoReasonEnum.values.firstWhere((r) => r.value == reason.wire),
+          note: _blankToNull(note ?? ''),
+        ),
+      )).data!,
+    ),
+  );
+
+  /// Takes the customer off the blacklist. Doing it twice is not an error.
+  Future<Customer> unblacklist(String id) => guard(() async => _fromDto((await _customers.customersControllerUnblacklist(id: id)).data!));
 
   Future<Customer> get(String id) => guard(() async => _fromDto((await _customers.customersControllerGet(id: id)).data!));
 
@@ -159,7 +192,18 @@ Customer _fromDto(CustomerDtoOutput d) => _build(
   healthAnswers: d.healthDeclarationAnswers,
   createdAt: d.createdAt,
   updatedAt: d.updatedAt,
+  blacklist: _blacklistOf(d.blacklist),
 );
+
+CustomerBlacklist? _blacklistOf(CustomerDtoOutputBlacklist? b) => b == null
+    ? null
+    : CustomerBlacklist(
+        reason: BlacklistReason.fromWire(b.reason.value),
+        note: b.note,
+        since: b.since,
+        byBot: b.by == CustomerDtoOutputBlacklistByEnum.bot,
+        staffName: b.staffName,
+      );
 
 Customer _build({
   required String id,
@@ -178,6 +222,7 @@ Customer _build({
   required Map<String, Object?>? healthAnswers,
   required DateTime createdAt,
   required DateTime updatedAt,
+  CustomerBlacklist? blacklist,
 }) => Customer(
   id: id,
   name: name,
@@ -195,6 +240,7 @@ Customer _build({
   healthAnswers: healthAnswersOf(healthAnswers),
   createdAt: createdAt,
   updatedAt: updatedAt,
+  blacklist: blacklist,
 );
 
 /// An unknown value from a newer server is shown as the earliest stage.

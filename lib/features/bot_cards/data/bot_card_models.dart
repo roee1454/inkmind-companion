@@ -1,3 +1,4 @@
+import '../../customers/data/customer_models.dart' show CustomerBlacklist;
 import '../../customers/data/health_answer.dart';
 
 export '../../customers/data/health_answer.dart';
@@ -94,6 +95,7 @@ class BotCard {
     this.flagged,
     this.referenceImages = const [],
     this.healthAnswers = const [],
+    this.customerBlacklist,
   });
 
   final BotCardKind kind;
@@ -105,6 +107,9 @@ class BotCard {
   /// The customer's conversation: the thread shows the card beside the messages.
   final String? conversationId;
   final String? customerName;
+
+  /// Set when the customer is on the studio's blacklist: staff see the warning before they decide.
+  final CustomerBlacklist? customerBlacklist;
 
   /// Who the card is for when the customer booked for someone else ("הבן שלי").
   final String? participant;
