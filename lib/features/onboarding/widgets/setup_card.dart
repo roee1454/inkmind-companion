@@ -145,14 +145,15 @@ class _SetupStageListState extends ConsumerState<SetupStageList> {
           ),
         if (setup.skipped.isNotEmpty)
           SettingsGroup(title: 'דילגת עליהם', children: [for (final s in setup.skipped) _StepRow(s)]),
-        if (!context.onPhone) Padding(
-          padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-          child: Text(
-            'כל ההגדרות מופיעות כשמכבים את "רק מה שחסר".',
-            textAlign: TextAlign.center,
-            style: context.under.copyWith(color: c.textTertiary),
+        if (!context.onPhone)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+            child: Text(
+              'כל ההגדרות מופיעות כשמכבים את "רק מה שחסר".',
+              textAlign: TextAlign.center,
+              style: context.under.copyWith(color: c.textTertiary),
+            ),
           ),
-        ),
       ],
     );
   }
@@ -267,55 +268,20 @@ class SetupPageContext extends ConsumerWidget {
     final c = context.colors;
     final (Color bg, Color fg) = statusToneColors(c, setupStageTone(first.stage));
     // A phone has one line, and only when there is somewhere to go on to.
-    if (context.onPhone) {
-      if (next == null) return const SizedBox.shrink();
-      return Pressable(
-        onTap: () => openSetupStep(context, next.id),
-        semanticLabel: 'הצעד הבא בהכנת הסטודיו: ${next.id.info.title}',
-        builder: (_, _) => Container(
-          margin: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
-          padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 10),
-          decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.md)),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text('הצעד הבא: ${next.id.info.title}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: fg)),
-              ),
-              AppGlyphIcon(AppIcons.forward, size: 18, color: fg),
-            ],
-          ),
-        ),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
-      child: Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(Space.md, Space.md, Space.md, Space.sm),
-        decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.lg)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    if (next == null) return const SizedBox.shrink();
+    return Pressable(
+      onTap: () => openSetupStep(context, next.id),
+      semanticLabel: 'הצעד הבא בהכנת הסטודיו: ${next.id.info.title}',
+      builder: (_, _) => Container(
+        margin: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
+        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 10),
+        decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.md)),
+        child: Row(
           children: [
-            Text('שלב ${first.stage} · ${setupStageNames[first.stage]}', style: AppText.labelLarge.copyWith(color: fg)),
-            if (!context.onPhone) for (final s in here)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.xxs),
-                child: Text(
-                  _why(here, s),
-                  style: AppText.bodySmall.copyWith(color: fg),
-                ),
-              ),
-            if (next != null)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: AppButton(
-                  label: 'הצעד הבא: ${next.id.info.title}',
-                  style: AppButtonStyle.tertiary,
-                  size: AppButtonSize.small,
-                  onPressed: () => openSetupStep(context, next.id),
-                ),
-              )
-            else
-              const SizedBox(height: Space.xs),
+            Expanded(
+              child: Text('הצעד הבא: ${next.id.info.title}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: fg)),
+            ),
+            AppGlyphIcon(AppIcons.forward, size: 18, color: fg),
           ],
         ),
       ),

@@ -87,25 +87,28 @@ class _WhatsAppViewState extends State<WhatsAppView> {
             spacing: Space.md,
             children: [
               if (context.onPhone)
-                FlushRows(child: AppListRow(
-                  title: 'וואטסאפ עסקי',
-                  showDivider: false,
-                  leading: const BrandTile(asset: 'assets/brands/whatsapp.svg', label: 'וואטסאפ'),
-                  trailing: StatusBadge(
-                    label: configured ? 'מחובר' : 'לא מחובר',
-                    tone: configured ? StatusTone.success : StatusTone.neutral,
-                    dot: false,
+                FlushRows(
+                  child: AppListRow(
+                    title: 'וואטסאפ עסקי',
+                    showDivider: false,
+                    leading: const BrandTile(asset: 'assets/brands/whatsapp.svg', label: 'וואטסאפ'),
+                    trailing: StatusBadge(
+                      label: configured ? 'מחובר' : 'לא מחובר',
+                      tone: configured ? StatusTone.success : StatusTone.neutral,
+                      dot: false,
+                    ),
                   ),
-                ))
-              else IntegrationCard(
-                brandAsset: 'assets/brands/whatsapp.svg',
-                title: 'וואטסאפ עסקי',
-                status: configured
-                    ? IntegrationStatus.connected
-                    : IntegrationStatus.notConnected,
-                benefits: whatsappBenefits,
-                showAction: false,
-              ),
+                )
+              else
+                IntegrationCard(
+                  brandAsset: 'assets/brands/whatsapp.svg',
+                  title: 'וואטסאפ עסקי',
+                  status: configured
+                      ? IntegrationStatus.connected
+                      : IntegrationStatus.notConnected,
+                  benefits: whatsappBenefits,
+                  showAction: false,
+                ),
               if (!configured)
                 AppBanner(
                   message: context.onPhone ? whatsappHowToShort : whatsappHowTo,

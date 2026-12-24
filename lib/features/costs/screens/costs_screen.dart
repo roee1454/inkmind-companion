@@ -87,10 +87,11 @@ class _Body extends StatelessWidget {
         MonthSummary(month: month, onSetBudget: setBudget),
         if (context.onPhone)
           const Padding(padding: EdgeInsets.only(top: Space.lg, bottom: Space.xs), child: SectionHeader(title: servicesTitle))
-        else Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.xl, Space.xs, Space.sm),
-          child: Text(servicesTitle, style: AppText.labelMedium.copyWith(color: c.textSecondary)),
-        ),
+        else
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.xl, Space.xs, Space.sm),
+            child: Text(servicesTitle, style: AppText.labelMedium.copyWith(color: c.textSecondary)),
+          ),
         CostCardFrame(
           padding: EdgeInsets.zero,
           gap: 0,

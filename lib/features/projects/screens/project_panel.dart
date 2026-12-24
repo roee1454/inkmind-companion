@@ -125,12 +125,13 @@ class ProjectPanel extends ConsumerWidget {
                             children: [
                               Text(value.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
                               // The customer stands right under the header, and the artist in the summary.
-                              if (!context.onPhone) Text(
-                                _subtitle(value, row),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: context.meta.copyWith(color: c.textSecondary),
-                              ),
+                              if (!context.onPhone)
+                                Text(
+                                  _subtitle(value, row),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: context.meta.copyWith(color: c.textSecondary),
+                                ),
                             ],
                           ),
                   ),

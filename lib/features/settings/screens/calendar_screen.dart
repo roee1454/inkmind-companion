@@ -205,23 +205,24 @@ class CalendarView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
             child: AppBanner(message: error!, tone: FeedbackTone.danger),
           ),
-        if (!context.onPhone) SettingsGroup(
-          title: connected ? 'מה מסונכרן' : 'מה תקבלו',
-          inset: true,
-          children: [
-            for (final b in calendarBenefits)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: Space.md),
-                child: Row(
-                  children: [
-                    AppGlyphIcon(AppIcons.check, size: 20, color: c.textSuccess),
-                    const SizedBox(width: Space.sm),
-                    Expanded(child: Text(b, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
-                  ],
+        if (!context.onPhone)
+          SettingsGroup(
+            title: connected ? 'מה מסונכרן' : 'מה תקבלו',
+            inset: true,
+            children: [
+              for (final b in calendarBenefits)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.md),
+                  child: Row(
+                    children: [
+                      AppGlyphIcon(AppIcons.check, size: 20, color: c.textSuccess),
+                      const SizedBox(width: Space.sm),
+                      Expanded(child: Text(b, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
+                    ],
+                  ),
                 ),
-              ),
-          ],
-        ),
+            ],
+          ),
         if (onDisconnectOther != null && !(context.onPhone && others.isEmpty))
           SettingsGroup(
             title: others.isEmpty ? 'יומנים של הצוות' : 'יומנים של הצוות · ${others.length}',

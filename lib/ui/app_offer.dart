@@ -88,12 +88,14 @@ class OfferNote extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => context.onPhone ? const SizedBox.shrink() : Padding(
-    padding: EdgeInsets.only(top: context.onDesk ? Space.xs : 0),
-    child: Text(
-      text,
-      textAlign: context.onDesk ? TextAlign.start : TextAlign.center,
-      style: (context.onDesk ? AppText.bodySmall : AppText.caption).copyWith(color: context.colors.textSecondary),
-    ),
-  );
+  Widget build(BuildContext context) => context.onPhone
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: EdgeInsets.only(top: context.onDesk ? Space.xs : 0),
+          child: Text(
+            text,
+            textAlign: context.onDesk ? TextAlign.start : TextAlign.center,
+            style: (context.onDesk ? AppText.bodySmall : AppText.caption).copyWith(color: context.colors.textSecondary),
+          ),
+        );
 }

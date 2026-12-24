@@ -295,12 +295,14 @@ class ClosureRow extends StatelessWidget {
           : closureDateLabel(next),
       showDivider: showDivider,
       onTap: onTap,
-      leading: context.onPhone ? _DateMark(next) : Container(
-        width: Sizes.controlSm,
-        height: Sizes.controlSm,
-        decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-        child: AppGlyphIcon(AppIcons.closures, size: 20, color: c.iconSecondary),
-      ),
+      leading: context.onPhone
+          ? _DateMark(next)
+          : Container(
+              width: Sizes.controlSm,
+              height: Sizes.controlSm,
+              decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
+              child: AppGlyphIcon(AppIcons.closures, size: 20, color: c.iconSecondary),
+            ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -334,12 +336,14 @@ class HolidayClosureRow extends StatelessWidget {
           '${context.onPhone ? _dayAndYear(holiday.next) : closureDateLabel(holiday.next)}${holiday.days > 1 ? ' · ${holiday.days} ימים' : ''}',
       showDivider: showDivider,
       onTap: onTap,
-      leading: context.onPhone ? _DateMark(holiday.next) : Container(
-        width: Sizes.controlSm,
-        height: Sizes.controlSm,
-        decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-        child: AppGlyphIcon(AppIcons.closures, size: 20, color: c.iconSecondary),
-      ),
+      leading: context.onPhone
+          ? _DateMark(holiday.next)
+          : Container(
+              width: Sizes.controlSm,
+              height: Sizes.controlSm,
+              decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
+              child: AppGlyphIcon(AppIcons.closures, size: 20, color: c.iconSecondary),
+            ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

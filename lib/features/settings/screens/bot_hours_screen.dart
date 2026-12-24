@@ -73,12 +73,13 @@ class BotHoursScreen extends ConsumerWidget {
                   },
                 ),
               ),
-              if (!context.onPhone) Padding(
-                padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-                child: AppBanner(
-                  message: custom ? _customNote : _alwaysNote,
+              if (!context.onPhone)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+                  child: AppBanner(
+                    message: custom ? _customNote : _alwaysNote,
+                  ),
                 ),
-              ),
               if (custom)
                 SettingsGroup(
                   title: 'ימים ושעות',

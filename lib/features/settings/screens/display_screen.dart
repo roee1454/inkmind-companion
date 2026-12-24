@@ -193,10 +193,11 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen> {
               const SectionHeader(title: 'צבעים'),
               const SizedBox(height: Space.xs),
               const SettingsCard(child: _ThemeModeChoice()),
-              if (!context.onPhone) Padding(
-                padding: const EdgeInsets.fromLTRB(Space.xs, Space.lg, Space.xs, 0),
-                child: Text(_saved, style: context.under.copyWith(color: context.colors.textSecondary)),
-              ),
+              if (!context.onPhone)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.xs, Space.lg, Space.xs, 0),
+                  child: Text(_saved, style: context.under.copyWith(color: context.colors.textSecondary)),
+                ),
             ],
           );
         },

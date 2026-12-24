@@ -30,13 +30,14 @@ class BotStepSettings {
     BotStep.hold => _hold(),
     BotStep.formDeposit => _formDeposit(),
     BotStep.booked => [
-      if (!context.onPhone) const Padding(
-        padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-        child: AppBanner(
-          message: 'אין כאן הגדרות: התזכורות יוצאות 3 ימים ויום לפני התור, ב-10:00.',
-          tone: FeedbackTone.neutral,
+      if (!context.onPhone)
+        const Padding(
+          padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+          child: AppBanner(
+            message: 'אין כאן הגדרות: התזכורות יוצאות 3 ימים ויום לפני התור, ב-10:00.',
+            tone: FeedbackTone.neutral,
+          ),
         ),
-      ),
     ],
     BotStep.cancel => _cancel(),
     BotStep.after => _after(),

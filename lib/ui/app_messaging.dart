@@ -575,26 +575,27 @@ class TakeoverBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.md,
             children: [
-              if (!context.onPhone) Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-                    child: AppGlyphIcon(AppIcons.bot, color: c.textBrand),
-                  ),
-                  const SizedBox(width: Space.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('הבוט מנהל את השיחה', style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
-                        Text('אפשר להשתלט בכל רגע', style: context.under.copyWith(color: c.textSecondary)),
-                      ],
+              if (!context.onPhone)
+                Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
+                      child: AppGlyphIcon(AppIcons.bot, color: c.textBrand),
                     ),
-                  ),
-                ],
-              ),
+                    const SizedBox(width: Space.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('הבוט מנהל את השיחה', style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
+                          Text('אפשר להשתלט בכל רגע', style: context.under.copyWith(color: c.textSecondary)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               AppButton(label: 'קחו את השיחה', onPressed: onTakeover, expand: true),
             ],
           ),

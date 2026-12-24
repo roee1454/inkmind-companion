@@ -249,10 +249,12 @@ class BotIntro extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => context.onPhone ? const SizedBox.shrink() : Padding(
-    padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-    child: Text(text, style: context.under.copyWith(color: context.colors.textSecondary)),
-  );
+  Widget build(BuildContext context) => context.onPhone
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+          child: Text(text, style: context.under.copyWith(color: context.colors.textSecondary)),
+        );
 }
 
 /// The state of a template on its row: where the studio's own wording stands when it has one, otherwise whether the

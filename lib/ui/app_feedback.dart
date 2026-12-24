@@ -417,7 +417,7 @@ class AppEmptyState extends StatelessWidget {
               child: Text(
                 description,
                 textAlign: TextAlign.center,
-                style: context.onPhone ? context.under : (small ? AppText.bodySmall : AppText.bodyMedium).copyWith(color: c.textSecondary),
+                style: (context.onPhone ? context.under : small ? AppText.bodySmall : AppText.bodyMedium).copyWith(color: c.textSecondary),
               ),
             ),
           ],

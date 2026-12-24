@@ -40,7 +40,8 @@ BoxDecoration phoneCard(BuildContext context, {double radius = Radii.card, Color
   boxShadow: PhoneShadows.card(context),
 );
 
-/// The frame of a card that is one thing to act on: raised on a phone, an outlined panel elsewhere.
+/// The frame of a card that is one thing to act on: raised on a phone (with a card's own corners), an outlined panel
+/// with [radius] elsewhere.
 BoxDecoration cardFrame(BuildContext context, {bool pressed = false, Color? border, double radius = Radii.lg, double width = Strokes.thin}) {
   final c = context.colors;
   if (context.onPhone) {

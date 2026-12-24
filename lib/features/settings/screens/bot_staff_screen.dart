@@ -128,13 +128,14 @@ class BotStaffScreen extends ConsumerWidget {
                   ],
                 ],
               ),
-              if (!context.onPhone) const Padding(
-                padding: EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
-                child: AppBanner(
-                  message: _atOnce,
-                  tone: FeedbackTone.neutral,
+              if (!context.onPhone)
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
+                  child: AppBanner(
+                    message: _atOnce,
+                    tone: FeedbackTone.neutral,
+                  ),
                 ),
-              ),
             ],
           );
         },

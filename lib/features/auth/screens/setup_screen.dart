@@ -34,11 +34,12 @@ class SetupScreen extends ConsumerWidget {
                   ref.read(googleSignInFormProvider.notifier).signIn();
                 },
         ),
-        if (!context.onPhone) Text(
-          'העמוד הזה נסגר אחרי שנוצר החשבון הראשון.',
-          textAlign: TextAlign.center,
-          style: context.under.copyWith(color: context.colors.textSecondary),
-        ),
+        if (!context.onPhone)
+          Text(
+            'העמוד הזה נסגר אחרי שנוצר החשבון הראשון.',
+            textAlign: TextAlign.center,
+            style: context.under.copyWith(color: context.colors.textSecondary),
+          ),
         const MockPresetPicker(),
       ],
     );

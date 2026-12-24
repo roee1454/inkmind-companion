@@ -308,7 +308,6 @@ class _WizardHeader extends StatelessWidget {
         header: true,
         child: Text(steps[index], style: AppText.titleSmall.copyWith(color: c.textPrimary)),
       ),
-      
       if (!compact && context != null) Padding(padding: const EdgeInsets.only(top: Space.xs), child: Text(context!, style: AppText.labelSmall.copyWith(color: c.textBrand))),
     ]);
   }

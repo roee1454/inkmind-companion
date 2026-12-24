@@ -344,10 +344,11 @@ class CalendarScreen extends ConsumerWidget {
           description: closure.reason,
           tells: closure.reason.isNotEmpty,
         ),
-        if (!context.onPhone) const AppBanner(
-          message: 'אפשר לקבוע תור ביום סגור רק באישור חריגה.',
-          tone: FeedbackTone.info,
-        ),
+        if (!context.onPhone)
+          const AppBanner(
+            message: 'אפשר לקבוע תור ביום סגור רק באישור חריגה.',
+            tone: FeedbackTone.info,
+          ),
       ];
     }
     if (isSaturday(day)) {
@@ -383,24 +384,25 @@ class CalendarScreen extends ConsumerWidget {
     final blocks = entries.length - appts.length;
     final out = <Widget>[
       // The dots of the strip and the badges of the cards say it on a phone.
-      if (!context.onPhone) Wrap(
-        spacing: Space.sm,
-        runSpacing: Space.xs,
-        children: [
-          StatusBadge(
-            label: '$open תורים פעילים',
-            tone: StatusTone.info,
-            dot: false,
-          ),
-          if (pending > 0)
+      if (!context.onPhone)
+        Wrap(
+          spacing: Space.sm,
+          runSpacing: Space.xs,
+          children: [
             StatusBadge(
-              label: '$pending ממתינים לאישור',
-              tone: StatusTone.warning,
+              label: '$open תורים פעילים',
+              tone: StatusTone.info,
               dot: false,
             ),
-          if (blocks > 0) StatusBadge(label: '$blocks חסימות זמן', dot: false),
-        ],
-      ),
+            if (pending > 0)
+              StatusBadge(
+                label: '$pending ממתינים לאישור',
+                tone: StatusTone.warning,
+                dot: false,
+              ),
+            if (blocks > 0) StatusBadge(label: '$blocks חסימות זמן', dot: false),
+          ],
+        ),
       if (!context.onPhone) const SizedBox(height: Space.md),
     ];
     int? lastEnd;
@@ -442,10 +444,11 @@ class CalendarScreen extends ConsumerWidget {
             onSelected: (_) => newAppt(),
           ),
           if (!context.onPhone) const SizedBox(height: Space.sm),
-          if (!context.onPhone) Text(
-            'שעות עם קו אינן פנויות',
-            style: context.meta.copyWith(color: c.textTertiary),
-          ),
+          if (!context.onPhone)
+            Text(
+              'שעות עם קו אינן פנויות',
+              style: context.meta.copyWith(color: c.textTertiary),
+            ),
         ]);
       }
     }

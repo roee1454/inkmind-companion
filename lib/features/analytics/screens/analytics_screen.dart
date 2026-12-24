@@ -142,10 +142,12 @@ class _QuestionsTitle extends StatelessWidget {
   const _QuestionsTitle();
 
   @override
-  Widget build(BuildContext context) => context.onPhone ? const SizedBox(height: Space.lg) : Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.xl, Space.xs, Space.sm),
-    child: Text(questionsTitle, style: AppText.labelMedium.copyWith(color: context.colors.textSecondary)),
-  );
+  Widget build(BuildContext context) => context.onPhone
+      ? const SizedBox(height: Space.lg)
+      : Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.xl, Space.xs, Space.sm),
+          child: Text(questionsTitle, style: AppText.labelMedium.copyWith(color: context.colors.textSecondary)),
+        );
 }
 
 /// The five questions in one panel, a hairline between them.
@@ -171,13 +173,15 @@ class _Foot extends StatelessWidget {
   const _Foot();
 
   @override
-  Widget build(BuildContext context) => context.onPhone ? const SizedBox.shrink() : Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.md, Space.xs, 0),
-    child: Text(
-      whatIsAnInquiry,
-      style: context.meta.copyWith(color: context.colors.textTertiary),
-    ),
-  );
+  Widget build(BuildContext context) => context.onPhone
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.md, Space.xs, 0),
+          child: Text(
+            whatIsAnInquiry,
+            style: context.meta.copyWith(color: context.colors.textTertiary),
+          ),
+        );
 }
 
 /// A period with no new customers: what will show here, and the links that make the sources known from the start.
@@ -197,10 +201,11 @@ class _NoInquiries extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: Space.md,
           children: [
-            if (!context.onPhone) Text(
-              noInquiriesText(longest: longest),
-              style: AppText.bodyMedium.copyWith(color: c.textSecondary),
-            ),
+            if (!context.onPhone)
+              Text(
+                noInquiriesText(longest: longest),
+                style: AppText.bodyMedium.copyWith(color: c.textSecondary),
+              ),
             AppButton(label: 'קישורים למעקב', icon: AppIcons.link, onPressed: onOpenLinks),
           ],
         ),

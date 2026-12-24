@@ -353,14 +353,16 @@ class _OptionTile extends StatelessWidget {
         semanticLabel: title,
         builder: (_, _) => Container(
           padding: context.onPhone ? const EdgeInsets.symmetric(vertical: Space.md) : const EdgeInsets.all(Space.md),
-          decoration: context.onPhone ? BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: c.borderDefault))) : BoxDecoration(
-            color: selected ? c.bgAccentSubtle : c.bgSurface,
-            borderRadius: Radii.circular(Radii.md),
-            border: Border.all(
-              color: selected ? c.borderFocus : c.borderDefault,
-              width: selected ? 2 : 1,
-            ),
-          ),
+          decoration: context.onPhone
+              ? BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: c.borderDefault)))
+              : BoxDecoration(
+                  color: selected ? c.bgAccentSubtle : c.bgSurface,
+                  borderRadius: Radii.circular(Radii.md),
+                  border: Border.all(
+                    color: selected ? c.borderFocus : c.borderDefault,
+                    width: selected ? 2 : 1,
+                  ),
+                ),
           child: Row(
             children: [
               if (leading != null) ...[

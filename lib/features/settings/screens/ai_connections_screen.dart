@@ -128,13 +128,14 @@ class AiConnectionsView extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: Space.xxl),
       children: [
-        if (!context.onPhone) Padding(
-          padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-          child: Text(
-            _about,
-            style: AppText.bodyMedium.copyWith(color: c.textSecondary),
+        if (!context.onPhone)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+            child: Text(
+              _about,
+              style: AppText.bodyMedium.copyWith(color: c.textSecondary),
+            ),
           ),
-        ),
         SettingsGroup(
           title: context.onPhone ? 'חיבור עוזר' : 'חיבור עוזר חדש',
           footer: 'הדרך הפשוטה: נותנים לעוזר כתובת ומתחברים עם חשבון Google של הסטודיו. בלי טרמינל ובלי להעתיק גישה.',
@@ -163,12 +164,12 @@ class AiConnectionsView extends StatelessWidget {
               ),
           ],
         ),
-        if (tokens.isEmpty)
-          context.onPhone ? const SizedBox.shrink() : Padding(
+        if (tokens.isEmpty && !context.onPhone)
+          Padding(
             padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
             child: Text(
               'עוד לא חיברתם עוזר. הגישות שתיצרו יופיעו כאן, ושם אפשר לנתק אותן.',
-              style: context.under.copyWith(color: c.textTertiary),
+              style: AppText.bodySmall.copyWith(color: c.textTertiary),
             ),
           )
         else ...[
