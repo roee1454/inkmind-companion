@@ -87,6 +87,9 @@ class Decision {
   final ChatSummary? chat;
   final ParkedQuestion? parked;
 
+  /// The customer has a name in the studio's list.
+  bool get named => card != null ? card!.customerName != null : parked == null || parked!.customerName != null;
+
   String get id => card != null
       ? 'card/${card!.id}'
       : parked != null
@@ -140,6 +143,9 @@ class Decision {
   bool late(DateTime now) => now.difference(since) >= const Duration(hours: 1);
 }
 
+/// Turns the customer or their money down.
+bool isDestructive(BotCardAction a) => a == BotCardAction.decline || a == BotCardAction.reject || a == BotCardAction.forfeit;
+
 /// Everything that waits for a person: a handover first (a customer waits for a human), then the parked questions (a
 /// customer waits for a human too, but the bot keeps booking), then the rest, each group oldest first. A conversation
 /// with a draft and a card shows both; a draft in a conversation the staff already handles is left out (the handover
@@ -163,13 +169,4 @@ List<Decision> decisionsOf({
   }
   int oldest(Decision a, Decision b) => a.since.compareTo(b.since);
   return [...calls..sort(oldest), ...asked..sort(oldest), ...rest..sort(oldest)];
-}
-
-/// The decisions a search narrows to: by name, or for a conversation, by phone.
-bool decisionMatches(Decision d, String query) {
-  final q = query.trim().toLowerCase();
-  if (q.isEmpty) return true;
-  if (d.customerName.toLowerCase().contains(q)) return true;
-  final phone = d.chat?.customerPhone.replaceAll('-', '');
-  return phone != null && phone.contains(q.replaceAll('-', ''));
 }

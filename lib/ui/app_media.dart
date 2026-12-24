@@ -1202,11 +1202,14 @@ class _ZoomablePictureState extends State<_ZoomablePicture> with SingleTickerPro
 
 /// A row of square thumbnails (a request's inspiration pictures); a tap opens that picture full screen.
 class ImageStrip extends StatelessWidget {
-  const ImageStrip({super.key, required this.urls, required this.onOpen, this.extent = 104, this.wrap = false});
+  const ImageStrip({super.key, required this.urls, required this.onOpen, this.extent = 104, this.wrap = false, this.ratio = 1});
 
   final List<String> urls;
   final ValueChanged<int> onOpen;
   final double extent;
+
+  /// How wide a thumbnail is against its height; a square unless said otherwise.
+  final double ratio;
 
   /// Breaks into rows instead of scrolling sideways: a mouse has no way to swipe the row.
   final bool wrap;
@@ -1223,7 +1226,7 @@ class ImageStrip extends StatelessWidget {
         duration: const Duration(milliseconds: 120),
         child: Container(
           width: extent,
-          height: extent,
+          height: extent / ratio,
           decoration: BoxDecoration(
             color: c.bgSubtle,
             borderRadius: Radii.circular(Radii.md),
@@ -1236,7 +1239,7 @@ class ImageStrip extends StatelessWidget {
     );
     if (wrap) return Wrap(spacing: Space.sm, runSpacing: Space.sm, children: [for (var i = 0; i < urls.length; i++) picture(i)]);
     return SizedBox(
-      height: extent,
+      height: extent / ratio,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: urls.length,

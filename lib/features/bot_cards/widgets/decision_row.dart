@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/routing/route_guard.dart';
+import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../chats/logic/chat_format.dart';
 import '../../customers/state/customers_state.dart' show blacklistOfProvider;
@@ -14,9 +15,11 @@ import '../logic/decisions.dart';
 import '../modals/bot_card_modals.dart' show BotCardNotify;
 import '../modals/card_actions.dart';
 import '../modals/decision_sheet.dart';
+import '../state/decisions_state.dart' show draftTextProvider;
+import 'decision_details.dart';
 import 'decision_mark.dart';
 
-/// One decision in the list: who, what they wait for, the fact that matters, and the action that moves it forward.
+/// One decision in the list of a phone: who, what they wait for, the fact that matters, and the action that moves it forward.
 /// Tapping the row opens the whole card; a handover or a draft opens its conversation; a parked question is answered
 /// from the row and closed from its sheet.
 class DecisionRow extends ConsumerWidget {
@@ -75,6 +78,38 @@ class DecisionRow extends ConsumerWidget {
                   onPressed: () => actOnCard(context, ref, card, a, notify),
                 ),
             ],
+    );
+  }
+}
+
+/// One decision in the list of a computer, beside the open one: who and how long, what they wait for and the facts.
+class DecisionLine extends ConsumerWidget {
+  const DecisionLine({super.key, required this.decision, required this.now, required this.selected, required this.onTap});
+
+  final Decision decision;
+  final DateTime now;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final d = decision;
+    final blacklisted = isBlacklisted(ref, d);
+    // The conversation's last message is not always the draft, so the draft itself is read.
+    final facts = d.type == DecisionType.draft ? (ref.watch(draftTextProvider(d.conversationId!)).value ?? '').replaceAll('\n', ' ') : d.facts;
+    return AppListRow(
+      leading: deskDecisionAvatar(d, blackened: blacklisted, ring: selected ? c.bgAccentSubtle : null),
+      title: d.customerName,
+      titleTrailing: blacklisted ? const BlacklistBadge() : null,
+      meta: Text(botCardSince(d.since, now), style: AppText.caption.merge(waitedStyle(c, late: d.late(now)))),
+      subtitleLead: TextSpan(
+        text: d.question,
+        style: TextStyle(color: d.type == DecisionType.call ? c.textDanger : c.textPrimary, fontWeight: FontWeight.w600),
+      ),
+      subtitle: facts.isEmpty ? null : ' · $facts',
+      selected: selected,
+      onTap: onTap,
     );
   }
 }

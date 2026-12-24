@@ -11,11 +11,15 @@ import '../../settings/widgets/settings_frame.dart' show SectionView;
 import '../logic/decisions.dart';
 import '../state/bot_cards_state.dart';
 import '../state/decisions_state.dart';
+import '../widgets/decision_pane.dart';
 import '../widgets/decision_row.dart';
 
 /// "החלטות": everything that waits for a person, one row each (a handover, a parked question, a draft, and the bot
-/// engine's cards), with a chip per type. Opened from the strip at the top of the inbox; a page of its own, over the tab
-/// bar, with a back button. A decided card leaves the list and the customer is told.
+/// engine's cards), by type. Opened from the strip at the top of the inbox, with a way back to it. A decided card leaves the
+/// list and the customer is told.
+///
+/// A phone has a page of rows with their buttons, over the tab bar. A computer has the list beside the open decision
+/// ([DecisionPane]), which is answered in place; then the next one opens.
 class DecisionsScreen extends ConsumerWidget {
   const DecisionsScreen({super.key});
 
@@ -27,11 +31,11 @@ class DecisionsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (AppMotion.isWide(context)) return const _DecisionsDesk();
     final all = ref.watch(decisionsProvider);
     return Scaffold(
       backgroundColor: context.ground,
-      body: DeskPage(
-        child: Column(
+      body: Column(
         children: [
           AppTopBar(
             onBack: () => goBack(context, fallback: Paths.chats),
@@ -55,7 +59,6 @@ class DecisionsScreen extends ConsumerWidget {
           ),
         ],
       ),
-      ),
     );
   }
 }
@@ -71,39 +74,6 @@ class _List extends ConsumerWidget {
     final now = DateTime.now();
     void notify(String m, FeedbackTone tone) => AppToast.show(context, m, tone: tone);
 
-    final Widget empty = all.isEmpty
-        ? const AppEmptyState(
-            icon: AppIcons.check,
-            title: 'אין החלטות פתוחות',
-            description: 'הבוט מטפל בלקוחות. כשהוא יצטרך אותך, ההחלטה תופיע כאן ובראש השיחות.',
-          )
-        : type == DecisionType.question
-        ? AppEmptyState(
-            icon: AppIcons.helpCircle,
-            title: 'אין שאלות שמחכות',
-            description: 'כשהבוט לא יודע לענות על שאלה של לקוח, היא תופיע כאן.',
-            actionLabel: 'הצגת הכל',
-            onAction: () => ref.read(decisionTypeFilterProvider.notifier).set(null),
-          )
-        : AppEmptyState(
-            icon: AppIcons.filter,
-            title: 'אין החלטות מהסוג הזה',
-            description: 'כל השאר עדיין מחכות.',
-            actionLabel: 'הצגת הכל',
-            onAction: () => ref.read(decisionTypeFilterProvider.notifier).set(null),
-          );
-
-    // On a computer the rows are cut into pages that fit the window, under the type's dropdown.
-    if (AppMotion.isWide(context) && visible.isNotEmpty) {
-      return PagedList(
-        count: visible.length,
-        extent: 96,
-        keyOf: (i) => visible[i].id,
-        resetKey: type,
-        header: _TypeChips(all: all, selected: type),
-        itemBuilder: (_, i) => DecisionRow(decision: visible[i], now: now, notify: notify),
-      );
-    }
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: Space.xxl),
@@ -111,11 +81,51 @@ class _List extends ConsumerWidget {
         // The chips scroll away with the list (product principle 3).
         if (all.isNotEmpty) _TypeChips(all: all, selected: type),
         if (visible.isEmpty)
-          Padding(padding: const EdgeInsets.only(top: Space.xxl), child: empty)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.xxl),
+            child: _Empty(nothing: all.isEmpty, type: type),
+          )
         else
           for (final d in visible) DecisionRow(key: ValueKey(d.id), decision: d, now: now, notify: notify),
       ],
     );
+  }
+}
+
+Map<DecisionType, int> _countsOf(List<Decision> all) {
+  final counts = <DecisionType, int>{};
+  for (final d in all) {
+    counts[d.type] = (counts[d.type] ?? 0) + 1;
+  }
+  return counts;
+}
+
+/// Nothing waits at all ([nothing]), or nothing of the picked type.
+class _Empty extends ConsumerWidget {
+  const _Empty({required this.nothing, required this.type});
+
+  final bool nothing;
+  final DecisionType? type;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    void all() => ref.read(decisionTypeFilterProvider.notifier).set(null);
+    if (nothing) {
+      return const AppEmptyState(
+        icon: AppIcons.check,
+        title: 'אין החלטות פתוחות',
+        description: 'הבוט מטפל בלקוחות. כשהוא יצטרך אותך, ההחלטה תופיע כאן ובראש השיחות.',
+      );
+    }
+    return type == DecisionType.question
+        ? AppEmptyState(
+            icon: AppIcons.helpCircle,
+            title: 'אין שאלות שמחכות',
+            description: 'כשהבוט לא יודע לענות על שאלה של לקוח, היא תופיע כאן.',
+            actionLabel: 'הצגת הכל',
+            onAction: all,
+          )
+        : AppEmptyState(icon: AppIcons.filter, title: 'אין החלטות מהסוג הזה', description: 'כל השאר עדיין מחכות.', actionLabel: 'הצגת הכל', onAction: all);
   }
 }
 
@@ -128,32 +138,8 @@ class _TypeChips extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final counts = <DecisionType, int>{};
-    for (final d in all) {
-      counts[d.type] = (counts[d.type] ?? 0) + 1;
-    }
+    final counts = _countsOf(all);
     final set = ref.read(decisionTypeFilterProvider.notifier).set;
-    // On a computer the types are one dropdown, not a row of chips.
-    if (AppMotion.isWide(context)) {
-      return Padding(
-        padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.xs),
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: SizedBox(
-            width: 280,
-            child: AppDropdown<DecisionType>(
-              noneLabel: 'הכל ${all.length}',
-              value: selected,
-              options: [
-                for (final t in DecisionType.values)
-                  if ((counts[t] ?? 0) > 0 || t == selected) ('${t.chip} ${counts[t] ?? 0}', t),
-              ],
-              onChanged: set,
-            ),
-          ),
-        ),
-      );
-    }
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.xs),
@@ -166,6 +152,118 @@ class _TypeChips extends ConsumerWidget {
               AppChip(label: '${t.chip} ${counts[t] ?? 0}', selected: t == selected, onSelected: (_) => set(t == selected ? null : t)),
         ],
       ),
+    );
+  }
+}
+
+/// The page of a computer: the list on one card and the open decision on the other. With nothing to open there is one card.
+class _DecisionsDesk extends ConsumerStatefulWidget {
+  const _DecisionsDesk();
+
+  @override
+  ConsumerState<_DecisionsDesk> createState() => _DecisionsDeskState();
+}
+
+class _DecisionsDeskState extends ConsumerState<_DecisionsDesk> {
+  void _notify(String message, FeedbackTone tone) {
+    if (mounted) AppToast.show(context, message, tone: tone);
+  }
+
+  /// Loads again what failed; the rest keeps what it shows.
+  void _retry() {
+    if (ref.read(botCardsProvider).hasError) ref.invalidate(botCardsProvider);
+    if (ref.read(chatListProvider).hasError) ref.read(chatListProvider.notifier).retry();
+    if (ref.read(parkedQuestionsProvider).hasError) ref.invalidate(parkedQuestionsProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cards = ref.watch(botCardsProvider);
+    final all = ref.watch(decisionsProvider);
+    final visible = ref.watch(visibleDecisionsProvider);
+    final type = ref.watch(decisionTypeFilterProvider);
+    final partial = ref.watch(decisionsPartialProvider);
+    final open = ref.read(openDecisionProvider);
+    final counts = _countsOf(all);
+
+    final types = AppDropdown<DecisionType>(
+      noneLabel: all.isEmpty ? 'הכל' : 'הכל ${all.length}',
+      value: type,
+      options: [
+        for (final t in DecisionType.values)
+          if ((counts[t] ?? 0) > 0 || t == type) ('${t.chip} ${counts[t] ?? 0}', t),
+      ],
+      onChanged: ref.read(decisionTypeFilterProvider.notifier).set,
+    );
+    final failed = cards.hasError && !cards.hasValue;
+    final missing = partial && !failed;
+    Widget head({Widget? filter}) => AppTopBar(
+      onBack: () => goBack(context, fallback: Paths.chats),
+      tabs: const [AppTabData('החלטות')],
+      index: 0,
+      onChanged: (_) {},
+      below: filter == null && !missing
+          ? null
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.md,
+              children: [
+                ?filter,
+                if (missing) AppBanner(message: 'חלק מההחלטות לא נטענו.', tone: FeedbackTone.warning, quiet: true, actionLabel: 'ניסיון חוזר', onAction: _retry),
+              ],
+            ),
+    );
+    Widget page(Widget child) => Scaffold(backgroundColor: context.ground, body: DeskPage(child: child));
+    Widget single(Widget body, {Widget? filter}) => page(
+      AppCard.pane(
+        child: Column(
+          children: [
+            head(filter: filter == null ? null : Align(alignment: AlignmentDirectional.centerStart, child: SizedBox(width: 280, child: filter))),
+            Expanded(child: Center(child: SingleChildScrollView(primary: false, child: body))),
+          ],
+        ),
+      ),
+    );
+    Widget pair(Widget rows, Widget detail) => page(
+      DeskPair(
+        roomy: true,
+        list: Column(children: [head(filter: types), Expanded(child: rows)]),
+        // With a mouse, what the customer wrote can be selected and copied.
+        detail: SelectionArea(child: detail),
+      ),
+    );
+
+    if (failed) {
+      return single(SectionView(value: cards, onRetry: _retry, errorTitle: 'לא הצלחנו לטעון את ההחלטות', builder: (_, _) => const SizedBox.shrink()));
+    }
+    if (!ref.watch(decisionsSettledProvider)) {
+      return pair(
+        ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < 10; i++) const ListRowSkeleton()]),
+        const DecisionPaneSkeleton(),
+      );
+    }
+    if (visible.isEmpty) {
+      final nothing = all.isEmpty;
+      // Nothing is known to wait, but not everything answered: that is not "nothing waits".
+      return single(nothing && partial ? const SizedBox.shrink() : _Empty(nothing: nothing, type: type), filter: nothing ? null : types);
+    }
+    final now = DateTime.now();
+    final shown = open.among(visible, type);
+    return pair(
+      PagedList(
+        count: visible.length,
+        extent: 61,
+        keyOf: (i) => visible[i].id,
+        resetKey: type,
+        reveal: shown.id,
+        itemBuilder: (_, i) => DecisionLine(
+          decision: visible[i],
+          now: now,
+          selected: visible[i].id == shown.id,
+          onTap: () => setState(() => open.open(visible[i])),
+        ),
+      ),
+      DecisionPane(key: ValueKey(shown.id), decision: shown, notify: _notify),
     );
   }
 }

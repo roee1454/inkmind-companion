@@ -52,7 +52,7 @@ class MockApiAdapter implements HttpClientAdapter {
   String? _ownerId;
   final Map<String, Map<String, dynamic>> _chats = {};
   final Map<String, List<Map<String, dynamic>>> _messages = {};
-  var _chatsLoaded = false;
+  Future<void>? _chatsLoad;
 
   /// The parked questions (BC-087), loaded with the conversations.
   final List<Map<String, dynamic>> _parked = [];
@@ -637,9 +637,10 @@ class MockApiAdapter implements HttpClientAdapter {
 
   Future<Object?> _fresh(String relative) async => _resolveTimes(jsonDecode(jsonEncode(await _file(relative))));
 
-  Future<void> _loadChats() async {
-    if (_chatsLoaded) return;
-    _chatsLoaded = true;
+  /// One load for every request that needs it: they start together, and none may answer before it is done.
+  Future<void> _loadChats() => _chatsLoad ??= _readChats();
+
+  Future<void> _readChats() async {
     for (final c in (await _fresh('conversations/list.json') as List).cast<Map<String, dynamic>>()) {
       c.putIfAbsent('customerBlacklisted', () => false);
       _chats[c['id'] as String] = c;

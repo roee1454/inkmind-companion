@@ -131,7 +131,7 @@ class MessageNote extends StatelessWidget {
 /// Someone's words quoted where they are answered (a sheet): who wrote them, the words on a tinted block with a bar on
 /// the reading side, and a line of facts under it. In the computer's card look all three stand on one plain tile.
 class QuotedText extends StatelessWidget {
-  const QuotedText({super.key, required this.text, this.label, this.meta});
+  const QuotedText({super.key, required this.text, this.label, this.meta, this.strong = false});
 
   final String text;
 
@@ -140,6 +140,9 @@ class QuotedText extends StatelessWidget {
 
   /// Under the block: when, how often, the context.
   final String? meta;
+
+  /// On a computer: the words are what the page is about, and stand out from what is around them.
+  final bool strong;
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +157,7 @@ class QuotedText extends StatelessWidget {
           spacing: Space.xs,
           children: [
             if (label != null) Text(label!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-            Text(text, textDirection: wordsDirection(text), style: AppText.bodyMedium.copyWith(color: c.textPrimary)),
+            Text(text, textDirection: wordsDirection(text), style: (strong ? AppText.labelLarge.copyWith(height: 1.5) : AppText.bodyMedium).copyWith(color: c.textPrimary)),
             if ((meta ?? '').isNotEmpty) Text(meta!, style: AppText.caption.copyWith(color: c.textSecondary)),
           ],
         ),

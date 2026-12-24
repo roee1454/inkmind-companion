@@ -38,10 +38,18 @@ class AppListRow extends StatelessWidget {
     this.subtitleMaxLines = 1,
     this.subtitleStyle,
     this.titleTrailing,
+    this.meta,
+    this.subtitleLead,
   });
 
   final String title;
   final String? subtitle;
+
+  /// At the far end of the title's own line (how long it waits), so that the subtitle runs the whole width under it.
+  final Widget? meta;
+
+  /// The first words of the subtitle, in a style of their own over its style: what is asked, before the facts.
+  final TextSpan? subtitleLead;
 
   /// A small mark right after the title (a badge); the title gives way to it when the row is narrow.
   final Widget? titleTrailing;
@@ -81,6 +89,24 @@ class AppListRow extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, AppColors c, {required bool card, bool flush = false, bool lit = false}) {
+    final under = AppText.bodySmall.copyWith(color: unread ? c.textPrimary : c.textSecondary).merge(subtitleStyle);
+    final name = Row(
+      children: [
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.labelLarge.copyWith(
+              color: lit ? c.textLink : c.textPrimary,
+              height: 1.375,
+              fontWeight: unread ? FontWeight.w700 : null,
+            ),
+          ),
+        ),
+        if (titleTrailing != null) ...[const SizedBox(width: Space.sm), titleTrailing!],
+      ],
+    );
     final row = Pressable(
       onTap: onTap,
       borderRadius: flush ? Radii.sm : card ? Radii.inner : Radii.none,
@@ -106,32 +132,14 @@ class AppListRow extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppText.labelLarge.copyWith(
-                                      color: lit ? c.textLink : c.textPrimary,
-                                      height: 1.375,
-                                      fontWeight: unread ? FontWeight.w700 : null,
-                                    ),
-                                  ),
-                                ),
-                                if (titleTrailing != null) ...[const SizedBox(width: Space.sm), titleTrailing!],
-                              ],
-                            ),
-                            if (subtitle != null)
-                              Text(
-                                subtitle!,
-                                maxLines: subtitleMaxLines,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppText.bodySmall.copyWith(
-                                  color: unread ? c.textPrimary : c.textSecondary,
-                                ).merge(subtitleStyle),
-                              ),
+                            if (meta == null)
+                              name
+                            else
+                              Row(children: [Expanded(child: name), const SizedBox(width: Space.sm), meta!]),
+                            if (subtitleLead != null)
+                              Text.rich(TextSpan(children: [subtitleLead!, TextSpan(text: subtitle)]), maxLines: subtitleMaxLines, overflow: TextOverflow.ellipsis, style: under)
+                            else if (subtitle != null)
+                              Text(subtitle!, maxLines: subtitleMaxLines, overflow: TextOverflow.ellipsis, style: under),
                           ],
                         ),
                       ),
