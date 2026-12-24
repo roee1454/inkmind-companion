@@ -9,9 +9,12 @@ import 'pressable.dart';
 
 /// A column of an [AppTable]: its heading and its share of the width.
 class AppTableColumn {
-  const AppTableColumn(this.label, {this.flex = 1});
+  const AppTableColumn(this.label, {this.flex = 1, this.atEnd = false});
   final String label;
   final int flex;
+
+  /// For sums in the last column: the heading and the cells keep to the row's end.
+  final bool atEnd;
 }
 
 /// A row of an [AppTable]: one cell per column, what a click opens, what a right click offers.
@@ -88,7 +91,9 @@ class AppTable extends StatelessWidget {
         for (var i = 0; i < columns.length; i++)
           Expanded(
             flex: columns[i].flex,
-            child: Padding(padding: const EdgeInsetsDirectional.only(end: Space.md), child: i < cells.length ? cells[i] : const SizedBox()),
+            child: columns[i].atEnd
+                ? Align(alignment: AlignmentDirectional.centerEnd, heightFactor: 1, child: i < cells.length ? cells[i] : null)
+                : Padding(padding: const EdgeInsetsDirectional.only(end: Space.md), child: i < cells.length ? cells[i] : const SizedBox()),
           ),
         if (arrows) SizedBox(width: _endWidth, child: end),
       ],

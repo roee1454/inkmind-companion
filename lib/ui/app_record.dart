@@ -108,7 +108,7 @@ class RecordColumns extends StatelessWidget {
 /// row, and a line of links to who it belongs to. In a narrow page the actions take a row of their own, under the links; a
 /// person's picture and name share the first row there, and the rest has the whole width.
 class RecordHeader extends StatelessWidget {
-  const RecordHeader({super.key, required this.title, this.leading, this.badges = const [], this.details = const [], this.actions = const [], this.titleLines = 1});
+  const RecordHeader({super.key, required this.title, this.subtitle, this.leading, this.badges = const [], this.details = const [], this.actions = const [], this.titleLines = 1});
 
   /// A person's picture.
   final Widget? leading;
@@ -117,6 +117,8 @@ class RecordHeader extends StatelessWidget {
   /// Lines the title may take; more for a person's name, which nobody else on the page repeats in full. A long one is then
   /// also a size smaller.
   final int titleLines;
+  /// What this person is here for, quietly under the name.
+  final String? subtitle;
   final List<Widget> badges;
 
   /// Links and small facts under the title.
@@ -163,6 +165,7 @@ class RecordHeader extends StatelessWidget {
                   name
                 else
                   Row(children: [Expanded(child: name), const SizedBox(width: Space.lg), does]),
+                if (subtitle != null) Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
                 if (details.isNotEmpty) ...[
                   SizedBox(height: narrow && leading != null ? 10 : 6),
                   Wrap(
@@ -303,15 +306,17 @@ class AppStatRow extends StatelessWidget {
   }
 }
 
-/// The figures of an [AppStatRow] while they load, in tiles of the same height.
+/// The tiles of an [AppStatRow] while their figures load.
 class AppStatRowSkeleton extends StatelessWidget {
-  const AppStatRowSkeleton({super.key});
+  const AppStatRowSkeleton({super.key, this.count = 3});
+
+  final int count;
 
   @override
   Widget build(BuildContext context) => Row(
     spacing: Space.md,
     children: [
-      for (var i = 0; i < 4; i++)
+      for (var i = 0; i < count; i++)
         Expanded(
           child: Container(
             height: 64,

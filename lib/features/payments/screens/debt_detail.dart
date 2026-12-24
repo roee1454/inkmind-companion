@@ -11,17 +11,13 @@ import '../data/payment_models.dart';
 import '../widgets/payment_widgets.dart';
 import '../../customers/widgets/blacklist_widgets.dart' show CustomerAvatar;
 
-/// One project's money: who owes, the balance, the ledger and where to go next. It is the body of the sheet on a phone and
-/// the pane beside the list on a wide screen; [onNavigate] runs before leaving for another page (the sheet closes itself).
+/// One project's money: who owes, the balance, the ledger and where to go next. It is the body of the sheet on a phone (a
+/// computer has `DebtPane`); [onNavigate] runs before leaving for another page (the sheet closes itself).
 class DebtDetail extends ConsumerWidget {
-  const DebtDetail({super.key, required this.debt, this.onNavigate, this.inPane = false});
+  const DebtDetail({super.key, required this.debt, this.onNavigate});
 
   final DebtRow debt;
   final VoidCallback? onNavigate;
-
-  /// Beside the list on a computer: the links become a row of small buttons under the header instead of full-width ones at
-  /// the bottom of a sheet.
-  final bool inPane;
 
   void _go(BuildContext context, String path) {
     onNavigate?.call();
@@ -59,17 +55,6 @@ class DebtDetail extends ConsumerWidget {
             StatusBadge(label: stageLabel(debt.stage), tone: stageTone(debt.stage)),
           ],
         ),
-        if (inPane) ...[
-          const SizedBox(height: Space.md),
-          Wrap(
-            spacing: Space.sm,
-            runSpacing: Space.sm,
-            children: [
-              for (final (label, path) in _links)
-                AppButton(label: label, style: path == _links.first.$2 ? AppButtonStyle.secondary : AppButtonStyle.tertiary, size: AppButtonSize.small, onPressed: () => _go(context, path)),
-            ],
-          ),
-        ],
         const SizedBox(height: Space.lg),
         finance.when(
           loading: () => const AppSkeleton.block(height: 220),
@@ -81,12 +66,10 @@ class DebtDetail extends ConsumerWidget {
           ),
           data: (f) => LedgerView(finance: f),
         ),
-        if (!inPane) ...[
-          const SizedBox(height: Space.xl),
-          for (final (i, (label, path)) in _links.indexed) ...[
-            if (i > 0) const SizedBox(height: Space.sm),
-            AppButton(label: label, style: i == 0 ? AppButtonStyle.secondary : AppButtonStyle.tertiary, expand: true, onPressed: () => _go(context, path)),
-          ],
+        const SizedBox(height: Space.xl),
+        for (final (i, (label, path)) in _links.indexed) ...[
+          if (i > 0) const SizedBox(height: Space.sm),
+          AppButton(label: label, style: i == 0 ? AppButtonStyle.secondary : AppButtonStyle.tertiary, expand: true, onPressed: () => _go(context, path)),
         ],
       ],
     );

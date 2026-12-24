@@ -347,7 +347,7 @@ class _Money extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           finance.when(
-            loading: () => const AppStatRowSkeleton(),
+            loading: () => const AppStatRowSkeleton(count: 4),
             error: (_, _) => AppBanner(
               message: 'לא הצלחנו לטעון את הכספים.',
               tone: FeedbackTone.danger,
