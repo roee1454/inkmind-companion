@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/features/notifications/state/notifications_state.dart';
+import 'package:companion/features/notifications/widgets/notification_desk.dart';
 import 'package:companion/features/notifications/widgets/notification_widgets.dart';
 import 'package:companion/ui/ui.dart';
+import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -109,7 +111,7 @@ void main() {
     const desktop = Size(1440, 900);
 
     List<String> onPage(WidgetTester tester) => [
-      for (final (_, items) in tester.widget<NotificationTable>(find.byType(NotificationTable)).groups) ...items.map((n) => n.id),
+      for (final (_, items) in tester.widget<NotificationDays>(find.byType(NotificationDays)).groups) ...items.map((n) => n.id),
     ];
 
     testWidgets('the table is in pages that fit the window, and the next page goes on where the first stopped', (tester) async {
@@ -154,9 +156,91 @@ void main() {
 
     testWidgets('a short list has no pager', (tester) async {
       await pumpNotifications(tester, mockNotificationsRepository(), size: const Size(1440, 1400));
-      expect(find.byType(NotificationTable), findsOneWidget);
+      expect(find.byType(NotificationDays), findsOneWidget);
       expect(pagerShown(tester), isFalse);
       expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(AppCard)).height, lessThan(1200), reason: 'the card ends with its last line');
+    });
+
+    Finder line(String title) => find.ancestor(of: find.text(title), matching: find.byType(AppContextMenu));
+
+    testWidgets('a line is marked and deleted by its buttons, and opened from its right click', (tester) async {
+      final p = await pumpNotifications(tester, mockNotificationsRepository(), size: desktop);
+      Finder action(String title, String label) => find.descendant(of: line(title), matching: find.bySemanticsLabel(label));
+
+      await tester.tap(action('דנה לוי', 'סימון כנקראה'));
+      await settleNotifications(tester);
+      expect(action('דנה לוי', 'סימון כנקראה'), findsNothing);
+      expect(p.location, '/', reason: 'the button on the line does not open it');
+
+      await tester.tap(action('דנה לוי', 'מחיקה'));
+      await settleNotifications(tester);
+      expect(line('דנה לוי'), findsNothing);
+
+      await tester.tap(line('יוסי כהן'), buttons: kSecondaryButton);
+      await settleNotifications(tester);
+      expect(find.text('סימון כנקראה'), findsOneWidget);
+      expect(find.text('מחיקה'), findsOneWidget);
+      await tester.tap(find.text('פתיחה'));
+      await settleNotifications(tester);
+      expect(p.location, startsWith('/chats/'));
+    });
+
+    for (final width in [1024.0, 1100.0, 1440.0, 1920.0]) {
+      for (final preset in ['edge_content', 'busy_day']) {
+        testWidgets('the page holds at ${width.round()} wide ($preset)', (tester) async {
+          await pumpNotifications(tester, mockNotificationsRepository(preset: preset), size: Size(width, 700));
+          expect(find.byType(NotificationDays), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+
+    testWidgets('a notification without a title says its words in the title\'s place, and one that leads nowhere has nothing to open', (tester) async {
+      await pumpNotifications(tester, mockNotificationsRepository(preset: 'edge_content'), size: const Size(1440, 1400));
+      expect(tester.getRect(find.text('הודעה בלי כותרת')).right, tester.getRect(find.text('קישור שלא קיים באפליקציה')).right);
+      await tester.tap(line('קישור שלא קיים באפליקציה'), buttons: kSecondaryButton);
+      await settleNotifications(tester);
+      expect(find.text('פתיחה'), findsNothing);
+      expect(find.text('מחיקה'), findsOneWidget);
+    });
+
+    testWidgets('the mouse over words that were cut shows all of them', (tester) async {
+      await pumpNotifications(tester, mockNotificationsRepository(preset: 'edge_content'), size: desktop);
+      expect(find.byWidgetPredicate((w) => w is Tooltip && (w.message ?? '').endsWith('בשבוע הבא.')), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is Tooltip && w.message == 'הודעה קצרה'), findsNothing);
+    });
+
+    testWidgets('a customer on the blacklist is inked black', (tester) async {
+      await pumpNotifications(tester, mockNotificationsRepository(), size: desktop, customers: mockCustomersRepository());
+      bool black(String title) => tester.widget<AppAvatar>(find.descendant(of: line(title), matching: find.byType(AppAvatar))).blackened;
+      expect(black('יוסי כהן'), isTrue);
+      expect(black('דנה לוי'), isFalse);
+    });
+
+    testWidgets('while it loads the card holds lines without words, and a failure stands in the card', (tester) async {
+      final repo = FlakyNotificationsRepository(mockNotificationsRepository())..hold = Completer<void>();
+      await pumpNotifications(tester, repo, size: desktop);
+      expect(find.byType(NotificationDaysSkeleton), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      repo.failure = AppError.network;
+      repo.hold!.complete();
+      await settleNotifications(tester);
+      expect(find.descendant(of: find.byType(AppCard), matching: find.text('אין חיבור לשרת. בדקו את החיבור ונסו שוב.')), findsOneWidget);
+    });
+
+    testWidgets('without a connection the saved list stays, under a notice that asks again', (tester) async {
+      final repo = FlakyNotificationsRepository(mockNotificationsRepository());
+      final p = await pumpNotifications(tester, repo, size: desktop);
+      repo.failure = AppError.network;
+      await p.container.read(notificationListProvider.notifier).refresh();
+      await settleNotifications(tester);
+      expect(find.text('אין חיבור. מציגים התראות שמורות.'), findsOneWidget);
+      expect(find.byType(NotificationDays), findsOneWidget);
+      repo.failure = null;
+      await tester.tap(find.text('ניסיון חוזר'));
+      await settleNotifications(tester);
+      expect(find.text('אין חיבור. מציגים התראות שמורות.'), findsNothing);
     });
   });
 

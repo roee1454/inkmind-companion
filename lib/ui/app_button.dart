@@ -151,12 +151,16 @@ class AppIconButton extends StatelessWidget {
     required this.onPressed,
     required this.semanticLabel,
     this.badge = false,
+    this.quiet = false,
   });
 
   final AppGlyph icon;
   final VoidCallback? onPressed;
   final String semanticLabel;
   final bool badge;
+
+  /// Repeated on every row of a list: the sign steps back until the mouse is on its row.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {
@@ -183,7 +187,12 @@ class AppIconButton extends StatelessWidget {
             children: [
               AppGlyphIcon(
                 icon,
-                color: onPressed == null ? c.iconDisabled : c.iconPrimary,
+                color: onPressed == null
+                    ? c.iconDisabled
+                    : quiet
+                    ? c.textTertiary
+                    : c.iconPrimary,
+                tintOpacity: quiet ? 0.35 : 1,
               ),
               if (badge)
                 PositionedDirectional(

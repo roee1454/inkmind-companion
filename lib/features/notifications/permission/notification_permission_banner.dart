@@ -12,6 +12,9 @@ import 'notification_permission_state.dart';
 class NotificationPermissionBanner extends ConsumerStatefulWidget {
   const NotificationPermissionBanner({super.key});
 
+  /// On a computer, between the banner and the card under it.
+  static const double deskGap = 14;
+
   @override
   ConsumerState<NotificationPermissionBanner> createState() =>
       _NotificationPermissionBannerState();
@@ -27,6 +30,11 @@ class _NotificationPermissionBannerState
       if (result == NotificationPermission.granted)
         AppToast.show(context, 'ההתראות הופעלו', tone: FeedbackTone.success);
     });
+  }
+
+  void _hide() {
+    ref.read(notificationOfferStoreProvider).hideBanner(DateTime.now());
+    setState(() => _hidden = true);
   }
 
   Future<void> _openSettings() async {
@@ -65,7 +73,8 @@ class _NotificationPermissionBannerState
         kIsWeb ? null : _openSettings,
       ),
       NotificationPermission.installFirst => (
-        'כדי לקבל התראות באייפון, הוסיפו את האפליקציה למסך הבית (שיתוף ← הוספה למסך הבית).',
+        // A window as wide as a computer's is an iPad.
+        'כדי לקבל התראות${context.onDesk ? '' : ' באייפון'}, הוסיפו את האפליקציה למסך הבית (שיתוף ← הוספה למסך הבית).',
         null,
         null,
       ),
@@ -73,6 +82,12 @@ class _NotificationPermissionBannerState
       NotificationPermission.unsupported => ('', null, null),
     };
     if (message.isEmpty) return const SizedBox.shrink();
+    if (context.onDesk) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: NotificationPermissionBanner.deskGap),
+        child: AppBanner(message: message, icon: AppIcons.bell, actionLabel: action, onAction: onAction, primary: true, onClose: _hide),
+      );
+    }
     final c = context.colors;
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
@@ -130,12 +145,7 @@ class _NotificationPermissionBannerState
             AppIconButton(
               icon: AppIcons.close,
               semanticLabel: 'הסתרה',
-              onPressed: () {
-                ref
-                    .read(notificationOfferStoreProvider)
-                    .hideBanner(DateTime.now());
-                setState(() => _hidden = true);
-              },
+              onPressed: _hide,
             ),
           ],
         ),

@@ -38,6 +38,21 @@ void main() {
     );
   });
 
+  test('beside the name of its day a time does not say the day again', () {
+    expect(notificationTimeInDay(now.subtract(const Duration(minutes: 12)), now), 'לפני 12 דקות');
+    expect(notificationTimeInDay(DateTime(2026, 12, 11, 9, 5), now), '09:05');
+    expect(notificationTimeInDay(DateTime(2026, 12, 10, 18, 30), now), '18:30');
+    expect(notificationTimeInDay(DateTime(2026, 12, 7, 18, 30), now), '7.12 · 18:30');
+    expect(notificationTimeInDay(DateTime(2025, 12, 1, 8), now), '1.12.2025\n08:00');
+  });
+
+  test('the conversation behind a link', () {
+    expect(conversationOf('/conversations/c1'), 'c1');
+    expect(conversationOf('/chats/c1?from=x'), 'c1');
+    expect(conversationOf('/calendar'), isNull);
+    expect(conversationOf(null), isNull);
+  });
+
   test('rows fall into today, yesterday, the week and earlier', () {
     expect(dayGroupOf(DateTime(2026, 12, 11, 0, 1), now), DayGroup.today);
     expect(dayGroupOf(DateTime(2026, 12, 10, 23, 59), now), DayGroup.yesterday);

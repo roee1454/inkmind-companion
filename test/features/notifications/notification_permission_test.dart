@@ -172,7 +172,7 @@ void main() {
   });
 
   group('the banner on the notifications page', () {
-    Future<FakePermission> pumpBanner(WidgetTester tester, NotificationPermission status) async {
+    Future<FakePermission> pumpBanner(WidgetTester tester, NotificationPermission status, {bool desk = false}) async {
       final permission = FakePermission(status);
       await tester.pumpWidget(
         ProviderScope(
@@ -182,7 +182,13 @@ void main() {
           ],
           child: MaterialApp(
             theme: AppTheme.light,
-            home: const Directionality(textDirection: TextDirection.rtl, child: Scaffold(body: NotificationPermissionBanner())),
+            home: Directionality(
+              textDirection: TextDirection.rtl,
+              child: DeskScope(
+                desk: desk ? Desk.page : Desk.none,
+                child: const Scaffold(body: Align(alignment: Alignment.topCenter, child: NotificationPermissionBanner())),
+              ),
+            ),
           ),
         ),
       );
@@ -218,6 +224,28 @@ void main() {
         expect(find.byGlyph(AppIcons.bell), findsNothing);
       });
     }
+
+    testWidgets('on a computer it turns notifications on and leaves', (tester) async {
+      final permission = await pumpBanner(tester, NotificationPermission.undecided, desk: true);
+      await tester.tap(find.widgetWithText(AppButton, 'הפעלת התראות'));
+      await tester.pumpAndSettle();
+      expect(permission.requests, 1);
+      expect(find.byType(AppBanner), findsNothing);
+    });
+
+    testWidgets('on a computer it closes', (tester) async {
+      await pumpBanner(tester, NotificationPermission.blocked, desk: true);
+      expect(find.text('פתיחת ההגדרות'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('הסתרה'));
+      await tester.pumpAndSettle();
+      expect(find.byType(AppBanner), findsNothing);
+    });
+
+    testWidgets('on an iPad, which is as wide as a computer, it does not say iPhone', (tester) async {
+      await pumpBanner(tester, NotificationPermission.installFirst, desk: true);
+      expect(find.textContaining('הוסיפו את האפליקציה למסך הבית'), findsOneWidget);
+      expect(find.textContaining('אייפון'), findsNothing);
+    });
 
     testWidgets('can be closed and stays closed for a while', (tester) async {
       final store = NotificationOfferStore(null);
