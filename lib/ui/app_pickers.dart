@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_desk.dart';
+import 'app_glyph.dart';
+import 'app_icons.dart';
 import 'app_overlays.dart';
 import 'app_picker_popover.dart';
+import 'app_text_field.dart';
 import 'app_wheel.dart';
 import 'pressable.dart';
 
@@ -449,6 +452,100 @@ Future<(TimeOfDay, TimeOfDay)?> showAppTimeRangePicker(
   },
 ).then((r) => r == null ? null : (r.$1, r.$2));
 
+/// A field that holds a day. On a computer the month opens under it, and a press on a day chooses it and closes; on a phone
+/// it opens the sheet with the wheel.
+class AppDateField extends StatelessWidget {
+  const AppDateField({
+    super.key,
+    this.label,
+    this.hint = 'בחירת תאריך',
+    required this.value,
+    required this.text,
+    required this.onChanged,
+    this.title = 'בחירת תאריך',
+    this.firstYear,
+    this.lastYear,
+    this.opensAt,
+    this.enabled = true,
+    this.errorText,
+    this.leadingIcon = AppIcons.calendar,
+  });
+
+  final String? label;
+  final String hint;
+
+  /// Null while no day is chosen.
+  final DateTime? value;
+
+  /// How the chosen day reads in the field.
+  final String Function(DateTime day) text;
+  final ValueChanged<DateTime> onChanged;
+
+  /// Of the phone's sheet.
+  final String title;
+
+  /// The years on offer: from last year to three years ahead when null. The chosen day's own year is always among them.
+  final int? firstYear;
+  final int? lastYear;
+
+  /// The day the picker opens on instead of the chosen one, such as today for a day that has passed.
+  final DateTime? opensAt;
+  final bool enabled;
+  final String? errorText;
+
+  /// On a phone. A computer's field has the calendar at its end.
+  final AppGlyph? leadingIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = this.value;
+    final shown = value == null ? null : text(value);
+    final from = opensAt ?? value ?? DateTime.now();
+    final first = _least(firstYear ?? from.year - 1, from.year);
+    final last = _most(lastYear ?? from.year + 3, from.year);
+    if (!context.onDesk) {
+      return AppSelectField(
+        label: label,
+        hint: hint,
+        value: shown,
+        leadingIcon: leadingIcon,
+        enabled: enabled,
+        errorText: errorText,
+        onTap: () async {
+          final picked = await showAppDatePicker(context, initial: from, firstYear: first, lastYear: last, title: title);
+          if (picked != null) onChanged(DateUtils.dateOnly(picked));
+        },
+      );
+    }
+    return AppPopover(
+      panel: (context, close) => AppDateGrid(
+        value: value,
+        opensAt: from,
+        first: DateTime(first),
+        last: DateTime(last, 12, 31),
+        onChanged: (day) {
+          close();
+          onChanged(day);
+        },
+      ),
+      builder: (context, toggle, open) => AppSelectField(
+        label: label,
+        hint: hint,
+        value: shown,
+        endIcon: AppIcons.calendar,
+        open: open,
+        enabled: enabled,
+        errorText: errorText,
+        onTap: toggle,
+      ),
+    );
+  }
+
+  static int _least(int a, int b) => a < b ? a : b;
+  static int _most(int a, int b) => a > b ? a : b;
+}
+
+/// The day picker in a sheet or a dialog of its own, for a place that has no field. A field is an [AppDateField].
 Future<DateTime?> showAppDatePicker(
   BuildContext context, {
   required DateTime initial,

@@ -191,7 +191,7 @@ class _BookingState extends ConsumerState<ProjectBookingSheet> {
               ],
             )
           else
-            const AppSkeleton.block(height: 200),
+            desk ? const ChoiceRowsSkeleton(rows: 4) : const AppSkeleton.block(height: 200),
           if (_problem != null) ...[
             const SizedBox(height: Space.md),
             AppBanner(message: _problem!, tone: FeedbackTone.danger),
@@ -407,7 +407,7 @@ class _FollowUpState extends ConsumerState<SessionClosedFollowUp> {
               tone: FeedbackTone.warning,
             )
           else
-            const AppSkeleton.block(height: 200),
+            desk ? const ChoiceRowsSkeleton(rows: 4) : const AppSkeleton.block(height: 200),
           if (_problem != null) ...[
             const SizedBox(height: Space.md),
             AppBanner(message: _problem!, tone: FeedbackTone.danger),

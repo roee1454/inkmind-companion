@@ -56,6 +56,7 @@ class AppButton extends StatelessWidget {
 
     return Pressable(
       onTap: enabled ? onPressed : null,
+      borderRadius: desk ? height / 2 : Radii.md,
       semanticLabel: label,
       builder: (context, pressed) {
         // A filled button is soft where the ink moves: the dent under the finger shows the press, not a colour.

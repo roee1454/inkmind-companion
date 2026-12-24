@@ -1,10 +1,11 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_button.dart' show AppIconButton;
 import 'app_desk.dart';
-import 'app_glyph.dart';
 import 'app_icons.dart';
+import 'app_menu.dart' show floatingMenuStyle;
 import 'app_wheel.dart' show hebrewMonths;
 import 'pressable.dart';
 
@@ -27,19 +28,10 @@ class _AppPopoverState extends State<AppPopover> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return MenuAnchor(
       controller: _menu,
       alignmentOffset: const Offset(0, 6),
-      style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(c.bgSurface),
-        surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-        elevation: const WidgetStatePropertyAll(12),
-        shadowColor: WidgetStatePropertyAll(const Color(0xFF0A1F4D).withValues(alpha: 0.3)),
-        padding: const WidgetStatePropertyAll(EdgeInsets.all(14)),
-        alignment: AlignmentDirectional.bottomStart,
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: Radii.circular(18), side: BorderSide(color: c.borderHair))),
-      ),
+      style: floatingMenuStyle(context, padding: 14),
       menuChildren: [DeskScope.card(context, child: Builder(builder: (context) => widget.panel(context, _menu.close)))],
       builder: (context, controller, _) => widget.builder(context, _toggle, controller.isOpen),
     );
@@ -48,7 +40,7 @@ class _AppPopoverState extends State<AppPopover> {
 
 /// One day of the grid.
 class _Cell extends StatelessWidget {
-  const _Cell({required this.label, required this.semanticLabel, required this.onTap, this.selected = false, this.ringed = false});
+  const _Cell({required this.label, required this.semanticLabel, required this.onTap, this.selected = false, this.ringed = false, this.marked = false});
 
   static const double extent = 36;
 
@@ -59,6 +51,9 @@ class _Cell extends StatelessWidget {
 
   /// Today, in a month.
   final bool ringed;
+
+  /// Where the arrow keys stand.
+  final bool marked;
 
   @override
   Widget build(BuildContext context) {
@@ -80,7 +75,11 @@ class _Cell extends StatelessWidget {
                 ? c.bgSubtle
                 : null,
             borderRadius: Radii.circular(Radii.md),
-            border: ringed && !selected ? Border.all(color: c.borderStrong) : null,
+            border: marked
+                ? Border.all(color: c.borderFocus, width: Strokes.thick)
+                : ringed && !selected
+                ? Border.all(color: c.borderStrong)
+                : null,
           ),
           child: Text(
             label,
@@ -98,16 +97,21 @@ class _Cell extends StatelessWidget {
   }
 }
 
-/// One month as a calendar page: a press picks the day. The computer's way to pick a date.
+/// One month as a calendar page: a press picks the day. The computer's way to pick a date. With the keyboard the arrows
+/// walk over the days, Page Up and Page Down over the months, and Enter picks.
 class AppDateGrid extends StatefulWidget {
-  const AppDateGrid({super.key, required this.value, required this.onChanged, this.first, this.last});
+  const AppDateGrid({super.key, required this.value, required this.onChanged, this.first, this.last, this.opensAt});
 
-  final DateTime value;
+  /// Null while no day is chosen.
+  final DateTime? value;
   final ValueChanged<DateTime> onChanged;
 
   /// The days that can be picked; null for no limit on that side.
   final DateTime? first;
   final DateTime? last;
+
+  /// A day of the month it opens on; the chosen one, or today, when null.
+  final DateTime? opensAt;
 
   static const double width = 292;
 
@@ -116,12 +120,53 @@ class AppDateGrid extends StatefulWidget {
 }
 
 class _AppDateGridState extends State<AppDateGrid> {
-  late DateTime _month = DateTime(widget.value.year, widget.value.month);
+  late DateTime _month = _monthOf(widget.opensAt ?? widget.value ?? DateTime.now());
+
+  static DateTime _monthOf(DateTime day) => DateTime(day.year, day.month);
 
   @override
   void didUpdateWidget(AppDateGrid old) {
     super.didUpdateWidget(old);
-    if (!DateUtils.isSameDay(old.value, widget.value)) _month = DateTime(widget.value.year, widget.value.month);
+    final value = widget.value;
+    if (value != null && !DateUtils.isSameDay(old.value, value)) _month = _monthOf(value);
+  }
+
+  /// [day] in [month], or that month's last day when it is shorter.
+  static DateTime _sameDayIn(DateTime month, int day) {
+    final last = DateUtils.getDaysInMonth(month.year, month.month);
+    return DateTime(month.year, month.month, day < last ? day : last);
+  }
+
+  /// The day the arrow keys stand on, once one was pressed.
+  DateTime? _mark;
+
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    // From the marked day or the chosen one, unless the month on show was turned away from it.
+    final at = [_mark, widget.value].nonNulls.where((d) => _monthOf(d) == _month).firstOrNull ?? _month;
+    if (event.logicalKey == LogicalKeyboardKey.enter || event.logicalKey == LogicalKeyboardKey.space) {
+      if (_mark == null || at != _mark || !_may(at)) return KeyEventResult.ignored;
+      widget.onChanged(at);
+      return KeyEventResult.handled;
+    }
+    final next = Directionality.of(context) == TextDirection.rtl ? -1 : 1;
+    final to = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowRight => DateTime(at.year, at.month, at.day + next),
+      LogicalKeyboardKey.arrowLeft => DateTime(at.year, at.month, at.day - next),
+      LogicalKeyboardKey.arrowDown => DateTime(at.year, at.month, at.day + 7),
+      LogicalKeyboardKey.arrowUp => DateTime(at.year, at.month, at.day - 7),
+      LogicalKeyboardKey.pageDown => _sameDayIn(DateTime(at.year, at.month + 1), at.day),
+      LogicalKeyboardKey.pageUp => _sameDayIn(DateTime(at.year, at.month - 1), at.day),
+      _ => null,
+    };
+    if (to == null) return KeyEventResult.ignored;
+    if (_may(to)) {
+      setState(() {
+        _mark = to;
+        _month = _monthOf(to);
+      });
+    }
+    return KeyEventResult.handled;
   }
 
   bool _may(DateTime day) =>
@@ -144,6 +189,7 @@ class _AppDateGridState extends State<AppDateGrid> {
         semanticLabel: '$n ב${hebrewMonths[day.month - 1]}',
         selected: DateUtils.isSameDay(day, widget.value),
         ringed: DateUtils.isSameDay(day, today),
+        marked: DateUtils.isSameDay(day, _mark),
         onTap: _may(day) ? () => widget.onChanged(day) : null,
       );
     }
@@ -172,64 +218,20 @@ class _AppDateGridState extends State<AppDateGrid> {
             ],
           ),
           const SizedBox(height: Space.xs),
-          for (var row = 0; row < lead + days; row += 7) Row(children: [for (var i = row; i < row + 7; i++) Expanded(child: cell(i))]),
+          Focus(
+            autofocus: true,
+            onKeyEvent: _key,
+            // One stop of the Tab key, not thirty-one.
+            child: ExcludeFocus(
+              child: Column(
+                children: [
+                  for (var row = 0; row < lead + days; row += 7) Row(children: [for (var i = row; i < row + 7; i++) Expanded(child: cell(i))]),
+                ],
+              ),
+            ),
+          ),
         ],
       ),
     );
   }
-}
-
-/// A field of the computer's forms that opens a picker under itself: its value and what kind of picker it is.
-class AppPopoverField extends StatelessWidget {
-  const AppPopoverField({super.key, required this.text, required this.semanticLabel, required this.panel, this.width, this.enabled = true, this.icon, this.error = false});
-
-  final String text;
-  final String semanticLabel;
-  final Widget Function(BuildContext context, VoidCallback close) panel;
-
-  /// Null fills its place.
-  final double? width;
-  final bool enabled;
-
-  /// At the end; a chevron when null.
-  final AppGlyph? icon;
-  final bool error;
-
-  @override
-  Widget build(BuildContext context) => AppPopover(
-    panel: panel,
-    builder: (context, toggle, open) {
-      final c = context.colors;
-      return Pressable(
-        onTap: enabled ? toggle : null,
-        borderRadius: Radii.inner,
-        semanticLabel: semanticLabel,
-        builder: (_, _) => Container(
-          width: width,
-          height: 44,
-          padding: const EdgeInsets.symmetric(horizontal: Space.md),
-          decoration: BoxDecoration(
-            color: enabled ? c.bgSurface : c.bgSubtle,
-            borderRadius: Radii.circular(Radii.inner),
-            border: Border.all(
-              color: error
-                  ? c.borderDanger
-                  : open
-                  ? c.borderFocus
-                  : c.borderDefault,
-              width: open || error ? Strokes.thick : Strokes.thin,
-            ),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodyMedium.copyWith(color: enabled ? c.textPrimary : c.textDisabled)),
-              ),
-              AppGlyphIcon(icon ?? AppIcons.chevronDown, size: 18, color: enabled ? c.iconSecondary : c.iconDisabled),
-            ],
-          ),
-        ),
-      );
-    },
-  );
 }

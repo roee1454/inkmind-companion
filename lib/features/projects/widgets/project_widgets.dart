@@ -568,7 +568,7 @@ class OptionTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    if (context.onDesk) return DeskChoiceRow(title: title, subtitle: subtitle, selected: selected, onTap: onTap);
+    if (context.onDesk) return AppPickRow(title: title, detail: subtitle, selected: selected, divider: false, onTap: onTap);
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.sm),
       child: Pressable(
@@ -597,57 +597,6 @@ class OptionTile extends StatelessWidget {
                 ),
               ),
               if (selected) AppGlyphIcon(AppIcons.check, color: c.textBrand),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// One of several answers in a computer's dialog: a radio, the words, and a tint under the chosen one instead of a frame.
-class DeskChoiceRow extends StatelessWidget {
-  const DeskChoiceRow({super.key, required this.title, required this.selected, required this.onTap, this.subtitle, this.trailing});
-  final String title;
-  final String? subtitle;
-
-  /// A badge at the end of the row.
-  final Widget? trailing;
-  final bool selected;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Semantics(
-      inMutuallyExclusiveGroup: true,
-      checked: selected,
-      child: Pressable(
-        onTap: onTap,
-        borderRadius: Radii.inner,
-        motion: PressMotion.none,
-        semanticLabel: subtitle == null ? title : '$title, $subtitle',
-        builder: (_, pressed) => Container(
-          constraints: const BoxConstraints(minHeight: 50),
-          padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 6),
-          decoration: BoxDecoration(
-            color: selected ? c.bgAccentSubtle : pressed ? c.bgSubtle : Colors.transparent,
-            borderRadius: Radii.circular(Radii.inner),
-          ),
-          child: Row(
-            children: [
-              AppRadio(selected: selected),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                    if (subtitle != null) Text(subtitle!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-                  ],
-                ),
-              ),
-              if (trailing != null) ...[const SizedBox(width: Space.md), trailing!],
             ],
           ),
         ),

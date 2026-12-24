@@ -10,7 +10,6 @@ import '../../calendar/modals/calendar_sheets.dart'
     show ConflictNotice, SlotPicker;
 import '../logic/booking_logic.dart';
 import '../state/booking_state.dart';
-import 'project_widgets.dart' show DeskChoiceRow;
 
 /// "What to do next" at the top of a project that has nothing planned: accent for the first session, amber when a
 /// project in progress has gone quiet. Tapping it opens the booking sheet.
@@ -167,19 +166,14 @@ class _ChooserState extends ConsumerState<SessionSlotChooser> {
 
   /// The day and the hour of "another time".
   List<Widget> _otherTime(BuildContext context, DateTime day) => [
-    AppSelectField(
+    AppDateField(
       label: 'תאריך',
-      value: longDate(day),
-      leadingIcon: AppIcons.calendar,
-      onTap: () async {
-        final d = await showAppDatePicker(context, initial: day);
-        if (d != null && mounted) {
-          _update(() {
-            _day = dateOnly(d);
-            _minutes = null;
-          });
-        }
-      },
+      value: day,
+      text: longDate,
+      onChanged: (d) => _update(() {
+        _day = d;
+        _minutes = null;
+      }),
     ),
     const SizedBox(height: Space.lg),
     SlotPicker(
@@ -223,9 +217,10 @@ class _ChooserState extends ConsumerState<SessionSlotChooser> {
           ],
         if (desk) ...[
           if (s.isEmpty) const SizedBox(height: Space.sm),
-          DeskChoiceRow(
+          AppPickRow(
             title: 'מועד אחר',
-            subtitle: 'בחירת יום ושעה',
+            detail: 'בחירת יום ושעה',
+            divider: false,
             selected: _other,
             onTap: () => _update(() => _other = true),
           ),
@@ -310,9 +305,10 @@ class SlotRadioRow extends StatelessWidget {
       dot: false,
     );
     if (context.onDesk) {
-      return DeskChoiceRow(
+      return AppPickRow(
         title: slot.text,
-        subtitle: length,
+        detail: length,
+        divider: false,
         trailing: nearest ? closest : null,
         selected: selected,
         onTap: onTap,

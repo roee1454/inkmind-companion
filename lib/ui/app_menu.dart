@@ -133,29 +133,32 @@ class _AppMenuButtonState extends State<AppMenuButton> {
   Widget build(BuildContext context) => MenuAnchor(
     controller: _controller,
     alignmentOffset: const Offset(0, _gap),
-    style: _menuStyle(context),
-    menuChildren: _menuItems(context.colors, widget.entries, _controller),
-    builder: (context, controller, _) => widget.builder(context, _toggle),
+    style: floatingMenuStyle(context),
+    menuChildren: _menuItems(context, widget.entries, _controller),
+    // The tip that names the trigger would lie over the menu it opened.
+    builder: (context, controller, _) => TooltipVisibility(visible: !controller.isOpen || !context.onDesk, child: Builder(builder: (context) => widget.builder(context, _toggle))),
   );
 }
 
-/// The look of every menu: a white panel with a soft shadow and a hairline border, under its trigger or at the pointer.
-MenuStyle _menuStyle(BuildContext context) {
+/// The look of every menu, and of the card a field opens ([AppPopover]): a white panel with a soft shadow and a hairline
+/// border, under its trigger or at the pointer.
+MenuStyle floatingMenuStyle(BuildContext context, {double padding = Space.sm}) {
   final c = context.colors;
+  final desk = context.onDesk;
   return MenuStyle(
     backgroundColor: WidgetStatePropertyAll(c.bgSurface),
     surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-    elevation: const WidgetStatePropertyAll(8),
+    elevation: WidgetStatePropertyAll(desk ? 16 : 8),
     shadowColor: WidgetStatePropertyAll(
-      const Color(0xFF0A1F4D).withValues(alpha: 0.18),
+      const Color(0xFF0A1F4D).withValues(alpha: desk ? 0.4 : 0.18),
     ),
-    padding: const WidgetStatePropertyAll(EdgeInsets.all(Space.sm)),
+    padding: WidgetStatePropertyAll(EdgeInsets.all(padding)),
     // Under the trigger, hanging from its start edge (not beside it).
     alignment: AlignmentDirectional.bottomStart,
     shape: WidgetStatePropertyAll(
       RoundedRectangleBorder(
-        borderRadius: Radii.circular(context.onDesk ? 18 : Radii.md),
-        side: BorderSide(color: context.onDesk ? c.borderHair : c.borderDefault),
+        borderRadius: Radii.circular(desk ? 18 : Radii.md),
+        side: BorderSide(color: desk ? c.borderHair : c.borderDefault),
       ),
     ),
   );
@@ -165,12 +168,14 @@ MenuStyle _menuStyle(BuildContext context) {
 const double _menuMinItemWidth = 208;
 
 /// One row per entry, a divider before the destructive ones; a tap closes the menu and runs the entry.
-List<Widget> _menuItems(AppColors c, List<AppMenuEntry> entries, MenuController controller) => [
+List<Widget> _menuItems(BuildContext context, List<AppMenuEntry> entries, MenuController controller) => [
+    // The keys go to the open menu: Escape closes it and the arrows walk in it, also when a mouse opened it.
+    if (context.onDesk) const Focus(autofocus: true, includeSemantics: false, child: SizedBox(width: _menuMinItemWidth)),
     for (var i = 0; i < entries.length; i++) ...[
       if (entries[i].danger && i > 0)
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: Space.xs),
-          child: Container(height: 1, color: c.borderDefault),
+          padding: EdgeInsets.symmetric(vertical: context.onDesk ? 6 : Space.xs, horizontal: context.onDesk ? Space.md : 0),
+          child: Container(height: 1, color: context.onDesk ? context.colors.borderHair : context.colors.borderDefault),
         ),
       // The panel is as wide as its widest entry; this is the least width it gets. (`MenuStyle.minimumSize` does not size the
       // panel itself, it leaves a gap on one side that throws off its alignment with the trigger.)
@@ -216,8 +221,8 @@ class _AppContextMenuState extends State<AppContextMenu> {
       onExit: (_) => _browserMenu(true),
       child: MenuAnchor(
         controller: _controller,
-        style: _menuStyle(context),
-        menuChildren: _menuItems(context.colors, widget.entries, _controller),
+        style: floatingMenuStyle(context),
+        menuChildren: _menuItems(context, widget.entries, _controller),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onSecondaryTapUp: (d) => _controller.open(position: d.localPosition),
@@ -249,6 +254,7 @@ Future<void> showAppActionSheet(
     title: title,
     subtitle: subtitle,
     dialogWidth: kSmallDialogWidth,
+    rows: true,
     body: Builder(
       builder: (sheetContext) {
         final c = sheetContext.colors;

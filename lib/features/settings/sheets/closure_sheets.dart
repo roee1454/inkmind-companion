@@ -42,19 +42,6 @@ class _ClosureSheetState extends ConsumerState<ClosureSheet> {
     super.dispose();
   }
 
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final picked = await showAppDatePicker(
-      context,
-      initial: _date ?? now,
-      firstYear: now.year,
-      lastYear: now.year + 5,
-      title: 'תאריך הסגירה',
-    );
-    if (picked != null)
-      setState(() => _date = DateTime(picked.year, picked.month, picked.day));
-  }
-
   Future<void> _save() async {
     final date = _date;
     if (date == null)
@@ -95,7 +82,7 @@ class _ClosureSheetState extends ConsumerState<ClosureSheet> {
       context,
       title: 'מחיקת יום סגירה',
       body:
-          'הסטודיו ייפתח שוב לתורים ב${c.isRecurring ? '-${dayMonth(c.day)} בכל שנה' : '־${closureDateLabel(c.day)}'}.',
+          'הסטודיו ייפתח שוב לתורים ב${c.isRecurring ? '־${dayMonth(c.day)} בכל שנה' : closureDateLabel(c.day)}.',
       confirmLabel: 'מחיקה',
       cancelLabel: 'ביטול',
       destructive: true,
@@ -127,14 +114,16 @@ class _ClosureSheetState extends ConsumerState<ClosureSheet> {
               message: _submit.error!.message,
               tone: FeedbackTone.danger,
             ),
-          AppSelectField(
+          AppDateField(
             label: 'תאריך',
-            hint: 'בחירת תאריך',
-            value: _date == null ? null : closureDateLabel(_date!),
-            leadingIcon: AppIcons.calendar,
+            value: _date,
+            text: closureDateLabel,
+            title: 'תאריך הסגירה',
+            firstYear: DateTime.now().year,
+            lastYear: DateTime.now().year + 5,
             enabled: !busy,
             errorText: _submit.fieldErrors['date'],
-            onTap: _pickDate,
+            onChanged: (d) => setState(() => _date = d),
           ),
           AppTextField(
             label: 'סיבה (אפשר להשאיר ריק)',
@@ -158,7 +147,7 @@ class _ClosureSheetState extends ConsumerState<ClosureSheet> {
               message: 'יום הסגירה הזה חוזר מדי שנה. אפשר לשנות את התאריך והסיבה; כדי לבטל את החזרה, מחקו אותו והוסיפו מחדש.',
               tone: FeedbackTone.neutral,
             ),
-          if (_editing)
+          if (_editing && !context.onDesk)
             AppButton(
               label: 'מחיקת יום הסגירה',
               style: AppButtonStyle.danger,
@@ -174,6 +163,8 @@ class _ClosureSheetState extends ConsumerState<ClosureSheet> {
         onPrimary: busy ? null : _save,
         secondaryLabel: 'ביטול',
         onSecondary: busy ? null : () => Navigator.of(context).pop(),
+        loading: busy && context.onDesk,
+        end: _editing ? AppButton(label: 'מחיקת יום הסגירה', style: AppButtonStyle.dangerSubtle, onPressed: busy ? null : _delete) : null,
       ),
     );
   }
@@ -339,7 +330,8 @@ class _HolidayClosureSheetState extends ConsumerState<HolidayClosureSheet> {
         children: [
           KeyValueRow(label: 'הפעם הבאה', value: closureDateLabel(h.next)),
           if (h.days > 1) KeyValueRow(label: 'ימים ברצף', value: '${h.days}'),
-          AppButton(
+          if (!context.onDesk)
+            AppButton(
             label: 'הפסקת הסגירה בחג',
             style: AppButtonStyle.danger,
             size: AppButtonSize.small,
@@ -349,10 +341,15 @@ class _HolidayClosureSheetState extends ConsumerState<HolidayClosureSheet> {
           ),
         ],
       ),
-      footer: SheetActions(
-        primaryLabel: 'סגירה',
-        onPrimary: () => Navigator.of(context).pop(),
-      ),
+      footer: context.onDesk
+          ? Row(
+              children: [
+                AppButton(label: 'הפסקת הסגירה בחג', style: AppButtonStyle.dangerSubtle, loading: _busy, onPressed: _open),
+                const SizedBox(width: Space.sm),
+                AppButton(label: 'סגירה', style: AppButtonStyle.tertiary, onPressed: () => Navigator.of(context).pop()),
+              ],
+            )
+          : SheetActions(primaryLabel: 'סגירה', onPrimary: () => Navigator.of(context).pop()),
     );
   }
 }

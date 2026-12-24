@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import 'app_desk.dart';
 import 'app_glyph.dart';
 import 'app_icons.dart';
+import 'app_list.dart' show HoverLit;
 import 'pressable.dart';
 
 /// Words that open something else in the app (a customer, a project, a conversation, a day in the calendar).
@@ -32,7 +33,6 @@ class AppLinkText extends StatefulWidget {
 }
 
 class _AppLinkTextState extends State<AppLinkText> {
-  bool _hovered = false;
   bool _focused = false;
 
   @override
@@ -43,8 +43,8 @@ class _AppLinkTextState extends State<AppLinkText> {
     if (onTap == null) {
       return Text(widget.text, maxLines: widget.maxLines, overflow: TextOverflow.ellipsis, style: base.copyWith(color: c.textPrimary));
     }
-    final lit = _hovered || _focused;
-    final words = Text(
+    final icon = widget.icon;
+    Widget words(bool lit) => Text(
       widget.text,
       maxLines: widget.maxLines,
       overflow: TextOverflow.ellipsis,
@@ -54,7 +54,6 @@ class _AppLinkTextState extends State<AppLinkText> {
         decorationColor: c.textLink,
       ),
     );
-    final icon = widget.icon;
     return Semantics(
       link: true,
       label: widget.semanticLabel ?? widget.text,
@@ -64,26 +63,23 @@ class _AppLinkTextState extends State<AppLinkText> {
         mouseCursor: SystemMouseCursors.click,
         onShowFocusHighlight: (v) => setState(() => _focused = v),
         actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
-            onTap();
-            return null;
-          }),
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap()),
+          // What Enter sends in a browser.
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) => onTap()),
         },
         // The line follows the mouse itself: the detector's own hover report stops after a touch on a touch screen.
-        child: MouseRegion(
-          onEnter: (_) => setState(() => _hovered = true),
-          onExit: (_) => setState(() => _hovered = false),
-          child: GestureDetector(
+        child: HoverLit(
+          builder: (_, over) => GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
             child: icon == null
-                ? words
+                ? words(over || _focused)
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       AppGlyphIcon(icon, size: 16, color: c.iconSecondary),
                       const SizedBox(width: 6),
-                      Flexible(child: words),
+                      Flexible(child: words(over || _focused)),
                     ],
                   ),
           ),
@@ -170,27 +166,19 @@ class AppLinkRow extends StatelessWidget {
   }
 }
 
-class _DeskLinkRow extends StatefulWidget {
+class _DeskLinkRow extends StatelessWidget {
   const _DeskLinkRow(this.row);
   final AppLinkRow row;
 
   @override
-  State<_DeskLinkRow> createState() => _DeskLinkRowState();
-}
-
-class _DeskLinkRowState extends State<_DeskLinkRow> {
-  bool _over = false;
-
-  @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final r = widget.row;
+    final r = row;
     final enabled = r.onTap != null;
     Text small(String s) => Text(s, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary));
-    return MouseRegion(
-      onEnter: (_) => setState(() => _over = true),
-      onExit: (_) => setState(() => _over = false),
-      child: Pressable(
+    return HoverLit(
+      enabled: enabled,
+      builder: (context, lit) => Pressable(
         onTap: r.onTap,
         borderRadius: Radii.sm,
         motion: PressMotion.none,
@@ -223,7 +211,7 @@ class _DeskLinkRowState extends State<_DeskLinkRow> {
                         r.value,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.labelMedium.copyWith(color: enabled && _over ? c.textLink : c.textPrimary),
+                        style: AppText.labelMedium.copyWith(color: lit ? c.textLink : c.textPrimary),
                       ),
                       if (r.detail != null) small(r.detail!),
                     ],

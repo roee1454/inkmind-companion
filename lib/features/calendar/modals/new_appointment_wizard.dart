@@ -216,19 +216,14 @@ class _NewState extends ConsumerState<NewAppointmentSheet> {
                 },
         ),
         const SizedBox(height: Space.md),
-        AppSelectField(
+        AppDateField(
           label: 'תאריך',
-          value: longDate(_day),
-          leadingIcon: AppIcons.calendar,
-          onTap: () async {
-            final d = await showAppDatePicker(context, initial: _day);
-            if (d != null && mounted) {
-              setState(() {
-                _day = dateOnly(d);
-                _minutes = null;
-              });
-            }
-          },
+          value: _day,
+          text: longDate,
+          onChanged: (d) => setState(() {
+            _day = d;
+            _minutes = null;
+          }),
         ),
         const SizedBox(height: Space.lg),
         const CalFieldLabel('משך'),

@@ -58,7 +58,7 @@ class _MoveToArtistState extends ConsumerState<MoveToArtistSheet> {
   Widget build(BuildContext context) {
     final found = ref.watch(anyAppointmentProvider(widget.id));
     final a = found.value;
-    if (a == null) return CalSheetFrame(title: 'העברה למקעקע אחר', body: found.isLoading ? const AppSkeleton.block(height: 160) : const Text('התור לא נמצא.'));
+    if (a == null) return CalSheetFrame(title: 'העברה למקעקע אחר', body: found.isLoading ? context.onDesk ? const CalSheetSkeleton() : const AppSkeleton.block(height: 160) : const Text('התור לא נמצא.'));
     final data = ref.watch(calendarDataProvider).value;
     final others = [for (final s in data?.staff ?? const <CalStaff>[]) if (s.id != a.staffId) s];
     if (!_seeded && data != null) {
@@ -158,19 +158,14 @@ class _MoveToArtistState extends ConsumerState<MoveToArtistSheet> {
           ),
           if (_newTime) ...[
             const SizedBox(height: Space.lg),
-            AppSelectField(
+            AppDateField(
               label: 'תאריך',
-              value: longDate(day),
-              leadingIcon: AppIcons.calendar,
-              onTap: () async {
-                final d = await showAppDatePicker(context, initial: day);
-                if (d != null && mounted) {
-                  setState(() {
-                    _day = dateOnly(d);
-                    _refused = null;
-                  });
-                }
-              },
+              value: day,
+              text: longDate,
+              onChanged: (d) => setState(() {
+                _day = d;
+                _refused = null;
+              }),
             ),
             const SizedBox(height: Space.lg),
             CalFieldLabel('שעות פנויות אצל ${artist.firstName}'),

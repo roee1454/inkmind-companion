@@ -40,7 +40,14 @@ class _Missing extends StatelessWidget {
   final bool loading;
 
   @override
-  Widget build(BuildContext context) => CalSheetFrame(title: title, body: loading ? const AppSkeleton.block(height: 160) : const Text('התור לא נמצא.'));
+  Widget build(BuildContext context) => CalSheetFrame(
+    title: title,
+    body: !context.onDesk
+        ? (loading ? const AppSkeleton.block(height: 160) : const Text('התור לא נמצא.'))
+        : loading
+        ? const CalSheetSkeleton()
+        : const Center(child: AppEmptyState(small: true, icon: AppIcons.calendar, title: 'התור לא נמצא', description: '')),
+  );
 }
 
 // ───────────── Details ─────────────
@@ -799,15 +806,7 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
           ]),
           const SizedBox(height: Space.lg),
         ],
-        AppSelectField(
-          label: 'תאריך',
-          value: longDate(day),
-          leadingIcon: AppIcons.calendar,
-          onTap: () async {
-            final d = await showAppDatePicker(context, initial: day);
-            if (d != null && mounted) setState(() => _day = dateOnly(d));
-          },
-        ),
+        AppDateField(label: 'תאריך', value: day, text: longDate, onChanged: (d) => setState(() => _day = d)),
         const SizedBox(height: Space.lg),
         CalFieldLabel('שעות פנויות אצל ${a.artist}'),
         SlotPicker(day: day, staffId: staffId, minutes: a.minutes, ignoreId: a.id, selected: _minutes, onChanged: (m) => setState(() => _minutes = m)),
@@ -840,16 +839,18 @@ class _CalCustomerPickerState extends ConsumerState<CalCustomerPicker> {
   Widget build(BuildContext context) {
     final list = ref.watch(calendarCustomersProvider(_q));
     final c = context.colors;
+    final desk = context.onDesk;
     return CalSheetFrame(
       title: 'בחירת לקוח',
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        AppSearchField(hint: 'חיפוש לפי שם או טלפון', onChanged: (v) => setState(() => _q = v)),
+        AppSearchField(autofocus: context.onDesk, hint: 'חיפוש לפי שם או טלפון', onChanged: (v) => setState(() => _q = v)),
         const SizedBox(height: Space.md),
-        list.when(
-          loading: () => const Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: AppSpinner())),
-          error: (e, _) => Text(_error(e), style: AppText.bodySmall.copyWith(color: c.textDanger)),
+        FlushRows(
+          child: list.when(
+          loading: () => desk ? const Column(children: [ListRowSkeleton(), ListRowSkeleton(), ListRowSkeleton(), ListRowSkeleton(), ListRowSkeleton()]) : const Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: AppSpinner())),
+          error: (e, _) => desk ? AppBanner(message: _error(e), tone: FeedbackTone.danger) : Text(_error(e), style: AppText.bodySmall.copyWith(color: c.textDanger)),
           data: (items) => items.isEmpty
-              ? Padding(padding: const EdgeInsets.all(Space.lg), child: Text('לא נמצאו לקוחות.', textAlign: TextAlign.center, style: AppText.bodyMedium.copyWith(color: c.textSecondary)))
+              ? desk ? const Center(child: AppEmptyState(small: true, icon: AppIcons.search, title: 'לא נמצאו לקוחות', description: '')) : Padding(padding: const EdgeInsets.all(Space.lg), child: Text('לא נמצאו לקוחות.', textAlign: TextAlign.center, style: AppText.bodyMedium.copyWith(color: c.textSecondary)))
               : Column(children: [
                   for (final cu in items)
                     AppListRow(
@@ -859,6 +860,7 @@ class _CalCustomerPickerState extends ConsumerState<CalCustomerPicker> {
                       onTap: () => Navigator.pop(context, cu),
                     ),
                 ]),
+        ),
         ),
       ]),
     );
@@ -992,15 +994,7 @@ class _BlockState extends ConsumerState<TimeBlockSheet> {
                 },
         ),
         const SizedBox(height: Space.md),
-        AppSelectField(
-          label: 'תאריך',
-          value: longDate(_day),
-          leadingIcon: AppIcons.calendar,
-          onTap: () async {
-            final d = await showAppDatePicker(context, initial: _day);
-            if (d != null && mounted) setState(() => _day = dateOnly(d));
-          },
-        ),
+        AppDateField(label: 'תאריך', value: _day, text: longDate, onChanged: (d) => setState(() => _day = d)),
         const SizedBox(height: Space.md),
         Row(children: [
           Expanded(child: Text('שעות', style: AppText.labelMedium.copyWith(color: c.textSecondary))),

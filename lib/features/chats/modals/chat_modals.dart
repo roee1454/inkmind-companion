@@ -545,6 +545,7 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
             const SizedBox(height: Space.lg),
             if (_tab == 0) ...[
               AppSearchField(
+                autofocus: context.onDesk,
                 hint: 'חיפוש לפי שם או טלפון…',
                 controller: _search,
                 onChanged: (v) => setState(() {}),

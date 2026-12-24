@@ -6,6 +6,7 @@ import 'app_button.dart';
 import 'app_controls.dart';
 import 'app_desk.dart';
 import 'app_icons.dart';
+import 'dialog_enter.dart';
 import 'motion/elastic_sheet.dart';
 import 'motion/ink_dialog.dart';
 import 'pressable.dart';
@@ -60,6 +61,7 @@ class SheetActions extends StatelessWidget {
     this.stacked = true,
     this.destructive = false,
     this.loading = false,
+    this.end,
   });
 
   final String primaryLabel;
@@ -71,6 +73,10 @@ class SheetActions extends StatelessWidget {
 
   /// The main action is running: its button shows it and neither button takes a press.
   final bool loading;
+
+  /// Apart from the two, at the far end of a computer's dialog: the action that deletes what the dialog is about. Not shown
+  /// on a phone.
+  final Widget? end;
 
   @override
   Widget build(BuildContext context) {
@@ -92,7 +98,24 @@ class SheetActions extends StatelessWidget {
             style: AppButtonStyle.tertiary,
             expand: !desk,
           );
-    if (desk) return Row(children: [Flexible(child: primary), if (secondary != null) ...[const SizedBox(width: Space.sm), Flexible(child: secondary)]]);
+    if (desk) {
+      return Row(
+        children: [
+          Expanded(
+            // Two long names that do not fit side by side stand one under the other instead of being cut.
+            child: Wrap(
+              spacing: Space.sm,
+              runSpacing: Space.xs,
+              children: [
+                DialogEnterTarget(onEnter: destructive || loading ? null : onPrimary, child: primary),
+                ?secondary,
+              ],
+            ),
+          ),
+          if (end != null) ...[const SizedBox(width: Space.lg), end!],
+        ],
+      );
+    }
     if (secondary == null) return primary;
     if (stacked) {
       return Column(
@@ -198,7 +221,7 @@ Future<T?> showAdaptiveSheet<T>({
 /// The layout of a sheet, and of the dialog it is on a computer: a title, a body that scrolls, and a footer that stays. For
 /// a sheet that keeps its own state (a form whose footer hangs on it); [showAppSheet] makes one from its parts.
 class AppSheetFrame extends StatelessWidget {
-  const AppSheetFrame({super.key, this.title, this.subtitle, this.header, required this.body, this.footer, this.onClose, this.fixedHeight = false, this.scrollKey});
+  const AppSheetFrame({super.key, this.title, this.subtitle, this.header, required this.body, this.footer, this.onClose, this.fixedHeight = false, this.scrollKey, this.rows = false});
 
   /// Null for a sheet that needs no header.
   final String? title;
@@ -216,6 +239,10 @@ class AppSheetFrame extends StatelessWidget {
 
   /// Changes when the body is a different page, so the scroll position starts from the top.
   final Key? scrollKey;
+
+  /// The body is a list of rows with frames of their own: in a computer's dialog the frames reach a little past the line of
+  /// the title, so that what is in them stands on it.
+  final bool rows;
 
   @override
   Widget build(BuildContext context) {
@@ -242,7 +269,7 @@ class AppSheetFrame extends StatelessWidget {
               child: SingleChildScrollView(
                 key: scrollKey,
                 padding: desk
-                    ? EdgeInsets.fromLTRB(Space.xl, top == null ? Space.xl : Space.xs, Space.xl, Space.xl)
+                    ? EdgeInsets.fromLTRB(Space.xl - (rows ? Space.sm : 0), top == null ? Space.xl : Space.xs, Space.xl - (rows ? Space.sm : 0), 20)
                     : EdgeInsets.fromLTRB(Space.lg, top == null ? Space.xs : Space.lg, Space.lg, Space.lg),
                 child: body,
               ),
@@ -271,6 +298,7 @@ Future<T?> showAppSheet<T>(
   required Widget body,
   Widget? footer,
   double dialogWidth = 560,
+  bool rows = false,
 }) {
   return showAdaptiveSheet<T>(
     context: context,
@@ -279,7 +307,7 @@ Future<T?> showAppSheet<T>(
     isScrollControlled: true,
     useSafeArea: true,
     constraints: sheetConstraints(context),
-    builder: (_) => AppSheetFrame(title: title, subtitle: subtitle, footer: footer, body: body),
+    builder: (_) => AppSheetFrame(title: title, subtitle: subtitle, footer: footer, rows: rows, body: body),
   );
 }
 
@@ -335,34 +363,40 @@ class AppDialogContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final desk = context.onDesk;
+    final actions = SheetActions(
+      primaryLabel: confirmLabel,
+      onPrimary: onConfirm,
+      secondaryLabel: cancelLabel,
+      onSecondary: onCancel,
+      stacked: false,
+      destructive: destructive,
+    );
+    if (context.onDesk) {
+      return AppSheetFrame(
+        title: title,
+        subtitle: subtitle,
+        onClose: onCancel,
+        body: SizedBox(width: double.infinity, child: Text(body, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
+        footer: actions,
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(Space.xl, desk ? 20 : Space.xl, Space.xl, desk ? Space.md : Space.lg),
-          child: SheetHeader(title: title, subtitle: subtitle, onClose: desk ? onCancel : null),
+          padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.lg),
+          child: SheetHeader(title: title, subtitle: subtitle),
         ),
-        if (!desk) Container(height: 1, color: c.borderDefault),
+        Container(height: 1, color: c.borderDefault),
         Flexible(
           child: SingleChildScrollView(
-            padding: desk ? const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xl) : const EdgeInsets.all(Space.xl),
+            padding: const EdgeInsets.all(Space.xl),
             child: Text(body, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
           ),
         ),
-        Container(height: 1, color: desk ? c.borderHair : c.borderDefault),
-        Padding(
-          padding: desk ? const EdgeInsets.fromLTRB(Space.xl, 14, Space.xl, 20) : const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xl),
-          child: SheetActions(
-            primaryLabel: confirmLabel,
-            onPrimary: onConfirm,
-            secondaryLabel: cancelLabel,
-            onSecondary: onCancel,
-            stacked: false,
-            destructive: destructive,
-          ),
-        ),
+        Container(height: 1, color: c.borderDefault),
+        Padding(padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xl), child: actions),
       ],
     );
   }
@@ -383,19 +417,23 @@ class AppOption<T> {
 const double kSmallDialogWidth = 400;
 
 /// One option of a single choice in a computer's dialog: a radio, the name and a line under it. The chosen one is tinted.
+/// Null [onTap] while it cannot be chosen.
 class AppPickRow extends StatelessWidget {
-  const AppPickRow({super.key, required this.title, this.detail, this.leading, required this.selected, this.divider = true, required this.onTap});
+  const AppPickRow({super.key, required this.title, this.detail, this.leading, this.trailing, required this.selected, this.divider = true, required this.onTap});
 
   final String title;
   final String? detail;
 
   /// Between the radio and the words: an avatar, a glyph.
   final Widget? leading;
+
+  /// At the end of the row: a badge.
+  final Widget? trailing;
   final bool selected;
 
   /// The hairline under it, for every row but the last.
   final bool divider;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -410,13 +448,13 @@ class AppPickRow extends StatelessWidget {
             onTap: onTap,
             borderRadius: Radii.inner,
             motion: PressMotion.none,
-            semanticLabel: title,
+            semanticLabel: (detail ?? '').isEmpty ? title : '$title, $detail',
             builder: (_, pressed) => Container(
               constraints: const BoxConstraints(minHeight: 52),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 6),
               decoration: BoxDecoration(color: selected ? c.bgAccentSubtle : pressed ? c.bgSubtle : Colors.transparent, borderRadius: Radii.circular(Radii.inner)),
               child: Row(
-                spacing: Space.md,
+                spacing: 14,
                 children: [
                   AppRadio(selected: selected),
                   ?leading,
@@ -429,6 +467,7 @@ class AppPickRow extends StatelessWidget {
                       ],
                     ),
                   ),
+                  ?trailing,
                 ],
               ),
             ),
@@ -452,6 +491,7 @@ Future<T?> showAppOptionsSheet<T>(
     context,
     title: title,
     dialogWidth: kSmallDialogWidth,
+    rows: true,
     body: Column(
       mainAxisSize: MainAxisSize.min,
       children: [

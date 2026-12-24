@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/app_theme.dart';
 import '../brand/ink_curtain.dart';
 import '../app_desk.dart';
+import '../dialog_enter.dart';
 import 'ink_live.dart';
 import 'ink_mesh.dart';
 import 'ink_soft.dart';
@@ -27,22 +28,25 @@ Future<T?> showInkDialog<T>({
   // Read here: the dialog itself opens over the whole app, outside the page's scope.
   final onDesk = context.onDesk;
   Widget content(BuildContext context) =>
-      onDesk ? DeskScope(desk: Desk.card, child: Builder(builder: builder)) : Builder(builder: builder);
+      onDesk ? DeskScope(desk: Desk.card, child: DialogEnter(child: Builder(builder: builder))) : Builder(builder: builder);
+  List<BoxShadow> shadows(BuildContext context) => onDesk ? DeskShadows.float(context) : const [];
   return showDialog<T>(
     context: context,
     useRootNavigator: useRootNavigator,
-    barrierColor: barrierColor,
+    barrierColor: barrierColor ?? (onDesk ? context.colors.bgOverlay : null),
     builder: (dialogContext) => Dialog(
       backgroundColor: flows ? Colors.transparent : surface,
       surfaceTintColor: Colors.transparent,
-      elevation: flows ? 0 : null,
+      elevation: flows || onDesk ? 0 : null,
       insetPadding: const EdgeInsets.all(Space.xl),
       shape: RoundedRectangleBorder(borderRadius: Radii.circular(Radii.xl)),
-      clipBehavior: flows ? Clip.none : Clip.antiAlias,
+      clipBehavior: flows || onDesk ? Clip.none : Clip.antiAlias,
       child: ConstrainedBox(
         constraints: constraints,
         child: flows
-            ? InkDialogCard(color: surface, radius: Radii.xl, from: PressTouch.recent, child: Builder(builder: content))
+            ? InkDialogCard(color: surface, radius: Radii.xl, shadows: shadows(dialogContext), from: PressTouch.recent, child: Builder(builder: content))
+            : onDesk
+            ? _card(surface, Radii.xl, shadows(dialogContext), Builder(builder: content))
             : Builder(builder: content),
       ),
     ),
@@ -51,12 +55,20 @@ Future<T?> showInkDialog<T>({
   );
 }
 
+Widget _card(Color color, double radius, List<BoxShadow> shadows, Widget child) {
+  final card = Material(color: color, borderRadius: Radii.circular(radius), clipBehavior: Clip.antiAlias, child: child);
+  return shadows.isEmpty ? card : DecoratedBox(decoration: BoxDecoration(borderRadius: Radii.circular(radius), boxShadow: shadows), child: card);
+}
+
 /// The card of a dialog that comes in ink, once, when it first appears.
 class InkDialogCard extends StatefulWidget {
-  const InkDialogCard({super.key, required this.color, required this.radius, required this.child, this.from});
+  const InkDialogCard({super.key, required this.color, required this.radius, required this.child, this.from, this.shadows = const []});
 
   final Color color;
   final double radius;
+
+  /// Under the card, once it stands: what floats over a computer's page.
+  final List<BoxShadow> shadows;
 
   /// Where on the screen it was asked for; the middle of the card when null.
   final Offset? from;
@@ -127,7 +139,7 @@ class _InkDialogCardState extends State<InkDialogCard> with SingleTickerProvider
   @override
   Widget build(BuildContext context) {
     final curtain = inkCurtainColors(context);
-    final card = Material(color: widget.color, borderRadius: Radii.circular(widget.radius), clipBehavior: Clip.antiAlias, child: widget.child);
+    final card = _card(widget.color, widget.radius, widget.shadows, widget.child);
     return CustomPaint(
       painter: _RimPainter(this, ink: curtain.ink, splash: curtain.splash),
       foregroundPainter: _CoverPainter(this, ink: curtain.ink, splash: curtain.splash),

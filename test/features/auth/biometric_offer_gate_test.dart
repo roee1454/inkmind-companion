@@ -3,7 +3,9 @@ import 'package:companion/core/platform/pwa_install.dart';
 import 'package:companion/features/auth/state/biometric_offer.dart';
 import 'package:companion/features/auth/widgets/biometric_offer_gate.dart';
 import 'package:companion/features/settings/widgets/biometric_permission_card.dart' show biometricName;
+import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/theme/app_theme.dart';
+import 'package:companion/ui/ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -78,5 +80,28 @@ void main() {
     final store = BiometricOfferStore(null)..markSeen();
     await _pump(tester, FakePasskeys(), store);
     expect(find.text(title), findsNothing);
+  });
+
+  testWidgets('on a computer a failure is said in the dialog, which stays open', (tester) async {
+    tester.view.physicalSize = const Size(1440, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        builder: (_, child) => Directionality(textDirection: TextDirection.rtl, child: DeskScope(desk: Desk.page, child: child!)),
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TextButton(onPressed: () => showBiometricOffer(context, register: () async => throw AppError.network), child: const Text('open')),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('הפעלת ${biometricName()}'));
+    await tester.pumpAndSettle();
+    expect(find.descendant(of: find.byType(AppBanner), matching: find.textContaining('אין חיבור לשרת')), findsOneWidget);
+    expect(find.text(title), findsOneWidget);
   });
 }

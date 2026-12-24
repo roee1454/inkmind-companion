@@ -214,12 +214,6 @@ class _ProposeSlotSheetState extends ConsumerState<ProposeSlotSheet> {
   DateTime get _start => DateTime(_day.year, _day.month, _day.day, _time.hour, _time.minute);
   bool get _inPast => !_start.isAfter(DateTime.now());
 
-  Future<void> _pickDay() async {
-    final today = DateTime.now();
-    final picked = await showAppDatePicker(context, initial: _day.isBefore(today) ? today : _day, firstYear: today.year, lastYear: today.year + 2, title: 'יום');
-    if (picked != null) setState(() => _day = DateTime(picked.year, picked.month, picked.day));
-  }
-
   Future<void> _pickTime() async {
     final picked = await showAppTimePicker(context, initial: _time, title: 'שעה');
     if (picked != null) setState(() => _time = picked);
@@ -246,6 +240,7 @@ class _ProposeSlotSheetState extends ConsumerState<ProposeSlotSheet> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final today = DateTime.now();
     return SheetFrame(
       title: 'הצעת מועד אחר${widget.card.customerName == null ? '' : ' · ${widget.card.customerName}'}',
       footer: SheetActions(
@@ -260,7 +255,17 @@ class _ProposeSlotSheetState extends ConsumerState<ProposeSlotSheet> {
         children: [
           if (_error != null) AppBanner(message: _error!, tone: FeedbackTone.danger),
           if (widget.card.start != null) Text('המועד שהלקוח ביקש: ${botSlotLabel(widget.card.start!)}', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-          AppSelectField(label: 'יום', value: botDayLabel(_start), onTap: _pickDay),
+          AppDateField(
+            label: 'יום',
+            value: _day,
+            text: (_) => botDayLabel(_start),
+            title: 'יום',
+            leadingIcon: null,
+            opensAt: _day.isBefore(today) ? today : _day,
+            firstYear: today.year,
+            lastYear: today.year + 2,
+            onChanged: (d) => setState(() => _day = d),
+          ),
           AppSelectField(label: 'שעה', value: formatTime(_time), onTap: _pickTime),
           if (_inPast) Text('המועד שבחרתם כבר עבר.', style: AppText.bodySmall.copyWith(color: c.textDanger)),
         ],
