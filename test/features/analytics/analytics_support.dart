@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -7,6 +8,7 @@ import 'package:companion/features/analytics/data/analytics_models.dart';
 import 'package:companion/features/analytics/data/analytics_repository.dart';
 import 'package:companion/features/analytics/screens/analytics_screen.dart';
 import 'package:companion/theme/app_theme.dart';
+import 'package:companion/ui/ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,11 +50,15 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
   final Map<AnalyticsPeriod, InquiriesReport> answers;
   SourceLinks links = seedLinks();
   AppError? failWith;
+
+  /// While set, an answer waits for it.
+  Completer<void>? hold;
   final calls = <String>[];
 
   @override
   Future<InquiriesReport> inquiries(AnalyticsPeriod period) async {
     calls.add('inquiries ${period.wire}');
+    await hold?.future;
     if (failWith != null) throw failWith!;
     return answers[period] ?? answers.values.first;
   }
@@ -60,6 +66,7 @@ class FakeAnalyticsRepository implements AnalyticsRepository {
   @override
   Future<SourceLinks> sourceLinks() async {
     calls.add('links');
+    await hold?.future;
     if (failWith != null) throw failWith!;
     return links;
   }
@@ -91,7 +98,8 @@ Future<ProviderContainer> pumpAnalytics(
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: const AnalyticsScreen(),
+        // The computer's frame says that its pages stand on the card look's ground.
+        home: size.width >= Breakpoints.desktop ? const DeskScope(desk: Desk.page, child: AnalyticsScreen()) : const AnalyticsScreen(),
       ),
     ),
   );

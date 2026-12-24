@@ -6,17 +6,15 @@ import '../logic/analytics_text.dart';
 
 /// One question and its answer in a line: the question, the answer in a few words, and the figure behind it.
 ///
-/// On a phone a tap opens [details] in place, under the row. On a computer the row only picks the question, whose
-/// details stand beside the list ([details] is null and [selected] marks the row).
+/// This is the phone's row: a tap opens [details] in place, under it. On a computer it is [DeskAnswerRow].
 class AnswerRow extends StatelessWidget {
   const AnswerRow({
     super.key,
     required this.question,
     required this.answer,
     required this.onTap,
+    required this.details,
     this.open = false,
-    this.selected = false,
-    this.details,
     this.showDivider = true,
   });
 
@@ -24,55 +22,46 @@ class AnswerRow extends StatelessWidget {
   final Answer answer;
   final VoidCallback onTap;
   final bool open;
-  final bool selected;
 
-  /// What opens under the row; null where the details stand elsewhere.
-  final Widget? details;
+  /// What opens under the row.
+  final Widget details;
   final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final inPlace = details != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Semantics(
-          expanded: inPlace ? open : null,
-          selected: inPlace ? null : selected,
+          expanded: open,
           child: AppListRow(
             title: questionTitle(question),
             subtitle: answer.text,
             subtitleMaxLines: 2,
-            selected: selected,
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               spacing: Space.sm,
               children: [
                 if (answer.figure != null) _Figure(answer: answer),
-                AppGlyphIcon(
-                  inPlace ? (open ? AppIcons.chevronUp : AppIcons.chevronDown) : AppIcons.forward,
-                  size: 20,
-                  color: c.iconSecondary,
-                ),
+                AppGlyphIcon(open ? AppIcons.chevronUp : AppIcons.chevronDown, size: 20, color: c.iconSecondary),
               ],
             ),
             showDivider: false,
             onTap: onTap,
           ),
         ),
-        if (inPlace)
-          AnimatedSize(
-            duration: AppMotion.tab,
-            curve: AppMotion.curve,
-            alignment: AlignmentDirectional.topCenter,
-            child: open
-                ? Padding(
-                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg),
-                    child: SizedBox(width: double.infinity, child: details),
-                  )
-                : const SizedBox(width: double.infinity),
-          ),
+        AnimatedSize(
+          duration: AppMotion.tab,
+          curve: AppMotion.curve,
+          alignment: AlignmentDirectional.topCenter,
+          child: open
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg),
+                  child: SizedBox(width: double.infinity, child: details),
+                )
+              : const SizedBox(width: double.infinity),
+        ),
         if (showDivider) Container(height: 1, color: c.borderDefault),
       ],
     );
@@ -96,6 +85,71 @@ class _Figure extends StatelessWidget {
         Text(answer.figure!, style: AppText.numberLarge.copyWith(color: answer.concluded ? c.textPrimary : c.textSecondary)),
         if (answer.caption != null) Text(answer.caption!, style: AppText.caption.copyWith(color: c.textSecondary)),
       ],
+    );
+  }
+}
+
+/// The same question in the list of a computer: a click picks it, and its details stand on the card beside the list.
+class DeskAnswerRow extends StatelessWidget {
+  const DeskAnswerRow({super.key, required this.question, required this.answer, required this.onTap, this.selected = false, this.showDivider = true});
+
+  final Question question;
+
+  /// Null while the report loads.
+  final Answer? answer;
+  final VoidCallback onTap;
+  final bool selected;
+  final bool showDivider;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final quiet = selected ? c.textPrimary : c.textSecondary;
+    final a = answer;
+    return Semantics(
+      selected: selected,
+      child: DeskListRow(
+        selected: selected,
+        showDivider: showDivider,
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(questionTitle(question), style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
+                    if (a == null)
+                      const Padding(padding: EdgeInsets.only(top: 6, bottom: 2), child: AppSkeleton(width: 150, height: 12))
+                    else
+                      Text(a.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: quiet)),
+                  ],
+                ),
+              ),
+              const SizedBox(width: Space.lg),
+              if (a == null)
+                const Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  spacing: Space.xs,
+                  children: [AppSkeleton(width: 28, height: 18), AppSkeleton(width: 52, height: 10)],
+                )
+              else if (a.figure != null)
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(a.figure!, style: AppText.titleSmall.copyWith(color: a.concluded || selected ? c.textPrimary : c.textSecondary)),
+                    if (a.caption != null) Text(a.caption!, style: AppText.caption.copyWith(color: quiet)),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

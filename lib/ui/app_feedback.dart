@@ -335,6 +335,7 @@ class AppEmptyState extends StatelessWidget {
     required this.title,
     required this.description,
     this.actionLabel,
+    this.actionIcon,
     this.onAction,
     this.small = false,
     this.primary = false,
@@ -350,6 +351,9 @@ class AppEmptyState extends StatelessWidget {
   /// On a computer the action is the page's main one (the only thing to do in an empty studio) and not a way back.
   final bool primary;
   final String? actionLabel;
+
+  /// Before the action's words, when it opens something with a sign of its own.
+  final AppGlyph? actionIcon;
   final VoidCallback? onAction;
 
   @override
@@ -382,7 +386,7 @@ class AppEmptyState extends StatelessWidget {
           ],
           if (actionLabel != null) ...[
             const SizedBox(height: Space.lg),
-            AppButton(label: actionLabel!, onPressed: onAction, size: AppButtonSize.small, style: desk && !primary ? AppButtonStyle.secondary : AppButtonStyle.primary),
+            AppButton(label: actionLabel!, icon: actionIcon, onPressed: onAction, size: AppButtonSize.small, style: desk && !primary ? AppButtonStyle.secondary : AppButtonStyle.primary),
           ],
         ],
       ),

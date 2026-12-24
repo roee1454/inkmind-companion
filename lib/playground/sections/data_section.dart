@@ -91,6 +91,16 @@ class DataSection extends StatelessWidget {
           ),
         ),
         const PlayDemo(
+          label: 'טבלת עמודות של מחשב',
+          child: BarTable(
+            columns: [('פניות', 52), ('לתור', 44)],
+            rows: [
+              BarTableRow(label: 'אינסטגרם', value: 19, max: 19, part: 7, figures: ['19', '7']),
+              BarTableRow(label: 'המלצה של חבר', value: 8, max: 19, part: 5, figures: ['8', '5']),
+            ],
+          ),
+        ),
+        const PlayDemo(
           label: 'שלבים של מסלול',
           child: StepBars(
             steps: [('פנו לסטודיו', 46), ('ביקשו לקבוע', 38), ('קיבלו הצעת מחיר', 27), ('שריינו מועד', 20), ('תור מאושר', 17)],
