@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_desk.dart';
 import 'app_glyph.dart';
+import 'app_phone.dart';
 
 /// The big sign over an offer the app makes by itself (turn on notifications, install, sign in with a finger). A
 /// computer's dialog has its title and needs no sign.
@@ -67,6 +68,8 @@ class OfferLine extends StatelessWidget {
         child: row,
       );
     }
+    // On a phone the lines stand on the sheet itself, like every other list.
+    if (context.onPhone) return Padding(padding: const EdgeInsets.only(bottom: Space.lg), child: row);
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.md),
       child: Container(
@@ -85,7 +88,7 @@ class OfferNote extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => context.onPhone ? const SizedBox.shrink() : Padding(
     padding: EdgeInsets.only(top: context.onDesk ? Space.xs : 0),
     child: Text(
       text,
