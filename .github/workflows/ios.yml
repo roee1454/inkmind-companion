@@ -5,6 +5,11 @@ name: ios
 # https://github.com/roee1454/inkmind-companion/releases/download/ios-latest/companion-dev-unsigned.ipa
 on:
   workflow_dispatch:
+    inputs:
+      mac:
+        description: The kind of Mac. GitHub drops a job that no Mac takes within 15 minutes; then try the other kind.
+        type: choice
+        options: [macos-26, macos-26-intel]
   pull_request:
     paths:
       - ios/**
@@ -13,7 +18,7 @@ on:
       - .github/workflows/ios.yml
 
 concurrency:
-  group: ios-${{ github.ref }}
+  group: ios-${{ github.ref }}-${{ inputs.mac }}
   cancel-in-progress: true
 
 permissions:
@@ -24,8 +29,8 @@ env:
 
 jobs:
   ipa:
-    runs-on: macos-26
-    timeout-minutes: 45
+    runs-on: ${{ inputs.mac || 'macos-26' }}
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
