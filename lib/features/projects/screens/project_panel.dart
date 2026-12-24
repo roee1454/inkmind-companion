@@ -526,6 +526,7 @@ class _PanelError extends StatelessWidget {
         icon: AppIcons.alertCircle,
         title: 'לא הצלחנו לטעון את הפרויקט',
         description: e.code == AppError.network.code ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.' : 'יש בעיה בחיבור לשרת. נסו שוב.',
+        tells: e.code == AppError.network.code,
         actionLabel: 'ניסיון חוזר',
         onAction: onRetry,
       ),

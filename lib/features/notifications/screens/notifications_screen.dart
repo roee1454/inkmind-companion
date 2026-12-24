@@ -111,6 +111,7 @@ class NotificationsScreen extends ConsumerWidget {
           description: network
               ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.'
               : 'יש בעיה בחיבור לשרת. נסו שוב.',
+          tells: network,
           actionLabel: 'ניסיון חוזר',
           onAction: controller.retry,
         ),

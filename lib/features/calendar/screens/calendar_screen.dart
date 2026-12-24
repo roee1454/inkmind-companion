@@ -293,6 +293,7 @@ class CalendarScreen extends ConsumerWidget {
               description: network
                   ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.'
                   : 'יש בעיה בחיבור לשרת. נסו שוב.',
+              tells: network,
               actionLabel: 'ניסיון חוזר',
               onAction: ref.read(calendarDataProvider.notifier).retry,
             ),
@@ -341,6 +342,7 @@ class CalendarScreen extends ConsumerWidget {
           icon: AppIcons.closures,
           title: 'הסטודיו סגור ביום הזה',
           description: closure.reason,
+          tells: closure.reason.isNotEmpty,
         ),
         if (!context.onPhone) const AppBanner(
           message: 'אפשר לקבוע תור ביום סגור רק באישור חריגה.',

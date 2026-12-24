@@ -211,6 +211,7 @@ class _CardError extends StatelessWidget {
         icon: AppIcons.alertCircle,
         title: 'לא הצלחנו לטעון את הלקוח',
         description: network ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.' : 'יש בעיה בחיבור לשרת. נסו שוב.',
+        tells: network,
         actionLabel: 'ניסיון חוזר',
         onAction: onRetry,
       ),

@@ -367,11 +367,16 @@ class AppEmptyState extends StatelessWidget {
     this.onSecond,
     this.small = false,
     this.primary = false,
+    this.tells = false,
   });
 
   final AppGlyph icon;
   final String title;
   final String description;
+
+  /// [description] says something the title does not (there is no connection, which holiday it is), so a phone shows
+  /// it too. Without this a phone shows the title alone.
+  final bool tells;
 
   /// In one of several cards of a page, where the sign and the words of a whole page would be too loud.
   final bool small;
@@ -405,14 +410,14 @@ class AppEmptyState extends StatelessWidget {
           ),
           const SizedBox(height: Space.md),
           Text(title, textAlign: TextAlign.center, style: (small ? AppText.labelLarge : desk || context.onPhone ? AppText.titleMedium : AppText.titleSmall).copyWith(color: desk ? c.textBrand : c.textPrimary)),
-          if (!context.onPhone && (!desk || description.isNotEmpty)) ...[
+          if (context.onPhone ? tells : !desk || description.isNotEmpty) ...[
             const SizedBox(height: Space.xs),
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: desk ? 360 : double.infinity),
               child: Text(
                 description,
                 textAlign: TextAlign.center,
-                style: (small ? AppText.bodySmall : AppText.bodyMedium).copyWith(color: c.textSecondary),
+                style: context.onPhone ? context.under : (small ? AppText.bodySmall : AppText.bodyMedium).copyWith(color: c.textSecondary),
               ),
             ),
           ],

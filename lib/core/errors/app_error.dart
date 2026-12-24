@@ -16,6 +16,8 @@ class AppError implements Exception {
   static const network = AppError(code: 'network', message: 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.');
   static const unexpected = AppError(code: 'unexpected', message: 'אירעה שגיאה. נסו שוב.');
 
+  static bool isNetwork(Object? error) => error is AppError && error.code == network.code;
+
   @override
   String toString() => 'AppError($code${status == null ? '' : ', $status'}): $message';
 }

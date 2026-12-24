@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../settings/widgets/settings_frame.dart' show SettingsPageFrame;
@@ -169,6 +170,7 @@ class _Failed extends ConsumerWidget {
       icon: AppIcons.receipt,
       title: loadFailedTitle,
       description: loadFailedText(error),
+      tells: AppError.isNetwork(error),
       actionLabel: 'ניסיון חוזר',
       onAction: ref.read(costsProvider.notifier).retry,
     ),
