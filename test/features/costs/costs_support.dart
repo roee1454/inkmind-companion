@@ -1,11 +1,14 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:companion/core/auth/session_controller.dart' show isAdminProvider;
 import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/features/costs/data/cost_models.dart';
 import 'package:companion/features/costs/data/costs_repository.dart';
 import 'package:companion/features/costs/screens/costs_screen.dart';
 import 'package:companion/theme/app_theme.dart';
+import 'package:companion/ui/ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -48,6 +51,10 @@ Map<String, dynamic> providerJson(Map<String, dynamic> month, String provider) =
 class FakeCostsRepository implements CostsRepository {
   FakeCostsRepository(this.answer);
 
+  /// Holds the next answers until it completes, for what the page shows meanwhile.
+  Completer<void>? hold;
+  AppError? saveFailsWith;
+
   CostsMonth answer;
   AppError? failWith;
   final calls = <String>[];
@@ -55,6 +62,7 @@ class FakeCostsRepository implements CostsRepository {
   @override
   Future<CostsMonth> month(String? month) async {
     calls.add('month ${month ?? 'now'}');
+    await hold?.future;
     if (failWith != null) throw failWith!;
     return answer;
   }
@@ -62,6 +70,7 @@ class FakeCostsRepository implements CostsRepository {
   @override
   Future<CostsMonth> refresh(String? month) async {
     calls.add('refresh ${month ?? 'now'}');
+    await hold?.future;
     if (failWith != null) throw failWith!;
     return answer;
   }
@@ -69,20 +78,24 @@ class FakeCostsRepository implements CostsRepository {
   @override
   Future<CostSettings> saveSettings(CostSettings s) async {
     calls.add('save ${s.claudeBudget} ${s.whatsappBudget} ${s.usdRate} ${s.usdRateAuto} ${s.groqPaidPlan}');
+    if (saveFailsWith != null) throw saveFailsWith!;
     return s;
   }
 }
 
+/// From 1024 wide the page is drawn as on a computer: on the card beside the settings list, which takes about half of the
+/// window.
 Future<ProviderContainer> pumpCosts(
   WidgetTester tester,
   FakeCostsRepository repo, {
   Size size = const Size(390, 844),
   ThemeData? theme,
+  bool admin = true,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final container = ProviderContainer(overrides: [costsRepositoryProvider.overrideWithValue(repo)]);
+  final container = ProviderContainer(overrides: [costsRepositoryProvider.overrideWithValue(repo), isAdminProvider.overrideWithValue(admin)]);
   addTearDown(container.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(
@@ -96,7 +109,18 @@ Future<ProviderContainer> pumpCosts(
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        home: const CostsScreen(),
+        // Around the navigator, so the dialogs know it too.
+        builder: (_, child) => size.width >= Breakpoints.desktop ? DeskScope(desk: Desk.page, child: child!) : child!,
+        home: size.width >= Breakpoints.desktop
+            ? Align(
+                alignment: AlignmentDirectional.topStart,
+                child: SizedBox(
+                  // What the menu and the settings list leave of the window.
+                  width: switch (size.width) { < 1100 => 354, < 1280 => 430, < 1700 => 705, _ => 1070 },
+                  child: const DeskScope(desk: Desk.card, child: CostsScreen()),
+                ),
+              )
+            : const CostsScreen(),
       ),
     ),
   );

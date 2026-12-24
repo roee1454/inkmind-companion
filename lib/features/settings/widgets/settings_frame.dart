@@ -34,6 +34,7 @@ class SettingsPageFrame extends StatelessWidget {
     this.backTo = SettingsPaths.home,
     this.notice,
     this.subtitle,
+    this.below,
     this.fill = false,
     this.maxWidth = 720,
   });
@@ -43,6 +44,9 @@ class SettingsPageFrame extends StatelessWidget {
 
   /// On a computer, a sentence under the name that says what the page is. A phone does not show it.
   final String? subtitle;
+
+  /// A line of controls under the name, for a card too narrow to hold them beside it.
+  final Widget? below;
 
   /// On a computer the body gets the whole card and keeps to the column itself.
   final bool fill;
@@ -90,6 +94,7 @@ class SettingsPageFrame extends StatelessWidget {
                 : null,
             title: title,
             subtitle: subtitle,
+            below: below,
             tabs: [AppTabData(title)],
             index: 0,
             onChanged: (_) {},

@@ -76,6 +76,54 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
   Widget build(BuildContext context) {
     final busy = _submit.submitting;
     final symbol = currencySymbol(widget.currency);
+    final desk = context.onDesk;
+    final claude = AppAmountField(
+      label: 'תקציב חודשי לבוט',
+      helper: 'ריק: בלי תקציב',
+      symbol: symbol,
+      value: _claude,
+      enabled: !busy,
+      errorText: _submit.fieldErrors['claudeBudget'],
+      onChanged: (v) => _claude = v,
+    );
+    final whatsapp = AppAmountField(
+      label: 'תקציב חודשי להודעות וואטסאפ',
+      helper: 'ריק: בלי תקציב',
+      symbol: symbol,
+      value: _whatsapp,
+      enabled: !busy,
+      errorText: _submit.fieldErrors['whatsappBudget'],
+      onChanged: (v) => _whatsapp = v,
+    );
+    final daily = SwitchRow(
+      title: 'שער דולר יומי',
+      description: _rateAuto && widget.rate != null && widget.rate!.source != RateSource.manual
+          ? 'השער היציג של בנק ישראל, מתעדכן כל יום. עכשיו: ${desk ? rateNow(widget.rate!, widget.currency) : rateLine(widget.rate!, widget.currency, auto: true)}.'
+          : 'השער היציג של בנק ישראל, מתעדכן כל יום. כבוי: הדף משתמש בשער שתכתבו כאן.',
+      value: _rateAuto,
+      onChanged: busy ? null : (v) => setState(() => _rateAuto = v),
+    );
+    final rateHelp = _rateAuto
+        ? 'משמש רק אם בנק ישראל לא עונה. כמה $symbol הם דולר אחד.'
+        : 'כמה $symbol הם דולר אחד. Anthropic מחייבת בדולרים.';
+    final rateError = _submit.fieldErrors['rate'] ?? _submit.fieldErrors['usdRate'];
+    final rate = AppTextField(
+      label: _rateAuto ? 'שער גיבוי' : 'שער הדולר',
+      hint: '3.6',
+      helper: desk ? null : rateHelp,
+      controller: _rate,
+      enabled: !busy,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      errorText: rateError,
+      trailing: desk ? Text(symbol, style: AppText.bodyMedium.copyWith(color: context.colors.textSecondary)) : null,
+      textInputAction: TextInputAction.done,
+    );
+    final plan = SwitchRow(
+      title: 'תמלול הקלטות בתוכנית בתשלום (Groq)',
+      description: 'כבוי: התמלול בתוכנית החינמית, והדף מראה את המגבלות שלה במקום מחיר.',
+      value: _groqPaid,
+      onChanged: busy ? null : (v) => setState(() => _groqPaid = v),
+    );
     return TeamSheetFrame(
       title: 'תקציבים',
       subtitle: 'המסך מתריע כשהחודש מתקרב לתקציב או צפוי לעבור אותו.',
@@ -85,53 +133,40 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
         spacing: Space.lg,
         children: [
           if (_submit.error != null) AppBanner(message: _submit.error!.message, tone: FeedbackTone.danger),
-          AppAmountField(
-            label: 'תקציב חודשי לבוט',
-            helper: 'ריק: בלי תקציב',
-            symbol: symbol,
-            value: _claude,
-            enabled: !busy,
-            onChanged: (v) => _claude = v,
-          ),
-          AppAmountField(
-            label: 'תקציב חודשי להודעות וואטסאפ',
-            helper: 'ריק: בלי תקציב',
-            symbol: symbol,
-            value: _whatsapp,
-            enabled: !busy,
-            onChanged: (v) => _whatsapp = v,
-          ),
-          const SectionHeader(title: 'מתקדם'),
-          SwitchRow(
-            title: 'שער דולר יומי',
-            description: _rateAuto && widget.rate != null && widget.rate!.source != RateSource.manual
-                ? 'השער היציג של בנק ישראל, מתעדכן כל יום. עכשיו: ${rateLine(widget.rate!, widget.currency, auto: true)}.'
-                : 'השער היציג של בנק ישראל, מתעדכן כל יום. כבוי: הדף משתמש בשער שתכתבו כאן.',
-            value: _rateAuto,
-            onChanged: busy ? null : (v) => setState(() => _rateAuto = v),
-          ),
-          AppTextField(
-            label: _rateAuto ? 'שער גיבוי' : 'שער הדולר',
-            hint: '3.6',
-            helper: _rateAuto
-                ? 'משמש רק אם בנק ישראל לא עונה. כמה $symbol הם דולר אחד.'
-                : 'כמה $symbol הם דולר אחד. Anthropic מחייבת בדולרים.',
-            controller: _rate,
-            enabled: !busy,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            errorText: _submit.fieldErrors['rate'],
-            textInputAction: TextInputAction.done,
-          ),
-          SwitchRow(
-            title: 'תמלול הקלטות בתוכנית בתשלום (Groq)',
-            description: 'כבוי: התמלול בתוכנית החינמית, והדף מראה את המגבלות שלה במקום מחיר.',
-            value: _groqPaid,
-            onChanged: busy ? null : (v) => setState(() => _groqPaid = v),
-          ),
+          if (desk) ...[
+            Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.lg, children: [Expanded(child: claude), Expanded(child: whatsapp)]),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SectionHeader(title: 'מתקדם'),
+                daily,
+                // The rate belongs to the switch above it, and is as wide as the first of the budgets.
+                LayoutBuilder(
+                  builder: (context, box) => Padding(padding: EdgeInsetsDirectional.only(end: (box.maxWidth + Space.lg) / 2), child: rate),
+                ),
+                if (rateError == null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: Space.xs),
+                    child: Text(rateHelp, style: AppText.caption.copyWith(color: busy ? context.colors.textDisabled : context.colors.textSecondary)),
+                  ),
+                const SizedBox(height: 14),
+                Container(height: 1, color: context.colors.borderHair),
+                plan,
+              ],
+            ),
+          ] else ...[
+            claude,
+            whatsapp,
+            const SectionHeader(title: 'מתקדם'),
+            daily,
+            rate,
+            plan,
+          ],
         ],
       ),
       footer: SheetActions(
         primaryLabel: busy ? 'שומרים…' : 'שמירה',
+        loading: desk && busy,
         onPrimary: busy ? null : _save,
         secondaryLabel: 'ביטול',
         onSecondary: busy ? null : () => Navigator.of(context).pop(),

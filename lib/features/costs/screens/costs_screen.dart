@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../settings/widgets/settings_frame.dart' show SettingsPageFrame;
@@ -10,6 +9,8 @@ import '../logic/costs_format.dart';
 import '../sheets/cost_settings_sheet.dart';
 import '../state/costs_state.dart';
 import '../widgets/cost_card_parts.dart';
+import '../widgets/costs_desk.dart';
+import '../widgets/month_pill.dart';
 import '../widgets/month_summary.dart';
 import '../widgets/service_row.dart';
 
@@ -28,6 +29,8 @@ class _CostsScreenState extends ConsumerState<CostsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    void toggle(CostProvider p) => setState(() => _open = _open == p ? null : p);
+    if (context.onDesk) return CostsDesk(open: _open, onToggle: toggle);
     final state = ref.watch(costsProvider);
     final data = state.value;
     final month = data?.month;
@@ -36,10 +39,10 @@ class _CostsScreenState extends ConsumerState<CostsScreen> {
       title: 'עלויות חודשיות',
       maxWidth: 640,
       notice: data?.offline == true
-          ? const AppBanner(message: 'אין חיבור לשרת. מוצגים הנתונים האחרונים שנטענו.', tone: FeedbackTone.warning)
+          ? const AppBanner(message: offlineNotice, tone: FeedbackTone.warning)
           : null,
       actions: [
-        _MonthPill(current: month?.month),
+        const MonthPill(),
         if (month != null)
           AppIconButton(
             icon: AppIcons.sliders,
@@ -53,7 +56,7 @@ class _CostsScreenState extends ConsumerState<CostsScreen> {
           child: _Body(
             month: value.month,
             open: _open,
-            onToggle: (p) => setState(() => _open = _open == p ? null : p),
+            onToggle: toggle,
           ),
         ),
         AsyncValue(:final error?) => _Failed(error: error),
@@ -83,7 +86,7 @@ class _Body extends StatelessWidget {
         MonthSummary(month: month, onSetBudget: setBudget),
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.xl, Space.xs, Space.sm),
-          child: Text('על מה משלמים', style: AppText.labelMedium.copyWith(color: c.textSecondary)),
+          child: Text(servicesTitle, style: AppText.labelMedium.copyWith(color: c.textSecondary)),
         ),
         CostCardFrame(
           padding: EdgeInsets.zero,
@@ -101,30 +104,6 @@ class _Body extends StatelessWidget {
           ],
         ),
         _Foot(month: month),
-      ],
-    );
-  }
-}
-
-class _MonthPill extends ConsumerWidget {
-  const _MonthPill({required this.current});
-
-  final String? current;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final months = pickableMonths(DateTime.now());
-    final shown = current ?? months.first;
-    return AppMenuPill(
-      label: monthLabel(shown),
-      semanticLabel: 'חודש: ${monthLabel(shown)}',
-      entries: [
-        for (final m in months)
-          AppMenuEntry(
-            label: monthLabel(m),
-            icon: m == shown ? AppIcons.check : null,
-            onSelected: () => ref.read(costsMonthChoiceProvider.notifier).set(m == months.first ? null : m),
-          ),
       ],
     );
   }
@@ -149,7 +128,7 @@ class _Foot extends ConsumerWidget {
               ? const Padding(padding: EdgeInsets.all(Space.md), child: AppSpinner(size: SpinnerSize.small))
               : AppIconButton(
                   icon: AppIcons.refresh,
-                  semanticLabel: 'משיכת נתונים עכשיו',
+                  semanticLabel: refreshNow,
                   onPressed: ref.read(costsProvider.notifier).refreshFromProviders,
                 ),
         ],
@@ -182,10 +161,8 @@ class _Failed extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => AppEmptyState(
     icon: AppIcons.receipt,
-    title: 'לא הצלחנו לטעון את העלויות',
-    description: error is AppError && (error as AppError).code == AppError.network.code
-        ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.'
-        : 'יש בעיה בחיבור לשרת. נסו שוב.',
+    title: loadFailedTitle,
+    description: loadFailedText(error),
     actionLabel: 'ניסיון חוזר',
     onAction: ref.read(costsProvider.notifier).retry,
   );
