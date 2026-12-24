@@ -1,7 +1,8 @@
 import '../platform/device_apis.dart';
+import 'clean_phone.dart';
 
 /// Reads the first contact of a vCard (.vcf) file: its name and its first phone number. This is how a contact reaches the
-/// app on an iPhone, where the browser has no contact picker: share the contact from Contacts, save it to Files, pick it
+/// web app on an iPhone, where the browser has no contact picker: share the contact from Contacts, save it to Files, pick it
 /// here. Null when the file has no phone.
 PickedContact? parseVCard(String text) {
   // Lines wrapped by a leading space or tab belong to the line above.
@@ -22,8 +23,8 @@ PickedContact? parseVCard(String text) {
         tel ??= value;
     }
   }
-  final phone = tel?.replaceAll(RegExp(r'[\s\-()]'), '');
-  if (phone == null || phone.isEmpty) return null;
+  final phone = cleanPhone(tel ?? '');
+  if (phone.isEmpty) return null;
   // `N` is `family;given;…`: used only when there is no formatted name.
   final parts = (n ?? '').split(';');
   final fromN = [if (parts.length > 1) parts[1], parts.first].where((p) => p.trim().isNotEmpty).join(' ');

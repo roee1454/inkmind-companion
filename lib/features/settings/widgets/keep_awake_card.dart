@@ -6,7 +6,7 @@ import '../../../ui/ui.dart';
 import 'permission_row.dart';
 import 'settings_frame.dart' show SwitchRow;
 
-/// Keeps the screen on while the app is open, for a phone or tablet that stands in the studio. Shown only where the browser
+/// Keeps the screen on while the app is open, for a phone or tablet that stands in the studio. Shown only where the device
 /// can do it. The choice belongs to this device.
 class KeepAwakeCard extends ConsumerWidget {
   const KeepAwakeCard({super.key});

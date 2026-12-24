@@ -439,8 +439,8 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
       RegExp(r'^0?5\d[- ]?\d{7}$|^\+?972[- ]?5\d[- ]?\d{7}$')
           .hasMatch(s.trim());
 
-  /// Fills the name and the phone from the phone's contact list where the browser has a picker (Chrome on Android), and from a
-  /// shared contact file (.vcf) elsewhere: iOS Safari has no contact picker.
+  /// Fills the name and the phone from the phone's contact list where there is a picker (the iPhone app, Chrome on Android), and from
+  /// a shared contact file (.vcf) elsewhere: iOS Safari has no contact picker.
   Future<void> _pickContact() async {
     PickedContact? contact;
     try {
