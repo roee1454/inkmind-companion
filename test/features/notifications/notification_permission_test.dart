@@ -198,7 +198,7 @@ void main() {
 
     testWidgets('turns notifications on from its button, then disappears', (tester) async {
       final permission = await pumpBanner(tester, NotificationPermission.undecided);
-      expect(find.textContaining('הפעילו התראות'), findsOneWidget);
+      expect(find.text('ההתראות כבויות במכשיר הזה.'), findsOneWidget);
       await tester.tap(find.text('הפעלת התראות'));
       await tester.pumpAndSettle();
       expect(permission.requests, 1);

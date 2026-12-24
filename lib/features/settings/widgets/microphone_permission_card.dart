@@ -138,6 +138,7 @@ class _MicrophonePermissionCardState
       icon: AppIcons.mic,
       title: 'מיקרופון ואודיו',
       text: text,
+      phoneText: status == MicrophonePermission.blocked && kIsWeb ? 'מאפשרים בהגדרות האתר של הדפדפן.' : null,
       state: badge,
       help: kIsWeb && status != MicrophonePermission.unsupported ? _webTip : null,
       helpLabel: 'שואל שוב ושוב?',

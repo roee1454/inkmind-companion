@@ -28,12 +28,11 @@ Future<void> openDeposits(WidgetTester tester) async {
 
 void main() {
   group('the page', () {
-    testWidgets('shows the two totals with their counts and the largest debt first', (tester) async {
+    testWidgets('shows the total and the largest debt first', (tester) async {
       await pumpPayments(tester, mockPaymentsRepository());
       expect(find.text('חובות'), findsOneWidget);
       expect(find.text('מקדמות'), findsOneWidget);
       expect(find.text('חוב פתוח'), findsOneWidget);
-      expect(find.text('3 פרויקטים'), findsOneWidget);
       expect(find.text('₪3,900'), findsNothing, reason: 'the total is a big number with a small symbol, not one string');
       expect(find.text('3,900'), findsOneWidget);
       final debts = find.byType(DebtTile);

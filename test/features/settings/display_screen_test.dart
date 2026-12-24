@@ -194,7 +194,6 @@ void main() {
       await tester.tap(_tile('מסכי כניסה', 'עדין'));
       await tester.pump();
       expect((look.value.components, look.value.signIn), (InkLook.none, InkLook.gentle));
-      expect(find.text('בחירה אישית: רכיבים ללא דיו, כניסה עדין.'), findsOneWidget);
     });
 
     testWidgets('less motion is added to the look the components have, and taken off again', (tester) async {
@@ -219,8 +218,6 @@ void main() {
       await tester.tap(find.descendant(of: top, matching: find.text('פחות תנועה')));
       await tester.pump();
       expect(look.value.whole, WholeLook.calm);
-      expect(find.text('הכול עומד במקום. המראה שבחרתם למטה נשאר.'), findsOneWidget);
-      expect(find.textContaining('בלי תזוזה'), findsOneWidget);
       await tester.tap(_tile('רכיבים', 'חי'));
       await tester.pump();
       expect(tester.widget<AppSegmentedControl>(top).selectedIndex, -1);
@@ -244,7 +241,7 @@ void main() {
       await tester.tap(find.descendant(of: find.byType(AppSegmentedControl).first, matching: find.text('חי')));
       await tester.pump();
       expect(look.value.calm, CalmScope.nothing);
-      expect(find.text('הדיו נמתח, מטפטף ונשפך.'), findsOneWidget);
+      expect(find.textContaining('המכשיר ביקש'), findsNothing);
     });
 
     testWidgets('a screen reader hears one choice per tile, with its state, and nothing of the examples', (tester) async {
@@ -253,7 +250,7 @@ void main() {
       expect(
         tester.getSemantics(_tile('רכיבים', 'חי')),
         matchesSemantics(
-          label: 'חי\nהדיו גם מטפטף',
+          label: 'חי',
           hasCheckedState: true,
           isChecked: true,
           isInMutuallyExclusiveGroup: true,

@@ -145,7 +145,7 @@ class _NotificationChoicePanelState extends ConsumerState<NotificationChoicePane
   }
 
   /// In the sheet the panels are white on white and their rows cover the panel's own hairline, so it is drawn over them.
-  Widget _framed(SettingsGroup group) => widget.self || (context.onPhone && !phoneGroupsRaised)
+  Widget _framed(SettingsGroup group) => widget.self || context.onPhone
       ? group
       : DecoratedBox(
           position: DecorationPosition.foreground,

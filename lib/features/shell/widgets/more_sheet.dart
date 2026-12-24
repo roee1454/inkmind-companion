@@ -68,11 +68,11 @@ class _Group extends StatelessWidget {
     return DecoratedBox(
       decoration: groupFrame(context),
       child: ClipRRect(
-        borderRadius: Radii.circular(context.onPhone && !phoneGroupsRaised ? 0 : Radii.lg),
+        borderRadius: Radii.circular(context.onPhone ? 0 : Radii.lg),
         child: Column(
           children: [
             for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) Container(height: 1, margin: EdgeInsetsDirectional.only(start: context.onPhone && !phoneGroupsRaised ? 0 : 64), color: c.borderDefault),
+              if (i > 0) Container(height: 1, margin: EdgeInsetsDirectional.only(start: context.onPhone ? 0 : 64), color: c.borderDefault),
               children[i],
             ],
           ],
@@ -98,7 +98,7 @@ class _MoreRow extends StatelessWidget {
       semanticLabel: destination.label,
       builder: (_, pressed) => Container(
         height: 56,
-        padding: EdgeInsets.symmetric(horizontal: context.onPhone && !phoneGroupsRaised ? 0 : Space.md),
+        padding: EdgeInsets.symmetric(horizontal: context.onPhone ? 0 : Space.md),
         color: pressed ? c.bgSubtle : Colors.transparent,
         child: Row(
           children: [

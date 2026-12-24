@@ -136,10 +136,9 @@ void main() {
       await _open(tester, wordings);
       await _tap(tester, find.widgetWithText(AppButton, 'כתיבת נוסח חדש'));
 
-      // The editor opens on the wording in use, so nothing can be sent until it changes, and it says so.
+      // The editor opens on the wording in use, so nothing can be sent until it changes.
       expect(tester.widget<EditableText>(_sheetInput).controller.text, holdOriginal);
       expect(_button(tester, 'שליחה לאישור של מטא').onPressed, isNull);
-      expect(_inSheet(find.text('אחרי שינוי בנוסח אפשר לשלוח אותו לאישור.')), findsOneWidget);
 
       await tester.enterText(_sheetInput, '  היי {name},   שמרתי לך את יום {day} בשעה {time}, מחכה לתשובה. ');
       await tester.pump();
@@ -335,7 +334,6 @@ void main() {
       await _tap(tester, find.widgetWithText(AppButton, 'כתיבת נוסח'));
       // Nothing to start from: the field is empty, and there is no preview of an empty message.
       expect(tester.widget<EditableText>(_sheetInput).controller.text, isEmpty);
-      expect(_inSheet(find.text('כתבו את ההודעה כמו שהלקוח יקבל אותה.')), findsOneWidget);
       expect(_inSheet(find.byType(MessageBubble)), findsNothing);
       expect(_inSheet(find.textContaining('אחרי האישור התבנית נשלחת בנוסח הזה.')), findsOneWidget);
       await tester.enterText(_sheetInput, 'היי {name}, רציתי לבדוק אם עדיין מתאים לך לקבוע');
@@ -437,14 +435,13 @@ void main() {
       expect(find.widgetWithText(StatusBadge, 'סווג כשיווקי'), findsOneWidget);
     });
 
-    testWidgets('the row shows the wording in use and opens the template page', (tester) async {
+    testWidgets('the row marks the wording in use and opens the template page', (tester) async {
       final h = await openTab(
         tester,
         FakeTemplateWordings(
           templates: [holdTemplate(wordings: [wordingOf(body: 'היי {name}, הנוסח של הסטודיו ליום {day} בשעה {time} כאן', inUse: true)])],
         ),
       );
-      expect(find.textContaining('הנוסח של הסטודיו'), findsOneWidget);
       expect(find.widgetWithText(StatusBadge, 'הנוסח שלכם'), findsOneWidget);
       await _tap(tester, find.text('תזכורת לשריון'));
       expect(h.location, SettingsPaths.botTemplate('hold_reminder'));

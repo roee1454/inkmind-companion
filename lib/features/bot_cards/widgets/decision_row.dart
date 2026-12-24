@@ -40,7 +40,8 @@ class DecisionRow extends ConsumerWidget {
       titleTrailing: blacklisted ? const BlacklistBadge() : null,
       label: d.question,
       labelTone: decisionTone(d.type),
-      detail: d.facts,
+      // A phone shows the facts alone, and a deposit is asked about because its appointment was cancelled.
+      detail: context.onPhone && d.type == DecisionType.settlement ? 'התור בוטל · ${d.facts}' : d.facts,
       meta: botCardSince(d.since, now),
       metaWarning: d.late(now),
       onTap: () => openDecision(context, ref, d, notify: notify),

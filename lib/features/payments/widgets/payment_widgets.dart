@@ -53,7 +53,7 @@ class SummaryTile extends StatelessWidget {
       label: '$label ${money(amount)}',
       child: Container(
         width: double.infinity,
-        padding: context.onPhone && !phoneGroupsRaised ? const EdgeInsets.symmetric(vertical: Space.sm) : const EdgeInsets.all(Space.md),
+        padding: context.onPhone ? const EdgeInsets.symmetric(vertical: Space.sm) : const EdgeInsets.all(Space.md),
         decoration: groupFrame(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

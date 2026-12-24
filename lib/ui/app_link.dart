@@ -119,7 +119,7 @@ class AppLinkRow extends StatelessWidget {
     final c = context.colors;
     final enabled = onTap != null;
     if (context.onCard) return _DeskLinkRow(this);
-    final flat = context.onPhone && !phoneGroupsRaised;
+    final flat = context.onPhone;
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.none,
@@ -257,7 +257,7 @@ class AppLinkList extends StatelessWidget {
 
   static Widget _surface(BuildContext context, List<AppLinkRow> rows) {
     final c = context.colors;
-    final card = context.onCard || (context.onPhone && !phoneGroupsRaised);
+    final card = context.onCard || context.onPhone;
     return Container(
       decoration: card ? null : BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.md), border: Border.all(color: c.borderDefault)),
       clipBehavior: card ? Clip.none : Clip.antiAlias,

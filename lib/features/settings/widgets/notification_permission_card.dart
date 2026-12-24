@@ -135,7 +135,8 @@ class _NotificationPermissionCardState extends ConsumerState<NotificationPermiss
         NotificationPermission.installFirst => 'ב־Safari: שיתוף, ״הוספה למסך הבית״, ופתיחה משם.',
         _ => null,
       },
-      state: notificationStatusBadge(status),
+      state: notificationStatusBadge(status) ??
+          (context.onPhone && status == NotificationPermission.unsupported ? (label: 'לא נתמך', tone: StatusTone.neutral) : null),
       children: [
         if (status == NotificationPermission.undecided)
           AppButton(label: 'הפעלת התראות', icon: AppIcons.bell, expand: true, loading: _busy, onPressed: _enable),

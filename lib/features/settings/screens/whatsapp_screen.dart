@@ -248,7 +248,7 @@ class _ErrorRow extends StatelessWidget {
     final c = context.colors;
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: context.onPhone && !phoneGroupsRaised ? 0 : Space.lg,
+        horizontal: context.onPhone ? 0 : Space.lg,
         vertical: Space.md,
       ),
       child: Column(

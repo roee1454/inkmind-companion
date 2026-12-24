@@ -84,7 +84,8 @@ class AppSegmentedControl extends StatelessWidget {
         onSelected: busy ? (_) {} : onChanged,
         flex: flex == null ? null : [for (final f in flex) f.toDouble()],
         padding: const EdgeInsets.all(Space.xs),
-        indicatorHeight: height - Space.xs * 2,
+        // The ring round it on a phone takes its line from the inside.
+        indicatorHeight: height - Space.xs * 2 - (context.onPhone ? Strokes.thin * 2 : 0),
         indicatorTop: 0,
         indicator: DecoratedBox(
           decoration: BoxDecoration(color: desk ? c.actionPrimary : c.bgSurface, borderRadius: Radii.circular(desk ? height / 2 - Space.xs : Radii.sm)),

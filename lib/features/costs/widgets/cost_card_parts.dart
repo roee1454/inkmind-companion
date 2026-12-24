@@ -19,7 +19,7 @@ class CostCardFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     // On a phone the parts stand on the page itself.
-    if (context.onPhone && !phoneGroupsRaised) {
+    if (context.onPhone) {
       return Padding(
         padding: padding.resolve(Directionality.of(context)).copyWith(left: 0, right: 0),
         child: FlushRows(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: children)),

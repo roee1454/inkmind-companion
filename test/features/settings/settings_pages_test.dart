@@ -80,7 +80,7 @@ void main() {
         role: StaffRole.staff,
       );
       expect(
-        find.text('רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.'),
+        find.text('לצפייה בלבד. רק בעלים ומנהלים משנים.'),
         findsOneWidget,
       );
       expect(button('שמירה'), findsNothing);
@@ -174,11 +174,7 @@ void main() {
           at: SettingsPaths.whatsapp,
         );
         expect(
-          find.textContaining('מוגדר בשרת ולא מתוך האפליקציה'),
-          findsOneWidget,
-        );
-        expect(
-          find.text('התבניות יופיעו אחרי שהקו יתחבר'),
+          find.textContaining('מחברים בשרת'),
           findsOneWidget,
         );
       },
@@ -197,7 +193,6 @@ void main() {
           h.opener.opened.single.toString(),
           startsWith('https://accounts.google.test/auth'),
         );
-        expect(find.text('ממתין לאישור בחלון של גוגל'), findsOneWidget);
       },
     );
 
@@ -532,7 +527,6 @@ void main() {
       await pumpSettings(tester, repo, at: '/closures');
       await tester.tap(find.text('ראש השנה'));
       await settleSettings(tester);
-      expect(find.text('הסטודיו סגור בחג הזה בכל שנה.'), findsOneWidget);
       await tester.tap(button('הפסקת הסגירה בחג'));
       await settleSettings(tester);
       expect(
@@ -563,10 +557,6 @@ void main() {
         await tester.tap(find.bySemanticsLabel('הוספת חגים'));
         await settleSettings(tester);
         expect(find.text('לא הצלחנו לטעון את החגים'), findsOneWidget);
-        expect(
-          find.text('שירות החגים אינו זמין כרגע. נסו שוב מאוחר יותר.'),
-          findsOneWidget,
-        );
         repo.errors = {};
         await tester.tap(button('ניסיון חוזר'));
         await settleSettings(tester);

@@ -261,7 +261,7 @@ void main() {
     expect(find.textContaining('· '), findsWidgets);
     await tester.tap(find.text('חודש'));
     await settle(tester);
-    expect(find.text('ממתין לאישור'), findsOneWidget, reason: 'the legend');
+    expect(c.read(calendarFocusProvider).view, CalendarView.month);
     await tester.tap(find.text('יום'));
     await settle(tester);
     expect(c.read(calendarFocusProvider).view, CalendarView.day);

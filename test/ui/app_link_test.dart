@@ -86,7 +86,7 @@ void main() {
       await _pump(tester, AppLinkList(rows: [AppLinkRow(icon: AppIcons.chat, label: 'שיחה בוואטסאפ', value: 'השיחה עם דנה', detail: 'הודעה אחרונה היום', onTap: () => taps++)]));
       final colors = AppTheme.light.extension<AppColors>()!;
       expect(find.text('שיחה בוואטסאפ'), findsOneWidget);
-      expect(_style(tester, 'השיחה עם דנה').color, colors.textLink);
+      expect(_style(tester, 'השיחה עם דנה').color, colors.textPrimary, reason: 'on a phone the arrow says that it opens');
       expect(find.text('הודעה אחרונה היום'), findsOneWidget);
       expect(find.byWidgetPredicate((w) => w is AppGlyphIcon && w.glyph == AppIcons.forward), findsOneWidget);
       await tester.tap(find.text('השיחה עם דנה'));

@@ -325,7 +325,7 @@ class ReadOnlyNotice extends StatelessWidget {
 /// The surface everything on a settings page sits on: a rounded, outlined panel. On a computer the page is a card already,
 /// and nothing in it has a surface of its own.
 BoxDecoration settingsPanel(BuildContext context) {
-  if (context.onCard || (context.onPhone && !phoneGroupsRaised)) return const BoxDecoration();
+  if (context.onCard || context.onPhone) return const BoxDecoration();
   if (context.onPhone) return phoneCard(context);
   final c = context.colors;
   return BoxDecoration(
@@ -348,7 +348,7 @@ class SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: context.onCard || (context.onPhone && !phoneGroupsRaised) ? padding.resolve(Directionality.of(context)).copyWith(left: 0, right: 0) : padding,
+    padding: context.onCard || context.onPhone ? padding.resolve(Directionality.of(context)).copyWith(left: 0, right: 0) : padding,
     decoration: settingsPanel(context),
     child: child,
   );
@@ -388,7 +388,7 @@ class SettingsGroup extends StatelessWidget {
     final c = context.colors;
     final card = context.onCard;
     final phone = context.onPhone;
-    final plain = card || (phone && !phoneGroupsRaised);
+    final plain = card || phone;
     final around = margin.resolve(Directionality.of(context));
     return Padding(
       // On a card everything stands on one edge; the room above a heading is counted from its words.

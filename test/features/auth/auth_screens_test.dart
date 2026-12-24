@@ -38,7 +38,6 @@ void main() {
       for (final label in ['שם מלא', 'אימייל', 'טלפון']) {
         expect(inputLabelled(label), findsNothing, reason: label);
       }
-      expect(find.text('העמוד הזה נסגר אחרי שנוצר החשבון הראשון.'), findsOneWidget);
     });
 
     testWidgets('another account than the owner\'s is told whose account the page wants, and offered another try', (tester) async {

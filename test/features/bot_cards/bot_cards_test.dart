@@ -290,7 +290,6 @@ void main() {
     testWidgets('a row per card: who, what is asked, the facts, the primary action and one quiet one', (tester) async {
       await pumpCards(tester, FakeBotCardsRepository([estimateCard(), approvalCard(), proofCard(), healthCard()]));
       expect(find.text('נועה לוי'), findsOneWidget);
-      expect(find.text('מחכה להערכת מחיר'), findsOneWidget);
       expect(find.text('פרח לוטוס עדין · שורש כף היד · 6 ס״מ · 2 תמונות'), findsOneWidget);
       expect(button('לשלוח הערכה'), findsOneWidget);
       expect(button('צריך ייעוץ קודם'), findsOneWidget);
@@ -304,7 +303,7 @@ void main() {
       // A health form is read before it is approved: its row only opens the card.
       expect(button('לקרוא את ההצהרה'), findsOneWidget);
       expect(button('לאשר את ההצהרה'), findsNothing);
-      expect(find.text('יש בהצהרה משהו לבדוק'), findsOneWidget);
+      expect(find.text('יש תשובה שדורשת תשומת לב'), findsOneWidget);
     });
 
     testWidgets('a health form card shows what the customer answered before the approve button', (tester) async {
@@ -335,7 +334,7 @@ void main() {
       // The customer who waits for a human comes first.
       expect(tester.getTopLeft(find.text('לקוח 8')).dy, lessThan(tester.getTopLeft(find.text('נועה לוי')).dy));
       expect(find.text('תלונה'), findsOneWidget);
-      expect(find.text('טיוטה של הבוט מחכה לאישור'), findsOneWidget);
+      expect(button('לבדוק את הטיוטה'), findsOneWidget);
       await tester.tap(button('לשיחה'));
       await settleCards(tester);
       expect(find.text('chat 8'), findsOneWidget);
@@ -554,8 +553,7 @@ void main() {
     testWidgets('shows the deposit and its three choices, and crediting asks first', (tester) async {
       final repo = FakeBotCardsRepository([settlementCard()]);
       await pumpCards(tester, repo);
-      expect(find.text('תור בוטל, מה עושים במקדמה?'), findsOneWidget);
-      expect(find.textContaining('₪400'), findsOneWidget);
+      expect(find.textContaining('התור בוטל · מקדמה ₪400'), findsOneWidget);
       await tester.tap(button('זיכוי לתור הבא'));
       await settleCards(tester);
       expect(find.textContaining('זיכוי לתור הבא של הלקוח'), findsOneWidget);

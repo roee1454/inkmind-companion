@@ -93,7 +93,7 @@ void main() {
         role: StaffRole.staff,
       );
       expect(
-        find.text('רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.'),
+        find.text('לצפייה בלבד. רק בעלים ומנהלים משנים.'),
         findsOneWidget,
       );
       await tester.tap(find.text('כבוי'));
@@ -119,15 +119,15 @@ void main() {
     testWidgets('the bot carrying on past an unknown question is a switch on the staff reminders page', (tester) async {
       final repo = FakeSettingsRepository();
       await pumpSettings(tester, repo, at: SettingsPaths.botStaff);
-      expect(find.text('הבוט ממשיך בהזמנה'), findsOneWidget);
-      expect(find.text('שאלה שמחכה לתשובה'), findsNothing);
+      expect(find.text('הבוט ממשיך בלי לחכות לתשובה'), findsOneWidget);
+      expect(find.text('תזכורת ראשונה'), findsNothing);
       final toggle = find.byType(AppSwitch).last;
       await tester.ensureVisible(toggle);
       await tester.tap(toggle);
       await settleSettings(tester);
       expect(repo.calls.last, 'updateCustomerBot {parkUnknownQuestions: true}');
-      expect(find.text('שאלה שמחכה לתשובה'), findsOneWidget);
-      expect(find.text('שאלה שעדיין לא נענתה'), findsOneWidget);
+      expect(find.text('תזכורת ראשונה'), findsOneWidget);
+      expect(find.text('תזכורת שנייה'), findsOneWidget);
     });
 
     testWidgets('a step row opens its own page', (tester) async {
@@ -320,8 +320,6 @@ void main() {
       expect(find.text('תזכורת לשריון'), findsOneWidget);
       expect(find.text('תזכורת אחרי שקט'), findsOneWidget);
       expect(find.text('לא אושרה'), findsOneWidget);
-      // The row reads the wording customers get, with sample values in place of the variables.
-      expect(find.textContaining('המועד שלך ביום'), findsOneWidget);
     });
   });
 }

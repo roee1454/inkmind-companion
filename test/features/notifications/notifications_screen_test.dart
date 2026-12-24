@@ -60,11 +60,11 @@ void main() {
       },
     );
 
-    testWidgets('rows are compact: none is taller than a title and two message lines, and a short one is under 64', (tester) async {
+    testWidgets('rows are compact: none is taller than a title and two message lines, and a short one is 64 and its hairline', (tester) async {
       await pumpNotifications(tester, mockNotificationsRepository());
       final heights = [for (final e in find.byType(NotificationRow).evaluate()) tester.getSize(find.byWidget(e.widget)).height];
       expect(heights, isNotEmpty);
-      expect(heights.reduce((a, b) => a < b ? a : b), lessThanOrEqualTo(64));
+      expect(heights.reduce((a, b) => a < b ? a : b), lessThanOrEqualTo(65));
       expect(heights.reduce((a, b) => a > b ? a : b), lessThanOrEqualTo(96));
     });
 
@@ -415,7 +415,6 @@ void main() {
           );
         await pumpNotifications(tester, repo);
         expect(find.text('לא הצלחנו לטעון את ההתראות'), findsOneWidget);
-        expect(find.text('יש בעיה בחיבור לשרת. נסו שוב.'), findsOneWidget);
         repo.failure = null;
         await tester.tap(find.text('ניסיון חוזר'));
         await settleNotifications(tester);

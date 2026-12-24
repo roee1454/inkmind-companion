@@ -107,7 +107,7 @@ class InfoCardLines extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final flat = context.onPhone && !phoneGroupsRaised;
+    final flat = context.onPhone;
     return Container(
       padding: flat ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: Space.lg),
       decoration: flat ? null : BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),

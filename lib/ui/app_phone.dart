@@ -3,9 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_desk.dart';
 
-/// PROTOTYPE: groups of rows as raised cards instead of plain rows on the page, to show the two side by side.
-const phoneGroupsRaised = bool.fromEnvironment('PHONE_CARDS');
-
 /// The phone's look: one white ground for the page, its lists, menus and sheets. What floats over it (the header, the
 /// navigation, a sheet, a card that is one thing to act on) says so with a shadow and never with another colour.
 extension PhoneContext on BuildContext {
@@ -19,7 +16,7 @@ extension PhoneContext on BuildContext {
   String? explain(String? text) => onPhone ? null : text;
 
   /// The side padding of a line that stands in a group: none on a phone, where the group has no edge of its own.
-  double get groupInset => onPhone && !phoneGroupsRaised ? 0 : Space.lg;
+  double get groupInset => onPhone ? 0 : Space.lg;
 
   /// A time, a count, a unit beside something.
   TextStyle get meta => onPhone ? AppText.meta : AppText.caption;
@@ -59,7 +56,7 @@ BoxDecoration cardFrame(BuildContext context, {bool pressed = false, Color? bord
 
 /// The frame of a group of facts: none on a phone, where they stand on the page, an outlined panel elsewhere.
 BoxDecoration groupFrame(BuildContext context, {double radius = Radii.lg}) {
-  if (context.onPhone) return phoneGroupsRaised ? phoneCard(context) : const BoxDecoration();
+  if (context.onPhone) return const BoxDecoration();
   return BoxDecoration(
     color: context.colors.bgSurface,
     borderRadius: Radii.circular(radius),

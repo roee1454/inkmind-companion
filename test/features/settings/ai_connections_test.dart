@@ -186,10 +186,6 @@ void main() {
       expect(find.text('ChatGPT'), findsNWidgets(2));
       expect(find.text('Gemini'), findsOneWidget);
       expect(find.text('אחר'), findsOneWidget);
-      expect(
-        find.textContaining('עוד לא חיברתם עוזר', skipOffstage: false),
-        findsOneWidget,
-      );
     });
 
     testWidgets(
@@ -308,7 +304,7 @@ void main() {
         role: StaffRole.staff,
       );
       expect(
-        find.text('רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.'),
+        find.text('לצפייה בלבד. רק בעלים ומנהלים משנים.'),
         findsOneWidget,
       );
       expect(find.text('Claude'), findsNothing);

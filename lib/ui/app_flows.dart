@@ -126,7 +126,7 @@ class StageTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: context.onPhone && !phoneGroupsRaised ? const EdgeInsets.only(top: Space.sm) : const EdgeInsets.all(Space.lg),
+      padding: context.onPhone ? const EdgeInsets.only(top: Space.sm) : const EdgeInsets.all(Space.lg),
       decoration: groupFrame(context),
       child: Column(
         children: [
@@ -169,7 +169,7 @@ class StageTrack extends StatelessWidget {
             ),
           ),
           if (current)
-            Text(s.date, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: context.meta.copyWith(color: c.textSecondary)),
+            Text(s.date, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.caption.copyWith(color: c.textSecondary)),
         ],
       );
     }

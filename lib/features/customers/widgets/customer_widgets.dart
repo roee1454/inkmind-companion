@@ -217,7 +217,7 @@ class CardBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      padding: context.onPhone && !phoneGroupsRaised ? const EdgeInsets.only(top: Space.sm) : const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.md),
+      padding: context.onPhone ? const EdgeInsets.only(top: Space.sm) : const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.md),
       decoration: groupFrame(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
