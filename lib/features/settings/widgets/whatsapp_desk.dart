@@ -252,7 +252,7 @@ class _ErrorLineState extends State<_ErrorLine> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final e = widget.error;
-    final style = AppText.bodySmall.copyWith(color: c.textSecondary);
+    final style = context.under.copyWith(color: c.textSecondary);
     return LayoutBuilder(
       builder: (context, box) {
         final words = isolateLatin(e.message);
@@ -274,7 +274,7 @@ class _ErrorLineState extends State<_ErrorLine> {
                 children: [
                   Expanded(child: Text(whatsappSourceLabel(e.source), style: AppText.labelMedium.copyWith(color: c.textPrimary))),
                   const SizedBox(width: Space.lg),
-                  Text(ago(e.createdAt), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  Text(ago(e.createdAt), style: context.under.copyWith(color: c.textSecondary)),
                   if (long) ...[
                     const SizedBox(width: Space.sm),
                     AppGlyphIcon(_open ? AppIcons.chevronUp : AppIcons.chevronDown, size: 18, color: c.iconSecondary),

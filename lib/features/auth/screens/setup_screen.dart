@@ -37,7 +37,7 @@ class SetupScreen extends ConsumerWidget {
         Text(
           'העמוד הזה נסגר אחרי שנוצר החשבון הראשון.',
           textAlign: TextAlign.center,
-          style: AppText.bodySmall.copyWith(color: context.colors.textSecondary),
+          style: context.under.copyWith(color: context.colors.textSecondary),
         ),
         const MockPresetPicker(),
       ],

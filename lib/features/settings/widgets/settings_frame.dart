@@ -198,7 +198,8 @@ class SettingsForm extends StatelessWidget {
                 ? DecoratedBox(
                     decoration: BoxDecoration(
                       color: c.bgSurface,
-                      border: Border(top: BorderSide(color: card ? c.borderHair : c.borderDefault)),
+                      border: context.onPhone ? null : Border(top: BorderSide(color: card ? c.borderHair : c.borderDefault)),
+                      boxShadow: context.onPhone ? const [BoxShadow(color: Color(0x1F0A1F4D), offset: Offset(0, -4), blurRadius: 16)] : null,
                     ),
                     child: Padding(
                       padding: card ? const EdgeInsets.symmetric(vertical: Space.md) : const EdgeInsets.all(Space.md),
@@ -316,14 +317,15 @@ class ReadOnlyNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => context.onCard
-      ? Text(_text, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary))
+      ? Text(_text, style: context.under.copyWith(color: context.colors.textSecondary))
       : const AppBanner(message: _text, tone: FeedbackTone.neutral);
 }
 
 /// The surface everything on a settings page sits on: a rounded, outlined panel. On a computer the page is a card already,
 /// and nothing in it has a surface of its own.
 BoxDecoration settingsPanel(BuildContext context) {
-  if (context.onCard) return const BoxDecoration();
+  if (context.onCard || (context.onPhone && !phoneGroupsRaised)) return const BoxDecoration();
+  if (context.onPhone) return phoneCard(context);
   final c = context.colors;
   return BoxDecoration(
     color: c.bgSurface,
@@ -345,7 +347,7 @@ class SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: context.onCard ? padding.resolve(Directionality.of(context)).copyWith(left: 0, right: 0) : padding,
+    padding: context.onCard || (context.onPhone && !phoneGroupsRaised) ? padding.resolve(Directionality.of(context)).copyWith(left: 0, right: 0) : padding,
     decoration: settingsPanel(context),
     child: child,
   );
@@ -384,6 +386,8 @@ class SettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final card = context.onCard;
+    final phone = context.onPhone;
+    final plain = card || (phone && !phoneGroupsRaised);
     final around = margin.resolve(Directionality.of(context));
     return Padding(
       // On a card everything stands on one edge; the room above a heading is counted from its words.
@@ -405,23 +409,23 @@ class SettingsGroup extends StatelessWidget {
           if (card && intro != null)
             Padding(
               padding: const EdgeInsets.only(bottom: Space.xs),
-              child: Text(intro!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+              child: Text(intro!, style: context.under.copyWith(color: c.textSecondary)),
             ),
           DecoratedBox(
             decoration: settingsPanel(context),
             child: ClipRRect(
-              borderRadius: Radii.circular(card ? 0 : Radii.lg - 1),
-              child: card
-                  ? FlushRows(child: _rows(c.borderHair))
+              borderRadius: Radii.circular(plain ? 0 : Radii.lg - 1),
+              child: plain
+                  ? FlushRows(child: _rows(phone ? c.borderDefault : c.borderHair))
                   : _rows(c.borderDefault, sides: inset ? Space.lg : 0),
             ),
           ),
-          if (footer != null)
+          if (footer != null && !phone)
             Padding(
               padding: EdgeInsets.fromLTRB(card ? 0 : Space.xs, Space.sm, card ? 0 : Space.xs, 0),
               child: Text(
                 footer!,
-                style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                style: context.under.copyWith(color: c.textSecondary),
               ),
             ),
         ],
@@ -482,15 +486,22 @@ class SettingsNavRow extends StatelessWidget {
     );
     final c = context.colors;
     final card = context.onCard;
+    final phone = context.onPhone;
     return AppListRow(
       title: title,
-      subtitle: subtitle,
+      subtitle: phone ? null : subtitle,
       subtitleMaxLines: subtitleMaxLines,
       showDivider: false,
       dense: dense,
       selected: selected,
       onTap: onTap,
-      leading: Container(
+      // On a phone the sign stands on the page itself.
+      leading: phone
+          ? SizedBox(
+              width: 32,
+              child: leading == null ? AppGlyphIcon(icon!, size: 26, color: c.textBrand) : Transform.scale(scale: 1.3, child: leading),
+            )
+          : Container(
         width: card ? 36 : Sizes.controlSm,
         height: card ? 36 : Sizes.controlSm,
         decoration: BoxDecoration(
@@ -525,7 +536,7 @@ class SettingsStateText extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     label,
-    style: AppText.bodySmall.copyWith(color: context.colors.textSecondary),
+    style: context.under.copyWith(color: context.colors.textSecondary),
   );
 }
 
@@ -662,10 +673,11 @@ class SwitchRow extends StatelessWidget {
                   title,
                   style: AppText.labelLarge.copyWith(color: c.textPrimary),
                 ),
-                Text(
-                  description,
-                  style: AppText.bodySmall.copyWith(color: c.textSecondary),
-                ),
+                if (!context.onPhone)
+                  Text(
+                    description,
+                    style: context.under.copyWith(color: c.textSecondary),
+                  ),
               ],
             ),
           ),

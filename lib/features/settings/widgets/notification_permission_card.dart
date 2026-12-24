@@ -194,7 +194,7 @@ class NotificationChoicesLink extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.end,
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                    style: context.under.copyWith(color: c.textSecondary),
                   ),
                 ),
                 AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),

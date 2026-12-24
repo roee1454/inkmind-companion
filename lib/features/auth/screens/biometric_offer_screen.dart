@@ -51,7 +51,7 @@ class BiometricOfferScreen extends ConsumerWidget {
         Text(
           'אפשר לכבות בהגדרות, תחת הרשאות.',
           textAlign: TextAlign.center,
-          style: AppText.bodySmall.copyWith(color: context.colors.textSecondary),
+          style: context.under.copyWith(color: context.colors.textSecondary),
         ),
       ],
     );

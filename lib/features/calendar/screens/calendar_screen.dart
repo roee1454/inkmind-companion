@@ -432,7 +432,7 @@ class CalendarScreen extends ConsumerWidget {
           const SizedBox(height: Space.sm),
           Text(
             'שעות עם קו אינן פנויות',
-            style: AppText.caption.copyWith(color: c.textTertiary),
+            style: context.meta.copyWith(color: c.textTertiary),
           ),
         ]);
       }
@@ -477,14 +477,14 @@ class CalendarScreen extends ConsumerWidget {
         out.add(
           Text(
             'הסטודיו סגור',
-            style: AppText.bodySmall.copyWith(color: c.textTertiary),
+            style: context.under.copyWith(color: c.textTertiary),
           ),
         );
       } else if (entries.isEmpty) {
         out.add(
           Text(
             'אין תורים',
-            style: AppText.bodySmall.copyWith(color: c.textTertiary),
+            style: context.under.copyWith(color: c.textTertiary),
           ),
         );
       } else {
@@ -552,12 +552,12 @@ class CalendarScreen extends ConsumerWidget {
       else if (isSaturday(focus.day))
         Text(
           'הסטודיו סגור בשבת',
-          style: AppText.bodySmall.copyWith(color: c.textTertiary),
+          style: context.under.copyWith(color: c.textTertiary),
         )
       else if (entries.isEmpty)
         Text(
           'אין תורים ביום הזה',
-          style: AppText.bodySmall.copyWith(color: c.textTertiary),
+          style: context.under.copyWith(color: c.textTertiary),
         )
       else
         for (final e in entries)

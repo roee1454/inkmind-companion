@@ -190,7 +190,7 @@ class BotSwitchRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                Text(description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                Text(description, style: context.under.copyWith(color: c.textSecondary)),
               ],
             ),
           ),
@@ -225,10 +225,10 @@ class BotStepHeader extends StatelessWidget {
             children: [
               Text(
                 'שלב ${step.number} מתוך ${BotStep.values.length}',
-                style: AppText.caption.copyWith(color: c.textSecondary),
+                style: context.meta.copyWith(color: c.textSecondary),
               ),
               const Spacer(),
-              Text('הדרך של לקוח', style: AppText.caption.copyWith(color: c.textSecondary)),
+              Text('הדרך של לקוח', style: context.meta.copyWith(color: c.textSecondary)),
             ],
           ),
           AppStepper(steps: BotStep.values.length, current: step.number),
@@ -247,7 +247,7 @@ class BotIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-    child: Text(text, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary)),
+    child: Text(text, style: context.under.copyWith(color: context.colors.textSecondary)),
   );
 }
 

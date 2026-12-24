@@ -57,7 +57,7 @@ class CalDayStrip extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onSelect == null ? null : () => onSelect!(d),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(weekdayLetter(d), style: AppText.caption.copyWith(color: c.textTertiary)),
+          Text(weekdayLetter(d), style: context.meta.copyWith(color: c.textTertiary)),
           const SizedBox(height: Space.xs),
           Container(
             width: 40,
@@ -74,7 +74,7 @@ class CalDayStrip extends StatelessWidget {
           SizedBox(
             height: 12,
             child: closed
-                ? Text('סגור', style: AppText.caption.copyWith(color: c.textTertiary, fontSize: 10, height: 1.2))
+                ? Text('סגור', style: context.meta.copyWith(color: c.textTertiary, fontSize: 10, height: 1.2))
                 : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     for (final a in list.take(3))
                       Container(width: 5, height: 5, margin: const EdgeInsets.symmetric(horizontal: 1.5), decoration: BoxDecoration(color: _dot(c, a.status), shape: BoxShape.circle)),
@@ -224,7 +224,7 @@ class CalGapLabel extends StatelessWidget {
         Flexible(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.md),
-            child: Text('פנוי ${duration(to - from)} · ${ltrRange('${minutesToHhmm(from)}–${minutesToHhmm(to)}')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textTertiary)),
+            child: Text('פנוי ${duration(to - from)} · ${ltrRange('${minutesToHhmm(from)}–${minutesToHhmm(to)}')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textTertiary)),
           ),
         ),
         Expanded(child: Container(height: 1, color: c.borderDefault)),
@@ -253,7 +253,7 @@ class CalMonthGrid extends StatelessWidget {
       padding: const EdgeInsets.all(Space.md),
       decoration: BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
       child: Column(children: [
-        Row(children: [for (var i = 0; i < 7; i++) Expanded(child: Center(child: Text(calWeekdayLetters[i], style: AppText.caption.copyWith(color: c.textTertiary))))]),
+        Row(children: [for (var i = 0; i < 7; i++) Expanded(child: Center(child: Text(calWeekdayLetters[i], style: context.meta.copyWith(color: c.textTertiary))))]),
         const SizedBox(height: Space.xs),
         for (var r = 0; r < rows; r++) Row(children: [for (var i = 0; i < 7; i++) Expanded(child: _cell(context, r * 7 + i - lead + 1, days))]),
       ]),
@@ -306,7 +306,7 @@ class CalLegend extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    Widget item(Widget mark, String label) => Row(mainAxisSize: MainAxisSize.min, children: [mark, const SizedBox(width: 6), Text(label, style: AppText.caption.copyWith(color: c.textSecondary))]);
+    Widget item(Widget mark, String label) => Row(mainAxisSize: MainAxisSize.min, children: [mark, const SizedBox(width: 6), Text(label, style: context.meta.copyWith(color: c.textSecondary))]);
     Widget dot(Color color) => Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
     return Wrap(spacing: Space.lg, runSpacing: Space.xs, children: [
       item(dot(c.actionSecondary), 'אושר'),

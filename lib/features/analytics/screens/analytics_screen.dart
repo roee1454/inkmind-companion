@@ -174,7 +174,7 @@ class _Foot extends StatelessWidget {
     padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.md, Space.xs, 0),
     child: Text(
       whatIsAnInquiry,
-      style: AppText.caption.copyWith(color: context.colors.textTertiary),
+      style: context.meta.copyWith(color: context.colors.textTertiary),
     ),
   );
 }

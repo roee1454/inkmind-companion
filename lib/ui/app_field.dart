@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_desk.dart';
+import 'app_phone.dart';
 import 'motion/ink_focus.dart';
 import 'motion/ink_soft.dart' show inkFlows;
 
@@ -50,7 +51,8 @@ class FieldFrame extends StatelessWidget {
         ? c.borderFocus
         : resting;
     final borderWidth = (focused && enabled) ? Strokes.thick : Strokes.thin;
-    final below = error ?? helper;
+    // A phone says what is wrong, and leaves out what only explains the field.
+    final below = error ?? (context.onPhone ? null : helper);
     // Where the ink moves it writes the focused border itself, over the resting one.
     final written = inkFlows(context);
     final box = Container(

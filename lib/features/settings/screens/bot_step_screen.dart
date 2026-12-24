@@ -220,7 +220,7 @@ class _DeskStepState extends ConsumerState<_DeskStep> {
                 spacing: 10,
                 children: [
                   const Expanded(child: SectionHeader(title: 'כך זה נראה ללקוח')),
-                  if (_seen) Text('לקריאה בלבד', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  if (_seen) Text('לקריאה בלבד', style: context.under.copyWith(color: c.textSecondary)),
                   AppGlyphIcon(_seen ? AppIcons.chevronUp : AppIcons.chevronDown, size: 18, color: c.iconSecondary),
                 ],
               ),

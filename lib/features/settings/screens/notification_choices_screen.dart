@@ -156,7 +156,7 @@ class _TeamChoicesState extends State<_TeamChoices> {
           const SizedBox(height: Space.md),
           Text(
             'הבחירה שמורה בחשבון של ${firstNameOf(m.name)}, ואפשר לשנות אותה גם משם.',
-            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            style: context.under.copyWith(color: c.textSecondary),
           ),
         ],
       ),
@@ -215,7 +215,7 @@ class _MemberChoiceRow extends StatelessWidget {
                         levelShort(member.notificationLevel, mine: false),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                        style: context.under.copyWith(color: c.textSecondary),
                       )
                     : const StatusBadge(label: 'כבויות', tone: StatusTone.warning, dot: false),
               ),

@@ -271,7 +271,7 @@ class _Empty extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary));
+  Widget build(BuildContext context) => Text(text, style: context.under.copyWith(color: context.colors.textSecondary));
 }
 
 class _Failed extends StatelessWidget {

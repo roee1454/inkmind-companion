@@ -7,6 +7,7 @@ import 'app_button.dart';
 import 'app_desk.dart';
 import 'app_icons.dart';
 import 'app_link.dart';
+import 'app_phone.dart';
 import 'app_list.dart' show FlushRows;
 import 'app_usage.dart' show DataColors, UsageTone;
 import 'motion/ink_bar.dart';
@@ -324,7 +325,7 @@ class AppBanner extends StatelessWidget {
         : AppButton(label: actionLabel!, icon: actionIcon, size: AppButtonSize.small, style: primary ? AppButtonStyle.primary : AppButtonStyle.secondary, onPressed: onAction);
     return Container(
       padding: desk ? const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md) : const EdgeInsets.all(Space.md),
-      decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(desk ? Radii.lg : Radii.md)),
+      decoration: context.onPhone && tone == FeedbackTone.neutral ? phoneCard(context, radius: Radii.lg) : BoxDecoration(color: bg, borderRadius: Radii.circular(desk || context.onPhone ? Radii.lg : Radii.md)),
       child: Row(
         crossAxisAlignment: under
             ? CrossAxisAlignment.start
@@ -339,7 +340,7 @@ class AppBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (title != null) Text(title!, style: AppText.labelMedium.copyWith(color: words)),
-                  Text(message, style: AppText.bodySmall.copyWith(color: words)),
+                  Text(message, style: context.under.copyWith(color: words)),
                   if (way != null && under) Padding(padding: const EdgeInsets.only(top: 10), child: way),
                 ],
               ),
@@ -403,8 +404,8 @@ class AppEmptyState extends StatelessWidget {
             child: AppGlyphIcon(icon, size: small ? 22 : desk ? 28 : 32, color: c.textBrand),
           ),
           const SizedBox(height: Space.md),
-          Text(title, textAlign: TextAlign.center, style: (small ? AppText.labelLarge : desk ? AppText.titleMedium : AppText.titleSmall).copyWith(color: desk ? c.textBrand : c.textPrimary)),
-          if (!desk || description.isNotEmpty) ...[
+          Text(title, textAlign: TextAlign.center, style: (small ? AppText.labelLarge : desk || context.onPhone ? AppText.titleMedium : AppText.titleSmall).copyWith(color: desk ? c.textBrand : c.textPrimary)),
+          if (!context.onPhone && (!desk || description.isNotEmpty)) ...[
             const SizedBox(height: Space.xs),
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: desk ? 360 : double.infinity),

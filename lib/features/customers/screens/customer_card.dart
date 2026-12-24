@@ -89,7 +89,7 @@ class _CardBody extends ConsumerWidget {
 
     Widget empty(String text) => Padding(
       padding: const EdgeInsets.symmetric(vertical: Space.md),
-      child: Text(text, style: AppText.bodySmall.copyWith(color: c.textTertiary)),
+      child: Text(text, style: context.under.copyWith(color: c.textTertiary)),
     );
 
     final Widget projects = overview.when(
@@ -227,7 +227,7 @@ class _InlineError extends StatelessWidget {
         children: [
           AppGlyphIcon(AppIcons.alertCircle, size: 18, color: c.textDanger),
           const SizedBox(width: Space.sm),
-          Expanded(child: Text('לא הצלחנו לטעון את הנתונים.', style: AppText.bodySmall.copyWith(color: c.textSecondary))),
+          Expanded(child: Text('לא הצלחנו לטעון את הנתונים.', style: context.under.copyWith(color: c.textSecondary))),
           AppButton(label: 'ניסיון חוזר', size: AppButtonSize.small, style: AppButtonStyle.tertiary, onPressed: onRetry),
         ],
       ),

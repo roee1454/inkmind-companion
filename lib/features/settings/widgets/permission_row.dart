@@ -91,7 +91,7 @@ class _PermissionRowState extends State<PermissionRow> {
                         ],
                       ),
                     ),
-                    Text(widget.text, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    Text(widget.text, style: context.under.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),
@@ -127,7 +127,7 @@ class _PermissionRowState extends State<PermissionRow> {
               curve: Curves.easeOutCubic,
               alignment: Alignment.topCenter,
               child: _helpOpen
-                  ? Text(help, style: AppText.bodySmall.copyWith(color: c.textSecondary))
+                  ? Text(help, style: context.under.copyWith(color: c.textSecondary))
                   : const SizedBox(width: double.infinity),
             ),
               ],

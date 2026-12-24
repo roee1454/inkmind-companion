@@ -96,7 +96,7 @@ class CalendarFilterBody extends ConsumerWidget {
         if (a.projectId != null && titles[a.projectId] != null) a.projectId!: titles[a.projectId]!,
     };
     final projectIds = projects.keys.toList()..sort((a, b) => projects[a]!.compareTo(projects[b]!));
-    final noProjects = Text('אין פרויקטים עם תורים בתקופה הזאת', style: AppText.bodySmall.copyWith(color: c.textTertiary));
+    final noProjects = Text('אין פרויקטים עם תורים בתקופה הזאת', style: context.under.copyWith(color: c.textTertiary));
 
     if (AppMotion.isWide(context)) {
       Widget group(String title, List<Widget> children) => Column(

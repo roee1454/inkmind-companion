@@ -135,7 +135,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
               spacing: Space.xs,
               children: [
                 RoleField(label: 'תפקיד', value: _role, roles: _roles, onChanged: busy ? null : (r) => setState(() => _role = r)),
-                Text(roleHint(_role), style: AppText.caption.copyWith(color: context.colors.textSecondary)),
+                Text(roleHint(_role), style: context.meta.copyWith(color: context.colors.textSecondary)),
               ],
             )
           else

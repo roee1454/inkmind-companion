@@ -235,7 +235,7 @@ class _DeviceRow extends StatelessWidget {
                   Text(passkey.deviceName, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
                   Text(
                     used == null ? 'הופעל ב-${_date(passkey.createdAt.toLocal())}' : 'בשימוש אחרון ב-${_date(used.toLocal())}',
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                    style: context.under.copyWith(color: c.textSecondary),
                   ),
                 ],
               ),

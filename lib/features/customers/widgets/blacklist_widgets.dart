@@ -93,7 +93,7 @@ class BlacklistedCustomerRow extends StatelessWidget {
                       detail ?? mark.headline,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                      style: context.under.copyWith(color: c.textSecondary),
                     ),
                 ],
               ),
@@ -103,8 +103,8 @@ class BlacklistedCustomerRow extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                if (since != null) Text(dateText(since), style: AppText.caption.copyWith(color: c.textTertiary)),
-                if (who.isNotEmpty) Text(who, style: AppText.caption.copyWith(color: c.textTertiary)),
+                if (since != null) Text(dateText(since), style: context.meta.copyWith(color: c.textTertiary)),
+                if (who.isNotEmpty) Text(who, style: context.meta.copyWith(color: c.textTertiary)),
               ],
             ),
           ],
@@ -117,7 +117,7 @@ class BlacklistedCustomerRow extends StatelessWidget {
     final c = context.colors;
     final since = mark.since;
     final note = mark.inOwnWords ? mark.headline : mark.detail;
-    Widget small(String s) => Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary));
+    Widget small(String s) => Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textSecondary));
     return DeskListRow(
       onTap: onTap,
       selected: selected,
@@ -139,7 +139,7 @@ class BlacklistedCustomerRow extends StatelessWidget {
                   style: AppText.labelLarge.copyWith(color: c.textPrimary),
                 ),
                 if (!mark.inOwnWords) Text(mark.headline, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-                if (note != null) Text(note, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                if (note != null) Text(note, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary)),
               ],
             ),
           ),

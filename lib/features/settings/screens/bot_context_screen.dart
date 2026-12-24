@@ -207,7 +207,7 @@ class _Lead extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-    child: Text(text, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary)),
+    child: Text(text, style: context.under.copyWith(color: context.colors.textSecondary)),
   );
 }
 
@@ -225,7 +225,7 @@ class _Ideas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final style = AppText.bodySmall.copyWith(color: c.textSecondary);
+    final style = context.under.copyWith(color: c.textSecondary);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Space.xs),
       child: Column(

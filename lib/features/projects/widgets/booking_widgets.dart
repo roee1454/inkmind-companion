@@ -63,7 +63,7 @@ class NextStepCard extends StatelessWidget {
                   const SizedBox(height: Space.xs),
                   Text(
                     description,
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                    style: context.under.copyWith(color: c.textSecondary),
                   ),
                 ],
               ),
@@ -199,7 +199,7 @@ class _ChooserState extends ConsumerState<SessionSlotChooser> {
         if (s.isEmpty)
           Text(
             'לא נמצאו מועדים פנויים בתקופה הקרובה. אפשר לבחור מועד אחר.',
-            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            style: context.under.copyWith(color: c.textSecondary),
           )
         else
           for (var i = 0; i < s.length; i++) ...[
@@ -267,7 +267,7 @@ class _ChooserState extends ConsumerState<SessionSlotChooser> {
                 _b.copied
                     ? 'משך: ${duration(_b.minutes)}, כמו הסשן הקודם'
                     : 'משך: ${duration(_b.minutes)}',
-                style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                style: context.under.copyWith(color: c.textSecondary),
               ),
             ),
           ],
@@ -349,7 +349,7 @@ class SlotRadioRow extends StatelessWidget {
                   ),
                   Text(
                     length,
-                    style: AppText.caption.copyWith(color: c.textSecondary),
+                    style: context.meta.copyWith(color: c.textSecondary),
                   ),
                 ],
               ),

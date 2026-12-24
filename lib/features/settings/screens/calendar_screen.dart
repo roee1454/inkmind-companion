@@ -257,7 +257,7 @@ class CalendarView extends StatelessWidget {
                 Text(
                   'ניתוק מפסיק את הסנכרון ומבטל את ההרשאה שנתת לגוגל.',
                   textAlign: TextAlign.center,
-                  style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                  style: context.under.copyWith(color: c.textSecondary),
                 ),
             ],
           ),

@@ -4,6 +4,7 @@ import '../theme/app_theme.dart';
 import 'app_badge.dart';
 import 'app_desk.dart';
 import 'app_icons.dart';
+import 'app_phone.dart';
 import 'format.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
@@ -14,7 +15,7 @@ import 'motion/ink_hover.dart';
 class FlushRows extends InheritedWidget {
   const FlushRows({super.key, required super.child});
 
-  static bool of(BuildContext context) => context.onCard && context.dependOnInheritedWidgetOfExactType<FlushRows>() != null;
+  static bool of(BuildContext context) => (context.onCard || context.onPhone) && context.dependOnInheritedWidgetOfExactType<FlushRows>() != null;
 
   @override
   bool updateShouldNotify(FlushRows old) => false;
@@ -81,13 +82,13 @@ class AppListRow extends StatelessWidget {
   final bool selected;
 
   /// A 48 px row for a pick list read with a mouse, such as the search palette. Without it a row is 72 px on a phone (a
-  /// thumb's target) and 60 px on a computer, where a list shows more at once.
+  /// thumb's target; 60 px when it is only a name) and 60 px on a computer, where a list shows more at once.
   final bool dense;
 
   /// The row's height on a computer, for a list under headings that would otherwise not show its groups at once.
   final double deskHeight;
 
-  double _height(BuildContext context) => dense ? 48 : (AppMotion.isWide(context) ? deskHeight : 72);
+  double _height(BuildContext context) => dense ? 48 : AppMotion.isWide(context) ? deskHeight : subtitle == null && subtitleLead == null ? 60 : 72;
 
   @override
   Widget build(BuildContext context) {
@@ -101,7 +102,8 @@ class AppListRow extends StatelessWidget {
   }
 
   Widget _row(BuildContext context, AppColors c, {required bool card, bool flush = false, bool lit = false}) {
-    final under = AppText.bodySmall.copyWith(color: unread ? c.textPrimary : c.textSecondary).merge(subtitleStyle);
+    final phone = context.onPhone;
+    final under = context.under.copyWith(color: unread ? c.textPrimary : c.textSecondary).merge(subtitleStyle);
     final name = Row(
       children: [
         Flexible(
@@ -127,7 +129,7 @@ class AppListRow extends StatelessWidget {
       builder: (_, pressed) => InkHover(
         enabled: onTap != null && !flush,
         child: Container(
-          color: flush ? Colors.transparent : pressed ? c.bgSubtle : selected ? c.bgAccentSubtle : card ? Colors.transparent : c.bgSurface,
+          color: flush ? Colors.transparent : pressed ? c.bgSubtle : selected ? c.bgAccentSubtle : card || phone ? Colors.transparent : c.bgSurface,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -164,7 +166,8 @@ class AppListRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (showDivider && (!card || flush)) Container(height: 1, color: flush ? c.borderHair : c.borderDefault),
+              if (showDivider && (!card || flush))
+                Container(height: 1, margin: phone && !flush ? const EdgeInsets.symmetric(horizontal: Space.lg) : null, color: flush && !phone ? c.borderHair : c.borderDefault),
             ],
           ),
         ),
@@ -266,7 +269,7 @@ class ConversationTrailing extends StatelessWidget {
       children: [
         Text(
           time,
-          style: AppText.caption.copyWith(color: unreadCount != null ? c.textBrand : c.textTertiary),
+          style: context.meta.copyWith(color: unreadCount != null ? c.textBrand : c.textTertiary),
         ),
         const SizedBox(height: Space.xs),
         if (unreadCount != null) CountBadge(unreadCount!) else const SizedBox(height: 18),
@@ -317,8 +320,8 @@ class InfoCard extends StatelessWidget {
     final c = context.colors;
     final card = context.onCard;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: card ? 0 : Space.lg),
-      decoration: card ? null : BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
+      padding: EdgeInsets.symmetric(horizontal: card || context.onPhone ? 0 : Space.lg),
+      decoration: card || context.onPhone ? null : BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[if (i > 0) Container(height: 1, color: card ? c.borderHair : c.borderDefault), rows[i]],
@@ -343,7 +346,7 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(title, style: AppText.titleSmall.copyWith(color: context.onDesk ? c.textBrand : c.textPrimary)),
+            child: Text(title, style: AppText.titleSmall.copyWith(color: context.onDesk || context.onPhone ? c.textBrand : c.textPrimary)),
           ),
           if (actionLabel != null)
             Pressable(

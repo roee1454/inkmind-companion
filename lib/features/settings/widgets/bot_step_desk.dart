@@ -526,7 +526,7 @@ class _Amounts extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(name, style: AppText.caption.copyWith(color: c.textSecondary)),
+              Text(name, style: context.meta.copyWith(color: c.textSecondary)),
               Text(
                 amount == null ? 'בלי' : '₪${formatAmount(amount)}',
                 textDirection: amount == null ? null : TextDirection.ltr,

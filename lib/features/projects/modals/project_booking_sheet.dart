@@ -201,7 +201,7 @@ class _BookingState extends ConsumerState<ProjectBookingSheet> {
               padding: const EdgeInsets.only(top: Space.sm),
               child: Text(
                 desk ? 'טוענים את היומן של המקעקע…' : 'טוען את היומן של האמן/ית…',
-                style: AppText.caption.copyWith(color: c.textSecondary),
+                style: context.meta.copyWith(color: c.textSecondary),
               ),
             ),
         ],
@@ -256,7 +256,7 @@ class _ClosedHeader extends StatelessWidget {
               ),
               Text(
                 subtitle,
-                style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                style: context.under.copyWith(color: c.textSecondary),
               ),
             ],
           ),
@@ -531,7 +531,7 @@ class _OfferState extends ConsumerState<LastSessionClosedOffer> {
           ],
           Text(
             'זה היה הסשן האחרון, אז אין צורך לקבוע עוד סשן. אפשר לפתוח את הפרויקט מחדש בכל שלב.',
-            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            style: context.under.copyWith(color: c.textSecondary),
           ),
           if (_problem != null) ...[
             const SizedBox(height: Space.md),

@@ -144,7 +144,7 @@ class _ThreadDeskState extends ConsumerState<ThreadDesk> {
                         if (blacklisted) const BlacklistBadge(),
                       ],
                     ),
-                    Text(chat.customerPhone, textDirection: TextDirection.ltr, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    Text(chat.customerPhone, textDirection: TextDirection.ltr, style: context.under.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),
@@ -237,7 +237,7 @@ class _ThreadDeskState extends ConsumerState<ThreadDesk> {
                 children: [
                   AppGlyphIcon(AppIcons.user, size: 18, color: c.iconSecondary),
                   Expanded(
-                    child: Text('אתם עונים ללקוח. הבוט מושהה.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    child: Text('אתם עונים ללקוח. הבוט מושהה.', style: context.under.copyWith(color: c.textSecondary)),
                   ),
                   AppLinkText('החזרה לבוט', onTap: () => showResumeBotSheet(context, chat: chat)),
                 ],
@@ -314,7 +314,7 @@ class _WhoAnswers extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                Text(text, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                Text(text, style: context.under.copyWith(color: c.textSecondary)),
               ],
             ),
           ),

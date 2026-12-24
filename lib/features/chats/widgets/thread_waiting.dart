@@ -111,7 +111,7 @@ class _WaitingRow extends StatelessWidget {
       MarkTone.warning => (c.bgWarningSubtle, c.textWarning),
       _ => (c.bgAccentSubtle, c.textBrand),
     };
-    final text = AppText.bodySmall.copyWith(color: c.textSecondary);
+    final text = context.under.copyWith(color: c.textSecondary);
     final buttons = [
       if (item.action case (final label, final run))
         AppButton(label: label, size: AppButtonSize.small, style: lead ? AppButtonStyle.primary : AppButtonStyle.secondary, loading: item.busy, onPressed: item.busy ? null : run),

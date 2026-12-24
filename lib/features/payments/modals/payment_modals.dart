@@ -79,7 +79,7 @@ class _DepositSheetState extends ConsumerState<DepositSheet> with DepositForm<De
           const SizedBox(height: Space.lg),
           amountField(money),
           const SizedBox(height: Space.md),
-          Text(depositNote, style: AppText.caption.copyWith(color: c.textSecondary)),
+          Text(depositNote, style: context.meta.copyWith(color: c.textSecondary)),
           if (d.chatId != null) ...[
             const SizedBox(height: Space.lg),
             AppButton(

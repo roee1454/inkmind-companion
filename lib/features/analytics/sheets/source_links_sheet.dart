@@ -51,7 +51,7 @@ class _Links extends ConsumerWidget {
             padding: desk ? const EdgeInsets.only(top: Space.md) : const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.lg),
             child: Text(
               'כל קישור פותח שיחה עם הודעה מוכנה, למשל "${value.links.isEmpty ? 'היי, הגעתי מהאינסטגרם' : value.links.first.text}". המקור נרשם כשהלקוח שולח אותה כמו שהיא.',
-              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+              style: context.under.copyWith(color: c.textSecondary),
             ),
           ),
         ],

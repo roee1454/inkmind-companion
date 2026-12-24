@@ -293,7 +293,7 @@ class _HolidaysSheetState extends ConsumerState<HolidaysSheet> {
                 ),
                 Text(
                   'מקור רשימת החגים: Hebcal.com (CC BY).',
-                  style: AppText.caption.copyWith(color: c.textTertiary),
+                  style: context.meta.copyWith(color: c.textTertiary),
                 ),
               ],
             ),
@@ -307,7 +307,7 @@ class _HolidaysSheetState extends ConsumerState<HolidaysSheet> {
   Widget _desk(BuildContext context, AsyncValue<List<Holiday>> holidays) {
     final failed = holidays.hasError;
     final list = holidays.value ?? _shown;
-    final credit = Text('מקור רשימת החגים: Hebcal.com (CC BY).', style: AppText.caption.copyWith(color: context.colors.textSecondary));
+    final credit = Text('מקור רשימת החגים: Hebcal.com (CC BY).', style: context.meta.copyWith(color: context.colors.textSecondary));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

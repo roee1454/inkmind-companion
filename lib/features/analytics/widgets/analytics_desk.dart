@@ -240,7 +240,7 @@ class _Questions extends StatelessWidget {
             margin: const EdgeInsets.fromLTRB(DeskSizes.edge, Space.md, DeskSizes.edge, Space.xs),
             padding: const EdgeInsets.only(top: Space.md),
             decoration: BoxDecoration(border: Border(top: BorderSide(color: c.borderHair))),
-            child: Text(whatIsAnInquiry, style: AppText.caption.copyWith(color: c.textTertiary)),
+            child: Text(whatIsAnInquiry, style: context.meta.copyWith(color: c.textTertiary)),
           ),
         ],
       ),

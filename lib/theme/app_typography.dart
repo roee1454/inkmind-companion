@@ -41,6 +41,10 @@ abstract final class AppText {
   static final TextStyle bodySmall = _s(14, 400, 10 / 7);
   static final TextStyle caption = _s(12, 400, 4 / 3);
 
+  /// On a phone: the one line under a name, and a time or a unit beside something.
+  static final TextStyle under = _s(15, 500, 22 / 15);
+  static final TextStyle meta = _s(13, 500, 18 / 13);
+
   // Label
   static final TextStyle labelLarge = _s(16, 600, 1.25);
   static final TextStyle labelMedium = _s(14, 600, 10 / 7);

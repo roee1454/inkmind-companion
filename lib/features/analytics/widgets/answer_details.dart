@@ -186,7 +186,7 @@ class _Note extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary));
+      Text(text, style: context.under.copyWith(color: context.colors.textSecondary));
 }
 
 /// How many inquiries have no known source, and the way to learn more of them.
@@ -206,7 +206,7 @@ class _LinksNote extends StatelessWidget {
         children: [
           AppGlyphIcon(AppIcons.info, size: 20, color: c.iconSecondary),
           const SizedBox(width: Space.sm),
-          Expanded(child: Text(text, style: AppText.bodySmall.copyWith(color: c.textSecondary))),
+          Expanded(child: Text(text, style: context.under.copyWith(color: c.textSecondary))),
           AppButton(label: 'קישורים למעקב', style: AppButtonStyle.tertiary, size: AppButtonSize.small, onPressed: onOpenLinks),
         ],
       ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_desk.dart';
 import 'motion/ink_check.dart';
 import 'motion/ink_squiggle.dart';
@@ -81,7 +82,7 @@ class _AppSyncStripState extends State<AppSyncStrip> {
                       _phase == _Phase.syncing ? widget.label : widget.doneLabel,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: desk ? AppText.bodySmall.copyWith(color: c.textSecondary) : AppText.labelMedium.copyWith(color: c.textBrand),
+                      style: desk ? context.under.copyWith(color: c.textSecondary) : AppText.labelMedium.copyWith(color: c.textBrand),
                     ),
                   ),
                 ],

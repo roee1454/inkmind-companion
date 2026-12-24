@@ -186,7 +186,7 @@ class _EditProjectSheetState extends ConsumerState<EditProjectSheet> {
             ],
           ),
           const SizedBox(height: Space.sm),
-          Text('עריכת המחיר לא שולחת הצעה ללקוח ולא משנה את שלב הפרויקט.', style: AppText.caption.copyWith(color: c.textSecondary)),
+          Text('עריכת המחיר לא שולחת הצעה ללקוח ולא משנה את שלב הפרויקט.', style: context.meta.copyWith(color: c.textSecondary)),
           const SizedBox(height: Space.lg),
           AppTextField(
             label: 'מספר סשנים משוער',
@@ -324,7 +324,7 @@ class _AttachAppointmentSheetState extends ConsumerState<AttachAppointmentSheet>
                 if (context.onDesk)
                   const SheetLabel('התורים של הלקוח שמשויכים היום לפרויקט אחר')
                 else ...[
-                  Text('התורים של הלקוח שמשויכים היום לפרויקט אחר:', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  Text('התורים של הלקוח שמשויכים היום לפרויקט אחר:', style: context.under.copyWith(color: c.textSecondary)),
                   const SizedBox(height: Space.md),
                 ],
                 for (var i = 0; i < items.length; i++)
@@ -386,7 +386,7 @@ class _MoveAppointmentSheetState extends ConsumerState<MoveAppointmentSheet> {
     final others = widget.detail.otherProjects;
     final desk = context.onDesk;
     final what = '${apptLabel(widget.appointment)} · ${whenText(widget.appointment.start)}';
-    final rule = Text('אפשר להעביר רק לפרויקט של אותו לקוח.', style: AppText.bodySmall.copyWith(color: c.textSecondary));
+    final rule = Text('אפשר להעביר רק לפרויקט של אותו לקוח.', style: context.under.copyWith(color: c.textSecondary));
     return SheetFrame(
       title: 'העברת תור',
       subtitle: desk ? what : null,

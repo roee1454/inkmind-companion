@@ -134,7 +134,7 @@ class ServiceDetails extends ConsumerWidget {
     final c = context.colors;
     final p = provider;
     final cur = month.currency;
-    final biller = Text(serviceBiller(p.provider), style: AppText.caption.copyWith(color: c.textTertiary));
+    final biller = Text(serviceBiller(p.provider), style: context.meta.copyWith(color: c.textTertiary));
 
     if (p.status == ProviderStatus.notConfigured) {
       return _Column(children: [AppBanner(message: notConnectedText(p.provider)), ..._connect(context, ref), biller]);
@@ -192,7 +192,7 @@ class ServiceDetails extends ConsumerWidget {
           if (p.provider == CostProvider.groq)
             Text(
               groqEstimate,
-              style: AppText.caption.copyWith(color: c.textTertiary),
+              style: context.meta.copyWith(color: c.textTertiary),
             ),
           if (p.provider != CostProvider.groq)
             Align(

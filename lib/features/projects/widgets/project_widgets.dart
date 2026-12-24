@@ -57,14 +57,14 @@ class ProjectCard extends StatelessWidget {
             'סיבה: ${lostReasonLabel(p.lostReason)}${lostNote == null || lostNote.isEmpty ? '' : ' · $lostNote'}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            style: context.under.copyWith(color: c.textSecondary),
           )
         : questionWaiting && !p.closed && !_soon(p.nextAppointmentAt)
         ? _Meta(AppIcons.helpCircle, 'שאלה של הלקוח מחכה לתשובה', c.textWarning)
         : p.nextAppointmentAt != null && !p.closed
         ? _Meta(AppIcons.calendar, whenText(p.nextAppointmentAt!), c.textSecondary)
         : p.closed && p.stageChangedAt != null
-        ? Text(agoText(p.stageChangedAt!), style: AppText.bodySmall.copyWith(color: c.textTertiary))
+        ? Text(agoText(p.stageChangedAt!), style: context.under.copyWith(color: c.textTertiary))
         : null;
     final spoken =
         '${p.title}, ${stageLabel(p.stage)}${balance == null ? '' : ', $balance'}${waiting == null ? '' : ', סשן ממתין לסגירה'}'
@@ -111,7 +111,7 @@ class ProjectCard extends StatelessWidget {
                     progress == null ? who : '$who · $progress',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                    style: context.under.copyWith(color: c.textSecondary),
                   ),
                   const SizedBox(height: Space.sm),
                   Wrap(
@@ -144,7 +144,7 @@ class ProjectCard extends StatelessWidget {
   }) {
     final c = context.colors;
     final p = project;
-    final quiet = AppText.bodySmall.copyWith(color: c.textSecondary);
+    final quiet = context.under.copyWith(color: c.textSecondary);
     return DeskListRow(
       selected: selected,
       onTap: onTap,
@@ -405,7 +405,7 @@ class LeadTile extends StatelessWidget {
       title: name,
       subtitle: [if (lead.name?.trim().isNotEmpty == true) _phone(lead.phone), ?sourceText].join(' · '),
       leading: CustomerAvatar(customerId: lead.customerId, initials: rowInitials(lead.name)),
-      trailing: Text(agoText(lead.updatedAt), style: AppText.caption.copyWith(color: c.textTertiary)),
+      trailing: Text(agoText(lead.updatedAt), style: context.meta.copyWith(color: c.textTertiary)),
       showChevron: true,
       onTap: onTap,
     );
@@ -433,7 +433,7 @@ class ActionPanel extends StatelessWidget {
         children: [
           Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
           const SizedBox(height: Space.xs),
-          Text(description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+          Text(description, style: context.under.copyWith(color: c.textSecondary)),
           if (actionLabel != null) ...[
             const SizedBox(height: Space.md),
             Align(
@@ -498,7 +498,7 @@ class ApptTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(apptLabel(appt), style: AppText.labelLarge.copyWith(color: dim ? c.textTertiary : c.textPrimary, height: 1.375)),
-                      Text(whenText(appt.start), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                      Text(whenText(appt.start), style: context.under.copyWith(color: c.textSecondary)),
                     ],
                   ),
                 ),
@@ -553,7 +553,7 @@ class OptionTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-                    if (subtitle != null) Text(subtitle!, style: AppText.caption.copyWith(color: c.textSecondary)),
+                    if (subtitle != null) Text(subtitle!, style: context.meta.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),

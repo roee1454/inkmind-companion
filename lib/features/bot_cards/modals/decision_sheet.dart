@@ -130,7 +130,7 @@ class _DecisionSheet extends ConsumerWidget {
                             Text(decision.customerName, style: AppText.titleSmall.copyWith(color: c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
                             Text(
                               '${decision.question} · ${botCardSince(card.since, now)}',
-                              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                              style: context.under.copyWith(color: c.textSecondary),
                             ),
                           ],
                         ),
@@ -214,7 +214,7 @@ class _Facts extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(width: 104, child: Text(r.$1, style: AppText.bodySmall.copyWith(color: c.textSecondary))),
+                  SizedBox(width: 104, child: Text(r.$1, style: context.under.copyWith(color: c.textSecondary))),
                   Expanded(child: Text(r.$2, style: AppText.labelMedium.copyWith(color: c.textPrimary))),
                 ],
               ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_badge.dart';
 import 'app_desk.dart';
 import 'app_icons.dart';
@@ -148,7 +149,7 @@ class SetupStrip extends StatelessWidget {
     final c = context.colors;
     final (Color bg, Color fg) = statusToneColors(c, tone);
     final desk = context.onDesk;
-    final titleStyle = AppText.labelMedium.copyWith(color: c.textPrimary), detailStyle = AppText.bodySmall.copyWith(color: c.textSecondary);
+    final titleStyle = AppText.labelMedium.copyWith(color: c.textPrimary), detailStyle = context.under.copyWith(color: c.textSecondary);
     return Pressable(
       onTap: onTap,
       borderRadius: desk ? Radii.lg : Radii.none,

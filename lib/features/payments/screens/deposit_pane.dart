@@ -85,7 +85,7 @@ class _DepositPaneState extends ConsumerState<DepositPane> with DepositForm<Depo
                 child: AppButton(label: saving ? 'שומרים…' : 'סימון המקדמה כשולמה', loading: saving, onPressed: save),
               ),
               const SizedBox(height: Space.md),
-              Text(depositNote, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+              Text(depositNote, style: context.under.copyWith(color: c.textSecondary)),
             ],
           ),
         ),

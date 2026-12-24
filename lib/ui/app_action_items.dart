@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_avatar.dart';
 import 'app_button.dart';
 import 'app_desk.dart';
@@ -176,7 +177,7 @@ class ActionListRow extends StatelessWidget {
                   ),
                   Text(label, style: AppText.labelMedium.copyWith(color: tone)),
                   if ((detail ?? '').isNotEmpty)
-                    Text(detail!, style: AppText.bodySmall.copyWith(color: c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(detail!, style: context.under.copyWith(color: c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
                   if (actions.isNotEmpty) ...[
                     const SizedBox(height: Space.sm),
                     Wrap(spacing: Space.sm, runSpacing: Space.sm, children: actions),
@@ -270,7 +271,7 @@ class AttentionStrip extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                    if (subtitle != null) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    if (subtitle != null) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),
@@ -332,7 +333,7 @@ class PendingActionBar extends StatelessWidget {
                 children: [
                   Text(title, style: AppText.labelMedium.copyWith(color: c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
                   if ((subtitle ?? '').isNotEmpty)
-                    Text(subtitle!, style: AppText.caption.copyWith(color: c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(subtitle!, style: context.meta.copyWith(color: c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
                 ],
               ),
             ),

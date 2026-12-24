@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_avatar.dart';
 import 'app_badge.dart';
 import 'app_button.dart';
@@ -115,7 +116,7 @@ class AppointmentCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(clientName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
-                      Text(service, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                      Text(service, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary)),
                     ],
                   ),
                 ),
@@ -196,7 +197,7 @@ class EventBlock extends StatelessWidget {
           children: [
             Text(start, maxLines: 1, style: AppText.labelLarge.copyWith(color: cancelled ? c.textTertiary : c.textPrimary, fontFeatures: const [FontFeature.tabularFigures()])),
             if (end != null && !compact)
-              Text(end, maxLines: 1, style: AppText.caption.copyWith(color: c.textTertiary, fontFeatures: const [FontFeature.tabularFigures()])),
+              Text(end, maxLines: 1, style: context.meta.copyWith(color: c.textTertiary, fontFeatures: const [FontFeature.tabularFigures()])),
           ],
         ),
       ),
@@ -236,7 +237,7 @@ class EventBlock extends StatelessWidget {
                     else
                       Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
                     if (subtitle != null && subtitle!.isNotEmpty)
-                      Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                      Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),
@@ -377,7 +378,7 @@ class IntegrationCard extends StatelessWidget {
                   children: [
                     Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
                     if (description != null)
-                      Text(description!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                      Text(description!, style: context.under.copyWith(color: c.textSecondary)),
                     if (detail != null) detail!,
                   ],
                 ),

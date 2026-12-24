@@ -97,7 +97,7 @@ class _ResumeState extends ConsumerState<ResumeBotSheet> {
           if (!windowOpen)
             Text(
               'חלון 24 השעות של וואטסאפ נסגר, אז הבוט לא יכול לכתוב ראשון. הוא יענה כשהלקוח יכתוב.',
-              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+              style: context.under.copyWith(color: c.textSecondary),
             )
           else
             Row(
@@ -379,7 +379,7 @@ class _OptionTile extends StatelessWidget {
                       textDirection: TextDirection.ltr,
                       child: Text(
                         subtitle,
-                        style: AppText.caption.copyWith(color: c.textSecondary),
+                        style: context.meta.copyWith(color: c.textSecondary),
                       ),
                     ),
                   ],
@@ -633,7 +633,7 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
               const SizedBox(height: Space.md),
               Text(
                 'ייווצר כרטיס לקוח/ה עם השם והטלפון, ושם הלקוח/ה ישובץ אוטומטית בתבנית.',
-                style: AppText.caption.copyWith(color: c.textSecondary),
+                style: context.meta.copyWith(color: c.textSecondary),
               ),
             ],
           ] else ...[
@@ -750,7 +750,7 @@ class _GalleryState extends State<InspirationGallerySheet> {
                 _tab == 0
                     ? 'אין תמונות השראה בשיחה הזאת'
                     : 'אין אסמכתות בשיחה הזאת',
-                style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                style: context.under.copyWith(color: c.textSecondary),
               ),
             )
           else

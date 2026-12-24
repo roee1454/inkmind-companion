@@ -63,7 +63,7 @@ class BotOpenLine extends StatelessWidget {
             maxLines: oneLine ? 1 : null,
             overflow: oneLine ? TextOverflow.ellipsis : null,
             textAlign: narrow ? TextAlign.start : TextAlign.end,
-            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            style: context.under.copyWith(color: c.textSecondary),
           );
     const wait = AppSkeleton(width: 64, height: 12);
     final number = this.number;
@@ -200,13 +200,13 @@ class BotTextLine extends StatelessWidget {
                       Text.rich(
                         TextSpan(
                           text: title,
-                          children: [if (tag != null) TextSpan(text: '  $tag', style: AppText.caption.copyWith(color: c.textSecondary))],
+                          children: [if (tag != null) TextSpan(text: '  $tag', style: context.meta.copyWith(color: c.textSecondary))],
                         ),
                         maxLines: lines,
                         overflow: TextOverflow.ellipsis,
                         style: AppText.labelLarge.copyWith(color: lit ? c.textLink : c.textPrimary, height: 1.375),
                       ),
-                      Text(text, maxLines: lines, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                      Text(text, maxLines: lines, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary)),
                     ],
                   ),
                 ),
@@ -276,7 +276,7 @@ class BotNote extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary));
+  Widget build(BuildContext context) => Text(text, style: context.under.copyWith(color: context.colors.textSecondary));
 }
 
 /// A setting whose value is words or a link: what is written now, and the word that opens it for a change.

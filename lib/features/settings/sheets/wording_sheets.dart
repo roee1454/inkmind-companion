@@ -138,7 +138,7 @@ class _WordingEditorSheetState extends State<WordingEditorSheet> {
             onChanged: (_) => setState(() => _refusal = null),
           ),
           if (t.variables.isNotEmpty) ...[
-            Text('הוספה במקום הסמן', style: AppText.caption.copyWith(color: c.textSecondary)),
+            Text('הוספה במקום הסמן', style: context.meta.copyWith(color: c.textSecondary)),
             AppActionChoices(actions: [for (final v in t.variables) (v.label, () => _insert(v.key))]),
           ],
           if (salesWord != null)
@@ -172,7 +172,7 @@ class _WordingEditorSheetState extends State<WordingEditorSheet> {
           Text(
             'מטא מאשרת כאן רק הודעות שירות: עדכון על התור או על הבקשה של הלקוח, בלי מבצעים, הטבות או פנייה שיווקית. '
             '${widget.replaces ? 'עד שהנוסח מאושר, הלקוחות ממשיכים לקבל את הנוסח הנוכחי.' : 'אחרי האישור התבנית נשלחת בנוסח הזה.'}',
-            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            style: context.under.copyWith(color: c.textSecondary),
           ),
         ],
       ),

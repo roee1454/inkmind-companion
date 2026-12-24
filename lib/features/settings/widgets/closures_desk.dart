@@ -107,7 +107,7 @@ class _Line extends StatelessWidget {
     final narrow = _narrow(context);
     final gap = SizedBox(width: narrow ? Space.sm : Space.md);
     final tight = beside && narrow;
-    final quiet = AppText.bodySmall.copyWith(color: c.textSecondary);
+    final quiet = context.under.copyWith(color: c.textSecondary);
     Widget two(String name, String under, {Color? ink, Widget? end}) => Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,

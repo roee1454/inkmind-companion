@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_badge.dart';
 import 'app_desk.dart';
 import 'app_feedback.dart' show AppSkeleton;
@@ -172,7 +173,7 @@ class RecordHeader extends StatelessWidget {
                   name
                 else
                   Row(children: [Expanded(child: name), const SizedBox(width: Space.lg), does]),
-                if (subtitle != null) Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                if (subtitle != null) Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary)),
                 if (details.isNotEmpty) ...[
                   SizedBox(height: narrow && leading != null ? 10 : 6),
                   Wrap(

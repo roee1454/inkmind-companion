@@ -191,6 +191,21 @@ class AppColors extends ThemeExtension<AppColors> {
     brandPlate: Palette.navy600,
   );
 
+  /// On a phone everything stands on one ground, so the page has no grey of its own, a tint is blue, and quiet words are
+  /// darker.
+  static final AppColors phoneLight = light.copyWith(
+    bgCanvas: Palette.white,
+    bgSubtle: Palette.azure50,
+    textSecondary: Palette.slate700,
+    textTertiary: Palette.slate600,
+  );
+  static final AppColors phoneDark = dark.copyWith(
+    bgSurface: Palette.night950,
+    bgSubtle: Palette.night800,
+    textSecondary: Palette.slate200,
+    textTertiary: Palette.slate300,
+  );
+
   @override
   AppColors copyWith({
     Color? bgCanvas,

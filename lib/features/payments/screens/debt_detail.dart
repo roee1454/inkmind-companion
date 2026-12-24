@@ -48,7 +48,7 @@ class DebtDetail extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(debt.displayName, style: AppText.titleSmall.copyWith(color: c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  Text(debt.title, style: AppText.bodySmall.copyWith(color: c.textSecondary), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  Text(debt.title, style: context.under.copyWith(color: c.textSecondary), maxLines: 2, overflow: TextOverflow.ellipsis),
                 ],
               ),
             ),
@@ -60,7 +60,7 @@ class DebtDetail extends ConsumerWidget {
           loading: () => const AppSkeleton.block(height: 220),
           error: (e, _) => Row(
             children: [
-              Expanded(child: Text('לא הצלחנו לטעון את הכספים של הפרויקט.', style: AppText.bodySmall.copyWith(color: c.textSecondary))),
+              Expanded(child: Text('לא הצלחנו לטעון את הכספים של הפרויקט.', style: context.under.copyWith(color: c.textSecondary))),
               AppButton(label: 'ניסיון חוזר', size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: () => ref.invalidate(projectFinanceProvider(debt.projectId))),
             ],
           ),

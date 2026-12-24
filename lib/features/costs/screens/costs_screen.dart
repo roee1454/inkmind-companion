@@ -123,7 +123,7 @@ class _Foot extends ConsumerWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.md, 0, 0),
       child: Row(
         children: [
-          Expanded(child: Text(footLine(month), style: AppText.caption.copyWith(color: c.textTertiary))),
+          Expanded(child: Text(footLine(month), style: context.meta.copyWith(color: c.textTertiary))),
           refreshing
               ? const Padding(padding: EdgeInsets.all(Space.md), child: AppSpinner(size: SpinnerSize.small))
               : AppIconButton(

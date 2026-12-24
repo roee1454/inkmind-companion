@@ -191,7 +191,7 @@ class _LevelRow extends StatelessWidget {
                   spacing: Space.xxs,
                   children: [
                     Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                    Text(description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    Text(description, style: context.under.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),
@@ -238,7 +238,7 @@ class _LevelLine extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(title, style: AppText.labelLarge.copyWith(color: lit ? c.textLink : c.textPrimary, height: 1.375)),
-                      Text(description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                      Text(description, style: context.under.copyWith(color: c.textSecondary)),
                     ],
                   ),
                 ),

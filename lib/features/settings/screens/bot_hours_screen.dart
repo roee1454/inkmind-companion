@@ -498,7 +498,7 @@ class _DeskClosures extends ConsumerWidget {
                   const SizedBox(width: Space.lg),
                   Text(
                     x.isRecurring ? '${dayMonth(day)}, כל שנה' : closureDateLabel(day).replaceFirst(' · ', ', '),
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                    style: context.under.copyWith(color: c.textSecondary),
                   ),
                 ],
               ),

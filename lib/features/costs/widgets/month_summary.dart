@@ -31,9 +31,9 @@ class MonthSummary extends StatelessWidget {
             children: [
               Text(
                 m.running ? '${money(m.total.amount, currency: m.currency)} עד עכשיו' : '${money(m.total.amount, currency: m.currency)} בסך הכול',
-                style: AppText.caption.copyWith(color: c.textTertiary),
+                style: context.meta.copyWith(color: c.textTertiary),
               ),
-              Text('תקציב ${money(budget, currency: m.currency)}', style: AppText.caption.copyWith(color: c.textTertiary)),
+              Text('תקציב ${money(budget, currency: m.currency)}', style: context.meta.copyWith(color: c.textTertiary)),
             ],
           ),
         ],

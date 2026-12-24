@@ -308,7 +308,7 @@ class _WizardHeader extends StatelessWidget {
         header: true,
         child: Text(steps[index], style: AppText.titleSmall.copyWith(color: c.textPrimary)),
       ),
-      if (!compact) Text(hint, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+      
       if (!compact && context != null) Padding(padding: const EdgeInsets.only(top: Space.xs), child: Text(context!, style: AppText.labelSmall.copyWith(color: c.textBrand))),
     ]);
   }
@@ -363,7 +363,7 @@ class _Summary extends StatelessWidget {
         for (var i = 0; i < rows.length; i++) ...[
           if (i > 0) const SizedBox(height: Space.md),
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SizedBox(width: 72, child: Text(rows[i].$1, style: AppText.bodySmall.copyWith(color: c.textSecondary))),
+            SizedBox(width: 72, child: Text(rows[i].$1, style: context.under.copyWith(color: c.textSecondary))),
             Expanded(child: Text(rows[i].$2, style: AppText.labelLarge.copyWith(color: c.textPrimary))),
           ]),
         ],

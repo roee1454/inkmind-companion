@@ -107,7 +107,7 @@ class _ProjectArtistSheetState extends ConsumerState<ProjectArtistSheet> {
           if (!desk) ...[Text(d.title, style: AppText.labelMedium.copyWith(color: c.textPrimary)), const SizedBox(height: Space.xs)],
           Text(
             '${d.primaryStaffId == null ? 'הפרויקט עוד לא משויך למקעקע' : 'כרגע אצל ${current?.name ?? 'מקעקע שכבר לא פעיל'}'}. התורים הבאים של הפרויקט ייקבעו אצל מי שיקבל אותו.',
-            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            style: context.under.copyWith(color: c.textSecondary),
           ),
           const SizedBox(height: Space.lg),
           const SheetLabel('עובר אל'),
@@ -116,7 +116,7 @@ class _ProjectArtistSheetState extends ConsumerState<ProjectArtistSheet> {
           else if (staff.hasError)
             const AppBanner(message: 'לא הצלחנו לטעון את רשימת הצוות. נסו שוב.', tone: FeedbackTone.danger)
           else if (others.isEmpty)
-            Text('אין בסטודיו מקעקע נוסף להעביר אליו.', style: AppText.bodySmall.copyWith(color: c.textSecondary))
+            Text('אין בסטודיו מקעקע נוסף להעביר אליו.', style: context.under.copyWith(color: c.textSecondary))
           else if (desk)
             AppDropdown<String>(
               hint: 'בחרו מקעקע',

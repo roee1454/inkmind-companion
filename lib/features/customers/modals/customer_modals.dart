@@ -161,7 +161,7 @@ class _CustomerFormSheetState extends ConsumerState<CustomerFormSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text('לקוח VIP', style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-                      Text('יסומן בכוכב ברשימה ובכרטיס', style: AppText.caption.copyWith(color: c.textSecondary)),
+                      Text('יסומן בכוכב ברשימה ובכרטיס', style: context.meta.copyWith(color: c.textSecondary)),
                     ],
                   ),
                 ),
@@ -171,7 +171,7 @@ class _CustomerFormSheetState extends ConsumerState<CustomerFormSheet> {
           ),
           if (!_editing) ...[
             const SizedBox(height: Space.lg),
-            Text('הלקוח לא יקבל הודעה. אפשר לפתוח איתו שיחה אחרי ההוספה.', style: AppText.caption.copyWith(color: c.textSecondary)),
+            Text('הלקוח לא יקבל הודעה. אפשר לפתוח איתו שיחה אחרי ההוספה.', style: context.meta.copyWith(color: c.textSecondary)),
           ],
         ],
       ),

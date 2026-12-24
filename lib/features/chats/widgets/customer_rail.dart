@@ -37,7 +37,7 @@ class CustomerGlance extends ConsumerWidget {
     final meta = first == null ? '' : projectMeta(first);
     // A narrow window keeps the project, its stage and the debt.
     final roomy = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
-    final quiet = AppText.bodySmall.copyWith(color: c.textSecondary);
+    final quiet = context.under.copyWith(color: c.textSecondary);
     final List<Widget> words = o == null
         ? overview.hasError
               ? [Expanded(child: Text(_failed, maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet))]
@@ -161,7 +161,7 @@ class _RailContent extends ConsumerWidget {
     );
     Widget note(String text) => Padding(
       padding: const EdgeInsets.symmetric(vertical: Space.sm),
-      child: Text(text, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+      child: Text(text, style: context.under.copyWith(color: c.textSecondary)),
     );
     return ListView(
       padding: const EdgeInsets.fromLTRB(DeskSizes.edge, 0, DeskSizes.edge, DeskSizes.edge),
@@ -221,7 +221,7 @@ class _ProjectRow extends StatelessWidget {
     final c = context.colors;
     final meta = projectMeta(project);
     final quote = quoteText(project.quoteMin, project.quoteMax);
-    final quiet = AppText.bodySmall.copyWith(color: c.textSecondary);
+    final quiet = context.under.copyWith(color: c.textSecondary);
     return Pressable(
       onTap: () => AppLinks.project(context, project.id),
       borderRadius: Radii.sm,

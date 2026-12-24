@@ -3,6 +3,7 @@ import 'package:flutter/services.dart' show BrowserContextMenu, Clipboard, Clipb
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_button.dart';
 import 'app_desk.dart';
 import 'app_icons.dart';
@@ -461,7 +462,7 @@ class AppMenuPill extends StatelessWidget {
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                  style: context.under.copyWith(color: c.textSecondary),
                 ),
               ),
             ),

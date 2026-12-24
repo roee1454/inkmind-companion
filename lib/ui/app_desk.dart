@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_feedback.dart' show AppEmptyState;
 import 'app_glyph.dart';
 import 'motion/page_arrival.dart';
@@ -179,7 +180,7 @@ class DeskTitle extends StatelessWidget {
                           style: (card ? AppText.titleLarge : AppText.titleLarge.copyWith(fontSize: 28, height: 36 / 28)).copyWith(color: c.textBrand),
                         ),
                       ),
-                      if (subtitle != null) Text(subtitle!, maxLines: subtitleLines, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                      if (subtitle != null) Text(subtitle!, maxLines: subtitleLines, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary)),
                     ],
                   ),
                 ),

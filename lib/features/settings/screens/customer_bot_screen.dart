@@ -212,7 +212,7 @@ class _DeskHubState extends ConsumerState<_DeskHub> with BotLineSaves {
         else
           Text(botLevelLabel(level), style: AppText.labelLarge.copyWith(color: c.textPrimary)),
         const SizedBox(height: Space.sm),
-        Text('${botLevelDescription(level)}\nאפשר לשנות רמה לשיחה אחת מתוך השיחה.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+        Text('${botLevelDescription(level)}\nאפשר לשנות רמה לשיחה אחת מתוך השיחה.', style: context.under.copyWith(color: c.textSecondary)),
       ],
     );
   }
@@ -373,7 +373,7 @@ class _LevelPanel extends ConsumerWidget {
               );
             },
           ),
-          Text(botLevelDescription(level), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+          Text(botLevelDescription(level), style: context.under.copyWith(color: c.textSecondary)),
         ],
       ),
     );

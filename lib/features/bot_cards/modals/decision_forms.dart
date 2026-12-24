@@ -120,7 +120,7 @@ class _EstimateFormState extends ConsumerState<EstimateForm> with CardFormSendin
           onChanged: (v) => setState(() => _sessions = v ?? _sessions),
         ),
         SizedBox(height: widget.columns ? Space.sm : Space.md),
-        Text('הבוט משריין רק את המפגש הראשון.', style: AppText.bodySmall.copyWith(color: context.colors.textSecondary)),
+        Text('הבוט משריין רק את המפגש הראשון.', style: context.under.copyWith(color: context.colors.textSecondary)),
       ],
     );
     return Column(
@@ -279,7 +279,7 @@ class _RejectFormState extends ConsumerState<RejectForm> with CardFormSending {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.md,
       children: [
-        Text('הלקוח יקבל את הסיבה ויתבקש לבחור מועד אחר.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+        Text('הלקוח יקבל את הסיבה ויתבקש לבחור מועד אחר.', style: context.under.copyWith(color: c.textSecondary)),
         if (context.onDesk)
           Column(
             children: [

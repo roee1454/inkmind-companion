@@ -156,7 +156,7 @@ class _FindButton extends StatelessWidget {
               children: [
                 AppGlyphIcon(AppIcons.search, size: 20, color: c.iconSecondary),
                 Text('חיפוש', style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
-                Text('Ctrl+K', textDirection: TextDirection.ltr, style: AppText.bodySmall.copyWith(color: c.textTertiary)),
+                Text('Ctrl+K', textDirection: TextDirection.ltr, style: context.under.copyWith(color: c.textTertiary)),
               ],
             ),
           ),
@@ -271,7 +271,7 @@ class _WaitingPanel extends ConsumerWidget {
                 if (waiting.length > _max)
                   Padding(
                     padding: const EdgeInsets.only(top: Space.sm),
-                    child: Text('ועוד ${waiting.length - _max} בשיחות', style: AppText.bodySmall.copyWith(color: context.colors.textTertiary)),
+                    child: Text('ועוד ${waiting.length - _max} בשיחות', style: context.under.copyWith(color: context.colors.textTertiary)),
                   ),
               ],
             ),
@@ -334,7 +334,7 @@ class _TodayRow extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(hhmm(appt.start), style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375, fontFeatures: figures)),
-            Text(hhmm(appt.end), style: AppText.caption.copyWith(color: c.textTertiary, fontFeatures: figures)),
+            Text(hhmm(appt.end), style: context.meta.copyWith(color: c.textTertiary, fontFeatures: figures)),
           ],
         ),
       ),
@@ -418,10 +418,10 @@ class _Figure extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: Space.xxs,
           children: [
-            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textSecondary)),
             // A long sum shrinks to the tile instead of being cut.
             FittedBox(fit: BoxFit.scaleDown, child: AmountDisplay(amount, size: AmountSize.small)),
-            Text(count, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textTertiary)),
+            Text(count, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textTertiary)),
           ],
         ),
       ),
@@ -546,7 +546,7 @@ class _WaitlistPanel extends ConsumerWidget {
               children: [
                 Padding(
                   padding: line,
-                  child: Text(_waitlistLine(list.length, offered), style: AppText.bodySmall.copyWith(color: context.colors.textSecondary)),
+                  child: Text(_waitlistLine(list.length, offered), style: context.under.copyWith(color: context.colors.textSecondary)),
                 ),
                 if (wide)
                   Row(

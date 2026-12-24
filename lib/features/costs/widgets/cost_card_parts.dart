@@ -53,7 +53,7 @@ class CostLineRow extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(label, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
-                if (detail != null) Text(detail!, style: AppText.caption.copyWith(color: c.textTertiary)),
+                if (detail != null) Text(detail!, style: context.meta.copyWith(color: c.textTertiary)),
               ],
             ),
           ),

@@ -219,7 +219,7 @@ class _RemindersSheetState extends State<_RemindersSheet> {
           ),
           Text(
             _picked.isEmpty ? 'בלי תזכורות' : botReminderList(_picked.toList()..sort()),
-            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            style: context.under.copyWith(color: c.textSecondary),
           ),
         ],
       ),
@@ -344,7 +344,7 @@ class _BotMessageSheetState extends State<BotMessageSheet> {
             onChanged: (_) => setState(() => _error = null),
           ),
           if (widget.canEdit) ...[
-            Text('הוספה במקום הסמן', style: AppText.caption.copyWith(color: c.textSecondary)),
+            Text('הוספה במקום הסמן', style: context.meta.copyWith(color: c.textSecondary)),
             AppActionChoices(actions: [for (final p in widget.text.placeholders) (botPlaceholderMeaning[p] ?? p, () => _insert(p))]),
           ],
         ],

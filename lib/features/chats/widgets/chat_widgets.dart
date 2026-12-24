@@ -152,7 +152,7 @@ class ThreadHeader extends StatelessWidget {
                     textDirection: TextDirection.ltr,
                     child: Text(
                       chat.customerPhone,
-                      style: AppText.caption.copyWith(color: c.textSecondary),
+                      style: context.meta.copyWith(color: c.textSecondary),
                     ),
                   ),
                 ),
@@ -230,7 +230,7 @@ class ActionPanel extends StatelessWidget {
             const SizedBox(height: Space.xs),
             Text(
               panel.description,
-              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+              style: context.under.copyWith(color: c.textSecondary),
             ),
           ],
           if (p != null || s != null) ...[

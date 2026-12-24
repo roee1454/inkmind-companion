@@ -146,7 +146,7 @@ class NotificationRow extends StatelessWidget {
                           const SizedBox(width: Space.sm),
                           Text(
                             notificationTime(n.createdAt, now),
-                            style: AppText.caption.copyWith(color: c.textTertiary),
+                            style: context.meta.copyWith(color: c.textTertiary),
                           ),
                         ],
                       ),
@@ -214,7 +214,7 @@ class DayHeader extends StatelessWidget {
       ),
       child: Text(
         group.label,
-        style: AppText.caption.copyWith(color: c.textTertiary, fontWeight: FontWeight.w600),
+        style: context.meta.copyWith(color: c.textTertiary, fontWeight: FontWeight.w600),
       ),
     );
   }

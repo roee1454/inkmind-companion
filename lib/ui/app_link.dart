@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_desk.dart';
 import 'app_glyph.dart';
 import 'app_icons.dart';
@@ -150,9 +151,9 @@ class AppLinkRow extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (label != null) Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
+                      if (label != null) Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textSecondary)),
                       Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: enabled ? c.textLink : c.textPrimary)),
-                      if (detail != null) Text(detail!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
+                      if (detail != null) Text(detail!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textSecondary)),
                     ],
                   ),
                 ),
@@ -175,7 +176,7 @@ class _DeskLinkRow extends StatelessWidget {
     final c = context.colors;
     final r = row;
     final enabled = r.onTap != null;
-    Text small(String s) => Text(s, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary));
+    Text small(String s) => Text(s, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary));
     return HoverLit(
       enabled: enabled,
       builder: (context, lit) => Pressable(

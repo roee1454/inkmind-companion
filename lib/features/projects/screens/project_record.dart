@@ -49,7 +49,7 @@ class ProjectRecord extends ConsumerWidget {
     final staffName = row?.staffName;
     final chat = row?.conversationId ?? ref.watch(customerProvider(d.customerId)).value?.chatId;
     final current = d.stage == 'completed' ? projectFunnel.length : projectFunnel.indexOf(d.stage);
-    final quiet = AppText.bodySmall.copyWith(color: c.textSecondary);
+    final quiet = context.under.copyWith(color: c.textSecondary);
     final pictures = d.inspiration.isEmpty && d.closed
         ? null
         : RecordSection(
@@ -163,7 +163,7 @@ class _Fact extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 42),
       child: Row(
         children: [
-          Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary))),
+          Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary))),
           const SizedBox(width: Space.md),
           Text(value, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
         ],
@@ -292,7 +292,7 @@ class _Progress extends StatelessWidget {
       children: [
         if (value != null && box.maxWidth >= 180) SizedBox(width: 64, child: AppProgressBar(value: value!)),
         Flexible(
-          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary)),
+          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: context.colors.textSecondary)),
         ),
       ],
     ),
@@ -318,7 +318,7 @@ class _AttachNote extends StatelessWidget {
           Flexible(
             child: Text(
               'ל${customerLabel(detail.customerName, detail.customerPhone)} יש ${n == 1 ? 'תור אחד שרשום' : '$n תורים שרשומים'} בפרויקט אחר.',
-              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+              style: context.under.copyWith(color: c.textSecondary),
             ),
           ),
           AppLinkText('שיוך תור לכאן', onTap: onTap),
@@ -362,7 +362,7 @@ class _Money extends ConsumerWidget {
             if (f.payments.any((p) => p.kind == 'deposit'))
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 10, top: Space.xs),
-                child: Text(depositApplicationLabel(f.depositApplication), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                child: Text(depositApplicationLabel(f.depositApplication), style: context.under.copyWith(color: c.textSecondary)),
               ),
           ],
           if (d.receipts.isNotEmpty) ...[
@@ -408,7 +408,7 @@ class _PaymentTable extends StatelessWidget {
     builder: (context, box) {
       final c = context.colors;
       final short = box.maxWidth < _oneLineFrom;
-      Widget soft(String s) => Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary));
+      Widget soft(String s) => Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary));
       Widget kind(FinancePayment p) => Text(paymentKindLabel(p.kind), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textPrimary));
       Widget status(FinancePayment p) => StatusBadge(label: paymentStatusLabel(p.status), tone: paymentStatusTone(p.status), dot: false);
       // A sum that is longer than its column shrinks: half a sum of money is a wrong one.

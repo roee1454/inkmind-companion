@@ -82,14 +82,14 @@ class CustomerRow extends StatelessWidget {
                   Row(
                     children: [
                       if (customer.hasName)
-                        Text(phoneDisplay(customer.phone), textDirection: TextDirection.ltr, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                        Text(phoneDisplay(customer.phone), textDirection: TextDirection.ltr, style: context.under.copyWith(color: c.textSecondary)),
                       if (source != null)
                         Flexible(
                           child: Text(
                             customer.hasName ? ' · $source' : source,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                            style: context.under.copyWith(color: c.textSecondary),
                           ),
                         ),
                     ],
@@ -144,7 +144,7 @@ class CustomerRow extends StatelessWidget {
             spacing: Space.xs,
             children: [
               if (p.healthSigned) AppGlyphIcon(AppIcons.check, size: 14, color: c.textSuccess),
-              Text(shortHealth ? 'הצהרה' : healthText, semanticsLabel: healthText, style: AppText.caption.copyWith(color: c.textSecondary)),
+              Text(shortHealth ? 'הצהרה' : healthText, semanticsLabel: healthText, style: context.meta.copyWith(color: c.textSecondary)),
             ],
           ),
         ],
@@ -186,7 +186,7 @@ class CustomerProfileHeader extends StatelessWidget {
           const SizedBox(height: Space.sm),
           Text(phoneDisplay(customer.phone), textDirection: TextDirection.ltr, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
         ],
-        Text('לקוח מאז ${monthYear(customer.createdAt)}', style: AppText.caption.copyWith(color: c.textTertiary)),
+        Text('לקוח מאז ${monthYear(customer.createdAt)}', style: context.meta.copyWith(color: c.textTertiary)),
       ],
     );
   }
@@ -237,7 +237,7 @@ class DetailRow extends StatelessWidget {
       height: 44,
       child: Row(
         children: [
-          Text(label, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+          Text(label, style: context.under.copyWith(color: c.textSecondary)),
           const SizedBox(width: Space.md),
           Expanded(
             child: Align(
@@ -297,7 +297,7 @@ class HealthCard extends StatelessWidget {
           children: [
             const StatusBadge(label: 'חתומה', tone: StatusTone.success),
             const SizedBox(width: Space.md),
-            if (customer.healthDate != null) Text(dateText(customer.healthDate!), style: AppText.caption.copyWith(color: c.textTertiary)),
+            if (customer.healthDate != null) Text(dateText(customer.healthDate!), style: context.meta.copyWith(color: c.textTertiary)),
             const Spacer(),
             Text('הצג', style: AppText.labelMedium.copyWith(color: c.textSecondary)),
             const SizedBox(width: Space.xs),
@@ -318,7 +318,7 @@ Future<void> showHealthDeclarationSheet(BuildContext context, Customer customer)
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(k, style: AppText.caption.copyWith(color: c.textTertiary)),
+        Text(k, style: context.meta.copyWith(color: c.textTertiary)),
         const SizedBox(height: 2),
         Text(v == null || v.trim().isEmpty ? 'לא צוינו' : v, style: AppText.bodySmall.copyWith(color: c.textPrimary)),
       ],
@@ -351,7 +351,7 @@ Future<void> showHealthDeclarationSheet(BuildContext context, Customer customer)
           children: [
             StatusBadge(label: label, tone: tone),
             const Spacer(),
-            if (customer.healthDate != null) Text(dateText(customer.healthDate!), style: AppText.caption.copyWith(color: c.textTertiary)),
+            if (customer.healthDate != null) Text(dateText(customer.healthDate!), style: context.meta.copyWith(color: c.textTertiary)),
           ],
         ),
         const SizedBox(height: Space.sm),
@@ -384,7 +384,7 @@ class _HealthDeclaration extends StatelessWidget {
           spacing: Space.md,
           children: [
             StatusBadge(label: label, tone: tone, dot: false),
-            if (customer.healthDate != null) Text(dateText(customer.healthDate!), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+            if (customer.healthDate != null) Text(dateText(customer.healthDate!), style: context.under.copyWith(color: c.textSecondary)),
           ],
         ),
         const SizedBox(height: Space.sm),
@@ -417,7 +417,7 @@ class MoneySummary extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label, style: AppText.caption.copyWith(color: c.textSecondary)),
+            Text(label, style: context.meta.copyWith(color: c.textSecondary)),
             const SizedBox(height: 2),
             Row(
               children: [
@@ -461,8 +461,8 @@ class CustomerProjectRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(project.title, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-                if (meta.isNotEmpty) Text(meta, style: AppText.caption.copyWith(color: c.textSecondary)),
-                if (quote != null) Text(quote, textDirection: TextDirection.ltr, style: AppText.caption.copyWith(color: c.textTertiary)),
+                if (meta.isNotEmpty) Text(meta, style: context.meta.copyWith(color: c.textSecondary)),
+                if (quote != null) Text(quote, textDirection: TextDirection.ltr, style: context.meta.copyWith(color: c.textTertiary)),
               ],
             ),
           ),
@@ -501,7 +501,7 @@ class CustomerPaymentRow extends StatelessWidget {
                   '${payment.projectTitle} · ${dayMonth(when)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppText.caption.copyWith(color: c.textSecondary),
+                  style: context.meta.copyWith(color: c.textSecondary),
                 ),
               ],
             ),

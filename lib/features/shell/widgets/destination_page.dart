@@ -41,7 +41,7 @@ class DestinationPage extends StatelessWidget {
                   Text('העמוד הזה ייבנה בהמשך.', textAlign: TextAlign.center, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
                   Directionality(
                     textDirection: TextDirection.ltr,
-                    child: Text(destination.path, textAlign: TextAlign.center, style: AppText.caption.copyWith(color: c.textTertiary)),
+                    child: Text(destination.path, textAlign: TextAlign.center, style: context.meta.copyWith(color: c.textTertiary)),
                   ),
                   ...children,
                 ],

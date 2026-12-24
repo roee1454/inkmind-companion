@@ -192,7 +192,7 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen> {
               const SettingsCard(child: _ThemeModeChoice()),
               Padding(
                 padding: const EdgeInsets.fromLTRB(Space.xs, Space.lg, Space.xs, 0),
-                child: Text(_saved, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary)),
+                child: Text(_saved, style: context.under.copyWith(color: context.colors.textSecondary)),
               ),
             ],
           );
@@ -244,7 +244,7 @@ class _Views extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final text = Text(note, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary));
+      final text = Text(note, style: context.under.copyWith(color: context.colors.textSecondary));
       final views = Row(mainAxisSize: MainAxisSize.min, spacing: 10, children: buttons);
       return box.maxWidth < SettingsLine.narrow
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.md, children: [text, views])
@@ -291,7 +291,7 @@ class _Setting extends StatelessWidget {
         if (note != null)
           Semantics(
             liveRegion: true,
-            child: Text(note!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+            child: Text(note!, style: context.under.copyWith(color: c.textSecondary)),
           ),
       ],
     );
@@ -388,7 +388,7 @@ class _Choices extends StatelessWidget {
           if (footer != null)
             Padding(
               padding: card ? const EdgeInsets.only(top: Space.lg) : const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.xs, 0),
-              child: Text(footer!, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary)),
+              child: Text(footer!, style: context.under.copyWith(color: context.colors.textSecondary)),
             ),
         ],
       ),

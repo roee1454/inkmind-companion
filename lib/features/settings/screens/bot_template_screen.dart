@@ -312,7 +312,7 @@ class _BotTemplateScreenState extends ConsumerState<BotTemplateScreen> {
     final used = lang.inUse;
 
     Widget bubble(String body, String label) => _bubble(fill(body), label);
-    Widget small(String text) => Text(text, style: AppText.bodySmall.copyWith(color: c.textSecondary));
+    Widget small(String text) => Text(text, style: context.under.copyWith(color: c.textSecondary));
 
     Future<void> open(String title, String body, TemplateWording? w) => _open(data, t, admin, fill, title: title, body: body, w: w);
 

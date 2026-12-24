@@ -26,7 +26,6 @@ class MemberRow extends StatelessWidget {
     if (context.onCard) return _desk(c, inactive: inactive);
     final row = AppListRow(
       title: isMe ? '${member.name} (אני)' : member.name,
-      subtitle: member.email,
       leading: MemberAvatar(member: member),
       onTap: onTap,
       showDivider: showDivider,

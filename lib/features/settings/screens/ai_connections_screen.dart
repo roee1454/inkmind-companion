@@ -168,7 +168,7 @@ class AiConnectionsView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
             child: Text(
               'עוד לא חיברתם עוזר. הגישות שתיצרו יופיעו כאן, ושם אפשר לנתק אותן.',
-              style: AppText.bodySmall.copyWith(color: c.textTertiary),
+              style: context.under.copyWith(color: c.textTertiary),
             ),
           )
         else ...[

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_controls.dart';
 import 'app_desk.dart';
 import 'pressable.dart';
@@ -111,7 +112,7 @@ class AppExampleTile extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.5)),
-                            Text(note, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                            Text(note, style: context.under.copyWith(color: c.textSecondary)),
                           ],
                         ),
                       ),
@@ -181,7 +182,7 @@ class _DeskTileState extends State<_DeskTile> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(tile.title, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.5)),
-        Text(tile.note, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+        Text(tile.note, style: context.under.copyWith(color: c.textSecondary)),
       ],
     );
     final Widget body;

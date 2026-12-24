@@ -280,7 +280,7 @@ class MemberDetails extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('חשבון פעיל', style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                Text('מי שמושבת לא יכול להתחבר.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                Text('מי שמושבת לא יכול להתחבר.', style: context.under.copyWith(color: c.textSecondary)),
               ],
             ),
           ),

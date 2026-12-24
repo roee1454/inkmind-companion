@@ -27,7 +27,7 @@ class BotStepPreview extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: Space.xs),
         child: Text(
           'לקריאה בלבד. הערכים מתמלאים מההגדרות שלמעלה.',
-          style: AppText.bodySmall.copyWith(color: context.colors.textSecondary),
+          style: context.under.copyWith(color: context.colors.textSecondary),
         ),
       ),
     ],

@@ -45,7 +45,7 @@ class SetupCard extends ConsumerWidget {
                 else
                   Text(
                     '${setup.doneCount} מתוך ${setup.steps.length}',
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                    style: context.under.copyWith(color: c.textSecondary),
                   ),
               ],
             ),
@@ -54,7 +54,7 @@ class SetupCard extends ConsumerWidget {
             const SizedBox(height: Space.md),
             Text(
               setupLeft(setup, stage),
-              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+              style: context.under.copyWith(color: c.textSecondary),
             ),
             const SizedBox(height: Space.sm),
             Container(height: 1, color: c.borderDefault),
@@ -150,7 +150,7 @@ class _SetupStageListState extends ConsumerState<SetupStageList> {
           child: Text(
             'כל ההגדרות מופיעות כשמכבים את "רק מה שחסר".',
             textAlign: TextAlign.center,
-            style: AppText.bodySmall.copyWith(color: c.textTertiary),
+            style: context.under.copyWith(color: c.textTertiary),
           ),
         ),
       ],

@@ -128,7 +128,7 @@ class ProjectPanel extends ConsumerWidget {
                                 _subtitle(value, row),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppText.caption.copyWith(color: c.textSecondary),
+                                style: context.meta.copyWith(color: c.textSecondary),
                               ),
                             ],
                           ),
@@ -352,7 +352,7 @@ class _CustomerTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(name, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                  Text(phoneDisplay(detail.customerPhone), textDirection: TextDirection.ltr, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  Text(phoneDisplay(detail.customerPhone), textDirection: TextDirection.ltr, style: context.under.copyWith(color: c.textSecondary)),
                 ],
               ),
             ),
@@ -382,7 +382,7 @@ class _FinanceBlock extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: Space.md),
             child: Row(
               children: [
-                Expanded(child: Text('לא הצלחנו לטעון את הכספים.', style: AppText.bodySmall.copyWith(color: c.textSecondary))),
+                Expanded(child: Text('לא הצלחנו לטעון את הכספים.', style: context.under.copyWith(color: c.textSecondary))),
                 AppButton(label: 'ניסיון חוזר', size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: () => ref.invalidate(projectFinanceProvider(projectId))),
               ],
             ),
@@ -417,7 +417,7 @@ class _FinanceBlock extends ConsumerWidget {
             ],
             if (hasDeposit) ...[
               const SizedBox(height: Space.sm),
-              Text(depositApplicationLabel(f.depositApplication), style: AppText.caption.copyWith(color: c.textSecondary)),
+              Text(depositApplicationLabel(f.depositApplication), style: context.meta.copyWith(color: c.textSecondary)),
             ],
           ],
         );
@@ -444,7 +444,7 @@ class _PaymentRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('${paymentKindLabel(p.kind)} · ${paymentMethodLabel(p.method)}', style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-                if (p.receivedAt != null) Text(agoText(p.receivedAt!), style: AppText.caption.copyWith(color: c.textSecondary)),
+                if (p.receivedAt != null) Text(agoText(p.receivedAt!), style: context.meta.copyWith(color: c.textSecondary)),
               ],
             ),
           ),

@@ -25,6 +25,12 @@ abstract final class AppTheme {
   static ThemeData get light => _build(AppColors.light, Brightness.light);
   static ThemeData get dark => _build(AppColors.dark, Brightness.dark);
 
+  static final ThemeData _phoneLight = _build(AppColors.phoneLight, Brightness.light);
+  static final ThemeData _phoneDark = _build(AppColors.phoneDark, Brightness.dark);
+
+  /// The app's theme in a window as narrow as a phone's.
+  static ThemeData phone(Brightness brightness) => brightness == Brightness.dark ? _phoneDark : _phoneLight;
+
   static ThemeData _build(AppColors c, Brightness brightness) {
     final scheme = ColorScheme(
       brightness: brightness,

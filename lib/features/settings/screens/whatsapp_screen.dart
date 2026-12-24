@@ -254,7 +254,7 @@ class _ErrorRow extends StatelessWidget {
               ),
               Text(
                 ago(error.createdAt),
-                style: AppText.caption.copyWith(color: c.textTertiary),
+                style: context.meta.copyWith(color: c.textTertiary),
               ),
             ],
           ),
