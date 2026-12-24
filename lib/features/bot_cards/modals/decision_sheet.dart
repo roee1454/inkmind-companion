@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/platform/url_opener.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
@@ -15,6 +14,7 @@ import '../data/bot_card_models.dart';
 import '../logic/bot_card_format.dart';
 import '../logic/decisions.dart';
 import '../widgets/card_references.dart';
+import '../widgets/decision_details.dart';
 import '../widgets/decision_mark.dart';
 import 'bot_card_modals.dart' show BotCardNotify;
 import 'card_actions.dart';
@@ -91,6 +91,20 @@ class _DecisionSheet extends ConsumerWidget {
     final primary = actions.where((a) => a == primaryActionOf(card.kind));
     final rest = actions.where((a) => a != primaryActionOf(card.kind)).toList();
     void pick(DecisionChoice choice) => Navigator.of(context).pop(choice);
+    if (context.onDesk) {
+      return AppSheetFrame(
+        header: DecisionHead(
+          decision: decision,
+          onChat: inConversation || decision.conversationId == null ? null : () => pick(const OpenConversation()),
+          onCustomer: () => pick(const OpenCustomer()),
+          onClose: () => Navigator.of(context).pop(),
+        ),
+        body: CardKnowledge(decision: decision),
+        footer: actions.isEmpty
+            ? null
+            : cardButtons(card, (a) => AppButton(label: botCardActionLabel(a, card.kind), style: deskActionStyle(card, a), onPressed: () => pick(ChooseAction(a)))),
+      );
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -127,7 +141,7 @@ class _DecisionSheet extends ConsumerWidget {
                 // Before the facts: the decision is about this customer.
                 if (blacklisted) BlacklistNotice(customerId: card.customerId, customerName: card.customerName ?? 'לקוח ללא שם', known: card.customerBlacklist),
                 if (card.flagged == true) const AppBanner(message: 'בהצהרה יש תשובה שדורשת תשומת לב לפני שמקבלים את הלקוח.', tone: FeedbackTone.warning),
-                if (card.kind == BotCardKind.proof) _Receipt(url: card.receiptUrl),
+                if (card.kind == BotCardKind.proof) CardReceipt(url: card.receiptUrl),
                 CardReferences(card: card),
                 _Facts(card: card),
                 if (card.kind == BotCardKind.healthForm) HealthAnswersList(answers: card.healthAnswers),
@@ -185,21 +199,7 @@ class _Facts extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final d = card.details;
-    final rows = <(String, String)>[
-      if (card.kind == BotCardKind.estimate) ...[
-        if ((d?.description ?? '').isNotEmpty) ('הרעיון', d!.description!),
-        if ((d?.placement ?? '').isNotEmpty) ('מיקום', d!.placement!),
-        if (botSizeLabel(d?.size).isNotEmpty) ('גודל', botSizeLabel(d?.size)),
-        // The pictures themselves show above; a count only when they cannot be shown (sent before files were kept).
-        if (card.referenceImages.isEmpty && (d?.references.length ?? 0) > 0) ('תמונות השראה', '${d!.references.length}'),
-      ],
-      if (card.amount != null) (card.kind == BotCardKind.proof ? 'סכום ששולם' : 'מקדמה', '₪${formatAmount(card.amount!)}'),
-      if (card.kind != BotCardKind.estimate && card.kind != BotCardKind.healthForm && card.kind != BotCardKind.proof)
-        ('סוג', botAppointmentKindLabel(card.appointmentKind)),
-      if (card.artistName != null) ('מקעקע/ת', card.artistName!),
-      if (card.start != null) (card.kind == BotCardKind.approval ? 'המועד שנבחר' : 'התור', botSlotLabel(card.start!)),
-    ];
+    final rows = factsOf(card);
     if (rows.isEmpty) return const SizedBox.shrink();
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
@@ -220,39 +220,6 @@ class _Facts extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// The receipt picture of a deposit proof; tapping opens it full screen, to zoom into the amount and the reference.
-class _Receipt extends ConsumerWidget {
-  const _Receipt({required this.url});
-
-  final String? url;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
-    final u = url;
-    if (u == null) return Text('לא צורפה תמונה של האישור.', style: AppText.bodySmall.copyWith(color: c.textSecondary));
-    final web = u.startsWith('http');
-    return Pressable(
-      onTap: web
-          ? () => showImageViewer(
-              context,
-              images: [ViewerImage(url: u, label: 'אישור תשלום')],
-              onDownload: (_) => ref.read(urlOpenerProvider).open(Uri.parse(u)),
-            )
-          : null,
-      semanticLabel: 'פתיחת האישור',
-      builder: (_, _) => Container(
-        height: 200,
-        decoration: BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.md), border: Border.all(color: c.borderDefault)),
-        clipBehavior: Clip.antiAlias,
-        child: web
-            ? AppImage(url: u, fit: BoxFit.contain, semanticLabel: 'אישור תשלום')
-            : Center(child: AppGlyphIcon(AppIcons.fileText, size: 48, color: c.iconSecondary)),
       ),
     );
   }

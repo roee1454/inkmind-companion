@@ -147,6 +147,54 @@ class BlacklistNotice extends ConsumerWidget {
   }
 }
 
+/// The same warning in one line, on a computer: before the first line of a conversation or a decision is read, who it is
+/// about.
+class BlacklistLine extends ConsumerWidget {
+  const BlacklistLine({super.key, required this.customerId, required this.customerName, this.known});
+
+  final String customerId;
+  final String customerName;
+
+  /// The mark as the surface already has it, shown until the list of marks has it too.
+  final CustomerBlacklist? known;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final mark = ref.watch(blacklistOfProvider(customerId)) ?? known;
+    final ink = AppText.bodySmall.copyWith(color: c.textDanger);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 40),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(color: c.bgDangerSubtle, borderRadius: Radii.circular(Radii.inner)),
+      child: Row(
+        spacing: 10,
+        children: [
+          AppGlyphIcon(AppIcons.warning, size: 18, color: c.textDanger),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                text: 'לקוח מושחר',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+                children: [
+                  TextSpan(
+                    text: ' · ${mark?.brief ?? 'הסיבה בפרטי הסימון'}',
+                    style: const TextStyle(fontWeight: FontWeight.w400),
+                  ),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ink,
+            ),
+          ),
+          AppLinkText('פרטים', onTap: () => showBlacklistDetails(context, ref, customerId: customerId, customerName: customerName, known: mark)),
+        ],
+      ),
+    );
+  }
+}
+
 /// The whole mark on the customer's card: what happened, who marked and when, and the ways to change it or take it off.
 class BlacklistBlock extends ConsumerWidget {
   const BlacklistBlock({super.key, required this.customer});

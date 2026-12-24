@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../chats/data/chats_repository.dart';
 import '../../chats/state/chats_state.dart';
 import '../../parked_questions/state/parked_questions_state.dart';
 import '../logic/decisions.dart';
@@ -14,8 +15,15 @@ final decisionsProvider = Provider<List<Decision>>((ref) {
   return decisionsOf(cards: cards, chats: chats, questions: questions, now: DateTime.now());
 });
 
-/// Whether the decisions can be shown yet: the cards loaded (the conversations load with the inbox itself).
-final decisionsLoadedProvider = Provider<bool>((ref) => ref.watch(botCardsProvider).hasValue);
+/// Whether all three lists answered, with rows or with a failure: before that the order is not final.
+final decisionsSettledProvider = Provider<bool>(
+  (ref) => [ref.watch(botCardsProvider), ref.watch(chatListProvider), ref.watch(parkedQuestionsProvider)].every((v) => v.hasValue || v.hasError),
+);
+
+/// The conversations or the questions failed to load, so some of what waits is not in the list.
+final decisionsPartialProvider = Provider<bool>(
+  (ref) => [ref.watch(chatListProvider), ref.watch(parkedQuestionsProvider)].any((v) => v.hasError && !v.hasValue),
+);
 
 /// The type chip picked on the "החלטות" tab; null shows every type.
 class DecisionTypeFilter extends Notifier<DecisionType?> {
@@ -27,12 +35,39 @@ class DecisionTypeFilter extends Notifier<DecisionType?> {
 
 final decisionTypeFilterProvider = NotifierProvider<DecisionTypeFilter, DecisionType?>(DecisionTypeFilter.new);
 
-/// The decisions after the type chip and the inbox search.
+/// The decisions of the picked type.
 final visibleDecisionsProvider = Provider<List<Decision>>((ref) {
   final type = ref.watch(decisionTypeFilterProvider);
-  final q = ref.watch(chatQueryProvider);
   return [
     for (final d in ref.watch(decisionsProvider))
-      if ((type == null || d.type == type) && decisionMatches(d, q)) d,
+      if (type == null || d.type == type) d,
   ];
 });
+
+/// What the bot wrote and keeps for staff in a conversation, to read beside the list; null when it is gone. The
+/// conversation itself is not loaded for it.
+final draftTextProvider = FutureProvider.autoDispose.family<String?, String>(
+  (ref, conversationId) async => (await ref.read(chatsRepositoryProvider).botDraft(conversationId))?.text,
+  retry: (_, _) => null,
+);
+
+/// Which decision is open beside the list on a computer, by id and by place: when it leaves the list, the one that took its
+/// place opens. Kept while the person is in a conversation or a customer's card, so coming back finds it.
+class OpenDecision {
+  String? _id;
+  int _index = 0;
+  DecisionType? _type;
+
+  void open(Decision d) => _id = d.id;
+
+  /// The open one among [visible], which is not empty and shows [type].
+  Decision among(List<Decision> visible, DecisionType? type) {
+    final at = visible.indexWhere((d) => d.id == _id);
+    _index = at >= 0 ? at : (type == _type ? _index.clamp(0, visible.length - 1) : 0);
+    _type = type;
+    _id = visible[_index].id;
+    return visible[_index];
+  }
+}
+
+final openDecisionProvider = Provider<OpenDecision>((ref) => OpenDecision());

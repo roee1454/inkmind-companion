@@ -9,7 +9,6 @@ import '../../bot_cards/modals/decision_sheet.dart';
 import '../../bot_cards/state/bot_cards_state.dart';
 import '../../bot_cards/widgets/decision_mark.dart';
 import '../../bot_cards/widgets/thread_bot_cards.dart';
-import '../../customers/modals/blacklist_modals.dart';
 import '../../customers/state/customers_state.dart' show blacklistOfProvider;
 import '../../customers/widgets/blacklist_widgets.dart';
 import '../../parked_questions/data/parked_question_models.dart';
@@ -157,7 +156,7 @@ class _ThreadDeskState extends ConsumerState<ThreadDesk> {
               ),
             ],
           ),
-          if (blacklisted) _BlacklistLine(chat: chat),
+          if (blacklisted) BlacklistLine(customerId: chat.customerId, customerName: chat.customerName),
           if (!place.stands) CustomerGlance(customerId: chat.customerId, onOpen: () => ref.read(customerRailProvider.notifier).open(chat.id)),
         ],
       ),
@@ -290,49 +289,6 @@ class DeskRail extends StatelessWidget {
     ),
     child: CustomerRail(customerId: customerId, onClose: onClose),
   );
-}
-
-/// Before the first line is read: who is writing.
-class _BlacklistLine extends ConsumerWidget {
-  const _BlacklistLine({required this.chat});
-
-  final ChatSummary chat;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
-    final mark = ref.watch(blacklistOfProvider(chat.customerId));
-    final ink = AppText.bodySmall.copyWith(color: c.textDanger);
-    return Container(
-      constraints: const BoxConstraints(minHeight: 40),
-      padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(color: c.bgDangerSubtle, borderRadius: Radii.circular(Radii.inner)),
-      child: Row(
-        spacing: 10,
-        children: [
-          AppGlyphIcon(AppIcons.warning, size: 18, color: c.textDanger),
-          Expanded(
-            child: Text.rich(
-              TextSpan(
-                text: 'לקוח מושחר',
-                style: const TextStyle(fontWeight: FontWeight.w600),
-                children: [
-                  TextSpan(
-                    text: ' · ${mark?.brief ?? 'הסיבה בפרטי הסימון'}',
-                    style: const TextStyle(fontWeight: FontWeight.w400),
-                  ),
-                ],
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: ink,
-            ),
-          ),
-          AppLinkText('פרטים', onTap: () => showBlacklistDetails(context, ref, customerId: chat.customerId, customerName: chat.customerName, known: mark)),
-        ],
-      ),
-    );
-  }
 }
 
 class _WhoAnswers extends StatelessWidget {

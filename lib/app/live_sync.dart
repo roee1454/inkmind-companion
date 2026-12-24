@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 
 import '../core/live/live_stream.dart';
 import '../features/bot_cards/state/bot_cards_state.dart';
+import '../features/bot_cards/state/decisions_state.dart' show draftTextProvider;
 import '../features/waitlist/state/waitlist_state.dart';
 import '../features/calendar/state/calendar_state.dart';
 import '../features/chats/state/bot_draft_state.dart';
@@ -88,7 +89,7 @@ final Map<String, List<ProviderOrFamily>> _byEntity = {
     waitlistProvider,
   ],
   'conversation': [setupProvider],
-  'bot_turn': [botDraftProvider],
+  'bot_turn': [botDraftProvider, draftTextProvider],
   'booking_request': [botCardsProvider],
   'deposit': [botCardsProvider],
   'health_form': [botCardsProvider],

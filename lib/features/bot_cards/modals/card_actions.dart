@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../ui/ui.dart';
 import '../data/bot_card_models.dart';
+import '../logic/decisions.dart' show isDestructive;
 import 'bot_card_modals.dart';
 
 /// The action that moves a card forward; it gets the filled button.
@@ -13,8 +14,6 @@ BotCardAction primaryActionOf(BotCardKind k) => switch (k) {
   BotCardKind.healthForm => BotCardAction.approve,
   BotCardKind.settlement => BotCardAction.credit,
 };
-
-bool isDestructive(BotCardAction a) => a == BotCardAction.decline || a == BotCardAction.reject || a == BotCardAction.forfeit;
 
 /// The card's actions with the primary one first, in the server's order otherwise.
 List<BotCardAction> orderedActions(BotCard card) {
@@ -42,6 +41,13 @@ AppButtonStyle actionStyle(BotCard card, BotCardAction a) => a == primaryActionO
     : isDestructive(a)
     ? AppButtonStyle.danger
     : AppButtonStyle.inverse;
+
+/// On a computer the answer that turns the customer down is quiet too, and red only by its words: it opens a question.
+AppButtonStyle deskActionStyle(BotCard card, BotCardAction a) => a == primaryActionOf(card.kind)
+    ? AppButtonStyle.primary
+    : isDestructive(a)
+    ? AppButtonStyle.dangerSubtle
+    : AppButtonStyle.secondary;
 
 /// Runs one action: the ones that need a form open its sheet, the rest ask first and send.
 Future<void> actOnCard(BuildContext context, WidgetRef ref, BotCard card, BotCardAction a, BotCardNotify notify) async {

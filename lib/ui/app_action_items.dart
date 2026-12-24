@@ -55,22 +55,36 @@ class ToneMark extends StatelessWidget {
 
 /// An avatar with a [ToneMark] on its corner.
 class MarkedAvatar extends StatelessWidget {
-  const MarkedAvatar({super.key, required this.initials, required this.icon, this.tone = MarkTone.neutral, this.colorKey, this.blackened = false});
+  const MarkedAvatar({super.key, required this.initials, required this.icon, this.tone = MarkTone.neutral, this.colorKey, this.blackened = false, this.size = AvatarSize.medium, this.ring});
 
-  final String initials;
+  /// Null for a person without a name.
+  final String? initials;
   final String? colorKey;
   final AppGlyph icon;
   final MarkTone tone;
 
   /// The customer is blacklisted: see [AppAvatar.blackened].
   final bool blackened;
+  final AvatarSize size;
+
+  /// The colour the mark is cut out of the avatar with, where it is not the ground it stands on (a chosen row).
+  final Color? ring;
 
   @override
   Widget build(BuildContext context) => Stack(
     clipBehavior: Clip.none,
     children: [
-      AppAvatar(initials: initials, colorKey: colorKey, blackened: blackened),
-      PositionedDirectional(bottom: -4, end: -6, child: ToneMark(icon: icon, tone: tone, ring: context.colors.bgCanvas)),
+      AppAvatar(initials: initials, colorKey: colorKey, blackened: blackened, size: size),
+      PositionedDirectional(
+        bottom: -4,
+        end: -6,
+        child: ToneMark(
+          icon: icon,
+          tone: tone,
+          size: size == AvatarSize.large ? 26 : 22,
+          ring: ring ?? (context.onCard ? context.colors.bgSurface : context.colors.bgCanvas),
+        ),
+      ),
     ],
   );
 }
