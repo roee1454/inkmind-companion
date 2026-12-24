@@ -1,6 +1,8 @@
 name: ios
 # An unsigned IPA for sideloading (AltStore, Sideloadly and the like sign it with the installer's own Apple ID).
 # Runs by hand for any branch, and on a pull request that touches the iOS project, so a broken iOS build shows early.
+# A run by hand also puts the IPA on the `ios-latest` release, a fixed address that a phone can download from:
+# https://github.com/roee1454/inkmind-companion/releases/download/ios-latest/companion-dev-unsigned.ipa
 on:
   workflow_dispatch:
   pull_request:
@@ -50,18 +52,9 @@ jobs:
           path: companion-dev-unsigned.ipa
           if-no-files-found: error
 
-  # The unsigned IPA cannot run here, so the same code is started once in a simulator: a crash at launch shows as a
-  # missing process, and the screenshot shows what the person would see.
-  starts:
-    runs-on: macos-26
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - run: flutter pub get
+      # An unsigned IPA cannot run here, so the same code is started once in a simulator: a crash at launch shows as a
+      # missing process, and the screenshot shows what the person would see. In this job and not beside it, because GitHub
+      # has few Macs and a second job may wait until it is dropped.
       - run: flutter build ios --simulator --debug --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
       - name: Start the app in a simulator
         run: |
@@ -78,3 +71,22 @@ jobs:
         with:
           name: simulator-start
           path: start.png
+
+  publish:
+    needs: ipa
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Move the ios-latest release to this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create ios-latest companion-dev-unsigned.ipa start.png --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease --title "iPhone dev build (${GITHUB_SHA::7})" \
+            --notes "Unsigned IPA of ${GITHUB_REF_NAME} ${GITHUB_SHA}, for a sideloading tool. API ${API_BASE_URL}. start.png: the same code, started in a simulator."

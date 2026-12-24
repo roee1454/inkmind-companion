@@ -94,7 +94,7 @@ Native links:
 
 A Mac with Xcode 26 or newer and Flutter. The project has no Podfile: plugins come through Swift Package Manager. Always build with the `flutter` command and not with Xcode's Run or Product > Archive, because `permission_handler` finds `Info.plist` through the working directory and would leave the microphone permission out.
 
-**Unsigned IPA**, for a sideloading tool that signs with the installer's own Apple ID: run the `ios` workflow (Actions > ios > Run workflow) and take the `ipa` artifact, or on a Mac:
+**Unsigned IPA**, for a sideloading tool that signs with the installer's own Apple ID: run the `ios` workflow (Actions > ios > Run workflow) and take the IPA from the [ios-latest release](https://github.com/roee1454/inkmind-companion/releases/tag/ios-latest), or on a Mac:
 
 ```bash
 flutter build ios --release --no-codesign --dart-define=API_BASE_URL=https://api-dev.roee.fyi
