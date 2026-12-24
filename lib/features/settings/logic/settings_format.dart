@@ -72,3 +72,9 @@ String whatsappSourceLabel(String source) => switch (source) {
   'conversation_turn_queue' => 'תור השיחות',
   _ => source,
 };
+
+/// A Hebrew sentence that quotes Latin words (Meta's own error text): each quote keeps its direction and its punctuation.
+String isolateLatin(String text) => text.replaceAllMapped(
+  RegExp(r"""[A-Za-z][A-Za-z0-9 _.,:;#()\[\]{}'/=&?-]*[A-Za-z0-9.)\]}]"""),
+  (m) => '\u2066${m[0]}\u2069',
+);

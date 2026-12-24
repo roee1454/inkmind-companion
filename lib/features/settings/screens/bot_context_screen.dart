@@ -21,6 +21,7 @@ class BotContextScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
     return SettingsPageFrame(
+      fill: true,
       title: 'מידע על הסטודיו',
       backTo: SettingsPaths.customerBot,
       body: SectionView<CustomerBotSettings>(

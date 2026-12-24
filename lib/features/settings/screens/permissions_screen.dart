@@ -20,6 +20,7 @@ class PermissionsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (context.onCard) return const _DeskPage();
     final notifications = ref.watch(notificationPermissionProvider);
     return SettingsPageFrame(
       title: 'הרשאות',
@@ -48,6 +49,57 @@ class PermissionsScreen extends ConsumerWidget {
             margin: EdgeInsets.zero,
             children: [BiometricPermissionCard()],
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The page on a computer: every permission is one line, what it is and what it means now, how it stands, what can be done.
+/// The two lines about notifications stand together at the top.
+class _DeskPage extends ConsumerWidget {
+  const _DeskPage();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notifications = ref.watch(notificationPermissionProvider);
+    final hasMicrophone = ref.watch(microphonePermissionProvider).hasValue;
+    final canKeepAwake = ref.watch(deviceApisProvider).canKeepAwake;
+    return SettingsPageFrame(
+      title: 'הרשאות',
+      fill: true,
+      body: SettingsForm(
+        children: [
+          SettingsGroup(
+            title: 'התראות',
+            margin: EdgeInsets.zero,
+            children: [
+              if (notifications.value case final status?)
+                NotificationPermissionCard(status: status)
+              else if (notifications.hasError)
+                SettingsLine(
+                  title: 'במכשיר הזה',
+                  note: 'לא הצלחנו לבדוק אם ההתראות מופעלות.',
+                  wraps: true,
+                  control: AppButton(
+                    label: 'ניסיון חוזר',
+                    style: AppButtonStyle.secondary,
+                    size: AppButtonSize.small,
+                    onPressed: ref.read(notificationPermissionProvider.notifier).refresh,
+                  ),
+                )
+              else
+                const SettingsLineSkeleton(title: 'במכשיר הזה', note: 240, end: AppSkeleton(width: 52, height: 14)),
+              const NotificationChoicesLink(),
+            ],
+          ),
+          if (hasMicrophone || canKeepAwake)
+            SettingsGroup(
+              title: 'עוד במכשיר הזה',
+              margin: EdgeInsets.zero,
+              children: [if (hasMicrophone) const MicrophonePermissionCard(), if (canKeepAwake) const KeepAwakeCard()],
+            ),
+          const SettingsGroup(title: 'כניסה לחשבון', margin: EdgeInsets.zero, children: [BiometricPermissionCard()]),
         ],
       ),
     );

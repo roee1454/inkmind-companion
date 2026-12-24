@@ -9,6 +9,17 @@ import 'pressable.dart';
 import 'app_glyph.dart';
 import 'motion/ink_hover.dart';
 
+/// Rows under it start and end where the text around them does, instead of keeping off a card's edges with a rounded frame
+/// of their own: a list inside a form, whose column already keeps its distance. Only the computer's card look has this.
+class FlushRows extends InheritedWidget {
+  const FlushRows({super.key, required super.child});
+
+  static bool of(BuildContext context) => context.onCard && context.dependOnInheritedWidgetOfExactType<FlushRows>() != null;
+
+  @override
+  bool updateShouldNotify(FlushRows old) => false;
+}
+
 /// Row of a list: leading (avatar), title and subtitle, trailing (chevron,
 /// time, badge), hairline divider underneath.
 class AppListRow extends StatelessWidget {
@@ -59,14 +70,22 @@ class AppListRow extends StatelessWidget {
     final c = context.colors;
     // On a card a row keeps off the edges and is rounded, and only the hairline between rows is left of its frame.
     final card = context.onCard;
+    // In a form it has no frame to light up, so its name takes the link colour under the mouse.
+    final flush = FlushRows.of(context);
+    if (flush) return HoverLit(enabled: onTap != null, builder: (context, lit) => _row(context, c, card: card, flush: true, lit: lit));
+    return _row(context, c, card: card);
+  }
+
+  Widget _row(BuildContext context, AppColors c, {required bool card, bool flush = false, bool lit = false}) {
     final row = Pressable(
       onTap: onTap,
-      borderRadius: card ? Radii.inner : Radii.none,
-      hoverTint: !InkHover.of(context),
+      borderRadius: flush ? Radii.sm : card ? Radii.inner : Radii.none,
+      hoverTint: !flush && !InkHover.of(context),
+      motion: flush ? PressMotion.none : PressMotion.spring,
       builder: (_, pressed) => InkHover(
-        enabled: onTap != null,
+        enabled: onTap != null && !flush,
         child: Container(
-          color: pressed ? c.bgSubtle : selected ? c.bgAccentSubtle : card ? Colors.transparent : c.bgSurface,
+          color: flush ? Colors.transparent : pressed ? c.bgSubtle : selected ? c.bgAccentSubtle : card ? Colors.transparent : c.bgSurface,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -74,7 +93,7 @@ class AppListRow extends StatelessWidget {
               ConstrainedBox(
                 constraints: BoxConstraints.tightFor(height: subtitleMaxLines > 1 ? null : _height(context)).copyWith(minHeight: _height(context)),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: card ? Space.sm : Space.lg, vertical: subtitleMaxLines > 1 ? Space.sm : 0),
+                  padding: EdgeInsets.symmetric(horizontal: flush ? 0 : card ? Space.sm : Space.lg, vertical: subtitleMaxLines > 1 ? Space.sm : 0),
                   child: Row(
                     children: [
                       if (leading != null) ...[leading!, const SizedBox(width: Space.md)],
@@ -91,7 +110,7 @@ class AppListRow extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: AppText.labelLarge.copyWith(
-                                      color: c.textPrimary,
+                                      color: lit ? c.textLink : c.textPrimary,
                                       height: 1.375,
                                       fontWeight: unread ? FontWeight.w700 : null,
                                     ),
@@ -121,13 +140,13 @@ class AppListRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (showDivider && !card) Container(height: 1, color: c.borderDefault),
+              if (showDivider && (!card || flush)) Container(height: 1, color: flush ? c.borderHair : c.borderDefault),
             ],
           ),
         ),
       ),
     );
-    if (!card) return row;
+    if (!card || flush) return row;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Space.md),
       child: Column(
@@ -139,6 +158,28 @@ class AppListRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Tells [builder] whether the mouse is over what it draws, for a target that says so with its words and not with a tint.
+class HoverLit extends StatefulWidget {
+  const HoverLit({super.key, required this.builder, this.enabled = true});
+
+  final Widget Function(BuildContext context, bool lit) builder;
+  final bool enabled;
+
+  @override
+  State<HoverLit> createState() => _HoverLitState();
+}
+
+class _HoverLitState extends State<HoverLit> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (_) => setState(() => _over = true),
+    onExit: (_) => setState(() => _over = false),
+    child: widget.builder(context, _over && widget.enabled),
+  );
 }
 
 /// Conversation row trailing: time above, unread counter below.

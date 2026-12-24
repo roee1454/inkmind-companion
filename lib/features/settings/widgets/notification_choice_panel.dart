@@ -71,6 +71,32 @@ class _NotificationChoicePanelState extends ConsumerState<NotificationChoicePane
     final level = _level ?? member.notificationLevel;
     final other = widget.self ? null : firstNameOf(member.name);
     final manager = member.role != StaffRole.staff;
+    if (context.onCard) {
+      final master = SwitchRow(
+        title: 'לקבל התראות',
+        description: switchText(enabled: enabled, other: other),
+        value: enabled,
+        onChanged: _setEnabled,
+      );
+      final levels = [
+        for (final option in NotificationLevel.values)
+          _LevelLine(
+            title: levelTitle(option, other: other),
+            description: levelDescription(option, manager: manager, other: other),
+            selected: option == level,
+            onTap: option == level ? null : () => _setLevel(option),
+          ),
+      ];
+      if (!widget.self) return SettingsGroup(margin: EdgeInsets.zero, children: [master, ...levels]);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 20,
+        children: [
+          master,
+          SettingsGroup(title: 'מה מגיע אליי', intro: notificationChoiceRule, margin: EdgeInsets.zero, children: levels),
+        ],
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.lg,
@@ -102,7 +128,7 @@ class _NotificationChoicePanelState extends ConsumerState<NotificationChoicePane
           SettingsGroup(
             title: widget.self ? 'מה מגיע אליי' : null,
             margin: EdgeInsets.zero,
-            footer: widget.self ? 'הבחירה קובעת מה קופץ במכשיר, וגם מה מופיע במסך ההתראות.' : null,
+            footer: widget.self ? notificationChoiceRule : null,
             children: [
               for (final option in NotificationLevel.values)
                 _LevelRow(
@@ -170,6 +196,54 @@ class _LevelRow extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One level on a computer: a line of the page that lights up under the mouse.
+class _LevelLine extends StatelessWidget {
+  const _LevelLine({required this.title, required this.description, required this.selected, required this.onTap});
+
+  final String title;
+  final String description;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      child: HoverLit(
+        enabled: onTap != null,
+        builder: (context, lit) => Pressable(
+          onTap: onTap,
+          borderRadius: Radii.sm,
+          motion: PressMotion.none,
+          hoverTint: false,
+          semanticLabel: title,
+          builder: (_, _) => Padding(
+            padding: const EdgeInsets.symmetric(vertical: Space.md),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AppRadio(selected: selected),
+                const SizedBox(width: Space.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: AppText.labelLarge.copyWith(color: lit ? c.textLink : c.textPrimary, height: 1.375)),
+                      Text(description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

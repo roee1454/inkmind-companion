@@ -5,6 +5,9 @@ import '../../core/routing/route_guard.dart';
 /// them ([Paths.closures], [Paths.team]); the FAQ lives under the bot, beside the studio's own context: what the bot knows.
 abstract final class SettingsPaths {
   static const home = Paths.settings;
+
+  /// The studio setup on a computer, beside the list. On a phone it is a card at the top of the list.
+  static const setup = '${Paths.settings}/setup';
   static const studio = '${Paths.settings}/studio';
   static const whatsapp = '${Paths.settings}/whatsapp';
   static const calendar = '${Paths.settings}/calendar';
@@ -44,6 +47,7 @@ abstract final class SettingsPaths {
 
   /// Every page that answers to a settings address.
   static const subPages = [
+    setup,
     studio,
     whatsapp,
     calendar,

@@ -11,6 +11,7 @@ import '../logic/settings_format.dart';
 import '../settings_paths.dart';
 import '../state/settings_state.dart';
 import '../widgets/settings_frame.dart';
+import '../widgets/whatsapp_desk.dart';
 
 /// The WhatsApp line the clients write to. It is connected on the server (its credentials are environment variables), so
 /// the app reports on it: is it connected, a live test, the approved message templates and, for admins, what went wrong lately.
@@ -20,22 +21,25 @@ class WhatsAppScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => SettingsPageFrame(
     title: 'וואטסאפ',
+    fill: true,
     body: SectionView<WhatsAppOverview>(
       value: ref.watch(whatsappProvider),
       onRetry: ref.read(whatsappProvider.notifier).retry,
-      skeleton: const FormSkeleton(fields: 2),
-      builder: (context, overview) => AppRefresh(
-        onRefresh: ref.read(whatsappProvider.notifier).refresh,
-        child: WhatsAppView(
-          overview: overview,
-          onTest: ref.read(settingsRepositoryProvider).testWhatsapp,
-        ),
-      ),
+      skeleton: context.onCard ? WhatsAppDeskSkeleton(admin: ref.watch(settingsViewerProvider).isAdmin) : const FormSkeleton(fields: 2),
+      builder: (context, overview) => context.onCard
+          ? WhatsAppDesk(overview: overview)
+          : AppRefresh(
+              onRefresh: ref.read(whatsappProvider.notifier).refresh,
+              child: WhatsAppView(
+                overview: overview,
+                onTest: ref.read(settingsRepositoryProvider).testWhatsapp,
+              ),
+            ),
     ),
   );
 }
 
-/// The page without any loading of its own. [onTest] runs the live connection check.
+/// The page on a phone, without any loading of its own. [onTest] runs the live connection check.
 class WhatsAppView extends StatefulWidget {
   const WhatsAppView({super.key, required this.overview, required this.onTest});
 
@@ -88,16 +92,12 @@ class _WhatsAppViewState extends State<WhatsAppView> {
                 status: configured
                     ? IntegrationStatus.connected
                     : IntegrationStatus.notConnected,
-                benefits: const [
-                  'השיחות עם הלקוחות מופיעות באפליקציה',
-                  'הבוט עונה ללקוחות וקובע תורים',
-                  'שליחת תבניות הודעה מאושרות',
-                ],
+                benefits: whatsappBenefits,
                 showAction: false,
               ),
               if (!configured)
                 const AppBanner(
-                  message: 'החיבור לוואטסאפ מוגדר בשרת ולא מתוך האפליקציה. כדי לחבר קו, צריך להגדיר בשרת את מזהה המספר ואת טוקן הגישה של חשבון Meta העסקי.',
+                  message: whatsappHowTo,
                   tone: FeedbackTone.info,
                 ),
             ],

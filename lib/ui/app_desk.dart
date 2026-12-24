@@ -136,12 +136,15 @@ class DeskPage extends StatelessWidget {
 
 /// The name of a page or of a pane, a line under it, and what can be done there at the far end.
 class DeskTitle extends StatelessWidget {
-  const DeskTitle({super.key, required this.title, this.subtitle, this.leading, this.beside = const [], this.actions = const []});
+  const DeskTitle({super.key, required this.title, this.subtitle, this.leading, this.subtitleLines = 1, this.beside = const [], this.actions = const []});
 
   final String title;
 
   /// One quiet line under the name.
   final String? subtitle;
+
+  /// Lines the subtitle may take; more for a sentence that says what the page is.
+  final int subtitleLines;
 
   /// Before the name: the way back.
   final Widget? leading;
@@ -176,7 +179,7 @@ class DeskTitle extends StatelessWidget {
                           style: (card ? AppText.titleLarge : AppText.titleLarge.copyWith(fontSize: 28, height: 36 / 28)).copyWith(color: c.textBrand),
                         ),
                       ),
-                      if (subtitle != null) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                      if (subtitle != null) Text(subtitle!, maxLines: subtitleLines, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
                     ],
                   ),
                 ),

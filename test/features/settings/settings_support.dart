@@ -65,6 +65,8 @@ class FakeSettingsRepository implements SettingsRepository {
       touchUpFreeDays: 30,
     ),
     this.whatsappConfigured = true,
+    this.whatsappErrors,
+    this.whatsappDetailsFail = false,
     CustomerBotSettings? customerBot,
     List<Closure>? closures,
     List<FaqEntry>? faq,
@@ -100,6 +102,12 @@ class FakeSettingsRepository implements SettingsRepository {
   StudioPolicy policyData;
   ProjectPolicy projectPolicyData;
   bool whatsappConfigured;
+
+  /// In place of the one error of a connected line.
+  List<WhatsAppError>? whatsappErrors;
+
+  /// The diagnostics fail while the rest of the page loads.
+  bool whatsappDetailsFail;
   CustomerBotSettings customerBotData;
   final List<Closure> closureList;
   final List<FaqEntry> faqList;
@@ -415,7 +423,8 @@ class FakeSettingsRepository implements SettingsRepository {
               ),
             ]
           : const [],
-      details: admin && whatsappConfigured
+      detailsFailed: admin && whatsappDetailsFail,
+      details: admin && whatsappConfigured && !whatsappDetailsFail
           ? const WhatsAppDetails(
               phoneNumberId: '1012345',
               businessAccountId: '1098765',
@@ -424,8 +433,8 @@ class FakeSettingsRepository implements SettingsRepository {
               hasVerifyToken: false,
             )
           : null,
-      errors: admin && whatsappConfigured
-          ? [
+      errors: admin && whatsappConfigured && !whatsappDetailsFail
+          ? whatsappErrors ?? [
               WhatsAppError(
                 id: 'e1',
                 source: 'test_connection',

@@ -18,8 +18,10 @@ void openSetupStep(BuildContext context, SetupStepId id) {
   path.startsWith(SettingsPaths.home) ? openSettingsPage(context, path) : context.push(path);
 }
 
-/// Opens the settings with "only what is missing" on: where the strip and the home panel lead.
+/// Opens the setup in the settings: where the strip and the home panel lead. A computer has a page for it, a phone the list
+/// with "only what is missing" on.
 void openSetupInSettings(BuildContext context, WidgetRef ref) {
+  if (AppMotion.isWide(context)) return context.go(SettingsPaths.setup);
   ref.read(missingOnlyProvider.notifier).set(true);
   context.go(Paths.settings);
 }

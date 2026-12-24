@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import 'app_desk.dart';
 import 'app_field.dart';
 import 'app_icons.dart';
+import 'motion/ink_squiggle.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
 
@@ -533,6 +534,8 @@ class AppSelectField extends StatefulWidget {
     this.leadingIcon,
     required this.onTap,
     this.enabled = true,
+    this.semanticLabel,
+    this.busy = false,
   });
 
   final String? label;
@@ -543,6 +546,12 @@ class AppSelectField extends StatefulWidget {
   final AppGlyph? leadingIcon;
   final VoidCallback? onTap;
   final bool enabled;
+
+  /// What a screen reader calls the field when its name stands beside it and not in [label].
+  final String? semanticLabel;
+
+  /// The choice is being saved: a spinner stands in the arrow's place.
+  final bool busy;
 
   @override
   State<AppSelectField> createState() => _AppSelectFieldState();
@@ -555,7 +564,7 @@ class _AppSelectFieldState extends State<AppSelectField> {
     final filled = widget.value != null;
     return Pressable(
       onTap: widget.enabled ? widget.onTap : null,
-      semanticLabel: widget.label,
+      semanticLabel: widget.semanticLabel ?? widget.label,
       builder: (_, pressed) => FieldFrame(
         label: widget.label,
         helper: widget.helper,
@@ -582,7 +591,10 @@ class _AppSelectFieldState extends State<AppSelectField> {
                 ),
               ),
             ),
-            AppGlyphIcon(AppIcons.chevronDown, color: widget.enabled ? c.iconSecondary : c.iconDisabled),
+            if (widget.busy)
+              InkSquiggle(width: 26, strokeWidth: 2, color: c.textLink, plateColor: c.textLink.withValues(alpha: 0.3))
+            else
+              AppGlyphIcon(AppIcons.chevronDown, color: widget.enabled ? c.iconSecondary : c.iconDisabled),
           ],
         ),
       ),
