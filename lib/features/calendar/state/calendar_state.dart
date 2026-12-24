@@ -80,6 +80,9 @@ class CalendarFiltersController extends Notifier<CalendarFilters> {
   void togglePrice(PriceBand b) => state = state.copyWith(prices: _flip(state.prices, b));
   void toggleProject(String id) => state = state.copyWith(projectIds: _flip(state.projectIds, id));
 
+  /// Clears the status, the price and the projects. On a computer the artist has a control of their own beside the filter.
+  void clear() => state = const CalendarFilters();
+
   /// Clears every filter, the artist too.
   void clearAll() {
     state = const CalendarFilters();
@@ -95,7 +98,8 @@ final calendarWindowProvider = Provider<({DateTime from, DateTime to})>((ref) {
   return (from: addDays(first, -7), to: addDays(last, 14));
 });
 
-final calendarDataProvider = AsyncNotifierProvider<CalendarDataController, CalendarData>(CalendarDataController.new);
+// A failed first load shows its own retry button, so Riverpod must not keep retrying behind it.
+final calendarDataProvider = AsyncNotifierProvider<CalendarDataController, CalendarData>(CalendarDataController.new, retry: (_, _) => null);
 
 class CalendarDataController extends AsyncNotifier<CalendarData> {
   CalendarRepository get _repo => ref.read(calendarRepositoryProvider);

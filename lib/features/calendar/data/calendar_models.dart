@@ -161,6 +161,9 @@ class Appointment {
 
   /// For widgets that set their own left-to-right direction (the appointment card).
   String get plainRange => plainTimeRange(start, end);
+
+  /// "11:20 עד 13:50", on a computer.
+  String get wordsRange => timeRangeWords(start, end);
   String get initials => initialsOf(clientName);
   String get artist => staffName ?? 'ללא אמן';
 
@@ -210,6 +213,7 @@ class TimeBlock {
   int get endMinutes => end.difference(dateOnly(start)).inMinutes;
   String get range => timeRange(start, end);
   String get plainRange => plainTimeRange(start, end);
+  String get wordsRange => timeRangeWords(start, end);
 }
 
 /// `Closure` on the server: a whole day the studio is closed.
@@ -308,6 +312,9 @@ class CalendarData {
   }
 
   bool isClosed(DateTime d) => closureOn(d) != null || isSaturday(d);
+
+  /// An artist's first name, or the whole name when another artist has the same first one.
+  String shortName(CalStaff s) => staff.where((o) => o.firstName == s.firstName).length > 1 ? s.name : s.firstName;
 
   CalStaff? staffById(String? id) => staff.where((s) => s.id == id).firstOrNull;
 

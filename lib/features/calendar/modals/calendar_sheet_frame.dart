@@ -26,8 +26,9 @@ class CalSheetFrame extends StatelessWidget {
       AppSheetFrame(title: title, subtitle: subtitle, header: header, body: body, footer: footer, fixedHeight: fixedHeight, scrollKey: scrollKey);
 }
 
-Future<T?> showCalSheet<T>(BuildContext context, Widget sheet) =>
-    showAdaptiveSheet<T>(context: context, isScrollControlled: true, useSafeArea: true, useRootNavigator: true, constraints: sheetConstraints(context), builder: (_) => sheet);
+/// [dialogWidth] is how wide it opens on a computer.
+Future<T?> showCalSheet<T>(BuildContext context, Widget sheet, {double dialogWidth = 560}) =>
+    showAdaptiveSheet<T>(context: context, dialogWidth: dialogWidth, isScrollControlled: true, useSafeArea: true, useRootNavigator: true, constraints: sheetConstraints(context), builder: (_) => sheet);
 
 /// A label above a group of controls inside a sheet.
 class CalFieldLabel extends StatelessWidget {

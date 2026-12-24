@@ -10,9 +10,12 @@ import 'package:companion/features/calendar/logic/calendar_filter.dart';
 import 'package:companion/features/calendar/logic/calendar_format.dart';
 import 'package:companion/features/calendar/screens/calendar_screen.dart';
 import 'package:companion/features/calendar/state/calendar_state.dart';
+import 'package:companion/features/calendar/widgets/calendar_desk_bar.dart';
 import 'package:companion/features/calendar/widgets/calendar_week_grid.dart';
 import 'package:companion/features/calendar/widgets/calendar_widgets.dart' show CalNavButton;
+import 'package:companion/ui/app_month_grid.dart';
 import 'package:companion/ui/app_time_grid.dart';
+import 'package:companion/ui/app_week_board.dart';
 import 'package:companion/features/projects/state/projects_state.dart' show projectBoardProvider;
 import 'package:companion/ui/app_icons.dart';
 import 'package:companion/theme/app_theme.dart';
@@ -156,28 +159,79 @@ void main() {
     }
   });
 
-  testWidgets('on a computer the week is an hour grid of the open appointments; a phone keeps the list', (tester) async {
+  testWidgets('on a computer the week has a row per artist with the open appointments; a phone keeps the list', (tester) async {
     final c = container();
     await pumpCalendar(tester, c);
     c.read(calendarFocusProvider.notifier).setView(CalendarView.week);
     tester.view.physicalSize = const Size(1440, 900);
     await tester.pumpAndSettle();
-    expect(find.byType(CalWeekGrid), findsOneWidget);
-    final grid = tester.widget<TimeGrid>(find.byType(TimeGrid));
-    expect(grid.columns, hasLength(7));
-    expect(grid.columns.last.closedLabel, isNotNull, reason: 'Saturday is closed');
+    expect(find.byType(CalWeekBoard), findsOneWidget);
+    final board = tester.widget<WeekBoard>(find.byType(WeekBoard));
     final data = c.read(calendarDataProvider).value!;
+    expect(board.days, hasLength(7));
+    expect(board.days.last.closedLabel, isNotNull, reason: 'Saturday is closed');
+    expect(board.rows.take(data.staff.length).map((r) => r.name), data.staff.map((s) => s.firstName));
     final start = weekStart(c.read(calendarFocusProvider).day);
-    final open = [
-      for (var i = 0; i < 6; i++)
-        if (data.closureOn(addDays(start, i)) == null)
-          ...data.appointmentsOn(addDays(start, i)).where(CalWeekGrid.shown),
-    ];
-    expect(grid.columns.expand((col) => col.events.where((e) => !e.blocked)), hasLength(open.length));
+    final open = [for (var i = 0; i < 7; i++) ...data.appointmentsOn(addDays(start, i)).where(CalWeekGrid.shown)];
+    expect(board.rows.expand((r) => r.cells).expand((cell) => cell.events.where((e) => !e.blocked)), hasLength(open.length));
 
     tester.view.physicalSize = const Size(390, 844);
     await tester.pumpAndSettle();
-    expect(find.byType(CalWeekGrid), findsNothing);
+    expect(find.byType(CalWeekBoard), findsNothing);
+  });
+
+  testWidgets('on a computer choosing an artist over the calendar turns the week into their hours, and "כולם" back', (tester) async {
+    final c = container();
+    await pumpCalendar(tester, c);
+    c.read(calendarFocusProvider.notifier).setView(CalendarView.week);
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pumpAndSettle();
+    final data = c.read(calendarDataProvider).value!;
+    final artist = data.staff.last;
+    Finder option(String name) => find.descendant(of: find.byType(CalDeskBar), matching: find.text(name));
+    await tester.tap(option(artist.firstName));
+    await tester.pumpAndSettle();
+    expect(c.read(calendarFocusProvider).staffId, artist.id);
+    final grid = tester.widget<TimeGrid>(find.byType(TimeGrid));
+    expect(grid.columns, hasLength(7));
+    final start = weekStart(c.read(calendarFocusProvider).day);
+    final own = [for (var i = 0; i < 7; i++) ...data.appointmentsOn(addDays(start, i), staffId: artist.id).where(CalWeekGrid.shown)];
+    expect(grid.columns.expand((col) => col.events.where((e) => !e.blocked)), hasLength(own.length));
+
+    await tester.tap(option('כולם'));
+    await tester.pumpAndSettle();
+    expect(find.byType(CalWeekBoard), findsOneWidget);
+  });
+
+  testWidgets('on a computer the filter has no artist, counts what the grid shows, and clearing it keeps the artist', (tester) async {
+    final c = container();
+    await pumpCalendar(tester, c);
+    final data = c.read(calendarDataProvider).value!;
+    // In the month on show, or the calendar loads another.
+    final month = c.read(calendarFocusProvider).month;
+    final artist = data.staff.first.id;
+    bool here(Appointment a) => a.status == ApptStatus.cancelled && a.staffId == artist && a.day.year == month.year && a.day.month == month.month;
+    c.read(calendarFocusProvider.notifier)
+      ..setView(CalendarView.month)
+      ..setArtist(artist);
+    tester.view.physicalSize = const Size(1440, 900);
+    await tester.pumpAndSettle();
+    int drawn() => tester.widget<MonthGrid>(find.byType(MonthGrid)).days.where((d) => d.inMonth).expand((d) => d.events).where((e) => !e.blocked).length;
+    String count(int n) => n == 1 ? 'הצגת תור אחד' : 'הצגת $n תורים';
+
+    await tester.tap(find.text('סינון'));
+    await tester.pumpAndSettle();
+    expect(find.text('אמן'), findsNothing);
+    expect(find.text(count(drawn())), findsOneWidget);
+    await tester.tap(find.text('בוטל'));
+    await tester.pumpAndSettle();
+    final cancelled = data.appointments.where(here).length;
+    expect(drawn(), cancelled, reason: 'the filter asks for them, so they show');
+    expect(find.text(count(cancelled)), findsOneWidget);
+    await tester.tap(find.text('ניקוי כל הסינונים'));
+    await tester.pumpAndSettle();
+    expect(c.read(calendarFiltersProvider).active, isFalse);
+    expect(c.read(calendarFocusProvider).staffId, artist);
   });
 
   testWidgets('on a computer a day is an hour grid with a column per artist', (tester) async {

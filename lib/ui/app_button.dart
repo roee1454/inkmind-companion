@@ -11,7 +11,8 @@ import 'motion/ink_island.dart';
 import 'motion/ink_soft.dart';
 import 'motion/ink_squiggle.dart';
 
-enum AppButtonStyle { primary, secondary, tertiary, inverse, danger }
+/// [dangerSubtle] opens a destructive question from among other actions; [danger] answers it.
+enum AppButtonStyle { primary, secondary, tertiary, inverse, danger, dangerSubtle }
 
 enum AppButtonSize { medium, small }
 
@@ -136,6 +137,7 @@ class AppButton extends StatelessWidget {
         pressed ? c.actionDangerPressed : c.actionDanger,
         c.textOnDanger,
       ),
+      AppButtonStyle.dangerSubtle => (c.bgDangerSubtle, c.textDanger),
     };
   }
 }

@@ -31,7 +31,7 @@ String _error(Object e) => e is AppError ? e.message : AppError.unexpected.messa
 
 CalendarDataController _ctl(WidgetRef ref) => ref.read(calendarDataProvider.notifier);
 
-Future<void> showAppointmentDetails(BuildContext context, String id) => showCalSheet<void>(context, AppointmentDetailsSheet(id: id));
+Future<void> showAppointmentDetails(BuildContext context, String id) => showCalSheet<void>(context, AppointmentDetailsSheet(id: id), dialogWidth: 820);
 
 /// A sheet whose appointment is not here: still on its way from the server (one the calendar has not loaded), or gone.
 class _Missing extends StatelessWidget {
@@ -84,6 +84,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
     final otherArtists = (ref.watch(calendarDataProvider).value?.staff ?? const <CalStaff>[]).any((s) => s.id != a.staffId);
     void openChat() => AppLinks.chat(context, a.chatId!, leaveSheet: true);
 
+    final desk = context.onDesk;
     Widget? primary;
     String primaryLabel = '';
     VoidCallback? onPrimary;
@@ -116,7 +117,30 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
         primaryLabel = 'שחזור התור';
         onPrimary = () => _run(() async => ctl.setStatus(a, ApptStatus.pending).then((_) {}), done: 'התור שוחזר וממתין לאישור');
     }
-    primary = SheetActions(primaryLabel: primaryLabel, onPrimary: _busy ? null : onPrimary, secondaryLabel: secondaryLabel, onSecondary: _busy ? null : onSecondary);
+    Future<void> cancel() async {
+      final ok = await showAppDialog(
+        context,
+        title: 'לבטל את התור?',
+        subtitle: '${a.clientName} · ${shortDate(a.day)}, ${a.startText}',
+        body: 'המועד יתפנה ביומן וביומן גוגל. אפשר לשחזר את התור אחר כך.',
+        confirmLabel: 'ביטול התור',
+        cancelLabel: 'חזרה',
+        destructive: true,
+      );
+      if (ok == true && mounted) await _run(() async => ctl.setStatus(a, ApptStatus.cancelled).then((_) {}), done: 'התור בוטל');
+    }
+
+    primary = desk
+        ? Row(children: [
+            AppButton(label: primaryLabel, onPressed: _busy ? null : onPrimary),
+            if (secondaryLabel != null) ...[
+              const SizedBox(width: Space.sm),
+              AppButton(label: secondaryLabel, style: AppButtonStyle.secondary, onPressed: _busy ? null : onSecondary),
+            ],
+            const Spacer(),
+            if (a.isOpen) AppButton(label: 'ביטול התור', style: AppButtonStyle.dangerSubtle, onPressed: _busy ? null : cancel),
+          ])
+        : SheetActions(primaryLabel: primaryLabel, onPrimary: _busy ? null : onPrimary, secondaryLabel: secondaryLabel, onSecondary: _busy ? null : onSecondary);
 
     final projectTitle = a.projectId == null ? null : ref.watch(projectTitlesProvider)[a.projectId];
     final price = a.finalPrice != null && a.finalPrice! > 0
@@ -124,12 +148,18 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
         : a.chargeWaived || a.finalPrice == 0
         ? const StatusBadge(label: 'ללא חיוב', dot: false)
         : Text(
-            a.priceMin != null ? ltrRange('${shekel(a.priceMin!)} – ${shekel(a.priceMax ?? a.priceMin!)}') : 'טרם נקבע',
+            a.priceMin == null
+                ? 'טרם נקבע'
+                : !desk
+                ? ltrRange('${shekel(a.priceMin!)} – ${shekel(a.priceMax ?? a.priceMin!)}')
+                : (a.priceMax ?? a.priceMin) == a.priceMin
+                ? shekel(a.priceMin!)
+                : '${shekel(a.priceMin!)} עד ${shekel(a.priceMax!)}',
             style: AppText.labelLarge.copyWith(color: c.textPrimary),
           );
     final rows = <Widget>[
       KeyValueRow(label: 'תאריך', value: longDate(a.day)),
-      KeyValueRow(label: 'שעה', value: a.range),
+      KeyValueRow(label: 'שעה', value: desk ? a.wordsRange : a.range),
       KeyValueRow(label: 'משך', value: duration(a.minutes)),
       KeyValueRow(label: 'מקעקע/ת', value: a.artist),
       KeyValueRow(label: 'מחיר', valueWidget: price),
@@ -156,6 +186,71 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
         KeyValueRow(label: 'טלפון', valueWidget: Directionality(textDirection: TextDirection.ltr, child: Text(a.clientPhone!, style: AppText.labelLarge.copyWith(color: c.textPrimary)))),
     ];
 
+    final notices = <Widget>[
+      if (_problem != null) ...[AppBanner(message: _problem!, tone: FeedbackTone.danger), const SizedBox(height: Space.md)],
+      BlacklistNotice(customerId: a.customerId, customerName: a.clientName, padding: const EdgeInsets.only(bottom: Space.md)),
+      if (a.isException) ...[const AppBanner(message: 'התור נקבע בכוונה מחוץ לשעות העבודה או ביום סגור (חריגה).', tone: FeedbackTone.warning), const SizedBox(height: Space.md)],
+      if (a.sync == GoogleSync.pushFailed) ...[const AppBanner(message: 'התור לא עודכן ביומן גוגל של האמן. אפשר לנסות שוב.', tone: FeedbackTone.danger), const SizedBox(height: Space.md)],
+    ];
+    // The ways on from here; the ones that change the appointment at the end.
+    final ways = <({AppGlyph icon, String title, VoidCallback? onTap, bool chevron})>[
+      if (a.chatId != null) (icon: AppIcons.chat, title: 'פתיחת שיחה עם הלקוח', onTap: openChat, chevron: true),
+      (icon: AppIcons.user, title: 'כרטיס הלקוח', onTap: () => AppLinks.customer(context, a.customerId, leaveSheet: true), chevron: true),
+      (icon: AppIcons.calendar, title: 'הצגה ביומן', onTap: () => AppLinks.calendarDay(context, a.day, leaveSheet: true), chevron: true),
+      (icon: AppIcons.sliders, title: 'שינוי סטטוס', onTap: () => _open(ChangeStatusSheet(id: a.id)), chevron: true),
+      if (a.isOpen && otherArtists) (icon: AppIcons.team, title: 'העברה למקעקע אחר', onTap: () => _open(MoveToArtistSheet(id: a.id)), chevron: true),
+      if (a.sync == GoogleSync.pushFailed)
+        (icon: AppIcons.refresh, title: 'ניסיון סנכרון חוזר ליומן גוגל', onTap: _busy ? null : () => _run(() => ctl.retryGoogleSync(a), done: 'הסנכרון נשלח שוב'), chevron: false),
+    ];
+
+    if (desk) {
+      return CalSheetFrame(
+        title: 'פרטי התור',
+        body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            CustomerAvatar(customerId: a.customerId, initials: a.initials, size: AvatarSize.large),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Row(children: [
+                  Flexible(child: Text(a.forWhom, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.titleSmall.copyWith(fontSize: 19, color: c.textPrimary))),
+                  if (ref.watch(blacklistOfProvider(a.customerId)) != null) ...[const SizedBox(width: Space.sm), const BlacklistBadge()],
+                ]),
+                Text(a.service, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+              ]),
+            ),
+            const SizedBox(width: Space.md),
+            StatusBadge(label: a.status.label, tone: a.status.tone),
+          ]),
+          const SizedBox(height: Space.lg),
+          ...notices,
+          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: CalKeyValueCard(rows: rows)),
+            const SizedBox(width: 36),
+            SizedBox(
+              width: 310,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                if ((a.style ?? '').isNotEmpty) ...[
+                  Text('מה הלקוח ביקש', style: AppText.labelLarge.copyWith(color: c.textBrand)),
+                  const SizedBox(height: Space.xs),
+                  Text(a.style!, style: AppText.bodyMedium.copyWith(color: c.textPrimary)),
+                  const SizedBox(height: 18),
+                ],
+                if ((a.notes ?? '').isNotEmpty) ...[
+                  Text('הערות', style: AppText.labelLarge.copyWith(color: c.textBrand)),
+                  const SizedBox(height: Space.xs),
+                  Text(a.notes!, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+                  const SizedBox(height: 18),
+                ],
+                for (final (i, w) in ways.indexed) _Way(icon: w.icon, title: w.title, onTap: w.onTap, chevron: w.chevron, divider: i < ways.length - 1),
+              ]),
+            ),
+          ]),
+        ]),
+        footer: primary,
+      );
+    }
+
     return CalSheetFrame(
       title: 'פרטי התור',
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -171,10 +266,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
           StatusBadge(label: a.status.label, tone: a.status.tone),
         ]),
         const SizedBox(height: Space.lg),
-        if (_problem != null) ...[AppBanner(message: _problem!, tone: FeedbackTone.danger), const SizedBox(height: Space.md)],
-        BlacklistNotice(customerId: a.customerId, customerName: a.clientName, padding: const EdgeInsets.only(bottom: Space.md)),
-        if (a.isException) ...[const AppBanner(message: 'התור נקבע בכוונה מחוץ לשעות העבודה או ביום סגור (חריגה).', tone: FeedbackTone.warning), const SizedBox(height: Space.md)],
-        if (a.sync == GoogleSync.pushFailed) ...[const AppBanner(message: 'התור לא עודכן ביומן גוגל של האמן. אפשר לנסות שוב.', tone: FeedbackTone.danger), const SizedBox(height: Space.md)],
+        ...notices,
         CalKeyValueCard(rows: rows),
         if (a.style != null && a.style!.isNotEmpty) ...[
           const SizedBox(height: Space.lg),
@@ -188,52 +280,48 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
         ],
         const SizedBox(height: Space.lg),
         Container(height: 1, color: c.borderDefault),
-        if (a.chatId != null)
-          AppListRow(
-            title: 'פתיחת שיחה עם הלקוח',
-            leading: AppGlyphIcon(AppIcons.chat, color: c.iconSecondary),
-            showChevron: true,
-            onTap: openChat,
-          ),
-        AppListRow(
-          title: 'כרטיס הלקוח',
-          leading: AppGlyphIcon(AppIcons.user, color: c.iconSecondary),
-          showChevron: true,
-          onTap: () => AppLinks.customer(context, a.customerId, leaveSheet: true),
-        ),
-        AppListRow(
-          title: 'הצגה ביומן',
-          leading: AppGlyphIcon(AppIcons.calendar, color: c.iconSecondary),
-          showChevron: true,
-          onTap: () => AppLinks.calendarDay(context, a.day, leaveSheet: true),
-        ),
-        AppListRow(title: 'שינוי סטטוס', leading: AppGlyphIcon(AppIcons.sliders, color: c.iconSecondary), showChevron: true, onTap: () => _open(ChangeStatusSheet(id: a.id))),
-        if (a.isOpen && otherArtists)
-          AppListRow(title: 'העברה למקעקע אחר', leading: AppGlyphIcon(AppIcons.team, color: c.iconSecondary), showChevron: true, onTap: () => _open(MoveToArtistSheet(id: a.id))),
-        if (a.sync == GoogleSync.pushFailed)
-          AppListRow(title: 'ניסיון סנכרון חוזר ליומן גוגל', leading: AppGlyphIcon(AppIcons.refresh, color: c.iconSecondary), onTap: _busy ? null : () => _run(() => ctl.retryGoogleSync(a), done: 'הסנכרון נשלח שוב')),
+        for (final w in ways)
+          AppListRow(title: w.title, leading: AppGlyphIcon(w.icon, color: c.iconSecondary), showChevron: w.chevron, onTap: w.onTap),
         if (a.isOpen)
-          AppListRow(
-            title: 'ביטול התור',
-            leading: AppGlyphIcon(AppIcons.closures, color: c.textDanger),
-            onTap: _busy
-                ? null
-                : () async {
-                    final ok = await showAppDialog(
-                      context,
-                      title: 'לבטל את התור?',
-                      subtitle: '${a.clientName} · ${shortDate(a.day)}, ${a.startText}',
-                      body: 'המועד יתפנה ביומן וביומן גוגל. אפשר לשחזר את התור אחר כך.',
-                      confirmLabel: 'ביטול התור',
-                      cancelLabel: 'חזרה',
-                      destructive: true,
-                    );
-                    if (ok == true && mounted) await _run(() async => ctl.setStatus(a, ApptStatus.cancelled).then((_) {}), done: 'התור בוטל');
-                  },
-          ),
+          AppListRow(title: 'ביטול התור', leading: AppGlyphIcon(AppIcons.closures, color: c.textDanger), onTap: _busy ? null : cancel),
       ]),
       footer: primary,
     );
+  }
+}
+
+/// A way on from an appointment's details, in the computer's dialog.
+class _Way extends StatelessWidget {
+  const _Way({required this.icon, required this.title, required this.onTap, required this.chevron, required this.divider});
+  final AppGlyph icon;
+  final String title;
+  final VoidCallback? onTap;
+  final bool chevron;
+  final bool divider;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(children: [
+      Pressable(
+        onTap: onTap,
+        borderRadius: Radii.md,
+        motion: PressMotion.none,
+        semanticLabel: title,
+        builder: (_, pressed) => Container(
+          height: 41,
+          padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+          decoration: BoxDecoration(color: pressed ? c.bgSubtle : null, borderRadius: Radii.circular(Radii.md)),
+          child: Row(children: [
+            AppGlyphIcon(icon, size: 20, color: onTap == null ? c.iconDisabled : c.iconPrimary),
+            const SizedBox(width: Space.md),
+            Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodyMedium.copyWith(fontSize: 15, color: onTap == null ? c.textDisabled : c.textPrimary))),
+            if (chevron) AppGlyphIcon(AppIcons.forward, size: 18, color: c.iconSecondary),
+          ]),
+        ),
+      ),
+      if (divider) Container(height: 1, color: c.borderHair),
+    ]);
   }
 }
 
@@ -269,15 +357,25 @@ class _StatusState extends ConsumerState<ChangeStatusSheet> {
     final onBlacklist = ref.watch(blacklistOfProvider(a.customerId)) != null;
     final target = _target ?? a.status;
     final needsClose = target == ApptStatus.completed && a.kind.billable && a.status != ApptStatus.completed;
+    final desk = context.onDesk;
+    final when = '${a.clientName} · ${shortDate(a.day)}, ${a.startText}';
+    final options = [a.status, ...a.status.manualTargets];
+    String hint(ApptStatus s) => s == ApptStatus.completed && a.kind.billable && a.status != ApptStatus.completed ? 'דרך סגירת סשן עם מחיר סופי או ללא חיוב' : _hint(s);
     return CalSheetFrame(
       title: 'שינוי סטטוס',
+      subtitle: desk ? when : null,
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('${a.clientName} · ${shortDate(a.day)}, ${a.startText}', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-        const SizedBox(height: Space.md),
-        for (final s in [a.status, ...a.status.manualTargets])
+        if (!desk) ...[
+          Text(when, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+          const SizedBox(height: Space.md),
+        ],
+        for (final (i, s) in options.indexed)
+          if (desk)
+            _StatusOption(label: s.label, hint: hint(s), chosen: s == target, current: s == a.status, divider: i < options.length - 1, onTap: () => setState(() => _target = s))
+          else
           AppListRow(
             title: s.label,
-            subtitle: s == ApptStatus.completed && a.kind.billable && a.status != ApptStatus.completed ? 'דרך סגירת סשן עם מחיר סופי או ללא חיוב' : _hint(s),
+            subtitle: hint(s),
             leading: StatusBadge(label: s.label, tone: s.tone),
             trailing: s == target ? AppGlyphIcon(AppIcons.check, color: c.textBrand) : null,
             onTap: () => setState(() => _target = s),
@@ -322,6 +420,51 @@ class _StatusState extends ConsumerState<ChangeStatusSheet> {
         onSecondary: () => Navigator.pop(context),
       ),
     );
+  }
+}
+
+/// A status to choose, in the computer's dialog: the one the appointment has now says so.
+class _StatusOption extends StatelessWidget {
+  const _StatusOption({required this.label, required this.hint, required this.chosen, required this.current, required this.divider, required this.onTap});
+  final String label;
+  final String hint;
+  final bool chosen;
+  final bool current;
+  final bool divider;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(children: [
+      Semantics(
+        inMutuallyExclusiveGroup: true,
+        checked: chosen,
+        child: Pressable(
+          onTap: onTap,
+          borderRadius: Radii.inner,
+          motion: PressMotion.none,
+          semanticLabel: label,
+          builder: (_, pressed) => Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(color: chosen ? c.bgAccentSubtle : pressed ? c.bgSubtle : null, borderRadius: Radii.circular(Radii.inner)),
+            child: Row(children: [
+              AppRadio(selected: chosen),
+              const SizedBox(width: Space.md),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(label, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
+                  Text(hint, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                ]),
+              ),
+              if (current) ...[const SizedBox(width: Space.sm), const StatusBadge(label: 'עכשיו', dot: false)],
+            ]),
+          ),
+        ),
+      ),
+      if (divider) Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: c.borderHair),
+    ]);
   }
 }
 
@@ -377,9 +520,11 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
   /// What replaces the form once the session is closed: the offer to book the next one, or to complete the project.
   Widget? _after;
   String? _problem;
-  late final TextEditingController _unused = TextEditingController();
-
   bool _seeded = false;
+
+  /// Counts the prices put in the field from outside it (a preset): each is a new field. Typing must not make one, or the
+  /// field would lose the cursor at every digit.
+  int _filled = 0;
 
   /// What to show once [a] is closed: the offer to complete the project (when this was marked the last session), or to book
   /// the next one. Null when there is nothing to offer: not a project session, or something is already booked.
@@ -398,12 +543,6 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
     } catch (_) {
       return null;
     }
-  }
-
-  @override
-  void dispose() {
-    _unused.dispose();
-    super.dispose();
   }
 
   @override
@@ -458,14 +597,18 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
     }
 
     final isProjectSession = a.kind == ApptKind.session && a.projectId != null;
+    final desk = context.onDesk;
+    final when = '${a.clientName} · ${shortDate(a.day)}, ${a.startText}';
+    final sums = [('מחיר סופי', price), ('מקדמה ששולמה', deposit), ('יתרה לתשלום', balance)];
     return CalSheetFrame(
       title: 'סגירת סשן',
+      subtitle: desk ? when : null,
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (projectLine != null) Text(projectLine, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-        Text('${a.clientName} · ${shortDate(a.day)}, ${a.startText}', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-        const SizedBox(height: Space.lg),
+        if (!desk) Text(when, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+        if (!desk || projectLine != null) const SizedBox(height: Space.lg),
         AppAmountField(
-          key: ValueKey('price-$_price-$_noCharge'),
+          key: ValueKey('price-$_filled-$_noCharge'),
           label: 'מחיר סופי',
           value: _noCharge ? null : _price,
           enabled: !_noCharge,
@@ -473,26 +616,51 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
           onChanged: (v) => setState(() => _price = v),
         ),
         const SizedBox(height: Space.md),
-        AmountPresets(values: shown, selected: _noCharge ? null : _price, onSelected: (v) => setState(() {
-          if (!_noCharge) _price = v;
-        })),
-        const SizedBox(height: Space.lg),
+        if (!desk || !_noCharge) ...[
+          AmountPresets(values: shown, selected: _noCharge ? null : _price, onSelected: (v) => setState(() {
+            if (_noCharge) return;
+            _price = v;
+            _filled++;
+          })),
+          const SizedBox(height: Space.lg),
+        ],
         CalSwitchRow(title: 'ללא חיוב', subtitle: 'הסשן ייסגר בלי מחיר סופי', value: _noCharge, onChanged: (v) => setState(() => _noCharge = v)),
         if (!_noCharge) ...[
           const SizedBox(height: Space.lg),
           const CalFieldLabel('איך שילמו עכשיו'),
-          AppChoice<PayMethod?>(options: methods, value: _method, onChanged: (m) => setState(() => _method = m)),
+          if (desk)
+            AppSegmentedControl(
+              fit: true,
+              options: [for (final (label, _) in methods) label],
+              selectedIndex: methods.indexWhere((m) => m.$2 == _method),
+              onChanged: (i) => setState(() => _method = methods[i].$2),
+            )
+          else
+            AppChoice<PayMethod?>(options: methods, value: _method, onChanged: (m) => setState(() => _method = m)),
         ],
         if (isProjectSession) ...[
           const SizedBox(height: Space.lg),
           CalSwitchRow(title: 'הסשן האחרון?', subtitle: 'נציע לסמן את הפרויקט כהושלם', value: _last, onChanged: (v) => setState(() => _last = v)),
         ],
         const SizedBox(height: Space.lg),
-        CalKeyValueCard(rows: [
-          KeyValueRow(label: 'מחיר סופי', valueWidget: AmountDisplay(price, size: AmountSize.small)),
-          KeyValueRow(label: 'מקדמה ששולמה', valueWidget: AmountDisplay(deposit, size: AmountSize.small)),
-          KeyValueRow(label: 'יתרה לתשלום', valueWidget: AmountDisplay(balance, size: AmountSize.small)),
-        ]),
+        if (desk)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Space.md),
+            decoration: BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner)),
+            child: Row(children: [
+              for (final (label, value) in sums)
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
+                    Text(shekel(value), style: AppText.titleSmall.copyWith(fontSize: 19, color: c.textPrimary)),
+                  ]),
+                ),
+            ]),
+          )
+        else
+          CalKeyValueCard(rows: [
+            for (final (label, value) in sums) KeyValueRow(label: label, valueWidget: AmountDisplay(value, size: AmountSize.small)),
+          ]),
         if (_problem != null) ...[const SizedBox(height: Space.md), AppBanner(message: _problem!, tone: FeedbackTone.danger)],
       ]),
       footer: SheetActions(primaryLabel: 'סגירת הסשן', onPrimary: _busy ? null : submit, secondaryLabel: 'ביטול', onSecondary: () => Navigator.pop(context)),
@@ -529,6 +697,7 @@ class SlotPicker extends ConsumerWidget {
         AppSlotGrid(
           slots: [for (final s in slots) AppSlot(s.text, taken: s.taken)],
           selected: selected == null ? null : minutesToHhmm(selected!),
+          columns: context.onDesk ? 5 : 3,
           onSelected: (t) => onChanged(hhmmToMinutes(t)),
         ),
         const SizedBox(height: Space.sm),
@@ -536,7 +705,7 @@ class SlotPicker extends ConsumerWidget {
       ],
       const SizedBox(height: Space.md),
       Row(children: [
-        Expanded(child: Text('שעה אחרת', style: AppText.labelMedium.copyWith(color: c.textSecondary))),
+        Expanded(child: Text('שעה אחרת', style: context.onDesk ? AppText.labelLarge.copyWith(color: c.textPrimary) : AppText.labelMedium.copyWith(color: c.textSecondary))),
         AppTimeField(
           value: TimeOfDay(hour: (selected ?? 14 * 60) ~/ 60, minute: (selected ?? 0) % 60),
           minuteStep: 5,
@@ -560,7 +729,9 @@ class ConflictNotice extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: Space.lg),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        AppBanner(message: '$reason אפשר לקבוע בכל זאת כחריגה.', tone: FeedbackTone.warning),
+        context.onDesk
+            ? AppBanner(title: reason, message: 'אפשר לקבוע בכל זאת כחריגה.', tone: FeedbackTone.warning)
+            : AppBanner(message: '$reason אפשר לקבוע בכל זאת כחריגה.', tone: FeedbackTone.warning),
         const SizedBox(height: Space.md),
         CalSwitchRow(title: 'לאשר חריגה', subtitle: 'התור יסומן כחריגה ביומן', value: allow, onChanged: onAllow),
       ]),
@@ -596,7 +767,7 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
     final day = _day ?? a.day;
     final staffId = a.staffId;
     final conflict = data == null || _minutes == null || staffId == null ? null : conflictReason(data, day, staffId, _minutes!, a.minutes, ignoreId: a.id);
-    final chosen = _minutes == null ? null : '${shortDate(day)}, ${minutesToHhmm(_minutes!)}';
+    final desk = context.onDesk;
 
     Future<void> submit() async {
       setState(() {
@@ -619,12 +790,15 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
 
     return CalSheetFrame(
       title: 'העברת מועד',
+      subtitle: desk ? '${a.clientName} · עכשיו ${shortDate(a.day)}, ${a.startText}' : null,
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        CalKeyValueCard(rows: [
-          KeyValueRow(label: 'לקוח', value: a.clientName),
-          KeyValueRow(label: 'מועד נוכחי', value: '${shortDate(a.day)}, ${a.startText}'),
-        ]),
-        const SizedBox(height: Space.lg),
+        if (!desk) ...[
+          CalKeyValueCard(rows: [
+            KeyValueRow(label: 'לקוח', value: a.clientName),
+            KeyValueRow(label: 'מועד נוכחי', value: '${shortDate(a.day)}, ${a.startText}'),
+          ]),
+          const SizedBox(height: Space.lg),
+        ],
         AppSelectField(
           label: 'תאריך',
           value: longDate(day),
@@ -641,7 +815,7 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
         if (_problem != null) ...[const SizedBox(height: Space.md), AppBanner(message: _problem!, tone: FeedbackTone.danger)],
       ]),
       footer: SheetActions(
-        primaryLabel: chosen == null ? 'העברה' : conflict != null ? 'העברה ל-${minutesToHhmm(_minutes!)} כחריגה' : 'העברה ל-${minutesToHhmm(_minutes!)}',
+        primaryLabel: _minutes == null ? 'העברה' : conflict != null ? 'העברה ל-${minutesToHhmm(_minutes!)} כחריגה' : 'העברה ל-${minutesToHhmm(_minutes!)}',
         onPrimary: _busy || _minutes == null || (conflict != null && !_allow) ? null : submit,
         secondaryLabel: 'ביטול',
         onSecondary: () => Navigator.pop(context),
@@ -733,56 +907,63 @@ class _BlockState extends ConsumerState<TimeBlockSheet> {
     final staff = data?.staff ?? const <CalStaff>[];
     final b = widget.existing;
 
+    final desk = context.onDesk;
+
     if (b != null) {
+      const about = 'הזמן הזה לא מוצע ללקוחות ולבוט.';
+      Future<void> remove() async {
+        final ok = await showAppDialog(
+          context,
+          title: 'למחוק את החסימה?',
+          subtitle: '${b.staffName ?? ''} · ${desk ? b.wordsRange : b.range}',
+          body: 'השעות האלה יחזרו להיות מוצעות ללקוחות ולבוט.',
+          confirmLabel: 'מחיקה',
+          cancelLabel: 'חזרה',
+          destructive: true,
+        );
+        if (ok != true || !mounted) return;
+        setState(() => _busy = true);
+        try {
+          await _ctl(ref).removeBlock(b);
+          if (mounted) {
+            AppToast.show(this.context, 'החסימה נמחקה');
+            Navigator.pop(this.context);
+          }
+        } catch (e) {
+          if (mounted) setState(() => _problem = _error(e));
+        } finally {
+          if (mounted) setState(() => _busy = false);
+        }
+      }
+
       return CalSheetFrame(
         title: 'חסימת זמן',
+        subtitle: desk ? about : null,
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('הזמן הזה לא מוצע ללקוחות ולבוט.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-          const SizedBox(height: Space.lg),
+          if (!desk) ...[
+            Text(about, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+            const SizedBox(height: Space.lg),
+          ],
           CalKeyValueCard(rows: [
             KeyValueRow(label: 'אמן/ית', value: b.staffName ?? ''),
             KeyValueRow(label: 'תאריך', value: longDate(b.day)),
-            KeyValueRow(label: 'שעות', value: b.range),
+            KeyValueRow(label: 'שעות', value: desk ? b.wordsRange : b.range),
             KeyValueRow(label: 'סיבה', value: b.reason),
           ]),
-          if (b.conflicts > 0) ...[const SizedBox(height: Space.lg), AppBanner(message: 'תור אחד של האמן נמצא בתוך החסימה. החסימה לא מזיזה אותו.', tone: FeedbackTone.warning)],
+          if (b.conflicts > 0) ...[const SizedBox(height: Space.lg), AppBanner(message: b.conflicts == 1 ? 'תור אחד של האמן נמצא בתוך החסימה. החסימה לא מזיזה אותו.' : '${b.conflicts} תורים של האמן נמצאים בתוך החסימה. החסימה לא מזיזה אותם.', tone: FeedbackTone.warning)],
           if (_problem != null) ...[const SizedBox(height: Space.md), AppBanner(message: _problem!, tone: FeedbackTone.danger)],
         ]),
-        footer: Column(mainAxisSize: MainAxisSize.min, children: [
-          AppButton(
-            label: 'מחיקת החסימה',
-            style: AppButtonStyle.secondary,
-            expand: true,
-            onPressed: _busy
-                ? null
-                : () async {
-                    final ok = await showAppDialog(
-                      context,
-                      title: 'למחוק את החסימה?',
-                      subtitle: '${b.staffName ?? ''} · ${b.range}',
-                      body: 'השעות האלה יחזרו להיות מוצעות ללקוחות ולבוט.',
-                      confirmLabel: 'מחיקה',
-                      cancelLabel: 'חזרה',
-                      destructive: true,
-                    );
-                    if (ok != true || !mounted) return;
-                    setState(() => _busy = true);
-                    try {
-                      await _ctl(ref).removeBlock(b);
-                      if (mounted) {
-                        AppToast.show(context, 'החסימה נמחקה');
-                        Navigator.pop(context);
-                      }
-                    } catch (e) {
-                      if (mounted) setState(() => _problem = _error(e));
-                    } finally {
-                      if (mounted) setState(() => _busy = false);
-                    }
-                  },
-          ),
-          const SizedBox(height: Space.sm),
-          AppButton(label: 'סגירה', style: AppButtonStyle.tertiary, expand: true, onPressed: () => Navigator.pop(context)),
-        ]),
+        footer: desk
+            ? Row(children: [
+                AppButton(label: 'מחיקת החסימה', style: AppButtonStyle.dangerSubtle, onPressed: _busy ? null : remove),
+                const SizedBox(width: Space.sm),
+                AppButton(label: 'סגירה', style: AppButtonStyle.tertiary, onPressed: () => Navigator.pop(context)),
+              ])
+            : Column(mainAxisSize: MainAxisSize.min, children: [
+                AppButton(label: 'מחיקת החסימה', style: AppButtonStyle.secondary, expand: true, onPressed: _busy ? null : remove),
+                const SizedBox(height: Space.sm),
+                AppButton(label: 'סגירה', style: AppButtonStyle.tertiary, expand: true, onPressed: () => Navigator.pop(context)),
+              ]),
       );
     }
 
@@ -794,9 +975,12 @@ class _BlockState extends ConsumerState<TimeBlockSheet> {
 
     return CalSheetFrame(
       title: 'חסימת זמן חדשה',
+      subtitle: desk ? 'שעות בתוך החסימה יפסיקו להיות מוצעות ללקוחות ולבוט.' : null,
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('שעות בתוך החסימה יפסיקו להיות מוצעות ללקוחות ולבוט.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-        const SizedBox(height: Space.lg),
+        if (!desk) ...[
+          Text('שעות בתוך החסימה יפסיקו להיות מוצעות ללקוחות ולבוט.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+          const SizedBox(height: Space.lg),
+        ],
         AppSelectField(
           label: 'אמן/ית',
           value: data?.staffById(_staffId)?.name,

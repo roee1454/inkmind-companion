@@ -59,16 +59,45 @@ class _CardsSectionState extends State<CardsSection> {
               endHour: 16,
               now: (column: 1, minutes: 12 * 60 + 20),
               columns: [
-                TimeGridColumn(title: 'ראשון', subtitle: '21.12', badge: '2', events: [
-                  TimeGridEvent(start: 600, end: 690, title: 'דנה לוי', subtitle: '10:00 – 11:30 · יואב', colorKey: 'yoav', onTap: () {}),
-                  TimeGridEvent(start: 800, end: 880, title: 'יוסי כהן', subtitle: '13:20 – 14:40 · נועה', colorKey: 'noa', warning: true, onTap: () {}),
-                  TimeGridEvent(start: 660, end: 780, title: 'רון כהן', subtitle: '11:00 – 13:00 · נועה', colorKey: 'noa', tentative: true, onTap: () {}),
+                TimeGridColumn(title: 'ראשון', subtitle: '21.12', note: '3 תורים', events: [
+                  TimeGridEvent(start: 600, end: 690, title: 'דנה לוי', subtitle: 'סשן 1 מתוך 2 · ורד על הירך', colorKey: 'yoav', onTap: () {}),
+                  TimeGridEvent(start: 800, end: 880, title: 'יוסי כהן', subtitle: 'ייעוץ', colorKey: 'noa', warning: true, onTap: () {}),
+                  TimeGridEvent(start: 660, end: 780, title: 'רון כהן', subtitle: 'סשן 1 · כתובת על הצלע', colorKey: 'noa', tentative: true, onTap: () {}),
                 ]),
-                TimeGridColumn(title: 'שני', subtitle: '22.12', highlighted: true, badge: '1', events: [
-                  TimeGridEvent(start: 720, end: 900, title: 'מאיה אברהם', subtitle: '12:00 – 15:00 · יואב', colorKey: 'yoav', onTap: () {}),
+                TimeGridColumn(title: 'שני', subtitle: '22.12', highlighted: true, note: 'תור אחד', events: [
+                  TimeGridEvent(start: 720, end: 900, title: 'מאיה אברהם', subtitle: 'סשן 2 מתוך 3 · שרוול מלא', colorKey: 'yoav', onTap: () {}),
                   const TimeGridEvent(start: 600, end: 660, title: 'הפסקה', blocked: true),
                 ]),
-                const TimeGridColumn(title: 'שלישי', subtitle: '23.12', closedLabel: 'חנוכה'),
+                const TimeGridColumn(title: 'שלישי', subtitle: '23.12', closedLabel: 'חנוכה', closedDetail: 'הסטודיו סגור'),
+              ],
+            ),
+          ),
+        ),
+        PlayDemo(
+          label: 'שבוע לפי אמן (מחשב)',
+          child: SizedBox(
+            height: 320,
+            child: WeekBoard(
+              legend: 'ממתין לאישור',
+              days: const [
+                TimeGridColumn(title: 'ראשון', subtitle: '21.12', note: '2 תורים'),
+                TimeGridColumn(title: 'שני', subtitle: '22.12', highlighted: true, note: 'תור אחד'),
+                TimeGridColumn(title: 'שבת', subtitle: '27.12', closedLabel: 'סגור', slim: true),
+              ],
+              rows: [
+                WeekBoardRow(name: 'יואב', initials: 'יל', colorKey: 'yoav', cells: [
+                  WeekBoardCell(events: [
+                    TimeGridEvent(start: 600, end: 690, title: 'דנה לוי', colorKey: 'yoav', onTap: () {}),
+                    TimeGridEvent(start: 720, end: 780, title: 'רון כהן', colorKey: 'yoav', tentative: true, onTap: () {}),
+                  ]),
+                  const WeekBoardCell(offLabel: 'לא עובד'),
+                  const WeekBoardCell(),
+                ]),
+                WeekBoardRow(name: 'נועה', initials: 'נב', colorKey: 'noa', cells: [
+                  const WeekBoardCell(events: [TimeGridEvent(start: 780, end: 840, title: 'הפסקה', blocked: true)]),
+                  WeekBoardCell(events: [TimeGridEvent(start: 660, end: 780, title: 'מאיה אברהם', colorKey: 'noa', onTap: () {})]),
+                  const WeekBoardCell(),
+                ]),
               ],
             ),
           ),

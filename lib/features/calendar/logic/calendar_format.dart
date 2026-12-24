@@ -36,6 +36,13 @@ String weekRange(DateTime start) {
   return '${start.day} ב${calMonths[start.month - 1]} – ${end.day} ב${calMonths[end.month - 1]}';
 }
 
+/// [weekRange] in words, for the computer: "13 עד 19 בדצמבר", "28 בדצמבר עד 3 בינואר".
+String weekRangeWords(DateTime start) {
+  final end = addDays(start, 6);
+  final month = start.month == end.month ? '' : ' ב${calMonths[start.month - 1]}';
+  return '${start.day}$month עד ${end.day} ב${calMonths[end.month - 1]}';
+}
+
 String monthTitle(DateTime d) => '${calMonths[d.month - 1]} ${d.year}';
 
 String two(int n) => n.toString().padLeft(2, '0');
@@ -51,6 +58,16 @@ String timeRange(DateTime start, DateTime end) => ltrRange(plainTimeRange(start,
 
 /// "09:30 – 10:00" for widgets that already lay their text out left to right.
 String plainTimeRange(DateTime start, DateTime end) => '${hhmm(start)} – ${hhmm(end)}';
+
+/// "09:30 עד 10:00", for the computer.
+String timeRangeWords(DateTime start, DateTime end) => '${hhmm(start)} עד ${hhmm(end)}';
+
+/// "3 תורים", "תור אחד".
+String apptCount(int n) => switch (n) {
+  0 => 'אין תורים',
+  1 => 'תור אחד',
+  _ => '$n תורים',
+};
 
 String duration(int minutes) {
   if (minutes < 60) return '$minutes דק׳';

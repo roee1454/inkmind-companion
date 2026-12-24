@@ -157,7 +157,8 @@ BoxConstraints sheetConstraints(BuildContext context) =>
     BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor);
 
 /// A bottom sheet on a phone (dragged, flung and sprung by [showElasticSheet]); on a computer the same content opens as a dialog in the middle of the window, which fades
-/// in, because a panel rising from the bottom edge of a wide window is a phone's movement, not the web's.
+/// in, because a panel rising from the bottom edge of a wide window is a phone's movement, not the web's. [dialogWidth] is
+/// the most the dialog takes there.
 Future<T?> showAdaptiveSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -166,6 +167,7 @@ Future<T?> showAdaptiveSheet<T>({
   bool useSafeArea = false,
   BoxConstraints? constraints,
   Color? backgroundColor,
+  double dialogWidth = 560,
 }) {
   if (!AppMotion.isWide(context)) {
     return showElasticSheet<T>(
@@ -185,7 +187,7 @@ Future<T?> showAdaptiveSheet<T>({
     useRootNavigator: useRootNavigator,
     barrierColor: c.bgOverlay,
     color: backgroundColor,
-    constraints: BoxConstraints(maxWidth: 560, maxHeight: maxHeight),
+    constraints: BoxConstraints(maxWidth: dialogWidth, maxHeight: maxHeight),
     // The sheets' content leaves room for a drag handle at the top; a dialog has none.
     builder: (dialogContext) => Padding(padding: EdgeInsets.only(top: dialogContext.onDesk ? 0 : Space.md), child: builder(dialogContext)),
   );
@@ -266,9 +268,11 @@ Future<T?> showAppSheet<T>(
   String? subtitle,
   required Widget body,
   Widget? footer,
+  double dialogWidth = 560,
 }) {
   return showAdaptiveSheet<T>(
     context: context,
+    dialogWidth: dialogWidth,
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,

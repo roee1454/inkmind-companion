@@ -15,6 +15,8 @@ class AppSegmentedControl extends StatelessWidget {
     required this.onChanged,
     this.flex,
     this.shrink = false,
+    this.fit = false,
+    this.marks,
   });
 
   final List<String> options;
@@ -24,6 +26,13 @@ class AppSegmentedControl extends StatelessWidget {
 
   /// As wide as its longest option asks for, for a control beside other things in a row. Otherwise it fills its place.
   final bool shrink;
+
+  /// Each option is as wide as its own words ask for, instead of all of them alike.
+  final bool fit;
+
+  /// A ring in a colour of its own before an option (an artist's), null for an option without one. The options are then as
+  /// wide as what they hold ([fit]).
+  final List<Color?>? marks;
 
   /// The width one option asks for.
   static double optionWidth(BuildContext context, Iterable<String> options) {
@@ -50,9 +59,14 @@ class AppSegmentedControl extends StatelessWidget {
     // In the computer's card look: a pill, and the chosen option is filled.
     final desk = context.onDesk;
     final height = desk ? 40.0 : 44.0;
+    final marks = this.marks;
+    final widths = marks == null && !fit ? null : [for (var i = 0; i < options.length; i++) optionWidth(context, [options[i]]) + (marks?[i] == null ? 0 : 20)];
+    final flex = widths == null ? this.flex : [for (final w in widths) w.ceil()];
     return Container(
       height: height,
-      width: shrink ? optionWidth(context, options) * options.length + Space.xs * 2 : null,
+      width: !shrink
+          ? null
+          : (widths?.fold<double>(0, (sum, w) => sum + w.ceil()) ?? optionWidth(context, options) * options.length) + Space.xs * 2,
       decoration: BoxDecoration(
         color: c.bgSubtle,
         borderRadius: Radii.circular(desk ? height / 2 : Radii.md),
@@ -61,7 +75,7 @@ class AppSegmentedControl extends StatelessWidget {
         itemCount: options.length,
         selectedIndex: selectedIndex,
         onSelected: onChanged,
-        flex: flex == null ? null : [for (final f in flex!) f.toDouble()],
+        flex: flex == null ? null : [for (final f in flex) f.toDouble()],
         padding: const EdgeInsets.all(Space.xs),
         indicatorHeight: height - Space.xs * 2,
         indicatorTop: 0,
@@ -78,15 +92,28 @@ class AppSegmentedControl extends StatelessWidget {
                   borderRadius: Radii.sm,
                   semanticLabel: options[i],
                   motion: PressMotion.none,
-                  builder: (_, _) => Center(
-                    child: Text(
-                      options[i],
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppText.labelMedium.copyWith(
-                        color: i != current ? c.textSecondary : desk ? c.textOnPrimary : c.textPrimary,
+                  builder: (_, _) => Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (marks?[i] != null) ...[
+                        Container(
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(color: c.bgSurface, shape: BoxShape.circle, border: Border.all(color: marks![i]!, width: 2)),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Flexible(
+                        child: Text(
+                          options[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppText.labelMedium.copyWith(
+                            color: i != current ? c.textSecondary : desk ? c.textOnPrimary : c.textPrimary,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),

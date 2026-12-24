@@ -427,7 +427,8 @@ class _AppPhoneFieldState extends State<AppPhoneField> with _FocusTracking {
   }
 }
 
-/// Money input in whole currency units: a small symbol beside a big number.
+/// Money input in whole currency units: a small symbol beside a big number. In the computer's card look it is a field like
+/// the others.
 class AppAmountField extends StatefulWidget {
   const AppAmountField({
     super.key,
@@ -470,13 +471,15 @@ class _AppAmountFieldState extends State<AppAmountField> with _FocusTracking {
     final c = context.colors;
     final empty = _controller.text.isEmpty;
     final numberColor = empty ? c.textTertiary : c.textPrimary;
+    final desk = context.onDesk;
+    final number = desk ? AppText.labelLarge : AppText.amountFieldNumber;
     return FieldFrame(
       label: widget.label,
       helper: widget.helper,
       error: widget.errorText,
       enabled: widget.enabled,
       focused: focused,
-      height: 80,
+      height: desk ? Sizes.controlMd : 80,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.enabled ? focusNode.requestFocus : null,
@@ -487,7 +490,7 @@ class _AppAmountFieldState extends State<AppAmountField> with _FocusTracking {
             children: [
               IntrinsicWidth(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 24),
+                  constraints: BoxConstraints(minWidth: desk ? 10 : 24),
                   child: TextField(
                     controller: _controller,
                     focusNode: focusNode,
@@ -504,15 +507,15 @@ class _AppAmountFieldState extends State<AppAmountField> with _FocusTracking {
                       widget.onChanged?.call(v.isEmpty ? null : int.parse(v));
                     },
                     cursorColor: c.borderFocus,
-                    style: AppText.amountFieldNumber.copyWith(
+                    style: number.copyWith(
                       color: widget.enabled ? numberColor : c.textDisabled,
                     ),
-                    decoration: bareInputDecoration('0', c.textTertiary, AppText.amountFieldNumber),
+                    decoration: bareInputDecoration('0', c.textTertiary, number),
                   ),
                 ),
               ),
               const SizedBox(width: 6),
-              Text(widget.symbol, style: AppText.amountFieldSymbol.copyWith(color: numberColor)),
+              Text(widget.symbol, style: (desk ? number : AppText.amountFieldSymbol).copyWith(color: numberColor)),
             ],
           ),
         ),

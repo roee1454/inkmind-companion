@@ -91,7 +91,7 @@ void main() {
     Future<void> openClose(WidgetTester tester) async {
       await tester.tap(find.widgetWithText(AppButton, 'סגירת סשן 2'));
       await settleProjects(tester);
-      await tester.tap(find.byWidgetPredicate((w) => w is AmountChip && w.amount == 1500));
+      await tester.tap(find.descendant(of: find.byType(AmountPresets), matching: find.text('₪1,500')));
       await settleProjects(tester);
     }
 
@@ -158,7 +158,7 @@ void main() {
       await openProject(tester, 'p-1');
       await tester.tap(find.widgetWithText(AppButton, 'סגירת סשן 3'));
       await settleProjects(tester);
-      await tester.tap(find.byWidgetPredicate((w) => w is AmountChip && w.amount == 2100));
+      await tester.tap(find.descendant(of: find.byType(AmountPresets), matching: find.text('₪2,100')));
       await settleProjects(tester);
       await tester.tap(find.widgetWithText(AppButton, 'סגירת הסשן'));
       await settleProjects(tester);

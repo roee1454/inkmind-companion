@@ -262,7 +262,7 @@ class AppSlotGrid extends StatelessWidget {
               ],
             ],
           ),
-          if (row != rows.last) const SizedBox(height: Space.md),
+          if (row != rows.last) SizedBox(height: context.onDesk ? Space.sm : Space.md),
         ],
       ],
     );
@@ -281,21 +281,23 @@ class _SlotChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = colors;
     final taken = slot.taken;
+    // On a card a free hour is a quiet tile, and one that is taken only its struck-through words.
+    final desk = context.onDesk;
     return Pressable(
       onTap: taken ? null : onTap,
       semanticLabel: slot.time,
       builder: (_, pressed) => AnimatedContainer(
         duration: const Duration(milliseconds: 120),
-        height: Sizes.controlMd - 4,
+        height: desk ? 36 : Sizes.controlMd - 4,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: taken
-              ? c.bgSubtle
+              ? (desk ? Colors.transparent : c.bgSubtle)
               : selected
               ? (pressed ? c.actionPrimaryPressed : c.actionPrimary)
-              : (pressed ? c.bgSubtle : c.bgSurface),
+              : (pressed ? c.bgSubtle : desk ? context.inset : c.bgSurface),
           borderRadius: Radii.circular(Radii.md),
-          border: (taken || selected) ? null : Border.all(color: c.borderStrong),
+          border: (taken || selected || desk) ? null : Border.all(color: c.borderStrong),
         ),
         child: Directionality(
           textDirection: TextDirection.ltr,
@@ -307,6 +309,7 @@ class _SlotChip extends StatelessWidget {
                   : selected
                   ? c.textOnPrimary
                   : c.textPrimary,
+              decoration: taken && desk ? TextDecoration.lineThrough : null,
             ),
           ),
         ),
