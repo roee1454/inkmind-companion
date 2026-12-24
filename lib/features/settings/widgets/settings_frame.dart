@@ -326,7 +326,6 @@ class ReadOnlyNotice extends StatelessWidget {
 /// and nothing in it has a surface of its own.
 BoxDecoration settingsPanel(BuildContext context) {
   if (context.onCard || context.onPhone) return const BoxDecoration();
-  if (context.onPhone) return phoneCard(context);
   final c = context.colors;
   return BoxDecoration(
     color: c.bgSurface,

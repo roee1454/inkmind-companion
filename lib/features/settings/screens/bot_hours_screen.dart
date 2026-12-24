@@ -73,13 +73,6 @@ class BotHoursScreen extends ConsumerWidget {
                   },
                 ),
               ),
-              if (!context.onPhone)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-                  child: AppBanner(
-                    message: custom ? _customNote : _alwaysNote,
-                  ),
-                ),
               if (custom)
                 SettingsGroup(
                   title: 'ימים ושעות',
@@ -97,7 +90,6 @@ class BotHoursScreen extends ConsumerWidget {
                 ),
               SettingsGroup(
                 title: 'הסטודיו סגור',
-                footer: 'בימים סגורים הבוט לא מציע מועדים. את הסגירות מנהלים במסך "ימי סגירה", כי גם היומן נשען עליהן.',
                 children: [
                   for (final c in upcoming)
                     AppListRow(
@@ -110,7 +102,6 @@ class BotHoursScreen extends ConsumerWidget {
                   SettingsNavRow(
                     icon: AppIcons.closures,
                     title: 'כל ימי הסגירה',
-                    subtitle: closures == null ? null : closuresCount(closures.length),
                     onTap: () => context.push(Paths.closures),
                   ),
                 ],

@@ -35,11 +35,6 @@ class CustomerRow extends StatelessWidget {
     final healthText = customer.healthSigned ? 'הצהרה חתומה' : 'אין הצהרה';
     final mark = customer.blacklist;
     if (context.onCard) return _desk(context, source: source, healthText: healthText);
-    final health = AppGlyphIcon(
-      customer.healthSigned ? AppIcons.healthSigned : AppIcons.shield,
-      size: 14,
-      color: customer.healthSigned ? c.textSuccess : c.textTertiary,
-    );
     final status = mark == null ? LifecycleBadge(customer.lifecycle) : const BlacklistBadge();
     return Pressable(
       onTap: onTap,
@@ -83,10 +78,10 @@ class CustomerRow extends StatelessWidget {
                     children: [
                       if (customer.hasName)
                         Text(phoneDisplay(customer.phone), textDirection: TextDirection.ltr, style: context.under.copyWith(color: c.textSecondary)),
-                      if (source != null && !(context.onPhone && customer.hasName))
+                      if (source != null && !customer.hasName)
                         Flexible(
                           child: Text(
-                            customer.hasName ? ' · $source' : source,
+                            source,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: context.under.copyWith(color: c.textSecondary),
@@ -102,28 +97,15 @@ class CustomerRow extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
               // On a phone a mark says that the declaration is signed, and nothing says that it is not: most are not yet.
-              children: context.onPhone
-                  ? [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (customer.healthSigned) ...[
-                            AppGlyphIcon(AppIcons.healthSigned, size: 18, color: c.textSuccess, semanticLabel: healthText),
-                            const SizedBox(width: Space.sm),
-                          ],
-                          status,
-                        ],
-                      ),
-                    ]
-                  : [
-                status,
-                const SizedBox(height: 6),
+              children: [
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    health,
-                    const SizedBox(width: 4),
-                    Text(healthText, style: AppText.caption.copyWith(color: customer.healthSigned ? c.textSuccess : c.textTertiary)),
+                    if (customer.healthSigned) ...[
+                      AppGlyphIcon(AppIcons.healthSigned, size: 18, color: c.textSuccess, semanticLabel: healthText),
+                      const SizedBox(width: Space.sm),
+                    ],
+                    status,
                   ],
                 ),
               ],
@@ -201,7 +183,6 @@ class CustomerProfileHeader extends StatelessWidget {
           const SizedBox(height: Space.sm),
           Text(phoneDisplay(customer.phone), textDirection: TextDirection.ltr, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
         ],
-        if (!context.onPhone) Text('לקוח מאז ${monthYear(customer.createdAt)}', style: context.meta.copyWith(color: c.textTertiary)),
       ],
     );
   }
@@ -217,14 +198,14 @@ class CardBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      padding: context.onPhone ? const EdgeInsets.only(top: Space.sm) : const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.md),
+      padding: const EdgeInsets.only(top: Space.sm),
       decoration: groupFrame(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
             height: 32,
-            child: Align(alignment: AlignmentDirectional.centerStart, child: Text(title, style: AppText.titleSmall.copyWith(color: context.onPhone ? c.textBrand : c.textPrimary))),
+            child: Align(alignment: AlignmentDirectional.centerStart, child: Text(title, style: AppText.titleSmall.copyWith(color: c.textBrand))),
           ),
           child,
         ],
@@ -289,8 +270,8 @@ class HealthCard extends StatelessWidget {
             const SizedBox(width: Space.md),
             Expanded(
               child: Text(
-                context.onPhone ? 'הלקוח עוד לא חתם על הצהרת בריאות.' : healthMissing,
-                style: (context.onPhone ? AppText.under : AppText.bodySmall).copyWith(color: c.textPrimary),
+                'הלקוח עוד לא חתם על הצהרת בריאות.',
+                style: AppText.under.copyWith(color: c.textPrimary),
               ),
             ),
           ],
@@ -302,8 +283,8 @@ class HealthCard extends StatelessWidget {
       semanticLabel: 'הצהרת בריאות, פתח',
       builder: (context, pressed) => Container(
         constraints: const BoxConstraints(minHeight: 48),
-        padding: EdgeInsets.symmetric(horizontal: context.onPhone ? 0 : Space.md, vertical: Space.sm),
-        decoration: BoxDecoration(color: pressed ? c.bgSubtle : Colors.transparent, border: context.onPhone ? null : Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.md)),
+        padding: const EdgeInsets.symmetric(vertical: Space.sm),
+        decoration: BoxDecoration(color: pressed ? c.bgSubtle : Colors.transparent, borderRadius: Radii.circular(Radii.md)),
         child: Row(
           children: [
             const StatusBadge(label: 'חתומה', tone: StatusTone.success),
@@ -420,50 +401,20 @@ class MoneySummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    // On a phone: lines like the rest of the card, and only the sums that are not zero, after what was paid.
-    if (context.onPhone) {
-      final rows = [
-        ('שולם', totals.paid, StatusTone.neutral),
-        if (totals.due > 0) ('יתרה לתשלום', totals.due, StatusTone.danger),
-        if (totals.credit > 0) ('זיכוי', totals.credit, StatusTone.success),
-        if (totals.awaitingVerification > 0) ('ממתין לאימות', totals.awaitingVerification, StatusTone.warning),
-      ];
-      return InfoCard(
-        rows: [
-          for (final (label, value, tone) in rows)
-            KeyValueRow(
-              label: label,
-              valueWidget: tone == StatusTone.neutral ? AmountDisplay(value, size: AmountSize.small) : StatusBadge(label: '₪${shekels(value)}', tone: tone, dot: false),
-            ),
-        ],
-      );
-    }
-    Widget tile(String label, int value, {bool warn = false}) => Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(Space.md),
-        decoration: BoxDecoration(color: warn ? c.bgWarningSubtle : c.bgSubtle, borderRadius: Radii.circular(Radii.md)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: context.meta.copyWith(color: c.textSecondary)),
-            const SizedBox(height: 2),
-            Row(
-              children: [
-                Text('₪', style: AppText.caption.copyWith(color: warn ? c.textWarning : c.textSecondary)),
-                const SizedBox(width: 2),
-                Text(shekels(value), textDirection: TextDirection.ltr, style: AppText.titleSmall.copyWith(color: warn ? c.textWarning : c.textPrimary)),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-    return Column(
-      children: [
-        Row(children: [tile('שולם', totals.paid), const SizedBox(width: Space.sm), tile('יתרה לתשלום', totals.due, warn: totals.due > 0)]),
-        const SizedBox(height: Space.sm),
-        Row(children: [tile('זיכוי', totals.credit), const SizedBox(width: Space.sm), tile('ממתין לאימות', totals.awaitingVerification)]),
+    // Lines like the rest of the card, and only the sums that are not zero, after what was paid.
+    final rows = [
+      ('שולם', totals.paid, StatusTone.neutral),
+      if (totals.due > 0) ('יתרה לתשלום', totals.due, StatusTone.danger),
+      if (totals.credit > 0) ('זיכוי', totals.credit, StatusTone.success),
+      if (totals.awaitingVerification > 0) ('ממתין לאימות', totals.awaitingVerification, StatusTone.warning),
+    ];
+    return InfoCard(
+      rows: [
+        for (final (label, value, tone) in rows)
+          KeyValueRow(
+            label: label,
+            valueWidget: tone == StatusTone.neutral ? AmountDisplay(value, size: AmountSize.small) : StatusBadge(label: '₪${shekels(value)}', tone: tone, dot: false),
+          ),
       ],
     );
   }
@@ -551,8 +502,8 @@ class CustomerPaymentRow extends StatelessWidget {
                   ),
                 ],
               ),
-              // Money that came in needs no badge on a phone: only what did not, or waits, has one.
-              if (!context.onPhone || payment.status != 'verified') ...[
+              // Money that came in needs no badge: only what did not, or waits, has one.
+              if (payment.status != 'verified') ...[
                 const SizedBox(height: 4),
                 StatusBadge(label: paymentStatusLabel(payment.status), tone: paymentStatusTone(payment.status), dot: false),
               ],

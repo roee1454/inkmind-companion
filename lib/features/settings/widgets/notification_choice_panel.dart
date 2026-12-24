@@ -65,7 +65,6 @@ class _NotificationChoicePanelState extends ConsumerState<NotificationChoicePane
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final member = widget.member;
     final enabled = _enabled ?? member.notificationsEnabled;
     final level = _level ?? member.notificationLevel;
@@ -101,68 +100,39 @@ class _NotificationChoicePanelState extends ConsumerState<NotificationChoicePane
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.lg,
       children: [
-        _framed(
-          SettingsGroup(
-            margin: EdgeInsets.zero,
-            children: [
-              AppListRow(
-                title: 'לקבל התראות',
-                subtitle: context.explain(switchText(enabled: enabled, other: other)),
-                subtitleMaxLines: 2,
-                showDivider: false,
-                onTap: () => _setEnabled(!enabled),
-                leading: widget.self && !context.onPhone
-                    ? Container(
-                        width: Sizes.controlSm,
-                        height: Sizes.controlSm,
-                        decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-                        child: AppGlyphIcon(AppIcons.bell, size: 20, color: c.iconSecondary),
-                      )
-                    : null,
-                trailing: AppSwitch(value: enabled, semanticLabel: 'לקבל התראות', onChanged: _setEnabled),
-              ),
-            ],
-          ),
+        SettingsGroup(
+          margin: EdgeInsets.zero,
+          children: [
+            AppListRow(
+              title: 'לקבל התראות',
+              showDivider: false,
+              onTap: () => _setEnabled(!enabled),
+              trailing: AppSwitch(value: enabled, semanticLabel: 'לקבל התראות', onChanged: _setEnabled),
+            ),
+          ],
         ),
-        _framed(
-          SettingsGroup(
-            title: widget.self ? 'מה מגיע אליי' : null,
-            margin: EdgeInsets.zero,
-            footer: widget.self ? notificationChoiceRule : null,
-            children: [
-              for (final option in NotificationLevel.values)
-                _LevelRow(
-                  title: levelTitle(option, other: other),
-                  description: levelDescription(option, manager: manager, other: other),
-                  selected: option == level,
-                  onTap: option == level ? null : () => _setLevel(option),
-                ),
-            ],
-          ),
+        SettingsGroup(
+          title: widget.self ? 'מה מגיע אליי' : null,
+          margin: EdgeInsets.zero,
+          children: [
+            for (final option in NotificationLevel.values)
+              _LevelRow(
+                title: levelTitle(option, other: other),
+                selected: option == level,
+                onTap: option == level ? null : () => _setLevel(option),
+              ),
+          ],
         ),
       ],
     );
   }
-
-  /// In the sheet the panels are white on white and their rows cover the panel's own hairline, so it is drawn over them.
-  Widget _framed(SettingsGroup group) => widget.self || context.onPhone
-      ? group
-      : DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            borderRadius: Radii.circular(Radii.lg),
-            border: Border.all(color: context.colors.borderDefault),
-          ),
-          child: group,
-        );
 }
 
-/// One level: its mark, its name and what it brings.
+/// One level: its mark and its name.
 class _LevelRow extends StatelessWidget {
-  const _LevelRow({required this.title, required this.description, required this.selected, required this.onTap});
+  const _LevelRow({required this.title, required this.selected, required this.onTap});
 
   final String title;
-  final String description;
   final bool selected;
   final VoidCallback? onTap;
 
@@ -181,20 +151,10 @@ class _LevelRow extends StatelessWidget {
           color: pressed ? c.bgSubtle : c.bgSurface,
           padding: EdgeInsets.symmetric(horizontal: context.groupInset, vertical: Space.lg),
           child: Row(
-            crossAxisAlignment: context.onPhone ? CrossAxisAlignment.center : CrossAxisAlignment.start,
             children: [
               AppRadio(selected: selected),
               const SizedBox(width: Space.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: Space.xxs,
-                  children: [
-                    Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                    if (context.explain(description) case final text?) Text(text, style: context.under.copyWith(color: c.textSecondary)),
-                  ],
-                ),
-              ),
+              Expanded(child: Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary))),
             ],
           ),
         ),

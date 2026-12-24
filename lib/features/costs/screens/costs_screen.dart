@@ -77,7 +77,6 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final providers = month.providers;
     void setBudget() => showCostSettingsSheet(context, month);
     return ListView(
@@ -85,13 +84,7 @@ class _Body extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xxl),
       children: [
         MonthSummary(month: month, onSetBudget: setBudget),
-        if (context.onPhone)
-          const Padding(padding: EdgeInsets.only(top: Space.lg, bottom: Space.xs), child: SectionHeader(title: servicesTitle))
-        else
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.xl, Space.xs, Space.sm),
-            child: Text(servicesTitle, style: AppText.labelMedium.copyWith(color: c.textSecondary)),
-          ),
+        const Padding(padding: EdgeInsets.only(top: Space.lg, bottom: Space.xs), child: SectionHeader(title: servicesTitle)),
         CostCardFrame(
           padding: EdgeInsets.zero,
           gap: 0,
@@ -107,39 +100,22 @@ class _Body extends StatelessWidget {
               ),
           ],
         ),
-        _Foot(month: month),
+        const _Foot(),
       ],
     );
   }
 }
 
-/// How fresh the figures are, in one quiet line, and a button to fetch them now.
+/// A spinner while the figures are being fetched. New ones are asked for by pulling the page down.
 class _Foot extends ConsumerWidget {
-  const _Foot({required this.month});
-
-  final CostsMonth month;
+  const _Foot();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
-    final refreshing = ref.watch(costsProvider).value?.refreshing ?? false;
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.md, 0, 0),
-      child: Row(
-        children: [
-          Expanded(child: context.onPhone ? const SizedBox.shrink() : Text(footLine(month), style: context.meta.copyWith(color: c.textTertiary))),
-          refreshing
-              ? const Padding(padding: EdgeInsets.all(Space.md), child: AppSpinner(size: SpinnerSize.small))
-              // On a phone the page is pulled down for new numbers.
-              : context.onPhone
-              ? const SizedBox.shrink()
-              : AppIconButton(
-                  icon: AppIcons.refresh,
-                  semanticLabel: refreshNow,
-                  onPressed: ref.read(costsProvider.notifier).refreshFromProviders,
-                ),
-        ],
-      ),
+    if (!(ref.watch(costsProvider).value?.refreshing ?? false)) return const SizedBox.shrink();
+    return const Padding(
+      padding: EdgeInsetsDirectional.only(top: Space.xl, end: Space.md),
+      child: Align(alignment: AlignmentDirectional.centerEnd, child: AppSpinner(size: SpinnerSize.small)),
     );
   }
 }

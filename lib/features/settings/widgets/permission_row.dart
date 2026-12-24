@@ -14,8 +14,7 @@ class PermissionRow extends StatefulWidget {
     super.key,
     required this.icon,
     required this.title,
-    required this.text,
-    this.phoneText,
+    this.text,
     this.state,
     this.trailing,
     this.help,
@@ -26,11 +25,8 @@ class PermissionRow extends StatefulWidget {
   final AppGlyph icon;
   final String title;
 
-  /// What it means right now, one or two lines.
-  final String text;
-
-  /// The same on a phone, only where there is something to do about it; without it the name and the state say it all.
-  final String? phoneText;
+  /// Only where there is something to do about it; without it the name and the state say it all.
+  final String? text;
 
   /// The state, only when there is one to say.
   final ({String label, StatusTone tone})? state;
@@ -67,7 +63,7 @@ class _PermissionRowState extends State<PermissionRow> {
     final trailing = widget.trailing ?? _state();
     final help = widget.help;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: context.groupInset, vertical: context.onPhone ? Space.md : Space.lg),
+      padding: EdgeInsets.symmetric(horizontal: context.groupInset, vertical: Space.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.md,
@@ -75,15 +71,7 @@ class _PermissionRowState extends State<PermissionRow> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (context.onPhone)
-                SizedBox(width: 32, height: Sizes.controlSm, child: AppGlyphIcon(widget.icon, size: 26, color: c.textBrand))
-              else
-                Container(
-                  width: Sizes.controlSm,
-                  height: Sizes.controlSm,
-                  decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-                  child: AppGlyphIcon(widget.icon, size: 20, color: c.iconSecondary),
-                ),
+              SizedBox(width: 32, height: Sizes.controlSm, child: AppGlyphIcon(widget.icon, size: 26, color: c.textBrand)),
               const SizedBox(width: Space.md),
               Expanded(
                 child: Column(
@@ -98,8 +86,7 @@ class _PermissionRowState extends State<PermissionRow> {
                         ],
                       ),
                     ),
-                    if (context.onPhone ? widget.phoneText : widget.text case final text?)
-                      Text(text, style: context.under.copyWith(color: c.textSecondary)),
+                    if (widget.text case final text?) Text(text, style: context.under.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),

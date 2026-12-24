@@ -27,13 +27,8 @@ class MonthSummary extends StatelessWidget {
         if (budget != null && budget > 0) ...[
           AppProgressBar(value: m.total.amount / budget, thick: true, tone: _barTone(m)),
           Row(
-            mainAxisAlignment: context.onPhone ? MainAxisAlignment.end : MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              if (!context.onPhone)
-                Text(
-                  m.running ? '${money(m.total.amount, currency: m.currency)} עד עכשיו' : '${money(m.total.amount, currency: m.currency)} בסך הכול',
-                  style: context.meta.copyWith(color: c.textTertiary),
-                ),
               Text('תקציב ${money(budget, currency: m.currency)}', style: context.meta.copyWith(color: c.textTertiary)),
             ],
           ),

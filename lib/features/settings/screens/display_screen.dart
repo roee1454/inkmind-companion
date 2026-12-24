@@ -54,7 +54,7 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen> {
           final whole = _Setting(
             label: 'כל האפליקציה',
             // On a phone the examples show what each look does; only a choice the device made is said.
-            note: card || !context.onPhone || (byDevice && chosen.calm == null && look.whole == WholeLook.calm)
+            note: card || (byDevice && chosen.calm == null && look.whole == WholeLook.calm)
                 ? wholeLookText(look, byDevice: byDevice && chosen.calm == null)
                 : null,
             options: [for (final whole in WholeLook.values) whole.label],
@@ -64,7 +64,6 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen> {
           );
           final navigation = _Choices(
             title: 'תפריט הניווט',
-            footer: card ? null : _apart,
             columns: (width) => width >= 480 ? 2 : 1,
             tiles: [
               for (final value in NavLook.values)
@@ -123,7 +122,6 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen> {
           final signIn = _Choices(
             title: 'מסכי כניסה',
             headed: !card,
-            footer: card ? null : signInFooter(look),
             columns: fourOrTwo,
             tiles: [
               for (final value in InkLook.values)
@@ -193,11 +191,6 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen> {
               const SectionHeader(title: 'צבעים'),
               const SizedBox(height: Space.xs),
               const SettingsCard(child: _ThemeModeChoice()),
-              if (!context.onPhone)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.xs, Space.lg, Space.xs, 0),
-                  child: Text(_saved, style: context.under.copyWith(color: context.colors.textSecondary)),
-                ),
             ],
           );
         },

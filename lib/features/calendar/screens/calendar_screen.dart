@@ -57,8 +57,7 @@ class CalendarScreen extends ConsumerWidget {
       CalendarView.month => monthTitle(focus.month),
     };
 
-    final phone = context.onPhone;
-    // Which day, week or month is shown: on a phone it belongs to the header and stays while the list under it scrolls.
+    // Which day, week or month is shown: it belongs to the header and stays while the list under it scrolls.
     final where = <Widget>[
       Row(
         children: [
@@ -184,7 +183,7 @@ class CalendarScreen extends ConsumerWidget {
           ),
           // Under the bar, not in it: the setup is about the studio, not this page.
           const StudioSetupStrip(),
-          if (phone) Padding(padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, 0), child: Column(children: where)),
+          Padding(padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, 0), child: Column(children: where)),
           Expanded(
             child: UnderTopBar(child: Center(
               child: ConstrainedBox(
@@ -196,7 +195,6 @@ class CalendarScreen extends ConsumerWidget {
                     // The end of the list clears what floats over the page (the navigation island).
                     padding: EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.xl + MediaQuery.paddingOf(context).bottom),
                     children: [
-                      if (!phone) ...where,
                       if (data != null && filtered) ...[
                         CalFilterSummary(
                           filters: filters,
@@ -231,7 +229,7 @@ class CalendarScreen extends ConsumerWidget {
         .length;
     return [
       if (data.googleConnected == false) ...[
-        SizedBox(height: context.onPhone ? Space.sm : Space.md),
+        SizedBox(height: Space.sm),
         IntegrationCard(
           icon: AppIcons.calendar,
           title: 'יומן גוגל',
@@ -239,16 +237,14 @@ class CalendarScreen extends ConsumerWidget {
           status: IntegrationStatus.notConnected,
           onAction: () => context.push(Paths.team),
         ),
-        if (context.onPhone) const SizedBox(height: Space.md),
+        const SizedBox(height: Space.md),
       ],
       if (failed > 0) ...[
         const SizedBox(height: Space.md),
         AppBanner(
           message: failed == 1
-              ? (context.onPhone ? 'תור אחד לא עודכן ביומן גוגל.' : 'תור אחד לא עודכן ביומן גוגל. הוא נשמר כאן ואפשר לנסות שוב.')
-              : context.onPhone
-              ? '$failed תורים לא עודכנו ביומן גוגל.'
-              : '$failed תורים לא עודכנו ביומן גוגל. הם נשמרו כאן ואפשר לנסות שוב.',
+              ? 'תור אחד לא עודכן ביומן גוגל.'
+              : '$failed תורים לא עודכנו ביומן גוגל.',
           tone: FeedbackTone.danger,
           actionLabel: 'ניסיון חוזר',
           onAction: () async {
@@ -329,7 +325,6 @@ class CalendarScreen extends ConsumerWidget {
     CalendarData data,
     CalendarFocus focus,
   ) {
-    final c = context.colors;
     final day = focus.day;
     final closure = data.closureOn(day);
     void newAppt() => showCalSheet<void>(
@@ -344,11 +339,6 @@ class CalendarScreen extends ConsumerWidget {
           description: closure.reason,
           tells: closure.reason.isNotEmpty,
         ),
-        if (!context.onPhone)
-          const AppBanner(
-            message: 'אפשר לקבוע תור ביום סגור רק באישור חריגה.',
-            tone: FeedbackTone.info,
-          ),
       ];
     }
     if (isSaturday(day)) {
@@ -375,43 +365,14 @@ class CalendarScreen extends ConsumerWidget {
         ),
       ];
     }
-    final appts = [
-      for (final e in entries)
-        if (e.appt != null) e.appt!,
-    ];
-    final open = appts.where((a) => a.isOpen).length;
-    final pending = appts.where((a) => a.status == ApptStatus.pending).length;
-    final blocks = entries.length - appts.length;
-    final out = <Widget>[
-      // The dots of the strip and the badges of the cards say it on a phone.
-      if (!context.onPhone)
-        Wrap(
-          spacing: Space.sm,
-          runSpacing: Space.xs,
-          children: [
-            StatusBadge(
-              label: '$open תורים פעילים',
-              tone: StatusTone.info,
-              dot: false,
-            ),
-            if (pending > 0)
-              StatusBadge(
-                label: '$pending ממתינים לאישור',
-                tone: StatusTone.warning,
-                dot: false,
-              ),
-            if (blocks > 0) StatusBadge(label: '$blocks חסימות זמן', dot: false),
-          ],
-        ),
-      if (!context.onPhone) const SizedBox(height: Space.md),
-    ];
+    final out = <Widget>[];
     int? lastEnd;
     for (final e in entries) {
       if (lastEnd != null && e.startMinutes - lastEnd >= 60)
         out.add(CalGapLabel(lastEnd, e.startMinutes));
       out.add(
         Padding(
-          padding: EdgeInsets.only(bottom: context.onPhone ? Space.md : Space.sm),
+          padding: const EdgeInsets.only(bottom: Space.md),
           child: e.appt != null
               ? CalApptTile(e.appt!, onTap: () => _openAppt(context, e.appt!))
               : CalBlockTile(
@@ -443,12 +404,6 @@ class CalendarScreen extends ConsumerWidget {
             columns: 4,
             onSelected: (_) => newAppt(),
           ),
-          if (!context.onPhone) const SizedBox(height: Space.sm),
-          if (!context.onPhone)
-            Text(
-              'שעות עם קו אינן פנויות',
-              style: context.meta.copyWith(color: c.textTertiary),
-            ),
         ]);
       }
     }
@@ -463,57 +418,26 @@ class CalendarScreen extends ConsumerWidget {
     CalendarData data,
     CalendarFocus focus,
   ) {
-    final c = context.colors;
-    final phone = context.onPhone;
     final start = weekStart(focus.day);
     final out = <Widget>[];
     for (var i = 0; i < 7; i++) {
       final d = addDays(start, i);
-      final closure = data.closureOn(d);
       final entries = data.agendaOn(d, staffId: focus.staffId);
-      final count = entries.where((e) => e.appt?.isOpen ?? false).length;
-      final closed = closure != null || isSaturday(d);
-      // A phone's week lists only the days that hold something; the strip over it shows the empty and the closed ones.
-      if (phone && entries.isEmpty) continue;
+      // Only the days that hold something; the strip over the list shows the empty and the closed ones.
+      if (entries.isEmpty) continue;
       out.add(
         SectionHeader(
           title: '${weekdayName(d)} · ${d.day}.${d.month}',
-          actionLabel: closed || count == 0 || phone ? null : '$count תורים',
           onAction: () => ref.read(calendarFocusProvider.notifier).openDay(d),
         ),
       );
-      if (closure != null && !phone) {
+      for (final e in entries) {
         out.add(
-          EventBlock(
-            status: EventStatus.closure,
-            title: closure.reason,
-            time: 'כל היום',
-            subtitle: 'הסטודיו סגור',
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.sm),
+            child: _compact(context, e),
           ),
         );
-      } else if (isSaturday(d) && !phone) {
-        out.add(
-          Text(
-            'הסטודיו סגור',
-            style: context.under.copyWith(color: c.textTertiary),
-          ),
-        );
-      } else if (entries.isEmpty) {
-        out.add(
-          Text(
-            'אין תורים',
-            style: context.under.copyWith(color: c.textTertiary),
-          ),
-        );
-      } else {
-        for (final e in entries) {
-          out.add(
-            Padding(
-              padding: EdgeInsets.only(bottom: phone ? Space.sm : Space.xs),
-              child: _compact(context, e),
-            ),
-          );
-        }
       }
       out.add(const SizedBox(height: Space.md));
     }
@@ -562,7 +486,6 @@ class CalendarScreen extends ConsumerWidget {
         staffId: focus.staffId,
         onSelect: ref.read(calendarFocusProvider.notifier).pick,
       ),
-      if (!context.onPhone) ...const [SizedBox(height: Space.md), CalLegend()],
       const SizedBox(height: Space.lg),
       SectionHeader(
         title: longDate(focus.day),
@@ -575,16 +498,15 @@ class CalendarScreen extends ConsumerWidget {
           status: EventStatus.closure,
           title: closure.reason,
           time: 'כל היום',
-          subtitle: context.explain('הסטודיו סגור'),
         )
       else if (isSaturday(focus.day))
         Text(
-          context.onPhone ? 'סגור' : 'הסטודיו סגור בשבת',
+          'סגור',
           style: context.under.copyWith(color: c.textTertiary),
         )
       else if (entries.isEmpty)
         Text(
-          context.onPhone ? 'אין תורים' : 'אין תורים ביום הזה',
+          'אין תורים',
           style: context.under.copyWith(color: c.textTertiary),
         )
       else

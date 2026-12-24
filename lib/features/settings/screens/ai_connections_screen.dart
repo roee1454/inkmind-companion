@@ -120,7 +120,6 @@ class AiConnectionsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final at = now ?? DateTime.now();
     final live = tokens.where((t) => t.isActive(at)).toList();
     final past = tokens.where((t) => !t.isActive(at)).toList();
@@ -128,71 +127,48 @@ class AiConnectionsView extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: Space.xxl),
       children: [
-        if (!context.onPhone)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-            child: Text(
-              _about,
-              style: AppText.bodyMedium.copyWith(color: c.textSecondary),
-            ),
-          ),
         SettingsGroup(
-          title: context.onPhone ? 'חיבור עוזר' : 'חיבור עוזר חדש',
-          footer: 'הדרך הפשוטה: נותנים לעוזר כתובת ומתחברים עם חשבון Google של הסטודיו. בלי טרמינל ובלי להעתיק גישה.',
+          title: 'חיבור עוזר',
           children: [
             for (final a in AiAgent.values.where((a) => a.hasChatApp))
               SettingsNavRow(
                 leading: AiAgentMark(a),
                 title: a.label,
-                subtitle: 'באפליקציה או באתר',
                 status: const SettingsStateText('חיבור'),
                 onTap: () => onConnectChat(a),
               ),
           ],
         ),
         SettingsGroup(
-          title: context.onPhone ? 'שורת פקודה' : 'שורת פקודה (מתקדם)',
-          footer: 'הגישה מוצגת פעם אחת, יחד עם ההוראות לחיבור. החיבור הוא דרך שורת הפקודה של כל עוזר (Claude Code, Codex, Gemini CLI).',
+          title: 'שורת פקודה',
           children: [
             for (final a in AiAgent.values)
               SettingsNavRow(
                 leading: AiAgentMark(a),
                 title: a.label,
-                subtitle: a.tool,
                 status: const SettingsStateText('חיבור'),
                 onTap: () => onConnect(a),
               ),
           ],
         ),
-        if (tokens.isEmpty && !context.onPhone)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
-            child: Text(
-              'עוד לא חיברתם עוזר. הגישות שתיצרו יופיעו כאן, ושם אפשר לנתק אותן.',
-              style: AppText.bodySmall.copyWith(color: c.textTertiary),
-            ),
-          )
-        else ...[
-          if (live.isNotEmpty)
-            SettingsGroup(
-              title: 'מחוברים · ${live.length}',
-              footer: 'ניתוק חותך את הגישה מיד. כדי לשנות מה עוזר יכול לעשות, מנתקים ומחברים אותו מחדש.',
-              children: [
-                for (final t in live)
-                  _TokenRow(
-                    token: t,
-                    now: at,
-                    account: account,
-                    onTap: () => onRevoke(t),
-                  ),
-              ],
-            ),
-          if (past.isNotEmpty)
-            SettingsGroup(
-              title: 'מנותקים',
-              children: [for (final t in past) _TokenRow(token: t, now: at, account: account)],
-            ),
-        ],
+        if (live.isNotEmpty)
+          SettingsGroup(
+            title: 'מחוברים · ${live.length}',
+            children: [
+              for (final t in live)
+                _TokenRow(
+                  token: t,
+                  now: at,
+                  account: account,
+                  onTap: () => onRevoke(t),
+                ),
+            ],
+          ),
+        if (past.isNotEmpty)
+          SettingsGroup(
+            title: 'מנותקים',
+            children: [for (final t in past) _TokenRow(token: t, now: at, account: account)],
+          ),
       ],
     );
   }
@@ -216,7 +192,7 @@ class _TokenRow extends StatelessWidget {
     final expiry = accessExpiryNote(token, now);
     return AppListRow(
       title: token.name,
-      subtitle: [token.access.label, if (!context.onPhone) ?account, accessLastUse(token, now)].join(' · '),
+      subtitle: [token.access.label, accessLastUse(token, now)].join(' · '),
       showChevron: false,
       showDivider: false,
       onTap: onTap,

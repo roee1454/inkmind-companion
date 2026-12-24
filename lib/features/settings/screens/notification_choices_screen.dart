@@ -63,7 +63,6 @@ class NotificationChoicesScreen extends ConsumerWidget {
                 SettingsGroup(
                   title: 'מה מגיע לצוות',
                   margin: EdgeInsets.zero,
-                  footer: notificationUnassignedRule,
                   children: [for (final m in others) _MemberChoiceRow(member: m)],
                 ),
             ],
@@ -199,7 +198,6 @@ class _MemberChoiceRow extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) => AppListRow(
         title: member.name,
-        subtitle: context.explain(roleLabel(member.role)),
         leading: MemberAvatar(member: member),
         showDivider: false,
         onTap: () => showNotificationChoiceSheet(context, member),

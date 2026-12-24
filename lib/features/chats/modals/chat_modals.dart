@@ -345,51 +345,39 @@ class _OptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     if (context.onDesk) return AppPickRow(title: title, detail: subtitle, selected: selected, leading: leading, divider: !last, onTap: onTap);
-    return Padding(
-      padding: context.onPhone ? EdgeInsets.zero : const EdgeInsets.only(bottom: Space.sm),
-      child: Pressable(
-        onTap: onTap,
-        borderRadius: Radii.md,
-        semanticLabel: title,
-        builder: (_, _) => Container(
-          padding: context.onPhone ? const EdgeInsets.symmetric(vertical: Space.md) : const EdgeInsets.all(Space.md),
-          decoration: context.onPhone
-              ? BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: c.borderDefault)))
-              : BoxDecoration(
-                  color: selected ? c.bgAccentSubtle : c.bgSurface,
-                  borderRadius: Radii.circular(Radii.md),
-                  border: Border.all(
-                    color: selected ? c.borderFocus : c.borderDefault,
-                    width: selected ? 2 : 1,
-                  ),
-                ),
-          child: Row(
-            children: [
-              if (leading != null) ...[
-                leading!,
-                const SizedBox(width: Space.md),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppText.labelLarge.copyWith(color: c.textPrimary),
-                    ),
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Text(
-                        subtitle,
-                        style: context.meta.copyWith(color: c.textSecondary),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (selected) AppGlyphIcon(AppIcons.check, color: c.textBrand),
+    return Pressable(
+      onTap: onTap,
+      borderRadius: Radii.md,
+      semanticLabel: title,
+      builder: (_, _) => Container(
+        padding: const EdgeInsets.symmetric(vertical: Space.md),
+        decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: c.borderDefault))),
+        child: Row(
+          children: [
+            if (leading != null) ...[
+              leading!,
+              const SizedBox(width: Space.md),
             ],
-          ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppText.labelLarge.copyWith(color: c.textPrimary),
+                  ),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      subtitle,
+                      style: context.meta.copyWith(color: c.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (selected) AppGlyphIcon(AppIcons.check, color: c.textBrand),
+          ],
         ),
       ),
     );

@@ -15,14 +15,12 @@ import '../logic/customer_bot_format.dart';
 Future<int?> showBotWheelSheet(
   BuildContext context, {
   required String title,
-  String? subtitle,
   required List<int> choices,
   required int current,
   required String Function(int) labelOf,
 }) => showAppPickerSheet<int>(
   context,
   title: title,
-  subtitle: context.explain(subtitle),
   initial: current,
   confirmLabel: 'שמירה',
   bodyBuilder: (_, value, set) => SizedBox(
@@ -46,11 +44,9 @@ Future<int?> showBotWheelSheet(
 Future<String?> showBotFieldSheet(
   BuildContext context, {
   required String title,
-  String? subtitle,
   required String label,
   required String initial,
   String? hint,
-  String? helper,
   bool ltr = false,
   bool multiline = false,
   bool currency = false,
@@ -59,11 +55,9 @@ Future<String?> showBotFieldSheet(
   context,
   (_) => _FieldSheet(
     title: title,
-    subtitle: context.explain(subtitle),
     label: label,
     initial: initial,
     hint: hint,
-    helper: helper,
     ltr: ltr,
     multiline: multiline,
     currency: currency,
@@ -74,11 +68,9 @@ Future<String?> showBotFieldSheet(
 class _FieldSheet extends StatefulWidget {
   const _FieldSheet({
     required this.title,
-    required this.subtitle,
     required this.label,
     required this.initial,
     required this.hint,
-    required this.helper,
     required this.ltr,
     required this.multiline,
     required this.currency,
@@ -86,11 +78,9 @@ class _FieldSheet extends StatefulWidget {
   });
 
   final String title;
-  final String? subtitle;
   final String label;
   final String initial;
   final String? hint;
-  final String? helper;
   final bool ltr;
   final bool multiline;
   final bool currency;
@@ -124,13 +114,11 @@ class _FieldSheetState extends State<_FieldSheet> {
 
     return TeamSheetFrame(
       title: widget.title,
-      subtitle: widget.subtitle,
       onClose: () => Navigator.of(context).pop(),
       body: widget.multiline
           ? AppTextArea(
               label: widget.label,
               hint: widget.hint,
-              helper: widget.helper,
               controller: _ctrl,
               maxLength: 1000,
               errorText: _error,
@@ -140,7 +128,6 @@ class _FieldSheetState extends State<_FieldSheet> {
           ? AppTextField.currency(
               label: widget.label,
               hint: widget.hint,
-              helper: widget.helper,
               controller: _ctrl,
               errorText: _error,
               onAmountChanged: changed,
@@ -148,7 +135,6 @@ class _FieldSheetState extends State<_FieldSheet> {
           : AppTextField(
               label: widget.label,
               hint: widget.hint,
-              helper: widget.helper,
               controller: _ctrl,
               ltr: widget.ltr,
               keyboardType: widget.ltr ? TextInputType.url : null,

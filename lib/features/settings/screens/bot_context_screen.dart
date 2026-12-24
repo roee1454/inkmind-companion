@@ -16,6 +16,13 @@ const _lead = 'ספרו לבוט על הסטודיו במילים שלכם. הו
 const _notOrders =
     'הבוט לא משנה לפיו את סגנון הדיבור או את סדר קביעת התור. '
     'שעות, מקדמה וביטולים נקבעים בהגדרות שלהם.';
+/// What is worth writing.
+const _ideas = [
+  'איך מגיעים: קומה, כניסה, חניה',
+  'מה הסטודיו עושה ומה לא: סגנונות, קאבר־אפ, צבע',
+  'מחיר מינימום או מחיר לשעה, אם יש',
+  'גיל מינימלי ומה להביא',
+];
 const _faqTitle = 'צריך תשובה מילה במילה?';
 const _faqNote = 'תשובה קבועה, נשלחת כמו שכתבתם';
 const _readFaqTitle = 'תשובות קבועות';
@@ -129,16 +136,9 @@ class _BotContextFormState extends ConsumerState<BotContextForm> with SubmitMixi
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.md,
           children: [
-            if (!context.onPhone) const _Lead(_lead),
             field,
-            // The words in the empty field already say what is worth writing.
-            if (!context.onPhone) const _Ideas(),
           ],
         ),
-        if (!context.onPhone) ...const [
-          AppBanner(message: 'זה מידע, לא הוראות. $_notOrders', tone: FeedbackTone.neutral),
-          _FaqLink(title: _faqTitle, subtitle: _faqNote),
-        ],
       ],
     );
   }
@@ -186,93 +186,12 @@ class _ReadOnly extends StatelessWidget {
       readOnly: true,
       children: [
         if (text.isEmpty)
-          context.onPhone
-              ? const AppEmptyState(icon: AppIcons.fileText, title: 'הסטודיו עוד לא כתב מידע לבוט', description: '')
-              : const _Lead('הסטודיו עוד לא כתב מידע לבוט. כשבעלים או מנהל יכתבו אותו, הוא יופיע כאן.')
+          const AppEmptyState(icon: AppIcons.fileText, title: 'הסטודיו עוד לא כתב מידע לבוט', description: '')
         else
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: Space.md,
-            children: [
-              if (!context.onPhone) const _Lead('זה מה שהסטודיו כתב לבוט. הוא קורא את זה לפני כל תשובה, ועונה מזה כשלקוח שואל.'),
-              SettingsCard(child: Text(text, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
-            ],
-          ),
-        if (!context.onPhone) const _FaqLink(title: _readFaqTitle, subtitle: _readFaqNote),
+          SettingsCard(child: Text(text, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
       ],
     );
   }
-}
-
-class _Lead extends StatelessWidget {
-  const _Lead(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-    child: Text(text, style: context.under.copyWith(color: context.colors.textSecondary)),
-  );
-}
-
-/// What is worth writing, as plain text under the field: lines to read, so they do not look like rows to press.
-class _Ideas extends StatelessWidget {
-  const _Ideas();
-
-  static const _lines = [
-    'איך מגיעים: קומה, כניסה, חניה',
-    'מה הסטודיו עושה ומה לא: סגנונות, קאבר־אפ, צבע',
-    'מחיר מינימום או מחיר לשעה, אם יש',
-    'גיל מינימלי ומה להביא',
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final style = context.under.copyWith(color: c.textSecondary);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: Space.xs,
-        children: [
-          Text('מה כדאי לכתוב', style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-          for (final line in _lines)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Space.sm,
-              children: [
-                ExcludeSemantics(child: Text('•', style: style)),
-                Expanded(child: Text(line, style: style)),
-              ],
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// The way to the other half of what the bot knows: answers it sends word for word.
-class _FaqLink extends StatelessWidget {
-  const _FaqLink({required this.title, required this.subtitle});
-
-  final String title;
-  final String subtitle;
-
-  @override
-  Widget build(BuildContext context) => SettingsGroup(
-    title: title,
-    margin: EdgeInsets.zero,
-    children: [
-      SettingsNavRow(
-        icon: AppIcons.helpCircle,
-        title: 'שאלות נפוצות',
-        subtitle: subtitle,
-        onTap: () => context.push(SettingsPaths.botFaq),
-      ),
-    ],
-  );
 }
 
 /// On a computer, under the field: what is worth writing, and what this text does not do, beside each other.
@@ -294,7 +213,7 @@ class _DeskHelp extends StatelessWidget {
       spacing: MediaQuery.sizeOf(context).width < Breakpoints.wide ? 20 : 32,
       children: [
         part('מה כדאי לכתוב', [
-          for (final line in _Ideas._lines)
+          for (final line in _ideas)
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 9,

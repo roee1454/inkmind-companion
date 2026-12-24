@@ -160,10 +160,9 @@ class CalApptTile extends ConsumerWidget {
         initials: a.initials,
         colorKey: a.customerId,
         blackened: blacklisted,
-        flags: context.onPhone ? flags : const [],
+        flags: flags,
         onTap: onTap,
       ),
-      if (flags.isNotEmpty && !context.onPhone) Padding(padding: const EdgeInsets.only(top: Space.sm, left: Space.xs, right: Space.xs), child: Wrap(spacing: Space.sm, runSpacing: Space.xs, children: flags)),
     ]);
   }
 }
@@ -178,14 +177,14 @@ class CalBlockTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      EventBlock(title: block.reason, time: block.plainRange, status: EventStatus.closure, subtitle: context.onPhone ? block.staffName : 'חסימת זמן · ${block.staffName ?? ''}', onTap: onTap),
+      EventBlock(title: block.reason, time: block.plainRange, status: EventStatus.closure, subtitle: block.staffName, onTap: onTap),
       if (block.conflicts > 0)
         Padding(
           padding: const EdgeInsets.only(top: Space.sm, left: Space.xs, right: Space.xs),
           child: Row(children: [
             AppGlyphIcon(AppIcons.alertCircle, size: 16, color: c.textWarning),
             const SizedBox(width: Space.xs),
-            Expanded(child: Text(block.conflicts == 1 ? 'תור אחד נמצא בתוך החסימה' : '${block.conflicts} תורים נמצאים בתוך החסימה', style: (context.onPhone ? AppText.meta : AppText.caption).copyWith(color: c.textWarning))),
+            Expanded(child: Text(block.conflicts == 1 ? 'תור אחד נמצא בתוך החסימה' : '${block.conflicts} תורים נמצאים בתוך החסימה', style: AppText.meta.copyWith(color: c.textWarning))),
           ]),
         ),
     ]);
@@ -225,7 +224,7 @@ class CalGapLabel extends StatelessWidget {
         Flexible(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.md),
-            child: Text(context.onPhone ? 'פנוי ${duration(to - from)}' : 'פנוי ${duration(to - from)} · ${ltrRange('${minutesToHhmm(from)}–${minutesToHhmm(to)}')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textTertiary)),
+            child: Text('פנוי ${duration(to - from)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textTertiary)),
           ),
         ),
         Expanded(child: Container(height: 1, color: c.borderDefault)),
@@ -250,15 +249,11 @@ class CalMonthGrid extends StatelessWidget {
     final lead = DateTime(month.year, month.month).weekday % 7;
     final days = DateTime(month.year, month.month + 1, 0).day;
     final rows = ((lead + days) / 7).ceil();
-    return Container(
-      padding: context.onPhone ? EdgeInsets.zero : const EdgeInsets.all(Space.md),
-      decoration: context.onPhone ? null : BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
-      child: Column(children: [
-        Row(children: [for (var i = 0; i < 7; i++) Expanded(child: Center(child: Text(calWeekdayLetters[i], style: context.meta.copyWith(color: c.textTertiary))))]),
-        const SizedBox(height: Space.xs),
-        for (var r = 0; r < rows; r++) Row(children: [for (var i = 0; i < 7; i++) Expanded(child: _cell(context, r * 7 + i - lead + 1, days))]),
-      ]),
-    );
+    return Column(children: [
+      Row(children: [for (var i = 0; i < 7; i++) Expanded(child: Center(child: Text(calWeekdayLetters[i], style: context.meta.copyWith(color: c.textTertiary))))]),
+      const SizedBox(height: Space.xs),
+      for (var r = 0; r < rows; r++) Row(children: [for (var i = 0; i < 7; i++) Expanded(child: _cell(context, r * 7 + i - lead + 1, days))]),
+    ]);
   }
 
   Widget _cell(BuildContext context, int n, int days) {
@@ -279,7 +274,7 @@ class CalMonthGrid extends StatelessWidget {
           height: 52,
           margin: const EdgeInsets.all(1.5),
           decoration: BoxDecoration(
-            color: isSel ? c.actionPrimary : closed && !context.onPhone ? c.bgSubtle : null,
+            color: isSel ? c.actionPrimary : null,
             borderRadius: Radii.circular(Radii.sm),
             border: !isSel && sameDay(d, today) ? Border.all(color: c.borderFocus, width: 2) : null,
           ),
@@ -297,24 +292,6 @@ class CalMonthGrid extends StatelessWidget {
         ),
       ),
     );
-  }
-}
-
-/// Dot legend under the month grid.
-class CalLegend extends StatelessWidget {
-  const CalLegend({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    Widget item(Widget mark, String label) => Row(mainAxisSize: MainAxisSize.min, children: [mark, const SizedBox(width: 6), Text(label, style: context.meta.copyWith(color: c.textSecondary))]);
-    Widget dot(Color color) => Container(width: 8, height: 8, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
-    return Wrap(spacing: Space.lg, runSpacing: Space.xs, children: [
-      item(dot(c.actionSecondary), 'אושר'),
-      item(dot(c.textWarning), 'ממתין לאישור'),
-      item(dot(c.borderStrong), 'הושלם'),
-      item(Container(width: 8, height: 8, decoration: BoxDecoration(color: c.bgSubtle, border: Border.all(color: c.borderStrong), borderRadius: Radii.circular(2))), 'סגור'),
-    ]);
   }
 }
 

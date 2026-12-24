@@ -116,9 +116,7 @@ class ClosuresList extends StatelessWidget {
               AppEmptyState(
                 icon: AppIcons.closures,
                 title: 'לא הוגדרו ימי סגירה',
-                description: canEdit
-                    ? 'הוסיפו חגים וימים שהסטודיו סגור, כדי שלא ייקבעו בהם תורים.'
-                    : 'כשהבעלים או המנהלים יוסיפו ימי סגירה, הם יופיעו כאן.',
+                description: '',
                 actionLabel: canEdit ? 'הוספת יום סגירה' : null,
                 onAction: onAdd,
               ),
@@ -288,21 +286,10 @@ class ClosureRow extends StatelessWidget {
     return AppListRow(
       title: reason.isEmpty ? 'סגור' : reason,
       // What kind of closure it is goes in words under the name, once, instead of a pill on every row.
-      subtitle: context.onPhone
-          ? [_dayAndYear(next), if (closure.isRecurring) 'כל שנה'].join(' · ')
-          : closure.isRecurring
-          ? '${closureDateLabel(next)} · חוזר מדי שנה'
-          : closureDateLabel(next),
+      subtitle: [_dayAndYear(next), if (closure.isRecurring) 'כל שנה'].join(' · '),
       showDivider: showDivider,
       onTap: onTap,
-      leading: context.onPhone
-          ? _DateMark(next)
-          : Container(
-              width: Sizes.controlSm,
-              height: Sizes.controlSm,
-              decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-              child: AppGlyphIcon(AppIcons.closures, size: 20, color: c.iconSecondary),
-            ),
+      leading: _DateMark(next),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -332,18 +319,10 @@ class HolidayClosureRow extends StatelessWidget {
     final c = context.colors;
     return AppListRow(
       title: holiday.name,
-      subtitle:
-          '${context.onPhone ? _dayAndYear(holiday.next) : closureDateLabel(holiday.next)}${holiday.days > 1 ? ' · ${holiday.days} ימים' : ''}',
+      subtitle: '${_dayAndYear(holiday.next)}${holiday.days > 1 ? ' · ${holiday.days} ימים' : ''}',
       showDivider: showDivider,
       onTap: onTap,
-      leading: context.onPhone
-          ? _DateMark(holiday.next)
-          : Container(
-              width: Sizes.controlSm,
-              height: Sizes.controlSm,
-              decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-              child: AppGlyphIcon(AppIcons.closures, size: 20, color: c.iconSecondary),
-            ),
+      leading: _DateMark(holiday.next),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

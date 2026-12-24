@@ -46,7 +46,6 @@ class ServiceRow extends StatelessWidget {
           expanded: open,
           child: AppListRow(
             title: serviceName(p.provider),
-            subtitle: context.explain(serviceWhat(p.provider)),
             leading: BrandTile(
               asset: providerAsset(p.provider),
               label: providerName(p.provider),
@@ -72,11 +71,7 @@ class ServiceRow extends StatelessWidget {
           child: open
               ? Container(
                   width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: context.onPhone ? null : c.bgCanvas,
-                    border: context.onPhone ? null : Border(top: BorderSide(color: c.borderDefault)),
-                  ),
-                  padding: EdgeInsets.fromLTRB(context.groupInset, Space.sm, context.groupInset, Space.lg),
+                  padding: const EdgeInsets.only(top: Space.sm, bottom: Space.lg),
                   child: ServiceDetails(provider: p, month: month, onSetBudget: onSetBudget),
                 )
               : const SizedBox(width: double.infinity),
@@ -109,7 +104,7 @@ class _Figure extends StatelessWidget {
         else if (p.hasFigures)
           AmountDisplay(p.amount, size: AmountSize.small, symbol: currencySymbol(currency)),
         // "חינם" needs no second word for it on a phone.
-        if (caption != null && !(context.onPhone && isFree(p))) Text(caption.$1, style: (context.onPhone ? AppText.meta : AppText.caption).copyWith(color: toneColor(context, caption.$2))),
+        if (caption != null && !isFree(p)) Text(caption.$1, style: AppText.meta.copyWith(color: toneColor(context, caption.$2))),
       ],
     );
   }

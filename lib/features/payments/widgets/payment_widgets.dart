@@ -53,7 +53,7 @@ class SummaryTile extends StatelessWidget {
       label: '$label ${money(amount)}',
       child: Container(
         width: double.infinity,
-        padding: context.onPhone ? const EdgeInsets.symmetric(vertical: Space.sm) : const EdgeInsets.all(Space.md),
+        padding: const EdgeInsets.symmetric(vertical: Space.sm),
         decoration: groupFrame(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +62,6 @@ class SummaryTile extends StatelessWidget {
             const SizedBox(height: Space.xs),
             AmountDisplay(amount),
             // The tab counts the same on a phone.
-            if (!context.onPhone) ...[const SizedBox(height: Space.xxs), Text(caption, style: context.meta.copyWith(color: c.textSecondary))],
           ],
         ),
       ),

@@ -120,7 +120,7 @@ class _Body extends StatelessWidget {
           const SizedBox(height: Space.md),
           AppBanner(message: tooFewNotice(report), tone: FeedbackTone.info),
         ],
-        const _QuestionsTitle(),
+        const SizedBox(height: Space.lg),
         _Questions(
           report: report,
           builder: (q, answer, last) => AnswerRow(
@@ -132,22 +132,9 @@ class _Body extends StatelessWidget {
             showDivider: !last,
           ),
         ),
-        const _Foot(),
       ],
     ],
   );
-}
-
-class _QuestionsTitle extends StatelessWidget {
-  const _QuestionsTitle();
-
-  @override
-  Widget build(BuildContext context) => context.onPhone
-      ? const SizedBox(height: Space.lg)
-      : Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.xl, Space.xs, Space.sm),
-          child: Text(questionsTitle, style: AppText.labelMedium.copyWith(color: context.colors.textSecondary)),
-        );
 }
 
 /// The five questions in one panel, a hairline between them.
@@ -168,22 +155,6 @@ class _Questions extends StatelessWidget {
   );
 }
 
-/// What counts as an inquiry, in one quiet line.
-class _Foot extends StatelessWidget {
-  const _Foot();
-
-  @override
-  Widget build(BuildContext context) => context.onPhone
-      ? const SizedBox.shrink()
-      : Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.md, Space.xs, 0),
-          child: Text(
-            whatIsAnInquiry,
-            style: context.meta.copyWith(color: context.colors.textTertiary),
-          ),
-        );
-}
-
 /// A period with no new customers: what will show here, and the links that make the sources known from the start.
 class _NoInquiries extends ConsumerWidget {
   const _NoInquiries({required this.onOpenLinks});
@@ -192,8 +163,6 @@ class _NoInquiries extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
-    final longest = ref.watch(analyticsPeriodProvider) == AnalyticsPeriod.values.last;
     return Padding(
       padding: const EdgeInsets.only(top: Space.md),
       child: SettingsCard(
@@ -201,11 +170,6 @@ class _NoInquiries extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: Space.md,
           children: [
-            if (!context.onPhone)
-              Text(
-                noInquiriesText(longest: longest),
-                style: AppText.bodyMedium.copyWith(color: c.textSecondary),
-              ),
             AppButton(label: 'קישורים למעקב', icon: AppIcons.link, onPressed: onOpenLinks),
           ],
         ),

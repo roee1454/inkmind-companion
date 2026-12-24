@@ -125,13 +125,6 @@ class ProjectPanel extends ConsumerWidget {
                             children: [
                               Text(value.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
                               // The customer stands right under the header, and the artist in the summary.
-                              if (!context.onPhone)
-                                Text(
-                                  _subtitle(value, row),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: context.meta.copyWith(color: c.textSecondary),
-                                ),
                             ],
                           ),
                   ),
@@ -169,10 +162,6 @@ class ProjectPanel extends ConsumerWidget {
     );
   }
 
-  static String _subtitle(ProjectDetail d, ProjectRow? row) {
-    final who = customerLabel(d.customerName, d.customerPhone);
-    return row?.staffName == null ? who : '$who · ${row!.staffName}';
-  }
 }
 
 /// One of the panel's main actions, in the bar at the bottom of a phone.
@@ -227,7 +216,7 @@ class _PanelBody extends ConsumerWidget {
       // On a big screen the stages and the appointments stand beside the summary and the money.
       child: AdaptiveColumns(
         primary: [
-          if (context.onPhone) const SizedBox(height: Space.sm),
+          const SizedBox(height: Space.sm),
           for (final n in projectNotices(context, d, onAction: onAction)) ...[n, gap],
           _CustomerTile(detail: d),
           section,
@@ -235,7 +224,6 @@ class _PanelBody extends ConsumerWidget {
           const SizedBox(height: Space.sm),
           InfoCard(
             rows: [
-              if (!context.onPhone) KeyValueRow(label: 'שלב', valueWidget: StatusBadge(label: stageLabel(d.stage), tone: stageTone(d.stage))),
               KeyValueRow(label: 'מקעקע/ת', value: row?.staffName ?? 'לא שויך'),
               KeyValueRow(label: 'טווח מחיר', value: quote ?? 'טרם נשלחה הצעה'),
               KeyValueRow(label: 'סשנים', value: estimate == null ? (done > 0 ? '$done הושלמו' : 'לא הוערך') : '$done מתוך ~$estimate'),
@@ -245,9 +233,9 @@ class _PanelBody extends ConsumerWidget {
             ],
           ),
           // The pictures come right after the summary: what the piece looks like is what the artist opens it for.
-          if (d.inspiration.isNotEmpty || (!d.closed && !context.onPhone)) ...[
+          if (d.inspiration.isNotEmpty) ...[
             section,
-            SectionHeader(title: d.inspiration.isEmpty ? 'תמונות השראה' : 'תמונות השראה (${d.inspiration.length})'),
+            SectionHeader(title: 'תמונות השראה (${d.inspiration.length})'),
             const SizedBox(height: Space.sm),
             ProjectInspiration(detail: d),
           ],
@@ -272,14 +260,12 @@ class _PanelBody extends ConsumerWidget {
                 for (var i = 0; i < projectFunnel.length; i++)
                   TimelineStepData(
                     label: stageLabel(projectFunnel[i]),
-                    // On a phone the marks say what is done and what is ahead; only the stage it stands in has a date.
-                    date: context.onPhone && i != currentIndex
+                    // The marks say what is done and what is ahead; only the stage it stands in has a date.
+                    date: i != currentIndex
                         ? ''
-                        : i < currentIndex
-                        ? 'בוצע'
-                        : i == currentIndex
-                        ? (d.stageChangedAt == null ? 'כרגע' : 'עודכן ב־${shortDate(d.stageChangedAt!)}')
-                        : 'בהמשך',
+                        : d.stageChangedAt == null
+                        ? 'כרגע'
+                        : 'עודכן ב־${shortDate(d.stageChangedAt!)}',
                     state: i < currentIndex
                         ? TimelineState.done
                         : i == currentIndex
@@ -346,26 +332,21 @@ class _CustomerTile extends StatelessWidget {
       borderRadius: Radii.lg,
       wash: true,
       semanticLabel: 'כרטיס לקוח: $name',
-      builder: (_, pressed) => Container(
-        padding: context.onPhone ? EdgeInsets.zero : const EdgeInsets.all(Space.lg),
-        decoration: context.onPhone ? null : BoxDecoration(color: pressed ? c.bgSubtle : c.bgSurface, borderRadius: Radii.circular(Radii.lg), border: Border.all(color: c.borderDefault)),
-        child: Row(
-          children: [
-            CustomerAvatar(customerId: detail.customerId, initials: rowInitials(detail.customerName)),
-            const SizedBox(width: Space.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(name, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                  Text(phoneDisplay(detail.customerPhone), textDirection: TextDirection.ltr, style: context.under.copyWith(color: c.textSecondary)),
-                ],
-              ),
+      builder: (_, _) => Row(
+        children: [
+          CustomerAvatar(customerId: detail.customerId, initials: rowInitials(detail.customerName)),
+          const SizedBox(width: Space.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
+                Text(phoneDisplay(detail.customerPhone), textDirection: TextDirection.ltr, style: context.under.copyWith(color: c.textSecondary)),
+              ],
             ),
-            if (!context.onPhone) Text('כרטיס לקוח', style: AppText.labelSmall.copyWith(color: c.textLink)),
-            AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
-          ],
-        ),
+          ),
+          AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
+        ],
       ),
     );
   }
@@ -400,7 +381,6 @@ class _FinanceBlock extends ConsumerWidget {
         if (!f.hasMoney) {
           return const InfoCard(rows: [KeyValueRow(label: 'חויב', value: 'עוד לא'), KeyValueRow(label: 'שולם', value: 'עוד לא')]);
         }
-        final hasDeposit = f.payments.any((p) => p.kind == 'deposit');
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -413,17 +393,13 @@ class _FinanceBlock extends ConsumerWidget {
                   KeyValueRow(label: 'יתרה לתשלום', valueWidget: StatusBadge(label: '₪${formatAmount(f.due)}', tone: StatusTone.danger, dot: false))
                 else if (f.credit > 0)
                   KeyValueRow(label: 'זכות', valueWidget: StatusBadge(label: '₪${formatAmount(f.credit)}', tone: StatusTone.success, dot: false))
-                else if (!context.onPhone || f.billed > 0)
+                else if (f.billed > 0)
                   const KeyValueRow(label: 'יתרה', valueWidget: StatusBadge(label: 'מאוזן', dot: false)),
               ],
             ),
             if (f.payments.isNotEmpty) ...[
               const SizedBox(height: Space.md),
               InfoCard(rows: [for (final p in f.payments) _PaymentRow(payment: p)]),
-            ],
-            if (hasDeposit && !context.onPhone) ...[
-              const SizedBox(height: Space.sm),
-              Text(depositApplicationLabel(f.depositApplication), style: context.meta.copyWith(color: c.textSecondary)),
             ],
           ],
         );

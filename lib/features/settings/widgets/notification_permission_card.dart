@@ -107,36 +107,17 @@ class _NotificationPermissionCardState extends ConsumerState<NotificationPermiss
   Widget build(BuildContext context) {
     final status = widget.status;
     if (context.onCard) return _line(status);
-    final (String title, String text) = switch (status) {
-      NotificationPermission.granted => (
-        'התראות',
-        'הודעות חדשות מלקוחות, תורים שנקבעו, שונו או בוטלו ועדכונים על הסטודיו.',
-      ),
-      NotificationPermission.undecided => ('התראות', 'כדי לראות הודעות ותורים חדשים ברגע שהם מגיעים.'),
-      NotificationPermission.blocked => (
-        'התראות',
-        kIsWeb
-            ? 'הדפדפן חוסם התראות מהאתר הזה. אפשר להפעיל אותן בהגדרות האתר (סמל המנעול ליד הכתובת), ובאייפון בהגדרות הטלפון, תחת התראות.'
-            : 'ההתראות כבויות לאפליקציה בהגדרות המכשיר. אפשר להפעיל אותן שם.',
-      ),
-      NotificationPermission.installFirst => (
-        'התראות',
-        'באייפון צריך קודם להתקין את האפליקציה: ב-Safari לחצו על השיתוף, בחרו ״הוספה למסך הבית״ ופתחו אותה משם. נדרש iOS 16.4 ומעלה.',
-      ),
-      NotificationPermission.unsupported => ('התראות', 'הדפדפן או המכשיר לא מאפשרים להציג התראות מהאפליקציה.'),
-    };
     return PermissionRow(
       icon: AppIcons.bell,
-      title: title,
-      text: text,
-      phoneText: switch (status) {
+      title: 'התראות',
+      text: switch (status) {
         NotificationPermission.blocked =>
           kIsWeb ? 'מפעילים בהגדרות האתר, ובאייפון בהגדרות הטלפון תחת ״התראות״.' : null,
         NotificationPermission.installFirst => 'ב־Safari: שיתוף, ״הוספה למסך הבית״, ופתיחה משם.',
         _ => null,
       },
       state: notificationStatusBadge(status) ??
-          (context.onPhone && status == NotificationPermission.unsupported ? (label: 'לא נתמך', tone: StatusTone.neutral) : null),
+          (status == NotificationPermission.unsupported ? (label: 'לא נתמך', tone: StatusTone.neutral) : null),
       children: [
         if (status == NotificationPermission.undecided)
           AppButton(label: 'הפעלת התראות', icon: AppIcons.bell, expand: true, loading: _busy, onPressed: _enable),

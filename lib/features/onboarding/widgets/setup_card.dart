@@ -33,7 +33,7 @@ class SetupCard extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text('הכנת הסטודיו', style: AppText.titleSmall.copyWith(color: context.onPhone ? c.textBrand : c.textPrimary)),
+                  child: Text('הכנת הסטודיו', style: AppText.titleSmall.copyWith(color: c.textBrand)),
                 ),
                 if (setup.botReady)
                   AppButton(
@@ -122,7 +122,6 @@ class _SetupStageListState extends ConsumerState<SetupStageList> {
     final setup = ref.watch(visibleSetupProvider);
     final current = setup?.stage;
     if (setup == null || current == null) return const SizedBox.shrink();
-    final c = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -145,15 +144,6 @@ class _SetupStageListState extends ConsumerState<SetupStageList> {
           ),
         if (setup.skipped.isNotEmpty)
           SettingsGroup(title: 'דילגת עליהם', children: [for (final s in setup.skipped) _StepRow(s)]),
-        if (!context.onPhone)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-            child: Text(
-              'כל ההגדרות מופיעות כשמכבים את "רק מה שחסר".',
-              textAlign: TextAlign.center,
-              style: context.under.copyWith(color: c.textTertiary),
-            ),
-          ),
       ],
     );
   }
@@ -187,9 +177,7 @@ class _StageHeader extends StatelessWidget {
       title: setupStageNames[stage]!,
       subtitle: done
           ? 'הושלם'
-          : context.onPhone
-          ? (open == 1 ? 'חסר אחד' : 'חסרים $open')
-          : '${open == 1 ? 'חסר אחד' : 'חסרים $open'} · ${setupStageWhy[stage]}',
+          : (open == 1 ? 'חסר אחד' : 'חסרים $open'),
       subtitleMaxLines: 2,
       showDivider: false,
       onTap: onTap,

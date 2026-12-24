@@ -25,7 +25,6 @@ class KeepAwakeCard extends ConsumerWidget {
     return PermissionRow(
       icon: AppIcons.sun,
       title: 'השארת המסך דלוק',
-      text: 'המסך לא ייכבה כל עוד האפליקציה פתוחה, למשל כשהטלפון או הטאבלט עומדים בסטודיו. מוריד סוללה מהר יותר.',
       trailing: AppSwitch(value: on, semanticLabel: 'השארת המסך דלוק', onChanged: ref.read(keepAwakeProvider.notifier).set),
     );
   }

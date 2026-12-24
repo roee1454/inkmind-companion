@@ -50,11 +50,6 @@ class _BotMessagesScreenState extends ConsumerState<BotMessagesScreen> {
                 onChanged: (i) => setState(() => _templates = i == 1),
               ),
             ),
-            BotIntro(
-              _templates
-                  ? 'אחרי 24 שעות שהלקוח לא כתב, וואטסאפ מאפשר לשלוח לו רק תבנית שמטא אישרה. לכל תבנית אפשר לכתוב נוסח משלכם: הוא נשלח לאישור של מטא ונכנס לשימוש רק אחרי שאושר.'
-                  : _fixedIntro,
-            ),
             for (final step in BotStep.values)
               if (_templates ? step.templatesIn(catalog).isNotEmpty : step.texts.isNotEmpty)
                 SettingsGroup(
@@ -68,7 +63,6 @@ class _BotMessagesScreenState extends ConsumerState<BotMessagesScreen> {
               SettingsGroup(
                 key: const ValueKey('staff'),
                 title: _staffTitle,
-                footer: _staffNote,
                 children: [for (final t in staffOnly) staffTemplateRow(context, t, data)],
               ),
           ],
@@ -249,16 +243,12 @@ class _DeskRowsSkeleton extends StatelessWidget {
   );
 }
 
-/// A fixed text: its name, the start of its wording, and the editor on tap.
-Widget textRow(BuildContext context, WidgetRef ref, BotTextKey t, BotPageData data, bool canEdit) {
-  final saved = data.bot.texts[t.key] ?? '';
-  return SettingsNavRow(
-    icon: AppIcons.chat,
-    title: t.label,
-    subtitle: data.sample.fill(saved),
-    onTap: () => openBotText(context, ref, t, data, canEdit),
-  );
-}
+/// A fixed text: its name, and the editor on tap.
+Widget textRow(BuildContext context, WidgetRef ref, BotTextKey t, BotPageData data, bool canEdit) => SettingsNavRow(
+  icon: AppIcons.chat,
+  title: t.label,
+  onTap: () => openBotText(context, ref, t, data, canEdit),
+);
 
 /// Opens a fixed text to edit (or to read) and saves what comes back. On a computer the dialog saves it itself, and stays
 /// open with the text when the save is refused.
@@ -278,10 +268,6 @@ Future<void> openBotText(BuildContext context, WidgetRef ref, BotTextKey t, BotP
 Widget templateRow(BuildContext context, BotTemplate t, BotPageData data) => SettingsNavRow(
   icon: AppIcons.mail,
   title: t.label,
-  subtitle: switch (data.sentText(t)) {
-    final text? => wordingLine(text),
-    null => t.when,
-  },
   status: templateBadge(t, data),
   onTap: () => context.push(SettingsPaths.botTemplate(t.name)),
 );
@@ -290,10 +276,6 @@ Widget templateRow(BuildContext context, BotTemplate t, BotPageData data) => Set
 Widget staffTemplateRow(BuildContext context, WordingTemplate t, BotPageData data) => SettingsNavRow(
   icon: AppIcons.mail,
   title: t.label,
-  subtitle: switch (_staffText(t, data)) {
-    final text? => wordingLine(text),
-    null => t.when,
-  },
   status: _staffBadge(t),
   onTap: () => context.push(SettingsPaths.botTemplate(t.key)),
 );

@@ -89,8 +89,8 @@ class WaitlistDaySection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: context.onPhone ? const EdgeInsets.only(top: Space.lg, bottom: Space.xs) : const EdgeInsets.fromLTRB(Space.xs, Space.md, Space.xs, Space.sm),
-          child: SizedBox(height: context.onPhone ? 28 : 20, child: _heading(context)),
+          padding: const EdgeInsets.only(top: Space.lg, bottom: Space.xs),
+          child: SizedBox(height: 28, child: _heading(context)),
         ),
         Container(
           decoration: settingsPanel(context),

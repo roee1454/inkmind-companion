@@ -320,7 +320,6 @@ class _BotTemplateScreenState extends ConsumerState<BotTemplateScreen> {
     return ListView(
       padding: const EdgeInsets.only(bottom: Space.xxl),
       children: [
-        BotIntro(t.when),
         Padding(
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
           child: _languages(),
@@ -427,13 +426,11 @@ class _BotTemplateScreenState extends ConsumerState<BotTemplateScreen> {
         if (lang.others.isNotEmpty || (used != null && lang.originalBody != null))
           SettingsGroup(
             title: 'נוסחים נוספים',
-            footer: admin ? 'לחיצה על נוסח מאושר מאפשרת לחזור אליו בלי אישור נוסף.' : null,
             children: [
               if (used != null && lang.originalBody != null)
                 SettingsNavRow(
                   icon: AppIcons.mail,
                   title: 'הנוסח המקורי',
-                  subtitle: wordingLine(fill(lang.originalBody!)),
                   status: lang.originalApproved ? null : const StatusBadge(label: 'לא מאושר', tone: StatusTone.warning, dot: false),
                   onTap: () => open('הנוסח המקורי', lang.originalBody!, null),
                 ),
@@ -441,7 +438,6 @@ class _BotTemplateScreenState extends ConsumerState<BotTemplateScreen> {
                 SettingsNavRow(
                   icon: AppIcons.mail,
                   title: wordingTitle(w),
-                  subtitle: wordingLine(fill(w.body)),
                   status: _stateBadge(w.state),
                   onTap: () => open(wordingTitle(w), w.body, w),
                 ),

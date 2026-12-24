@@ -412,49 +412,25 @@ class LeadTile extends StatelessWidget {
 
 /// A note with an optional action: "waiting for the customer", "this customer has an appointment in another project".
 class ActionPanel extends StatelessWidget {
-  const ActionPanel({super.key, required this.title, required this.description, this.actionLabel, this.onAction});
+  const ActionPanel({super.key, required this.title, this.actionLabel, this.onAction});
   final String title;
-  final String? description;
   final String? actionLabel;
   final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    // One line on a phone: what it is, and what to do about it beside it.
-    if (context.onPhone && description == null) {
-      return Container(
-        padding: EdgeInsetsDirectional.fromSTEB(Space.lg, Space.sm, actionLabel == null ? Space.lg : Space.sm, Space.sm),
-        constraints: const BoxConstraints(minHeight: 52),
-        decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.lg)),
-        child: Row(
-          children: [
-            Expanded(child: Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary))),
-            if (actionLabel != null) ...[
-              const SizedBox(width: Space.sm),
-              AppButton(label: actionLabel!, size: AppButtonSize.small, onPressed: onAction),
-            ],
-          ],
-        ),
-      );
-    }
+    // One line: what it is, and what to do about it beside it.
     return Container(
-      padding: const EdgeInsets.all(Space.lg),
+      padding: EdgeInsetsDirectional.fromSTEB(Space.lg, Space.sm, actionLabel == null ? Space.lg : Space.sm, Space.sm),
+      constraints: const BoxConstraints(minHeight: 52),
       decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.lg)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
-          Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-          if (description case final description?) ...[
-            const SizedBox(height: Space.xs),
-            Text(description, style: context.under.copyWith(color: c.textSecondary)),
-          ],
+          Expanded(child: Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary))),
           if (actionLabel != null) ...[
-            const SizedBox(height: Space.md),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppButton(label: actionLabel!, size: AppButtonSize.small, onPressed: onAction),
-            ),
+            const SizedBox(width: Space.sm),
+            AppButton(label: actionLabel!, size: AppButtonSize.small, onPressed: onAction),
           ],
         ],
       ),
@@ -497,15 +473,7 @@ class ApptTile extends StatelessWidget {
           children: [
             Row(
               children: [
-                if (context.onPhone)
-                  AppGlyphIcon(AppIcons.calendar, size: 26, color: waiting ? c.textWarning : c.textBrand)
-                else
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(color: waiting ? c.bgWarningSubtle : c.bgSubtle, shape: BoxShape.circle),
-                    child: AppGlyphIcon(AppIcons.calendar, size: 20, color: waiting ? c.textWarning : c.iconSecondary),
-                  ),
+                AppGlyphIcon(AppIcons.calendar, size: 26, color: waiting ? c.textWarning : c.textBrand),
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Column(

@@ -40,14 +40,10 @@ class BotStepScreen extends ConsumerWidget {
         children: [
           BotStepHeader(step: step),
           if (!canEdit) const Padding(padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0), child: ReadOnlyNotice()),
-          BotIntro(step.intro),
           ...s.groupsOf(step),
           if (hasMessages)
             SettingsGroup(
               title: 'ההודעות בשלב הזה',
-              footer: step.templatesIn(data.catalog ?? const []).isEmpty
-                  ? 'לחיצה על הודעה פותחת אותה לעריכה.'
-                  : 'לחיצה על הודעה קבועה פותחת אותה לעריכה. לתבנית וואטסאפ אפשר לכתוב נוסח חדש, והוא נכנס לשימוש אחרי שמטא מאשרת אותו.',
               children: [
                 for (final t in step.texts) textRow(context, ref, t, data, canEdit),
                 for (final t in step.templatesIn(data.catalog ?? const [])) templateRow(context, t, data),
@@ -68,12 +64,10 @@ class BotStepScreen extends ConsumerWidget {
           ),
           if (next != null)
             SettingsGroup(
-              title: context.onPhone ? null : 'השלב הבא',
               children: [
                 SettingsNavRow(
                   icon: next.icon,
-                  title: context.onPhone ? 'השלב הבא: ${next.title}' : next.title,
-                  subtitle: 'שלב ${next.number} מתוך ${BotStep.values.length}',
+                  title: 'השלב הבא: ${next.title}',
                   onTap: () => context.pushReplacement(SettingsPaths.botStep(next.number)),
                 ),
               ],
