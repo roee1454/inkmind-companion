@@ -17,13 +17,12 @@ enum NotificationPermission {
   /// The app has to be added to the home screen first (iOS 16.4 or later).
   installFirst,
 
-  /// This device or browser cannot show notifications.
+  /// This device or browser cannot show notifications, or none can reach this copy of the app (an iPhone app built
+  /// without a Firebase project, or signed by a free Apple account).
   unsupported,
 }
 
 /// Asking for, and checking, the permission to show notifications. A seam so tests need no device.
-///
-/// The app only asks; showing a notification needs the server to push one, which it does not do yet.
 abstract interface class NotificationPermissionService {
   /// The current state. Never opens a dialog.
   Future<NotificationPermission> status();
