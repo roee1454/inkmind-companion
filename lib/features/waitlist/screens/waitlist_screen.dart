@@ -61,29 +61,23 @@ class _WaitlistScreenState extends ConsumerState<WaitlistScreen> {
     final pane = _ListPane(search: _search, onClearSearch: _clearSearch, onOpen: _open, selectedId: shown?.id);
     return Scaffold(
       backgroundColor: context.ground,
-      body: wide
-          ? SafeArea(
-              bottom: false,
-              child: MasterDetail(
-                list: pane,
-                emptyIcon: AppIcons.clock,
-                emptyText: 'כאן ייפתח מי שתבחרו מהרשימה',
-                detail: shown == null
-                    ? null
-                    : SingleChildScrollView(
-                        key: ValueKey(shown.id),
-                        padding: const EdgeInsets.all(Space.xl),
-                        child: Align(
-                          alignment: AlignmentDirectional.topStart,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 720),
-                            child: WaitlistEntryView(entry: shown, page: context, inPane: true),
-                          ),
-                        ),
-                      ),
-              ),
-            )
-          : pane,
+      body: wide ? SafeArea(bottom: false, child: _desk(context, pane, shown)) : pane,
+    );
+  }
+
+  Widget _desk(BuildContext context, Widget pane, WaitlistEntry? shown) {
+    final list = ref.watch(waitlistProvider);
+    // Nobody waits: one card, because there is nobody to open beside it.
+    if (list.value?.isEmpty ?? false) return Padding(padding: DeskSizes.page(context), child: AppCard.pane(child: pane));
+    return MasterDetail(
+      list: pane,
+      emptyIcon: AppIcons.clock,
+      emptyText: 'כאן ייפתח מי שתבחרו מהרשימה',
+      detail: shown != null
+          ? WaitlistEntryView(key: ValueKey(shown.id), entry: shown, page: context, inPane: true)
+          : !list.hasValue && !list.hasError
+          ? const WaitlistEntrySkeleton()
+          : null,
     );
   }
 }
@@ -107,12 +101,6 @@ class _ListPane extends ConsumerWidget {
     if (picked != null) ref.read(waitlistArtistProvider.notifier).set(picked == everyone ? null : picked);
   }
 
-  /// The computer shows no chips: the artist is one dropdown above the list.
-  Widget _artistFilter(WidgetRef ref, String? artist, List<(String, String)> artists) => Padding(
-    padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
-    child: AppDropdown<String>(value: artist, noneLabel: 'כל המקעקעים', options: artists, onChanged: ref.read(waitlistArtistProvider.notifier).set),
-  );
-
   /// On a computer the list is cut into pages that fit the window. A day may go on in the next page, under its heading.
   Widget _pages(
     List<WaitlistDayGroup> days,
@@ -120,7 +108,6 @@ class _ListPane extends ConsumerWidget {
     List<AppMenuEntry> Function(WaitlistEntry) menuOf, {
     required PagedListPosition position,
     required Object resetKey,
-    required Widget? header,
   }) {
     // Every row of the list by its day and its place in the day.
     final rows = [
@@ -129,12 +116,11 @@ class _ListPane extends ConsumerWidget {
     ];
     return PagedList.table(
       count: rows.length,
-      header: header,
-      padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.sm),
+      padding: const EdgeInsets.only(bottom: Space.sm),
       position: position,
       resetKey: resetKey,
       // A row that opens a day or a page brings the heading; any other has a hairline above it.
-      extentOf: (i, first) => WaitlistDaySection.rowExtent + (first || rows[i].$2 == 0 ? WaitlistDaySection.headingExtent : 1),
+      extentOf: (i, first) => WaitlistDaySection.rowExtent + (first || rows[i].$2 == 0 ? WaitlistDaySection.headingExtent : WaitlistDaySection.lineExtent),
       pageBuilder: (context, start, end) {
         final sections = <Widget>[];
         for (var i = start; i < end;) {
@@ -198,7 +184,9 @@ class _ListPane extends ConsumerWidget {
         ),
       );
     } else if (all == null || visible == null) {
-      body = ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < 5; i++) const ListRowSkeleton()]);
+      body = wide
+          ? const WaitlistListSkeleton()
+          : ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < 5; i++) const ListRowSkeleton()]);
     } else if (visible.isEmpty) {
       final AppEmptyState message;
       if (all.isEmpty) {
@@ -245,7 +233,6 @@ class _ListPane extends ConsumerWidget {
           menuOf,
           position: ref.read(listOffsetProvider(Paths.waitlist)).page,
           resetKey: (query, filter, artist),
-          header: byArtist ? _artistFilter(ref, artist, artists) : null,
         );
       } else {
         body = AppRefresh(
@@ -262,6 +249,9 @@ class _ListPane extends ConsumerWidget {
       }
     }
 
+    if (wide && (all?.isEmpty ?? false)) {
+      return Column(children: [AppTopBar(tabs: const [AppTabData('רשימת המתנה')], index: 0, onChanged: (_) {}), Expanded(child: UnderTopBar(child: body))]);
+    }
     return Column(
       children: [
         AppTopBar(
@@ -284,6 +274,10 @@ class _ListPane extends ConsumerWidget {
                 badge: artist != null,
               ),
           ],
+          // The computer shows no chips: the artist is one dropdown, there also when nobody fits it.
+          below: wide && byArtist
+              ? AppDropdown<String>(value: artist, noneLabel: 'כל המקעקעים', options: artists, onChanged: ref.read(waitlistArtistProvider.notifier).set)
+              : null,
         ),
         Expanded(child: UnderTopBar(child: body)),
       ],

@@ -40,6 +40,7 @@ class AppListRow extends StatelessWidget {
     this.titleTrailing,
     this.meta,
     this.subtitleLead,
+    this.deskHeight = 60,
   });
 
   final String title;
@@ -75,7 +76,10 @@ class AppListRow extends StatelessWidget {
   /// thumb's target) and 60 px on a computer, where a list shows more at once.
   final bool dense;
 
-  double _height(BuildContext context) => dense ? 48 : (AppMotion.isWide(context) ? 60 : 72);
+  /// The row's height on a computer, for a list under headings that would otherwise not show its groups at once.
+  final double deskHeight;
+
+  double _height(BuildContext context) => dense ? 48 : (AppMotion.isWide(context) ? deskHeight : 72);
 
   @override
   Widget build(BuildContext context) {

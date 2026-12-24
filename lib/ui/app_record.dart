@@ -108,7 +108,7 @@ class RecordColumns extends StatelessWidget {
 /// row, and a line of links to who it belongs to. In a narrow page the actions take a row of their own, under the links; a
 /// person's picture and name share the first row there, and the rest has the whole width.
 class RecordHeader extends StatelessWidget {
-  const RecordHeader({super.key, required this.title, this.subtitle, this.leading, this.badges = const [], this.details = const [], this.actions = const [], this.titleLines = 1});
+  const RecordHeader({super.key, required this.title, this.subtitle, this.leading, this.badges = const [], this.details = const [], this.actions = const [], this.titleLines = 1, this.badgesWrap = false});
 
   /// A person's picture.
   final Widget? leading;
@@ -121,17 +121,23 @@ class RecordHeader extends StatelessWidget {
   final String? subtitle;
   final List<Widget> badges;
 
+  /// A single badge too goes under a name that needs the whole line, instead of taking room from it.
+  final bool badgesWrap;
+
   /// Links and small facts under the title.
   final List<Widget> details;
   final List<Widget> actions;
 
   static const int _longTitle = 28;
 
+  /// Narrower than this, the actions stand on a row of their own.
+  static const double stacksUnder = RecordColumns.narrowUnder - 2 * Space.xl;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final c = context.colors;
-      final narrow = box.maxWidth < RecordColumns.narrowUnder - 2 * Space.xl;
+      final narrow = box.maxWidth < stacksUnder;
       final heading = Semantics(
         header: true,
         child: Text(
@@ -142,7 +148,7 @@ class RecordHeader extends StatelessWidget {
         ),
       );
       // One badge always stays beside the name. Several can be wider than what the actions leave, and then go under it.
-      final name = badges.length > 1
+      final name = badges.length > 1 || (badgesWrap && badges.isNotEmpty)
           ? Wrap(spacing: 10, runSpacing: Space.xs, crossAxisAlignment: WrapCrossAlignment.center, children: [heading, ...badges])
           : Row(
               children: [
