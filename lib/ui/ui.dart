@@ -43,6 +43,7 @@ export 'app_text_field.dart';
 export 'app_month_grid.dart';
 export 'app_time_grid.dart';
 export 'app_usage.dart';
+export 'app_week_board.dart';
 export 'app_wheel.dart';
 export 'side_navigation.dart';
 export 'brand/app_loader.dart';

@@ -80,6 +80,9 @@ class CalendarFiltersController extends Notifier<CalendarFilters> {
   void togglePrice(PriceBand b) => state = state.copyWith(prices: _flip(state.prices, b));
   void toggleProject(String id) => state = state.copyWith(projectIds: _flip(state.projectIds, id));
 
+  /// Clears the status, the price and the projects. On a computer the artist has a control of their own beside the filter.
+  void clear() => state = const CalendarFilters();
+
   /// Clears every filter, the artist too.
   void clearAll() {
     state = const CalendarFilters();

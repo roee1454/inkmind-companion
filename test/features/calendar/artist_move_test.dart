@@ -8,6 +8,7 @@ import 'package:companion/features/calendar/state/calendar_state.dart';
 import 'package:companion/features/projects/data/projects_repository.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show ListView, Scrollable;
 
 import '../projects/projects_support.dart';
 import 'calendar_test.dart' show container, pumpCalendar, settle;
@@ -117,6 +118,8 @@ void main() {
       });
       c.read(calendarFocusProvider.notifier).openDay(a.day);
       await settle(tester);
+      // The day is a lazy list: on a full day the row is not built until it is scrolled to.
+      await tester.scrollUntilVisible(find.text(a.clientName), 200, scrollable: find.descendant(of: find.byType(ListView), matching: find.byType(Scrollable)).first);
       await tester.ensureVisible(find.text(a.clientName, skipOffstage: false).first);
       await settle(tester);
       await tester.tap(find.text(a.clientName).first);

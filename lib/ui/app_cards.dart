@@ -14,6 +14,8 @@ import 'app_icons.dart';
 import 'format.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
+import 'app_desk.dart';
+import 'app_segmented_control.dart';
 
 /// Mirrors the server's appointment statuses.
 enum AppointmentStatus { pending, confirmed, cancelled, completed, noShow }
@@ -456,6 +458,13 @@ class AmountPresets extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.onDesk) {
+      return AppSegmentedControl(
+        options: [for (final v in values) '₪${formatAmount(v)}'],
+        selectedIndex: selected == null ? -1 : values.indexOf(selected!),
+        onChanged: (i) => onSelected(values[i]),
+      );
+    }
     return Row(
       children: [
         for (var i = 0; i < values.length; i++) ...[

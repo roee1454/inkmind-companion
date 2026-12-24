@@ -84,6 +84,8 @@ class _MoveToArtistState extends ConsumerState<MoveToArtistSheet> {
     final offerProject = project != null && artist != null && project.canManage && !project.closed && project.primaryStaffId != artist.id;
     final moveProject = offerProject && (_moveProject ?? _aloneInProject(project, a.id));
 
+    final desk = context.onDesk;
+
     Future<void> submit() async {
       setState(() {
         _busy = true;
@@ -120,13 +122,16 @@ class _MoveToArtistState extends ConsumerState<MoveToArtistSheet> {
 
     return CalSheetFrame(
       title: 'העברה למקעקע אחר',
+      subtitle: desk ? [a.forWhom, '${shortDate(a.day)}, ${a.startText}', if (a.staffName == null) a.artist else 'כרגע אצל ${a.artist}'].join(' · ') : null,
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        CalKeyValueCard(rows: [
-          KeyValueRow(label: 'לקוח', value: a.forWhom),
-          KeyValueRow(label: 'מועד', value: '${shortDate(a.day)}, ${a.startText}'),
-          KeyValueRow(label: 'כרגע אצל', value: a.artist),
-        ]),
-        const SizedBox(height: Space.lg),
+        if (!desk) ...[
+          CalKeyValueCard(rows: [
+            KeyValueRow(label: 'לקוח', value: a.forWhom),
+            KeyValueRow(label: 'מועד', value: '${shortDate(a.day)}, ${a.startText}'),
+            KeyValueRow(label: 'כרגע אצל', value: a.artist),
+          ]),
+          const SizedBox(height: Space.lg),
+        ],
         AppSelectField(
           label: 'עובר אל',
           hint: 'בחירת מקעקע/ת',
