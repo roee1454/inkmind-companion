@@ -347,7 +347,7 @@ class _Money extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           finance.when(
-            loading: () => const _FiguresSkeleton(),
+            loading: () => const AppStatRowSkeleton(),
             error: (_, _) => AppBanner(
               message: 'לא הצלחנו לטעון את הכספים.',
               tone: FeedbackTone.danger,
@@ -394,35 +394,6 @@ class _Money extends ConsumerWidget {
       ],
     );
   }
-}
-
-/// The figures while they load, in tiles of the same height.
-class _FiguresSkeleton extends StatelessWidget {
-  const _FiguresSkeleton();
-
-  @override
-  Widget build(BuildContext context) => Row(
-    spacing: Space.md,
-    children: [
-      for (var i = 0; i < 4; i++)
-        Expanded(
-          child: Container(
-            height: 64,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Space.md),
-            decoration: BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner)),
-            child: const FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: Space.sm,
-                children: [AppSkeleton(width: 48, height: 11), AppSkeleton(width: 80, height: 18)],
-              ),
-            ),
-          ),
-        ),
-    ],
-  );
 }
 
 class _PaymentTable extends StatelessWidget {

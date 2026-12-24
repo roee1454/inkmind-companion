@@ -5,7 +5,13 @@ export 'health_answer.dart';
 /// Where a customer stands with the studio. The server derives it from the customer's projects on every read.
 enum Lifecycle { lead, prospect, client, returning, dormant }
 
-enum CustomerSort { recent, name }
+enum CustomerSort {
+  recent('אחרונים תחילה'),
+  name('לפי שם');
+
+  const CustomerSort(this.label);
+  final String label;
+}
 
 /// Why a customer is on the studio's blacklist. Matches the server's `reason`.
 enum BlacklistReason {

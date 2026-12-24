@@ -139,7 +139,14 @@ class _AppointmentTableState extends State<AppointmentTable> {
   List<Widget> _short(BuildContext context, AppColors c, AppointmentLine l) {
     Widget cell(AppointmentColumn col, {bool atEnd = false}) => _cell(context, c, col, l, atEnd: atEnd);
     final columns = widget.columns;
-    final people = [for (final col in columns) if (col == AppointmentColumn.customer || col == AppointmentColumn.project || col == AppointmentColumn.artist) cell(col)];
+    // One without a project or an artist leaves the line out: a dash alone says nothing here, with no column name over it.
+    bool named(AppointmentColumn col) => switch (col) {
+      AppointmentColumn.customer => l.customerName != null,
+      AppointmentColumn.project => l.projectTitle != null,
+      AppointmentColumn.artist => l.staffName != null,
+      _ => false,
+    };
+    final people = [for (final col in columns) if (named(col)) cell(col)];
     final start = AppTableStack(cell(AppointmentColumn.what), cell(AppointmentColumn.when));
     return [
       people.isEmpty ? start : Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [start, ...people]),

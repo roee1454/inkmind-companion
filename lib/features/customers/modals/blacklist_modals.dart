@@ -49,7 +49,7 @@ Future<bool> confirmUnblacklist(BuildContext context, WidgetRef ref, {required S
     title: 'להסיר מרשימת המושחרים?',
     body: 'האזהרה על $customerName תרד מכל המסכים. אפשר לסמן שוב בכל רגע.',
     confirmLabel: 'הסרה מהרשימה',
-    cancelLabel: 'חזרה',
+    cancelLabel: context.onDesk ? 'ביטול' : 'חזרה',
   );
   if (yes != true || !context.mounted) return false;
   try {
@@ -105,7 +105,22 @@ class _BlacklistDetailsSheet extends ConsumerWidget {
         footer: AppButton(label: 'סגירה', style: AppButtonStyle.secondary, expand: true, onPressed: () => Navigator.of(context).pop()),
       );
     }
-    final detail = mark.detail;
+    if (context.onDesk) {
+      Widget button(String label, _DetailsChoice choice, {AppGlyph? icon, AppButtonStyle style = AppButtonStyle.secondary}) =>
+          Flexible(child: AppButton(label: label, icon: icon, style: style, onPressed: () => pick(choice)));
+      return SheetFrame(
+        title: 'לקוח מושחר',
+        footer: Row(
+          spacing: Space.sm,
+          children: [
+            button('עריכה', _DetailsChoice.edit, icon: AppIcons.edit),
+            button('הסרה מהרשימה', _DetailsChoice.remove),
+            if (!onCard) button('כרטיס הלקוח', _DetailsChoice.openCard, style: AppButtonStyle.tertiary),
+          ],
+        ),
+        body: _words(context, mark),
+      );
+    }
     return SheetFrame(
       title: 'לקוח מושחר',
       footer: Column(
@@ -128,41 +143,47 @@ class _BlacklistDetailsSheet extends ConsumerWidget {
             AppButton(label: 'כרטיס הלקוח', icon: AppIcons.user, style: AppButtonStyle.tertiary, expand: true, onPressed: () => pick(_DetailsChoice.openCard)),
         ],
       ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              AppAvatar(initials: initialsOf(customerName), colorKey: customerId, blackened: true),
-              const SizedBox(width: Space.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(customerName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
-                    Text(blacklistByLine(mark), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-                  ],
-                ),
+      body: _words(context, mark),
+    );
+  }
+
+  Widget _words(BuildContext context, CustomerBlacklist mark) {
+    final c = context.colors;
+    final detail = mark.detail;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            AppAvatar(initials: initialsOf(customerName), colorKey: customerId, blackened: true),
+            const SizedBox(width: Space.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(customerName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
+                  Text(blacklistByLine(mark), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                ],
               ),
-            ],
-          ),
-          const SizedBox(height: Space.lg),
-          Text('מה קרה', style: AppText.caption.copyWith(color: c.textSecondary)),
-          const SizedBox(height: Space.xs),
-          Text(mark.headline, style: (mark.inOwnWords ? AppText.bodyMedium : AppText.labelLarge).copyWith(color: c.textPrimary)),
-          if (detail != null) ...[
-            const SizedBox(height: Space.xs),
-            Text(detail, style: AppText.bodySmall.copyWith(color: c.textPrimary)),
+            ),
           ],
-          const SizedBox(height: Space.lg),
-          Text(
-            mark.byBot
-                ? 'אם הבוט טעה, אפשר להסיר את הסימון. הלקוח ממשיך לקבל שירות כרגיל, גם מהבוט.'
-                : 'הלקוח ממשיך לקבל שירות כרגיל, גם מהבוט. הסימון הוא אזהרה לצוות.',
-            style: AppText.bodySmall.copyWith(color: c.textSecondary),
-          ),
+        ),
+        const SizedBox(height: Space.lg),
+        Text('מה קרה', style: AppText.caption.copyWith(color: c.textSecondary)),
+        const SizedBox(height: Space.xs),
+        Text(mark.headline, style: (mark.inOwnWords ? AppText.bodyMedium : AppText.labelLarge).copyWith(color: c.textPrimary)),
+        if (detail != null) ...[
+          const SizedBox(height: Space.xs),
+          Text(detail, style: AppText.bodySmall.copyWith(color: c.textPrimary)),
         ],
-      ),
+        const SizedBox(height: Space.lg),
+        Text(
+          mark.byBot
+              ? 'אם הבוט טעה, אפשר להסיר את הסימון. הלקוח ממשיך לקבל שירות כרגיל, גם מהבוט.'
+              : 'הלקוח ממשיך לקבל שירות כרגיל, גם מהבוט. הסימון הוא אזהרה לצוות.',
+          style: AppText.bodySmall.copyWith(color: c.textSecondary),
+        ),
+      ],
     );
   }
 }
@@ -235,11 +256,19 @@ class _BlacklistFormSheetState extends ConsumerState<BlacklistFormSheet> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
     final other = _reason == BlacklistReason.other;
+    final reasons = [for (final r in BlacklistReason.values) (r.label, r)];
+    void pick(BlacklistReason? r) => setState(() {
+      _reason = r ?? _reason;
+      _reasonError = null;
+      _noteError = null;
+    });
     return SheetFrame(
       title: _editing ? 'עריכת הסימון' : 'סימון כלקוח מושחר',
       footer: SheetActions(
-        primaryLabel: _saving ? 'שומר…' : (_editing ? 'שמירת שינויים' : 'סימון כמושחר'),
+        primaryLabel: _saving ? (desk ? 'שומרים…' : 'שומר…') : (_editing ? 'שמירת שינויים' : 'סימון כמושחר'),
+        loading: desk && _saving,
         onPrimary: _saving ? null : _save,
         destructive: !_editing,
         secondaryLabel: 'ביטול',
@@ -256,22 +285,15 @@ class _BlacklistFormSheetState extends ConsumerState<BlacklistFormSheet> {
             ),
             const SizedBox(height: Space.lg),
           ],
-          const SheetLabel('מה קרה?'),
-          AppChoice<BlacklistReason>(
-            options: [for (final r in BlacklistReason.values) (r.label, r)],
-            value: _reason,
-            hint: 'בחרו מה קרה',
-            onChanged: _saving
-                ? null
-                : (r) => setState(() {
-                    _reason = r ?? _reason;
-                    _reasonError = null;
-                    _noteError = null;
-                  }),
-          ),
-          if (_reasonError != null) ...[
-            const SizedBox(height: Space.xs),
-            Text(_reasonError!, style: AppText.caption.copyWith(color: c.textDanger)),
+          if (desk)
+            AppDropdown<BlacklistReason>(label: 'מה קרה?', options: reasons, value: _reason, hint: 'בחרו מה קרה', errorText: _reasonError, onChanged: _saving ? null : pick)
+          else ...[
+            const SheetLabel('מה קרה?'),
+            AppChoice<BlacklistReason>(options: reasons, value: _reason, hint: 'בחרו מה קרה', onChanged: _saving ? null : pick),
+            if (_reasonError != null) ...[
+              const SizedBox(height: Space.xs),
+              Text(_reasonError!, style: AppText.caption.copyWith(color: c.textDanger)),
+            ],
           ],
           const SizedBox(height: Space.lg),
           AppTextArea(

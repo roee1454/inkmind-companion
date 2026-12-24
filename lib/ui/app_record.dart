@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
 import 'app_desk.dart';
+import 'app_feedback.dart' show AppSkeleton;
 import 'app_link.dart' show AppLinkText;
 
 /// The scrolling page of one record beside its list on a computer (a project, a customer, a team member): [header] and
@@ -104,18 +105,25 @@ class RecordColumns extends StatelessWidget {
 }
 
 /// The head of a [RecordColumns] page: who or what this is with its badges, what can be done with it at the end of the
-/// row, and a line of links to who it belongs to. In a narrow page the actions take a row of their own, under the links.
+/// row, and a line of links to who it belongs to. In a narrow page the actions take a row of their own, under the links; a
+/// person's picture and name share the first row there, and the rest has the whole width.
 class RecordHeader extends StatelessWidget {
-  const RecordHeader({super.key, required this.title, this.leading, this.badges = const [], this.details = const [], this.actions = const []});
+  const RecordHeader({super.key, required this.title, this.leading, this.badges = const [], this.details = const [], this.actions = const [], this.titleLines = 1});
 
   /// A person's picture.
   final Widget? leading;
   final String title;
+
+  /// Lines the title may take; more for a person's name, which nobody else on the page repeats in full. A long one is then
+  /// also a size smaller.
+  final int titleLines;
   final List<Widget> badges;
 
   /// Links and small facts under the title.
   final List<Widget> details;
   final List<Widget> actions;
+
+  static const int _longTitle = 28;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -124,7 +132,12 @@ class RecordHeader extends StatelessWidget {
       final narrow = box.maxWidth < RecordColumns.narrowUnder - 2 * Space.xl;
       final heading = Semantics(
         header: true,
-        child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.titleLarge.copyWith(color: context.onDesk ? c.textBrand : c.textPrimary)),
+        child: Text(
+          title,
+          maxLines: titleLines,
+          overflow: TextOverflow.ellipsis,
+          style: (titleLines > 1 && title.length > _longTitle ? AppText.titleMedium : AppText.titleLarge).copyWith(color: context.onDesk ? c.textBrand : c.textPrimary),
+        ),
       );
       // One badge always stays beside the name. Several can be wider than what the actions leave, and then go under it.
       final name = badges.length > 1
@@ -136,16 +149,22 @@ class RecordHeader extends StatelessWidget {
               ],
             );
       final does = Row(mainAxisSize: MainAxisSize.min, spacing: 10, children: actions);
+      final beside = leading != null && !narrow;
       return Row(
         children: [
-          if (leading != null) ...[leading!, const SizedBox(width: Space.lg)],
+          if (beside) ...[leading!, const SizedBox(width: Space.lg)],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (narrow || actions.isEmpty) name else Row(children: [Expanded(child: name), const SizedBox(width: Space.lg), does]),
+                if (narrow && leading != null)
+                  Row(children: [leading!, const SizedBox(width: Space.md), Expanded(child: name)])
+                else if (narrow || actions.isEmpty)
+                  name
+                else
+                  Row(children: [Expanded(child: name), const SizedBox(width: Space.lg), does]),
                 if (details.isNotEmpty) ...[
-                  const SizedBox(height: 6),
+                  SizedBox(height: narrow && leading != null ? 10 : 6),
                   Wrap(
                     // Space alone sets them apart: a dot would be left hanging at the end of a line that wraps.
                     spacing: 18,
@@ -170,13 +189,16 @@ class RecordHeader extends StatelessWidget {
 
 /// A titled part of a [RecordColumns] page.
 class RecordSection extends StatelessWidget {
-  const RecordSection({super.key, required this.title, required this.child, this.actionLabel, this.onAction, this.beside});
+  const RecordSection({super.key, required this.title, required this.child, this.actionLabel, this.onAction, this.beside, this.atEnd});
 
   final String title;
   final Widget child;
 
   /// A quiet fact after the title (how far a project is).
   final Widget? beside;
+
+  /// The state of the whole part at the end of the title's line, where another part has its link (a declaration's badge).
+  final Widget? atEnd;
 
   /// A link at the end of the title's line: add one, see them all.
   final String? actionLabel;
@@ -204,6 +226,7 @@ class RecordSection extends StatelessWidget {
                   ],
                 ),
               ),
+              if (atEnd != null) ...[const SizedBox(width: Space.md), atEnd!],
               if (actionLabel != null) ...[const SizedBox(width: Space.md), AppLinkText(actionLabel!, onTap: onAction)],
             ],
           ),
@@ -278,4 +301,33 @@ class AppStatRow extends StatelessWidget {
       },
     );
   }
+}
+
+/// The figures of an [AppStatRow] while they load, in tiles of the same height.
+class AppStatRowSkeleton extends StatelessWidget {
+  const AppStatRowSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: Space.md,
+    children: [
+      for (var i = 0; i < 4; i++)
+        Expanded(
+          child: Container(
+            height: 64,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Space.md),
+            decoration: BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner)),
+            child: const FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.sm,
+                children: [AppSkeleton(width: 48, height: 11), AppSkeleton(width: 80, height: 18)],
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
 }

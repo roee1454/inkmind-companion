@@ -17,6 +17,12 @@ String phoneDisplay(String phone) {
   return phone;
 }
 
+/// What "share" hands to another app: the name, when there is one, and the phone.
+(String title, String text) customerToShare(Customer c) {
+  final phone = phoneDisplay(c.phone);
+  return c.hasName ? (c.displayName, '${c.displayName}\n$phone') : (phone, phone);
+}
+
 String lifecycleLabel(Lifecycle l) => switch (l) {
   Lifecycle.lead => 'ליד',
   Lifecycle.prospect => 'פוטנציאלי',

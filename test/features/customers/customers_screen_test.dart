@@ -3,6 +3,7 @@ import 'package:companion/core/api/api_providers.dart';
 import 'package:companion/core/api/mock/mock_api_adapter.dart';
 import 'package:companion/core/api/session_tokens.dart';
 import 'package:companion/core/config/app_config.dart';
+import 'package:companion/features/customers/data/customer_models.dart' show CustomerSort;
 import 'package:companion/features/customers/screens/customers_screen.dart';
 import 'package:companion/features/customers/state/customers_state.dart';
 import 'package:companion/features/customers/widgets/customer_widgets.dart';
@@ -75,7 +76,8 @@ List<String> _onPage(WidgetTester tester) {
 void main() {
   group('on a computer', () {
     testWidgets('a list that fits the window has no pager', (tester) async {
-      await _pump(tester, size: _desktop);
+      // The head and fourteen rows of 61: a window of 900 cuts them into two pages.
+      await _pump(tester, size: const Size(1440, 1200));
       expect(_onPage(tester), hasLength(14), reason: 'the seeded studio has 14 customers, and they fit');
       expect(pagerShown(tester), isFalse);
     });
@@ -121,6 +123,39 @@ void main() {
       await _settle(tester);
       expect(pagerOf(tester).page, 0);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('the head of the list on a computer', () {
+    testWidgets('filters and sorts from two menus under the search', (tester) async {
+      final container = await _pump(tester, size: _desktop);
+      expect(find.byType(AppSearchField), findsOneWidget, reason: 'the search is always open');
+      await tester.tap(find.bySemanticsLabel('סינון: הכל'));
+      await _settle(tester);
+      await tester.tap(find.text('VIP'));
+      await _settle(tester);
+      expect(container.read(customerFilterProvider), CustomerFilter.vip);
+      expect(find.bySemanticsLabel('סינון: VIP'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('מיון: אחרונים תחילה'));
+      await _settle(tester);
+      await tester.tap(find.text('לפי שם'));
+      await _settle(tester);
+      expect(container.read(customerSortProvider), CustomerSort.name);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a studio without customers is one card with one thing to do', (tester) async {
+      await _pump(tester, size: _desktop, preset: 'empty_studio');
+      expect(find.byType(MasterDetail), findsNothing);
+      expect(find.byType(AppSearchField), findsNothing);
+      expect(find.text('הוספת לקוח'), findsOneWidget);
+    });
+
+    testWidgets('a first load that fails says so and offers another try', (tester) async {
+      await _pump(tester, size: _desktop, preset: 'server_errors');
+      expect(find.text('לא הצלחנו לטעון את הלקוחות'), findsOneWidget);
+      expect(find.text('ניסיון חוזר'), findsOneWidget);
     });
   });
 

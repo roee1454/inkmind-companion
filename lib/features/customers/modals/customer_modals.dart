@@ -11,7 +11,7 @@ import '../state/customers_state.dart';
 
 /// Opens the add / edit sheet. Resolves to the saved customer, or null when it was closed.
 Future<Customer?> showCustomerFormSheet(BuildContext context, {Customer? customer}) =>
-    showSheet<Customer>(context, (_) => CustomerFormSheet(customer: customer));
+    showSheet<Customer>(context, (_) => CustomerFormSheet(customer: customer), dialogWidth: 480);
 
 /// Sorting of the list.
 Future<void> showCustomerSortSheet(BuildContext context, WidgetRef ref) async {
@@ -19,7 +19,7 @@ Future<void> showCustomerSortSheet(BuildContext context, WidgetRef ref) async {
     context,
     title: 'מיון',
     selected: ref.read(customerSortProvider),
-    options: const [AppOption(CustomerSort.recent, 'אחרונים תחילה'), AppOption(CustomerSort.name, 'לפי שם')],
+    options: [for (final s in CustomerSort.values) AppOption(s, s.label)],
   );
   if (picked != null) ref.read(customerSortProvider.notifier).set(picked);
 }
@@ -89,15 +89,32 @@ class _CustomerFormSheetState extends ConsumerState<CustomerFormSheet> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
     final sources = [
       for (final e in sourceLabels.entries) (e.key, e.value),
       // A source typed elsewhere stays selectable, so editing never drops it.
       if (_source.isNotEmpty && !sourceLabels.containsKey(_source.toLowerCase())) (_source, _source),
     ];
+    final sourceOptions = [
+      for (final s in sources)
+        // The menu already opens with "not known": the server's own `unknown` beside it would be the same words twice.
+        if (!desk || s.$1 != 'unknown' || _source.toLowerCase() == 'unknown') (s.$2, s.$1.toLowerCase()),
+    ];
+    final source = _source.isEmpty ? null : _source.toLowerCase();
+    void pickSource(String? v) => setState(() {
+      if (v == null) {
+        _source = '';
+        return;
+      }
+      for (final s in sources) {
+        if (s.$1.toLowerCase() == v) _source = s.$1;
+      }
+    });
     return SheetFrame(
       title: _editing ? 'עריכת לקוח' : 'לקוח חדש',
       footer: SheetActions(
-        primaryLabel: _saving ? 'שומר…' : (_editing ? 'שמירת שינויים' : 'הוספת לקוח'),
+        primaryLabel: _saving ? (desk ? 'שומרים…' : 'שומר…') : (_editing ? 'שמירת שינויים' : 'הוספת לקוח'),
+        loading: desk && _saving,
         onPrimary: _saving ? null : _save,
         secondaryLabel: 'ביטול',
         onSecondary: _saving ? null : () => Navigator.of(context).pop(),
@@ -106,42 +123,37 @@ class _CustomerFormSheetState extends ConsumerState<CustomerFormSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_banner != null) ...[AppBanner(message: _banner!, tone: FeedbackTone.danger), const SizedBox(height: Space.lg)],
-          AppPhoneField(controller: _phone, errorText: _phoneError, enabled: !_saving, onChanged: (_) => _phoneError == null ? null : setState(() => _phoneError = null)),
+          AppPhoneField(
+            controller: _phone,
+            errorText: _phoneError,
+            enabled: !_saving,
+            // On a phone the keyboard would cover the form before it was read.
+            autofocus: desk && !_editing,
+            onChanged: (_) => _phoneError == null ? null : setState(() => _phoneError = null),
+          ),
           const SizedBox(height: Space.lg),
-          AppTextField(label: 'שם', hint: 'שם הלקוח', controller: _name, leadingIcon: AppIcons.user, enabled: !_saving, textInputAction: TextInputAction.next),
+          AppTextField(label: 'שם', hint: 'שם הלקוח', controller: _name, leadingIcon: desk ? null : AppIcons.user, enabled: !_saving, textInputAction: TextInputAction.next),
           const SizedBox(height: Space.lg),
           AppTextField(
             label: 'אימייל',
             hint: 'name@example.com',
             controller: _email,
-            leadingIcon: AppIcons.mail,
+            leadingIcon: desk ? null : AppIcons.mail,
             keyboardType: TextInputType.emailAddress,
             ltr: true,
             enabled: !_saving,
           ),
           const SizedBox(height: Space.lg),
-          const SheetLabel('מקור'),
-          AppChoice<String>(
-            options: [for (final s in sources) (s.$2, s.$1.toLowerCase())],
-            value: _source.isEmpty ? null : _source.toLowerCase(),
-            noneLabel: 'לא ידוע',
-            hint: 'מאיפה הגיע הלקוח',
-            onChanged: _saving
-                ? null
-                : (v) => setState(() {
-                    if (v == null) {
-                      _source = '';
-                      return;
-                    }
-                    for (final s in sources) {
-                      if (s.$1.toLowerCase() == v) _source = s.$1;
-                    }
-                  }),
-          ),
+          if (desk)
+            AppDropdown<String>(label: 'מקור', options: sourceOptions, value: source, noneLabel: 'לא ידוע', onChanged: _saving ? null : pickSource)
+          else ...[
+            const SheetLabel('מקור'),
+            AppChoice<String>(options: sourceOptions, value: source, noneLabel: 'לא ידוע', hint: 'מאיפה הגיע הלקוח', onChanged: _saving ? null : pickSource),
+          ],
           const SizedBox(height: Space.lg),
           Container(
-            padding: const EdgeInsets.all(Space.md),
-            decoration: BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.md)),
+            padding: desk ? EdgeInsets.zero : const EdgeInsets.all(Space.md),
+            decoration: desk ? null : BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.md)),
             child: Row(
               children: [
                 Expanded(

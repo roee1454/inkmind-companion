@@ -6,6 +6,7 @@ import '../../../core/platform/device_apis.dart';
 import '../../../core/routing/app_links.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../chats/data/chat_models.dart' show CustomerLite;
 import '../../chats/modals/chat_modals.dart' show showNewConversationSheet;
 import '../data/customer_models.dart';
 import '../logic/customer_format.dart';
@@ -17,7 +18,8 @@ import '../widgets/customer_widgets.dart';
 import 'customer_record.dart';
 
 /// A customer's card: who they are, their health declaration, projects and money.
-/// [onBack] is set on a phone (the card is a page); beside the list on desktop it is null.
+/// [onBack] is set on a phone (the card is a page); beside the list on desktop it is null, and the card is the record's own
+/// page ([CustomerRecord]).
 class CustomerCard extends ConsumerWidget {
   const CustomerCard({super.key, required this.customerId, this.onBack});
   final String customerId;
@@ -25,51 +27,40 @@ class CustomerCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final customer = ref.watch(customerProvider(customerId));
-    final loaded = customer.value;
-    if (onBack == null && loaded != null) {
-      // Beside the list, and with room for tables: the record's own page. A narrower pane shows the card a phone does.
-      return LayoutBuilder(
-        builder: (context, box) => box.maxWidth < RecordColumns.minWidth
-            ? _card(context, ref, customer)
-            : CustomerRecord(customer: loaded, onChat: () => openCustomerChat(context, loaded)),
-      );
-    }
-    return _card(context, ref, customer);
-  }
-
-  Widget _card(BuildContext context, WidgetRef ref, AsyncValue<Customer> customer) {
     final c = context.colors;
-    // Beside the list on a large screen the card has no bar of its own: its header row carries the name and the actions.
-    // Under [Breakpoints.wide] the pane is too narrow for that row and keeps the phone's header.
-    final inPane = onBack == null && MediaQuery.sizeOf(context).width >= Breakpoints.wide;
+    final customer = ref.watch(customerProvider(customerId));
+    void retry() => ref.invalidate(customerProvider(customerId));
+    if (onBack == null) {
+      final loaded = customer.value;
+      if (loaded != null) return CustomerRecord(customer: loaded, onChat: () => openCustomerChat(context, loaded));
+      return customer.hasError ? _CardError(error: customer.error!, onRetry: retry) : const CustomerRecordSkeleton();
+    }
     return Column(
       children: [
-        if (!inPane)
-          SizedBox(
-            height: 64,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-              child: Row(
-                children: [
-                  if (onBack != null) AppBackButton(onPressed: onBack),
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(start: Space.md),
-                      child: Text('כרטיס לקוח', style: AppText.titleSmall.copyWith(color: c.textPrimary)),
-                    ),
+        SizedBox(
+          height: 64,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+            child: Row(
+              children: [
+                AppBackButton(onPressed: onBack),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(start: Space.md),
+                    child: Text('כרטיס לקוח', style: AppText.titleSmall.copyWith(color: c.textPrimary)),
                   ),
-                  if (customer.value != null)
-                    AppIconButton(icon: AppIcons.edit, onPressed: () => showCustomerFormSheet(context, customer: customer.value), semanticLabel: 'עריכה'),
-                ],
-              ),
+                ),
+                if (customer.value != null)
+                  AppIconButton(icon: AppIcons.edit, onPressed: () => showCustomerFormSheet(context, customer: customer.value), semanticLabel: 'עריכה'),
+              ],
             ),
           ),
+        ),
         Expanded(
           child: customer.when(
             loading: () => const _CardSkeleton(),
-            error: (e, _) => _CardError(error: e, onRetry: () => ref.invalidate(customerProvider(customerId))),
-            data: (data) => _CardBody(customer: data, inPane: inPane),
+            error: (e, _) => _CardError(error: e, onRetry: retry),
+            data: (data) => _CardBody(customer: data),
           ),
         ),
       ],
@@ -79,14 +70,14 @@ class CustomerCard extends ConsumerWidget {
 
 /// Opens the customer's conversation, or, before there is one, the sheet that starts it with an approved template.
 Future<void> openCustomerChat(BuildContext context, Customer customer) async {
-  final id = customer.chatId ?? await showNewConversationSheet(context);
+  final known = context.onDesk ? CustomerLite(id: customer.id, name: customer.displayName, phone: customer.phone) : null;
+  final id = customer.chatId ?? await showNewConversationSheet(context, customer: known);
   if (id != null && context.mounted) AppLinks.chat(context, id);
 }
 
 class _CardBody extends ConsumerWidget {
-  const _CardBody({required this.customer, required this.inPane});
+  const _CardBody({required this.customer});
   final Customer customer;
-  final bool inPane;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -120,22 +111,6 @@ class _CardBody extends ConsumerWidget {
       ),
     );
 
-    // A rare step, so it waits quietly: at the end of the card on a phone, under the customer's details on a big screen.
-    final markAction = [
-      if (!customer.blacklisted)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: Space.md),
-          child: AppButton(
-            label: 'סימון כלקוח מושחר',
-            icon: AppIcons.warning,
-            style: AppButtonStyle.tertiary,
-            expand: true,
-            onPressed: () => showBlacklistSheet(context, customerId: customer.id),
-          ),
-        ),
-    ];
-
-    // On a big screen the projects and the money stand beside the customer's details.
     return AppRefresh(
           onRefresh: () async {
             ref.invalidate(customerProvider(customer.id));
@@ -143,40 +118,25 @@ class _CardBody extends ConsumerWidget {
           },
           child: AdaptiveColumns(
             narrowMaxWidth: 640,
-            header: [
-              if (inPane) ...[
-                CustomerProfileHeader(
-                  customer: customer,
-                  trailing: [
-                    AppButton(label: 'עריכה', icon: AppIcons.edit, style: AppButtonStyle.tertiary, size: AppButtonSize.small, onPressed: () => showCustomerFormSheet(context, customer: customer)),
-                    AppButton(label: chatLabel, icon: AppIcons.chat, size: AppButtonSize.small, onPressed: () => openCustomerChat(context, customer)),
-                  ],
-                ),
-                const SizedBox(height: Space.lg),
-                if (customer.blacklisted) ...[BlacklistBlock(customer: customer), const SizedBox(height: Space.lg)],
-              ],
-            ],
             primary: [
-              if (!inPane) ...[
-                CustomerProfileHeader(customer: customer),
-                const SizedBox(height: Space.lg),
-                if (customer.blacklisted) ...[BlacklistBlock(customer: customer), const SizedBox(height: Space.lg)],
-                Row(
-                  children: [
-                    Expanded(child: AppButton(label: chatLabel, icon: AppIcons.chat, expand: true, onPressed: () => openCustomerChat(context, customer))),
-                    const SizedBox(width: Space.sm),
-                    Expanded(
-                      child: AppButton(
-                        label: 'עריכה',
-                        icon: AppIcons.edit,
-                        style: AppButtonStyle.secondary,
-                        expand: true,
-                        onPressed: () => showCustomerFormSheet(context, customer: customer),
-                      ),
+              CustomerProfileHeader(customer: customer),
+              const SizedBox(height: Space.lg),
+              if (customer.blacklisted) ...[BlacklistBlock(customer: customer), const SizedBox(height: Space.lg)],
+              Row(
+                children: [
+                  Expanded(child: AppButton(label: chatLabel, icon: AppIcons.chat, expand: true, onPressed: () => openCustomerChat(context, customer))),
+                  const SizedBox(width: Space.sm),
+                  Expanded(
+                    child: AppButton(
+                      label: 'עריכה',
+                      icon: AppIcons.edit,
+                      style: AppButtonStyle.secondary,
+                      expand: true,
+                      onPressed: () => showCustomerFormSheet(context, customer: customer),
                     ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
               if (ref.watch(deviceApisProvider).canShare) ...[
                 const SizedBox(height: Space.sm),
                 AppButton(
@@ -184,7 +144,10 @@ class _CardBody extends ConsumerWidget {
                   icon: AppIcons.share,
                   style: AppButtonStyle.tertiary,
                   expand: true,
-                  onPressed: () => ref.read(deviceApisProvider).share(title: customer.name, text: '${customer.name}\n${phoneDisplay(customer.phone)}'),
+                  onPressed: () {
+                    final (title, text) = customerToShare(customer);
+                    ref.read(deviceApisProvider).share(title: title, text: text);
+                  },
                 ),
               ],
               const SizedBox(height: Space.lg),
@@ -202,13 +165,23 @@ class _CardBody extends ConsumerWidget {
               const SizedBox(height: Space.md),
               CardBlock(title: 'הצהרת בריאות', child: HealthCard(customer: customer)),
               const SizedBox(height: Space.md),
-              if (inPane) ...markAction,
             ],
             secondary: [
               CardBlock(title: 'פרויקטים', child: projects),
               const SizedBox(height: Space.md),
               CardBlock(title: 'כסף', child: money),
-              if (!inPane) ...markAction,
+              // A rare step, so it waits quietly at the end of the card.
+              if (!customer.blacklisted)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: Space.md),
+                  child: AppButton(
+                    label: 'סימון כלקוח מושחר',
+                    icon: AppIcons.warning,
+                    style: AppButtonStyle.tertiary,
+                    expand: true,
+                    onPressed: () => showBlacklistSheet(context, customerId: customer.id),
+                  ),
+                ),
             ],
           ),
     );
@@ -281,7 +254,7 @@ class _CardSkeleton extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.all(Space.lg),
       children: [
-        const Center(child: AppSkeleton(height: 56, circle: true)),
+        const Center(child: AppSkeleton.circle(size: 56)),
         const SizedBox(height: Space.md),
         const Center(child: AppSkeleton(width: 140, height: 20)),
         const SizedBox(height: Space.sm),

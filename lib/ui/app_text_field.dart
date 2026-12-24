@@ -373,6 +373,7 @@ class AppPhoneField extends StatefulWidget {
     this.controller,
     this.onChanged,
     this.enabled = true,
+    this.autofocus = false,
   });
 
   final String label;
@@ -381,6 +382,7 @@ class AppPhoneField extends StatefulWidget {
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
   final bool enabled;
+  final bool autofocus;
 
   @override
   State<AppPhoneField> createState() => _AppPhoneFieldState();
@@ -415,6 +417,7 @@ class _AppPhoneFieldState extends State<AppPhoneField> with _FocusTracking {
               controller: widget.controller,
               focusNode: focusNode,
               enabled: widget.enabled,
+              autofocus: widget.autofocus,
               keyboardType: TextInputType.phone,
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.right,

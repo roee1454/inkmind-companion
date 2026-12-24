@@ -19,9 +19,10 @@ import '../state/customers_state.dart';
 import '../widgets/blacklist_widgets.dart';
 import '../widgets/customer_widgets.dart';
 import 'customer_card.dart';
+import 'customer_record.dart' show CustomerRecordSkeleton;
 
-/// The customers page: search, filter chips and the list, with loading, empty, error and offline states.
-/// From 1024 px wide the customer's card opens beside the list instead of on a page of its own.
+/// The customers page: search, filter chips (two quiet dropdowns on a computer) and the list, with loading, empty, error and
+/// offline states. From 1024 px wide the customer opens beside the list instead of on a page of its own.
 class CustomersScreen extends ConsumerStatefulWidget {
   const CustomersScreen({super.key, this.selectedId});
 
@@ -114,23 +115,36 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   Widget build(BuildContext context) {
     final selected = widget.selectedId ?? ref.watch(selectedCustomerProvider);
     _autoPick(selected, ref.watch(visibleCustomersProvider)?.firstOrNull?.id);
-    final pane = _ListPane(search: _search, scroll: _scroll, onSearch: _onSearch, onClearSearch: _clearSearch, onOpen: _open, onAdd: _add, selectedId: _wide ? selected : null);
+    final pane = _ListPane(search: _search, scroll: _scroll, onSearch: _onSearch, onClearSearch: _clearSearch, onOpen: _open, onAdd: _add, selectedId: _wide ? selected : null, arrivedAt: widget.selectedId);
     return Scaffold(
       backgroundColor: context.ground,
-      body: _wide
-          ? SafeArea(
-              bottom: false,
-              child: MasterDetail(
-                list: pane,
-                emptyIcon: AppIcons.users,
-                emptyText: 'בחרו לקוח כדי לראות את הכרטיס שלו',
-                detail: selected == null ? null : CustomerCard(key: ValueKey(selected), customerId: selected),
-              ),
-            )
-          : pane,
+      body: _wide ? SafeArea(bottom: false, child: _desk(context, pane, selected)) : pane,
+    );
+  }
+
+  Widget _desk(BuildContext context, Widget pane, String? selected) {
+    // A studio without customers yet: one card, because there is nothing to open beside it.
+    if (ref.watch(_noCustomersProvider) && widget.selectedId == null) return Padding(padding: DeskSizes.page(context), child: AppCard.pane(child: pane));
+    final list = ref.watch(customerListProvider);
+    return MasterDetail(
+      list: pane,
+      emptyIcon: AppIcons.users,
+      emptyText: 'בחרו לקוח',
+      emptyDescription: 'הכרטיס שלו ייפתח כאן.',
+      detail: selected != null
+          ? CustomerCard(key: ValueKey(selected), customerId: selected)
+          : list.isLoading && !list.hasValue && !list.hasError
+          ? const CustomerRecordSkeleton()
+          : null,
     );
   }
 }
+
+/// Loaded without a search, and the studio has no customer at all.
+final _noCustomersProvider = Provider<bool>((ref) {
+  final state = ref.watch(customerListProvider).value;
+  return state != null && state.items.isEmpty && !state.hasMore && state.query.isEmpty && ref.watch(customerQueryProvider).isEmpty;
+});
 
 class _ListPane extends ConsumerWidget {
   const _ListPane({
@@ -141,6 +155,7 @@ class _ListPane extends ConsumerWidget {
     required this.onOpen,
     required this.onAdd,
     required this.selectedId,
+    required this.arrivedAt,
   });
 
   final TextEditingController search;
@@ -151,9 +166,13 @@ class _ListPane extends ConsumerWidget {
   final VoidCallback onAdd;
   final String? selectedId;
 
+  /// The customer the address names: a computer's list turns to their page.
+  final String? arrivedAt;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final wide = AppMotion.isWide(context);
     final list = ref.watch(customerListProvider);
     final visible = ref.watch(visibleCustomersProvider);
     final filter = ref.watch(customerFilterProvider);
@@ -177,8 +196,6 @@ class _ListPane extends ConsumerWidget {
           onAction: () => ref.invalidate(blacklistProvider),
         ),
       );
-    } else if (visible == null || (list.isLoading && state == null && !onBlacklist)) {
-      body = ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < 7; i++) const ListRowSkeleton()]);
     } else if (list.hasError && state == null && !onBlacklist) {
       final network = list.error is AppError && (list.error as AppError).code == AppError.network.code;
       body = Center(
@@ -190,6 +207,8 @@ class _ListPane extends ConsumerWidget {
           onAction: ref.read(customerListProvider.notifier).retry,
         ),
       );
+    } else if (visible == null || (list.isLoading && state == null && !onBlacklist)) {
+      body = ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < (wide ? 10 : 7); i++) const ListRowSkeleton()]);
     } else if (visible.isEmpty && (onBlacklist || !(state?.hasMore ?? false))) {
       if (onBlacklist && query.isEmpty) {
         body = Center(
@@ -229,6 +248,7 @@ class _ListPane extends ConsumerWidget {
             description: 'לקוחות חדשים יופיעו כאן כשיכתבו בוואטסאפ, או שאפשר להוסיף לקוח ידנית.',
             actionLabel: 'הוספת לקוח',
             onAction: onAdd,
+            primary: true,
           ),
         );
       }
@@ -262,15 +282,16 @@ class _ListPane extends ConsumerWidget {
       }
 
       // The marked customers are few and their rows are as tall as their notes, so that list is never cut into pages.
-      body = AppMotion.isWide(context) && !onBlacklist
+      body = wide && !onBlacklist
           // On a computer the list is cut into pages that fit the window; the next rows are asked for as a page reaches
           // the last loaded one.
           ? PagedList(
               count: visible.length,
-              extent: 60,
+              extent: 61,
               keyOf: (i) => visible[i].id,
               resetKey: (query, sort, filter),
               position: ref.read(listOffsetProvider(Paths.customers)).page,
+              reveal: arrivedAt,
               // The filter is applied here to what was loaded, so a load can add no row: the footer is rebuilt (and asks
               // again) for every batch that arrives.
               more: more ? LoadMoreFooter(key: ValueKey(state!.items.length), failed: state.moreFailed, onLoad: loadMore) : null,
@@ -287,6 +308,8 @@ class _ListPane extends ConsumerWidget {
             );
     }
 
+    final content = Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: UnderTopBar(child: body)));
+    if (wide) return Column(children: [_deskBar(context, ref), content]);
     return Column(
       children: [
         AppTopBar(
@@ -319,8 +342,75 @@ class _ListPane extends ConsumerWidget {
             AppIconButton(icon: AppIcons.plus, onPressed: onAdd, semanticLabel: 'לקוח חדש'),
           ],
         ),
-        Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: UnderTopBar(child: body))),
+        content,
       ],
+    );
+  }
+
+  /// The head of the list's card on a computer: the search is always open, and what the list shows and its order stand under
+  /// it as words that open a menu.
+  Widget _deskBar(BuildContext context, WidgetRef ref) {
+    const page = [AppTabData('לקוחות')];
+    if (ref.watch(_noCustomersProvider)) return AppTopBar(tabs: page, index: 0, onChanged: (_) {});
+    final filter = ref.watch(customerFilterProvider);
+    final sort = ref.watch(customerSortProvider);
+    final marked = ref.watch(blacklistProvider).value?.length ?? 0;
+    final onBlacklist = filter == CustomerFilter.blacklisted;
+    final list = ref.watch(customerListProvider);
+    // A search or a reload that failed leaves the customers of before on screen.
+    final stale = !onBlacklist && list.hasValue && (list.hasError || list.value!.offline);
+    // In the narrow card of a small window the two values fill the line by themselves.
+    final roomy = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
+    return AppTopBar(
+      tabs: page,
+      index: 0,
+      onChanged: (_) {},
+      search: TopBarSearch(hint: 'חיפוש לפי שם, טלפון או אימייל', controller: search, onChanged: onSearch, pinned: true),
+      actions: [AppIconButton(icon: AppIcons.plus, onPressed: onAdd, semanticLabel: 'לקוח חדש')],
+      below: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.md,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            spacing: Space.sm,
+            children: [
+              Flexible(
+                child: AppMenuPill.quiet(
+                  prefix: roomy ? 'סינון' : null,
+                  label: filter.label,
+                  semanticLabel: 'סינון: ${filter.label}',
+                  changed: filter != CustomerFilter.all,
+                  entries: [
+                    for (final f in CustomerFilter.values)
+                      AppMenuEntry(
+                        // How many are marked is said before the list is opened, so that an empty one is not opened to find out.
+                        label: f == CustomerFilter.blacklisted && marked > 0 ? '${f.label} · $marked' : f.label,
+                        checked: f == filter,
+                        onSelected: () => ref.read(customerFilterProvider.notifier).set(f),
+                      ),
+                  ],
+                ),
+              ),
+              // The marked customers always stand newest mark first.
+              if (!onBlacklist)
+                Flexible(
+                  child: AppMenuPill.quiet(
+                    prefix: roomy ? 'מיון' : null,
+                    label: sort.label,
+                    semanticLabel: 'מיון: ${sort.label}',
+                    changed: sort != CustomerSort.recent,
+                    entries: [
+                      for (final s in CustomerSort.values)
+                        AppMenuEntry(label: s.label, checked: s == sort, onSelected: () => ref.read(customerSortProvider.notifier).set(s)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          if (stale) const AppBanner(message: 'אין חיבור. מציגים לקוחות שמורים.', tone: FeedbackTone.warning),
+        ],
+      ),
     );
   }
 }

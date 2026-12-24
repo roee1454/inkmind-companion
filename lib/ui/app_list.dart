@@ -164,6 +164,45 @@ class AppListRow extends StatelessWidget {
   }
 }
 
+/// The frame of a list row on a computer's card, for a row whose content [AppListRow] cannot hold: off the card's edges,
+/// rounded, tinted while it is the open one, and a hairline under it.
+class DeskListRow extends StatelessWidget {
+  const DeskListRow({super.key, required this.child, this.onTap, this.selected = false, this.semanticLabel});
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool selected;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.md),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Pressable(
+            onTap: onTap,
+            borderRadius: Radii.inner,
+            motion: PressMotion.none,
+            semanticLabel: semanticLabel,
+            builder: (_, pressed) => Container(
+              padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 9),
+              decoration: BoxDecoration(
+                color: selected ? c.bgAccentSubtle : pressed ? c.bgSubtle : Colors.transparent,
+                borderRadius: Radii.circular(Radii.inner),
+              ),
+              child: child,
+            ),
+          ),
+          Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: selected ? Colors.transparent : c.borderHair),
+        ],
+      ),
+    );
+  }
+}
+
 /// Tells [builder] whether the mouse is over what it draws, for a target that says so with its words and not with a tint.
 class HoverLit extends StatefulWidget {
   const HoverLit({super.key, required this.builder, this.enabled = true});
