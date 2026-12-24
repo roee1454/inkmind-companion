@@ -18,7 +18,7 @@ Future<void> showFaqSheet(
   (_) => FaqSheet(entry: entry, canEdit: canEdit),
 );
 
-/// A question and the answer the assistant gives clients. Opens empty to add one; an artist sees an entry but cannot change it.
+/// A question and the answer the bot gives clients. Opens empty to add one; an artist sees an entry but cannot change it.
 class FaqSheet extends ConsumerStatefulWidget {
   const FaqSheet({super.key, this.entry, this.canEdit = true});
 
@@ -35,6 +35,10 @@ class _FaqSheetState extends ConsumerState<FaqSheet> {
   );
   late final _answer = TextEditingController(text: widget.entry?.answer ?? '');
   SubmitState _submit = const SubmitState();
+  var _deleting = false;
+
+  /// What the server takes for a question.
+  static const _questionMax = 500;
 
   bool get _editing => widget.entry != null;
 
@@ -49,7 +53,11 @@ class _FaqSheetState extends ConsumerState<FaqSheet> {
     final q = _question.text.trim();
     final a = _answer.text.trim();
     final checks = failedChecks({
-      'question': q.isEmpty ? 'שאלה היא שדה חובה' : null,
+      'question': q.isEmpty
+          ? 'שאלה היא שדה חובה'
+          : q.length > _questionMax
+          ? 'השאלה ארוכה מדי. אפשר לכתוב עד $_questionMax תווים.'
+          : null,
       'answer': a.isEmpty ? 'תשובה היא שדה חובה' : null,
     });
     if (checks.isNotEmpty)
@@ -74,20 +82,28 @@ class _FaqSheetState extends ConsumerState<FaqSheet> {
     final sure = await showAppDialog(
       context,
       title: 'מחיקת שאלה',
-      body: 'העוזר יפסיק להשתמש בתשובה הזאת. אי אפשר לשחזר אותה.',
+      body: 'הבוט יפסיק להשתמש בתשובה הזאת. אי אפשר לשחזר אותה.',
       confirmLabel: 'מחיקה',
       cancelLabel: 'ביטול',
       destructive: true,
     );
     if (sure != true || !mounted) return;
-    setState(() => _submit = const SubmitState(submitting: true));
+    setState(() {
+      _submit = const SubmitState(submitting: true);
+      _deleting = true;
+    });
     try {
       await ref.read(faqProvider.notifier).remove(widget.entry!.id);
       if (!mounted) return;
       Navigator.of(context).pop();
       AppToast.show(context, 'השאלה נמחקה');
     } on AppError catch (e) {
-      if (mounted) setState(() => _submit = stateAfterFailure(e));
+      if (mounted) {
+        setState(() {
+          _submit = stateAfterFailure(e);
+          _deleting = false;
+        });
+      }
     }
   }
 
@@ -95,6 +111,21 @@ class _FaqSheetState extends ConsumerState<FaqSheet> {
   Widget build(BuildContext context) {
     final busy = _submit.submitting;
     final enabled = widget.canEdit && !busy;
+    final desk = context.onDesk;
+    final entry = widget.entry;
+    if (desk && !widget.canEdit && entry != null) {
+      // Nothing to fill: the question and its answer, as they are.
+      return TeamSheetFrame(
+        title: entry.question,
+        onClose: () => Navigator.of(context).pop(),
+        body: SizedBox(
+          width: double.infinity,
+          child: Text(entry.answer, style: AppText.bodyMedium.copyWith(color: context.colors.textPrimary)),
+        ),
+        footer: SheetActions(primaryLabel: 'סגירה', onPrimary: () => Navigator.of(context).pop()),
+      );
+    }
+    final saving = busy && !_deleting;
     return TeamSheetFrame(
       title: !widget.canEdit
           ? 'שאלה נפוצה'
@@ -120,7 +151,7 @@ class _FaqSheetState extends ConsumerState<FaqSheet> {
           ),
           AppTextArea(
             label: 'התשובה',
-            hint: 'מה העוזר עונה ללקוח',
+            hint: 'מה הבוט עונה ללקוח',
             controller: _answer,
             maxLength: 5000,
             minLines: 4,
@@ -128,7 +159,7 @@ class _FaqSheetState extends ConsumerState<FaqSheet> {
             enabled: enabled,
             errorText: _submit.fieldErrors['answer'],
           ),
-          if (_editing && widget.canEdit)
+          if (_editing && widget.canEdit && !desk)
             AppButton(
               label: 'מחיקת השאלה',
               style: AppButtonStyle.danger,
@@ -139,7 +170,26 @@ class _FaqSheetState extends ConsumerState<FaqSheet> {
             ),
         ],
       ),
-      footer: widget.canEdit
+      footer: desk
+          ? Row(
+              children: [
+                AppButton(label: saving ? 'שומרים…' : (_editing ? 'שמירה' : 'הוספה'), loading: saving, onPressed: busy ? null : _save),
+                const SizedBox(width: Space.sm),
+                AppButton(label: 'ביטול', style: AppButtonStyle.tertiary, onPressed: busy ? null : () => Navigator.of(context).pop()),
+                // Deleting stands as far from saving as the dialog allows.
+                if (_editing) ...[
+                  const Spacer(),
+                  AppButton(
+                    label: _deleting ? 'מוחקים…' : 'מחיקת השאלה',
+                    icon: _deleting ? null : AppIcons.trash,
+                    style: AppButtonStyle.dangerSubtle,
+                    loading: _deleting,
+                    onPressed: busy ? null : _delete,
+                  ),
+                ],
+              ],
+            )
+          : widget.canEdit
           ? SheetActions(
               primaryLabel: busy ? 'שומרים…' : (_editing ? 'שמירה' : 'הוספה'),
               onPrimary: busy ? null : _save,

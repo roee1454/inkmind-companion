@@ -11,10 +11,16 @@ import 'pressable.dart';
 /// What a computer opens under a field instead of a sheet: a small floating card that closes on a press outside it. The
 /// field is [builder]'s, which is told whether the card is open; [panel] is handed the way to close it.
 class AppPopover extends StatefulWidget {
-  const AppPopover({super.key, required this.builder, required this.panel});
+  const AppPopover({super.key, required this.builder, required this.panel, this.shift = 0});
 
   final Widget Function(BuildContext context, VoidCallback toggle, bool open) builder;
   final Widget Function(BuildContext context, VoidCallback close) panel;
+
+  /// How far the card moves towards the start of the line, for a card wider than a field that stands at the line's end.
+  final double shift;
+
+  /// What stands between the edge of the card and its panel, on each side.
+  static const double inset = 14;
 
   @override
   State<AppPopover> createState() => _AppPopoverState();
@@ -30,13 +36,13 @@ class _AppPopoverState extends State<AppPopover> {
     final c = context.colors;
     return MenuAnchor(
       controller: _menu,
-      alignmentOffset: const Offset(0, 6),
+      alignmentOffset: Offset(-widget.shift, 6),
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(c.bgSurface),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
         elevation: const WidgetStatePropertyAll(12),
         shadowColor: WidgetStatePropertyAll(const Color(0xFF0A1F4D).withValues(alpha: 0.3)),
-        padding: const WidgetStatePropertyAll(EdgeInsets.all(14)),
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(AppPopover.inset)),
         alignment: AlignmentDirectional.bottomStart,
         shape: WidgetStatePropertyAll(RoundedRectangleBorder(borderRadius: Radii.circular(18), side: BorderSide(color: c.borderHair))),
       ),

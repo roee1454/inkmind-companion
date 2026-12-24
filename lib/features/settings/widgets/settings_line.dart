@@ -38,6 +38,7 @@ class SettingsLine extends StatelessWidget {
     required this.title,
     this.note,
     this.noteTone,
+    this.noteMark,
     this.leading,
     this.state,
     this.control,
@@ -54,6 +55,9 @@ class SettingsLine extends StatelessWidget {
 
   /// The note says how something went (red for a failure); null leaves it grey.
   final StatusTone? noteTone;
+
+  /// A badge the note starts with, for a setting that still waits for a decision.
+  final Widget? noteMark;
   final Widget? leading;
 
   /// Where the setting stands: a [SettingsLineValue], a badge or a skeleton.
@@ -135,7 +139,16 @@ class SettingsLine extends StatelessWidget {
                         : AppText.labelLarge.copyWith(color: lit ? c.textLink : c.textPrimary, height: 1.375),
                   ),
                   if (note != null)
-                    Text(note!, style: AppText.bodySmall.copyWith(color: noteTone == null ? c.textSecondary : statusToneColors(c, noteTone!).$2)),
+                    Text.rich(
+                      TextSpan(
+                        children: [
+                          if (noteMark != null)
+                            WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsetsDirectional.only(top: 2, end: Space.sm), child: noteMark)),
+                          TextSpan(text: note),
+                        ],
+                      ),
+                      style: AppText.bodySmall.copyWith(color: noteTone == null ? c.textSecondary : statusToneColors(c, noteTone!).$2),
+                    ),
                   if (under) Padding(padding: const EdgeInsets.only(top: 10, bottom: Space.xxs), child: control),
                 ],
               ),

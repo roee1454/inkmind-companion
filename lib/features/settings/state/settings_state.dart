@@ -205,7 +205,8 @@ class FaqSection extends SettingsSection<List<FaqEntry>> {
 
   Future<void> add({required String question, required String answer}) async {
     final created = await repo.addFaq(question: question, answer: answer);
-    _change((l) => [...l, created]);
+    // The newest is first, as the server lists them.
+    _change((l) => [created, ...l]);
   }
 
   Future<void> edit(
