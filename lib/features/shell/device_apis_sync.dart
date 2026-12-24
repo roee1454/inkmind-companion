@@ -5,7 +5,7 @@ import '../../app/keep_awake.dart';
 import '../../core/platform/device_apis.dart';
 import '../chats/state/chats_state.dart';
 
-/// Keeps two browser features in step with the app while signed in: the number of unread chats on the app icon, and the
+/// Keeps two device features in step with the app while signed in: the number of unread chats on the app icon, and the
 /// screen staying on when the person asked for it.
 class DeviceApisSync extends ConsumerStatefulWidget {
   const DeviceApisSync({super.key, required this.child});
