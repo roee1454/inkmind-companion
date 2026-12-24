@@ -1,9 +1,15 @@
+import 'dart:async';
+
 import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/features/costs/data/cost_models.dart';
 import 'package:companion/features/costs/logic/costs_format.dart';
-import 'package:companion/features/costs/widgets/month_summary.dart';
+import 'package:companion/features/costs/screens/costs_screen.dart';
+import 'package:companion/features/costs/widgets/budget_bar.dart';
+import 'package:companion/features/costs/widgets/month_pill.dart';
+import 'package:companion/features/costs/widgets/service_line.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -135,12 +141,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('on a desktop the column keeps its reading width', (tester) async {
-      await pumpCosts(tester, FakeCostsRepository(seedMonth()), size: const Size(1440, 1000));
-      expect(tester.getSize(find.byType(MonthSummary)).width, lessThanOrEqualTo(640));
-      expect(tester.takeException(), isNull);
-    });
-
     testWidgets('in dark mode too', (tester) async {
       await pumpCosts(tester, FakeCostsRepository(seedMonth()), theme: AppTheme.dark);
       await tester.tap(find.text('הודעות וואטסאפ'));
@@ -182,6 +182,198 @@ void main() {
       await tester.tap(button('ניסיון חוזר'));
       await settle(tester);
       expect(find.text('על מה משלמים'), findsOneWidget);
+    });
+  });
+
+  group('on a computer', () {
+    const wide = Size(1440, 1200);
+    const windows = [Size(1024, 700), Size(1100, 768), wide, Size(1920, 1080)];
+
+    // One the picker offers, whenever the test runs: not the current month nor the seed's.
+    String earlierMonth() => pickableMonths(DateTime.now()).skip(1).firstWhere((m) => m != seedMonth().month);
+    MonthBar bar(WidgetTester tester) => tester.widget<MonthBar>(find.byType(MonthBar));
+    Future<void> pick(WidgetTester tester, String month) async {
+      await tester.tap(find.byType(MonthPill));
+      await settle(tester);
+      await tester.tap(find.widgetWithText(AppMenuItem, month));
+      await settle(tester);
+    }
+
+    test('a line says only what the budget beside it does not', () {
+      final m = seedMonth();
+      (String, CostTone)? note(CostsMonth m, CostProvider p) => serviceNote(m.of(p), running: m.running);
+      expect(note(m, CostProvider.claude), ('יעבור בערך ב-29 בדצמבר', CostTone.warn));
+      expect(note(m, CostProvider.whatsapp), ('עבר ב-4 ₪', CostTone.over));
+      expect(note(m, CostProvider.groq), ('בתוכנית החינמית', CostTone.quiet));
+      CostsMonth claude(Map<String, Object?> facts) => seedMonth((j) => providerJson(j, 'claude').addAll(facts));
+      expect(note(claude({'projectedOverOn': null, 'amount': 400}), CostProvider.claude), ('קרוב לתקציב', CostTone.warn));
+      expect(note(claude({'projectedOverOn': null, 'amount': 48}), CostProvider.claude), isNull, reason: 'a tenth of the budget is not close to it');
+      expect(note(claude({'status': 'failed'}), CostProvider.claude), ('לא התעדכן', CostTone.over));
+    });
+
+    testWidgets('the month and its budget are one bar, and every service has a bar of its own', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await pumpCosts(tester, FakeCostsRepository(seedMonth()), size: wide);
+      expect(find.text('תקציב 510 ₪'), findsOneWidget);
+      expect(find.bySemanticsLabel('314 ₪ מתוך תקציב של 510 ₪, צפי לסוף החודש 586 ₪'), findsOneWidget);
+      for (final key in ['עד עכשיו', 'צפי לסוף החודש', 'מעל התקציב']) {
+        expect(find.text(key), findsOneWidget, reason: key);
+      }
+      expect(find.descendant(of: find.byType(ServiceLine), matching: find.byType(BudgetBar)), findsNWidgets(2), reason: 'transcription has no budget');
+      expect(find.text('מתוך 480 ₪'), findsOneWidget);
+      expect(tester.getSize(find.byType(MonthBar)).width, 640);
+      semantics.dispose();
+    });
+
+    testWidgets('a line opens in place, one at a time, and its budget can be changed from there', (tester) async {
+      await pumpCosts(tester, FakeCostsRepository(seedMonth()), size: wide);
+      await tester.tap(find.text('הודעות וואטסאפ'));
+      await settle(tester);
+      expect(find.text('860 מתוך 1,000 החינמיות'), findsOneWidget);
+      expect(find.text('הודעות שיווק'), findsNothing, reason: 'none were sent');
+      expect(find.text('עבר את התקציב ב-4 ₪, מאז 16 בדצמבר.'), findsOneWidget);
+      expect(find.text('עבר ב-4 ₪'), findsNothing, reason: 'the sentence under it says it');
+      expect(find.text('מחויב על ידי Meta (WhatsApp).'), findsOneWidget);
+      await tester.tap(find.text('הבוט'));
+      await settle(tester);
+      expect(find.text('860 מתוך 1,000 החינמיות'), findsNothing);
+      await tester.tap(find.text('שינוי'));
+      await settle(tester);
+      expect(find.byType(AppAmountField), findsNWidgets(2));
+    });
+
+    for (final size in windows) {
+      testWidgets('holds in a window ${size.width.round()} wide, also with very large sums', (tester) async {
+        final big = seedMonth((j) {
+          (j['total'] as Map<String, dynamic>).addAll({'amount': 1383284, 'budget': 2000000, 'forecast': 2583240});
+          providerJson(j, 'claude').addAll({'amount': 1284560, 'budget': 1000000, 'forecast': 2398876, 'overSince': '2026-12-13'});
+          providerJson(j, 'whatsapp').addAll({
+            'status': 'failed',
+            'amount': 1098412,
+            'budget': 1000000,
+            'error': {'code': 'failed', 'message': 'לא הצלחנו למשוך נתונים מ-Meta. ננסה שוב בעוד רבע שעה.'},
+          });
+        });
+        await pumpCosts(tester, FakeCostsRepository(big), size: size);
+        for (final p in CostProvider.values) {
+          final line = find.text(serviceName(p));
+          await tester.ensureVisible(line);
+          await tester.pump();
+          await tester.tap(line);
+          await settle(tester);
+          expect(tester.takeException(), isNull, reason: '$p');
+        }
+      });
+    }
+
+    testWidgets('another month: the last figures stay until it is here, and the pill says what is on its way', (tester) async {
+      final repo = FakeCostsRepository(seedMonth());
+      await pumpCosts(tester, repo, size: wide);
+      final before = earlierMonth();
+      final hold = repo.hold = Completer<void>();
+      repo.answer = seedMonth((j) => j.addAll({'month': before, 'today': null}));
+      await tester.tap(find.byType(MonthPill));
+      await settle(tester);
+      await tester.tap(find.widgetWithText(AppMenuItem, monthLabel(before)));
+      await settle(tester);
+      expect(repo.calls.last, 'month $before');
+      expect(bar(tester).month.running, isTrue, reason: 'still the month before');
+      expect(tester.widget<AppMenuPill>(find.byType(AppMenuPill)).label, monthLabel(before));
+      expect(tester.widget<AppMenuPill>(find.byType(AppMenuPill)).busy, isTrue);
+      expect(tester.widget<AppButton>(button('תקציבים')).onPressed, isNull);
+      hold.complete();
+      await settle(tester);
+      expect(bar(tester).month.running, isFalse);
+      expect(tester.widget<AppMenuPill>(find.byType(AppMenuPill)).busy, isFalse);
+    });
+
+    testWidgets('a month that does not load goes back to the one before it and says why', (tester) async {
+      final repo = FakeCostsRepository(seedMonth());
+      await pumpCosts(tester, repo, size: wide);
+      repo.failWith = AppError.network;
+      await pick(tester, monthLabel(earlierMonth()));
+      expect(find.text(AppError.network.message), findsOneWidget);
+      expect(tester.widget<AppMenuPill>(find.byType(AppMenuPill)).label, 'דצמבר 2026');
+      repo.failWith = null;
+      await tester.tap(button('משיכת נתונים עכשיו'));
+      await settle(tester);
+      expect(repo.calls.last, 'refresh now', reason: 'what is fetched is the month on screen');
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('fetching now shows on its button; when it fails the figures stay under a notice', (tester) async {
+      final repo = FakeCostsRepository(seedMonth());
+      await pumpCosts(tester, repo, size: wide);
+      final hold = repo.hold = Completer<void>();
+      await tester.tap(button('משיכת נתונים עכשיו'));
+      await settle(tester);
+      expect(tester.widget<AppButton>(button('מושכים…')).loading, isTrue);
+      repo.failWith = AppError.network;
+      hold.complete();
+      await settle(tester);
+      expect(find.text(offlineNotice), findsOneWidget);
+      expect(find.byType(MonthBar), findsOneWidget);
+    });
+
+    testWidgets('without a budget there is no bar but a way to set one', (tester) async {
+      await pumpCosts(
+        tester,
+        FakeCostsRepository(
+          seedMonth((j) {
+            (j['total'] as Map)['budget'] = null;
+            providerJson(j, 'claude').addAll({'budget': null, 'projectedOverOn': null});
+          }),
+        ),
+        size: wide,
+      );
+      expect(find.byType(MonthBar), findsNothing);
+      await tester.tap(button('הגדרת תקציב'));
+      await settle(tester);
+      expect(button('שמירה'), findsOneWidget);
+    });
+
+    testWidgets('a service that is not connected says what it takes', (tester) async {
+      final repo = FakeCostsRepository(seedMonth((j) => providerJson(j, 'claude').addAll({'status': 'not_configured', 'syncedAt': null})));
+      await pumpCosts(tester, repo, size: wide);
+      await tester.tap(find.text('הבוט'));
+      await settle(tester);
+      expect(find.textContaining(adminKeyVariable, findRichText: true), findsOneWidget);
+      expect(button('איך יוצרים מפתח Admin'), findsOneWidget);
+    });
+
+    testWidgets('an artist who comes by address reads whose page it is, and nothing is asked of the server', (tester) async {
+      final repo = FakeCostsRepository(seedMonth());
+      await pumpCosts(tester, repo, size: wide, admin: false);
+      expect(find.text('העמוד הזה לבעלים ולמנהלים'), findsOneWidget);
+      expect(find.byType(MonthPill), findsNothing);
+      expect(repo.calls, isEmpty);
+    });
+
+    testWidgets('the budgets: Enter saves, and what the server refuses is said under its field', (tester) async {
+      final repo = FakeCostsRepository(seedMonth())
+        ..saveFailsWith = const AppError(code: 'validation_failed', message: 'x', fields: {'usdRate': 'שער גבוה מדי'});
+      await pumpCosts(tester, repo, size: wide);
+      await tester.tap(button('תקציבים'));
+      await settle(tester);
+      await tester.enterText(find.descendant(of: find.widgetWithText(AppAmountField, 'תקציב חודשי לבוט'), matching: find.byType(EditableText)), '600');
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await settle(tester);
+      expect(repo.calls.last, 'save 600 30 3.6 true false');
+      expect(find.text('שער גבוה מדי'), findsOneWidget);
+      repo.saveFailsWith = null;
+      await tester.tap(button('שמירה'));
+      await settle(tester);
+      expect(find.byType(AppAmountField), findsNothing);
+      expect(find.byType(CostsScreen), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+    });
+
+    testWidgets('in dark mode too', (tester) async {
+      await pumpCosts(tester, FakeCostsRepository(seedMonth()), size: wide, theme: AppTheme.dark);
+      await tester.tap(find.text('תמלול הקלטות'));
+      await settle(tester);
+      expect(find.text('27 מתוך 120 דקות בחינם'), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
   });
 }

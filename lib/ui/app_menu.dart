@@ -381,11 +381,11 @@ class _ActionRow extends StatelessWidget {
 /// A choice in a header, shown as a pill with its current value that opens the list: a filter beside a title, the month
 /// of a report.
 class AppMenuPill extends StatelessWidget {
-  const AppMenuPill({super.key, required this.label, required this.entries, required this.semanticLabel}) : prefix = null, changed = false, _quiet = false;
+  const AppMenuPill({super.key, required this.label, required this.entries, required this.semanticLabel, this.busy = false}) : prefix = null, changed = false, _quiet = false;
 
   /// For the line under a list's search on a computer: words without a frame, "filter: all". One that is not at its usual
   /// value ([changed]) is tinted, so that a short list is not taken for the whole one.
-  const AppMenuPill.quiet({super.key, required this.label, required this.entries, required this.semanticLabel, this.prefix, this.changed = false}) : _quiet = true;
+  const AppMenuPill.quiet({super.key, required this.label, required this.entries, required this.semanticLabel, this.prefix, this.changed = false}) : busy = false, _quiet = true;
 
   final String label;
   final List<AppMenuEntry> entries;
@@ -394,34 +394,38 @@ class AppMenuPill extends StatelessWidget {
   /// What is being chosen, in quieter words before the value.
   final String? prefix;
   final bool changed;
+
+  /// The chosen value is on its way: a small sign before its name.
+  final bool busy;
   final bool _quiet;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     if (_quiet) return _quietPill(context, c);
-    final desktop = AppMotion.isWide(context);
+    // On a computer no chips: it is a small button like the ones it stands beside.
+    final desk = context.onDesk;
     return AppMenuButton(
       entries: entries,
       builder: (context, toggle) => Pressable(
         onTap: toggle,
-        borderRadius: desktop ? Radii.sm : Radii.full,
+        borderRadius: Radii.full,
         semanticLabel: semanticLabel,
-        // On a computer no chips: the same choice is a plain dropdown button, square-cornered and outlined like a field.
         builder: (_, _) => Container(
-          height: 34,
-          padding: const EdgeInsetsDirectional.only(start: Space.md, end: Space.sm),
-          decoration: desktop
-              ? BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.sm), border: Border.all(color: c.borderStrong))
+          height: desk ? 36 : 34,
+          padding: EdgeInsetsDirectional.only(start: desk ? 14 : Space.md, end: desk ? Space.md : Space.sm),
+          decoration: desk
+              ? BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.full), border: Border.all(color: c.borderDefault))
               : BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.full)),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (busy) ...[const AppSpinner(), const SizedBox(width: Space.sm)],
               Flexible(
-                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: desktop ? c.textPrimary : c.textBrand)),
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textBrand)),
               ),
-              const SizedBox(width: 2),
-              AppGlyphIcon(AppIcons.chevronDown, size: 18, color: desktop ? c.iconSecondary : c.textBrand),
+              SizedBox(width: desk ? Space.sm : 2),
+              AppGlyphIcon(AppIcons.chevronDown, size: 18, color: desk ? c.iconSecondary : c.textBrand),
             ],
           ),
         ),
