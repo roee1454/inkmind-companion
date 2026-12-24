@@ -19,11 +19,8 @@ class AppTableColumn {
 
 /// A row of an [AppTable]: one cell per column, what a click opens, what a right click offers.
 class AppTableRow {
-  const AppTableRow({required this.cells, this.onTap, this.menu = const [], this.semanticLabel, this.emphasized = false, this.warning = false});
+  const AppTableRow({required this.cells, this.onTap, this.menu = const [], this.semanticLabel, this.warning = false});
   final List<Widget> cells;
-
-  /// A row that asks for attention (unread): a light tint of the accent.
-  final bool emphasized;
 
   /// A row that waits for somebody to act (a session to close): the warning tint.
   final bool warning;
@@ -40,7 +37,7 @@ class AppTable extends StatelessWidget {
   final List<AppTableColumn> columns;
   final List<AppTableRow> rows;
 
-  /// Off for several tables stacked under their own headings (a day each), where the column names would repeat.
+  /// Off where a narrow pane stacks a row's cells, and names over them would say nothing.
   final bool showHeader;
 
   /// What a paged table counts with ([PagedList.table]). A line is at least this high. Every line under another carries a
@@ -132,8 +129,6 @@ class AppTable extends StatelessWidget {
                       ? c.bgWarningSubtle.withValues(alpha: pressed ? 1 : 0.6)
                       : pressed
                       ? c.bgSubtle
-                      : r.emphasized
-                      ? c.bgAccentSubtle.withValues(alpha: 0.45)
                       : null;
                   final cells = line(r.cells, end: _end(c, r));
                   final border = showHeader || i > 0;
@@ -147,8 +142,7 @@ class AppTable extends StatelessWidget {
                     );
                   }
                   // A tinted line on a card is rounded, and the hairlines above and under it give way.
-                  bool filled(AppTableRow r) => r.warning || r.emphasized;
-                  final bare = filled(r) || (i > 0 && filled(rows[i - 1]));
+                  final bare = r.warning || (i > 0 && rows[i - 1].warning);
                   return Container(
                     constraints: const BoxConstraints(minHeight: 56),
                     decoration: border ? BoxDecoration(border: Border(top: BorderSide(color: bare ? Colors.transparent : rule))) : null,

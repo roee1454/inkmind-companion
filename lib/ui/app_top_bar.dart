@@ -200,18 +200,11 @@ class _AppTopBarState extends State<AppTopBar> {
                 : const SizedBox(width: double.infinity),
           ),
         ),
-        if (showTabs && !ink)
-          _TabRow(
-            count: widget.tabs.length,
-            child: AppFilterTabs(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged),
-          ),
+        if (showTabs && !ink) AppFilterTabs(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged),
         if (showTabs && ink)
           Padding(
             padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.sm),
-            child: _TabRow(
-              count: widget.tabs.length,
-              child: AppFilterTabs(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged),
-            ),
+            child: AppFilterTabs(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged),
           ),
         ?widget.below,
       ],
@@ -421,32 +414,6 @@ class _TabLine extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// The width of the filters' capsule. On a phone, and in a narrow pane, it takes the width and the filters share it. A
-/// capsule running across a computer's page would stretch three filters to a third of the screen each, far from their
-/// names: there they keep a tab's width at the start edge, under the page's name.
-class _TabRow extends StatelessWidget {
-  const _TabRow({required this.count, required this.child});
-  final int count;
-  final Widget child;
-
-  static const double desktopTabWidth = 160;
-
-  @override
-  Widget build(BuildContext context) {
-    if (MediaQuery.sizeOf(context).width < Breakpoints.desktop) return child;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final natural = count * desktopTabWidth;
-        if (box.maxWidth <= natural * 1.5) return child;
-        return Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: SizedBox(width: natural, child: child),
-        );
-      },
     );
   }
 }

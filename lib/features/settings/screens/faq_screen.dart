@@ -27,9 +27,10 @@ class FaqScreen extends ConsumerWidget {
       fill: true,
       backTo: SettingsPaths.customerBot,
       actions: [
-        if (desk) ...[
+        // In a narrow window the words would cut the page's own name.
+        if (desk && MediaQuery.sizeOf(context).width >= Breakpoints.wide) ...[
           if (admin && !bare) AppButton(label: 'הוספת שאלה', icon: AppIcons.plus, size: AppButtonSize.small, onPressed: () => showFaqSheet(context)),
-        ] else if (admin)
+        ] else if (admin && !(desk && bare))
           AppIconButton(
             icon: AppIcons.plus,
             semanticLabel: 'הוספת שאלה',
