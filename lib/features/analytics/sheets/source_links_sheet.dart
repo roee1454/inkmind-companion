@@ -31,6 +31,7 @@ class _Links extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final desk = context.onDesk;
     final links = ref.watch(sourceLinksProvider);
     return switch (links) {
       AsyncValue(:final value?) => Column(
@@ -43,9 +44,11 @@ class _Links extends ConsumerWidget {
             ),
             const SizedBox(height: Space.md),
           ],
-          for (final link in value.links) _LinkRow(link: link),
+          FlushRows(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final link in value.links) _LinkRow(link: link, showDivider: !desk || link != value.links.last)]),
+          ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.lg),
+            padding: desk ? const EdgeInsets.only(top: Space.md) : const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.lg),
             child: Text(
               'כל קישור פותח שיחה עם הודעה מוכנה, למשל "${value.links.isEmpty ? 'היי, הגעתי מהאינסטגרם' : value.links.first.text}". המקור נרשם כשהלקוח שולח אותה כמו שהיא.',
               style: AppText.bodySmall.copyWith(color: c.textSecondary),
@@ -60,6 +63,7 @@ class _Links extends ConsumerWidget {
         actionLabel: 'ניסיון חוזר',
         onAction: () => ref.invalidate(sourceLinksProvider),
       ),
+      _ when desk => const _DeskLoading(),
       _ => const Padding(
         padding: EdgeInsets.all(Space.lg),
         child: Column(
@@ -71,10 +75,40 @@ class _Links extends ConsumerWidget {
   }
 }
 
+/// The rows of a computer's dialog before the links arrive: as high as they will be, so the dialog does not jump.
+class _DeskLoading extends StatelessWidget {
+  const _DeskLoading();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final (i, _) in _places.keys.indexed)
+        Container(
+          height: 61,
+          decoration: i == _places.length - 1 ? null : BoxDecoration(border: Border(bottom: BorderSide(color: context.colors.borderHair))),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: Space.sm,
+                  children: [AppSkeleton(width: 70.0 + i * 23 % 40, height: 14), AppSkeleton(width: 130.0 + i * 31 % 50, height: 11)],
+                ),
+              ),
+              const AppSkeleton(width: 84, height: 30, radius: 15),
+            ],
+          ),
+        ),
+    ],
+  );
+}
+
 class _LinkRow extends StatelessWidget {
-  const _LinkRow({required this.link});
+  const _LinkRow({required this.link, required this.showDivider});
 
   final SourceLink link;
+  final bool showDivider;
 
   @override
   Widget build(BuildContext context) {
@@ -87,6 +121,7 @@ class _LinkRow extends StatelessWidget {
       trailing: url == null
           ? null
           : AppButton(label: 'העתקה', icon: AppIcons.copy, style: AppButtonStyle.tertiary, size: AppButtonSize.small, onPressed: copy),
+      showDivider: showDivider,
       onTap: url == null ? null : copy,
     );
   }

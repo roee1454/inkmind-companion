@@ -1,3 +1,4 @@
+import '../../../core/errors/app_error.dart';
 import '../data/analytics_models.dart';
 
 /// The words of the analytics page. The server counts; this only says the counts in plain Hebrew, and says "not enough
@@ -81,13 +82,19 @@ String styleName(String style) => _styleNames[style] ?? _styleNames[otherStyle]!
 
 String artistName(ArtistCount a) => a.staffId == null ? 'בלי העדפה' : (a.name ?? 'מקעקע שכבר לא בצוות');
 
-/// The steps of the short journey at the top of the page.
-List<(String, int)> journeySteps(InquiriesReport r) => [
-  ('פנו לסטודיו', r.inquiries),
-  ('ביקשו לקבוע', r.asked),
-  ('קיבלו הצעת מחיר', r.quoted),
-  ('שריינו מועד', r.reserved),
-  ('תור מאושר', r.booked),
+/// The name inside a sentence. One that is not in Hebrew keeps to itself, or the words and the number around it change sides.
+String _artistInText(ArtistCount a) {
+  final name = artistName(a);
+  return RegExp(r'\p{L}', unicode: true).allMatches(name).any((m) => !RegExp(r'[\u0590-\u05FF]').hasMatch(m[0]!)) ? '\u2068$name\u2069' : name;
+}
+
+/// The steps of the short journey at the top of the page; without a report yet, their names over zeros.
+List<(String, int)> journeySteps(InquiriesReport? r) => [
+  ('פנו לסטודיו', r?.inquiries ?? 0),
+  ('ביקשו לקבוע', r?.asked ?? 0),
+  ('קיבלו הצעת מחיר', r?.quoted ?? 0),
+  ('שריינו מועד', r?.reserved ?? 0),
+  ('תור מאושר', r?.booked ?? 0),
 ];
 
 /// The one sentence under the number of inquiries.
@@ -124,6 +131,22 @@ String unknownSourceNote(int unknown) => switch (unknown) {
 };
 
 const notEnoughToKnow = 'אין מספיק פניות כדי לדעת';
+
+const questionsTitle = 'מה אפשר ללמוד מזה';
+const whatIsAnInquiry = 'פנייה היא לקוח חדש שכתב לסטודיו בתקופה הזו. לקוחות הדגמה לא נספרים.';
+
+const adminsOnlyTitle = 'המסך הזה פתוח למנהלים';
+const adminsOnlyText = 'האנליטיקה של הסטודיו מוצגת לבעלים ולמנהלים בלבד.';
+const offlineNotice = 'אין חיבור לשרת. מוצגים הנתונים האחרונים שנטענו.';
+const loadFailedTitle = 'לא הצלחנו לטעון את האנליטיקה';
+
+String loadFailedText(Object error) => error is AppError && error.code == AppError.network.code
+    ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.'
+    : 'יש בעיה בחיבור לשרת. נסו שוב.';
+
+/// What will show here once customers write; over the [longest] period there is no longer one to try.
+String noInquiriesText({required bool longest}) =>
+    'כשלקוחות חדשים יכתבו לסטודיו, יופיע כאן מאיפה הם הגיעו, עד לאן התקדמו ואיפה עצרו.${longest ? '' : ' אפשר גם לבחור למעלה תקופה ארוכה יותר.'}';
 
 /// The five questions of the page, in the order they are listed.
 enum Question { sources, bestSource, stops, artists, styles }
@@ -248,23 +271,23 @@ Answer _artists(InquiriesReport r) {
     return Answer('בלי העדפה למקעקע', figure: '$reached', caption: reached == 1 ? 'פנייה' : 'פניות', concluded: false);
   }
   if (r.tooFew) {
-    return Answer(named.take(3).map(artistName).join(', '), figure: '$reached', caption: 'הגיעו למקעקע', concluded: false);
+    return Answer(named.take(3).map(_artistInText).join(', '), figure: '$reached', caption: 'הגיעו למקעקע', concluded: false);
   }
   final top = named.first;
   final first = [for (final a in named) if (a.inquiries == top.inquiries) a];
   if (first.length > 1) {
     return Answer(
-      _leaders([for (final a in first) artistName(a)]) ?? 'הפניות מתחלקות בין המקעקעים',
+      _leaders([for (final a in first) _artistInText(a)]) ?? 'הפניות מתחלקות בין המקעקעים',
       figure: '${top.inquiries}',
       caption: 'פניות לכל אחד',
       concluded: false,
     );
   }
   return Answer(
-    'הכי הרבה פניות ל${artistName(top)}',
+    'הכי הרבה פניות ל${_artistInText(top)}',
     figure: '${top.inquiries}',
     caption: 'מתוך $reached',
-    lead: 'הכי הרבה פניות ל${artistName(top)}: ${top.inquiries} מתוך $reached שהגיעו למקעקע.',
+    lead: 'הכי הרבה פניות ל${_artistInText(top)}: ${top.inquiries} מתוך $reached שהגיעו למקעקע.',
   );
 }
 
