@@ -135,7 +135,7 @@ void main() {
     final picker = _Picker(const []);
     await show(tester, picker);
     await tester.tap(clip());
-    picker.answer.completeError(const AttachmentPickError('אין גישה למצלמה. אפשר לאשר אותה בהגדרות הטלפון, תחת Companion.'));
+    picker.answer.completeError(const AttachmentPickError('אין גישה למצלמה. אפשר לאשר אותה בהגדרות הטלפון, תחת INKMIND.'));
     await tester.pump();
     await tester.pump();
     expect(find.textContaining('אין גישה למצלמה'), findsOneWidget);

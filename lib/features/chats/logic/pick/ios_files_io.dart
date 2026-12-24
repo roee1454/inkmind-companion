@@ -46,7 +46,7 @@ Future<List<({Uint8List? bytes, int size, String name})>> pickIosFiles(
     // Two picks at once: one of them goes on, and this one says nothing.
     if (e.code == 'multiple_request') return const [];
     throw AttachmentPickError(switch (e.code) {
-      'camera_access_denied' => 'אין גישה למצלמה. אפשר לאשר אותה בהגדרות הטלפון, תחת Companion.',
+      'camera_access_denied' => 'אין גישה למצלמה. אפשר לאשר אותה בהגדרות הטלפון, תחת INKMIND.',
       'camera_access_restricted' => 'המצלמה חסומה בטלפון הזה.',
       'load_failed' => 'לא הצלחנו לטעון את הקבצים. אם הם שמורים ב-iCloud, צריך חיבור לאינטרנט.',
       _ => _failed,

@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - ios/**
+      - packages/inkmind_media/**
       - pubspec.lock
       - .github/workflows/ios.yml
 
@@ -48,3 +49,32 @@ jobs:
           name: ipa
           path: companion-dev-unsigned.ipa
           if-no-files-found: error
+
+  # The unsigned IPA cannot run here, so the same code is started once in a simulator: a crash at launch shows as a
+  # missing process, and the screenshot shows what the person would see.
+  starts:
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter build ios --simulator --debug --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
+      - name: Start the app in a simulator
+        run: |
+          phone=$(xcrun simctl list devices available | grep -E '^ +iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$phone"
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl install "$phone" build/ios/iphonesimulator/Runner.app
+          pid=$(xcrun simctl launch "$phone" com.inkmind.companion.companion | grep -oE '[0-9]+$')
+          sleep 45
+          xcrun simctl io "$phone" screenshot start.png
+          ps -p "$pid" || { xcrun simctl spawn "$phone" log show --last 2m --predicate 'process == "Runner"' | tail -80; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-start
+          path: start.png

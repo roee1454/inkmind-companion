@@ -88,7 +88,30 @@ A page's path is its web URL, its in-app route and its deep link, all the same s
 Native links:
 
 - **Android:** `https://<host>/invite` and `/reset-password` open the app (App Links, the paths the server lists in `/.well-known/assetlinks.json`), and `inkmind://app/<path>` opens any page, for example `adb shell am start -a android.intent.action.VIEW -d inkmind://app/chats`. The host is the server's `APP_URL`; set it with `-PappLinkHost=app.example.com` (default `app.inkmind.studio`, unconfirmed). The server also needs `ANDROID_PACKAGE` and `ANDROID_CERT_SHA256` for verification to pass.
-- **iOS:** the `inkmind://` scheme works. Universal links are prepared in `ios/Runner/Runner.entitlements` but not attached to the target, because Associated Domains needs a paid developer team and the host: add the capability in Xcode and the server's `APPLE_TEAM_ID` and `IOS_BUNDLE_ID` (`com.inkmind.companion.companion`).
+- **iOS:** `inkmind://` works in every build. `https://<host>/invite` and Face ID sign-in need a paid Apple team, see "iPhone" below.
+
+## iPhone
+
+A Mac with Xcode 26 or newer and Flutter. The project has no Podfile: plugins come through Swift Package Manager. Always build with the `flutter` command and not with Xcode's Run or Product > Archive, because `permission_handler` finds `Info.plist` through the working directory and would leave the microphone permission out.
+
+**Unsigned IPA**, for a sideloading tool that signs with the installer's own Apple ID: run the `ios` workflow (Actions > ios > Run workflow) and take the `ipa` artifact, or on a Mac:
+
+```bash
+flutter build ios --release --no-codesign --dart-define=API_BASE_URL=https://api-dev.roee.fyi
+mkdir -p build/ipa/Payload && cp -R build/ios/iphoneos/Runner.app build/ipa/Payload/
+(cd build/ipa && zip -qry companion-unsigned.ipa Payload)
+```
+
+**Signed**: `cp ios/Flutter/Local.xcconfig.example ios/Flutter/Local.xcconfig` (git-ignored, the repository is public) and set `DEVELOPMENT_TEAM` there, not in Xcode's "Signing & Capabilities".
+
+- Free Apple account: leave the entitlements line off, connect the phone and `flutter run --release --dart-define=...`. The app expires after 7 days and has no Face ID sign-in, no https links and no pushes.
+- Paid team: turn on `CODE_SIGN_ENTITLEMENTS` in the same file, then `flutter build ipa --dart-define=... --build-number=N` for TestFlight and the App Store, or with `--export-method ad-hoc` for registered phones. The IPA lands in `build/ios/ipa/`.
+
+A paid build also needs the server's `APPLE_TEAM_ID` and `IOS_BUNDLE_ID` (`com.inkmind.companion.companion`), set before the app is installed: iOS reads `/.well-known/apple-app-site-association` at installation. The host is `APP_LINK_HOST` in `ios/Flutter/App.xcconfig`.
+
+**Pushes** go through Firebase, on iPhone only. The server needs `FCM_PROJECT_ID` and `FCM_SERVICE_ACCOUNT_JSON`, the Firebase project the team's APNs key, and the build four values of `GoogleService-Info.plist` (the file itself stays out of the repository): `FIREBASE_IOS_APP_ID` (`GOOGLE_APP_ID`), `FIREBASE_IOS_API_KEY` (`API_KEY`), `FIREBASE_PROJECT_ID` (`PROJECT_ID`), `FIREBASE_SENDER_ID` (`GCM_SENDER_ID`), each as `--dart-define`. Without them the app does not offer notifications.
+
+`packages/inkmind_media` is our own small iOS plugin: it makes a photo a JPEG and a video an H.264 MP4 before they go to WhatsApp.
 
 ## Layout
 
@@ -97,8 +120,8 @@ Native links:
 ## Known gaps
 
 - **Pages:** the 12 destinations are placeholders (home, chats, calendar, customers, projects, payments, assistant, notifications, team, closures, FAQ, settings). Sign-out lives on the settings placeholder.
-- **Not run on a device:** nothing here ran on a phone. iOS cannot be built on Linux, and the Android toolchain here lacks `cmdline-tools`. The secure token storage, native deep links and the Google Calendar round trip are unverified outside unit tests and the web build.
-- **Link host:** `app.inkmind.studio` in `android/app/build.gradle.kts` and `ios/Runner/Runner.entitlements` is a guess; set the server's real `APP_URL`. iOS universal links are not attached to the Xcode target (needs a paid team).
+- **iPhone:** compiled in CI, not yet tried on a phone: Face ID, https links, pushes, the camera and the video conversion.
+- **Link host:** `app.inkmind.studio` in `android/app/build.gradle.kts` is a guess; set the server's real `APP_URL`.
 - **Used invite links** show "invitation not found": the server clears an accepted invite's token, so it never answers "already accepted" for them.
 - **Hours:** one working window per day (the server accepts several).
-- **Not in the app yet:** push notification registration, the dashboard setup-checklist card, the Penpot Admin Setup screens still lack the studio-name field the setup form has.
+- **Not in the app yet:** the dashboard setup-checklist card, the Penpot Admin Setup screens still lack the studio-name field the setup form has.
