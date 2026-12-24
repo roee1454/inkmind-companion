@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
+import 'app_desk.dart';
 import 'app_icons.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
@@ -120,7 +121,8 @@ class _StageDot extends StatelessWidget {
 
 /// A slim line under a page's top bar that says something about the whole studio and where to fix it: an icon, what is
 /// going on and its detail on one line, and the way there. Full width and quiet, in the secondary tone by default, so it
-/// reads as part of the page rather than an alarm. [onClose] puts a close button in place of the way there.
+/// reads as part of the page rather than an alarm. In the computer's card look it is a rounded bar of its own, with the
+/// detail on a second line. [onClose] puts a close button in place of the way there.
 class SetupStrip extends StatelessWidget {
   const SetupStrip({
     super.key,
@@ -145,32 +147,45 @@ class SetupStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final (Color bg, Color fg) = statusToneColors(c, tone);
+    final desk = context.onDesk;
+    final titleStyle = AppText.labelMedium.copyWith(color: c.textPrimary), detailStyle = AppText.bodySmall.copyWith(color: c.textSecondary);
     return Pressable(
       onTap: onTap,
-      borderRadius: Radii.none,
+      borderRadius: desk ? Radii.lg : Radii.none,
       semanticLabel: '$title. $detail',
       builder: (_, pressed) => Container(
         constraints: const BoxConstraints(minHeight: 44),
-        padding: const EdgeInsetsDirectional.fromSTEB(Space.lg, Space.xs, Space.md, Space.xs),
+        padding: desk
+            ? const EdgeInsetsDirectional.fromSTEB(Space.lg, Space.md, Space.md, Space.md)
+            : const EdgeInsetsDirectional.fromSTEB(Space.lg, Space.xs, Space.md, Space.xs),
         decoration: BoxDecoration(
           color: pressed ? Color.alphaBlend(fg.withValues(alpha: 0.08), bg) : bg,
-          border: Border(bottom: BorderSide(color: c.borderDefault)),
+          borderRadius: desk ? Radii.circular(Radii.lg) : null,
+          border: desk ? null : Border(bottom: BorderSide(color: c.borderDefault)),
         ),
         child: Row(
-          spacing: Space.sm,
+          spacing: desk ? Space.md : Space.sm,
           children: [
-            AppGlyphIcon(icon, color: fg, size: 18),
+            AppGlyphIcon(icon, color: desk ? c.textBrand : fg, size: desk ? 22 : 18),
             Expanded(
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: title, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-                    TextSpan(text: '  ·  $detail', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-                  ],
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              child: desk
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
+                        Text(detail, maxLines: 1, overflow: TextOverflow.ellipsis, style: detailStyle),
+                      ],
+                    )
+                  : Text.rich(
+                      TextSpan(
+                        children: [
+                          TextSpan(text: title, style: titleStyle),
+                          TextSpan(text: '  ·  $detail', style: detailStyle),
+                        ],
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
             ),
             if (onClose != null)
               Pressable(

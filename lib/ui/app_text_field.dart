@@ -288,6 +288,7 @@ class AppSearchField extends StatefulWidget {
     this.onChanged,
     this.enabled = true,
     this.autofocus = false,
+    this.bare = false,
   });
 
   final String hint;
@@ -297,6 +298,9 @@ class AppSearchField extends StatefulWidget {
 
   /// Take the keyboard on first build, for a field that opens on demand.
   final bool autofocus;
+
+  /// Without a frame of its own, as the head of a box that is all about the search.
+  final bool bare;
 
   @override
   State<AppSearchField> createState() => _AppSearchFieldState();
@@ -314,44 +318,46 @@ class _AppSearchFieldState extends State<AppSearchField> with _FocusTracking {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final field = Row(
+      children: [
+        AppGlyphIcon(AppIcons.search, color: c.iconSecondary),
+        const SizedBox(width: Space.sm),
+        Expanded(
+          child: TextField(
+            controller: _controller,
+            focusNode: focusNode,
+            enabled: widget.enabled,
+            autofocus: widget.autofocus,
+            textInputAction: TextInputAction.search,
+            onChanged: (v) {
+              setState(() {});
+              widget.onChanged?.call(v);
+            },
+            cursorColor: c.borderFocus,
+            style: AppText.bodyMedium.copyWith(color: c.textPrimary),
+            decoration: bareInputDecoration(widget.hint, c.textTertiary, AppText.bodyMedium),
+          ),
+        ),
+        if (_controller.text.isNotEmpty)
+          Pressable(
+            borderRadius: Radii.full,
+            semanticLabel: 'ניקוי חיפוש',
+            onTap: () {
+              _controller.clear();
+              setState(() {});
+              widget.onChanged?.call('');
+            },
+            builder: (_, _) => AppGlyphIcon(AppIcons.close, size: 20, color: c.iconSecondary),
+          ),
+      ],
+    );
+    if (widget.bare) return SizedBox(height: 60, child: field);
     return FieldFrame(
       enabled: widget.enabled,
       focused: focused,
       radius: Radii.full,
       fill: focused ? c.bgSurface : context.onDesk ? (context.onCard ? c.bgCanvas : c.bgSurface) : c.bgSubtle,
-      child: Row(
-        children: [
-          AppGlyphIcon(AppIcons.search, color: c.iconSecondary),
-          const SizedBox(width: Space.sm),
-          Expanded(
-            child: TextField(
-              controller: _controller,
-              focusNode: focusNode,
-              enabled: widget.enabled,
-              autofocus: widget.autofocus,
-              textInputAction: TextInputAction.search,
-              onChanged: (v) {
-                setState(() {});
-                widget.onChanged?.call(v);
-              },
-              cursorColor: c.borderFocus,
-              style: AppText.bodyMedium.copyWith(color: c.textPrimary),
-              decoration: bareInputDecoration(widget.hint, c.textTertiary, AppText.bodyMedium),
-            ),
-          ),
-          if (_controller.text.isNotEmpty)
-            Pressable(
-              borderRadius: Radii.full,
-              semanticLabel: 'ניקוי חיפוש',
-              onTap: () {
-                _controller.clear();
-                setState(() {});
-                widget.onChanged?.call('');
-              },
-              builder: (_, _) => AppGlyphIcon(AppIcons.close, size: 20, color: c.iconSecondary),
-            ),
-        ],
-      ),
+      child: field,
     );
   }
 }

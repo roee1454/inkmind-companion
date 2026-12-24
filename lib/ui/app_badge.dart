@@ -52,9 +52,12 @@ class StatusBadge extends StatelessWidget {
 
 /// Red unread counter.
 class CountBadge extends StatelessWidget {
-  const CountBadge(this.count, {super.key});
+  const CountBadge(this.count, {super.key, this.quiet = false});
 
   final int count;
+
+  /// Grey instead of red: a number that says how many there are and calls nobody.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {
@@ -64,10 +67,10 @@ class CountBadge extends StatelessWidget {
       height: 18,
       padding: const EdgeInsets.symmetric(horizontal: 5),
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: c.actionDanger, borderRadius: Radii.circular(Radii.full)),
+      decoration: BoxDecoration(color: quiet ? c.bgSubtle : c.actionDanger, borderRadius: Radii.circular(Radii.full)),
       child: Text(
         count > 99 ? '99+' : '$count',
-        style: AppText.badgeCount.copyWith(color: c.textOnDanger, height: 1),
+        style: AppText.badgeCount.copyWith(color: quiet ? c.textSecondary : c.textOnDanger, height: 1),
       ),
     );
   }

@@ -95,7 +95,8 @@ final calendarWindowProvider = Provider<({DateTime from, DateTime to})>((ref) {
   return (from: addDays(first, -7), to: addDays(last, 14));
 });
 
-final calendarDataProvider = AsyncNotifierProvider<CalendarDataController, CalendarData>(CalendarDataController.new);
+// A failed first load shows its own retry button, so Riverpod must not keep retrying behind it.
+final calendarDataProvider = AsyncNotifierProvider<CalendarDataController, CalendarData>(CalendarDataController.new, retry: (_, _) => null);
 
 class CalendarDataController extends AsyncNotifier<CalendarData> {
   CalendarRepository get _repo => ref.read(calendarRepositoryProvider);
