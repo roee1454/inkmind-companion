@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
+import 'access_tokens_mock.dart';
 import 'calendar_mock.dart';
 import 'analytics_mock.dart';
 import 'costs_mock.dart';
@@ -69,6 +70,7 @@ class MockApiAdapter implements HttpClientAdapter {
   late final _projectsMock = ProjectsMock(_fresh);
   late final _notificationsMock = NotificationsMock(_fresh);
   late final _costsMock = CostsMock(_fresh);
+  late final _tokensMock = AccessTokensMock(_fresh);
   late final _wordingsMock = WordingsMock(_fresh);
   late final _analyticsMock = AnalyticsMock(_fresh);
   late final _setupMock = SetupMock(preset.setup);
@@ -270,6 +272,13 @@ class MockApiAdapter implements HttpClientAdapter {
       try {
         return await _costsMock.handle(name, b, params);
       } on CostsMockProblem catch (p) {
+        throw _Problem(p.file);
+      }
+    }
+    if (name.startsWith('tokens.')) {
+      try {
+        return await _tokensMock.handle(name, b, params);
+      } on AccessTokensMockProblem catch (p) {
         throw _Problem(p.file);
       }
     }

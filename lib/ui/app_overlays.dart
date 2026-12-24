@@ -61,6 +61,8 @@ class SheetActions extends StatelessWidget {
     this.stacked = true,
     this.destructive = false,
     this.loading = false,
+    this.primaryIcon,
+    this.secondaryStyle = AppButtonStyle.tertiary,
     this.end,
   });
 
@@ -74,6 +76,12 @@ class SheetActions extends StatelessWidget {
   /// The main action is running: its button shows it and neither button takes a press.
   final bool loading;
 
+  /// Before the main action's words in a computer's dialog. Not shown on a phone.
+  final AppGlyph? primaryIcon;
+
+  /// In a computer's dialog: [AppButtonStyle.secondary] when the second button does something too, instead of leaving.
+  final AppButtonStyle secondaryStyle;
+
   /// Apart from the two, at the far end of a computer's dialog: the action that deletes what the dialog is about. Not shown
   /// on a phone.
   final Widget? end;
@@ -84,6 +92,7 @@ class SheetActions extends StatelessWidget {
     final primary = AppButton(
       label: primaryLabel,
       onPressed: onPrimary,
+      icon: desk ? primaryIcon : null,
       style: destructive ? AppButtonStyle.danger : AppButtonStyle.primary,
       loading: loading,
       expand: !desk,
@@ -95,7 +104,7 @@ class SheetActions extends StatelessWidget {
         : AppButton(
             label: secondaryLabel!,
             onPressed: loading ? null : onSecondary,
-            style: AppButtonStyle.tertiary,
+            style: desk ? secondaryStyle : AppButtonStyle.tertiary,
             expand: !desk,
           );
     if (desk) {
@@ -419,7 +428,7 @@ const double kSmallDialogWidth = 400;
 /// One option of a single choice in a computer's dialog: a radio, the name and a line under it. The chosen one is tinted.
 /// Null [onTap] while it cannot be chosen.
 class AppPickRow extends StatelessWidget {
-  const AppPickRow({super.key, required this.title, this.detail, this.leading, this.trailing, required this.selected, this.divider = true, required this.onTap});
+  const AppPickRow({super.key, required this.title, this.detail, this.leading, this.trailing, required this.selected, this.divider = true, this.plain = false, required this.onTap});
 
   final String title;
   final String? detail;
@@ -433,6 +442,10 @@ class AppPickRow extends StatelessWidget {
 
   /// The hairline under it, for every row but the last.
   final bool divider;
+
+  /// Among the other fields of a dialog, with a [detail] of a few lines: no frame and no tint, it starts and ends where they
+  /// do, and the radio stands beside the name.
+  final bool plain;
   final VoidCallback? onTap;
 
   @override
@@ -448,13 +461,15 @@ class AppPickRow extends StatelessWidget {
             onTap: onTap,
             borderRadius: Radii.inner,
             motion: PressMotion.none,
+            hoverTint: !plain,
             semanticLabel: (detail ?? '').isEmpty ? title : '$title, $detail',
             builder: (_, pressed) => Container(
               constraints: const BoxConstraints(minHeight: 52),
-              padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 6),
-              decoration: BoxDecoration(color: selected ? c.bgAccentSubtle : pressed ? c.bgSubtle : Colors.transparent, borderRadius: Radii.circular(Radii.inner)),
+              padding: plain ? const EdgeInsets.symmetric(vertical: 10) : const EdgeInsets.symmetric(horizontal: Space.md, vertical: 6),
+              decoration: plain ? null : BoxDecoration(color: selected ? c.bgAccentSubtle : pressed ? c.bgSubtle : Colors.transparent, borderRadius: Radii.circular(Radii.inner)),
               child: Row(
-                spacing: 14,
+                crossAxisAlignment: plain ? CrossAxisAlignment.start : CrossAxisAlignment.center,
+                spacing: plain ? Space.md : 14,
                 children: [
                   AppRadio(selected: selected),
                   ?leading,
@@ -473,7 +488,7 @@ class AppPickRow extends StatelessWidget {
             ),
           ),
         ),
-        if (divider) Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: selected ? Colors.transparent : c.borderHair),
+        if (divider) Container(height: 1, margin: EdgeInsets.symmetric(horizontal: plain ? 0 : Space.sm), color: selected && !plain ? Colors.transparent : c.borderHair),
       ],
     );
   }

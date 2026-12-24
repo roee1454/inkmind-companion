@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
@@ -7,10 +6,11 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/settings_models.dart';
 import '../logic/ai_agents.dart';
-import '../logic/settings_format.dart';
 import '../sheets/ai_chat_connect_sheet.dart';
 import '../sheets/ai_connect_sheet.dart';
 import '../state/settings_state.dart';
+import '../widgets/ai_agent_mark.dart';
+import '../widgets/ai_desk.dart';
 import '../widgets/settings_frame.dart';
 
 /// Hand an AI assistant the studio's data: pick which one, get its access, paste one command. Under that, the accesses
@@ -24,19 +24,40 @@ class AiConnectionsScreen extends ConsumerWidget {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
     return SettingsPageFrame(
       title: 'עוזרי AI',
+      subtitle: admin ? _about : null,
+      fill: true,
       body: admin
           ? SectionView<List<AccessToken>>(
               value: ref.watch(accessTokensProvider),
               onRetry: ref.read(accessTokensProvider.notifier).retry,
-              skeleton: const FormSkeleton(fields: 2),
-              builder: (context, tokens) => AppRefresh(
-                onRefresh: ref.read(accessTokensProvider.notifier).refresh,
-                child: AiConnectionsView(
-                  tokens: tokens,
-                  onConnect: (a) => showAiConnectSheet(context, a),
-                  onConnectChat: (a) => showAiChatConnectSheet(context, a),
-                  onRevoke: (t) => _revoke(context, ref, t),
-                  account: ref.watch(settingsViewerProvider).email,
+              skeleton: context.onCard ? const AiDeskSkeleton() : const FormSkeleton(fields: 2),
+              builder: (context, tokens) => context.onCard
+                  ? AiDesk(
+                      tokens: tokens,
+                      onConnect: (a) => showAiConnectSheet(context, a),
+                      onConnectChat: (a) => showAiChatConnectSheet(context, a),
+                      onRevoke: (t) => _revoke(context, ref, t),
+                      onRefresh: ref.read(accessTokensProvider.notifier).refresh,
+                      account: ref.watch(settingsViewerProvider).email,
+                    )
+                  : AppRefresh(
+                      onRefresh: ref.read(accessTokensProvider.notifier).refresh,
+                      child: AiConnectionsView(
+                        tokens: tokens,
+                        onConnect: (a) => showAiConnectSheet(context, a),
+                        onConnectChat: (a) => showAiChatConnectSheet(context, a),
+                        onRevoke: (t) => _revoke(context, ref, t),
+                        account: ref.watch(settingsViewerProvider).email,
+                      ),
+                    ),
+            )
+          : context.onCard
+          ? const Center(
+              child: SingleChildScrollView(
+                child: AppEmptyState(
+                  icon: AppIcons.lock,
+                  title: 'העמוד הזה לבעלים ולמנהלים',
+                  description: 'רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.',
                 ),
               ),
             )
@@ -71,7 +92,10 @@ class AiConnectionsScreen extends ConsumerWidget {
   }
 }
 
-/// The page without any loading of its own.
+/// What the page is for.
+const _about = 'שאלו עוזר AI על הלקוחות, התורים והתשלומים, או חברו אותו כנציג צוות שעובד באפליקציה בשמכם.';
+
+/// The page on a phone, without any loading of its own.
 class AiConnectionsView extends StatelessWidget {
   const AiConnectionsView({
     super.key,
@@ -107,7 +131,7 @@ class AiConnectionsView extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
           child: Text(
-            'שאלו עוזר AI על הלקוחות, התורים והתשלומים, או חברו אותו כנציג צוות שעובד באפליקציה בשמכם.',
+            _about,
             style: AppText.bodyMedium.copyWith(color: c.textSecondary),
           ),
         ),
@@ -117,7 +141,7 @@ class AiConnectionsView extends StatelessWidget {
           children: [
             for (final a in AiAgent.values.where((a) => a.hasChatApp))
               SettingsNavRow(
-                leading: _AgentMark(a),
+                leading: AiAgentMark(a),
                 title: a.label,
                 subtitle: 'באפליקציה או באתר',
                 status: const SettingsStateText('חיבור'),
@@ -131,7 +155,7 @@ class AiConnectionsView extends StatelessWidget {
           children: [
             for (final a in AiAgent.values)
               SettingsNavRow(
-                leading: _AgentMark(a),
+                leading: AiAgentMark(a),
                 title: a.label,
                 subtitle: a.tool,
                 status: const SettingsStateText('חיבור'),
@@ -173,39 +197,6 @@ class AiConnectionsView extends StatelessWidget {
   }
 }
 
-/// The platform's own logo, in its own colours, in the round leading slot of its row: Claude's orange, Gemini's
-/// colours, and the OpenAI mark in black (white in dark mode, as OpenAI prints it on dark). The marks are trademarks of
-/// their owners and are used only to identify the platform they belong to.
-class _AgentMark extends StatelessWidget {
-  const _AgentMark(this.agent);
-
-  final AiAgent agent;
-
-  static const _assets = {
-    AiAgent.claude: 'assets/brands/claude.svg',
-    AiAgent.chatgpt: 'assets/brands/openai.svg',
-    AiAgent.gemini: 'assets/brands/gemini.svg',
-  };
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final asset = _assets[agent];
-    if (asset == null)
-      return AppGlyphIcon(AppIcons.plug, size: 20, color: c.iconSecondary);
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Center(
-      child: SvgPicture.asset(
-        asset,
-        width: 22,
-        height: 22,
-        theme: SvgTheme(currentColor: dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000)),
-        semanticsLabel: agent.label,
-      ),
-    );
-  }
-}
-
 class _TokenRow extends StatelessWidget {
   const _TokenRow({
     required this.token,
@@ -222,12 +213,9 @@ class _TokenRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final expiry = accessExpiryNote(token, now);
-    final used = token.lastUsedAt == null
-        ? 'עוד לא היה בשימוש'
-        : 'שימוש אחרון ${ago(token.lastUsedAt!, now: now)}';
     return AppListRow(
       title: token.name,
-      subtitle: [token.access.label, ?account, used].join(' · '),
+      subtitle: [token.access.label, ?account, accessLastUse(token, now)].join(' · '),
       showChevron: false,
       showDivider: false,
       onTap: onTap,

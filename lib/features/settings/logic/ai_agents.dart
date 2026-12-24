@@ -1,4 +1,5 @@
 import '../data/settings_models.dart';
+import 'settings_format.dart' show ago;
 
 /// The AI assistants a studio member can hand a personal access token to. What each one takes is what its command line
 /// accepts: a bearer header on a streamable-HTTP MCP address. The chat apps (claude.ai, ChatGPT on the web) want a sign-in
@@ -16,6 +17,9 @@ enum AiAgent {
 
   /// The program the command is for.
   final String tool;
+
+  /// Whose access this is, by the name it was given ([tokenName], or the server's own for a chat app).
+  static AiAgent ofName(String name) => values.firstWhere((a) => a != other && name.startsWith(a.label), orElse: () => other);
 
   /// The steps from "I have the command" to "the assistant answers about the studio", in order.
   List<String> get steps => switch (this) {
@@ -137,6 +141,10 @@ AiConnectProgress aiConnectProgress(
       ? AiConnectProgress.connected
       : AiConnectProgress.approved;
 }
+
+/// When an access was last used, in words.
+String accessLastUse(AccessToken token, DateTime now) =>
+    token.lastUsedAt == null ? 'עוד לא היה בשימוש' : 'שימוש אחרון ${ago(token.lastUsedAt!, now: now)}';
 
 /// "פג בעוד 6 ימים" when an access ends within two weeks, otherwise null.
 String? accessExpiryNote(AccessToken token, DateTime now) {

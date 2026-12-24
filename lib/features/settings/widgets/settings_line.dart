@@ -340,6 +340,27 @@ class SettingsLineAction extends StatelessWidget {
   );
 }
 
+/// Under a long list of lines: opens the rest of it, or closes it back to the latest. Its sign stands on the page's edge.
+class SettingsMoreButton extends StatelessWidget {
+  const SettingsMoreButton({super.key, required this.label, required this.open, required this.onPressed});
+
+  final String label;
+  final bool open;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+    offset: Offset(Directionality.of(context) == TextDirection.rtl ? 14 : -14, 0),
+    child: AppButton(
+      label: label,
+      style: AppButtonStyle.tertiary,
+      size: AppButtonSize.small,
+      icon: open ? AppIcons.chevronUp : AppIcons.chevronDown,
+      onPressed: onPressed,
+    ),
+  );
+}
+
 /// The place of a [SettingsLine] (or, with [mark], of a [SettingsConnectionLine]) whose content is still loading. What is
 /// known before the answer, the [title], stands there already.
 class SettingsLineSkeleton extends StatelessWidget {

@@ -81,6 +81,7 @@ class _AiChatConnectSheetState extends ConsumerState<AiChatConnectSheet> {
     }
     final url = mcpUrl(ref.watch(appConfigProvider).apiBaseUrl);
     final c = context.colors;
+    final desk = context.onDesk;
     return TeamSheetFrame(
       title: 'חיבור ל-${agent.label}',
       subtitle: 'באפליקציה או באתר, בלי טרמינל',
@@ -89,29 +90,43 @@ class _AiChatConnectSheetState extends ConsumerState<AiChatConnectSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.lg,
         children: [
-          Text(
-            'הדביקו את הכתובת כמחבר חדש. ${agent.label} יפתח חלון כניסה, ואתם מאשרים שם.',
-            style: AppText.bodyMedium.copyWith(color: c.textSecondary),
-          ),
-          AiCommandBlock(command: url),
-          for (final (i, step) in agent.chatSteps.indexed)
-            AiStepRow(number: i + 1, text: step),
+          if (desk)
+            AiSteps(
+              steps: [
+                for (final (i, step) in agent.chatSteps.indexed)
+                  i == agent.chatSteps.length - 1 ? '${agent.label} יפתח חלון כניסה. $step' : step,
+              ],
+              command: url,
+              commandAt: 1,
+            )
+          else ...[
+            Text(
+              'הדביקו את הכתובת כמחבר חדש. ${agent.label} יפתח חלון כניסה, ואתם מאשרים שם.',
+              style: AppText.bodyMedium.copyWith(color: c.textSecondary),
+            ),
+            AiCommandBlock(command: url),
+            for (final (i, step) in agent.chatSteps.indexed)
+              AiStepRow(number: i + 1, text: step),
+          ],
           Container(
             padding: const EdgeInsets.all(Space.md),
             decoration: BoxDecoration(
-              color: c.bgSubtle,
-              borderRadius: BorderRadius.circular(12),
+              color: context.inset,
+              borderRadius: Radii.circular(desk ? Radii.inner : Radii.md),
             ),
             child: Row(
               spacing: Space.md,
               children: [
                 const AppSpinner(),
                 Expanded(
-                  child: Text(
-                    progress == AiConnectProgress.approved
-                        ? 'אושר. ממתין לשאלה הראשונה של ${agent.label}…'
-                        : 'ממתין לחיבור של ${agent.label}…',
-                    style: AppText.bodyMedium.copyWith(color: c.textPrimary),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      progress == AiConnectProgress.approved
+                          ? 'אושר. ממתין לשאלה הראשונה של ${agent.label}…'
+                          : 'ממתין לחיבור של ${agent.label}…',
+                      style: AppText.bodyMedium.copyWith(color: c.textPrimary),
+                    ),
                   ),
                 ),
               ],
@@ -123,6 +138,7 @@ class _AiChatConnectSheetState extends ConsumerState<AiChatConnectSheet> {
         primaryLabel: agent.chatAppUrl == null
             ? 'העתקת הכתובת'
             : 'העתקה ופתיחת ${agent.label}',
+        primaryIcon: AppIcons.copy,
         onPrimary: () => _copyAndOpen(url),
         secondaryLabel: 'סגירה',
         onSecondary: () => Navigator.of(context).pop(),
@@ -140,6 +156,7 @@ class _Connected extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     final email = ref.watch(settingsViewerProvider).email;
+    if (context.onDesk) return _desk(context, email);
     return TeamSheetFrame(
       title: '${agent.label} מחובר',
       onClose: () => Navigator.of(context).pop(),
@@ -147,17 +164,7 @@ class _Connected extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.lg,
         children: [
-          Center(
-            child: Container(
-              width: 72,
-              height: 72,
-              decoration: BoxDecoration(
-                color: c.bgSuccessSubtle,
-                shape: BoxShape.circle,
-              ),
-              child: AppGlyphIcon(AppIcons.check, size: 36, color: c.textSuccess),
-            ),
-          ),
+          const Center(child: _DoneSign()),
           Text(
             '${email == null ? 'אושר' : 'אושר עם $email'}. אפשר לשאול אותו עכשיו: "אילו תורים יש לי מחר?". הגישה תקפה 90 יום, ואפשר לנתק אותה בכל רגע מהרשימה.',
             textAlign: TextAlign.center,
@@ -171,4 +178,49 @@ class _Connected extends ConsumerWidget {
       ),
     );
   }
+
+  /// On a computer the dialog has done its work, so it says so in a small one.
+  Widget _desk(BuildContext context, String? email) {
+    final c = context.colors;
+    final quiet = AppText.bodyMedium.copyWith(color: c.textSecondary);
+    void close() => Navigator.of(context).pop();
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: kSmallDialogWidth),
+      child: TeamSheetFrame(
+        title: '${agent.label} מחובר',
+        onClose: close,
+        body: Column(
+          spacing: Space.sm,
+          children: [
+            const _DoneSign(),
+            const SizedBox.shrink(),
+            Text(email == null ? 'אושר.' : 'אושר עם \u2066$email\u2069.', textAlign: TextAlign.center, style: quiet),
+            Text('אפשר לשאול אותו עכשיו:', textAlign: TextAlign.center, style: quiet),
+            Text('"אילו תורים יש לי מחר?"', textAlign: TextAlign.center, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
+            // Two lines of about the same length.
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 240),
+              child: Text('הגישה תקפה 90 יום, ואפשר לנתק אותה בכל רגע מהרשימה.', textAlign: TextAlign.center, style: quiet),
+            ),
+          ],
+        ),
+        footer: DialogEnterTarget(onEnter: close, child: AppButton(label: 'סיום', expand: true, onPressed: close)),
+      ),
+    );
+  }
+}
+
+class _DoneSign extends StatelessWidget {
+  const _DoneSign();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 72,
+    height: 72,
+    decoration: BoxDecoration(
+      color: context.colors.bgSuccessSubtle,
+      shape: BoxShape.circle,
+    ),
+    child: AppGlyphIcon(AppIcons.check, size: 36, color: context.colors.textSuccess),
+  );
 }

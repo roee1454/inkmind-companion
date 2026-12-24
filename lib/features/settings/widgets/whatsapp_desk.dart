@@ -161,19 +161,14 @@ class _WhatsAppDeskState extends ConsumerState<WhatsAppDesk> {
           children: [for (final e in _allErrors ? all : all.take(_shownErrors)) _ErrorLine(key: ValueKey(e.id), error: e)],
         ),
         if (hidden > 0)
-          Transform.translate(
-            offset: const Offset(14, 0),
-            child: AppButton(
-              label: _allErrors
-                  ? 'הצגת האחרונות בלבד'
-                  : hidden == 1
-                  ? 'עוד שגיאה אחת'
-                  : 'עוד $hidden שגיאות',
-              style: AppButtonStyle.tertiary,
-              size: AppButtonSize.small,
-              icon: _allErrors ? AppIcons.chevronUp : AppIcons.chevronDown,
-              onPressed: () => setState(() => _allErrors = !_allErrors),
-            ),
+          SettingsMoreButton(
+            label: _allErrors
+                ? 'הצגת האחרונות בלבד'
+                : hidden == 1
+                ? 'עוד שגיאה אחת'
+                : 'עוד $hidden שגיאות',
+            open: _allErrors,
+            onPressed: () => setState(() => _allErrors = !_allErrors),
           ),
       ],
     );

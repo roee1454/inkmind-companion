@@ -63,9 +63,12 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
     final agent = widget.agent;
     final created = _created;
     final url = mcpUrl(ref.watch(appConfigProvider).apiBaseUrl);
+    final desk = context.onDesk;
+    // On a computer the assistant without a name of its own is spoken of as one.
+    final unnamed = desk && agent == AiAgent.other;
     if (created == null) {
       return TeamSheetFrame(
-        title: 'חיבור ל-${agent.label}',
+        title: unnamed ? 'חיבור עוזר אחר' : 'חיבור ל-${agent.label}',
         subtitle: agent.tool,
         onClose: () => Navigator.of(context).pop(),
         body: Column(
@@ -73,64 +76,69 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
           spacing: Space.lg,
           children: [
             Text(
-              '${agent.label} יתחבר לסטודיו בשמכם, ואפשר לנתק אותו בכל רגע.',
+              '${unnamed ? 'העוזר' : agent.label} יתחבר לסטודיו בשמכם, ואפשר לנתק אותו בכל רגע.',
               style: AppText.bodyMedium.copyWith(
                 color: context.colors.textSecondary,
               ),
             ),
             if (_error != null)
-              AppBanner(message: _error!, tone: FeedbackTone.danger),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Space.sm,
-              children: [
-                Text(
-                  'מה הוא יוכל לעשות',
-                  style: AppText.labelLarge.copyWith(
-                    color: context.colors.textPrimary,
+              Semantics(liveRegion: true, child: AppBanner(message: _error!, tone: FeedbackTone.danger)),
+            if (desk)
+              ..._deskChoices(context)
+            else ...[
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.sm,
+                children: [
+                  Text(
+                    'מה הוא יוכל לעשות',
+                    style: AppText.labelLarge.copyWith(
+                      color: context.colors.textPrimary,
+                    ),
                   ),
-                ),
-                AppSegmentedControl(
-                  options: [for (final a in AiAccess.values) a.label],
-                  selectedIndex: _access.index,
-                  onChanged: _busy
-                      ? (_) {}
-                      : (i) => setState(() => _access = AiAccess.values[i]),
-                ),
-                Text(
-                  _access.meaning,
-                  style: AppText.bodySmall.copyWith(
-                    color: context.colors.textSecondary,
+                  AppSegmentedControl(
+                    options: [for (final a in AiAccess.values) a.label],
+                    selectedIndex: _access.index,
+                    onChanged: _busy
+                        ? (_) {}
+                        : (i) => setState(() => _access = AiAccess.values[i]),
                   ),
-                ),
-              ],
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Space.sm,
-              children: [
-                Text(
-                  'כמה זמן הגישה תקפה',
-                  style: AppText.labelLarge.copyWith(
-                    color: context.colors.textPrimary,
+                  Text(
+                    _access.meaning,
+                    style: AppText.bodySmall.copyWith(
+                      color: context.colors.textSecondary,
+                    ),
                   ),
-                ),
-                AppSegmentedControl(
-                  options: [for (final l in AiAccessLifetime.values) l.label],
-                  selectedIndex: _lifetime.index,
-                  onChanged: _busy
-                      ? (_) {}
-                      : (i) => setState(
-                          () => _lifetime = AiAccessLifetime.values[i],
-                        ),
-                ),
-              ],
-            ),
+                ],
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.sm,
+                children: [
+                  Text(
+                    'כמה זמן הגישה תקפה',
+                    style: AppText.labelLarge.copyWith(
+                      color: context.colors.textPrimary,
+                    ),
+                  ),
+                  AppSegmentedControl(
+                    options: [for (final l in AiAccessLifetime.values) l.label],
+                    selectedIndex: _lifetime.index,
+                    onChanged: _busy
+                        ? (_) {}
+                        : (i) => setState(
+                            () => _lifetime = AiAccessLifetime.values[i],
+                          ),
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
         footer: SheetActions(
           primaryLabel: _busy ? 'יוצרים…' : 'יצירת גישה',
           onPrimary: _busy ? null : _create,
+          loading: desk && _busy,
           secondaryLabel: 'ביטול',
           onSecondary: _busy ? null : () => Navigator.of(context).pop(),
         ),
@@ -138,6 +146,8 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
     }
     final command = connectCommand(agent, url: url, token: created.secret);
     return TeamSheetFrame(
+      // Another page of the same dialog: it starts from its top.
+      key: desk ? const ValueKey('ready') : null,
       title: 'הגישה מוכנה',
       subtitle: '${created.token.access.label} · ${agent.tool}',
       onClose: () => Navigator.of(context).pop(),
@@ -145,28 +155,74 @@ class _AiConnectSheetState extends ConsumerState<AiConnectSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.lg,
         children: [
-          const AppBanner(
-            message: 'הגישה מופיעה כאן פעם אחת בלבד. אחרי שסוגרים את החלון אי אפשר לראות אותה שוב, רק לבטל וליצור חדשה.',
-            tone: FeedbackTone.warning,
-          ),
-          Text(
-            'מה עושים עכשיו',
-            style: AppText.labelLarge.copyWith(
-              color: context.colors.textPrimary,
+          if (desk) ...[
+            const AppBanner(
+              title: 'הגישה מופיעה כאן פעם אחת בלבד',
+              message: 'אחרי שסוגרים את החלון אי אפשר לראות אותה שוב, רק לבטל וליצור חדשה.',
+              tone: FeedbackTone.warning,
             ),
-          ),
-          for (final (i, step) in agent.steps.indexed)
-            AiStepRow(number: i + 1, text: step),
-          AiCommandBlock(command: command),
+            AiSteps(steps: agent.steps, command: command, commandAt: agent == AiAgent.other ? 2 : 1),
+          ] else ...[
+            const AppBanner(
+              message: 'הגישה מופיעה כאן פעם אחת בלבד. אחרי שסוגרים את החלון אי אפשר לראות אותה שוב, רק לבטל וליצור חדשה.',
+              tone: FeedbackTone.warning,
+            ),
+            Text(
+              'מה עושים עכשיו',
+              style: AppText.labelLarge.copyWith(
+                color: context.colors.textPrimary,
+              ),
+            ),
+            for (final (i, step) in agent.steps.indexed)
+              AiStepRow(number: i + 1, text: step),
+            AiCommandBlock(command: command),
+          ],
         ],
       ),
       footer: SheetActions(
-        primaryLabel: 'העתקת הפקודה',
-        onPrimary: () => _copy(command, 'הפקודה הועתקה'),
+        primaryLabel: unnamed ? 'העתקת שתי השורות' : 'העתקת הפקודה',
+        primaryIcon: AppIcons.copy,
+        onPrimary: () => _copy(command, unnamed ? 'שתי השורות הועתקו' : 'הפקודה הועתקה'),
         secondaryLabel: 'העתקת הגישה בלבד',
+        secondaryStyle: AppButtonStyle.secondary,
         onSecondary: () => _copy(created.secret, 'הגישה הועתקה'),
       ),
     );
+  }
+
+  /// The same two choices on a computer: both levels stand with what they mean, to compare before choosing.
+  List<Widget> _deskChoices(BuildContext context) {
+    final heading = AppText.labelLarge.copyWith(color: context.colors.textBrand);
+    Widget part(List<Widget> children) => IgnorePointer(
+      ignoring: _busy,
+      child: Opacity(
+        opacity: _busy ? 0.5 : 1,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+      ),
+    );
+    return [
+      part([
+        Text('מה הוא יוכל לעשות', style: heading),
+        for (final a in AiAccess.values)
+          AppPickRow(
+            plain: true,
+            title: a.label,
+            detail: a.meaning,
+            selected: a == _access,
+            divider: a != AiAccess.values.last,
+            onTap: _busy ? null : () => setState(() => _access = a),
+          ),
+      ]),
+      part([
+        Text('כמה זמן הגישה תקפה', style: heading),
+        const SizedBox(height: Space.sm),
+        AppSegmentedControl(
+          options: [for (final l in AiAccessLifetime.values) l.label],
+          selectedIndex: _lifetime.index,
+          onChanged: _busy ? (_) {} : (i) => setState(() => _lifetime = AiAccessLifetime.values[i]),
+        ),
+      ]),
+    ];
   }
 }
 
@@ -179,29 +235,95 @@ class AiCommandBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
     return Container(
-      padding: const EdgeInsets.all(Space.md),
+      padding: desk ? const EdgeInsets.symmetric(horizontal: 14, vertical: Space.md) : const EdgeInsets.all(Space.md),
       decoration: BoxDecoration(
-        color: c.bgSubtle,
-        borderRadius: Radii.circular(Radii.md),
+        color: context.inset,
+        borderRadius: Radii.circular(desk ? Radii.inner : Radii.md),
         border: Border.all(color: c.borderDefault),
       ),
       child: Directionality(
         textDirection: TextDirection.ltr,
         child: SelectableText(
           command,
-          style: AppText.bodySmall.copyWith(
-            color: c.textPrimary,
-            fontFamily: 'monospace',
-            height: 1.5,
-          ),
+          style: desk
+              ? AppText.code.copyWith(color: c.textPrimary)
+              : AppText.bodySmall.copyWith(
+                  color: c.textPrimary,
+                  fontFamily: 'monospace',
+                  height: 1.5,
+                ),
         ),
       ),
     );
   }
 }
 
-/// One numbered step of the instructions.
+/// The steps on a computer, each beside its number, with the text to paste under the step that asks for it.
+class AiSteps extends StatelessWidget {
+  const AiSteps({super.key, required this.steps, required this.command, required this.commandAt});
+
+  final List<String> steps;
+  final String command;
+
+  /// Which step the command stands under, from 0.
+  final int commandAt;
+
+  /// What is typed or looked for as it is written.
+  static final _typed = RegExp(r'(?:claude|codex|gemini) mcp list|\(HTTP, "streamable HTTP"\)|/mcp|~/\.zshrc|Bearer|export|Authorization');
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: [
+      for (final (i, step) in steps.indexed)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.md,
+          children: [
+            Container(
+              width: 26,
+              height: 26,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: context.colors.bgAccentSubtle, shape: BoxShape.circle),
+              child: Text('${i + 1}', style: AppText.labelMedium.copyWith(color: context.colors.textBrand, height: 1)),
+            ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.sm,
+                children: [
+                  Text.rich(TextSpan(children: _words(step)), style: AppText.bodyMedium.copyWith(color: context.colors.textPrimary)),
+                  if (i == commandAt) AiCommandBlock(command: command),
+                ],
+              ),
+            ),
+          ],
+        ),
+    ],
+  );
+
+  /// A command inside the Hebrew sentence keeps its own direction, its own letters and one line.
+  static List<InlineSpan> _words(String step) {
+    final spans = <InlineSpan>[];
+    var from = 0;
+    for (final m in _typed.allMatches(step)) {
+      spans.add(TextSpan(text: step.substring(from, m.start)));
+      final words = m[0]!.replaceAll(' ', '\u00A0');
+      spans.add(
+        words.startsWith('(')
+            ? TextSpan(text: '(\u2066${words.substring(1, words.length - 1)}\u2069)')
+            : TextSpan(text: '\u2066$words\u2069', style: const TextStyle(fontFamily: AppText.codeFamily, fontSize: 14)),
+      );
+      from = m.end;
+    }
+    return spans..add(TextSpan(text: step.substring(from)));
+  }
+}
+
+/// One numbered step of the instructions on a phone.
 class AiStepRow extends StatelessWidget {
   const AiStepRow({super.key, required this.number, required this.text});
 

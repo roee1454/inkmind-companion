@@ -1,0 +1,6 @@
+[
+  {"name": "Claude", "access": "staff", "createdAt": "@now-5d", "lastUsedAt": "@now-12m", "expiresAt": "@now+85d", "revokedAt": null},
+  {"name": "ChatGPT", "access": "read", "createdAt": "@now-84d", "lastUsedAt": "@now-3h", "expiresAt": "@now+6d12h", "revokedAt": null},
+  {"name": "Gemini", "access": "read", "createdAt": "@now-113d", "lastUsedAt": "@now-40d", "expiresAt": "@now-23d", "revokedAt": null},
+  {"name": "Claude", "access": "staff", "createdAt": "@now-136d", "lastUsedAt": "@now-60d", "expiresAt": null, "revokedAt": "@now-59d"}
+]
