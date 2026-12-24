@@ -406,6 +406,24 @@ class MoneySummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    // On a phone: lines like the rest of the card, and only the sums that are not zero, after what was paid.
+    if (context.onPhone) {
+      final rows = [
+        ('שולם', totals.paid, StatusTone.neutral),
+        if (totals.due > 0) ('יתרה לתשלום', totals.due, StatusTone.danger),
+        if (totals.credit > 0) ('זיכוי', totals.credit, StatusTone.success),
+        if (totals.awaitingVerification > 0) ('ממתין לאימות', totals.awaitingVerification, StatusTone.warning),
+      ];
+      return InfoCard(
+        rows: [
+          for (final (label, value, tone) in rows)
+            KeyValueRow(
+              label: label,
+              valueWidget: tone == StatusTone.neutral ? AmountDisplay(value, size: AmountSize.small) : StatusBadge(label: '₪${shekels(value)}', tone: tone, dot: false),
+            ),
+        ],
+      );
+    }
     Widget tile(String label, int value, {bool warn = false}) => Expanded(
       child: Container(
         padding: const EdgeInsets.all(Space.md),

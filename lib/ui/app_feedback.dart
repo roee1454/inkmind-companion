@@ -485,6 +485,8 @@ class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final c = context.colors;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    // Navy at this strength reads as grey on a phone's white page, so the shapes there are pale azure.
+    final (Color ink, double tint) = context.onPhone ? (c.bgAccentSubtle, 0.8) : (c.textBrand, AppSkeleton.tint);
     if (!DisplayScope.of(context).components.hasInk) {
       return AnimatedBuilder(
         animation: _anim,
@@ -513,7 +515,7 @@ class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStat
             painter: InkSkeletonPainter(
               circle: widget.circle,
               radius: widget.radius,
-              ink: c.textBrand.withValues(alpha: reduced ? AppSkeleton.tint * (0.7 + 0.3 * held) : AppSkeleton.tint),
+              ink: ink.withValues(alpha: reduced ? tint * (0.7 + 0.3 * held) : tint),
               splash: AppGlyphIcon.splashFor(c.textBrand).withValues(alpha: 0.75),
               slip: reduced ? 0 : AppSkeleton.drift * (1 - held),
               grown: reduced ? 0.4 : 1 - held,

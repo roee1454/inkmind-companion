@@ -357,19 +357,23 @@ class _ActionRow extends StatelessWidget {
         child: Row(
           children: [
             if (entry.icon != null) ...[
+              // On a phone the icon stands on the sheet itself.
               Container(
-                width: 40,
+                width: context.onPhone ? 28 : 40,
                 height: 40,
-                decoration: BoxDecoration(
-                  color: entry.danger ? c.bgDangerSubtle : c.bgSubtle,
-                  borderRadius: Radii.circular(Radii.md),
-                ),
-                child: AppGlyphIcon(entry.icon!, size: 22, color: entry.danger || !entry.enabled ? color : c.iconPrimary),
+                alignment: Alignment.center,
+                decoration: context.onPhone
+                    ? null
+                    : BoxDecoration(
+                        color: entry.danger ? c.bgDangerSubtle : c.bgSubtle,
+                        borderRadius: Radii.circular(Radii.md),
+                      ),
+                child: AppGlyphIcon(entry.icon!, size: context.onPhone ? 26 : 22, color: entry.danger || !entry.enabled ? color : context.onPhone ? c.textBrand : c.iconPrimary),
               ),
               const SizedBox(width: Space.md),
             ],
             Expanded(
-              child: Text(entry.label, style: AppText.bodyMedium.copyWith(color: color)),
+              child: Text(entry.label, style: (context.onPhone ? AppText.labelLarge : AppText.bodyMedium).copyWith(color: color)),
             ),
             if (!entry.danger) AppGlyphIcon(AppIcons.forward, size: 20, color: c.iconSecondary),
           ],

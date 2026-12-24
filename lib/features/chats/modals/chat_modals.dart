@@ -346,14 +346,14 @@ class _OptionTile extends StatelessWidget {
     final c = context.colors;
     if (context.onDesk) return AppPickRow(title: title, detail: subtitle, selected: selected, leading: leading, divider: !last, onTap: onTap);
     return Padding(
-      padding: const EdgeInsets.only(bottom: Space.sm),
+      padding: context.onPhone ? EdgeInsets.zero : const EdgeInsets.only(bottom: Space.sm),
       child: Pressable(
         onTap: onTap,
         borderRadius: Radii.md,
         semanticLabel: title,
         builder: (_, _) => Container(
-          padding: const EdgeInsets.all(Space.md),
-          decoration: BoxDecoration(
+          padding: context.onPhone ? const EdgeInsets.symmetric(vertical: Space.md) : const EdgeInsets.all(Space.md),
+          decoration: context.onPhone ? BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: c.borderDefault))) : BoxDecoration(
             color: selected ? c.bgAccentSubtle : c.bgSurface,
             borderRadius: Radii.circular(Radii.md),
             border: Border.all(
@@ -1116,7 +1116,7 @@ class StaffReasonSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           section('מה זה אומר', reason.explanation),
-          section('מה הבוט כתב לצוות', reason.botNote ?? 'הבוט לא הוסיף הסבר.'),
+          if (reason.botNote != null || !context.onPhone) section('מה הבוט כתב לצוות', reason.botNote ?? 'הבוט לא הוסיף הסבר.'),
           if (reason.lastCustomerMessage != null && desk)
             QuotedText(label: 'ההודעה האחרונה של הלקוח', text: reason.lastCustomerMessage!)
           else if (reason.lastCustomerMessage != null)

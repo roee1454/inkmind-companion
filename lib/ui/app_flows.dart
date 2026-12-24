@@ -125,14 +125,9 @@ class StageTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return Container(
-      padding: const EdgeInsets.all(Space.lg),
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: Radii.circular(Radii.lg),
-        border: Border.all(color: c.borderDefault),
-      ),
+      padding: context.onPhone && !phoneGroupsRaised ? const EdgeInsets.only(top: Space.sm) : const EdgeInsets.all(Space.lg),
+      decoration: groupFrame(context),
       child: Column(
         children: [
           for (var i = 0; i < steps.length; i++) TimelineStep(data: steps[i], last: i == steps.length - 1),

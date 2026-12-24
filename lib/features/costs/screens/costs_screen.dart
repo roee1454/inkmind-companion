@@ -128,6 +128,9 @@ class _Foot extends ConsumerWidget {
           Expanded(child: context.onPhone ? const SizedBox.shrink() : Text(footLine(month), style: context.meta.copyWith(color: c.textTertiary))),
           refreshing
               ? const Padding(padding: EdgeInsets.all(Space.md), child: AppSpinner(size: SpinnerSize.small))
+              // On a phone the page is pulled down for new numbers.
+              : context.onPhone
+              ? const SizedBox.shrink()
               : AppIconButton(
                   icon: AppIcons.refresh,
                   semanticLabel: refreshNow,

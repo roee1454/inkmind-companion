@@ -47,7 +47,7 @@ class CustomerCard extends ConsumerWidget {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsetsDirectional.only(start: Space.md),
-                    child: Text('כרטיס לקוח', style: AppText.titleSmall.copyWith(color: c.textPrimary)),
+                    child: Text(context.onPhone ? 'לקוח' : 'כרטיס לקוח', style: (context.onPhone ? AppText.titleLarge : AppText.titleSmall).copyWith(color: c.textPrimary)),
                   ),
                 ),
                 if (customer.value != null)
@@ -57,11 +57,11 @@ class CustomerCard extends ConsumerWidget {
           ),
         ),
         Expanded(
-          child: customer.when(
+          child: HeaderShadow(child: customer.when(
             loading: () => const _CardSkeleton(),
             error: (e, _) => _CardError(error: e, onRetry: retry),
             data: (data) => _CardBody(customer: data),
-          ),
+          )),
         ),
       ],
     );

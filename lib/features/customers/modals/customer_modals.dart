@@ -152,16 +152,16 @@ class _CustomerFormSheetState extends ConsumerState<CustomerFormSheet> {
           ],
           const SizedBox(height: Space.lg),
           Container(
-            padding: desk ? EdgeInsets.zero : const EdgeInsets.all(Space.md),
-            decoration: desk ? null : BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.md)),
+            padding: desk || context.onPhone ? EdgeInsets.zero : const EdgeInsets.all(Space.md),
+            decoration: desk || context.onPhone ? null : BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.md)),
             child: Row(
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('לקוח VIP', style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-                      Text('יסומן בכוכב ברשימה ובכרטיס', style: context.meta.copyWith(color: c.textSecondary)),
+                      Text('לקוח VIP', style: (context.onPhone ? AppText.labelLarge : AppText.labelMedium).copyWith(color: c.textPrimary)),
+                      if (!context.onPhone) Text('יסומן בכוכב ברשימה ובכרטיס', style: context.meta.copyWith(color: c.textSecondary)),
                     ],
                   ),
                 ),
@@ -171,7 +171,7 @@ class _CustomerFormSheetState extends ConsumerState<CustomerFormSheet> {
           ),
           if (!_editing) ...[
             const SizedBox(height: Space.lg),
-            Text('הלקוח לא יקבל הודעה. אפשר לפתוח איתו שיחה אחרי ההוספה.', style: context.meta.copyWith(color: c.textSecondary)),
+            if (!context.onPhone) Text('הלקוח לא יקבל הודעה. אפשר לפתוח איתו שיחה אחרי ההוספה.', style: context.meta.copyWith(color: c.textSecondary)),
           ],
         ],
       ),

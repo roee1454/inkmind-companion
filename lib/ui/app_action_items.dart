@@ -232,7 +232,7 @@ class AttentionStrip extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: AppText.labelLarge.copyWith(color: c.textOnPrimary)),
-                  if (subtitle != null) Text(subtitle!, style: (context.onPhone ? AppText.under : AppText.bodySmall).copyWith(color: c.textOnPrimary.withValues(alpha: context.onPhone ? 0.88 : 0.75))),
+                  if (context.explain(subtitle) case final text?) Text(text, style: AppText.bodySmall.copyWith(color: c.textOnPrimary.withValues(alpha: 0.75))),
                 ],
               ),
             ),

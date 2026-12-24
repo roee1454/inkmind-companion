@@ -357,8 +357,8 @@ class _Summary extends StatelessWidget {
       ]);
     }
     return Container(
-      padding: const EdgeInsets.all(Space.lg),
-      decoration: BoxDecoration(color: c.bgSubtle, borderRadius: BorderRadius.circular(Radii.lg)),
+      padding: context.onPhone ? EdgeInsets.zero : const EdgeInsets.all(Space.lg),
+      decoration: context.onPhone ? null : BoxDecoration(color: c.bgSubtle, borderRadius: BorderRadius.circular(Radii.lg)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         for (var i = 0; i < rows.length; i++) ...[
           if (i > 0) const SizedBox(height: Space.md),

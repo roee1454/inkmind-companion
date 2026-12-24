@@ -24,8 +24,8 @@ class HealthAnswersList extends StatelessWidget {
         Text('מה הלקוח ענה', style: AppText.labelMedium.copyWith(color: c.textSecondary)),
         for (final a in answers)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
-            decoration: BoxDecoration(color: a.alert ? c.bgWarningSubtle : c.bgSubtle, borderRadius: Radii.circular(Radii.md)),
+            padding: context.onPhone && !a.alert ? const EdgeInsets.symmetric(vertical: Space.xs) : const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
+            decoration: context.onPhone && !a.alert ? null : BoxDecoration(color: a.alert ? c.bgWarningSubtle : c.bgSubtle, borderRadius: Radii.circular(Radii.md)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: Space.xxs,

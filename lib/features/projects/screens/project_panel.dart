@@ -124,7 +124,8 @@ class ProjectPanel extends ConsumerWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(value.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
-                              Text(
+                              // The customer stands right under the header, and the artist in the summary.
+                              if (!context.onPhone) Text(
                                 _subtitle(value, row),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -144,11 +145,11 @@ class ProjectPanel extends ConsumerWidget {
           ),
         ),
         Expanded(
-          child: detail.when(
+          child: HeaderShadow(child: detail.when(
             loading: () => const _PanelSkeleton(),
             error: (e, _) => _PanelError(error: e, onBack: onBack, onRetry: () => ref.invalidate(projectDetailProvider(projectId))),
             data: (d) => _PanelBody(detail: d, row: row, onAction: run),
-          ),
+          )),
         ),
         if (actions.isNotEmpty)
           Container(
@@ -232,7 +233,7 @@ class _PanelBody extends ConsumerWidget {
           const SizedBox(height: Space.sm),
           InfoCard(
             rows: [
-              KeyValueRow(label: 'שלב', valueWidget: StatusBadge(label: stageLabel(d.stage), tone: stageTone(d.stage))),
+              if (!context.onPhone) KeyValueRow(label: 'שלב', valueWidget: StatusBadge(label: stageLabel(d.stage), tone: stageTone(d.stage))),
               KeyValueRow(label: 'מקעקע/ת', value: row?.staffName ?? 'לא שויך'),
               KeyValueRow(label: 'טווח מחיר', value: quote ?? 'טרם נשלחה הצעה'),
               KeyValueRow(label: 'סשנים', value: estimate == null ? (done > 0 ? '$done הושלמו' : 'לא הוערך') : '$done מתוך ~$estimate'),
@@ -242,7 +243,7 @@ class _PanelBody extends ConsumerWidget {
             ],
           ),
           // The pictures come right after the summary: what the piece looks like is what the artist opens it for.
-          if (d.inspiration.isNotEmpty || !d.closed) ...[
+          if (d.inspiration.isNotEmpty || (!d.closed && !context.onPhone)) ...[
             section,
             SectionHeader(title: d.inspiration.isEmpty ? 'תמונות השראה' : 'תמונות השראה (${d.inspiration.length})'),
             const SizedBox(height: Space.sm),
@@ -418,7 +419,7 @@ class _FinanceBlock extends ConsumerWidget {
               const SizedBox(height: Space.md),
               InfoCard(rows: [for (final p in f.payments) _PaymentRow(payment: p)]),
             ],
-            if (hasDeposit) ...[
+            if (hasDeposit && !context.onPhone) ...[
               const SizedBox(height: Space.sm),
               Text(depositApplicationLabel(f.depositApplication), style: context.meta.copyWith(color: c.textSecondary)),
             ],

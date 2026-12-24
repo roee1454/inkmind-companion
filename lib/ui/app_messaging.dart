@@ -288,7 +288,7 @@ class DaySeparator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    if (context.onDesk) return Center(child: Text(label, style: context.meta.copyWith(color: c.textSecondary)));
+    if (context.onDesk || context.onPhone) return Center(child: Text(label, style: context.meta.copyWith(color: c.textSecondary)));
     return Center(
       child: Container(
         height: 24,
@@ -525,6 +525,19 @@ class TakeoverBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     if (onReturnToBot != null) {
+      // On a phone the header says already who answers; this is only the way back.
+      if (context.onPhone) {
+        return Container(
+          padding: const EdgeInsetsDirectional.only(start: Space.lg, end: Space.sm),
+          decoration: BoxDecoration(color: c.bgSurface, border: Border(top: BorderSide(color: c.borderDefault))),
+          child: Row(
+            children: [
+              Expanded(child: Text('הבוט מושהה', style: AppText.labelLarge.copyWith(color: c.textSecondary))),
+              AppButton(label: 'החזרה לבוט', onPressed: onReturnToBot, style: AppButtonStyle.tertiary, size: AppButtonSize.small),
+            ],
+          ),
+        );
+      }
       return Container(
         color: c.bgWarningSubtle,
         padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
@@ -562,7 +575,7 @@ class TakeoverBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.md,
             children: [
-              Row(
+              if (!context.onPhone) Row(
                 children: [
                   Container(
                     width: 40,

@@ -25,7 +25,7 @@ class SetupCard extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.sm),
+        padding: EdgeInsets.fromLTRB(context.groupInset, Space.md, context.groupInset, Space.sm),
         decoration: settingsPanel(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -33,7 +33,7 @@ class SetupCard extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text('הכנת הסטודיו', style: AppText.titleSmall.copyWith(color: c.textPrimary)),
+                  child: Text('הכנת הסטודיו', style: AppText.titleSmall.copyWith(color: context.onPhone ? c.textBrand : c.textPrimary)),
                 ),
                 if (setup.botReady)
                   AppButton(
@@ -266,6 +266,27 @@ class SetupPageContext extends ConsumerWidget {
     if (context.onDesk) return _desk(context, first.stage, here, next);
     final c = context.colors;
     final (Color bg, Color fg) = statusToneColors(c, setupStageTone(first.stage));
+    // A phone has one line, and only when there is somewhere to go on to.
+    if (context.onPhone) {
+      if (next == null) return const SizedBox.shrink();
+      return Pressable(
+        onTap: () => openSetupStep(context, next.id),
+        semanticLabel: 'הצעד הבא בהכנת הסטודיו: ${next.id.info.title}',
+        builder: (_, _) => Container(
+          margin: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
+          padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 10),
+          decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.md)),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text('הצעד הבא: ${next.id.info.title}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: fg)),
+              ),
+              AppGlyphIcon(AppIcons.forward, size: 18, color: fg),
+            ],
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
       child: Container(
