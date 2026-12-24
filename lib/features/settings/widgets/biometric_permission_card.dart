@@ -132,7 +132,7 @@ class _BiometricPermissionCardState extends ConsumerState<BiometricPermissionCar
       return const PermissionRow(
         icon: AppIcons.fingerprint,
         title: 'אימות ביומטרי',
-        text: 'המכשיר או הדפדפן הזה לא תומכים בזיהוי ביומטרי. הכניסה בקוד במייל ממשיכה לעבוד.',
+        text: 'המכשיר או הדפדפן הזה לא תומכים בזיהוי ביומטרי. הכניסה עם גוגל ממשיכה לעבוד.',
         state: (label: 'לא נתמך', tone: StatusTone.neutral),
       );
     }

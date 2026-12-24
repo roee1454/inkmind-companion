@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:passkeys/authenticator.dart';
 import 'package:passkeys/types.dart';
 
 import '../../errors/app_error.dart';
+import 'associated_domain_io.dart' if (dart.library.js_interop) 'associated_domain_web.dart';
 
 /// What the device (or browser) can do with passkeys. The server's options go in as JSON and the signed answer comes
 /// back as JSON, so nothing else in the app knows the WebAuthn types.
@@ -24,9 +26,11 @@ const _failed = AppError(code: 'passkey_failed', message: 'לא הצלחנו ל�
 
 /// The real thing: the `passkeys` plugin (Credential Manager on Android, AuthenticationServices on iOS, WebAuthn in a browser).
 class DevicePasskeyPlatform implements PasskeyPlatform {
-  DevicePasskeyPlatform({PasskeyAuthenticator? authenticator}) : _authenticator = authenticator ?? PasskeyAuthenticator();
+  DevicePasskeyPlatform({PasskeyAuthenticator? authenticator, this._associated = hasAssociatedDomains})
+    : _authenticator = authenticator ?? PasskeyAuthenticator();
 
   final PasskeyAuthenticator _authenticator;
+  final Future<bool> Function() _associated;
 
   @override
   Future<bool> isSupported() async {
@@ -35,7 +39,7 @@ class DevicePasskeyPlatform implements PasskeyPlatform {
       if (kIsWeb) return (await availability.web()).hasPasskeySupport;
       return switch (defaultTargetPlatform) {
         TargetPlatform.android => (await availability.android()).hasPasskeySupport,
-        TargetPlatform.iOS => (await availability.iOS()).hasPasskeySupport,
+        TargetPlatform.iOS => (await availability.iOS()).hasPasskeySupport && await _associated(),
         _ => false,
       };
     } catch (_) {
@@ -64,12 +68,15 @@ class DevicePasskeyPlatform implements PasskeyPlatform {
     } on ExcludeCredentialsCanNotBeRegisteredException {
       throw const AppError(code: 'passkey_exists', message: 'כבר הפעלתם זיהוי ביומטרי במכשיר הזה.');
     } on NoCredentialsAvailableException {
-      throw const AppError(code: 'passkey_none', message: 'לא נמצא מפתח במכשיר הזה. התחברו עם קוד והפעילו אותו בהרשאות.');
+      throw const AppError(code: 'passkey_none', message: 'לא נמצא מפתח במכשיר הזה. התחברו עם Google והפעילו אותו בהרשאות.');
     } on DomainNotAssociatedException {
-      throw const AppError(code: 'passkey_domain', message: 'האפליקציה עדיין לא משויכת לכתובת השרת. פנו למי שמתחזק את המערכת.');
+      throw const AppError(code: 'passkey_domain', message: 'הכניסה הביומטרית עדיין לא זמינה בגרסה הזו של האפליקציה. אפשר להמשיך להיכנס עם Google.');
     } on AuthenticatorException {
       throw _failed;
     } on FormatException {
+      throw _failed;
+    } on PlatformException {
+      // The plugin passes on the iOS codes it has no exception for (`failed`, `unknown`, `notHandled`, ...).
       throw _failed;
     }
   }
