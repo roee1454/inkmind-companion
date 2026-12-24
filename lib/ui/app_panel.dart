@@ -9,7 +9,7 @@ import 'pressable.dart';
 /// its content. The content sits flush with the edges, because list rows bring their own padding; pad anything else by
 /// [DeskSizes.edge].
 class AppPanel extends StatelessWidget {
-  const AppPanel({super.key, required this.title, this.count, this.quietCount = false, this.actionLabel, this.onAction, this.fill = false, required this.child});
+  const AppPanel({super.key, required this.title, this.count, this.quietCount = false, this.note, this.actionLabel, this.onAction, this.fill = false, required this.child});
 
   final String title;
 
@@ -18,6 +18,9 @@ class AppPanel extends StatelessWidget {
 
   /// The count only says how many there are and calls nobody: grey instead of red.
   final bool quietCount;
+
+  /// A few quiet words after the title, or a number that only says how long the list is.
+  final String? note;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -52,6 +55,7 @@ class AppPanel extends StatelessWidget {
                           ),
                         ),
                         if ((count ?? 0) > 0) ...[const SizedBox(width: Space.sm), CountBadge(count!, quiet: quietCount)],
+                        if (note != null) ...[const SizedBox(width: Space.sm), Text(note!, style: AppText.bodyMedium.copyWith(color: c.textSecondary))],
                       ],
                     ),
                   ),

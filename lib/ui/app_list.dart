@@ -175,10 +175,13 @@ class AppListRow extends StatelessWidget {
 /// The frame of a list row on a computer's card, for a row whose content [AppListRow] cannot hold: off the card's edges,
 /// rounded, tinted while it is the open one, and a hairline under it.
 class DeskListRow extends StatelessWidget {
-  const DeskListRow({super.key, required this.child, this.onTap, this.selected = false, this.semanticLabel});
+  const DeskListRow({super.key, required this.child, this.onTap, this.selected = false, this.showDivider = true, this.semanticLabel});
   final Widget child;
   final VoidCallback? onTap;
   final bool selected;
+
+  /// The hairline under it, for every row but the last of a card.
+  final bool showDivider;
   final String? semanticLabel;
 
   @override
@@ -192,6 +195,8 @@ class DeskListRow extends StatelessWidget {
         children: [
           Pressable(
             onTap: onTap,
+            // A row that opens nothing is only read.
+            isButton: onTap != null,
             borderRadius: Radii.inner,
             motion: PressMotion.none,
             semanticLabel: semanticLabel,
@@ -204,7 +209,7 @@ class DeskListRow extends StatelessWidget {
               child: child,
             ),
           ),
-          Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: selected ? Colors.transparent : c.borderHair),
+          if (showDivider) Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: selected ? Colors.transparent : c.borderHair),
         ],
       ),
     );
