@@ -21,7 +21,6 @@ class SetupCard extends ConsumerWidget {
     final stage = setup?.stage;
     if (setup == null || stage == null) return const SizedBox.shrink();
     final c = context.colors;
-    final open = setup.openIn(stage);
     final missingOnly = ref.watch(missingOnlyProvider);
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
@@ -54,7 +53,7 @@ class SetupCard extends ConsumerWidget {
             StageStepper(labels: setupStageNames.values.toList(), current: stage),
             const SizedBox(height: Space.md),
             Text(
-              open.length == 1 ? 'שלב $stage: נשאר צעד אחד' : 'שלב $stage: נשארו ${open.length} צעדים',
+              setupLeft(setup, stage),
               style: AppText.bodySmall.copyWith(color: c.textSecondary),
             ),
             const SizedBox(height: Space.sm),
@@ -81,6 +80,12 @@ class SetupCard extends ConsumerWidget {
   }
 }
 
+/// Which stage the studio is in and how much of it is left.
+String setupLeft(StudioSetup setup, int stage) {
+  final open = setup.openIn(stage).length;
+  return open == 1 ? 'שלב $stage: נשאר צעד אחד' : 'שלב $stage: נשארו $open צעדים';
+}
+
 /// The mark of a step: its brand or icon, or a check when it is done.
 class SetupStepMark extends StatelessWidget {
   const SetupStepMark(this.id, {super.key, this.done = false});
@@ -96,7 +101,7 @@ class SetupStepMark extends StatelessWidget {
     if (info.brandAsset != null) {
       return Center(child: SvgPicture.asset(info.brandAsset!, width: 20, height: 20, semanticsLabel: info.title));
     }
-    return AppGlyphIcon(info.icon!, size: 20, color: c.iconSecondary);
+    return AppGlyphIcon(info.icon!, size: 20, color: context.onCard ? c.textBrand : c.iconSecondary);
   }
 }
 

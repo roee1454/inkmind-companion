@@ -27,12 +27,15 @@ class NotificationChoicesScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final viewer = ref.watch(settingsViewerProvider);
     final device = ref.watch(notificationPermissionProvider).value;
+    final card = context.onCard;
     return SettingsPageFrame(
       title: 'ניהול התראות',
+      fill: true,
       backTo: SettingsPaths.permissions,
       body: SectionView<TeamSnapshot>(
         value: ref.watch(teamListProvider),
         onRetry: ref.read(teamListProvider.notifier).retry,
+        skeleton: card ? const _DeskSkeleton() : null,
         builder: (context, team) {
           final me = team.members.where((m) => m.id == viewer.id).firstOrNull;
           if (me == null) {
@@ -54,11 +57,13 @@ class NotificationChoicesScreen extends ConsumerWidget {
             children: [
               if (device != null && device != NotificationPermission.granted) _DeviceNotice(status: device),
               NotificationChoicePanel(member: me, self: true),
-              if (others.isNotEmpty)
+              if (others.isNotEmpty && card)
+                _TeamChoices(members: others)
+              else if (others.isNotEmpty)
                 SettingsGroup(
                   title: 'מה מגיע לצוות',
                   margin: EdgeInsets.zero,
-                  footer: 'פנייה שעוד לא שויכה למקעקע מגיעה לבעלים ולמנהלים, ולמי שבחר לקבל את כל התראות המערכת.',
+                  footer: notificationUnassignedRule,
                   children: [for (final m in others) _MemberChoiceRow(member: m)],
                 ),
             ],
@@ -84,17 +89,101 @@ class _DeviceNotice extends ConsumerWidget {
       // Straight from the tap: iOS and browsers ask only inside the gesture.
       onAction: () => ref.read(notificationPermissionProvider.notifier).request(),
     ),
-    NotificationPermission.unsupported => const AppBanner(
-      message: 'המכשיר הזה לא מציג התראות מהאפליקציה. הבחירה חלה על שאר המכשירים שלך.',
+    NotificationPermission.unsupported => AppBanner(
+      title: context.onCard ? 'המכשיר הזה לא מציג התראות מהאפליקציה' : null,
+      message: context.onCard
+          ? 'הבחירה חלה על שאר המכשירים שלך.'
+          : 'המכשיר הזה לא מציג התראות מהאפליקציה. הבחירה חלה על שאר המכשירים שלך.',
       tone: FeedbackTone.neutral,
     ),
     _ => AppBanner(
-      message: 'במכשיר הזה ההתראות לא מופעלות. במסך ההרשאות כתוב מה לעשות.',
+      title: context.onCard ? 'במכשיר הזה ההתראות לא מופעלות' : null,
+      message: context.onCard ? 'במסך ההרשאות כתוב מה לעשות.' : 'במכשיר הזה ההתראות לא מופעלות. במסך ההרשאות כתוב מה לעשות.',
       tone: FeedbackTone.warning,
       actionLabel: 'להרשאות',
       onAction: () => goBack(context, fallback: SettingsPaths.permissions),
     ),
   };
+}
+
+/// What reaches each of the team, on a computer: a press on a name opens the choice in place, one at a time.
+class _TeamChoices extends StatefulWidget {
+  const _TeamChoices({required this.members});
+
+  final List<TeamMember> members;
+
+  @override
+  State<_TeamChoices> createState() => _TeamChoicesState();
+}
+
+class _TeamChoicesState extends State<_TeamChoices> {
+  String? _open;
+
+  @override
+  Widget build(BuildContext context) => SettingsGroup(
+    title: 'מה מגיע לצוות',
+    intro: notificationUnassignedRule,
+    margin: EdgeInsets.zero,
+    children: [
+      for (final m in widget.members)
+        SettingsLine(
+          key: ValueKey(m.id),
+          leading: MemberAvatar(member: m),
+          title: m.name,
+          note: roleLabel(m.role),
+          state: m.notificationsEnabled
+              ? SettingsLineValue(levelShort(m.notificationLevel, mine: false))
+              : const StatusBadge(label: 'כבויות', tone: StatusTone.warning, dot: false),
+          expanded: _open == m.id,
+          onTap: () => setState(() => _open = _open == m.id ? null : m.id),
+          below: _open == m.id ? _choice(context, m) : null,
+        ),
+    ],
+  );
+
+  Widget _choice(BuildContext context, TeamMember m) {
+    final c = context.colors;
+    // Under the name, not under the picture; a narrow card has no room for that.
+    final inset = MediaQuery.sizeOf(context).width < Breakpoints.wide ? 0.0 : 52.0;
+    return Padding(
+      padding: EdgeInsetsDirectional.only(start: inset, bottom: 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(height: 1, color: c.borderHair),
+          NotificationChoicePanel(member: m, self: false),
+          Container(height: 1, color: c.borderHair),
+          const SizedBox(height: Space.md),
+          Text(
+            'הבחירה שמורה בחשבון של ${firstNameOf(m.name)}, ואפשר לשנות אותה גם משם.',
+            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The page on a computer while it loads.
+class _DeskSkeleton extends StatelessWidget {
+  const _DeskSkeleton();
+
+  @override
+  Widget build(BuildContext context) => const SettingsForm(
+    children: [
+      SettingsLineSkeleton(title: 'לקבל התראות', note: 130, end: AppSkeleton(width: 46, height: 28, radius: Radii.full)),
+      SettingsGroup(
+        title: 'מה מגיע אליי',
+        intro: notificationChoiceRule,
+        margin: EdgeInsets.zero,
+        children: [
+          SettingsLineSkeleton(mark: AppSkeleton.circle(size: 22), titleWidth: 150, note: 300, end: null),
+          SettingsLineSkeleton(mark: AppSkeleton.circle(size: 22), titleWidth: 170, note: 270, end: null),
+          SettingsLineSkeleton(mark: AppSkeleton.circle(size: 22), titleWidth: 210, note: 240, end: null),
+        ],
+      ),
+    ],
+  );
 }
 
 /// A member of the team with their choice in a few words; the row opens the sheet that changes it.

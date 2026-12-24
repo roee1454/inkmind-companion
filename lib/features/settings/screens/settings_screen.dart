@@ -11,7 +11,7 @@ import '../../../core/auth/session_controller.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../notifications/permission/notification_permission_state.dart';
-import '../../onboarding/data/setup_repository.dart' show SetupStepId;
+import '../../onboarding/data/setup_repository.dart' show SetupStepId, StudioSetup;
 import '../../onboarding/state/setup_state.dart';
 import '../../onboarding/widgets/setup_card.dart';
 import '../../team/logic/team_format.dart' show initialsOf, roleLabel;
@@ -21,14 +21,19 @@ import '../logic/display_words.dart' show displaySummary;
 import '../settings_paths.dart';
 import '../widgets/settings_workspace.dart';
 import '../state/settings_state.dart';
+import '../state/whatsapp_check.dart';
 import '../widgets/notification_permission_card.dart'
     show notificationStatusBadge;
 import '../widgets/settings_frame.dart';
+import '../widgets/settings_list_group.dart';
 import 'dev_tools_group.dart';
 
 /// The settings list: who is signed in, the studio setup card (for whoever sets the studio up), then every part of the
 /// setup with the state it is in. Each row opens its own page. A row whose setup step is still open carries the stage it
 /// belongs to; with "only what is missing" on, the groups give way to the open steps, stage by stage.
+///
+/// On a computer the list is a card beside the open page ([_ListCard]): the setup is one row with a page of its own, and who
+/// is signed in stands at the foot.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key, this.embedded = false});
 
@@ -46,9 +51,7 @@ class SettingsScreen extends ConsumerWidget {
     final notificationBadge = notificationStatusBadge(
       ref.watch(notificationPermissionProvider).value,
     );
-    // Beside an open page on a computer, the list shows which one it is.
-    final openPath = embedded ? GoRouterState.of(context).uri.path : null;
-    bool isOpen(String path) => openPath != null && openPath.startsWith(path);
+    if (!embedded && AppMotion.isWide(context)) return const SettingsWorkspaceEmpty();
 
     final failed = [
       (whatsapp, ref.read(whatsappProvider.notifier).retry),
@@ -63,7 +66,110 @@ class SettingsScreen extends ConsumerWidget {
     // A row whose setup step is open shows its stage; otherwise its usual state.
     Widget? stageOr(List<SetupStepId> ids, Widget? usual) => setupStageBadge(setup, ids) ?? usual;
 
-    final frame = SettingsPageFrame(
+    final groups = <(String, List<_Item>)>[
+      (
+        'חיבורים',
+        [
+          _Item(
+            path: SettingsPaths.whatsapp,
+            mark: const SettingsBrandMark('assets/brands/whatsapp.svg', 'וואטסאפ'),
+            title: 'וואטסאפ',
+            subtitle: 'הקו שהלקוחות כותבים אליו',
+            status: stageOr(
+              const [SetupStepId.whatsapp],
+              embedded && ref.watch(whatsappCheckProvider).lineDown
+                  ? const StatusBadge(label: 'החיבור נכשל', tone: StatusTone.danger, dot: false)
+                  : _state(whatsapp, done: (w) => w.status.configured, doneLabel: 'מחובר', openLabel: 'לא מחובר'),
+            ),
+          ),
+          _Item(
+            path: SettingsPaths.calendar,
+            mark: const SettingsBrandMark('assets/brands/google_calendar.svg', 'יומן גוגל'),
+            title: 'יומן גוגל',
+            subtitle: 'סנכרון התורים ליומן שלך',
+            status: stageOr(
+              const [SetupStepId.googleCalendar],
+              _state(calendar, done: (l) => l.any((c) => c.staffId == viewer.id), doneLabel: 'מחובר', openLabel: 'לא מחובר'),
+            ),
+          ),
+          if (viewer.isAdmin)
+            const _Item(
+              path: SettingsPaths.ai,
+              icon: AppIcons.sparkle,
+              title: 'עוזרי AI',
+              subtitle: 'Claude, ChatGPT ו-Gemini עם גישה לנתוני הסטודיו',
+              short: 'Claude, ChatGPT ו־Gemini',
+            ),
+        ],
+      ),
+      (
+        'לקוחות',
+        [
+          _Item(
+            path: SettingsPaths.customerBot,
+            icon: AppIcons.bot,
+            title: 'בוט לקוחות',
+            subtitle: 'רמה, שעות, הדרך של לקוח וההודעות',
+            short: 'רמה, שעות, שלבים והודעות',
+            status: stageOr(
+              const [SetupStepId.payment, SetupStepId.faq, SetupStepId.healthForm, SetupStepId.policies, SetupStepId.reviewLink],
+              customerBot.value == null
+                  ? (customerBot.isLoading ? const StatusSkeleton() : null)
+                  : SettingsStateText(botLevelLabel(customerBot.value!.level)),
+            ),
+          ),
+          const _Item(
+            path: SettingsPaths.tracking,
+            icon: AppIcons.users,
+            title: 'מעקב לקוחות',
+            subtitle: 'מתי פנייה או ייעוץ נחשבים אבודים, ומתי לקוח רדום',
+            short: 'מתי פנייה אבודה ומתי לקוח רדום',
+          ),
+        ],
+      ),
+      (
+        'מערכת',
+        [
+          if (viewer.isAdmin)
+            const _Item(
+              path: SettingsPaths.costs,
+              icon: AppIcons.receipt,
+              title: 'עלויות חודשיות',
+              subtitle: 'כמה המערכת עולה החודש, מול התקציב',
+            ),
+          _Item(
+            path: SettingsPaths.permissions,
+            icon: AppIcons.bell,
+            title: 'הרשאות',
+            subtitle: 'התראות, מיקרופון ואימות ביומטרי במכשיר הזה',
+            short: 'התראות, מיקרופון וביומטרי',
+            status: stageOr(
+              const [SetupStepId.notifications],
+              notificationBadge == null
+                  ? null
+                  : notificationBadge.tone == StatusTone.success
+                  ? SettingsStateText(notificationBadge.label)
+                  : StatusBadge(label: notificationBadge.label, tone: notificationBadge.tone, dot: false),
+            ),
+          ),
+          _Item(
+            path: SettingsPaths.display,
+            icon: AppIcons.eye,
+            title: 'תצוגה',
+            subtitle: 'מראה, תנועה ומצב לילה',
+            status: SettingsStateText(displaySummary(DisplayScope.of(context))),
+          ),
+        ],
+      ),
+    ];
+    void retry() {
+      for (final f in failed) {
+        f.$2();
+      }
+    }
+
+    if (embedded) return _ListCard(groups: groups, setup: setup, email: viewer.email, onRetry: failed.isEmpty ? null : retry);
+    return SettingsPageFrame(
       title: 'הגדרות',
       showBack: moreBack(context) != null,
       backTo: Paths.landing,
@@ -105,119 +211,17 @@ class SettingsScreen extends ConsumerWidget {
                       size: AppButtonSize.small,
                       icon: AppIcons.refresh,
                       expand: true,
-                      onPressed: () {
-                        for (final f in failed) {
-                          f.$2();
-                        }
-                      },
+                      onPressed: retry,
                     ),
                   ],
                 ),
               ),
             if (setup != null) const SetupCard(),
-            if (missingOnly) const SetupStageList(),
-            if (!missingOnly) ...[
-            SettingsGroup(
-              title: 'חיבורים',
-              children: [
-                SettingsNavRow(
-                  leading: const SettingsBrandMark('assets/brands/whatsapp.svg', 'וואטסאפ'),
-                  title: 'וואטסאפ',
-                  subtitle: 'הקו שהלקוחות כותבים אליו',
-                  status: stageOr(const [SetupStepId.whatsapp], _state(
-                    whatsapp,
-                    done: (w) => w.status.configured,
-                    doneLabel: 'מחובר',
-                    openLabel: 'לא מחובר',
-                  )),
-                  selected: isOpen(SettingsPaths.whatsapp),
-                  onTap: () => openSettingsPage(context, SettingsPaths.whatsapp),
-                ),
-                SettingsNavRow(
-                  leading: const SettingsBrandMark('assets/brands/google_calendar.svg', 'יומן גוגל'),
-                  title: 'יומן גוגל',
-                  subtitle: 'סנכרון התורים ליומן שלך',
-                  status: stageOr(const [SetupStepId.googleCalendar], _state(
-                    calendar,
-                    done: (l) => l.any((c) => c.staffId == viewer.id),
-                    doneLabel: 'מחובר',
-                    openLabel: 'לא מחובר',
-                  )),
-                  selected: isOpen(SettingsPaths.calendar),
-                  onTap: () => openSettingsPage(context, SettingsPaths.calendar),
-                ),
-                if (viewer.isAdmin)
-                  SettingsNavRow(
-                    icon: AppIcons.sparkle,
-                    title: 'עוזרי AI',
-                    subtitle: 'Claude, ChatGPT ו-Gemini עם גישה לנתוני הסטודיו',
-                    selected: isOpen(SettingsPaths.ai),
-                    onTap: () => openSettingsPage(context, SettingsPaths.ai),
-                  ),
-              ],
-            ),
-            SettingsGroup(
-              title: 'לקוחות',
-              children: [
-                SettingsNavRow(
-                  icon: AppIcons.bot,
-                  title: 'בוט לקוחות',
-                  subtitle: 'רמה, שעות, הדרך של לקוח וההודעות',
-                  status: stageOr(
-                    const [SetupStepId.payment, SetupStepId.faq, SetupStepId.healthForm, SetupStepId.policies, SetupStepId.reviewLink],
-                    customerBot.value == null
-                        ? (customerBot.isLoading ? const StatusSkeleton() : null)
-                        : SettingsStateText(botLevelLabel(customerBot.value!.level)),
-                  ),
-                  selected: isOpen(SettingsPaths.customerBot),
-                  onTap: () => openSettingsPage(context, SettingsPaths.customerBot),
-                ),
-                SettingsNavRow(
-                  icon: AppIcons.users,
-                  title: 'מעקב לקוחות',
-                  subtitle: 'מתי פנייה או ייעוץ נחשבים אבודים, ומתי לקוח רדום',
-                  selected: isOpen(SettingsPaths.tracking),
-                  onTap: () => openSettingsPage(context, SettingsPaths.tracking),
-                ),
-              ],
-            ),
-            SettingsGroup(
-              title: 'מערכת',
-              children: [
-                if (viewer.isAdmin)
-                  SettingsNavRow(
-                    icon: AppIcons.receipt,
-                    title: 'עלויות חודשיות',
-                    subtitle: 'כמה המערכת עולה החודש, מול התקציב',
-                    selected: isOpen(SettingsPaths.costs),
-                    onTap: () => openSettingsPage(context, SettingsPaths.costs),
-                  ),
-                SettingsNavRow(
-                  icon: AppIcons.bell,
-                  title: 'הרשאות',
-                  subtitle: 'התראות, מיקרופון ואימות ביומטרי במכשיר הזה',
-                  status: stageOr(
-                    const [SetupStepId.notifications],
-                    notificationBadge == null
-                        ? null
-                        : notificationBadge.tone == StatusTone.success
-                        ? SettingsStateText(notificationBadge.label)
-                        : StatusBadge(label: notificationBadge.label, tone: notificationBadge.tone, dot: false),
-                  ),
-                  selected: isOpen(SettingsPaths.permissions),
-                  onTap: () => openSettingsPage(context, SettingsPaths.permissions),
-                ),
-                SettingsNavRow(
-                  icon: AppIcons.eye,
-                  title: 'תצוגה',
-                  subtitle: 'מראה, תנועה ומצב לילה',
-                  status: SettingsStateText(displaySummary(DisplayScope.of(context))),
-                  selected: isOpen(SettingsPaths.display),
-                  onTap: () => openSettingsPage(context, SettingsPaths.display),
-                ),
-              ],
-            ),
-            ],
+            if (missingOnly)
+              const SetupStageList()
+            else
+              for (final (title, items) in groups)
+                SettingsGroup(title: title, children: [for (final item in items) item.row(context)]),
             const DevToolsGroup(),
             Padding(
               padding: const EdgeInsets.fromLTRB(
@@ -238,9 +242,6 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ),
     );
-    // On a computer the list stands beside the page it opens; with none open yet, the other side says so.
-    if (embedded || !AppMotion.isWide(context)) return frame;
-    return const SettingsWorkspaceEmpty();
   }
 
   /// The state of a setup item: a skeleton while loading, nothing when it failed (the banner above says so), plain text when
@@ -255,6 +256,118 @@ class SettingsScreen extends ConsumerWidget {
     return done(value.requireValue)
         ? SettingsStateText(doneLabel)
         : StatusBadge(label: openLabel, tone: StatusTone.warning, dot: false);
+  }
+}
+
+/// One row of the list, before it is drawn: a phone and a computer show the same rows.
+class _Item {
+  const _Item({required this.path, required this.title, required this.subtitle, this.short, this.icon, this.mark, this.status});
+
+  /// The page it opens.
+  final String path;
+  final String title;
+  final String subtitle;
+
+  /// [subtitle] in fewer words, for the narrow list of a computer.
+  final String? short;
+  final AppGlyph? icon;
+
+  /// A brand's mark instead of [icon].
+  final Widget? mark;
+
+  /// How that part of the settings stands.
+  final Widget? status;
+
+  /// [openPath] is the page open beside the list, on a computer.
+  SettingsNavRow row(BuildContext context, {String? openPath, bool dense = false}) => SettingsNavRow(
+    icon: icon,
+    leading: mark,
+    title: title,
+    subtitle: openPath == null ? subtitle : short ?? subtitle,
+    status: status,
+    dense: dense,
+    selected: openPath?.startsWith(path) ?? false,
+    onTap: () => openSettingsPage(context, path),
+  );
+}
+
+/// The list on a computer, in the card beside the open page. Whole on one screen: the rows are lower in a low window, the
+/// setup is one row that opens its page, and signing out stands at the foot with the account it signs out of.
+class _ListCard extends ConsumerWidget {
+  const _ListCard({required this.groups, required this.setup, required this.email, required this.onRetry});
+
+  final List<(String, List<_Item>)> groups;
+  final StudioSetup? setup;
+  final String? email;
+
+  /// Loads again what failed; null when nothing did.
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final path = GoRouterState.of(context).uri.path;
+    final dense = MediaQuery.sizeOf(context).height < 850;
+    final setup = this.setup;
+    final stage = setup?.stage;
+    return Column(
+      children: [
+        AppTopBar(tabs: const [AppTabData('הגדרות')], index: 0, onChanged: (_) {}, actions: const [_ThemeQuickToggle()]),
+        Expanded(
+          child: UnderTopBar(
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: Space.md),
+              children: [
+                if (setup != null && stage != null)
+                  SettingsListGroup(
+                    rows: [
+                      SettingsNavRow(
+                        icon: AppIcons.checkCircle,
+                        title: 'הכנת הסטודיו',
+                        subtitle: setupLeft(setup, stage),
+                        status: SettingsStateText('${setup.doneCount} מתוך ${setup.steps.length}'),
+                        dense: dense,
+                        selected: path == SettingsPaths.setup,
+                        onTap: () => openSettingsPage(context, SettingsPaths.setup),
+                      ),
+                    ],
+                  ),
+                if (onRetry != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.md, Space.xs, Space.md, Space.xs),
+                    child: AppBanner(message: 'לא הצלחנו לטעון חלק מההגדרות', tone: FeedbackTone.danger, actionLabel: 'ניסיון חוזר', onAction: onRetry),
+                  ),
+                for (final (title, items) in groups)
+                  SettingsListGroup(title: title, rows: [for (final item in items) item.row(context, openPath: path, dense: dense)]),
+                const DevToolsGroup(),
+              ],
+            ),
+          ),
+        ),
+        Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(DeskSizes.edge, Space.md, Space.md, Space.md),
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: c.borderHair))),
+          child: Row(
+            children: [
+              Expanded(
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: LtrText(email ?? '', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                ),
+              ),
+              const SizedBox(width: Space.sm),
+              AppButton(
+                label: 'התנתקות',
+                style: AppButtonStyle.tertiary,
+                size: AppButtonSize.small,
+                icon: AppIcons.logout,
+                onPressed: ref.read(sessionProvider.notifier).logout,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 

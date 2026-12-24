@@ -212,6 +212,7 @@ class SettingsRepository {
     final templates = listed.templates;
     WhatsAppDetails? details;
     var errors = <WhatsAppError>[];
+    var detailsFailed = false;
     if (admin) {
       try {
         final d = (await api.whatsAppDiagnosticsControllerSettings()).data!;
@@ -234,6 +235,7 @@ class SettingsRepository {
         ];
       } catch (_) {
         // Diagnostics are a detail of the page.
+        detailsFailed = true;
       }
     }
     return WhatsAppOverview(
@@ -265,6 +267,7 @@ class SettingsRepository {
       ],
       details: details,
       errors: errors,
+      detailsFailed: detailsFailed,
     );
   });
 

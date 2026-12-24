@@ -7,6 +7,7 @@ import '../../../ui/ui.dart';
 import '../../team/logic/team_format.dart' show fullDate, initialsOf;
 import '../data/settings_models.dart';
 import '../state/settings_state.dart';
+import '../widgets/calendar_desk.dart';
 import '../widgets/settings_frame.dart';
 
 /// Google Calendar: link the signed-in member's calendar so appointments land in it, and (for admins) see who else did.
@@ -49,8 +50,9 @@ class _CalendarSettingsScreenState extends ConsumerState<CalendarSettingsScreen>
     final sure = await showAppDialog(
       context,
       title: mine ? 'ניתוק היומן שלי' : 'ניתוק היומן של $name',
+      // On a computer this is where the approval is mentioned; a phone says it under the button.
       body:
-          'התורים יפסיקו להופיע ביומן הגוגל ${mine ? 'שלך' : 'שלו'}. אפשר לחבר שוב בכל רגע.',
+          'התורים יפסיקו להופיע ביומן הגוגל ${mine ? 'שלך' : 'שלו'}${mine && AppMotion.isWide(context) ? ', וההרשאה בגוגל תבוטל' : ''}. אפשר לחבר שוב בכל רגע.',
       confirmLabel: 'ניתוק',
       cancelLabel: 'ביטול',
       destructive: true,
@@ -74,10 +76,11 @@ class _CalendarSettingsScreenState extends ConsumerState<CalendarSettingsScreen>
     final notifier = ref.read(calendarLinkProvider.notifier);
     return SettingsPageFrame(
       title: 'יומן גוגל',
+      fill: true,
       body: SectionView<List<CalendarConnection>>(
         value: ref.watch(calendarConnectionsProvider),
         onRetry: ref.read(calendarConnectionsProvider.notifier).retry,
-        skeleton: const FormSkeleton(fields: 1),
+        skeleton: context.onCard ? const CalendarDeskSkeleton() : const FormSkeleton(fields: 1),
         builder: (context, connections) {
           final mine = connections
               .where((c) => c.staffId == viewer.id)
@@ -93,25 +96,39 @@ class _CalendarSettingsScreenState extends ConsumerState<CalendarSettingsScreen>
                   CalendarLinkStatus.failed => IntegrationStatus.failed,
                   CalendarLinkStatus.idle => IntegrationStatus.notConnected,
                 };
+          final refresh = ref.read(calendarConnectionsProvider.notifier).refresh;
+          final onAction = switch (status) {
+            IntegrationStatus.notConnected ||
+            IntegrationStatus.failed => notifier.connect,
+            IntegrationStatus.waiting => notifier.check,
+            IntegrationStatus.connected => () => _disconnect(
+              mine!,
+              mine: true,
+            ),
+          };
+          final onDisconnectOther = viewer.isAdmin
+              ? (CalendarConnection c) => _disconnect(c, mine: false)
+              : null;
+          if (context.onCard) {
+            return CalendarDesk(
+              status: status,
+              email: mine?.email,
+              error: link.error,
+              others: others,
+              onAction: onAction,
+              onDisconnectOther: onDisconnectOther,
+              onRefresh: refresh,
+            );
+          }
           return AppRefresh(
-            onRefresh: ref.read(calendarConnectionsProvider.notifier).refresh,
+            onRefresh: refresh,
             child: CalendarView(
               status: status,
               email: mine?.email,
               error: link.error,
               others: viewer.isAdmin ? others : const [],
-              onAction: switch (status) {
-                IntegrationStatus.notConnected ||
-                IntegrationStatus.failed => notifier.connect,
-                IntegrationStatus.waiting => notifier.check,
-                IntegrationStatus.connected => () => _disconnect(
-                  mine!,
-                  mine: true,
-                ),
-              },
-              onDisconnectOther: viewer.isAdmin
-                  ? (c) => _disconnect(c, mine: false)
-                  : null,
+              onAction: onAction,
+              onDisconnectOther: onDisconnectOther,
             ),
           );
         },
@@ -120,7 +137,7 @@ class _CalendarSettingsScreenState extends ConsumerState<CalendarSettingsScreen>
   }
 }
 
-/// The page without any loading of its own: the connection, what it does, the team (admins) and the one action.
+/// The page on a phone, without any loading of its own: the connection, what it does, the team (admins) and the one action.
 class CalendarView extends StatelessWidget {
   const CalendarView({
     super.key,
@@ -142,11 +159,6 @@ class CalendarView extends StatelessWidget {
   final List<CalendarConnection> others;
   final VoidCallback? onAction;
   final ValueChanged<CalendarConnection>? onDisconnectOther;
-
-  static const _benefits = [
-    'תורים חדשים מופיעים ביומן אוטומטית',
-    'שינוי או ביטול מתעדכנים בזמן אמת',
-  ];
 
   @override
   Widget build(BuildContext context) {
@@ -195,7 +207,7 @@ class CalendarView extends StatelessWidget {
           title: connected ? 'מה מסונכרן' : 'מה תקבלו',
           inset: true,
           children: [
-            for (final b in _benefits)
+            for (final b in calendarBenefits)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: Space.md),
                 child: Row(

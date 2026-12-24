@@ -145,6 +145,7 @@ class SettingsForm extends StatelessWidget {
     this.busy = false,
     this.canSave = true,
     this.readOnly = false,
+    this.onRefresh,
   });
 
   final List<Widget> children;
@@ -159,6 +160,9 @@ class SettingsForm extends StatelessWidget {
   /// The viewer may read but not change this page.
   final bool readOnly;
 
+  /// On a computer, pulling the page down (on a touch screen) loads it again.
+  final Future<void> Function()? onRefresh;
+
   /// A heading brings its own room above it, and needs none under the page's name.
   static bool _titled(Widget w) => w is FormSection || (w is SettingsGroup && w.title != null);
 
@@ -169,16 +173,21 @@ class SettingsForm extends StatelessWidget {
     final showBar = onSave != null && (dirty || busy);
     final save = SaveButton(dirty: dirty && canSave, busy: busy, onSave: onSave ?? () {});
     final all = [if (readOnly) const ReadOnlyNotice(), ...children];
+    final onRefresh = this.onRefresh;
+    Widget column() => SingleChildScrollView(
+      physics: onRefresh == null ? null : const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.only(top: all.isNotEmpty && _titled(all.first) ? 0 : Space.sm, bottom: Space.xxl),
+      child: SettingsColumn(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 20, children: all),
+      ),
+    );
     return Column(
       children: [
         Expanded(
           child: card
-              ? SingleChildScrollView(
-                  padding: EdgeInsets.only(top: all.isNotEmpty && _titled(all.first) ? 0 : Space.sm, bottom: Space.xxl),
-                  child: SettingsColumn(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 20, children: all),
-                  ),
-                )
+              ? onRefresh == null
+                    ? column()
+                    : AppRefresh(onRefresh: onRefresh, child: column())
               : SingleChildScrollView(
                   keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
                   padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xxl),
@@ -449,7 +458,6 @@ class SettingsNavRow extends StatelessWidget {
     this.selected = false,
     this.subtitleMaxLines = 1,
     this.dense = false,
-    this.showDivider = false,
   });
 
   final AppGlyph? icon;
@@ -457,9 +465,8 @@ class SettingsNavRow extends StatelessWidget {
   /// Lines the subtitle may take, as for [AppListRow].
   final int subtitleMaxLines;
 
-  /// A lower row, for a low window, and the row's own line under it: for the list beside the open page.
+  /// A lower row, for the list beside the open page in a low window.
   final bool dense;
-  final bool showDivider;
 
   /// The page this row opens is the one beside the list.
   final bool selected;
@@ -485,7 +492,7 @@ class SettingsNavRow extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       subtitleMaxLines: subtitleMaxLines,
-      showDivider: showDivider,
+      showDivider: false,
       dense: dense,
       selected: selected,
       onTap: onTap,

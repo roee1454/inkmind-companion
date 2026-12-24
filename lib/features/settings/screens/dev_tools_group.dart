@@ -6,6 +6,7 @@ import '../../../ui/ui.dart';
 import '../state/dev_tools_state.dart';
 import '../state/settings_state.dart';
 import '../widgets/settings_frame.dart';
+import '../widgets/settings_list_group.dart';
 
 /// Reset buttons for test data. Shown to admins only, and only when the server says it is a development deployment, so a
 /// production build never offers them. Every button asks first and names what goes with it.
@@ -18,19 +19,20 @@ class DevToolsGroup extends ConsumerWidget {
       return const SizedBox.shrink();
     if (ref.watch(devToolsEnabledProvider).value != true)
       return const SizedBox.shrink();
-    return SettingsGroup(
-      title: 'כלי פיתוח',
-      footer: 'מוחק נתונים באמת, ולא ניתן לשחזר. זמין רק בסביבת הפיתוח.',
-      children: [
-        for (final scope in DevResetScope.values)
-          SettingsNavRow(
-            icon: AppIcons.trash,
-            title: 'איפוס ${scope.label}',
-            subtitle: scope.consequence,
-            onTap: () => _confirmAndReset(context, ref, scope),
-          ),
-      ],
-    );
+    const title = 'כלי פיתוח';
+    const footer = 'מוחק נתונים באמת, ולא ניתן לשחזר. זמין רק בסביבת הפיתוח.';
+    final card = context.onCard;
+    final rows = [
+      for (final scope in DevResetScope.values)
+        SettingsNavRow(
+          icon: AppIcons.trash,
+          title: 'איפוס ${scope.label}',
+          subtitle: scope.consequence,
+          subtitleMaxLines: card ? 3 : 1,
+          onTap: () => _confirmAndReset(context, ref, scope),
+        ),
+    ];
+    return card ? SettingsListGroup(title: title, footer: footer, rows: rows) : SettingsGroup(title: title, footer: footer, children: rows);
   }
 
   Future<void> _confirmAndReset(

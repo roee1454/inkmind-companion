@@ -45,6 +45,7 @@ class SettingsLine extends StatelessWidget {
     this.below,
     this.onTap,
     this.expanded,
+    this.quiet = false,
     this.semanticLabel,
   });
 
@@ -68,6 +69,9 @@ class SettingsLine extends StatelessWidget {
 
   /// Whether a line that opens in place is open; null for one that leads to another page.
   final bool? expanded;
+
+  /// The name steps back, for a line there is nothing left to do about.
+  final bool quiet;
   final String? semanticLabel;
 
   /// Under this width a button goes below the words.
@@ -124,7 +128,12 @@ class SettingsLine extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title, style: AppText.labelLarge.copyWith(color: lit ? c.textLink : c.textPrimary, height: 1.375)),
+                  Text(
+                    title,
+                    style: quiet
+                        ? AppText.bodyMedium.copyWith(color: lit ? c.textLink : c.textSecondary)
+                        : AppText.labelLarge.copyWith(color: lit ? c.textLink : c.textPrimary, height: 1.375),
+                  ),
                   if (note != null)
                     Text(note!, style: AppText.bodySmall.copyWith(color: noteTone == null ? c.textSecondary : statusToneColors(c, noteTone!).$2)),
                   if (under) Padding(padding: const EdgeInsets.only(top: 10, bottom: Space.xxs), child: control),
@@ -182,11 +191,18 @@ class SettingsSelect<T> extends StatelessWidget {
   final String hint;
   final bool busy;
 
+  /// Every field of a page is as wide as the others, whatever is chosen in it.
+  static double widthOf(BuildContext context) => switch (MediaQuery.sizeOf(context).width) {
+    < 1100 => 168,
+    < Breakpoints.wide => 176,
+    _ => 220,
+  };
+
   @override
   Widget build(BuildContext context) {
     final shown = options.where((o) => o.$2 == value).firstOrNull?.$1;
     return SizedBox(
-      width: MediaQuery.sizeOf(context).width < Breakpoints.wide ? 176 : 220,
+      width: widthOf(context),
       child: AppMenuButton(
         entries: [
           for (final (name, option) in options)
@@ -293,4 +309,64 @@ class SettingsBenefits extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A small thing to do at the end of a line, said as a link ("הסרה"): its last letter stands on the page's edge.
+class SettingsLineAction extends StatelessWidget {
+  const SettingsLineAction(this.label, {super.key, required this.onPressed, this.busy = false});
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) => Transform.translate(
+    // The room a small button keeps around its words.
+    offset: Offset(busy ? 0 : (Directionality.of(context) == TextDirection.rtl ? -14 : 14), 0),
+    child: AppButton(label: label, style: AppButtonStyle.tertiary, size: AppButtonSize.small, loading: busy, onPressed: onPressed),
+  );
+}
+
+/// The place of a [SettingsLine] (or, with [mark], of a [SettingsConnectionLine]) whose content is still loading. What is
+/// known before the answer, the [title], stands there already.
+class SettingsLineSkeleton extends StatelessWidget {
+  const SettingsLineSkeleton({super.key, this.title, this.titleWidth = 130, this.note, this.mark, this.end = const AppSkeleton(width: 90, height: 14)});
+
+  final String? title;
+  final double titleWidth;
+
+  /// The width of the grey note under the name; null for a line without one.
+  final double? note;
+
+  /// What stands before the name: an avatar, a radio, a brand mark.
+  final Widget? mark;
+  final Widget? end;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: BoxConstraints(minHeight: mark == null ? 60 : 64),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          if (mark != null) ...[mark!, const SizedBox(width: Space.md)],
+          Expanded(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: Space.sm,
+              children: [
+                if (title != null)
+                  Text(title!, style: AppText.labelLarge.copyWith(color: context.colors.textPrimary, height: 1.375))
+                else
+                  AppSkeleton(width: titleWidth, height: 14),
+                if (note != null) AppSkeleton(width: note, height: 12),
+              ],
+            ),
+          ),
+          if (end != null) ...[const SizedBox(width: Space.lg), end!],
+        ],
+      ),
+    ),
+  );
 }
