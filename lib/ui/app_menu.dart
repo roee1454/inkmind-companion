@@ -234,7 +234,8 @@ class _AppContextMenuState extends State<AppContextMenu> {
 }
 
 /// Bottom sheet listing actions: a title, one row per action (icon in a soft tile, label, chevron), a destructive action set
-/// apart at the end, and a close button pinned underneath.
+/// apart at the end, and a close button pinned underneath. On a computer it is a small dialog of plain rows, closed by its
+/// own close button.
 Future<void> showAppActionSheet(
   BuildContext context, {
   required List<AppMenuEntry> entries,
@@ -242,10 +243,12 @@ Future<void> showAppActionSheet(
   String? subtitle,
   String closeLabel = 'סגירה',
 }) {
+  final wide = AppMotion.isWide(context);
   return showAppSheet<void>(
     context,
     title: title,
     subtitle: subtitle,
+    dialogWidth: kSmallDialogWidth,
     body: Builder(
       builder: (sheetContext) {
         final c = sheetContext.colors;
@@ -270,7 +273,9 @@ Future<void> showAppActionSheet(
         );
       },
     ),
-    footer: Builder(
+    footer: wide && title != null
+        ? null
+        : Builder(
       builder: (sheetContext) => AppButton(
         label: closeLabel,
         style: AppButtonStyle.secondary,
@@ -295,6 +300,26 @@ class _ActionRow extends StatelessWidget {
         : entry.danger
         ? c.textDanger
         : c.textPrimary;
+    if (context.onDesk) {
+      return Pressable(
+        onTap: entry.enabled ? onTap : null,
+        borderRadius: Radii.inner,
+        motion: PressMotion.none,
+        semanticLabel: entry.label,
+        builder: (_, pressed) => Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(color: pressed ? c.bgSubtle : Colors.transparent, borderRadius: Radii.circular(Radii.inner)),
+          child: Row(
+            spacing: Space.md,
+            children: [
+              if (entry.icon != null) AppGlyphIcon(entry.icon!, size: 20, color: entry.danger || !entry.enabled ? color : c.iconPrimary),
+              Expanded(child: Text(entry.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: color))),
+            ],
+          ),
+        ),
+      );
+    }
     return Pressable(
       onTap: entry.enabled ? onTap : null,
       borderRadius: Radii.md,

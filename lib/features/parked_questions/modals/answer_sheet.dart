@@ -184,7 +184,7 @@ class _AnswerSheetState extends ConsumerState<AnswerSheet> {
               onSecondary: () => Navigator.of(context).pop(),
             )
           : SheetActions(
-              primaryLabel: _busy ? 'שולח...' : 'לשלוח ללקוח',
+              primaryLabel: _busy ? (context.onDesk ? 'שולחים…' : 'שולח...') : 'לשלוח ללקוח',
               onPrimary: _valid && !_busy ? _send : null,
               secondaryLabel: 'ביטול',
               onSecondary: () => Navigator.of(context).pop(),

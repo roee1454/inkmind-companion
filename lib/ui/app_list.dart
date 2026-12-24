@@ -36,6 +36,7 @@ class AppListRow extends StatelessWidget {
     this.selected = false,
     this.dense = false,
     this.subtitleMaxLines = 1,
+    this.subtitleStyle,
     this.titleTrailing,
   });
 
@@ -47,6 +48,9 @@ class AppListRow extends StatelessWidget {
 
   /// Lines the subtitle may take before it is cut; 2 for a row whose subtitle explains why it matters.
   final int subtitleMaxLines;
+
+  /// Laid over the subtitle's own style, for a line that says somebody is waited for.
+  final TextStyle? subtitleStyle;
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -126,7 +130,7 @@ class AppListRow extends StatelessWidget {
                                 overflow: TextOverflow.ellipsis,
                                 style: AppText.bodySmall.copyWith(
                                   color: unread ? c.textPrimary : c.textSecondary,
-                                ),
+                                ).merge(subtitleStyle),
                               ),
                           ],
                         ),

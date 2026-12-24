@@ -1,8 +1,11 @@
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_bubble.dart';
+import 'app_desk.dart';
 import 'app_feedback.dart';
 import 'app_icons.dart';
 import 'app_messaging.dart';
@@ -182,15 +185,16 @@ class MediaImageBubble extends StatelessWidget {
     final c = context.colors;
     final s = bubbleColors(c, sender);
     final hasCaption = caption.trim().isNotEmpty;
+    final desk = context.onDesk;
     const inner = Radii.lg - _inset;
     final picture = ClipRRect(
-      borderRadius: Radii.circular(inner),
+      borderRadius: Radii.circular(desk ? Radii.inner : inner),
       child: AspectRatio(
         aspectRatio: aspect,
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ColoredBox(color: sender == MessageSender.staff ? c.actionPrimaryPressed : c.bgSubtle),
+            ColoredBox(color: sender == MessageSender.staff ? c.actionPrimaryPressed : desk ? c.bgSurface : c.bgSubtle),
             if (url != null || bytes != null)
               AppImage(url: url, bytes: bytes, decodeWidth: width, semanticLabel: hasCaption ? caption : 'תמונה'),
             if (progress != null) ...[
@@ -202,7 +206,7 @@ class MediaImageBubble extends StatelessWidget {
                 child: AppProgressBar(value: progress!),
               ),
             ],
-            if (!hasCaption)
+            if (!hasCaption && !desk)
               PositionedDirectional(
                 end: Space.sm,
                 bottom: Space.sm,
@@ -225,6 +229,24 @@ class MediaImageBubble extends StatelessWidget {
         ),
       ),
     );
+    if (desk) {
+      return DeskBubble.media(
+        sender: sender,
+        time: time,
+        senderLabel: senderLabel,
+        delivered: delivered,
+        pending: pending,
+        width: 260,
+        caption: caption,
+        child: Pressable(
+          onTap: onTap,
+          borderRadius: Radii.inner,
+          motion: PressMotion.none,
+          semanticLabel: 'פתיחת התמונה',
+          builder: (_, _) => picture,
+        ),
+      );
+    }
     return Align(
       alignment: sender == MessageSender.client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
       child: Pressable(
@@ -317,6 +339,7 @@ class MediaAlbumBubble extends StatelessWidget {
     final c = context.colors;
     final s = bubbleColors(c, sender);
     final hasCaption = caption.trim().isNotEmpty;
+    final desk = context.onDesk;
     const inner = Radii.lg - 3;
     final shown = pictures.take(_shown).toList();
     final extra = pictures.length - shown.length;
@@ -385,14 +408,14 @@ class MediaAlbumBubble extends StatelessWidget {
     };
     final aspect = shown.length == 2 ? 2 / 1.5 : 1.0;
     final picture = ClipRRect(
-      borderRadius: Radii.circular(inner),
+      borderRadius: Radii.circular(desk ? Radii.inner : inner),
       child: AspectRatio(
         aspectRatio: aspect,
         child: Stack(
           fit: StackFit.expand,
           children: [
             grid,
-            if (!hasCaption)
+            if (!hasCaption && !desk)
               PositionedDirectional(
                 end: Space.sm,
                 bottom: Space.sm,
@@ -411,6 +434,9 @@ class MediaAlbumBubble extends StatelessWidget {
         ),
       ),
     );
+    if (desk) {
+      return DeskBubble.media(sender: sender, time: time, senderLabel: senderLabel, delivered: delivered, width: 300, caption: caption, child: picture);
+    }
     return Align(
       alignment: sender == MessageSender.client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
       child: Container(
@@ -535,6 +561,60 @@ class MediaFileBubble extends StatelessWidget {
     final s = bubbleColors(c, sender);
     final staff = sender == MessageSender.staff;
     final kind = MediaFileKind.of(mime);
+    if (context.onDesk) {
+      final (_, ink, quiet) = DeskBubble.colors(c, sender);
+      return DeskBubble.media(
+        sender: sender,
+        time: time,
+        senderLabel: senderLabel,
+        delivered: delivered,
+        pending: pending,
+        width: 300,
+        caption: caption,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Pressable(
+              onTap: onOpen,
+              borderRadius: Radii.md,
+              motion: PressMotion.none,
+              semanticLabel: 'פתיחת $name',
+              builder: (_, _) => Padding(
+                padding: const EdgeInsets.all(Space.xs),
+                child: Row(
+                  spacing: 10,
+                  children: [
+                    Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(color: staff ? c.textOnPrimary.withValues(alpha: 0.18) : c.bgSurface, borderRadius: Radii.circular(Radii.md)),
+                      child: AppGlyphIcon(kind.icon, size: 20, color: staff ? c.textOnPrimary : c.textBrand),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: ink)),
+                          Text(fileMeta(name: name, mime: mime, bytes: bytes), style: AppText.caption.copyWith(color: quiet)),
+                        ],
+                      ),
+                    ),
+                    if (onDownload != null)
+                      _InlineIconButton(icon: AppIcons.download, color: staff ? c.textOnPrimary : c.iconPrimary, semanticLabel: 'שמירת הקובץ', onTap: onDownload!),
+                  ],
+                ),
+              ),
+            ),
+            if (progress != null)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(Space.sm, Space.xs, Space.sm, 0),
+                child: AppProgressBar(value: progress!, tone: staff ? ProgressTone.onPrimary : ProgressTone.primary),
+              ),
+          ],
+        ),
+      );
+    }
     return Align(
       alignment: sender == MessageSender.client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
       child: ConstrainedBox(
@@ -679,6 +759,7 @@ class AttachmentTile extends StatelessWidget {
     final c = context.colors;
     final kind = MediaFileKind.of(mime);
     final thumb = bytes != null && kind == MediaFileKind.image;
+    if (context.onDesk) return _desk(context, thumb: thumb);
     return SizedBox(
       width: extent + Space.sm,
       height: extent + Space.sm,
@@ -751,6 +832,58 @@ class AttachmentTile extends StatelessWidget {
       ),
     );
   }
+
+  Widget _desk(BuildContext context, {required bool thumb}) {
+    final c = context.colors;
+    return Container(
+      width: thumb ? 88 : 230,
+      height: 88,
+      decoration: BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner)),
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (thumb)
+            AppImage(bytes: bytes, decodeWidth: 88, semanticLabel: name)
+          else
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(14, 0, 32, 0),
+              child: Row(
+                spacing: 10,
+                children: [
+                  AppGlyphIcon(MediaFileKind.of(mime).icon, size: 24, color: c.textBrand),
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
+                        Text(fileMeta(name: name, mime: mime, bytes: size), maxLines: 1, style: AppText.caption.copyWith(color: c.textSecondary)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          PositionedDirectional(
+            top: Space.xs,
+            end: Space.xs,
+            child: Pressable(
+              onTap: onRemove,
+              borderRadius: Radii.full,
+              semanticLabel: 'הסרת $name',
+              builder: (_, _) => Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(color: c.bgSurface, shape: BoxShape.circle, border: Border.all(color: c.borderDefault)),
+                child: AppGlyphIcon(AppIcons.close, size: 14, color: c.iconPrimary),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The files picked for the next send, right above the [ComposerBar]; the field's text becomes their caption.
@@ -762,6 +895,13 @@ class AttachmentTray extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    // A mouse has no way to swipe a row: the files take as many lines as they need.
+    if (context.onDesk) {
+      return Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Wrap(spacing: 10, runSpacing: 10, children: children),
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.bgSurface,
@@ -799,7 +939,8 @@ class ViewerImage {
   final String? label;
 }
 
-/// Pictures full screen, at full resolution: pinch or double-tap to zoom, swipe between them, save the one shown.
+/// Pictures full screen, at full resolution: pinch or double-tap to zoom, swipe between them, save the one shown. On a
+/// computer two buttons at the sides and the arrow keys go between them, and Escape closes.
 Future<void> showImageViewer(
   BuildContext context, {
   required List<ViewerImage> images,
@@ -846,12 +987,20 @@ class _ImageViewerState extends State<ImageViewer> {
     super.dispose();
   }
 
+  void _go(int to) {
+    if (to < 0 || to >= widget.images.length) return;
+    _pages.animateToPage(to, duration: const Duration(milliseconds: 220), curve: AppMotion.curve);
+  }
+
   @override
   Widget build(BuildContext context) {
     final images = widget.images;
     final current = images[_index];
     const fg = Palette.white;
-    return Scaffold(
+    final computer = AppMotion.isWide(context);
+    // The next picture is towards the end of the line, which in Hebrew is the left.
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final page = Scaffold(
       backgroundColor: Palette.night950,
       body: Stack(
         children: [
@@ -954,8 +1103,33 @@ class _ImageViewerState extends State<ImageViewer> {
               ),
             ),
           ),
+          if (computer && images.length > 1) ...[
+            if (_index > 0)
+              PositionedDirectional(
+                start: Space.xl,
+                top: 0,
+                bottom: 0,
+                child: Center(child: _InlineIconButton(icon: AppIcons.back, color: fg, semanticLabel: 'התמונה הקודמת', onTap: () => _go(_index - 1))),
+              ),
+            if (_index < images.length - 1)
+              PositionedDirectional(
+                end: Space.xl,
+                top: 0,
+                bottom: 0,
+                child: Center(child: _InlineIconButton(icon: AppIcons.forward, color: fg, semanticLabel: 'התמונה הבאה', onTap: () => _go(_index + 1))),
+              ),
+          ],
         ],
       ),
+    );
+    if (!computer) return page;
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.escape): () => Navigator.of(context).maybePop(),
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () => _go(_index + (rtl ? 1 : -1)),
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () => _go(_index + (rtl ? -1 : 1)),
+      },
+      child: Focus(autofocus: true, child: page),
     );
   }
 }

@@ -41,8 +41,12 @@ class ChatRow extends ConsumerWidget {
       MessageSender.staff => 'את/ה: ',
       _ => '',
     };
+    final waits = chat.needsStaff || chat.draftWaiting || cardWaiting || chat.openParkedQuestions > 0;
+    // On a computer the line itself says who waits; a phone has the dot on the avatar.
+    final desk = context.onDesk;
     return AppListRow(
       title: chat.customerName,
+      subtitleStyle: desk && waits ? TextStyle(color: chat.needsStaff ? c.textDanger : c.textPrimary, fontWeight: FontWeight.w600) : null,
       subtitle: chat.needsStaff
           ? staffReasonLabel(chat.staffCallReason)
           : cardWaiting
@@ -64,7 +68,7 @@ class ChatRow extends ConsumerWidget {
         clipBehavior: Clip.none,
         children: [
           AppAvatar(initials: initialsOf(chat.customerName), colorKey: chat.customerId, blackened: blacklisted),
-          if (chat.needsStaff || chat.draftWaiting || cardWaiting || chat.openParkedQuestions > 0)
+          if (waits && !desk)
             PositionedDirectional(
               top: -2,
               end: -2,
@@ -341,6 +345,7 @@ class ChatBubble extends StatelessWidget {
       );
     }
     if (!message.failed) return bubble;
+    if (context.onDesk) return _failed(context, bubble);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -376,6 +381,44 @@ class ChatBubble extends StatelessWidget {
               message.errorDetail!,
               textAlign: TextAlign.end,
               style: AppText.caption.copyWith(color: c.textDanger),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _failed(BuildContext context, Widget bubble) {
+    final c = context.colors;
+    // Why this device's send failed, as the server said it; a message the server marked failed shows its own.
+    final why = message.local ? message.errorDetail ?? '' : '';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        FailedMessage(child: bubble),
+        const SizedBox(height: Space.xs),
+        Pressable(
+          onTap: onRetry,
+          borderRadius: Radii.sm,
+          motion: PressMotion.none,
+          semanticLabel: 'שליחה מחדש',
+          builder: (_, _) => Padding(
+            padding: const EdgeInsets.all(Space.xs),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 6,
+              children: [
+                AppGlyphIcon(AppIcons.alertCircle, size: 16, color: c.textDanger),
+                Text('לא נשלחה · נסו שוב', style: AppText.bodySmall.copyWith(color: c.textDanger, fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+        ),
+        if (why.isNotEmpty)
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: DeskBubble.maxWidth),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.xs),
+              child: Text(why, textAlign: TextAlign.end, style: AppText.caption.copyWith(color: c.textDanger)),
             ),
           ),
       ],

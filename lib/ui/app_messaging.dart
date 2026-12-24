@@ -1,10 +1,13 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_bubble.dart';
 import 'app_button.dart';
+import 'app_desk.dart';
 import 'app_field.dart';
 import 'app_icons.dart';
 import 'app_voice.dart';
@@ -40,6 +43,7 @@ class MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.onDesk) return DeskBubble.words(sender: sender, time: time, text: text, senderLabel: senderLabel, delivered: delivered, pending: pending);
     final c = context.colors;
     final (Color bg, Color fg, Color meta, bool border) = switch (sender) {
       MessageSender.client => (c.bgSurface, c.textPrimary, c.textTertiary, true),
@@ -105,7 +109,7 @@ class MessageNote extends StatelessWidget {
     return Align(
       alignment: side == MessageSender.client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 270),
+        constraints: BoxConstraints(maxWidth: context.onDesk ? DeskBubble.maxWidth : 270),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: Space.xs, vertical: Space.xxs),
           child: Row(
@@ -125,7 +129,7 @@ class MessageNote extends StatelessWidget {
 }
 
 /// Someone's words quoted where they are answered (a sheet): who wrote them, the words on a tinted block with a bar on
-/// the reading side, and a line of facts under it.
+/// the reading side, and a line of facts under it. In the computer's card look all three stand on one plain tile.
 class QuotedText extends StatelessWidget {
   const QuotedText({super.key, required this.text, this.label, this.meta});
 
@@ -140,6 +144,22 @@ class QuotedText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (context.onDesk) {
+      return Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Space.md),
+        decoration: BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.xs,
+          children: [
+            if (label != null) Text(label!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+            Text(text, textDirection: wordsDirection(text), style: AppText.bodyMedium.copyWith(color: c.textPrimary)),
+            if ((meta ?? '').isNotEmpty) Text(meta!, style: AppText.caption.copyWith(color: c.textSecondary)),
+          ],
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: Space.xs,
@@ -188,6 +208,44 @@ class _TypingIndicatorState extends State<TypingIndicator> with SingleTickerProv
   Widget build(BuildContext context) {
     final c = context.colors;
     final studio = widget.sender != MessageSender.client;
+    final dots = AnimatedBuilder(
+      animation: _anim,
+      builder: (_, _) => Row(
+        mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          for (var i = 0; i < 3; i++) ...[
+            if (i > 0) const SizedBox(width: Space.xs),
+            Opacity(
+              opacity: 0.35 + 0.65 * _pulse((_anim.value - i * 0.18) % 1),
+              child: Container(
+                width: 7,
+                height: 7,
+                decoration: BoxDecoration(color: c.textTertiary, shape: BoxShape.circle),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+    if (context.onDesk) {
+      return Align(
+        alignment: studio ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+        child: Container(
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(color: DeskBubble.colors(c, widget.sender).$1, borderRadius: Radii.circular(DeskBubble.radius)),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: Space.sm,
+            children: [
+              if (studio) Text('הבוט מקליד…', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+              dots,
+            ],
+          ),
+        ),
+      );
+    }
     return Align(
       alignment: studio ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
       child: Container(
@@ -205,25 +263,7 @@ class _TypingIndicatorState extends State<TypingIndicator> with SingleTickerProv
               Text('הבוט מקליד…', style: AppText.caption.copyWith(color: c.textSecondary)),
               const SizedBox(height: 2),
             ],
-            AnimatedBuilder(
-              animation: _anim,
-              builder: (_, _) => Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < 3; i++) ...[
-                    if (i > 0) const SizedBox(width: Space.xs),
-                    Opacity(
-                      opacity: 0.35 + 0.65 * _pulse((_anim.value - i * 0.18) % 1),
-                      child: Container(
-                        width: 7,
-                        height: 7,
-                        decoration: BoxDecoration(color: c.textTertiary, shape: BoxShape.circle),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
+            dots,
           ],
         ),
       ),
@@ -243,6 +283,7 @@ class DaySeparator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (context.onDesk) return Center(child: Text(label, style: AppText.caption.copyWith(color: c.textSecondary)));
     return Center(
       child: Container(
         height: 24,
@@ -268,6 +309,7 @@ class ComposerBar extends StatefulWidget {
     this.voice,
     this.onVoice,
     this.hasAttachments = false,
+    this.onTyped,
   });
 
   final ValueChanged<String> onSend;
@@ -279,6 +321,9 @@ class ComposerBar extends StatefulWidget {
   /// The microphone; null leaves the composer text only.
   final VoiceCapture? voice;
   final ValueChanged<VoiceClip>? onVoice;
+
+  /// Told when the field gets its first words, and when it is empty again.
+  final ValueChanged<bool>? onTyped;
 
   @override
   State<ComposerBar> createState() => _ComposerBarState();
@@ -314,7 +359,8 @@ class _ComposerBarState extends State<ComposerBar> {
             capture: capture,
             onClip: (clip) => widget.onVoice?.call(clip),
             onMessage: (m) {
-              if (mounted) showVoiceHint(context, m);
+              // The words name the phone's settings; a computer has its own.
+              if (mounted) showVoiceHint(context, m == VoiceRecordController.noMicrophone && context.onDesk ? 'אין גישה למיקרופון. אפשר לאשר אותה בהגדרות.' : m);
             },
           )..addListener(_changed));
   }
@@ -331,6 +377,13 @@ class _ComposerBarState extends State<ComposerBar> {
   }
 
   String _lastText = '';
+  bool _toldTyped = false;
+
+  void _tellTyped() {
+    if (_hasText == _toldTyped) return;
+    _toldTyped = _hasText;
+    widget.onTyped?.call(_hasText);
+  }
 
   /// With a physical keyboard (a computer), Enter sends and Shift+Enter starts a new line. The new line is let in and then
   /// taken out again, instead of catching the key, because the browser inserts it on its own whatever the app does with
@@ -349,6 +402,7 @@ class _ComposerBarState extends State<ComposerBar> {
       if (widget.enabled) _send();
       return;
     }
+    _tellTyped();
     setState(() {});
   }
 
@@ -357,6 +411,7 @@ class _ComposerBarState extends State<ComposerBar> {
     widget.onSend(_controller.text.trim());
     _controller.clear();
     _lastText = '';
+    _tellTyped();
     setState(() {});
   }
 
@@ -366,6 +421,42 @@ class _ComposerBarState extends State<ComposerBar> {
     final canSend = widget.enabled && _ready;
     final voice = widget.enabled ? _voice : null;
     final recording = voice?.recording ?? false;
+    final field = TextField(
+      controller: _controller,
+      enabled: widget.enabled,
+      minLines: 1,
+      maxLines: context.onDesk ? 6 : 4,
+      textInputAction: TextInputAction.newline,
+      onChanged: _onChanged,
+      cursorColor: c.borderFocus,
+      style: AppText.bodyMedium.copyWith(color: c.textPrimary),
+      decoration: bareInputDecoration(widget.hasAttachments ? 'הוסיפו כיתוב…' : widget.hint, c.textTertiary, AppText.bodyMedium),
+    );
+    final send = ComposerActionButton(showMic: voice != null && !_ready, canSend: canSend, onSend: _send, voice: voice);
+    if (context.onDesk) {
+      final locked = voice?.phase == VoiceRecordPhase.locked;
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: Space.sm,
+        children: [
+          if (locked)
+            AppIconButton(icon: AppIcons.trash, onPressed: () => unawaited(voice!.cancel()), semanticLabel: 'מחיקת ההקלטה')
+          else if (!recording)
+            AppIconButton(icon: AppIcons.paperclip, onPressed: widget.enabled ? widget.onAttach : null, semanticLabel: 'צירוף קובץ'),
+          Expanded(
+            child: recording
+                ? VoiceRecordingStrip(controller: voice!)
+                : Container(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                    decoration: BoxDecoration(color: context.inset, borderRadius: Radii.circular(22), border: Border.all(color: c.borderDefault)),
+                    child: field,
+                  ),
+          ),
+          send,
+        ],
+      );
+    }
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.bgSurface,
@@ -394,30 +485,11 @@ class _ComposerBarState extends State<ComposerBar> {
                         constraints: const BoxConstraints(minHeight: 44),
                         padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
                         decoration: BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.full)),
-                        child: TextField(
-                          controller: _controller,
-                          enabled: widget.enabled,
-                          minLines: 1,
-                          maxLines: 4,
-                          textInputAction: TextInputAction.newline,
-                          onChanged: _onChanged,
-                          cursorColor: c.borderFocus,
-                          style: AppText.bodyMedium.copyWith(color: c.textPrimary),
-                          decoration: bareInputDecoration(
-                            widget.hasAttachments ? 'הוסיפו כיתוב…' : widget.hint,
-                            c.textTertiary,
-                            AppText.bodyMedium,
-                          ),
-                        ),
+                        child: field,
                       ),
               ),
               const SizedBox(width: Space.sm),
-              ComposerActionButton(
-                showMic: voice != null && !_ready,
-                canSend: canSend,
-                onSend: _send,
-                voice: voice,
-              ),
+              send,
             ],
           ),
         ),

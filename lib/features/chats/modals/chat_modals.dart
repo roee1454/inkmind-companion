@@ -229,10 +229,7 @@ class _SendTemplateState extends ConsumerState<SendTemplateSheet> {
         future: _templates,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done)
-            return const Padding(
-              padding: EdgeInsets.all(Space.xl),
-              child: Center(child: AppSpinner()),
-            );
+            return const _OptionsLoading(space: Space.xl);
           if (snap.hasError)
             return AppBanner(
               message: 'לא הצלחנו לטעון את התבניות.',
@@ -257,6 +254,7 @@ class _SendTemplateState extends ConsumerState<SendTemplateSheet> {
                   title: x.displayName,
                   subtitle: x.description,
                   selected: t?.name == x.name,
+                  last: x == list.last,
                   onTap: () => _pick(x),
                 ),
               if (t != null) ...[
@@ -290,6 +288,42 @@ class _SendTemplateState extends ConsumerState<SendTemplateSheet> {
   }
 }
 
+/// While a dialog's options load: their shape on a computer, a spinner on a phone.
+class _OptionsLoading extends StatelessWidget {
+  const _OptionsLoading({this.space = Space.lg});
+
+  /// Around the spinner.
+  final double space;
+
+  @override
+  Widget build(BuildContext context) => context.onDesk
+      ? Column(
+          children: [
+            for (var i = 0; i < 4; i++)
+              const SizedBox(
+                height: 53,
+                child: Row(
+                  spacing: Space.md,
+                  children: [
+                    SizedBox(width: Space.sm),
+                    AppSkeleton.circle(size: 24),
+                    Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: Space.sm,
+                      children: [AppSkeleton.line(width: 160), AppSkeleton(width: 110, height: 11)],
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        )
+      : Padding(
+          padding: EdgeInsets.all(space),
+          child: const Center(child: AppSpinner()),
+        );
+}
+
 class _OptionTile extends StatelessWidget {
   const _OptionTile({
     required this.title,
@@ -297,15 +331,20 @@ class _OptionTile extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.leading,
+    required this.last,
   });
   final String title, subtitle;
   final bool selected;
+
+  /// The last of its list: no hairline under it on a computer.
+  final bool last;
   final VoidCallback onTap;
   final Widget? leading;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (context.onDesk) return AppPickRow(title: title, detail: subtitle, selected: selected, leading: leading, divider: !last, onTap: onTap);
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.sm),
       child: Pressable(
@@ -515,10 +554,7 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
                 future: _customers,
                 builder: (context, snap) {
                   if (snap.connectionState != ConnectionState.done)
-                    return const Padding(
-                      padding: EdgeInsets.all(Space.lg),
-                      child: Center(child: AppSpinner()),
-                    );
+                    return const _OptionsLoading();
                   if (snap.hasError)
                     return const AppBanner(
                       message: 'לא הצלחנו לטעון את הלקוחות.',
@@ -551,6 +587,7 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
                           title: x.name,
                           subtitle: x.phone,
                           selected: _customer?.id == x.id,
+                          last: x == rows.last,
                           leading: AppAvatar(
                             initials: initialsOf(x.name),
                             colorKey: x.id,
@@ -626,10 +663,7 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
               future: _templates,
               builder: (context, snap) {
                 if (snap.connectionState != ConnectionState.done)
-                  return const Padding(
-                    padding: EdgeInsets.all(Space.lg),
-                    child: Center(child: AppSpinner()),
-                  );
+                  return const _OptionsLoading();
                 if (snap.hasError)
                   return const AppBanner(
                     message: 'לא הצלחנו לטעון את התבניות.',
@@ -648,6 +682,7 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
                         title: t.displayName,
                         subtitle: t.description,
                         selected: _picked?.name == t.name,
+                        last: t == list.last,
                         onTap: () => setState(() => _picked = t),
                       ),
                   ],
@@ -684,6 +719,7 @@ class _GalleryState extends State<InspirationGallerySheet> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
     final cat = _tab == 0
         ? MediaCategory.inspiration
         : MediaCategory.verification;
@@ -716,15 +752,15 @@ class _GalleryState extends State<InspirationGallerySheet> {
               crossAxisCount: 3,
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: Space.sm,
-              crossAxisSpacing: Space.sm,
+              mainAxisSpacing: desk ? 10 : Space.sm,
+              crossAxisSpacing: desk ? 10 : Space.sm,
               children: [
                 for (final m in items)
                   Container(
                     decoration: BoxDecoration(
-                      color: c.bgSubtle,
-                      borderRadius: Radii.circular(Radii.md),
-                      border: Border.all(color: c.borderDefault),
+                      color: context.inset,
+                      borderRadius: Radii.circular(desk ? Radii.inner : Radii.md),
+                      border: desk ? null : Border.all(color: c.borderDefault),
                     ),
                     clipBehavior: Clip.antiAlias,
                     child: m.mediaUrl != null && m.mediaUrl!.startsWith('http')
@@ -755,14 +791,13 @@ Future<void> showThreadOverflow(
   BuildContext context,
   WidgetRef ref, {
   required ThreadState thread,
-  required bool admin,
-}) {
+}) => showAppActionSheet(context, title: thread.chat.customerName, entries: threadMenu(context, ref, thread: thread));
+
+/// What the "more" menu offers: a sheet on a phone, a menu under its button on a computer.
+List<AppMenuEntry> threadMenu(BuildContext context, WidgetRef ref, {required ThreadState thread}) {
   final chat = thread.chat;
   final windowClosed = !chat.windowOpen(DateTime.now());
-  return showAppActionSheet(
-    context,
-    title: chat.customerName,
-    entries: [
+  return [
       AppMenuEntry(
         label: 'תמונות ומסמכים',
         icon: AppIcons.image,
@@ -841,8 +876,7 @@ Future<void> showThreadOverflow(
           danger: true,
           onSelected: () => confirmBlockCustomer(context, ref, chatId: chat.id),
         ),
-    ],
-  );
+  ];
 }
 
 // ───────────── 7b. the bot's level in this conversation ─────────────
@@ -868,9 +902,9 @@ Future<void> showBotLevelSheet(
     selected: selected,
     options: const [
       AppOption(_levelFollowStudio, 'לפי הגדרת הסטודיו'),
-      AppOption('off', 'כבוי · הצוות עונה'),
-      AppOption('supervised', 'בפיקוח · הבוט מכין טיוטה והצוות שולח'),
-      AppOption('free', 'חופשי · הבוט שולח בעצמו'),
+      AppOption('off', 'כבוי', detail: 'הצוות עונה'),
+      AppOption('supervised', 'בפיקוח', detail: 'הבוט מכין טיוטה והצוות שולח'),
+      AppOption('free', 'חופשי', detail: 'הבוט שולח בעצמו'),
     ],
   );
   if (picked == null || !context.mounted) return;
@@ -995,7 +1029,6 @@ Future<void> _confirmThen(
   required String title,
   required String body,
   required String confirm,
-  String cancel = 'חזרה',
   bool destructive = false,
   required Future<void> Function(ChatsRepository) action,
   required String ok,
@@ -1005,7 +1038,7 @@ Future<void> _confirmThen(
     title: title,
     body: body,
     confirmLabel: confirm,
-    cancelLabel: cancel,
+    cancelLabel: AppMotion.isWide(context) ? 'ביטול' : 'חזרה',
     destructive: destructive,
   );
   if (yes != true || !context.mounted) return;
@@ -1031,6 +1064,7 @@ class StaffReasonSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
     Widget section(String label, String text, {bool quote = false}) => Padding(
       padding: const EdgeInsets.only(bottom: Space.lg),
       child: Column(
@@ -1062,16 +1096,24 @@ class StaffReasonSheet extends StatelessWidget {
 
     return SheetFrame(
       title: reason.label,
-      footer: SheetActions(
-        primaryLabel: 'סגירה',
-        onPrimary: () => Navigator.of(context).pop(),
-      ),
+      // On a computer closing is not the one thing to do here, so it is not the filled button.
+      footer: desk
+          ? Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppButton(label: 'סגירה', style: AppButtonStyle.secondary, onPressed: () => Navigator.of(context).pop()),
+            )
+          : SheetActions(
+              primaryLabel: 'סגירה',
+              onPrimary: () => Navigator.of(context).pop(),
+            ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           section('מה זה אומר', reason.explanation),
           section('מה הבוט כתב לצוות', reason.botNote ?? 'הבוט לא הוסיף הסבר.'),
-          if (reason.lastCustomerMessage != null)
+          if (reason.lastCustomerMessage != null && desk)
+            QuotedText(label: 'ההודעה האחרונה של הלקוח', text: reason.lastCustomerMessage!)
+          else if (reason.lastCustomerMessage != null)
             section(
               'ההודעה האחרונה של הלקוח',
               reason.lastCustomerMessage!,
