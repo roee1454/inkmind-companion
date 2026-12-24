@@ -316,6 +316,7 @@ class AppEmptyState extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.small = false,
+    this.primary = false,
   });
 
   final AppGlyph icon;
@@ -324,6 +325,9 @@ class AppEmptyState extends StatelessWidget {
 
   /// In one of several cards of a page, where the sign and the words of a whole page would be too loud.
   final bool small;
+
+  /// On a computer the action is the page's main one (the only thing to do in an empty studio) and not a way back.
+  final bool primary;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -357,7 +361,7 @@ class AppEmptyState extends StatelessWidget {
           ],
           if (actionLabel != null) ...[
             const SizedBox(height: Space.lg),
-            AppButton(label: actionLabel!, onPressed: onAction, size: AppButtonSize.small, style: desk ? AppButtonStyle.secondary : AppButtonStyle.primary),
+            AppButton(label: actionLabel!, onPressed: onAction, size: AppButtonSize.small, style: desk && !primary ? AppButtonStyle.secondary : AppButtonStyle.primary),
           ],
         ],
       ),

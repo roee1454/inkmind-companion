@@ -359,15 +359,25 @@ class _ActionRow extends StatelessWidget {
 /// A choice in a header, shown as a pill with its current value that opens the list: a filter beside a title, the month
 /// of a report.
 class AppMenuPill extends StatelessWidget {
-  const AppMenuPill({super.key, required this.label, required this.entries, required this.semanticLabel});
+  const AppMenuPill({super.key, required this.label, required this.entries, required this.semanticLabel}) : prefix = null, changed = false, _quiet = false;
+
+  /// For the line under a list's search on a computer: words without a frame, "filter: all". One that is not at its usual
+  /// value ([changed]) is tinted, so that a short list is not taken for the whole one.
+  const AppMenuPill.quiet({super.key, required this.label, required this.entries, required this.semanticLabel, this.prefix, this.changed = false}) : _quiet = true;
 
   final String label;
   final List<AppMenuEntry> entries;
   final String semanticLabel;
 
+  /// What is being chosen, in quieter words before the value.
+  final String? prefix;
+  final bool changed;
+  final bool _quiet;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (_quiet) return _quietPill(context, c);
     final desktop = AppMotion.isWide(context);
     return AppMenuButton(
       entries: entries,
@@ -396,4 +406,44 @@ class AppMenuPill extends StatelessWidget {
       ),
     );
   }
+
+  Widget _quietPill(BuildContext context, AppColors c) => AppMenuButton(
+    entries: entries,
+    builder: (_, toggle) => Pressable(
+      onTap: toggle,
+      borderRadius: Radii.full,
+      semanticLabel: semanticLabel,
+      builder: (_, pressed) => Container(
+        height: 34,
+        padding: EdgeInsetsDirectional.only(start: changed ? Space.md : Space.xs, end: changed ? Space.sm : 0),
+        decoration: BoxDecoration(
+          color: changed ? c.bgAccentSubtle : pressed ? c.bgSubtle : Colors.transparent,
+          borderRadius: Radii.circular(Radii.full),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              // The button's own name already says it.
+              child: ExcludeSemantics(
+                child: Text.rich(
+                  TextSpan(
+                    text: prefix == null ? null : '$prefix ',
+                    children: [
+                      TextSpan(text: label, style: AppText.labelMedium.copyWith(color: changed ? c.textLink : c.textPrimary)),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                ),
+              ),
+            ),
+            const SizedBox(width: Space.xs),
+            AppGlyphIcon(AppIcons.chevronDown, size: 18, color: changed ? c.textLink : c.iconSecondary),
+          ],
+        ),
+      ),
+    ),
+  );
 }

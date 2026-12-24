@@ -74,8 +74,8 @@ enum ProjectColumn {
   artist('מקעקע', 5),
   stage('שלב', 5),
   sessions('סשנים', 4),
-  next('התור הבא', 7),
-  balance('יתרה', 4);
+  next('התור הבא', 8),
+  balance('יתרה', 5);
 
   const ProjectColumn(this.label, this.flex);
   final String label;
@@ -83,7 +83,8 @@ enum ProjectColumn {
 }
 
 /// The projects of a customer or of an artist on a computer: a row opens the project, and the customer and the artist in
-/// it are links of their own.
+/// it are links of their own. Where there is no room for the columns every project takes a few lines: its name and when it
+/// goes on, and at the end its stage and balance.
 class ProjectTable extends StatefulWidget {
   const ProjectTable({super.key, required this.lines, required this.columns, this.limit});
 
@@ -100,58 +101,93 @@ class ProjectTable extends StatefulWidget {
 class _ProjectTableState extends State<ProjectTable> {
   bool _all = false;
 
+  static const double _columnsFrom = 540;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) => _table(context, short: box.maxWidth < _columnsFrom));
+
+  Widget _table(BuildContext context, {required bool short}) {
     final limit = widget.limit;
     final cut = !_all && limit != null && widget.lines.length > limit + 1;
     final shown = cut ? widget.lines.take(limit).toList() : widget.lines;
     final hidden = widget.lines.length - shown.length;
     return AppTable(
       arrows: true,
-      columns: [for (final col in widget.columns) AppTableColumn(col.label, flex: col.flex)],
+      showHeader: !short,
+      columns: short ? const [AppTableColumn('פרויקט', flex: 3), AppTableColumn('שלב', flex: 2)] : [for (final col in widget.columns) AppTableColumn(col.label, flex: col.flex)],
       rows: [
         for (final l in shown)
           AppTableRow(
             semanticLabel: '${l.title}, ${stageLabel(l.stage)}',
             onTap: () => AppLinks.project(context, l.id),
-            cells: [for (final col in widget.columns) _cell(context, col, l)],
+            cells: short ? _short(context, l) : [for (final col in widget.columns) _cell(context, col, l)],
           ),
       ],
       footer: hidden == 0 ? null : AppLinkText('עוד $hidden פרויקטים', onTap: () => setState(() => _all = true)),
     );
   }
 
-  Widget _cell(BuildContext context, ProjectColumn col, ProjectLine l) {
+  /// The same cells in two stacks; what a project does not have yet is left out instead of drawn as a dash.
+  List<Widget> _short(BuildContext context, ProjectLine l) {
+    final columns = widget.columns;
+    bool shows(ProjectColumn col) => switch (col) {
+      ProjectColumn.customer => l.customerName != null,
+      ProjectColumn.artist => l.staffName != null,
+      ProjectColumn.sessions => _sessions(l) != null,
+      ProjectColumn.next => _next(l) != null,
+      ProjectColumn.balance => l.due > 0 || l.credit > 0,
+      _ => true,
+    } && columns.contains(col);
+    Widget stack(List<ProjectColumn> cols, {bool atEnd = false}) => Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: atEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      spacing: Space.xs,
+      children: [for (final col in cols) if (shows(col)) _cell(context, col, l, short: true, atEnd: atEnd)],
+    );
+    return [
+      stack(const [ProjectColumn.title, ProjectColumn.customer, ProjectColumn.artist, ProjectColumn.next, ProjectColumn.sessions]),
+      stack(const [ProjectColumn.stage, ProjectColumn.balance], atEnd: true),
+    ];
+  }
+
+  static String? _sessions(ProjectLine l) => l.estimatedSessions != null
+      ? '${l.sessionsDone} מתוך ~${l.estimatedSessions}'
+      : l.sessionsDone > 0
+      ? '${l.sessionsDone}'
+      : null;
+
+  static String? _next(ProjectLine l) => l.nextAt == null || l.stage == 'completed' || l.stage == 'lost' ? null : recordWhen(l.nextAt!.toLocal());
+
+  Widget _cell(BuildContext context, ProjectColumn col, ProjectLine l, {bool short = false, bool atEnd = false}) {
     final c = context.colors;
-    Widget text(String? s, {TextStyle? style, Color? color}) =>
-        Text(s ?? '—', maxLines: 1, overflow: TextOverflow.ellipsis, style: (style ?? AppText.bodySmall).copyWith(color: s == null ? c.textTertiary : color ?? c.textSecondary));
+    Widget text(String? s, {TextStyle? style, Color? color, int lines = 1}) =>
+        Text(s ?? '—', maxLines: lines, overflow: TextOverflow.ellipsis, style: (style ?? AppText.bodySmall).copyWith(color: s == null ? c.textTertiary : color ?? c.textSecondary));
     Widget link(String? s, String? id, void Function(BuildContext, String) open) => s == null || id == null
         ? text(s)
         : Align(
             alignment: AlignmentDirectional.centerStart,
             child: AppLinkText(s, onTap: () => open(context, id)),
           );
-    final closed = l.stage == 'completed' || l.stage == 'lost';
+    // A sum that is longer than its column shrinks: half a sum of money is a wrong one.
+    Widget sum(String s, Color color) => FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: atEnd ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+      child: text(s, style: AppText.labelMedium, color: color),
+    );
     return switch (col) {
-      ProjectColumn.title => text(l.title, style: AppText.labelMedium, color: c.textPrimary),
+      ProjectColumn.title => text(l.title, style: AppText.labelMedium, color: c.textPrimary, lines: 2),
       ProjectColumn.customer => link(l.customerName, l.customerId, AppLinks.customer),
       ProjectColumn.artist => link(l.staffName, l.staffId, AppLinks.member),
       ProjectColumn.stage => Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: StatusBadge(label: stageLabel(l.stage), tone: stageTone(l.stage)),
+        alignment: atEnd ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+        child: StatusBadge(label: stageLabel(l.stage), tone: stageTone(l.stage), dot: false),
       ),
-      ProjectColumn.sessions => text(
-        l.estimatedSessions != null
-            ? '${l.sessionsDone} מתוך ~${l.estimatedSessions}'
-            : l.sessionsDone > 0
-            ? '${l.sessionsDone}'
-            : null,
-      ),
-      ProjectColumn.next => text(closed || l.nextAt == null ? null : recordWhen(l.nextAt!.toLocal())),
+      ProjectColumn.sessions => text(short ? (l.estimatedSessions == null && l.sessionsDone == 1 ? 'סשן אחד' : '${_sessions(l)} סשנים') : _sessions(l)),
+      ProjectColumn.next => text(_next(l)),
       ProjectColumn.balance => l.due > 0
-          ? text('חייב ₪${formatAmount(l.due)}', style: AppText.labelMedium, color: c.textDanger)
+          ? sum('חייב ₪${formatAmount(l.due)}', c.textDanger)
           : l.credit > 0
-          ? text('זכות ₪${formatAmount(l.credit)}', style: AppText.labelMedium, color: c.textSuccess)
+          ? sum('זכות ₪${formatAmount(l.credit)}', c.textSuccess)
           : text(null),
     };
   }

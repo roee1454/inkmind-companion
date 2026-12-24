@@ -397,11 +397,13 @@ class _OptionTile extends StatelessWidget {
 // ───────────── 5. new conversation ─────────────
 
 /// Opens the new-conversation flow. Returns the conversation id to open, or null.
-Future<String?> showNewConversationSheet(BuildContext context) =>
-    showSheet<String>(context, (_) => const NewConversationSheet());
+/// [customer] is already chosen when it opens, for a place that knows who the conversation is with.
+Future<String?> showNewConversationSheet(BuildContext context, {CustomerLite? customer}) =>
+    showSheet<String>(context, (_) => NewConversationSheet(customer: customer));
 
 class NewConversationSheet extends ConsumerStatefulWidget {
-  const NewConversationSheet({super.key});
+  const NewConversationSheet({super.key, this.customer});
+  final CustomerLite? customer;
   @override
   ConsumerState<NewConversationSheet> createState() => _NewConversationState();
 }
@@ -413,7 +415,7 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
   final _name = TextEditingController();
   final _phone = TextEditingController();
   Future<List<CustomerLite>>? _customers;
-  CustomerLite? _customer;
+  late CustomerLite? _customer = widget.customer;
   Future<List<MessageTemplate>>? _templates;
   MessageTemplate? _picked;
   bool _busy = false;
@@ -570,6 +572,9 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
                               .contains(q.replaceAll('-', '')))
                         x,
                   ];
+                  // Who it was opened for stands first, so the choice is seen without scrolling to it.
+                  final known = rows.indexWhere((x) => x.id == widget.customer?.id);
+                  if (known > 0) rows.insert(0, rows.removeAt(known));
                   if (rows.isEmpty)
                     return Padding(
                       padding: const EdgeInsets.all(Space.lg),

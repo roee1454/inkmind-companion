@@ -25,13 +25,15 @@ class SheetFrame extends StatelessWidget {
 
 Future<T?> showSheet<T>(
   BuildContext context,
-  Widget Function(BuildContext) builder,
-) => showAdaptiveSheet<T>(
+  Widget Function(BuildContext) builder, {
+  double dialogWidth = 560,
+}) => showAdaptiveSheet<T>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   constraints: sheetConstraints(context),
+  dialogWidth: dialogWidth,
   builder: builder,
 );
 

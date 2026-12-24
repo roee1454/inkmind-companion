@@ -262,6 +262,9 @@ class _PagedListState extends State<PagedList> {
   /// The last [PagedList.reveal] that was looked for.
   Object? _revealed;
 
+  /// Where the pages start, as the last build counted them.
+  List<int> _starts = const [];
+
   /// What the given heights of the open page add up to, for the check in [_onFit].
   double? _declared;
 
@@ -301,6 +304,14 @@ class _PagedListState extends State<PagedList> {
     if (old.position != widget.position) {
       old.position?.removeListener(_follow);
       widget.position?.addListener(_follow);
+    }
+    if (old.reveal != widget.reveal) {
+      // The page is only measured again when it changes, which may be the reader turning it: a row that was opened from the
+      // page itself is ticked off now, or the next page would jump back to it.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        final fit = _fit;
+        if (mounted && fit != null && fit.token == _generation) _turnToRevealed(fit);
+      });
     }
     if (old.resetKey != widget.resetKey) {
       _anchor = _kept;
@@ -365,9 +376,15 @@ class _PagedListState extends State<PagedList> {
     if (wanted == null || wanted == _revealed) return false;
     final row = [for (var i = 0; i < widget.count; i++) _key(i)].indexOf(wanted);
     if (row < 0) return false;
-    _revealed = wanted;
-    if (row >= fit.first && row < fit.first + fit.fitted) return false;
-    _go(row);
+    if (row >= fit.first && row < fit.first + fit.fitted) {
+      _revealed = wanted;
+      return false;
+    }
+    // Its page as far as the pages are known, so the last rows do not open alone on a page of their own. When the heights
+    // turn out otherwise and it is still not there, the page starts with the row itself.
+    final start = _starts.lastWhere((s) => s <= row, orElse: () => row);
+    if (start == fit.first || start == row) _revealed = wanted;
+    _go(start == fit.first ? row : start);
     return true;
   }
 
@@ -384,6 +401,7 @@ class _PagedListState extends State<PagedList> {
       final full = math.max(0.0, height - (header == null ? 0 : _headerHeight) - widget.padding.vertical);
       final room = math.max(0.0, full - AppPager.height);
       final page = widget.itemBuilder != null ? _measured(context, full, room) : _given(context, full, room);
+      _starts = page.starts;
       return SingleChildScrollView(
         // Only a single row taller than the window scrolls: every other page fits.
         primary: false,
