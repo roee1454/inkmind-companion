@@ -372,7 +372,10 @@ class _TabCapsule extends StatelessWidget {
         mark: ink ? InkMark(color: c.textBrand, radius: blot / 2, rough: 0.8, dripWidth: 8) : null,
         indicator: ink
             ? CustomPaint(size: Size.infinite, painter: InkBlotPainter(color: c.textBrand, radius: blot / 2, rough: 0.8, fleck: false))
-            : DecoratedBox(decoration: BoxDecoration(color: c.textBrand, borderRadius: Radii.circular(blot / 2))),
+            : DecoratedBox(
+                decoration: BoxDecoration(color: c.textBrand, borderRadius: Radii.circular(blot / 2)),
+                child: const SizedBox.expand(),
+              ),
         builder: (context, current) => Row(
           children: [
             for (var i = 0; i < tabs.length; i++)
