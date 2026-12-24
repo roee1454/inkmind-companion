@@ -36,9 +36,9 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>כדי לצלם תמונה ולשלוח אותה ללקוח בשיחה.</string>
+	<string>כדי לצלם תמונה או סרטון ולשלוח ללקוח בשיחה.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>כדי לבחור תמונות מהגלריה ולשלוח אותן ללקוח בשיחה.</string>
+	<string>כדי לבחור תמונות וסרטונים מהגלריה ולשלוח אותם ללקוח בשיחה.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -98,6 +98,6 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>כדי להקליט הודעות קוליות ללקוחות בוואטסאפ</string>
+	<string>כדי להקליט הודעות קוליות, ואת הקול בסרטונים שמצלמים, ללקוחות בוואטסאפ</string>
 </dict>
 </plist>

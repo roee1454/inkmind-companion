@@ -39,6 +39,9 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
   bool _asAnswer = false;
   bool _typed = false;
 
+  /// Files were picked and are being made ready.
+  bool _preparing = false;
+
   /// Where the last touch on the composer landed: the paperclip when it opens the picker, so the browser's menu opens
   /// from there.
   Offset? _touch;
@@ -47,22 +50,36 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
 
   void _toast(String message) => AppToast.show(context, message, tone: FeedbackTone.danger);
 
-  /// The paperclip opens the phone's own picker straight away; it already offers photos, camera and files.
-  Future<void> _attach() async {
+  /// The paperclip opens the phone's own picker straight away, or first asks for the [source] where the phone has a picker
+  /// for each ([AttachmentPicker.sources]).
+  Future<void> _attach([AttachmentSource? source]) async {
     final List<PickedAttachment> picked;
     try {
       final t = _touch;
-      picked = await ref.read(attachmentPickerProvider).pick(anchor: t == null ? null : Rect.fromCircle(center: t, radius: 22));
+      picked = await ref
+          .read(attachmentPickerProvider)
+          .pick(
+            anchor: t == null ? null : Rect.fromCircle(center: t, radius: 22),
+            source: source,
+            onPreparing: () {
+              if (mounted && !_preparing) setState(() => _preparing = true);
+            },
+          );
+    } on AttachmentPickError catch (e) {
+      if (mounted) _toast(e.message);
+      return;
     } on PlatformException {
       if (mounted) _toast('אין גישה לקבצים. אפשר לאשר אותה בהגדרות.');
       return;
+    } finally {
+      if (mounted && _preparing) setState(() => _preparing = false);
     }
     if (!mounted || picked.isEmpty) return;
-    final tooBig = picked.where((f) => f.bytes.length > attachmentMaxBytes).toList();
+    final tooBig = picked.where((f) => f.size > attachmentMaxBytes).toList();
     if (tooBig.isNotEmpty) {
       _toast(tooBig.length == 1 ? '${tooBig.first.name} גדול מדי לשליחה (עד 25MB)' : '${tooBig.length} קבצים גדולים מדי לשליחה (עד 25MB)');
     }
-    final fits = picked.where((f) => f.bytes.length <= attachmentMaxBytes);
+    final fits = picked.where((f) => f.size <= attachmentMaxBytes);
     setState(() {
       _files.addAll(fits.take(_maxFiles - _files.length));
     });
@@ -104,6 +121,16 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
     }();
   }
 
+  AppMenuEntry _sourceEntry(AttachmentSource source) {
+    final (label, icon) = switch (source) {
+      AttachmentSource.library => ('ספריית התמונות', AppIcons.image),
+      AttachmentSource.photo => ('צילום תמונה', AppIcons.camera),
+      AttachmentSource.video => ('צילום סרטון', AppIcons.play),
+      AttachmentSource.files => ('בחירת קבצים', AppIcons.folder),
+    };
+    return AppMenuEntry(label: label, icon: icon, onSelected: () => _attach(source));
+  }
+
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
@@ -120,7 +147,7 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
             ),
           ),
         ),
-      if (_files.isNotEmpty)
+      if (_files.isNotEmpty || _preparing)
         AttachmentTray(
           children: [
             for (final f in _files)
@@ -135,6 +162,7 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
                   _tellReady();
                 },
               ),
+            if (_preparing) const AttachmentLoadingTile(),
           ],
         ),
       Listener(
@@ -146,7 +174,8 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
             _tellReady();
           },
           hint: widget.hint,
-          onAttach: _attach,
+          onAttach: _preparing ? null : _attach,
+          attachMenu: [for (final s in ref.watch(attachmentPickerProvider).sources) _sourceEntry(s)],
           hasAttachments: _files.isNotEmpty,
           // Files waiting to go hide the mic: the round button sends them.
           voice: ref.watch(voiceCaptureProvider),
