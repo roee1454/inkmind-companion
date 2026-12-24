@@ -38,6 +38,19 @@ String notificationTime(DateTime t, DateTime now) {
   return '${local.day}.${local.month}.${local.year} $clock';
 }
 
+/// The time on a computer's row, which stands beside the name of its day: the same words within the hour, then the clock
+/// alone today and yesterday, and the date with it further back.
+String notificationTimeInDay(DateTime t, DateTime now) {
+  final local = t.toLocal();
+  if (now.difference(local).inMinutes < 60) return notificationTime(t, now);
+  final clock = '${_two(local.hour)}:${_two(local.minute)}';
+  return switch (dayGroupOf(t, now)) {
+    DayGroup.today || DayGroup.yesterday => clock,
+    _ when local.year == now.year => '${local.day}.${local.month} · $clock',
+    _ => '${local.day}.${local.month}.${local.year}\n$clock',
+  };
+}
+
 /// Rows grouped by day, in the order given (the server already sends newest first).
 List<(DayGroup, List<AppNotification>)> groupByDay(
   List<AppNotification> items,
@@ -75,6 +88,14 @@ String? appRouteForLink(String? link) {
   // The notifications page itself is where the user already is.
   if (mapped == Paths.notifications) return null;
   return destinationFor(mapped) == null ? null : mapped;
+}
+
+/// The conversation a notification leads to, or null when it leads elsewhere.
+String? conversationOf(String? link) {
+  final route = appRouteForLink(link);
+  if (route == null) return null;
+  final path = Uri.parse(route).path;
+  return path.startsWith('${Paths.chats}/') ? path.substring(Paths.chats.length + 1) : null;
 }
 
 /// "2 התראות", "התראה אחת".

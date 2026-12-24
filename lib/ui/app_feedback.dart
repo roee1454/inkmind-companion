@@ -263,6 +263,8 @@ class AppBanner extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.quiet = false,
+    this.primary = false,
+    this.onClose,
   });
 
   final String message;
@@ -281,6 +283,12 @@ class AppBanner extends StatelessWidget {
   /// One way out, as a small button at the end of the banner (retry, reconnect) instead of a full-width button under it.
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// The action is what the banner is there for (turning something on) and not a way back: its button is filled.
+  final bool primary;
+
+  /// For an offer that can be put away: a close button at the very end.
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
@@ -320,8 +328,9 @@ class AppBanner extends StatelessWidget {
             if (quiet)
               AppLinkText(actionLabel!, onTap: onAction)
             else
-              AppButton(label: actionLabel!, size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: onAction),
+              AppButton(label: actionLabel!, size: AppButtonSize.small, style: primary ? AppButtonStyle.primary : AppButtonStyle.secondary, onPressed: onAction),
           ],
+          if (onClose != null) ...[const SizedBox(width: Space.sm), AppIconButton(icon: AppIcons.close, semanticLabel: 'הסתרה', onPressed: onClose)],
         ],
       ),
     );

@@ -2,16 +2,19 @@ import '../../support/finders.dart';
 import 'dart:async';
 
 import 'package:companion/core/api/api_client.dart';
+import 'package:companion/core/api/api_providers.dart' show sessionTokensProvider;
 import 'package:companion/core/api/mock/mock_api_adapter.dart';
 import 'package:companion/core/auth/session_controller.dart';
 import 'package:companion/features/onboarding/data/onboarding_repository.dart';
 import 'package:companion/core/api/session_tokens.dart';
 import 'package:companion/core/config/app_config.dart';
 import 'package:companion/core/errors/app_error.dart';
+import 'package:companion/features/customers/data/customers_repository.dart';
 import 'package:companion/features/notifications/data/notification_models.dart';
 import 'package:companion/features/notifications/data/notifications_repository.dart';
 import 'package:companion/features/notifications/screens/notifications_screen.dart';
 import 'package:companion/theme/app_theme.dart';
+import 'package:companion/ui/ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
@@ -32,6 +35,14 @@ NotificationsRepository mockNotificationsRepository({
     config: const AppConfig(apiBaseUrl: 'http://unused', useMockApi: true),
     session: const NoSession(),
     adapter: MockApiAdapter(latency: Duration.zero, presetId: preset),
+  ).api,
+);
+
+CustomersRepository mockCustomersRepository() => CustomersRepository(
+  ApiClient(
+    config: const AppConfig(apiBaseUrl: 'http://unused', useMockApi: true),
+    session: const NoSession(),
+    adapter: MockApiAdapter(latency: Duration.zero),
   ).api,
 );
 
@@ -104,6 +115,7 @@ Future<PumpedNotifications> pumpNotifications(
   NotificationsRepository repo, {
   Size size = const Size(560, 900),
   bool settle = true,
+  CustomersRepository? customers,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -113,6 +125,10 @@ Future<PumpedNotifications> pumpNotifications(
   final container = ProviderContainer(
     overrides: [
       notificationsRepositoryProvider.overrideWithValue(repo),
+      if (customers != null) ...[
+        customersRepositoryProvider.overrideWithValue(customers),
+        sessionTokensProvider.overrideWithValue(TokenHolder()..accessToken = 'token'),
+      ],
       authRepositoryProvider.overrideWithValue(FakeAuthRepository()),
       tokenStoreProvider.overrideWithValue(MemoryTokenStore()),
       onboardingRepositoryProvider.overrideWithValue(
@@ -123,7 +139,11 @@ Future<PumpedNotifications> pumpNotifications(
   addTearDown(container.dispose);
   final router = GoRouter(
     routes: [
-      GoRoute(path: '/', builder: (_, _) => const NotificationsScreen()),
+      GoRoute(
+        path: '/',
+        // The computer's frame says that its pages stand on the card look's ground.
+        builder: (_, _) => size.width >= Breakpoints.desktop ? const DeskScope(desk: Desk.page, child: NotificationsScreen()) : const NotificationsScreen(),
+      ),
       GoRoute(
         path: '/chats/:id',
         builder: (_, s) =>
