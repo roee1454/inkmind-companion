@@ -9,14 +9,21 @@ import 'pressable.dart';
 /// its content. The content sits flush with the edges, because list rows bring their own padding; pad anything else by
 /// [DeskSizes.edge].
 class AppPanel extends StatelessWidget {
-  const AppPanel({super.key, required this.title, this.count, this.actionLabel, this.onAction, required this.child});
+  const AppPanel({super.key, required this.title, this.count, this.quietCount = false, this.actionLabel, this.onAction, this.fill = false, required this.child});
 
   final String title;
 
   /// A small number after the title (things waiting); hidden when null or zero.
   final int? count;
+
+  /// The count only says how many there are and calls nobody: grey instead of red.
+  final bool quietCount;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// Gives [child] the height that is left under the header (to stand in the middle of it), in a card that is as high as
+  /// the one beside it. Only where the height is given.
+  final bool fill;
   final Widget child;
 
   @override
@@ -44,7 +51,7 @@ class AppPanel extends StatelessWidget {
                             style: AppText.titleSmall.copyWith(color: c.textBrand),
                           ),
                         ),
-                        if ((count ?? 0) > 0) ...[const SizedBox(width: Space.sm), CountBadge(count!)],
+                        if ((count ?? 0) > 0) ...[const SizedBox(width: Space.sm), CountBadge(count!, quiet: quietCount)],
                       ],
                     ),
                   ),
@@ -60,7 +67,7 @@ class AppPanel extends StatelessWidget {
                 ],
               ),
             ),
-            child,
+            if (fill) Expanded(child: child) else child,
           ],
         ),
       ),

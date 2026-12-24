@@ -18,6 +18,7 @@ class ChatRow extends ConsumerWidget {
     required this.now,
     this.cardWaiting = false,
     this.selected = false,
+    this.showDivider = true,
     required this.onTap,
   });
   final ChatSummary chat;
@@ -28,6 +29,9 @@ class ChatRow extends ConsumerWidget {
 
   /// A decision card of this conversation waits for staff.
   final bool cardWaiting;
+
+  /// Off for the last row of a short list.
+  final bool showDivider;
   final VoidCallback onTap;
 
   @override
@@ -62,6 +66,7 @@ class ChatRow extends ConsumerWidget {
           : '$prefix${chat.lastMessagePreview}',
       unread: unread,
       selected: selected,
+      showDivider: showDivider,
       onTap: onTap,
       titleTrailing: blacklisted ? const BlacklistBadge() : null,
       leading: Stack(

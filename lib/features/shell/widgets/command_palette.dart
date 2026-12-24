@@ -139,68 +139,72 @@ class _PaletteState extends ConsumerState<_Palette> {
       });
     }
 
-    return Align(
-      alignment: const Alignment(0, -0.6),
-      child: InkSwell(
-        color: c.bgSurface,
-        radius: Radii.lg,
-        from: widget.from,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560, maxHeight: 520),
-          child: CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.arrowDown): () => move(1),
-              const SingleActivator(LogicalKeyboardKey.arrowUp): () => move(-1),
-              const SingleActivator(LogicalKeyboardKey.enter): () {
-                if (results.isNotEmpty) _open(results[index]);
+    return DeskScope(
+      desk: Desk.card,
+      child: Align(
+        alignment: const Alignment(0, -0.6),
+        child: InkSwell(
+          color: c.bgSurface,
+          radius: Radii.xl,
+          from: widget.from,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560, maxHeight: 560),
+            child: CallbackShortcuts(
+              bindings: {
+                const SingleActivator(LogicalKeyboardKey.arrowDown): () => move(1),
+                const SingleActivator(LogicalKeyboardKey.arrowUp): () => move(-1),
+                const SingleActivator(LogicalKeyboardKey.enter): () {
+                  if (results.isNotEmpty) _open(results[index]);
+                },
               },
-            },
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.all(Space.md),
-                  child: AppSearchField(
-                    hint: 'חיפוש עמוד, שיחה, פרויקט או לקוח',
-                    controller: _query,
-                    autofocus: true,
-                    onChanged: (_) => setState(() => _index = 0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: DeskSizes.edge),
+                    child: AppSearchField(
+                      bare: true,
+                      hint: 'חיפוש עמוד, שיחה, פרויקט או לקוח',
+                      controller: _query,
+                      autofocus: true,
+                      onChanged: (_) => setState(() => _index = 0),
+                    ),
                   ),
-                ),
-                Container(height: 1, color: c.borderDefault),
-                Flexible(
-                  child: results.isEmpty
-                      ? Padding(
-                          padding: const EdgeInsets.all(Space.xl),
-                          child: Text('לא נמצא דבר. נסו שם או טלפון אחרים.', textAlign: TextAlign.center, style: AppText.bodyMedium.copyWith(color: c.textTertiary)),
-                        )
-                      : ListView.builder(
-                          shrinkWrap: true,
-                          padding: const EdgeInsets.symmetric(vertical: Space.xs),
-                          itemCount: results.length,
-                          itemBuilder: (_, i) {
-                            final r = results[i];
-                            return AppListRow(
-                              key: _rowKey(i),
-                              title: r.title,
-                              subtitle: r.subtitle,
-                              selected: i == index,
-                              dense: true,
-                              showDivider: false,
-                              leading: ToneMark(icon: r.icon, tone: MarkTone.brand, size: 28),
-                              trailing: Text(r.kind, style: AppText.caption.copyWith(color: c.textTertiary)),
-                              onTap: () => _open(r),
-                            );
-                          },
-                        ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
-                  color: c.bgSubtle,
-                  child: Text('↑ ↓ לבחירה · Enter לפתיחה · Esc לסגירה', style: AppText.caption.copyWith(color: c.textTertiary)),
-                ),
-              ],
+                  Container(height: 1, color: c.borderHair),
+                  Flexible(
+                    child: results.isEmpty
+                        ? Padding(
+                            padding: const EdgeInsets.all(Space.xl),
+                            child: Text('לא נמצא דבר. נסו שם או טלפון אחרים.', textAlign: TextAlign.center, style: AppText.bodyMedium.copyWith(color: c.textTertiary)),
+                          )
+                        : ListView.builder(
+                            shrinkWrap: true,
+                            padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                            itemCount: results.length,
+                            itemBuilder: (_, i) {
+                              final r = results[i];
+                              return AppListRow(
+                                key: _rowKey(i),
+                                title: r.title,
+                                subtitle: r.subtitle,
+                                selected: i == index,
+                                dense: true,
+                                showDivider: false,
+                                leading: AppGlyphIcon(r.icon, size: 20, color: c.textBrand),
+                                trailing: Text(r.kind, style: AppText.caption.copyWith(color: c.textTertiary)),
+                                onTap: () => _open(r),
+                              );
+                            },
+                          ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: DeskSizes.edge, vertical: 10),
+                    color: c.bgCanvas,
+                    child: Text('↑ ↓ לבחירה · Enter לפתיחה · Esc לסגירה', style: AppText.caption.copyWith(color: c.textTertiary)),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

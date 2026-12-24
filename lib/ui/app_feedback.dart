@@ -315,11 +315,15 @@ class AppEmptyState extends StatelessWidget {
     required this.description,
     this.actionLabel,
     this.onAction,
+    this.small = false,
   });
 
   final AppGlyph icon;
   final String title;
   final String description;
+
+  /// In one of several cards of a page, where the sign and the words of a whole page would be too loud.
+  final bool small;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -328,18 +332,18 @@ class AppEmptyState extends StatelessWidget {
     final c = context.colors;
     final desk = context.onDesk;
     return Padding(
-      padding: const EdgeInsets.all(Space.xxl),
+      padding: EdgeInsets.all(small ? Space.lg : Space.xxl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: desk ? 64 : 72,
-            height: desk ? 64 : 72,
+            width: small ? 48 : desk ? 64 : 72,
+            height: small ? 48 : desk ? 64 : 72,
             decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-            child: AppGlyphIcon(icon, size: desk ? 28 : 32, color: c.textBrand),
+            child: AppGlyphIcon(icon, size: small ? 22 : desk ? 28 : 32, color: c.textBrand),
           ),
           const SizedBox(height: Space.md),
-          Text(title, textAlign: TextAlign.center, style: (desk ? AppText.titleMedium : AppText.titleSmall).copyWith(color: desk ? c.textBrand : c.textPrimary)),
+          Text(title, textAlign: TextAlign.center, style: (small ? AppText.labelLarge : desk ? AppText.titleMedium : AppText.titleSmall).copyWith(color: desk ? c.textBrand : c.textPrimary)),
           if (!desk || description.isNotEmpty) ...[
             const SizedBox(height: Space.xs),
             ConstrainedBox(
@@ -347,7 +351,7 @@ class AppEmptyState extends StatelessWidget {
               child: Text(
                 description,
                 textAlign: TextAlign.center,
-                style: AppText.bodyMedium.copyWith(color: c.textSecondary),
+                style: (small ? AppText.bodySmall : AppText.bodyMedium).copyWith(color: c.textSecondary),
               ),
             ),
           ],

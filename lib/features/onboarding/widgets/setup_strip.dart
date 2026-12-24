@@ -78,14 +78,15 @@ class SetupHomePanel extends ConsumerWidget {
       actionLabel: 'להגדרות',
       onAction: () => openSetupInSettings(context, ref),
       child: Padding(
-        padding: const EdgeInsets.all(Space.lg),
+        padding: const EdgeInsets.fromLTRB(DeskSizes.edge, Space.xxs, DeskSizes.edge, Space.xs),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.md,
+          spacing: Space.sm,
           children: [
             StageStepper(labels: setupStageNames.values.toList(), current: stage),
             Text(
-              'שלב $stage: ${setupStageNames[stage]}. חסר בהגדרות: ${open.map((s) => s.id.info.title).join(', ')}.',
+              'חסר בהגדרות: ${open.map((s) => s.id.info.title).join(', ')}.',
+              textAlign: TextAlign.center,
               style: AppText.bodySmall.copyWith(color: c.textSecondary),
             ),
           ],
