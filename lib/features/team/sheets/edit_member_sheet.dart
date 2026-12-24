@@ -86,6 +86,7 @@ class _EditMemberSheetState extends ConsumerState<EditMemberSheet> {
           AppTextField(
             label: 'שם מלא',
             controller: _name,
+            autofocus: context.onDesk,
             enabled: !busy,
             errorText: _submit.fieldErrors['name'],
             textInputAction: TextInputAction.next,
@@ -118,6 +119,7 @@ class _EditMemberSheetState extends ConsumerState<EditMemberSheet> {
       ),
       footer: SheetActions(
         primaryLabel: busy ? 'שומרים…' : 'שמירה',
+        loading: context.onDesk && busy,
         onPrimary: busy ? null : _save,
         secondaryLabel: 'ביטול',
         onSecondary: busy ? null : () => Navigator.of(context).pop(false),

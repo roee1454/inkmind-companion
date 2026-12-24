@@ -5,6 +5,7 @@ import 'app_badge.dart';
 import 'app_desk.dart';
 import 'app_feedback.dart' show AppSkeleton;
 import 'app_link.dart' show AppLinkText;
+import 'app_table.dart' show AppTable;
 
 /// The scrolling page of one record beside its list on a computer (a project, a customer, a team member): [header] and
 /// [top] across the page, [main] (its tables) in the wide column, and [side] (what it is related to, its details) in a narrow rail at
@@ -265,6 +266,9 @@ class AppStatRow extends StatelessWidget {
 
   static const double _minTile = 108;
 
+  /// How many of [count] tiles stand side by side in [width].
+  static int across(double width, int count) => (width + Space.md) ~/ (_minTile + Space.md) >= count ? count : 2;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -294,8 +298,7 @@ class AppStatRow extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, box) {
-        final fits = (box.maxWidth + Space.md) ~/ (_minTile + Space.md);
-        final across = fits >= stats.length ? stats.length : 2;
+        final across = AppStatRow.across(box.maxWidth, stats.length);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.md,
@@ -312,31 +315,67 @@ class AppStatRow extends StatelessWidget {
   }
 }
 
-/// The tiles of an [AppStatRow] while their figures load.
+/// The tiles of an [AppStatRow] while their figures load, in the rows they will stand in.
 class AppStatRowSkeleton extends StatelessWidget {
   const AppStatRowSkeleton({super.key, this.count = 3});
 
   final int count;
 
   @override
-  Widget build(BuildContext context) => Row(
-    spacing: Space.md,
-    children: [
-      for (var i = 0; i < count; i++)
-        Expanded(
-          child: Container(
-            height: 64,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Space.md),
-            decoration: BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner)),
-            child: const FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: Space.sm,
-                children: [AppSkeleton(width: 48, height: 11), AppSkeleton(width: 80, height: 18)],
+  Widget build(BuildContext context) {
+    final tile = Container(
+      height: 64,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Space.md),
+      decoration: BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner)),
+      child: const FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.sm,
+          children: [AppSkeleton(width: 48, height: 11), AppSkeleton(width: 80, height: 18)],
+        ),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final across = AppStatRow.across(box.maxWidth, count);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.md,
+          children: [
+            for (var i = 0; i < count; i += across)
+              Row(
+                spacing: Space.md,
+                children: [for (var n = i; n < i + across && n < count; n++) Expanded(child: tile)],
               ),
-            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// A part of a [RecordColumns] page while it loads: its title, when the page itself is loading too, and lines as high as a
+/// table's.
+class RecordLinesSkeleton extends StatelessWidget {
+  const RecordLinesSkeleton({super.key, this.lines = 2, this.titled = true});
+  final int lines;
+  final bool titled;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (titled) const Padding(padding: EdgeInsets.only(bottom: Space.md), child: AppSkeleton(width: 96, height: 18)),
+      for (var i = 0; i < lines; i++)
+        Container(
+          height: AppTable.lineExtent,
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.borderHair))),
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            spacing: Space.lg,
+            children: [Flexible(child: AppSkeleton.line(width: 140)), Flexible(child: AppSkeleton.line(width: 90))],
           ),
         ),
     ],

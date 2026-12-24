@@ -96,7 +96,7 @@ class CustomerRecord extends ConsumerWidget {
         side: [
           _Health(customer: p),
           if (related.isNotEmpty || waiting)
-            RecordSection(title: 'קשור ללקוח', child: related.isEmpty ? const _LinesSkeleton(titled: false) : AppLinkList(rows: related)),
+            RecordSection(title: 'קשור ללקוח', child: related.isEmpty ? const RecordLinesSkeleton(titled: false) : AppLinkList(rows: related)),
         ],
         rest: [_Appointments(customer: p), _Money(customerId: p.id)],
       ),
@@ -123,34 +123,9 @@ class CustomerRecordSkeleton extends StatelessWidget {
         ),
       ],
     ),
-    main: [_LinesSkeleton()],
-    side: [_LinesSkeleton(lines: 2), _LinesSkeleton(lines: 2)],
-    rest: [_LinesSkeleton(lines: 3)],
-  );
-}
-
-/// A part of the page while it loads: its title, when the page itself is loading too, and lines as high as a table's.
-class _LinesSkeleton extends StatelessWidget {
-  const _LinesSkeleton({this.lines = 2, this.titled = true});
-  final int lines;
-  final bool titled;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      if (titled) const Padding(padding: EdgeInsets.only(bottom: Space.md), child: AppSkeleton(width: 96, height: 18)),
-      for (var i = 0; i < lines; i++)
-        Container(
-          height: AppTable.lineExtent,
-          decoration: BoxDecoration(border: Border(top: BorderSide(color: context.colors.borderHair))),
-          child: const Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            spacing: Space.lg,
-            children: [Flexible(child: AppSkeleton.line(width: 140)), Flexible(child: AppSkeleton.line(width: 90))],
-          ),
-        ),
-    ],
+    main: [RecordLinesSkeleton()],
+    side: [RecordLinesSkeleton(lines: 2), RecordLinesSkeleton(lines: 2)],
+    rest: [RecordLinesSkeleton(lines: 3)],
   );
 }
 
@@ -186,7 +161,7 @@ class _Projects extends ConsumerWidget {
     return RecordSection(
       title: n == 0 ? 'פרויקטים' : 'פרויקטים ($n)',
       child: overview.when(
-        loading: () => const _LinesSkeleton(titled: false),
+        loading: () => const RecordLinesSkeleton(titled: false),
         error: (_, _) => _Failed('לא הצלחנו לטעון את הפרויקטים והכספים.', () => ref.invalidate(customerOverviewProvider(customerId))),
         data: (o) => o.projects.isEmpty
             ? const _Empty('אין פרויקטים עדיין.')
@@ -220,7 +195,7 @@ class _Appointments extends ConsumerWidget {
         NewAppointmentSheet(day: dateOnly(now), customer: CalCustomer(id: p.id, name: p.displayName, phone: p.phone)),
       ),
       child: appointments.when(
-        loading: () => const _LinesSkeleton(lines: 3, titled: false),
+        loading: () => const RecordLinesSkeleton(lines: 3, titled: false),
         error: (_, _) => _Failed('לא הצלחנו לטעון את התורים.', () => ref.invalidate(relatedAppointmentsProvider(to))),
         data: (all) => all.isEmpty
             ? const _Empty('אין תורים עדיין.')

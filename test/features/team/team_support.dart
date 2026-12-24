@@ -6,6 +6,7 @@ import 'package:companion/features/team/data/team_repository.dart';
 import 'package:companion/features/team/screens/team_screen.dart';
 import 'package:companion/features/team/state/team_state.dart';
 import 'package:companion/theme/app_theme.dart';
+import 'package:companion/ui/ui.dart' show Desk, DeskScope;
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -188,6 +189,8 @@ Future<ProviderContainer> pumpTeam(
         locale: const Locale('he'),
         supportedLocales: const [Locale('he')],
         localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+        // The computer's frame says that its pages are in the card look, for the dialogs over them too.
+        builder: (_, child) => DeskScope(desk: size.width >= Breakpoints.desktop ? Desk.page : Desk.none, child: child!),
         home: const TeamScreen(),
       ),
     ),

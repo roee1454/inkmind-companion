@@ -242,12 +242,12 @@ void main() {
 
     testWidgets('leads to their calendar and to their projects', (tester) async {
       final (app, router) = await open(tester, '/team?member=mock-staff-3');
-      await follow(tester, linkRow('היומן של מיכל'));
+      await follow(tester, find.descendant(of: find.byType(RecordHeader), matching: find.text('היומן של מיכל')).hitTestable());
       expect(app.location, startsWith('/calendar?day='));
       expect(app.location, endsWith('staff=mock-staff-3'));
       router.go('/team?member=mock-staff-3');
       await settleProjects(tester);
-      await follow(tester, linkRow('כל הפרויקטים של מיכל'));
+      await follow(tester, find.textContaining('הפרויקטים, גם אלה שנסגרו').hitTestable());
       expect(app.location, startsWith('/projects'));
       expect(app.container.read(projectQueryProvider), 'מיכל לוי');
     });
