@@ -489,6 +489,7 @@ class DayHoursRow extends StatelessWidget {
     required this.to,
     required this.onRangeChanged,
     this.onAddWindow,
+    this.enabled = true,
   });
 
   final String day;
@@ -499,6 +500,9 @@ class DayHoursRow extends StatelessWidget {
   final void Function(TimeOfDay from, TimeOfDay to) onRangeChanged;
   final VoidCallback? onAddWindow;
 
+  /// False while the week is being saved.
+  final bool enabled;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -508,13 +512,13 @@ class DayHoursRow extends StatelessWidget {
         children: [
           SizedBox(width: 56, child: Text(day, style: AppText.labelLarge.copyWith(color: c.textPrimary))),
           const SizedBox(width: Space.sm),
-          AppSwitch(value: active, onChanged: onToggle, semanticLabel: day),
+          AppSwitch(value: active, onChanged: enabled ? onToggle : null, semanticLabel: day),
           const SizedBox(width: Space.md),
           Expanded(
             child: active
                 ? Row(
                     children: [
-                      AppTimeRangeField(from: from, to: to, onChanged: onRangeChanged, title: day),
+                      AppTimeRangeField(from: from, to: to, onChanged: onRangeChanged, title: day, enabled: enabled),
                       const Spacer(),
                       if (onAddWindow != null)
                         AppIconButton(icon: AppIcons.plus, onPressed: onAddWindow, semanticLabel: 'הוספת חלון שעות'),

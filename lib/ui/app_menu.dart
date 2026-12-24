@@ -20,6 +20,7 @@ class AppMenuEntry {
     this.danger = false,
     this.enabled = true,
     this.checked = false,
+    this.detail,
   });
 
   final String label;
@@ -32,6 +33,10 @@ class AppMenuEntry {
 
   /// The chosen one of a list of values: bold, with a check at its end, so the names stay in line.
   final bool checked;
+
+  /// A quiet line under the label that says what choosing it means. The menu then needs a [AppMenuButton.width], where the
+  /// line wraps.
+  final String? detail;
 }
 
 /// A row with an optional icon and a label.
@@ -63,8 +68,8 @@ class AppMenuItem extends StatelessWidget {
       borderRadius: desk ? Radii.md : Radii.sm,
       semanticLabel: entry.label,
       builder: (_, pressed) => Container(
-        height: desk ? 42 : height,
-        padding: EdgeInsets.symmetric(horizontal: desk ? Space.md : Space.lg),
+        height: entry.detail != null ? null : desk ? 42 : height,
+        padding: EdgeInsets.symmetric(horizontal: desk ? Space.md : Space.lg, vertical: entry.detail == null ? 0 : Space.sm),
         decoration: BoxDecoration(
           color: pressed ? c.bgSubtle : Colors.transparent,
           borderRadius: Radii.circular(desk ? Radii.md : Radii.sm),
@@ -76,9 +81,16 @@ class AppMenuItem extends StatelessWidget {
               SizedBox(width: desk ? 10 : Space.md),
             ],
             Expanded(
-              child: Text(
-                entry.label,
-                style: AppText.bodyMedium.copyWith(color: color, fontWeight: entry.checked ? FontWeight.w600 : null),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.label,
+                    style: AppText.bodyMedium.copyWith(color: color, fontWeight: entry.checked || entry.detail != null ? FontWeight.w600 : null),
+                  ),
+                  if (entry.detail != null) Text(entry.detail!, style: AppText.caption.copyWith(color: entry.enabled ? c.textSecondary : c.textDisabled)),
+                ],
               ),
             ),
             if (entry.checked) ...[const SizedBox(width: Space.sm), AppGlyphIcon(AppIcons.check, size: 20, color: c.textBrand)],
@@ -96,10 +108,14 @@ class AppMenuButton extends StatefulWidget {
     super.key,
     required this.entries,
     required this.builder,
+    this.width,
   });
 
   final List<AppMenuEntry> entries;
   final Widget Function(BuildContext context, VoidCallback toggle) builder;
+
+  /// How wide the open menu is, for one that hangs under a field; null makes it as wide as its longest entry.
+  final double? width;
 
   @override
   State<AppMenuButton> createState() => _AppMenuButtonState();
@@ -134,7 +150,7 @@ class _AppMenuButtonState extends State<AppMenuButton> {
     controller: _controller,
     alignmentOffset: const Offset(0, _gap),
     style: floatingMenuStyle(context),
-    menuChildren: _menuItems(context, widget.entries, _controller),
+    menuChildren: _menuItems(context, widget.entries, _controller, width: widget.width == null ? null : widget.width! - 2 * Space.sm),
     // The tip that names the trigger would lie over the menu it opened.
     builder: (context, controller, _) => TooltipVisibility(visible: !controller.isOpen || !context.onDesk, child: Builder(builder: (context) => widget.builder(context, _toggle))),
   );
@@ -168,7 +184,7 @@ MenuStyle floatingMenuStyle(BuildContext context, {double padding = Space.sm}) {
 const double _menuMinItemWidth = 208;
 
 /// One row per entry, a divider before the destructive ones; a tap closes the menu and runs the entry.
-List<Widget> _menuItems(BuildContext context, List<AppMenuEntry> entries, MenuController controller) => [
+List<Widget> _menuItems(BuildContext context, List<AppMenuEntry> entries, MenuController controller, {double? width}) => [
     // The keys go to the open menu: Escape closes it and the arrows walk in it, also when a mouse opened it.
     if (context.onDesk) const Focus(autofocus: true, includeSemantics: false, child: SizedBox(width: _menuMinItemWidth)),
     for (var i = 0; i < entries.length; i++) ...[
@@ -180,7 +196,7 @@ List<Widget> _menuItems(BuildContext context, List<AppMenuEntry> entries, MenuCo
       // The panel is as wide as its widest entry; this is the least width it gets. (`MenuStyle.minimumSize` does not size the
       // panel itself, it leaves a gap on one side that throws off its alignment with the trigger.)
       ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: _menuMinItemWidth),
+        constraints: width == null ? const BoxConstraints(minWidth: _menuMinItemWidth) : BoxConstraints.tightFor(width: width),
         child: AppMenuItem(
           entry: entries[i],
           onTap: () {

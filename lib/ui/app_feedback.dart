@@ -262,6 +262,8 @@ class AppBanner extends StatelessWidget {
     this.icon,
     this.actionLabel,
     this.onAction,
+    this.actionIcon,
+    this.wraps = false,
     this.quiet = false,
   });
 
@@ -280,10 +282,22 @@ class AppBanner extends StatelessWidget {
 
   /// One way out, as a small button at the end of the banner (retry, reconnect) instead of a full-width button under it.
   final String? actionLabel;
+
+  /// Null shows the button switched off (it is being done).
   final VoidCallback? onAction;
+  final AppGlyph? actionIcon;
+
+  /// For a button with a long name: in a narrow place it goes under the message, which would else have no room.
+  final bool wraps;
+
+  static const double _narrow = 420;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => wraps && actionLabel != null
+      ? LayoutBuilder(builder: (context, box) => _banner(context, under: box.maxWidth < _narrow))
+      : _banner(context);
+
+  Widget _banner(BuildContext context, {bool under = false}) {
     final c = context.colors;
     final (Color bg, Color icon) = switch (tone) {
       FeedbackTone.neutral => (c.bgSubtle, c.iconSecondary),
@@ -295,11 +309,18 @@ class AppBanner extends StatelessWidget {
     // On a computer the words carry the tone too, and a single line stands in the middle of its band.
     final desk = context.onDesk;
     final words = desk && (tone == FeedbackTone.warning || tone == FeedbackTone.danger || tone == FeedbackTone.success) ? icon : c.textPrimary;
+    final way = actionLabel == null
+        ? null
+        : quiet
+        ? AppLinkText(actionLabel!, onTap: onAction)
+        : AppButton(label: actionLabel!, icon: actionIcon, size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: onAction);
     return Container(
       padding: desk ? const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md) : const EdgeInsets.all(Space.md),
       decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(desk ? Radii.lg : Radii.md)),
       child: Row(
-        crossAxisAlignment: quiet || desk ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+        crossAxisAlignment: under
+            ? CrossAxisAlignment.start
+            : quiet || desk ? CrossAxisAlignment.center : CrossAxisAlignment.start,
         children: [
           AppGlyphIcon(this.icon ?? _toneIcon(tone), color: icon),
           const SizedBox(width: Space.md),
@@ -311,17 +332,12 @@ class AppBanner extends StatelessWidget {
                 children: [
                   if (title != null) Text(title!, style: AppText.labelMedium.copyWith(color: words)),
                   Text(message, style: AppText.bodySmall.copyWith(color: words)),
+                  if (way != null && under) Padding(padding: const EdgeInsets.only(top: 10), child: way),
                 ],
               ),
             ),
           ),
-          if (actionLabel != null) ...[
-            const SizedBox(width: Space.md),
-            if (quiet)
-              AppLinkText(actionLabel!, onTap: onAction)
-            else
-              AppButton(label: actionLabel!, size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: onAction),
-          ],
+          if (way != null && !under) ...[const SizedBox(width: Space.md), way],
         ],
       ),
     );

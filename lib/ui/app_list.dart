@@ -40,6 +40,8 @@ class AppListRow extends StatelessWidget {
     this.titleTrailing,
     this.meta,
     this.subtitleLead,
+    this.subtitleLtr = false,
+    this.muted = false,
   });
 
   final String title;
@@ -50,6 +52,12 @@ class AppListRow extends StatelessWidget {
 
   /// The first words of the subtitle, in a style of their own over its style: what is asked, before the facts.
   final TextSpan? subtitleLead;
+
+  /// The subtitle is Latin (an e-mail address): one that is too long is cut at its own end.
+  final bool subtitleLtr;
+
+  /// Something switched off: its name steps back.
+  final bool muted;
 
   /// A small mark right after the title (a badge); the title gives way to it when the row is narrow.
   final Widget? titleTrailing;
@@ -98,7 +106,7 @@ class AppListRow extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppText.labelLarge.copyWith(
-              color: lit ? c.textLink : c.textPrimary,
+              color: lit ? c.textLink : muted ? c.textTertiary : c.textPrimary,
               height: 1.375,
               fontWeight: unread ? FontWeight.w700 : null,
             ),
@@ -139,7 +147,7 @@ class AppListRow extends StatelessWidget {
                             if (subtitleLead != null)
                               Text.rich(TextSpan(children: [subtitleLead!, TextSpan(text: subtitle)]), maxLines: subtitleMaxLines, overflow: TextOverflow.ellipsis, style: under)
                             else if (subtitle != null)
-                              Text(subtitle!, maxLines: subtitleMaxLines, overflow: TextOverflow.ellipsis, style: under),
+                              Text(subtitle!, textDirection: subtitleLtr ? TextDirection.ltr : null, maxLines: subtitleMaxLines, overflow: TextOverflow.ellipsis, style: under),
                           ],
                         ),
                       ),

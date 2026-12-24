@@ -23,6 +23,7 @@ class MemberRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final inactive = member.status == MemberStatus.inactive;
+    if (context.onCard) return _desk(c, inactive: inactive);
     final row = AppListRow(
       title: isMe ? '${member.name} (אני)' : member.name,
       subtitle: member.email,
@@ -56,18 +57,46 @@ class MemberRow extends StatelessWidget {
     );
     return inactive ? Opacity(opacity: 0.65, child: row) : row;
   }
+
+  /// On a computer the row opens beside the list, so nothing points onward.
+  Widget _desk(AppColors c, {required bool inactive}) => AppListRow(
+    title: isMe ? '${member.name} (אני)' : member.name,
+    subtitle: member.email,
+    subtitleLtr: true,
+    leading: Opacity(opacity: inactive ? 0.55 : 1, child: MemberAvatar(member: member, ring: selected)),
+    onTap: onTap,
+    showDivider: showDivider,
+    selected: selected,
+    muted: inactive && !selected,
+    trailing: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        StatusBadge(label: roleLabel(member.role), tone: roleTone(member.role), dot: false, onTint: selected),
+        if (member.status != MemberStatus.active)
+          Text(
+            statusLabel(member.status),
+            style: member.status == MemberStatus.invited ? AppText.labelSmall.copyWith(color: c.textWarning) : AppText.caption.copyWith(color: c.textTertiary),
+          ),
+      ],
+    ),
+  );
 }
 
 /// The member's picture, or their initials while they have none (or it does not load).
 class MemberAvatar extends StatelessWidget {
-  const MemberAvatar({super.key, required this.member, this.size = AvatarSize.medium});
+  const MemberAvatar({super.key, required this.member, this.size = AvatarSize.medium, this.ring = false});
 
   final TeamMember member;
   final AvatarSize size;
 
+  /// An outline of the surface's colour, on a row that is tinted like the picture itself.
+  final bool ring;
+
   @override
   Widget build(BuildContext context) => AppAvatar(
     size: size,
+    ring: ring,
     initials: initialsOf(member.name),
     image: member.avatarUrl == null ? null : NetworkImage(member.avatarUrl!),
   );

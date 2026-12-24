@@ -144,13 +144,13 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
       );
     }
 
-    final wide = _wide;
+    if (_wide) return Scaffold(backgroundColor: context.ground, body: _desk(context, body, shownId));
     final pane = Column(
       children: [
         AppTopBar(
           onBack: moreBack(context),
           title: 'צוות',
-          maxWidth: wide ? null : 720,
+          maxWidth: 720,
           notice: (snapshot?.offline ?? false)
               ? Container(
                   width: double.infinity,
@@ -185,17 +185,53 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
       ],
     );
 
-    return Scaffold(
-      backgroundColor: context.ground,
-      // On a computer the list stands at the start edge and the member opens beside it, as customers and projects do.
-      body: wide
-          ? MasterDetail(
-              list: pane,
-              emptyIcon: AppIcons.team,
-              emptyText: 'בחרו איש צוות כדי לראות את הפרטים שלו',
-              detail: shownId == null ? null : MemberPane(key: ValueKey(shownId), memberId: shownId, onDeleted: () => setState(() => _selected = null)),
-            )
-          : pane,
+    return Scaffold(backgroundColor: context.ground, body: pane);
+  }
+
+  /// On a computer the list stands at the start edge and the member opens beside it, as customers and projects do. A team
+  /// that did not load, or has nobody in it, is one card: there is nothing to open beside it.
+  Widget _desk(BuildContext context, Widget body, String? shownId) {
+    final list = ref.watch(teamListProvider);
+    final team = list.value;
+    final viewer = ref.watch(teamViewerProvider);
+    final invite = [if (viewer.isAdmin) AppIconButton(icon: AppIcons.plus, onPressed: () => showInviteSheet(context), semanticLabel: 'הזמנת איש צוות')];
+    if (list.hasError && team == null || (team?.members.isEmpty ?? false)) {
+      return Padding(
+        padding: DeskSizes.page(context),
+        child: AppCard.pane(
+          child: Column(
+            children: [
+              AppTopBar(tabs: const [AppTabData('צוות')], index: 0, onChanged: (_) {}, actions: team == null ? invite : const []),
+              Expanded(child: body),
+            ],
+          ),
+        ),
+      );
+    }
+    return MasterDetail(
+      list: Column(
+        children: [
+          AppTopBar(
+            title: 'צוות',
+            index: ref.watch(teamFilterProvider).index,
+            onChanged: (i) => ref.read(teamFilterProvider.notifier).set(TeamFilter.values[i]),
+            tabs: [for (final f in TeamFilter.values) AppTabData(f.label)],
+            search: TopBarSearch(hint: 'חיפוש בצוות', controller: _search, onChanged: ref.read(teamQueryProvider.notifier).set, pinned: true),
+            actions: invite,
+            below: (team?.offline ?? false) ? const AppBanner(message: 'אין חיבור. מציגים את הצוות השמור.', tone: FeedbackTone.warning) : null,
+          ),
+          if (viewer.isAdmin) const SetupPageContext(path: Paths.team),
+          Expanded(child: UnderTopBar(child: body)),
+        ],
+      ),
+      emptyIcon: AppIcons.team,
+      emptyText: 'בחרו איש צוות',
+      emptyDescription: 'הפרטים שלו ייפתחו כאן.',
+      detail: team == null
+          ? const MemberPaneSkeleton()
+          : shownId == null
+          ? null
+          : MemberPane(key: ValueKey(shownId), memberId: shownId, onDeleted: () => setState(() => _selected = null)),
     );
   }
 }

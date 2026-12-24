@@ -60,6 +60,9 @@ class AppointmentLine {
 
 enum AppointmentColumn {
   what('תור', 5),
+
+  /// What it is, with the project it belongs to under it: for a page with no room for a column of projects.
+  session('תור', 7),
   when('מועד', 7),
   customer('לקוח', 5),
   project('פרויקט', 7),
@@ -142,11 +145,11 @@ class _AppointmentTableState extends State<AppointmentTable> {
     // One without a project or an artist leaves the line out: a dash alone says nothing here, with no column name over it.
     bool named(AppointmentColumn col) => switch (col) {
       AppointmentColumn.customer => l.customerName != null,
-      AppointmentColumn.project => l.projectTitle != null,
+      AppointmentColumn.project || AppointmentColumn.session => l.projectTitle != null,
       AppointmentColumn.artist => l.staffName != null,
       _ => false,
     };
-    final people = [for (final col in columns) if (named(col)) cell(col)];
+    final people = [for (final col in columns) if (named(col)) cell(col == AppointmentColumn.session ? AppointmentColumn.project : col)];
     final start = AppTableStack(cell(AppointmentColumn.what), cell(AppointmentColumn.when));
     return [
       people.isEmpty ? start : Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [start, ...people]),
@@ -175,6 +178,13 @@ class _AppointmentTableState extends State<AppointmentTable> {
           );
     return switch (col) {
       AppointmentColumn.what => text(l.what, strong: true),
+      AppointmentColumn.session => l.projectTitle == null
+          ? text(l.what, strong: true)
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [text(l.what, strong: true), link(l.projectTitle, l.projectId, AppLinks.project)],
+            ),
       AppointmentColumn.when => text(_when(l.start), strong: l.waiting),
       AppointmentColumn.customer => link(l.customerName, l.customerId, AppLinks.customer),
       AppointmentColumn.project => link(l.projectTitle, l.projectId, AppLinks.project),

@@ -16,7 +16,7 @@ enum StatusTone { neutral, info, success, warning, danger }
 
 /// Small coloured pill with the state of something (appointment, payment).
 class StatusBadge extends StatelessWidget {
-  const StatusBadge({super.key, required this.label, this.tone = StatusTone.neutral, this.dot = true, this.icon});
+  const StatusBadge({super.key, required this.label, this.tone = StatusTone.neutral, this.dot = true, this.icon, this.onTint = false});
 
   final String label;
   final StatusTone tone;
@@ -25,6 +25,9 @@ class StatusBadge extends StatelessWidget {
   /// A glyph in place of the dot, for a state with a sign of its own (the warning of a blacklisted customer).
   final AppGlyph? icon;
 
+  /// On a row that is tinted itself (the open one), where the pill's own tint would be lost: it is the surface's colour.
+  final bool onTint;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -32,7 +35,7 @@ class StatusBadge extends StatelessWidget {
     return Container(
       height: 24,
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.full)),
+      decoration: BoxDecoration(color: onTint ? c.bgSurface : bg, borderRadius: Radii.circular(Radii.full)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

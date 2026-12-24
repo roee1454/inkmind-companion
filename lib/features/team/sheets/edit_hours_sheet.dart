@@ -55,14 +55,12 @@ class _EditHoursSheetState extends ConsumerState<EditHoursSheet> {
     _problem = null;
   });
 
-  bool get _dirty {
-    for (var d = 0; d < 7; d++) {
-      final a = _week[d], b = _initial[d];
-      if (a.active != b.active) return true;
-      if (a.active && (_minutes(a.from) != _minutes(b.from) || _minutes(a.to) != _minutes(b.to))) return true;
-    }
-    return false;
+  bool _changed(int d) {
+    final a = _week[d], b = _initial[d];
+    return a.active != b.active || (a.active && (_minutes(a.from) != _minutes(b.from) || _minutes(a.to) != _minutes(b.to)));
   }
+
+  bool get _dirty => [for (var d = 0; d < 7; d++) d].any(_changed);
 
   Future<void> _save() async {
     if (!_dirty) return Navigator.of(context).pop(false);
@@ -77,7 +75,9 @@ class _EditHoursSheetState extends ConsumerState<EditHoursSheet> {
         widget.member.id,
         workHours: [
           for (var d = 0; d < 7; d++)
-            if (_week[d].active) WorkWindow(dayOfWeek: d, start: _week[d].from, end: _week[d].to),
+            if (_week[d].active)
+              // A day that was not touched keeps every shift it has; the editor shows only the first.
+              if (_changed(d)) WorkWindow(dayOfWeek: d, start: _week[d].from, end: _week[d].to) else ...widget.member.workHours.where((w) => w.dayOfWeek == d),
         ],
       );
       if (!mounted) return;
@@ -95,6 +95,7 @@ class _EditHoursSheetState extends ConsumerState<EditHoursSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final desk = context.onDesk;
     return TeamSheetFrame(
       title: 'שעות עבודה',
       subtitle: widget.member.name,
@@ -103,7 +104,8 @@ class _EditHoursSheetState extends ConsumerState<EditHoursSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_problem != null) ...[AppBanner(message: _problem!, tone: FeedbackTone.danger), const SizedBox(height: Space.md)],
-          for (var d = 0; d < 7; d++)
+          for (var d = 0; d < 7; d++) ...[
+            if (desk && d > 0) Container(height: 1, color: context.colors.borderHair),
             DayHoursRow(
               day: dayNames[d],
               active: _week[d].active,
@@ -111,11 +113,14 @@ class _EditHoursSheetState extends ConsumerState<EditHoursSheet> {
               from: _week[d].from,
               to: _week[d].to,
               onRangeChanged: (f, t) => _set(d, from: f, to: t),
+              enabled: !desk || !_saving,
             ),
+          ],
         ],
       ),
       footer: SheetActions(
-        primaryLabel: 'שמירה',
+        primaryLabel: desk && _saving ? 'שומרים…' : 'שמירה',
+        loading: desk && _saving,
         onPrimary: _saving ? null : _save,
         secondaryLabel: 'ביטול',
         onSecondary: _saving ? null : () => Navigator.of(context).pop(),
