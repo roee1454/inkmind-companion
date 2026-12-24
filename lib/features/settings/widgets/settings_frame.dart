@@ -9,7 +9,10 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../onboarding/widgets/setup_card.dart' show SetupPageContext;
 import '../settings_paths.dart';
+import 'settings_line.dart';
 import 'settings_workspace.dart';
+
+export 'settings_line.dart';
 
 /// The frame of every settings page: the one top bar (the page's name as its single tab, a back button to the settings list
 /// on a sub-page, optional actions) and the body, centred and no wider than a reading column.
@@ -17,6 +20,10 @@ import 'settings_workspace.dart';
 /// Back is the bar's: the button and the system back (Android back, the browser's) both pop to the page this one was opened
 /// from, or go to the settings list when it was opened by address. A page that is a destination of the navigation
 /// (closures, FAQ) passes `showBack: false`, like every other page of the navigation.
+///
+/// On a computer the page is the card beside the settings list: its name at the top, then one column at the start edge
+/// ([SettingsColumn]). A page whose body keeps to that column by itself ([SettingsForm], [SectionView], [FormSkeleton],
+/// [SettingsColumn]) passes [fill], so the mouse wheel works over the whole card and the save bar's line runs across it.
 class SettingsPageFrame extends StatelessWidget {
   const SettingsPageFrame({
     super.key,
@@ -26,6 +33,8 @@ class SettingsPageFrame extends StatelessWidget {
     this.showBack = true,
     this.backTo = SettingsPaths.home,
     this.notice,
+    this.subtitle,
+    this.fill = false,
     this.maxWidth = 720,
     this.sections,
     this.section = 0,
@@ -42,6 +51,12 @@ class SettingsPageFrame extends StatelessWidget {
   /// The open part.
   final int section;
   final ValueChanged<int>? onSection;
+
+  /// On a computer, a sentence under the name that says what the page is. A phone does not show it.
+  final String? subtitle;
+
+  /// On a computer the body gets the whole card and keeps to the column itself.
+  final bool fill;
 
   /// The page's column. A table on a computer takes more than the form column.
   final double maxWidth;
@@ -71,7 +86,7 @@ class SettingsPageFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final card = context.onCard;
     // Beside the settings list the page is a card, and what it holds keeps to a column at the start edge.
-    final width = card && maxWidth < DeskSizes.column ? DeskSizes.column : maxWidth;
+    final width = card && maxWidth <= 720 ? SettingsColumn.textWidth(context) + DeskSizes.edge * 2 : maxWidth;
     final edge = context.onDesk ? AlignmentDirectional.topStart : Alignment.topCenter;
     return Scaffold(
       backgroundColor: context.ground,
@@ -85,13 +100,14 @@ class SettingsPageFrame extends StatelessWidget {
                 ? () => goBack(context, fallback: backTo)
                 : null,
             title: title,
+            subtitle: subtitle,
             tabs: [if (sections case final parts?) for (final part in parts) AppTabData(part) else AppTabData(title)],
             index: sections == null ? 0 : section,
             onChanged: (i) => onSection?.call(i),
             actions: actions,
           ),
-          // Which setup stage this page belongs to, while a step it sets is still open.
-          if (_path(context) case final path?)
+          // Which setup stage this page belongs to, while a step it sets is still open. The list beside it has the same address.
+          if (_path(context) case final path? when !card || SettingsWorkspace.of(context))
             Align(
               alignment: edge,
               child: ConstrainedBox(
@@ -103,7 +119,7 @@ class SettingsPageFrame extends StatelessWidget {
             child: Align(
               alignment: edge,
               child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: width),
+                constraints: BoxConstraints(maxWidth: card && fill ? double.infinity : width),
                 child: UnderTopBar(child: body),
               ),
             ),
@@ -116,7 +132,10 @@ class SettingsPageFrame extends StatelessWidget {
 
 /// A form page: the fields scroll, and the save bar waits under them. It appears when something changed (and stays while it
 /// saves), so a long form never makes you scroll to the bottom to find "save", and a page nobody has touched carries no dead
-/// button. Without [onSave] (a page the viewer may only read) there is no bar, and the page says why at its top.
+/// button. Without [onSave] (a page the viewer may only read, or one that saves each change by itself) there is no bar.
+///
+/// On a computer it is the way to lay out any settings page: pass `fill: true` to the frame, and its children stand one
+/// under the other in the column, the titled groups further apart than the fields.
 class SettingsForm extends StatelessWidget {
   const SettingsForm({
     super.key,
@@ -140,25 +159,31 @@ class SettingsForm extends StatelessWidget {
   /// The viewer may read but not change this page.
   final bool readOnly;
 
+  /// A heading brings its own room above it, and needs none under the page's name.
+  static bool _titled(Widget w) => w is FormSection || (w is SettingsGroup && w.title != null);
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final card = context.onCard;
     final showBar = onSave != null && (dirty || busy);
+    final save = SaveButton(dirty: dirty && canSave, busy: busy, onSave: onSave ?? () {});
+    final all = [if (readOnly) const ReadOnlyNotice(), ...children];
     return Column(
       children: [
         Expanded(
-          child: SingleChildScrollView(
-            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: card
-                ? const EdgeInsets.fromLTRB(DeskSizes.edge, Space.sm, DeskSizes.edge, Space.xl)
-                : const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xxl),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: Space.lg,
-              children: [if (readOnly) const ReadOnlyNotice(), ...children],
-            ),
-          ),
+          child: card
+              ? SingleChildScrollView(
+                  padding: EdgeInsets.only(top: all.isNotEmpty && _titled(all.first) ? 0 : Space.sm, bottom: Space.xxl),
+                  child: SettingsColumn(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 20, children: all),
+                  ),
+                )
+              : SingleChildScrollView(
+                  keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xxl),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.lg, children: all),
+                ),
         ),
         AnimatedSize(
           duration: const Duration(milliseconds: 180),
@@ -173,12 +198,8 @@ class SettingsForm extends StatelessWidget {
                       border: Border(top: BorderSide(color: card ? c.borderHair : c.borderDefault)),
                     ),
                     child: Padding(
-                      padding: card ? const EdgeInsets.symmetric(horizontal: DeskSizes.edge, vertical: Space.md) : const EdgeInsets.all(Space.md),
-                      child: SaveButton(
-                        dirty: dirty && canSave,
-                        busy: busy,
-                        onSave: onSave!,
-                      ),
+                      padding: card ? const EdgeInsets.symmetric(vertical: Space.md) : const EdgeInsets.all(Space.md),
+                      child: card ? SettingsColumn(child: save) : save,
                     ),
                   )
                 : null,
@@ -198,7 +219,7 @@ class FormSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: Space.sm),
+    padding: EdgeInsets.only(top: context.onCard ? Space.xs : Space.sm),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.lg,
@@ -262,34 +283,38 @@ class FormSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SingleChildScrollView(
     physics: const NeverScrollableScrollPhysics(),
-    padding: const EdgeInsets.all(Space.lg),
-    child: Column(
+    padding: context.onCard ? const EdgeInsets.only(top: Space.sm) : const EdgeInsets.all(Space.lg),
+    child: context.onCard ? SettingsColumn(child: _fields(context)) : _fields(context),
+  );
+
+  Widget _fields(BuildContext context) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.xl,
       children: [
         for (var i = 0; i < fields; i++)
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: Space.sm,
             children: [
-              AppSkeleton(width: 96, height: 14),
-              AppSkeleton(height: Sizes.controlMd, radius: Radii.md),
+              const AppSkeleton(width: 96, height: 14),
+              AppSkeleton(height: Sizes.controlMd, radius: context.onCard ? Radii.inner : Radii.md),
             ],
           ),
       ],
-    ),
-  );
+    );
 }
 
-/// The strip an artist sees on a page they may read but not change. It is the first thing in the page and scrolls away.
+/// What an artist reads on a page they may read but not change: a strip, or on a computer a quiet sentence. It is the first
+/// thing in the page and scrolls away.
 class ReadOnlyNotice extends StatelessWidget {
   const ReadOnlyNotice({super.key});
 
+  static const _text = 'רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.';
+
   @override
-  Widget build(BuildContext context) => const AppBanner(
-    message: 'רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.',
-    tone: FeedbackTone.neutral,
-  );
+  Widget build(BuildContext context) => context.onCard
+      ? Text(_text, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary))
+      : const AppBanner(message: _text, tone: FeedbackTone.neutral);
 }
 
 /// The surface everything on a settings page sits on: a rounded, outlined panel. On a computer the page is a card already,
@@ -325,12 +350,16 @@ class SettingsCard extends StatelessWidget {
 
 /// Rows grouped under a small heading in one inset panel, with a hairline between them. [inset] pads rows that are not list
 /// rows (a fact, a field) to the same edge as a list row's content.
+///
+/// On a computer there is no panel: the rows stand straight on the page's card, start and end where its text does
+/// ([FlushRows]), and [inset] means nothing.
 class SettingsGroup extends StatelessWidget {
   const SettingsGroup({
     super.key,
     this.title,
     required this.children,
     this.footer,
+    this.intro,
     this.inset = false,
     this.margin = const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
   });
@@ -340,6 +369,9 @@ class SettingsGroup extends StatelessWidget {
 
   /// A line of small print under the panel.
   final String? footer;
+
+  /// On a computer, a line under the heading that explains the rows before they are read. A phone does not show it.
+  final String? intro;
   final bool inset;
 
   /// Around the group: room for a list that has none of its own; a form passes zero.
@@ -349,8 +381,16 @@ class SettingsGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final card = context.onCard;
+    final around = margin.resolve(Directionality.of(context));
     return Padding(
-      padding: margin,
+      // On a card everything stands on one edge; the room above a heading is counted from its words.
+      padding: !card
+          ? around
+          : around.copyWith(
+              left: around.left > 0 ? DeskSizes.edge : 0,
+              right: around.right > 0 ? DeskSizes.edge : 0,
+              top: around.top == 0 && title != null ? Space.xs : around.top,
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -359,33 +399,23 @@ class SettingsGroup extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: Space.xs),
               child: SectionHeader(title: title!),
             ),
+          if (card && intro != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.xs),
+              child: Text(intro!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+            ),
           DecoratedBox(
             decoration: settingsPanel(context),
             child: ClipRRect(
               borderRadius: Radii.circular(card ? 0 : Radii.lg - 1),
-              child: Column(
-                children: [
-                  for (var i = 0; i < children.length; i++) ...[
-                    if (i > 0) Container(height: 1, color: card ? c.borderHair : c.borderDefault),
-                    inset
-                        ? Padding(
-                            padding: EdgeInsets.symmetric(horizontal: card ? 0 : Space.lg),
-                            child: children[i],
-                          )
-                        : children[i],
-                  ],
-                ],
-              ),
+              child: card
+                  ? FlushRows(child: _rows(c.borderHair))
+                  : _rows(c.borderDefault, sides: inset ? Space.lg : 0),
             ),
           ),
           if (footer != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.xs,
-                Space.sm,
-                Space.xs,
-                0,
-              ),
+              padding: EdgeInsets.fromLTRB(card ? 0 : Space.xs, Space.sm, card ? 0 : Space.xs, 0),
               child: Text(
                 footer!,
                 style: AppText.bodySmall.copyWith(color: c.textSecondary),
@@ -395,6 +425,15 @@ class SettingsGroup extends StatelessWidget {
       ),
     );
   }
+
+  Widget _rows(Color line, {double sides = 0}) => Column(
+    children: [
+      for (final (i, child) in children.indexed) ...[
+        if (i > 0) Container(height: 1, color: line),
+        sides > 0 ? Padding(padding: EdgeInsets.symmetric(horizontal: sides), child: child) : child,
+      ],
+    ],
+  );
 }
 
 /// A row of the settings list: an icon, the name, a line under it and, on the far side, the state of that setting.
@@ -409,12 +448,18 @@ class SettingsNavRow extends StatelessWidget {
     this.onTap,
     this.selected = false,
     this.subtitleMaxLines = 1,
+    this.dense = false,
+    this.showDivider = false,
   });
 
   final AppGlyph? icon;
 
   /// Lines the subtitle may take, as for [AppListRow].
   final int subtitleMaxLines;
+
+  /// A lower row, for a low window, and the row's own line under it: for the list beside the open page.
+  final bool dense;
+  final bool showDivider;
 
   /// The page this row opens is the one beside the list.
   final bool selected;
@@ -440,7 +485,8 @@ class SettingsNavRow extends StatelessWidget {
       title: title,
       subtitle: subtitle,
       subtitleMaxLines: subtitleMaxLines,
-      showDivider: false,
+      showDivider: showDivider,
+      dense: dense,
       selected: selected,
       onTap: onTap,
       leading: Container(
@@ -458,7 +504,7 @@ class SettingsNavRow extends StatelessWidget {
         children: [
           ?status,
           // Beside the page it opens, the tint of the open row says that rows lead there.
-          if (onTap != null && !card) ...[
+          if (onTap != null && (!card || FlushRows.of(context))) ...[
             const SizedBox(width: Space.sm),
             // chevron_right mirrors itself in right-to-left, so it points toward the end of the row (left in Hebrew).
             AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
@@ -512,7 +558,8 @@ class LtrText extends StatelessWidget {
   );
 }
 
-/// A choice from a short list, said as a field: the current answer on the face, a sheet to change it.
+/// A choice from a short list, said as a field: the current answer on the face, a sheet to change it. On a computer it is
+/// a line of the page with a [SettingsSelect] at its end.
 class ChoiceField<T> extends StatelessWidget {
   const ChoiceField({
     super.key,
@@ -541,6 +588,20 @@ class ChoiceField<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.onCard) {
+      return SettingsLine(
+        title: label,
+        note: errorText ?? helper,
+        noteTone: errorText == null ? null : StatusTone.danger,
+        control: SettingsSelect<T>(
+          label: label,
+          options: [for (final o in options) (o.label, o.value)],
+          value: value,
+          hint: placeholder,
+          onChanged: enabled ? onChanged : null,
+        ),
+      );
+    }
     final current = options.where((o) => o.value == value).firstOrNull;
     return AppSelectField(
       label: label,
@@ -564,7 +625,7 @@ class ChoiceField<T> extends StatelessWidget {
   }
 }
 
-/// "Switch + what it does": one panel, the switch at its end.
+/// "Switch + what it does": one panel, the switch at its end. On a computer, a line of the page.
 class SwitchRow extends StatelessWidget {
   const SwitchRow({
     super.key,
@@ -581,6 +642,9 @@ class SwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.onCard) {
+      return SettingsLine(title: title, note: description, control: AppSwitch(value: value, semanticLabel: title, onChanged: onChanged));
+    }
     final c = context.colors;
     return SettingsCard(
       padding: const EdgeInsets.symmetric(

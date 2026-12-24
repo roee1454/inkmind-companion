@@ -19,6 +19,7 @@ class AppMenuEntry {
     this.icon,
     this.danger = false,
     this.enabled = true,
+    this.checked = false,
   });
 
   final String label;
@@ -28,6 +29,9 @@ class AppMenuEntry {
   /// Destructive action: red, and set apart by a divider.
   final bool danger;
   final bool enabled;
+
+  /// The chosen one of a list of values: bold, with a check at its end, so the names stay in line.
+  final bool checked;
 }
 
 /// A row with an optional icon and a label.
@@ -54,7 +58,7 @@ class AppMenuItem extends StatelessWidget {
         ? c.textDanger
         : c.textPrimary;
     final desk = context.onDesk;
-    return Pressable(
+    final row = Pressable(
       onTap: entry.enabled ? (onTap ?? entry.onSelected) : null,
       borderRadius: desk ? Radii.md : Radii.sm,
       semanticLabel: entry.label,
@@ -74,13 +78,15 @@ class AppMenuItem extends StatelessWidget {
             Expanded(
               child: Text(
                 entry.label,
-                style: AppText.bodyMedium.copyWith(color: color),
+                style: AppText.bodyMedium.copyWith(color: color, fontWeight: entry.checked ? FontWeight.w600 : null),
               ),
             ),
+            if (entry.checked) ...[const SizedBox(width: Space.sm), AppGlyphIcon(AppIcons.check, size: 20, color: c.textBrand)],
           ],
         ),
       ),
     );
+    return entry.checked ? Semantics(selected: true, child: row) : row;
   }
 }
 

@@ -48,6 +48,7 @@ class AppTopBar extends StatefulWidget {
     required this.tabs,
     required this.index,
     this.title,
+    this.subtitle,
     required this.onChanged,
     this.actions = const [],
     this.search,
@@ -64,6 +65,9 @@ class AppTopBar extends StatefulWidget {
   /// more tabs than fit (over [maxTabs]) turns them into one button that opens a menu instead, so nothing ever scrolls.
   /// Without it (or with a single tab) the first tab's label is the title.
   final String? title;
+
+  /// In the computer's card look, a sentence under the name that says what the page is.
+  final String? subtitle;
 
   static const int maxTabs = 5;
   final ValueChanged<int> onChanged;
@@ -271,6 +275,8 @@ class _AppTopBarState extends State<AppTopBar> {
             children: [
               DeskTitle(
                 title: heading,
+                subtitle: widget.subtitle,
+                subtitleLines: 3,
                 leading: widget.onBack == null ? null : AppBackButton(onPressed: widget.onBack),
                 beside: [
                   if (useMenu) _FilterMenu(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged),

@@ -172,6 +172,9 @@ class BotSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (context.onCard) {
+      return SettingsLine(title: title, note: description, control: AppSwitch(value: value, semanticLabel: title, onChanged: onChanged));
+    }
     final c = context.colors;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),

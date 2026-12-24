@@ -254,6 +254,7 @@ class SetupPageContext extends ConsumerWidget {
       for (final s in setup.openIn(first.stage))
         if (!here.contains(s)) s,
     ].firstOrNull;
+    if (context.onCard) return _desk(context, first.stage, here, next);
     final c = context.colors;
     final (Color bg, Color fg) = statusToneColors(c, setupStageTone(first.stage));
     return Padding(
@@ -269,7 +270,7 @@ class SetupPageContext extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(top: Space.xxs),
                 child: Text(
-                  here.length > 1 ? '${s.id.info.title}: ${s.id.info.why}' : s.id.info.why,
+                  _why(here, s),
                   style: AppText.bodySmall.copyWith(color: fg),
                 ),
               ),
@@ -286,6 +287,45 @@ class SetupPageContext extends ConsumerWidget {
             else
               const SizedBox(height: Space.xs),
           ],
+        ),
+      ),
+    );
+  }
+
+  static String _why(List<SetupStepState> here, SetupStepState s) => here.length > 1 ? '${s.id.info.title}: ${s.id.info.why}' : s.id.info.why;
+
+  /// On a computer: a strip in the page's column, with the way on at its end, or under the words in a narrow card.
+  Widget _desk(BuildContext context, int stage, List<SetupStepState> here, SetupStepState? next) {
+    final c = context.colors;
+    final (Color bg, Color fg) = stage == 1 ? (c.bgWarningSubtle, c.textWarning) : (c.bgAccentSubtle, c.textPrimary);
+    final way = next == null ? null : AppLinkText('הצעד הבא: ${next.id.info.title}', onTap: () => openSetupStep(context, next.id));
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(DeskSizes.edge, Space.sm, DeskSizes.edge, Space.md),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
+        decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.lg)),
+        child: LayoutBuilder(
+          builder: (context, box) {
+            final beside = box.maxWidth >= 480;
+            return Row(
+              crossAxisAlignment: beside ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+              children: [
+                AppGlyphIcon(here.first.id.info.icon ?? AppIcons.plug, size: 22, color: fg),
+                const SizedBox(width: Space.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('שלב $stage · ${setupStageNames[stage]}', style: AppText.labelLarge.copyWith(color: fg, height: 1.375)),
+                      for (final s in here) Text(_why(here, s), style: AppText.bodySmall.copyWith(color: fg)),
+                      if (way != null && !beside) Padding(padding: const EdgeInsets.only(top: Space.sm), child: way),
+                    ],
+                  ),
+                ),
+                if (way != null && beside) ...[const SizedBox(width: Space.lg), way],
+              ],
+            );
+          },
         ),
       ),
     );
