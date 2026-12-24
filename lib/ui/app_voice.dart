@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_bubble.dart';
+import 'app_desk.dart';
 import 'app_feedback.dart';
 import 'app_icons.dart';
 import 'app_messaging.dart';
@@ -266,6 +268,47 @@ class VoiceNoteBubble extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
 
+    final length = total == null && !active ? '–:––' : formatVoiceDuration(shown);
+
+    if (context.onDesk) {
+      return DeskBubble.media(
+        sender: sender,
+        time: time,
+        senderLabel: senderLabel,
+        delivered: delivered,
+        pending: pending,
+        width: 288,
+        // A timeline, so left to right like every player (see [VoiceWaveform]).
+        child: Directionality(
+          textDirection: TextDirection.ltr,
+          child: Row(
+            spacing: 10,
+            children: [
+              _PlayButton(
+                playing: playing,
+                loading: loading,
+                onTap: onTogglePlay,
+                fill: staff ? c.textOnPrimary.withValues(alpha: 0.18) : c.bgSurface,
+                glyph: staff ? c.textOnPrimary : c.textBrand,
+              ),
+              Expanded(
+                child: VoiceWaveform(
+                  waveform: waveform,
+                  progress: progress,
+                  played: played,
+                  unplayed: unplayed,
+                  knob: active ? played : null,
+                  onSeek: onTogglePlay == null ? null : onSeek,
+                ),
+              ),
+              Text(length, style: numbers.copyWith(color: DeskBubble.colors(c, sender).$3)),
+              if (active && onSpeed != null) _SpeedChip(speed: speed, onTap: onSpeed!, staff: staff) else const SizedBox(width: Space.xs),
+            ],
+          ),
+        ),
+      );
+    }
+
     return Align(
       alignment: sender == MessageSender.client
           ? AlignmentDirectional.centerStart
@@ -323,9 +366,7 @@ class VoiceNoteBubble extends StatelessWidget {
                         Row(
                           children: [
                             Text(
-                              total == null && !active
-                                  ? '–:––'
-                                  : formatVoiceDuration(shown),
+                              length,
                               style: numbers,
                             ),
                             if (active && onSpeed != null) ...[
@@ -444,7 +485,7 @@ class _SpeedChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: staff
               ? c.textOnPrimary.withValues(alpha: pressed ? 0.32 : 0.2)
-              : (pressed ? c.borderStrong : c.bgSubtle),
+              : (pressed ? c.borderStrong : context.onDesk ? c.bgSurface : c.bgSubtle),
           borderRadius: Radii.circular(Radii.full),
         ),
         child: Directionality(
@@ -473,6 +514,9 @@ class VoiceRecordController extends ChangeNotifier {
     required this.onClip,
     required this.onMessage,
   });
+
+  /// Said when the microphone may not be used.
+  static const noMicrophone = 'אין גישה למיקרופון. אפשר לאשר אותה בהגדרות הטלפון.';
 
   final VoiceCapture capture;
   final ValueChanged<VoiceClip> onClip;
@@ -529,7 +573,7 @@ class VoiceRecordController extends ChangeNotifier {
     final ok = await capture.start().catchError((Object _) => false);
     if (!ok) {
       _reset();
-      onMessage('אין גישה למיקרופון. אפשר לאשר אותה בהגדרות הטלפון.');
+      onMessage(noMicrophone);
       return false;
     }
     if (!recording) {
@@ -653,6 +697,8 @@ class VoiceRecordingStrip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final locked = controller.phase == VoiceRecordPhase.locked;
+    // On a computer the bin stands outside the strip, in the paperclip's place.
+    final desk = context.onDesk;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final time = Text(
       formatVoiceDuration(controller.elapsed),
@@ -665,12 +711,14 @@ class VoiceRecordingStrip extends StatelessWidget {
       height: 44,
       padding: const EdgeInsetsDirectional.only(start: Space.md, end: Space.sm),
       decoration: BoxDecoration(
-        color: c.bgSubtle,
+        color: desk ? context.inset : c.bgSubtle,
         borderRadius: Radii.circular(Radii.full),
+        border: desk ? Border.all(color: c.borderDefault) : null,
       ),
       child: Row(
         children: [
-          if (locked) ...[
+          if (desk) const SizedBox(width: Space.xs),
+          if (locked && !desk) ...[
             Pressable(
               onTap: () => unawaited(controller.cancel()),
               borderRadius: Radii.full,
@@ -870,6 +918,8 @@ class ComposerActionButton extends StatelessWidget {
     final v = voice;
     final holding = v?.phase == VoiceRecordPhase.holding;
     final lockedSend = v?.phase == VoiceRecordPhase.locked;
+    // On a computer the mic at rest is quiet: the filled button of the view is another one.
+    final quiet = context.onDesk && !holding;
 
     if (showMic && v != null && !lockedSend) {
       final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -903,12 +953,12 @@ class ComposerActionButton extends StatelessWidget {
                     width: holding ? 64 : 44,
                     height: holding ? 64 : 44,
                     decoration: BoxDecoration(
-                      color: c.actionPrimary,
+                      color: quiet ? c.bgAccentSubtle : c.actionPrimary,
                       shape: BoxShape.circle,
                     ),
                     child: AppGlyphIcon(
                       AppIcons.mic,
-                      color: c.textOnPrimary,
+                      color: quiet ? c.textBrand : c.textOnPrimary,
                       size: holding ? 30 : 24,
                     ),
                   ),

@@ -2,7 +2,7 @@ import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../theme/app_theme.dart' show Space;
+import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../parked_questions/data/parked_question_models.dart';
 import '../../parked_questions/state/parked_questions_state.dart';
@@ -17,11 +17,14 @@ import '../voice/voice_recorder.dart';
 /// [question], a box above the field sends the text as its answer instead (the question closes, and the customer's
 /// conversation stays with whoever holds it).
 class ThreadComposer extends ConsumerStatefulWidget {
-  const ThreadComposer({super.key, required this.chatId, required this.hint, this.question});
+  const ThreadComposer({super.key, required this.chatId, required this.hint, this.question, this.onReady});
 
   final String chatId;
   final String hint;
   final ParkedQuestion? question;
+
+  /// Told when there is something to send, and when there is nothing again.
+  final ValueChanged<bool>? onReady;
 
   @override
   ConsumerState<ThreadComposer> createState() => _ThreadComposerState();
@@ -34,10 +37,13 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
 
   /// The next text goes as the answer to [ThreadComposer.question].
   bool _asAnswer = false;
+  bool _typed = false;
 
   /// Where the last touch on the composer landed: the paperclip when it opens the picker, so the browser's menu opens
   /// from there.
   Offset? _touch;
+
+  void _tellReady() => widget.onReady?.call(_typed || _files.isNotEmpty);
 
   void _toast(String message) => AppToast.show(context, message, tone: FeedbackTone.danger);
 
@@ -60,6 +66,7 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
     setState(() {
       _files.addAll(fits.take(_maxFiles - _files.length));
     });
+    _tellReady();
   }
 
   Future<void> _answer(ParkedQuestion q, String text) async {
@@ -88,6 +95,7 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
     }
     final files = List.of(_files);
     setState(_files.clear);
+    _tellReady();
     // One after another, so they reach the customer in the order they were picked.
     () async {
       for (var i = 0; i < files.length; i++) {
@@ -102,7 +110,7 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
     children: [
       if (widget.question != null && _files.isEmpty)
         Padding(
-          padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+          padding: context.onDesk ? const EdgeInsets.fromLTRB(Space.xs, 0, Space.xs, 10) : const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: AppCheckbox(
@@ -122,7 +130,10 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
                 mime: f.mime,
                 size: f.bytes.length,
                 bytes: f.isPicture ? f.bytes : null,
-                onRemove: () => setState(() => _files.remove(f)),
+                onRemove: () {
+                  setState(() => _files.remove(f));
+                  _tellReady();
+                },
               ),
           ],
         ),
@@ -130,6 +141,10 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
         onPointerDown: (e) => _touch = e.position,
         child: ComposerBar(
           onSend: _send,
+          onTyped: (typed) {
+            _typed = typed;
+            _tellReady();
+          },
           hint: widget.hint,
           onAttach: _attach,
           hasAttachments: _files.isNotEmpty,

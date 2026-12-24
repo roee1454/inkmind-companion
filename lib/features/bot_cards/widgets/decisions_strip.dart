@@ -23,10 +23,11 @@ class DecisionsStrip extends ConsumerWidget {
     final oldest = all.map((d) => d.since).reduce((a, b) => a.isBefore(b) ? a : b);
     final kinds = <DecisionType>{for (final d in all) d.type}.take(3);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.xs),
+      padding: context.onCard ? const EdgeInsets.fromLTRB(Space.md, Space.xs, Space.md, Space.sm) : const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.xs),
       child: AttentionStrip(
         title: all.length == 1 ? 'החלטה אחת מחכה לך' : '${all.length} החלטות מחכות לך',
         subtitle: all.length == 1 ? 'מחכה ${_ago(oldest, now)}' : 'הוותיקה מחכה ${_ago(oldest, now)}',
+        icon: AppIcons.decisions,
         marks: [for (final k in kinds) (decisionIcon(k), decisionTone(k))],
         onTap: () => context.push(Paths.decisions),
       ),

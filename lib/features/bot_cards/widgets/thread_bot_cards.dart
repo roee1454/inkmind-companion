@@ -11,6 +11,17 @@ import '../modals/decision_sheet.dart';
 import '../state/bot_cards_state.dart';
 import 'decision_mark.dart';
 
+/// The action a card offers beside a conversation, and what it does; null when the card allows none. A health form is read
+/// before it is approved, so its button opens the answers instead of approving.
+(String, VoidCallback)? threadCardAction(BuildContext context, WidgetRef ref, BotCard card, {required void Function(String, FeedbackTone) notify}) {
+  if (card.kind == BotCardKind.healthForm) {
+    return ('לקרוא את ההצהרה', () => openDecision(context, ref, Decision.card(card), notify: notify, inConversation: true));
+  }
+  final action = primaryActionOf(card.kind);
+  if (!card.actions.contains(action)) return null;
+  return (botCardActionLabel(action, card.kind), () => actOnCard(context, ref, card, action, notify));
+}
+
 /// The decision cards of one conversation, as one strip above the composer: what is asked, the fact that matters and
 /// the primary action. The arrow (or a tap on the strip) opens the whole card. With more than one, a swipe or the dots
 /// move between them. They are the same cards as on the decisions page, so deciding here takes them off there too.
@@ -43,6 +54,7 @@ class _ThreadBotCardsState extends ConsumerState<ThreadBotCards> {
     final card = cards[i];
     final d = Decision.card(card);
     void notify(String m, FeedbackTone tone) => AppToast.show(context, m, tone: tone);
+    final action = threadCardAction(context, ref, card, notify: notify);
     void go(int to) => setState(() => _index = (to + cards.length) % cards.length);
 
     return DecoratedBox(
@@ -83,15 +95,8 @@ class _ThreadBotCardsState extends ConsumerState<ThreadBotCards> {
                   tone: decisionTone(d.type),
                   title: d.question,
                   subtitle: d.facts,
-                  // A health form is read before it is approved, so its button opens the answers instead of approving.
-                  actionLabel: card.kind == BotCardKind.healthForm
-                      ? 'לקרוא את ההצהרה'
-                      : card.actions.contains(primaryActionOf(card.kind))
-                      ? botCardActionLabel(primaryActionOf(card.kind), card.kind)
-                      : null,
-                  onAction: card.kind == BotCardKind.healthForm
-                      ? () => openDecision(context, ref, d, notify: notify, inConversation: true)
-                      : () => actOnCard(context, ref, card, primaryActionOf(card.kind), notify),
+                  actionLabel: action?.$1,
+                  onAction: action?.$2,
                   onOpen: () => openDecision(context, ref, d, notify: notify, inConversation: true),
                 ),
               ),

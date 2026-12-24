@@ -32,6 +32,13 @@ String questionSubtitle(ParkedQuestion q, DateTime now) => [
   if (q.askCount > 1) 'שאל/ה ${q.askCount} פעמים' else 'הבוט ממשיך בהזמנה',
 ].join(' · ');
 
+/// The same line where the question itself is the title. [botGoesOn]: the bot is still on duty in the conversation.
+String questionMeta(ParkedQuestion q, DateTime now, {required bool botGoesOn}) => [
+  'שאלה מחכה לתשובה',
+  botCardSince(q.createdAt, now),
+  if (q.askCount > 1) 'שאל/ה ${q.askCount} פעמים' else if (botGoesOn) 'הבוט ממשיך בהזמנה',
+].join(' · ');
+
 /// The FAQ answers worth offering for a question: those that share a word with it (the topic's or the question's), the
 /// rest after them. Words shorter than three letters (and the Hebrew prefixes ה, ו, ב, ל, מ, ש) do not count.
 List<T> rankFaq<T>(List<T> faq, ParkedQuestion q, {required String Function(T) text}) {

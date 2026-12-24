@@ -458,11 +458,12 @@ class ListRowSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      height: 72,
+    final card = context.onCard;
+    return SizedBox(
+      height: card ? 60 : 72,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: Space.lg),
-        child: Row(
+        padding: EdgeInsets.symmetric(horizontal: card ? DeskSizes.edge : Space.lg),
+        child: const Row(
           children: [
             AppSkeleton.circle(),
             SizedBox(width: Space.md),

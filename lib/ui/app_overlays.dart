@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_bubble.dart' show wordsDirection;
 import 'app_button.dart';
+import 'app_controls.dart';
 import 'app_desk.dart';
 import 'app_icons.dart';
 import 'motion/elastic_sheet.dart';
@@ -157,7 +159,8 @@ BoxConstraints sheetConstraints(BuildContext context) =>
     BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor);
 
 /// A bottom sheet on a phone (dragged, flung and sprung by [showElasticSheet]); on a computer the same content opens as a dialog in the middle of the window, which fades
-/// in, because a panel rising from the bottom edge of a wide window is a phone's movement, not the web's.
+/// in, because a panel rising from the bottom edge of a wide window is a phone's movement, not the web's. [dialogWidth] is
+/// the most the dialog takes there.
 Future<T?> showAdaptiveSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -166,6 +169,7 @@ Future<T?> showAdaptiveSheet<T>({
   bool useSafeArea = false,
   BoxConstraints? constraints,
   Color? backgroundColor,
+  double dialogWidth = 560,
 }) {
   if (!AppMotion.isWide(context)) {
     return showElasticSheet<T>(
@@ -185,7 +189,7 @@ Future<T?> showAdaptiveSheet<T>({
     useRootNavigator: useRootNavigator,
     barrierColor: c.bgOverlay,
     color: backgroundColor,
-    constraints: BoxConstraints(maxWidth: 560, maxHeight: maxHeight),
+    constraints: BoxConstraints(maxWidth: dialogWidth, maxHeight: maxHeight),
     // The sheets' content leaves room for a drag handle at the top; a dialog has none.
     builder: (dialogContext) => Padding(padding: EdgeInsets.only(top: dialogContext.onDesk ? 0 : Space.md), child: builder(dialogContext)),
   );
@@ -266,9 +270,11 @@ Future<T?> showAppSheet<T>(
   String? subtitle,
   required Widget body,
   Widget? footer,
+  double dialogWidth = 560,
 }) {
   return showAdaptiveSheet<T>(
     context: context,
+    dialogWidth: dialogWidth,
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
@@ -363,14 +369,78 @@ class AppDialogContent extends StatelessWidget {
 }
 
 class AppOption<T> {
-  const AppOption(this.value, this.label, {this.icon});
+  const AppOption(this.value, this.label, {this.icon, this.detail});
 
   final T value;
   final String label;
+
+  /// What choosing it means: after the label on a phone, under it in the computer's dialog.
+  final String? detail;
   final AppGlyph? icon;
 }
 
-/// Sheet with a single choice; the chosen option shows a check.
+/// The width of a computer's dialog that asks one thing or lists a few.
+const double kSmallDialogWidth = 400;
+
+/// One option of a single choice in a computer's dialog: a radio, the name and a line under it. The chosen one is tinted.
+class AppPickRow extends StatelessWidget {
+  const AppPickRow({super.key, required this.title, this.detail, this.leading, required this.selected, this.divider = true, required this.onTap});
+
+  final String title;
+  final String? detail;
+
+  /// Between the radio and the words: an avatar, a glyph.
+  final Widget? leading;
+  final bool selected;
+
+  /// The hairline under it, for every row but the last.
+  final bool divider;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          inMutuallyExclusiveGroup: true,
+          checked: selected,
+          child: Pressable(
+            onTap: onTap,
+            borderRadius: Radii.inner,
+            motion: PressMotion.none,
+            semanticLabel: title,
+            builder: (_, pressed) => Container(
+              constraints: const BoxConstraints(minHeight: 52),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(color: selected ? c.bgAccentSubtle : pressed ? c.bgSubtle : Colors.transparent, borderRadius: Radii.circular(Radii.inner)),
+              child: Row(
+                spacing: Space.md,
+                children: [
+                  AppRadio(selected: selected),
+                  ?leading,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
+                        if ((detail ?? '').isNotEmpty) Text(detail!, textDirection: wordsDirection(detail!), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (divider) Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: selected ? Colors.transparent : c.borderHair),
+      ],
+    );
+  }
+}
+
+/// Sheet with a single choice; the chosen option shows a check. On a computer it is a small dialog of radio rows.
 Future<T?> showAppOptionsSheet<T>(
   BuildContext context, {
   String? title,
@@ -381,11 +451,22 @@ Future<T?> showAppOptionsSheet<T>(
   return showAppSheet<T>(
     context,
     title: title,
+    dialogWidth: kSmallDialogWidth,
     body: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        for (final o in options)
-          Pressable(
+        for (final (i, o) in options.indexed)
+          if (AppMotion.isWide(context))
+            AppPickRow(
+              title: o.label,
+              detail: o.detail,
+              leading: o.icon == null ? null : AppGlyphIcon(o.icon!, color: c.iconSecondary),
+              selected: o.value == selected,
+              divider: i < options.length - 1,
+              onTap: () => Navigator.of(context, rootNavigator: true).pop(o.value),
+            )
+          else
+            Pressable(
             onTap: () => Navigator.of(context, rootNavigator: true).pop(o.value),
             borderRadius: Radii.md,
             semanticLabel: o.label,
@@ -404,7 +485,7 @@ Future<T?> showAppOptionsSheet<T>(
                   ],
                   Expanded(
                     child: Text(
-                      o.label,
+                      [o.label, ?o.detail].join(' · '),
                       style: AppText.bodyMedium.copyWith(
                         color: c.textPrimary,
                         fontWeight: o.value == selected ? FontWeight.w600 : null,
