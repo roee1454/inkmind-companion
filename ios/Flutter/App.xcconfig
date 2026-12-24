@@ -1,0 +1,9 @@
+// What every build of the app shares. Debug.xcconfig and Release.xcconfig (also used by Profile) include it.
+// The settings here must not be set on the Runner target in the project file: a value there wins over this one.
+PRODUCT_BUNDLE_IDENTIFIER = com.inkmind.companion.companion
+// The host of the invitation links (the server's APP_URL), which is also where passkeys belong (its WEBAUTHN_RP_ID).
+APP_LINK_HOST = app-dev.roee.fyi
+
+// The builder's own signing team, bundle id and entitlements; see Local.xcconfig.example. Without the file: no team and no
+// entitlements, so the app builds unsigned and with a free Apple account.
+#include? "Local.xcconfig"
