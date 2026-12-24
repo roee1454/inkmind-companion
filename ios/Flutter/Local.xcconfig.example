@@ -1,0 +1,16 @@
+// Your own signing settings. Copy this file to Local.xcconfig, which git ignores (this repository is public):
+//   cp ios/Flutter/Local.xcconfig.example ios/Flutter/Local.xcconfig
+// Set the team here and not in Xcode's "Signing & Capabilities": Xcode writes it into the shared project file.
+
+// The 10 characters of the team id (developer.apple.com/account, Membership details).
+DEVELOPMENT_TEAM =
+
+// Paid Apple Developer Program only: Face ID sign-in, invitation links that open the app, and push. With a free account
+// leave it off; Apple does not sign an app that asks for these.
+// CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements
+
+// Only when Apple says the bundle id is not available to your account. The server's IOS_BUNDLE_ID must be the same.
+// PRODUCT_BUNDLE_IDENTIFIER = com.example.companion
+
+// Only when the server's APP_URL is another host. No https:// here.
+// APP_LINK_HOST = app.example.com

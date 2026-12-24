@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Companion</string>
+	<string>INKMIND</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,6 +24,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- The app encrypts nothing of its own, only standard TLS (https, wss) and the system's Keychain. Without the key App
+	     Store Connect asks about it at every upload. Selling in the French App Store would need a French declaration. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<!-- iOS has no internet permission; App Transport Security requires https. This lets debug builds reach a
 	     server on the local network (localhost, *.local, IP addresses) over http. Every other host stays https only. -->
 	<key>NSAppTransportSecurity</key>
