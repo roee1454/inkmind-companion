@@ -231,7 +231,7 @@ class CalendarScreen extends ConsumerWidget {
         .length;
     return [
       if (data.googleConnected == false) ...[
-        const SizedBox(height: Space.md),
+        SizedBox(height: context.onPhone ? Space.sm : Space.md),
         IntegrationCard(
           icon: AppIcons.calendar,
           title: 'יומן גוגל',
@@ -239,6 +239,7 @@ class CalendarScreen extends ConsumerWidget {
           status: IntegrationStatus.notConnected,
           onAction: () => context.push(Paths.team),
         ),
+        if (context.onPhone) const SizedBox(height: Space.md),
       ],
       if (failed > 0) ...[
         const SizedBox(height: Space.md),

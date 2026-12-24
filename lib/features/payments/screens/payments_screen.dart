@@ -88,7 +88,8 @@ class _ListPane extends ConsumerWidget {
             );
       body = Column(
         children: [
-          PaymentsSummary(overview: overview, tab: tab),
+          // Nothing open: the page says so, and a sum of zero over it says it again.
+          if (!context.onPhone || (tab == 0 ? overview.debts : overview.deposits).isNotEmpty) PaymentsSummary(overview: overview, tab: tab),
           Expanded(
             child: AppRefresh(
               onRefresh: controller.refresh,

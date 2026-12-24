@@ -160,9 +160,10 @@ class CalApptTile extends ConsumerWidget {
         initials: a.initials,
         colorKey: a.customerId,
         blackened: blacklisted,
+        flags: context.onPhone ? flags : const [],
         onTap: onTap,
       ),
-      if (flags.isNotEmpty) Padding(padding: const EdgeInsets.only(top: Space.sm, left: Space.xs, right: Space.xs), child: Wrap(spacing: Space.sm, runSpacing: Space.xs, children: flags)),
+      if (flags.isNotEmpty && !context.onPhone) Padding(padding: const EdgeInsets.only(top: Space.sm, left: Space.xs, right: Space.xs), child: Wrap(spacing: Space.sm, runSpacing: Space.xs, children: flags)),
     ]);
   }
 }

@@ -248,12 +248,14 @@ class NotificationsScreen extends ConsumerWidget {
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 760),
-                child: Column(
-                  children: [
-                    // In the list states that scroll, the banner is the list's first row; otherwise it sits here.
-                    if (!listed) const NotificationPermissionBanner(),
-                    Expanded(child: UnderTopBar(child: content)),
-                  ],
+                child: UnderTopBar(
+                  child: Column(
+                    children: [
+                      // In the list states that scroll, the banner is the list's first row; otherwise it sits here.
+                      if (!listed) const NotificationPermissionBanner(),
+                      Expanded(child: content),
+                    ],
+                  ),
                 ),
               ),
             ),

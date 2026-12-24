@@ -42,7 +42,11 @@ class AppointmentCard extends StatelessWidget {
     this.onTap,
     this.statusLabel,
     this.blackened = false,
+    this.flags = const [],
   });
+
+  /// Marks about the appointment itself, a last row of the card: held by the bot, outside the hours.
+  final List<Widget> flags;
 
   /// Replaces the badge text (the calendar uses the server's labels).
   final String? statusLabel;
@@ -119,6 +123,7 @@ class AppointmentCard extends StatelessWidget {
                 if (deposit != null) AmountDisplay(deposit!, size: AmountSize.small),
               ],
             ),
+            if (flags.isNotEmpty) Wrap(spacing: Space.sm, runSpacing: Space.xs, children: flags),
           ],
         ),
       ),

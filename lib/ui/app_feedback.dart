@@ -486,7 +486,7 @@ class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStat
     final c = context.colors;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     // Navy at this strength reads as grey on a phone's white page, so the shapes there are pale azure.
-    final (Color ink, double tint) = context.onPhone ? (c.bgAccentSubtle, 0.8) : (c.textBrand, AppSkeleton.tint);
+    final (Color ink, double tint) = context.onPhone ? (c.bgAccentSubtle, widget.height > 60 && !widget.circle ? 0.45 : 0.8) : (c.textBrand, AppSkeleton.tint);
     if (!DisplayScope.of(context).components.hasInk) {
       return AnimatedBuilder(
         animation: _anim,

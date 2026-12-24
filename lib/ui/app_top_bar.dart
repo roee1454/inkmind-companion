@@ -447,7 +447,7 @@ class _Tab extends StatelessWidget {
                 style: AppText.labelMedium.copyWith(color: color),
               ),
             ),
-            if (data.count != null) ...[const SizedBox(width: 4), CountBadge(data.count!)],
+            if (data.count != null && !(context.onPhone && data.count == 0)) ...[const SizedBox(width: 4), CountBadge(data.count!)],
             if (data.tone != null) ...[const SizedBox(width: 6), TabToneDot(data.tone!)],
           ],
         ),

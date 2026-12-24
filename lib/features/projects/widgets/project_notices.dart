@@ -21,17 +21,16 @@ List<Widget> projectNotices(BuildContext context, ProjectDetail d, {required Val
   final attach = d.attachable.length;
   return [
     if (!d.canManage) const AppBanner(message: 'הפרויקט של מקעקע אחר, לצפייה בלבד.', tone: FeedbackTone.neutral),
-    if (next != null)
+    // On a phone the first booking is the filled button at the bottom of the page.
+    if (next != null && !(context.onPhone && next.kind == NextStepKind.first))
       NextStepCard(
         warning: next.kind == NextStepKind.between,
         title: next.kind == NextStepKind.first
             ? 'הצעד הבא: ${next.number == 1 ? 'לקבוע את הסשן הראשון' : 'לקבוע את סשן ${next.number}'}'
             : 'אין סשן הבא${next.weeks == null || next.weeks! < 1 ? '' : ' · ${weeksPassedText(next.weeks!)}'}',
-        // On a phone the title is the step, and under it only what is known: the price, the sessions done.
+        // On a phone the title is the step, and under it only what is known: the sessions done.
         description: context.onPhone
-            ? (next.kind == NextStepKind.first
-                  ? (quote == null ? null : 'הצעת המחיר $quote${estimate == null ? '' : ' · $estimate סשנים'}')
-                  : '$done${estimate == null ? ' סשנים הושלמו' : ' מתוך ~$estimate סשנים הושלמו'}')
+            ? '$done${estimate == null ? ' סשנים הושלמו' : ' מתוך ~$estimate סשנים הושלמו'}'
             : next.kind == NextStepKind.first
             ? (quote == null
                   ? 'הייעוץ הסתיים. אפשר לקבוע עכשיו את הסשן.'
@@ -48,8 +47,9 @@ List<Widget> projectNotices(BuildContext context, ProjectDetail d, {required Val
     if (d.stage == 'quoted')
       ActionPanel(
         title: 'ממתינים לתשובת הלקוח',
+        // The price itself is in the summary under it.
         description: context.onPhone
-            ? (quote == null ? null : 'הצעת המחיר $quote')
+            ? null
             : 'הצעת המחיר${quote == null ? '' : ' $quote'} נשלחה. אם הלקוח לא יענה, הפרויקט יסומן כאבוד אוטומטית.',
       ),
     if (d.canManage && !d.closed && attach > 0)

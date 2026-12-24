@@ -47,7 +47,7 @@ class _Links extends ConsumerWidget {
           FlushRows(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final link in value.links) _LinkRow(link: link, showDivider: !desk || link != value.links.last)]),
           ),
-          Padding(
+          if (!context.onPhone) Padding(
             padding: desk ? const EdgeInsets.only(top: Space.md) : const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.lg),
             child: Text(
               'כל קישור פותח שיחה עם הודעה מוכנה, למשל "${value.links.isEmpty ? 'היי, הגעתי מהאינסטגרם' : value.links.first.text}". המקור נרשם כשהלקוח שולח אותה כמו שהיא.',

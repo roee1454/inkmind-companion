@@ -87,7 +87,12 @@ class PaymentsSkeleton extends StatelessWidget {
     return ListView(
       physics: const NeverScrollableScrollPhysics(),
       children: [
-        const Padding(
+        if (context.onPhone)
+          const Padding(
+            padding: EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.lg),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.md, children: [AppSkeleton(width: 64, height: 12), AppSkeleton(width: 120, height: 24)]),
+          )
+        else const Padding(
           padding: EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
           child: Row(
             children: [

@@ -34,7 +34,7 @@ class SetupScreen extends ConsumerWidget {
                   ref.read(googleSignInFormProvider.notifier).signIn();
                 },
         ),
-        Text(
+        if (!context.onPhone) Text(
           'העמוד הזה נסגר אחרי שנוצר החשבון הראשון.',
           textAlign: TextAlign.center,
           style: context.under.copyWith(color: context.colors.textSecondary),

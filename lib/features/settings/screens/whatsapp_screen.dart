@@ -107,8 +107,8 @@ class _WhatsAppViewState extends State<WhatsAppView> {
                 showAction: false,
               ),
               if (!configured)
-                const AppBanner(
-                  message: whatsappHowTo,
+                AppBanner(
+                  message: context.onPhone ? whatsappHowToShort : whatsappHowTo,
                   tone: FeedbackTone.info,
                 ),
             ],
@@ -247,8 +247,8 @@ class _ErrorRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Space.lg,
+      padding: EdgeInsets.symmetric(
+        horizontal: context.onPhone && !phoneGroupsRaised ? 0 : Space.lg,
         vertical: Space.md,
       ),
       child: Column(

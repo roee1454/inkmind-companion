@@ -196,7 +196,7 @@ class _NoInquiries extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: Space.md,
           children: [
-            Text(
+            if (!context.onPhone) Text(
               noInquiriesText(longest: longest),
               style: AppText.bodyMedium.copyWith(color: c.textSecondary),
             ),
@@ -224,11 +224,13 @@ class _Failed extends ConsumerWidget {
   final Object error;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AppEmptyState(
-    icon: AppIcons.trendUp,
-    title: loadFailedTitle,
-    description: loadFailedText(error),
-    actionLabel: 'ניסיון חוזר',
-    onAction: ref.read(analyticsProvider.notifier).retry,
+  Widget build(BuildContext context, WidgetRef ref) => Center(
+    child: AppEmptyState(
+      icon: AppIcons.trendUp,
+      title: loadFailedTitle,
+      description: loadFailedText(error),
+      actionLabel: 'ניסיון חוזר',
+      onAction: ref.read(analyticsProvider.notifier).retry,
+    ),
   );
 }

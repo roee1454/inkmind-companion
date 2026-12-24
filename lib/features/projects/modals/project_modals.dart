@@ -185,8 +185,10 @@ class _EditProjectSheetState extends ConsumerState<EditProjectSheet> {
               Expanded(child: AppTextField(label: desk ? 'מחיר מקסימלי (₪)' : null, hint: desk ? null : 'מקסימום', controller: _max, keyboardType: TextInputType.number, ltr: true, errorText: _rangeError, enabled: !_saving)),
             ],
           ),
-          const SizedBox(height: Space.sm),
-          Text('עריכת המחיר לא שולחת הצעה ללקוח ולא משנה את שלב הפרויקט.', style: context.meta.copyWith(color: c.textSecondary)),
+          if (context.explain('עריכת המחיר לא שולחת הצעה ללקוח ולא משנה את שלב הפרויקט.') case final note?) ...[
+            const SizedBox(height: Space.sm),
+            Text(note, style: context.meta.copyWith(color: c.textSecondary)),
+          ],
           const SizedBox(height: Space.lg),
           AppTextField(
             label: 'מספר סשנים משוער',

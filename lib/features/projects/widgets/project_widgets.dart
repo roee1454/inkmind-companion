@@ -421,6 +421,23 @@ class ActionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    // One line on a phone: what it is, and what to do about it beside it.
+    if (context.onPhone && description == null) {
+      return Container(
+        padding: EdgeInsetsDirectional.fromSTEB(Space.lg, Space.sm, actionLabel == null ? Space.lg : Space.sm, Space.sm),
+        constraints: const BoxConstraints(minHeight: 52),
+        decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.lg)),
+        child: Row(
+          children: [
+            Expanded(child: Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary))),
+            if (actionLabel != null) ...[
+              const SizedBox(width: Space.sm),
+              AppButton(label: actionLabel!, size: AppButtonSize.small, onPressed: onAction),
+            ],
+          ],
+        ),
+      );
+    }
     return Container(
       padding: const EdgeInsets.all(Space.lg),
       decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.lg)),

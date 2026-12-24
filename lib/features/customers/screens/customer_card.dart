@@ -89,7 +89,7 @@ class _CardBody extends ConsumerWidget {
 
     Widget empty(String text) => Padding(
       padding: const EdgeInsets.symmetric(vertical: Space.md),
-      child: Text(text, style: context.under.copyWith(color: c.textTertiary)),
+      child: Text(text, style: context.under.copyWith(color: context.onPhone ? c.textSecondary : c.textTertiary)),
     );
 
     final Widget projects = overview.when(
@@ -119,22 +119,26 @@ class _CardBody extends ConsumerWidget {
           child: AdaptiveColumns(
             narrowMaxWidth: 640,
             primary: [
+              if (context.onPhone) const SizedBox(height: Space.lg),
               CustomerProfileHeader(customer: customer),
               const SizedBox(height: Space.lg),
               if (customer.blacklisted) ...[BlacklistBlock(customer: customer), const SizedBox(height: Space.lg)],
               Row(
                 children: [
                   Expanded(child: AppButton(label: chatLabel, icon: AppIcons.chat, expand: true, onPressed: () => openCustomerChat(context, customer))),
-                  const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: AppButton(
-                      label: 'עריכה',
-                      icon: AppIcons.edit,
-                      style: AppButtonStyle.secondary,
-                      expand: true,
-                      onPressed: () => showCustomerFormSheet(context, customer: customer),
+                  // The pencil in the header does the same on a phone.
+                  if (!context.onPhone) ...[
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: AppButton(
+                        label: 'עריכה',
+                        icon: AppIcons.edit,
+                        style: AppButtonStyle.secondary,
+                        expand: true,
+                        onPressed: () => showCustomerFormSheet(context, customer: customer),
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               if (ref.watch(deviceApisProvider).canShare) ...[
@@ -156,8 +160,8 @@ class _CardBody extends ConsumerWidget {
                 child: Column(
                   children: [
                     DetailRow('טלפון', phoneDisplay(customer.phone), ltr: true),
-                    DetailRow('אימייל', email == null || email.isEmpty ? 'לא הוזן' : email, ltr: email != null && email.isNotEmpty, muted: email == null || email.isEmpty),
-                    DetailRow('מקור', source ?? 'לא ידוע', muted: source == null),
+                    if (!context.onPhone || (email != null && email.isNotEmpty)) DetailRow('אימייל', email == null || email.isEmpty ? 'לא הוזן' : email, ltr: email != null && email.isNotEmpty, muted: email == null || email.isEmpty),
+                    if (!context.onPhone || source != null) DetailRow('מקור', source ?? 'לא ידוע', muted: source == null),
                     DetailRow('נוצר ב', dateText(customer.createdAt)),
                   ],
                 ),

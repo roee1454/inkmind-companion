@@ -318,7 +318,7 @@ class ReadOnlyNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => context.onCard
       ? Text(_text, style: context.under.copyWith(color: context.colors.textSecondary))
-      : const AppBanner(message: _text, tone: FeedbackTone.neutral);
+      : AppBanner(message: context.onPhone ? 'לצפייה בלבד. רק בעלים ומנהלים משנים.' : _text, tone: FeedbackTone.neutral);
 }
 
 /// The surface everything on a settings page sits on: a rounded, outlined panel. On a computer the page is a card already,

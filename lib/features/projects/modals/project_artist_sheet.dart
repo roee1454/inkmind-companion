@@ -106,7 +106,7 @@ class _ProjectArtistSheetState extends ConsumerState<ProjectArtistSheet> {
           if (_banner != null) ...[AppBanner(message: _banner!, tone: FeedbackTone.danger), const SizedBox(height: Space.lg)],
           if (!desk) ...[Text(d.title, style: AppText.labelMedium.copyWith(color: c.textPrimary)), const SizedBox(height: Space.xs)],
           Text(
-            '${d.primaryStaffId == null ? 'הפרויקט עוד לא משויך למקעקע' : 'כרגע אצל ${current?.name ?? 'מקעקע שכבר לא פעיל'}'}. התורים הבאים של הפרויקט ייקבעו אצל מי שיקבל אותו.',
+            '${d.primaryStaffId == null ? 'הפרויקט עוד לא משויך למקעקע' : 'כרגע אצל ${current?.name ?? 'מקעקע שכבר לא פעיל'}'}${context.onPhone ? '' : '. התורים הבאים של הפרויקט ייקבעו אצל מי שיקבל אותו.'}',
             style: context.under.copyWith(color: c.textSecondary),
           ),
           const SizedBox(height: Space.lg),

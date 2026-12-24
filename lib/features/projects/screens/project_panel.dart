@@ -226,6 +226,7 @@ class _PanelBody extends ConsumerWidget {
       // On a big screen the stages and the appointments stand beside the summary and the money.
       child: AdaptiveColumns(
         primary: [
+          if (context.onPhone) const SizedBox(height: Space.sm),
           for (final n in projectNotices(context, d, onAction: onAction)) ...[n, gap],
           _CustomerTile(detail: d),
           section,
@@ -411,7 +412,7 @@ class _FinanceBlock extends ConsumerWidget {
                   KeyValueRow(label: 'יתרה לתשלום', valueWidget: StatusBadge(label: '₪${formatAmount(f.due)}', tone: StatusTone.danger, dot: false))
                 else if (f.credit > 0)
                   KeyValueRow(label: 'זכות', valueWidget: StatusBadge(label: '₪${formatAmount(f.credit)}', tone: StatusTone.success, dot: false))
-                else
+                else if (!context.onPhone || f.billed > 0)
                   const KeyValueRow(label: 'יתרה', valueWidget: StatusBadge(label: 'מאוזן', dot: false)),
               ],
             ),

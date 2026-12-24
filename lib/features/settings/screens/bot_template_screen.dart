@@ -293,7 +293,8 @@ class _BotTemplateScreenState extends ConsumerState<BotTemplateScreen> {
           : lock != null
           ? [lock]
           : [
-              BotNote(_writeNote(lang)),
+              // The sheet that opens says when the new wording takes over.
+              if (!context.onPhone) BotNote(_writeNote(lang)),
               AppButton(label: _writeLabel(lang), icon: AppIcons.edit, onPressed: _busy ? null : () => _write(t, fill, lang.draft)),
             ],
     );

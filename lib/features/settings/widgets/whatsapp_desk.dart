@@ -20,6 +20,9 @@ const whatsappBenefits = [
 const whatsappHowTo =
     'החיבור לוואטסאפ מוגדר בשרת ולא מתוך האפליקציה. כדי לחבר קו, צריך להגדיר בשרת את מזהה המספר ואת טוקן הגישה של חשבון Meta העסקי.';
 
+/// The same on a phone, in one sentence.
+const whatsappHowToShort = 'מחברים בשרת, עם מזהה המספר וטוקן הגישה של Meta.';
+
 /// The WhatsApp page on a computer: the line, its check and the answer of the check stand together at the top; the ids and
 /// the tokens are folded away at the end and open by themselves only when one is missing.
 class WhatsAppDesk extends ConsumerStatefulWidget {

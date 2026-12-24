@@ -101,7 +101,21 @@ class CustomerRow extends StatelessWidget {
             Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
+              // On a phone a mark says that the declaration is signed, and nothing says that it is not: most are not yet.
+              children: context.onPhone
+                  ? [
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (customer.healthSigned) ...[
+                            AppGlyphIcon(AppIcons.healthSigned, size: 18, color: c.textSuccess, semanticLabel: healthText),
+                            const SizedBox(width: Space.sm),
+                          ],
+                          status,
+                        ],
+                      ),
+                    ]
+                  : [
                 status,
                 const SizedBox(height: 6),
                 Row(
@@ -182,7 +196,8 @@ class CustomerProfileHeader extends StatelessWidget {
             if (customer.isVip) const StatusBadge(label: 'VIP', tone: StatusTone.warning, dot: false),
           ],
         ),
-        if (customer.hasName) ...[
+        // On a phone the number is the first line of the details under it.
+        if (customer.hasName && !context.onPhone) ...[
           const SizedBox(height: Space.sm),
           Text(phoneDisplay(customer.phone), textDirection: TextDirection.ltr, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
         ],
@@ -536,8 +551,11 @@ class CustomerPaymentRow extends StatelessWidget {
                   ),
                 ],
               ),
-              const SizedBox(height: 4),
-              StatusBadge(label: paymentStatusLabel(payment.status), tone: paymentStatusTone(payment.status), dot: false),
+              // Money that came in needs no badge on a phone: only what did not, or waits, has one.
+              if (!context.onPhone || payment.status != 'verified') ...[
+                const SizedBox(height: 4),
+                StatusBadge(label: paymentStatusLabel(payment.status), tone: paymentStatusTone(payment.status), dot: false),
+              ],
             ],
           ),
         ],

@@ -276,8 +276,8 @@ class BlacklistBlock extends ConsumerWidget {
           ],
           const SizedBox(height: Space.sm),
           // On the red tint grey text goes muddy: the quiet lines are the text colour, thinned.
-          Text(blacklistByLine(mark), style: AppText.caption.copyWith(color: c.textPrimary.withValues(alpha: 0.72))),
-          Text('הלקוח ממשיך לקבל שירות כרגיל. הסימון הוא אזהרה לצוות.', style: AppText.caption.copyWith(color: c.textPrimary.withValues(alpha: 0.72))),
+          Text(blacklistByLine(mark), style: context.meta.copyWith(color: c.textPrimary.withValues(alpha: 0.72))),
+          if (!context.onPhone) Text('הלקוח ממשיך לקבל שירות כרגיל. הסימון הוא אזהרה לצוות.', style: AppText.caption.copyWith(color: c.textPrimary.withValues(alpha: 0.72))),
           const SizedBox(height: Space.xs),
           // Large text puts the two one under the other.
           Wrap(
