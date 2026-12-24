@@ -1,6 +1,8 @@
+import 'apple_push_platform.dart';
+import 'apple_push_support.dart';
 import 'push_platform.dart';
 
-PushPlatform createPushPlatform() => const _NoPushPlatform();
+PushPlatform createPushPlatform() => applePushPossible ? ApplePushPlatform() : const _NoPushPlatform();
 
 class _NoPushPlatform implements PushPlatform {
   const _NoPushPlatform();
@@ -10,6 +12,15 @@ class _NoPushPlatform implements PushPlatform {
 
   @override
   Future<WebPushSubscription?> subscribe(String vapidPublicKey) async => null;
+
+  @override
+  bool get supportsFcm => false;
+
+  @override
+  Future<String?> fcmToken() async => null;
+
+  @override
+  Stream<String> get renewedFcmTokens => const Stream.empty();
 
   @override
   Future<void> unsubscribe() async {}

@@ -51,6 +51,9 @@ String? redirectFor({
   bool biometricOffer = false,
   bool desktop = false,
 }) {
+  // A tapped link arrives whole (`https://<host>/invite?token=...`, `inkmind://app/chats`). From here on only its path
+  // counts: the splash and the login page remember where to return by path, and would drop a whole address.
+  if (location.hasScheme) return Uri(path: location.path.isEmpty ? '/' : location.path, query: location.hasQuery ? location.query : null).toString();
   final path = location.path;
   if (path == Paths.playground) return null;
   final from = location.queryParameters['from'];

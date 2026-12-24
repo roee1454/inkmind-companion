@@ -75,7 +75,9 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          # Android's lint calls List.removeLast(), which Java 17 does not have (it stopped on firebase_core). The app
+          # itself is still compiled for Java 17 (android/app/build.gradle.kts).
+          java-version: 21
       # Caches Gradle dependencies and the wrapper between runs (the APK build was ~9 minutes cold).
       - uses: gradle/actions/setup-gradle@v4
         with:

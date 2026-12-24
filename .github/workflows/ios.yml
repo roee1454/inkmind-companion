@@ -1,0 +1,97 @@
+name: ios
+# An unsigned IPA for sideloading (AltStore, Sideloadly and the like sign it with the installer's own Apple ID).
+# Runs by hand for any branch, and on a pull request that touches the iOS project, so a broken iOS build shows early.
+# A run by hand also puts the IPA on the `ios-latest` release, a fixed address that a phone can download from:
+# https://github.com/roee1454/inkmind-companion/releases/download/ios-latest/companion-dev-unsigned.ipa
+on:
+  workflow_dispatch:
+    inputs:
+      mac:
+        description: The kind of Mac. GitHub drops a job that no Mac takes within 15 minutes; then try the other kind.
+        type: choice
+        options: [macos-26, macos-26-intel]
+  pull_request:
+    paths:
+      - ios/**
+      - packages/inkmind_media/**
+      - pubspec.lock
+      - .github/workflows/ios.yml
+
+concurrency:
+  group: ios-${{ github.ref }}-${{ inputs.mac }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  API_BASE_URL: https://api-dev.roee.fyi
+
+jobs:
+  ipa:
+    runs-on: ${{ inputs.mac || 'macos-26' }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      # From the project folder, not Xcode: permission_handler finds Info.plist through the working directory, and
+      # without it the microphone permission is compiled out.
+      - run: >
+          flutter build ios --release --no-codesign
+          --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
+          --build-number=${{ github.run_number }}
+      # `flutter build ipa` needs a signing team; an IPA is a zip with the app under Payload/.
+      - name: Pack the app as an unsigned IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R build/ios/iphoneos/Runner.app "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry "$GITHUB_WORKSPACE/companion-dev-unsigned.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: companion-dev-unsigned.ipa
+          if-no-files-found: error
+
+      # An unsigned IPA cannot run here, so the same code is started once in a simulator: a crash at launch shows as a
+      # missing process, and the screenshot shows what the person would see. In this job and not beside it, because GitHub
+      # has few Macs and a second job may wait until it is dropped.
+      - run: flutter build ios --simulator --debug --dart-define=API_BASE_URL=${{ env.API_BASE_URL }}
+      - name: Start the app in a simulator
+        run: |
+          phone=$(xcrun simctl list devices available | grep -E '^ +iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$phone"
+          xcrun simctl bootstatus "$phone" -b
+          xcrun simctl install "$phone" build/ios/iphonesimulator/Runner.app
+          pid=$(xcrun simctl launch "$phone" com.inkmind.companion.companion | grep -oE '[0-9]+$')
+          sleep 45
+          xcrun simctl io "$phone" screenshot start.png
+          ps -p "$pid" || { xcrun simctl spawn "$phone" log show --last 2m --predicate 'process == "Runner"' | tail -80; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: simulator-start
+          path: start.png
+
+  publish:
+    needs: ipa
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Move the ios-latest release to this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create ios-latest companion-dev-unsigned.ipa start.png --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease --title "iPhone dev build (${GITHUB_SHA::7})" \
+            --notes "Unsigned IPA of ${GITHUB_REF_NAME} ${GITHUB_SHA}, for a sideloading tool. API ${API_BASE_URL}. start.png: the same code, started in a simulator."

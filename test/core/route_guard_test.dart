@@ -17,6 +17,14 @@ String? _go(SessionState s, String location, {bool? bootstrap, bool? done, bool 
 );
 
 void main() {
+  test('a whole address from the system becomes the path it names, in every state', () {
+    for (final state in [const SessionLoading(), const SignedOut(), _in]) {
+      expect(_go(state, 'https://studio.test/invite?token=a%2Bb'), '/invite?token=a%2Bb');
+      expect(_go(state, 'inkmind://app/customers/u-1'), '/customers/u-1');
+      expect(_go(state, 'inkmind://app'), '/');
+    }
+  });
+
   group('while the app does not know yet', () {
     test('loading goes to the splash and remembers the link it was opened with', () {
       expect(_go(const SessionLoading(), '/invite?token=abc'), '/splash?from=%2Finvite%3Ftoken%3Dabc');

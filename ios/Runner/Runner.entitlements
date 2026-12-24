@@ -2,12 +2,17 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<!-- Universal links for the mailed invite page. Not attached to the Xcode target yet:
-	     Associated Domains needs a paid developer team, and the host is the server's APP_URL. To turn it on,
-	     add the Associated Domains capability in Xcode (it uses this file) and fix the host below. -->
+	<!-- Used only when ios/Flutter/Local.xcconfig turns it on: these capabilities need a paid developer team.
+	     applinks: the mailed invitation opens the app. webcredentials: passkeys (Face ID) for the same host.
+	     The host also has to name the app in /.well-known/apple-app-site-association. -->
 	<key>com.apple.developer.associated-domains</key>
 	<array>
-		<string>applinks:app.inkmind.studio</string>
+		<string>applinks:$(APP_LINK_HOST)</string>
+		<string>webcredentials:$(APP_LINK_HOST)</string>
 	</array>
+	<!-- Push notifications, for a paid developer team. Xcode turns this into "production" when it exports the app for
+	     TestFlight, the App Store or ad hoc installs. -->
+	<key>aps-environment</key>
+	<string>development</string>
 </dict>
 </plist>

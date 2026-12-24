@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Companion</string>
+	<string>INKMIND</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -24,6 +24,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<!-- The app encrypts nothing of its own, only standard TLS (https, wss) and the system's Keychain. Without the key App
+	     Store Connect asks about it at every upload. Selling in the French App Store would need a French declaration. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<!-- iOS has no internet permission; App Transport Security requires https. This lets debug builds reach a
 	     server on the local network (localhost, *.local, IP addresses) over http. Every other host stays https only. -->
 	<key>NSAppTransportSecurity</key>
@@ -32,9 +36,9 @@
 		<true/>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>כדי לצלם תמונה ולשלוח אותה ללקוח בשיחה.</string>
+	<string>כדי לצלם תמונה או סרטון ולשלוח ללקוח בשיחה.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>כדי לבחור תמונות מהגלריה ולשלוח אותן ללקוח בשיחה.</string>
+	<string>כדי לבחור תמונות וסרטונים מהגלריה ולשלוח אותם ללקוח בשיחה.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -48,6 +52,9 @@
 			</array>
 		</dict>
 	</array>
+	<!-- No push token before the member signs in and allows notifications; the app turns this on then. -->
+	<key>FirebaseMessagingAutoInitEnabled</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
@@ -91,6 +98,6 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>כדי להקליט הודעות קוליות ללקוחות בוואטסאפ</string>
+	<string>כדי להקליט הודעות קוליות, ואת הקול בסרטונים שמצלמים, ללקוחות בוואטסאפ</string>
 </dict>
 </plist>

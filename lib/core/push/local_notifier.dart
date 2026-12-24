@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'local_notifier_io.dart' if (dart.library.js_interop) 'local_notifier_stub.dart' as impl;
 
 /// Notifications the app shows itself, with no push service: on Android, the realtime stream tells the running app
-/// what happened and the app puts it in the system tray. (Closed apps need FCM; this does not cover them.)
+/// what happened and the app puts it in the system tray. (The iPhone app needs none: iOS shows its pushes.)
 abstract interface class LocalNotifier {
   /// False on every platform but Android.
   bool get available;
