@@ -261,7 +261,7 @@ class _ClosureTable extends StatelessWidget {
   }
 
   /// The name over a table with the space under it, the table's heading row and its frame.
-  static const double _opening = 20 + Space.sm + AppTable.headerExtent + AppTable.frameExtent;
+  static double _opening(BuildContext context) => 20 + Space.sm + AppTable.headerExtent(context) + AppTable.frameExtent(context);
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +276,7 @@ class _ClosureTable extends StatelessWidget {
     return PagedList.table(
       count: coming + past.length,
       padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.lg),
-      extentOf: (i, first) => AppTable.lineExtent + (first ? _opening : (i == coming ? Space.xl + _opening : 0)),
+      extentOf: (i, first) => AppTable.lineExtent + (first ? _opening(context) : (i == coming ? Space.xl + _opening(context) : 0)),
       pageBuilder: (context, start, end) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

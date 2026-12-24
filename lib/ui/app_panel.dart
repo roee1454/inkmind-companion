@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
-import 'motion/page_arrival.dart';
+import 'app_desk.dart';
 import 'pressable.dart';
 
-/// A titled block of a dashboard on a wide screen: a surface with a header row (the title, an optional count, and a link
-/// at the end) over its content. The content sits flush with the edges, so list rows run edge to edge; pad it yourself
-/// for anything else.
+/// A titled card of a dashboard on a wide screen: a header row (the title, an optional count, and a link at the end) over
+/// its content. The content sits flush with the edges, because list rows bring their own padding; pad anything else by
+/// [DeskSizes.edge].
 class AppPanel extends StatelessWidget {
   const AppPanel({super.key, required this.title, this.count, this.actionLabel, this.onAction, required this.child});
 
@@ -22,20 +22,15 @@ class AppPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return ArrivingPart(
-      child: Container(
-        decoration: BoxDecoration(
-          color: c.bgSurface,
-          borderRadius: Radii.circular(Radii.md),
-          border: Border.all(color: c.borderDefault),
-        ),
-        clipBehavior: Clip.antiAlias,
+    return AppCard.flush(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: Space.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
           children: [
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(Space.lg, Space.md, Space.sm, Space.md),
+              padding: const EdgeInsetsDirectional.fromSTEB(DeskSizes.edge, 18, Space.md, 6),
               child: Row(
                 children: [
                   Expanded(
@@ -46,7 +41,7 @@ class AppPanel extends StatelessWidget {
                             title,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: AppText.titleSmall.copyWith(color: c.textPrimary),
+                            style: AppText.titleSmall.copyWith(color: c.textBrand),
                           ),
                         ),
                         if ((count ?? 0) > 0) ...[const SizedBox(width: Space.sm), CountBadge(count!)],
@@ -65,7 +60,6 @@ class AppPanel extends StatelessWidget {
                 ],
               ),
             ),
-            Container(height: 1, color: c.borderDefault),
             child,
           ],
         ),

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_button.dart';
+import 'app_desk.dart';
 import 'app_icons.dart';
 import 'app_link.dart';
 import 'app_usage.dart' show DataColors, UsageTone;
@@ -325,28 +326,34 @@ class AppEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
     return Padding(
       padding: const EdgeInsets.all(Space.xxl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 72,
-            height: 72,
+            width: desk ? 64 : 72,
+            height: desk ? 64 : 72,
             decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-            child: AppGlyphIcon(icon, size: 32, color: c.textBrand),
+            child: AppGlyphIcon(icon, size: desk ? 28 : 32, color: c.textBrand),
           ),
           const SizedBox(height: Space.md),
-          Text(title, textAlign: TextAlign.center, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
-          const SizedBox(height: Space.xs),
-          Text(
-            description,
-            textAlign: TextAlign.center,
-            style: AppText.bodyMedium.copyWith(color: c.textSecondary),
-          ),
+          Text(title, textAlign: TextAlign.center, style: (desk ? AppText.titleMedium : AppText.titleSmall).copyWith(color: desk ? c.textBrand : c.textPrimary)),
+          if (!desk || description.isNotEmpty) ...[
+            const SizedBox(height: Space.xs),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: desk ? 360 : double.infinity),
+              child: Text(
+                description,
+                textAlign: TextAlign.center,
+                style: AppText.bodyMedium.copyWith(color: c.textSecondary),
+              ),
+            ),
+          ],
           if (actionLabel != null) ...[
             const SizedBox(height: Space.lg),
-            AppButton(label: actionLabel!, onPressed: onAction, size: AppButtonSize.small),
+            AppButton(label: actionLabel!, onPressed: onAction, size: AppButtonSize.small, style: desk ? AppButtonStyle.secondary : AppButtonStyle.primary),
           ],
         ],
       ),

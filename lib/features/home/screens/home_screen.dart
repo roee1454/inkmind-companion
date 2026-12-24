@@ -47,9 +47,9 @@ class HomeScreen extends ConsumerWidget {
     ];
 
     return Scaffold(
-      backgroundColor: c.bgCanvas,
+      backgroundColor: context.ground,
       body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.xxl),
+        padding: DeskSizes.page(context),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 1280),

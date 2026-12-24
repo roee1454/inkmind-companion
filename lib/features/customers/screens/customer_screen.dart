@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/routing/back_navigation.dart';
 import '../../../core/routing/route_guard.dart';
-import '../../../theme/app_theme.dart';
+import '../../../ui/ui.dart';
 import 'customer_card.dart';
 
 /// A customer's card as a page of its own (`/customers/:id`), the way it opens on a phone. A computer shows the same
@@ -13,7 +13,7 @@ class CustomerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: context.colors.bgCanvas,
+    backgroundColor: context.ground,
     body: SafeArea(child: CustomerCard(customerId: customerId, onBack: () => goBack(context, fallback: Paths.customers))),
   );
 }

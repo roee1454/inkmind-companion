@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_button.dart';
+import 'app_desk.dart';
 import 'app_icons.dart';
 import 'motion/elastic_sheet.dart';
 import 'motion/ink_dialog.dart';
@@ -15,12 +16,14 @@ class SheetHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
 
-  /// Shows a close button at the far end when set.
+  /// Shows a close button at the far end when set. A dialog on a computer always has one.
   final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
+    final onClose = this.onClose ?? (desk ? () => Navigator.of(context).maybePop() : null);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -28,7 +31,7 @@ class SheetHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: AppText.titleMedium.copyWith(color: c.textPrimary)),
+              Text(title, style: (desk ? AppText.titleLarge.copyWith(fontSize: 22) : AppText.titleMedium).copyWith(color: desk ? c.textBrand : c.textPrimary)),
               if (subtitle != null) ...[
                 const SizedBox(height: Space.xxs),
                 Text(subtitle!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
@@ -43,7 +46,8 @@ class SheetHeader extends StatelessWidget {
   }
 }
 
-/// Footer buttons. Stacked: primary on top, full width, secondary below.
+/// Footer buttons. Stacked: primary on top, full width, secondary below. In a computer's dialog they stand side by side at
+/// the start, as wide as their words.
 class SheetActions extends StatelessWidget {
   const SheetActions({
     super.key,
@@ -68,12 +72,13 @@ class SheetActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final desk = context.onDesk;
     final primary = AppButton(
       label: primaryLabel,
       onPressed: onPrimary,
       style: destructive ? AppButtonStyle.danger : AppButtonStyle.primary,
       loading: loading,
-      expand: true,
+      expand: !desk,
     );
     // With the keyboard open a sheet has little room: only the main button stays, the rest returns with the keyboard down.
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
@@ -83,8 +88,9 @@ class SheetActions extends StatelessWidget {
             label: secondaryLabel!,
             onPressed: loading ? null : onSecondary,
             style: AppButtonStyle.tertiary,
-            expand: true,
+            expand: !desk,
           );
+    if (desk) return Row(children: [Flexible(child: primary), if (secondary != null) ...[const SizedBox(width: Space.sm), Flexible(child: secondary)]]);
     if (secondary == null) return primary;
     if (stacked) {
       return Column(
@@ -181,8 +187,76 @@ Future<T?> showAdaptiveSheet<T>({
     color: backgroundColor,
     constraints: BoxConstraints(maxWidth: 560, maxHeight: maxHeight),
     // The sheets' content leaves room for a drag handle at the top; a dialog has none.
-    builder: (dialogContext) => Padding(padding: const EdgeInsets.only(top: Space.md), child: builder(dialogContext)),
+    builder: (dialogContext) => Padding(padding: EdgeInsets.only(top: dialogContext.onDesk ? 0 : Space.md), child: builder(dialogContext)),
   );
+}
+
+/// The layout of a sheet, and of the dialog it is on a computer: a title, a body that scrolls, and a footer that stays. For
+/// a sheet that keeps its own state (a form whose footer hangs on it); [showAppSheet] makes one from its parts.
+class AppSheetFrame extends StatelessWidget {
+  const AppSheetFrame({super.key, this.title, this.subtitle, this.header, required this.body, this.footer, this.onClose, this.fixedHeight = false, this.scrollKey});
+
+  /// Null for a sheet that needs no header.
+  final String? title;
+  final String? subtitle;
+
+  /// Instead of the title, when a sheet needs its own top.
+  final Widget? header;
+  final Widget body;
+  final Widget? footer;
+  final VoidCallback? onClose;
+
+  /// The sheet always takes the full allowed height instead of the height of its content, so a sheet that swaps its
+  /// content (a wizard) does not jump.
+  final bool fixedHeight;
+
+  /// Changes when the body is a different page, so the scroll position starts from the top.
+  final Key? scrollKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final desk = context.onDesk;
+    final top = header ?? (title == null ? null : SheetHeader(title: title!, subtitle: subtitle, onClose: onClose));
+    final line = Container(height: 1, color: desk ? c.borderHair : c.borderDefault);
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor),
+      child: KeyboardAnchored(
+        child: Column(
+          mainAxisSize: fixedHeight ? MainAxisSize.max : MainAxisSize.min,
+          children: [
+            if (top != null) ...[
+              Padding(
+                padding: desk ? const EdgeInsets.fromLTRB(Space.xl, 20, Space.xl, Space.md) : const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
+                child: top,
+              ),
+              if (!desk) line,
+            ],
+            Flexible(
+              fit: fixedHeight ? FlexFit.tight : FlexFit.loose,
+              child: SingleChildScrollView(
+                key: scrollKey,
+                padding: desk
+                    ? EdgeInsets.fromLTRB(Space.xl, top == null ? Space.xl : Space.xs, Space.xl, Space.xl)
+                    : EdgeInsets.fromLTRB(Space.lg, top == null ? Space.xs : Space.lg, Space.lg, Space.lg),
+                child: body,
+              ),
+            ),
+            if (footer != null) ...[
+              line,
+              Padding(
+                padding: desk
+                    ? const EdgeInsets.fromLTRB(Space.xl, 14, Space.xl, 20)
+                    : EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.lg + (typing ? 0 : MediaQuery.viewPaddingOf(context).bottom)),
+                child: footer,
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// [title] may be null for a sheet that needs no header (just the drag handle and the body).
@@ -193,46 +267,13 @@ Future<T?> showAppSheet<T>(
   required Widget body,
   Widget? footer,
 }) {
-  final c = context.colors;
   return showAdaptiveSheet<T>(
     context: context,
     useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
     constraints: sheetConstraints(context),
-    builder: (sheetContext) => KeyboardAnchored(child: ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(sheetContext).height * kSheetMaxHeightFactor),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (title != null) ...[
-            Padding(
-              padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
-              child: SheetHeader(title: title, subtitle: subtitle),
-            ),
-            Container(height: 1, color: c.borderDefault),
-          ],
-          Flexible(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(Space.lg, title == null ? Space.xs : Space.lg, Space.lg, Space.lg),
-              child: body,
-            ),
-          ),
-          if (footer != null) ...[
-            Container(height: 1, color: c.borderDefault),
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                Space.lg,
-                Space.lg,
-                Space.lg,
-                Space.lg + MediaQuery.viewPaddingOf(sheetContext).bottom,
-              ),
-              child: footer,
-            ),
-          ],
-        ],
-      ),
-    )),
+    builder: (_) => AppSheetFrame(title: title, subtitle: subtitle, footer: footer, body: body),
   );
 }
 
@@ -288,24 +329,25 @@ class AppDialogContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.lg),
-          child: SheetHeader(title: title, subtitle: subtitle),
+          padding: EdgeInsets.fromLTRB(Space.xl, desk ? 20 : Space.xl, Space.xl, desk ? Space.md : Space.lg),
+          child: SheetHeader(title: title, subtitle: subtitle, onClose: desk ? onCancel : null),
         ),
-        Container(height: 1, color: c.borderDefault),
+        if (!desk) Container(height: 1, color: c.borderDefault),
         Flexible(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(Space.xl),
+            padding: desk ? const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xl) : const EdgeInsets.all(Space.xl),
             child: Text(body, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
           ),
         ),
-        Container(height: 1, color: c.borderDefault),
+        Container(height: 1, color: desk ? c.borderHair : c.borderDefault),
         Padding(
-          padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xl),
+          padding: desk ? const EdgeInsets.fromLTRB(Space.xl, 14, Space.xl, 20) : const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.xl),
           child: SheetActions(
             primaryLabel: confirmLabel,
             onPrimary: onConfirm,

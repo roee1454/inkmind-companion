@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_desk.dart';
 import 'app_field.dart';
 import 'app_icons.dart';
 import 'pressable.dart';
@@ -317,7 +318,7 @@ class _AppSearchFieldState extends State<AppSearchField> with _FocusTracking {
       enabled: widget.enabled,
       focused: focused,
       radius: Radii.full,
-      fill: focused ? c.bgSurface : c.bgSubtle,
+      fill: focused ? c.bgSurface : context.onDesk ? (context.onCard ? c.bgCanvas : c.bgSurface) : c.bgSubtle,
       child: Row(
         children: [
           AppGlyphIcon(AppIcons.search, color: c.iconSecondary),

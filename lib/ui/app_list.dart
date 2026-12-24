@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
+import 'app_desk.dart';
 import 'app_icons.dart';
 import 'format.dart';
 import 'pressable.dart';
@@ -56,14 +57,16 @@ class AppListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Pressable(
+    // On a card a row keeps off the edges and is rounded, and only the hairline between rows is left of its frame.
+    final card = context.onCard;
+    final row = Pressable(
       onTap: onTap,
-      borderRadius: Radii.none,
+      borderRadius: card ? Radii.inner : Radii.none,
       hoverTint: !InkHover.of(context),
       builder: (_, pressed) => InkHover(
         enabled: onTap != null,
         child: Container(
-          color: pressed ? c.bgSubtle : selected ? c.bgAccentSubtle : c.bgSurface,
+          color: pressed ? c.bgSubtle : selected ? c.bgAccentSubtle : card ? Colors.transparent : c.bgSurface,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -71,7 +74,7 @@ class AppListRow extends StatelessWidget {
               ConstrainedBox(
                 constraints: BoxConstraints.tightFor(height: subtitleMaxLines > 1 ? null : _height(context)).copyWith(minHeight: _height(context)),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: Space.lg, vertical: subtitleMaxLines > 1 ? Space.sm : 0),
+                  padding: EdgeInsets.symmetric(horizontal: card ? Space.sm : Space.lg, vertical: subtitleMaxLines > 1 ? Space.sm : 0),
                   child: Row(
                     children: [
                       if (leading != null) ...[leading!, const SizedBox(width: Space.md)],
@@ -118,10 +121,21 @@ class AppListRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (showDivider) Container(height: 1, color: c.borderDefault),
+              if (showDivider && !card) Container(height: 1, color: c.borderDefault),
             ],
           ),
         ),
+      ),
+    );
+    if (!card) return row;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.md),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipRRect(borderRadius: Radii.circular(Radii.inner), child: row),
+          if (showDivider) Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: selected ? Colors.transparent : c.borderHair),
+        ],
       ),
     );
   }
@@ -192,12 +206,13 @@ class InfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final card = context.onCard;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-      decoration: BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
+      padding: EdgeInsets.symmetric(horizontal: card ? 0 : Space.lg),
+      decoration: card ? null : BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
       child: Column(
         children: [
-          for (var i = 0; i < rows.length; i++) ...[if (i > 0) Container(height: 1, color: c.borderDefault), rows[i]],
+          for (var i = 0; i < rows.length; i++) ...[if (i > 0) Container(height: 1, color: card ? c.borderHair : c.borderDefault), rows[i]],
         ],
       ),
     );
@@ -219,7 +234,7 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(title, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
+            child: Text(title, style: AppText.titleSmall.copyWith(color: context.onDesk ? c.textBrand : c.textPrimary)),
           ),
           if (actionLabel != null)
             Pressable(

@@ -50,7 +50,6 @@ class _WaitlistScreenState extends ConsumerState<WaitlistScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final wide = AppMotion.isWide(context);
     final visible = ref.watch(visibleWaitlistProvider);
     final selected = ref.watch(selectedWaitlistEntryProvider);
@@ -61,7 +60,7 @@ class _WaitlistScreenState extends ConsumerState<WaitlistScreen> {
         : (visible.where((e) => e.id == selected).firstOrNull ?? waitlistByDay(visible).first.entries.first);
     final pane = _ListPane(search: _search, onClearSearch: _clearSearch, onOpen: _open, selectedId: shown?.id);
     return Scaffold(
-      backgroundColor: c.bgCanvas,
+      backgroundColor: context.ground,
       body: wide
           ? SafeArea(
               bottom: false,

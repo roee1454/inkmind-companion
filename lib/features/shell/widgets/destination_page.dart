@@ -17,7 +17,7 @@ class DestinationPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Scaffold(
-      backgroundColor: c.bgCanvas,
+      backgroundColor: context.ground,
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

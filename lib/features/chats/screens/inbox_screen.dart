@@ -152,8 +152,8 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       );
     }
 
-    final list = Scaffold(
-      backgroundColor: c.bgCanvas,
+    Widget list(BuildContext context) => Scaffold(
+      backgroundColor: context.ground,
       body: Column(
         children: [
           AppTopBar(
@@ -211,32 +211,34 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         ],
       ),
     );
-    if (!_desktop) return list;
+    if (!_desktop) return list(context);
     final id = widget.selectedId;
     final roomy = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
-    Widget divider() => Container(width: 1, color: c.borderDefault);
-    return Row(
-      children: [
-        SizedBox(width: _listWidth, child: list),
-        divider(),
-        Expanded(
-          child: id == null
-              ? Scaffold(
-                  backgroundColor: c.bgCanvas,
-                  body: const Center(
-                    child: AppEmptyState(
-                      icon: AppIcons.chat,
-                      title: 'בחרו שיחה',
-                      description: 'השיחה תיפתח כאן, ולידה הפרויקטים והכסף של הלקוח.',
-                    ),
-                  ),
-                )
-              : ThreadScreen(key: ValueKey(id), chatId: id, embedded: true),
+    return Scaffold(
+      backgroundColor: context.ground,
+      body: DeskPage(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(
+              width: DeskSizes.list(context),
+              child: AppCard.pane(child: Builder(builder: list)),
+            ),
+            const SizedBox(width: DeskSizes.gap),
+            Expanded(
+              child: AppCard.pane(
+                child: id == null
+                    ? const DeskNothingOpen(icon: AppIcons.chat, text: 'בחרו שיחה', description: 'השיחה תיפתח כאן, ולידה הפרויקטים והכסף של הלקוח.')
+                    : ThreadScreen(key: ValueKey(id), chatId: id, embedded: true),
+              ),
+            ),
+            if (id != null && roomy) ...[
+              const SizedBox(width: DeskSizes.gap),
+              AppCard.pane(child: ChatContextPanel(key: ValueKey('context-$id'), chatId: id)),
+            ],
+          ],
         ),
-        if (id != null && roomy) ...[divider(), ChatContextPanel(key: ValueKey('context-$id'), chatId: id)],
-      ],
+      ),
     );
   }
-
-  static const _listWidth = 380.0;
 }

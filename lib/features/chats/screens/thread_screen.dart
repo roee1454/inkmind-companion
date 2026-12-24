@@ -35,7 +35,6 @@ class ThreadScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
     final async = ref.watch(threadProvider(chatId));
     ref.listen(threadProvider(chatId), (prev, next) {
       final before = prev?.value?.messages.where((m) => m.failed).length ?? 0;
@@ -54,7 +53,7 @@ class ThreadScreen extends ConsumerWidget {
     });
 
     return Scaffold(
-      backgroundColor: c.bgCanvas,
+      backgroundColor: context.ground,
       body: SafeArea(
         bottom: false,
         child: Center(

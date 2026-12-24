@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_desk.dart';
 import 'app_glyph.dart';
 import 'app_icons.dart';
 import 'app_menu.dart';
@@ -43,11 +44,11 @@ class AppTable extends StatelessWidget {
   /// hairline, so a line that is full to the brim (a 40 px control in it: an icon button, an avatar) is one more.
   static const double lineExtent = 56;
 
-  /// The frame around the lines, top and bottom together.
-  static const double frameExtent = 2;
+  /// The frame around the lines, top and bottom together. The card look has none.
+  static double frameExtent(BuildContext context) => context.onDesk ? 0 : 2;
 
   /// The heading row with the column names.
-  static const double headerExtent = 32;
+  static double headerExtent(BuildContext context) => context.onDesk ? 36 : 32;
 
   /// For a table that stands inside a page, where nothing else says that its rows lead on: a row that opens something
   /// ends with an arrow, and one with a [AppTableRow.menu] with a ⋮ that opens it (the right click still does).
@@ -76,6 +77,11 @@ class AppTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
+    // On a card the lines are the card's own: no frame, and a tinted line is rounded.
+    final card = context.onCard;
+    final edge = EdgeInsets.symmetric(horizontal: card ? 10 : desk ? DeskSizes.edge : Space.lg);
+    final rule = desk ? c.borderHair : c.borderDefault;
     Widget line(List<Widget> cells, {Widget? end}) => Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -88,19 +94,24 @@ class AppTable extends StatelessWidget {
       ],
     );
     return Container(
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: Radii.circular(Radii.md),
-        border: Border.all(color: c.borderDefault),
-      ),
-      clipBehavior: Clip.antiAlias,
+      decoration: card
+          ? null
+          : BoxDecoration(
+              color: c.bgSurface,
+              borderRadius: Radii.circular(desk ? Radii.card : Radii.md),
+              border: desk ? null : Border.all(color: c.borderDefault),
+              boxShadow: desk ? DeskShadows.card(context) : null,
+            ),
+      clipBehavior: card ? Clip.none : Clip.antiAlias,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (showHeader)
             Container(
-              color: c.bgSubtle,
-              padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
+              color: desk ? null : c.bgSubtle,
+              height: headerExtent(context),
+              alignment: AlignmentDirectional.centerStart,
+              padding: edge,
               child: line([for (final col in columns) Text(col.label, style: AppText.labelSmall.copyWith(color: c.textSecondary))]),
             ),
           for (final (i, r) in rows.indexed)
@@ -113,7 +124,7 @@ class AppTable extends StatelessWidget {
                 semanticLabel: r.semanticLabel,
                 builder: (_, pressed) => Container(
                   constraints: const BoxConstraints(minHeight: 56),
-                  padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
+                  padding: edge.copyWith(top: Space.sm, bottom: Space.sm),
                   decoration: BoxDecoration(
                     color: r.warning
                         ? c.bgWarningSubtle.withValues(alpha: pressed ? 1 : 0.6)
@@ -122,7 +133,7 @@ class AppTable extends StatelessWidget {
                         : r.emphasized
                         ? c.bgAccentSubtle.withValues(alpha: 0.45)
                         : null,
-                    border: showHeader || i > 0 ? Border(top: BorderSide(color: c.borderDefault)) : null,
+                    border: showHeader || i > 0 ? Border(top: BorderSide(color: rule)) : null,
                   ),
                   alignment: AlignmentDirectional.centerStart,
                   child: line(r.cells, end: _end(c, r)),
@@ -133,7 +144,7 @@ class AppTable extends StatelessWidget {
             Container(
               constraints: const BoxConstraints(minHeight: 44),
               alignment: Alignment.center,
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: c.borderDefault))),
+              decoration: BoxDecoration(border: Border(top: BorderSide(color: rule))),
               child: footer,
             ),
         ],

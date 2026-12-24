@@ -22,23 +22,8 @@ class CalSheetFrame extends StatelessWidget {
   final Key? scrollKey;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
-      child: KeyboardAnchored(
-        child: Column(mainAxisSize: fixedHeight ? MainAxisSize.max : MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg), child: header ?? SheetHeader(title: title, subtitle: subtitle)),
-          Container(height: 1, color: c.borderDefault),
-          Flexible(fit: fixedHeight ? FlexFit.tight : FlexFit.loose, child: SingleChildScrollView(key: scrollKey, padding: const EdgeInsets.all(Space.lg), child: body)),
-          if (footer != null) ...[
-            Container(height: 1, color: c.borderDefault),
-            Padding(padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.lg + (MediaQuery.viewInsetsOf(context).bottom > 0 ? 0 : MediaQuery.viewPaddingOf(context).bottom)), child: footer),
-          ],
-        ]),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      AppSheetFrame(title: title, subtitle: subtitle, header: header, body: body, footer: footer, fixedHeight: fixedHeight, scrollKey: scrollKey);
 }
 
 Future<T?> showCalSheet<T>(BuildContext context, Widget sheet) =>

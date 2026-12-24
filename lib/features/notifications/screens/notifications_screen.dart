@@ -78,7 +78,6 @@ class NotificationsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
     final tab = ref.watch(notificationTabProvider);
     final list = ref.watch(notificationListProvider);
     final counts = ref.watch(unreadCountsProvider).value ?? UnreadCounts.zero;
@@ -159,6 +158,7 @@ class NotificationsScreen extends ConsumerWidget {
         // The footer asks for the next rows when it is built: a page that reaches the last loaded row has them ready.
         more: state.hasMore ? LoadMoreFooter(key: ValueKey(items.length), failed: state.moreFailed, onLoad: controller.loadMore) : null,
         extentOf: (i, first) => NotificationTable.extentOf(
+          context,
           first: first,
           opensDay: i > 0 && dayGroupOf(items[i].createdAt, now) != dayGroupOf(items[i - 1].createdAt, now),
         ),
@@ -201,8 +201,9 @@ class NotificationsScreen extends ConsumerWidget {
     }
 
     return Scaffold(
-      backgroundColor: c.bgCanvas,
-      body: Column(
+      backgroundColor: context.ground,
+      body: DeskPage(
+        child: Column(
         children: [
           AppTopBar(
             onBack: moreBack(context),
@@ -248,6 +249,7 @@ class NotificationsScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -27,11 +27,11 @@ class DecisionsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
     final all = ref.watch(decisionsProvider);
     return Scaffold(
-      backgroundColor: c.bgCanvas,
-      body: Column(
+      backgroundColor: context.ground,
+      body: DeskPage(
+        child: Column(
         children: [
           AppTopBar(
             onBack: () => goBack(context, fallback: Paths.chats),
@@ -54,6 +54,7 @@ class DecisionsScreen extends ConsumerWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

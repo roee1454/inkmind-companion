@@ -133,7 +133,7 @@ class _Frame extends ConsumerWidget {
                     profileInitials: staff == null ? null : initialsOf(staff.name),
                     profileImage: avatarUrl == null ? null : NetworkImage(avatarUrl),
                   ),
-                  Expanded(child: child),
+                  Expanded(child: DeskScope(desk: Desk.page, child: child)),
                 ],
               ),
               // A dialog dims the whole window: its own barrier covers the page, this covers the navigation beside it.

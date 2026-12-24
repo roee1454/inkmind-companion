@@ -112,12 +112,11 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final selected = widget.selectedId ?? ref.watch(selectedCustomerProvider);
     _autoPick(selected, ref.watch(visibleCustomersProvider)?.firstOrNull?.id);
     final pane = _ListPane(search: _search, scroll: _scroll, onSearch: _onSearch, onClearSearch: _clearSearch, onOpen: _open, onAdd: _add, selectedId: _wide ? selected : null);
     return Scaffold(
-      backgroundColor: c.bgCanvas,
+      backgroundColor: context.ground,
       body: _wide
           ? SafeArea(
               bottom: false,

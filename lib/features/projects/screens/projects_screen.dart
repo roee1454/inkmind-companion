@@ -93,18 +93,17 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final selected = widget.selectedId ?? ref.watch(selectedProjectProvider);
     _autoPick(selected, ref.watch(visibleProjectsProvider)?.firstOrNull?.projectId);
     final pane = _ListPane(search: _search, scroll: _scroll, onClearSearch: _clearSearch, onOpen: _open, selectedId: _wide ? selected : null);
     return Scaffold(
-      backgroundColor: c.bgCanvas,
+      backgroundColor: context.ground,
       body: _wide
           ? SafeArea(
               bottom: false,
               child: MasterDetail(
                 list: pane,
-                listWidth: 420,
+                roomy: true,
                 emptyIcon: AppIcons.folder,
                 emptyText: 'בחרו פרויקט כדי לראות את הפרטים שלו',
                 detail: selected == null ? null : ProjectPanel(key: ValueKey(selected), projectId: selected),

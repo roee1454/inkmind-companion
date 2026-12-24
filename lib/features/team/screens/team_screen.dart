@@ -186,7 +186,7 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
     );
 
     return Scaffold(
-      backgroundColor: c.bgCanvas,
+      backgroundColor: context.ground,
       // On a computer the list stands at the start edge and the member opens beside it, as customers and projects do.
       body: wide
           ? MasterDetail(

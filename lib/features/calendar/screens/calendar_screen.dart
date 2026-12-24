@@ -64,8 +64,9 @@ class CalendarScreen extends ConsumerWidget {
     final desktop = AppMotion.isWide(context);
 
     return Scaffold(
-      backgroundColor: c.bgCanvas,
-      body: Column(
+      backgroundColor: context.ground,
+      body: DeskPage(
+        child: Column(
         children: [
           AppTopBar(
             title: 'יומן',
@@ -222,6 +223,7 @@ class CalendarScreen extends ConsumerWidget {
             )),
           ),
         ],
+      ),
       ),
     );
   }

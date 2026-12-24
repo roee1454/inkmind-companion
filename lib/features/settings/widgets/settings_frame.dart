@@ -69,13 +69,16 @@ class SettingsPageFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
+    final card = context.onCard;
+    // Beside the settings list the page is a card, and what it holds keeps to a column at the start edge.
+    final width = card && maxWidth < DeskSizes.column ? DeskSizes.column : maxWidth;
+    final edge = context.onDesk ? AlignmentDirectional.topStart : Alignment.topCenter;
     return Scaffold(
-      backgroundColor: c.bgCanvas,
-      body: Column(
+      backgroundColor: context.ground,
+      body: DeskPage(child: Column(
         children: [
           AppTopBar(
-            maxWidth: maxWidth,
+            maxWidth: width,
             notice: notice,
             // Beside the settings list on a computer, a page opened from the list needs no way back to it.
             onBack: showBack && !(backTo == SettingsPaths.home && SettingsWorkspace.of(context))
@@ -90,23 +93,23 @@ class SettingsPageFrame extends StatelessWidget {
           // Which setup stage this page belongs to, while a step it sets is still open.
           if (_path(context) case final path?)
             Align(
-              alignment: Alignment.topCenter,
+              alignment: edge,
               child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
+                constraints: BoxConstraints(maxWidth: width),
                 child: SetupPageContext(path: path),
               ),
             ),
           Expanded(
             child: Align(
-              alignment: Alignment.topCenter,
+              alignment: edge,
               child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: maxWidth),
+                constraints: BoxConstraints(maxWidth: width),
                 child: UnderTopBar(child: body),
               ),
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }
@@ -140,18 +143,16 @@ class SettingsForm extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final card = context.onCard;
     final showBar = onSave != null && (dirty || busy);
     return Column(
       children: [
         Expanded(
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: EdgeInsets.fromLTRB(
-              Space.lg,
-              Space.lg,
-              Space.lg,
-              Space.xxl,
-            ),
+            padding: card
+                ? const EdgeInsets.fromLTRB(DeskSizes.edge, Space.sm, DeskSizes.edge, Space.xl)
+                : const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xxl),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Space.lg,
@@ -169,10 +170,10 @@ class SettingsForm extends StatelessWidget {
                 ? DecoratedBox(
                     decoration: BoxDecoration(
                       color: c.bgSurface,
-                      border: Border(top: BorderSide(color: c.borderDefault)),
+                      border: Border(top: BorderSide(color: card ? c.borderHair : c.borderDefault)),
                     ),
                     child: Padding(
-                      padding: const EdgeInsets.all(Space.md),
+                      padding: card ? const EdgeInsets.symmetric(horizontal: DeskSizes.edge, vertical: Space.md) : const EdgeInsets.all(Space.md),
                       child: SaveButton(
                         dirty: dirty && canSave,
                         busy: busy,
@@ -291,8 +292,10 @@ class ReadOnlyNotice extends StatelessWidget {
   );
 }
 
-/// The surface everything on a settings page sits on: a rounded, outlined panel.
+/// The surface everything on a settings page sits on: a rounded, outlined panel. On a computer the page is a card already,
+/// and nothing in it has a surface of its own.
 BoxDecoration settingsPanel(BuildContext context) {
+  if (context.onCard) return const BoxDecoration();
   final c = context.colors;
   return BoxDecoration(
     color: c.bgSurface,
@@ -314,7 +317,7 @@ class SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: padding,
+    padding: context.onCard ? padding.resolve(Directionality.of(context)).copyWith(left: 0, right: 0) : padding,
     decoration: settingsPanel(context),
     child: child,
   );
@@ -345,6 +348,7 @@ class SettingsGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final card = context.onCard;
     return Padding(
       padding: margin,
       child: Column(
@@ -358,16 +362,14 @@ class SettingsGroup extends StatelessWidget {
           DecoratedBox(
             decoration: settingsPanel(context),
             child: ClipRRect(
-              borderRadius: Radii.circular(Radii.lg - 1),
+              borderRadius: Radii.circular(card ? 0 : Radii.lg - 1),
               child: Column(
                 children: [
                   for (var i = 0; i < children.length; i++) ...[
-                    if (i > 0) Container(height: 1, color: c.borderDefault),
+                    if (i > 0) Container(height: 1, color: card ? c.borderHair : c.borderDefault),
                     inset
                         ? Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: Space.lg,
-                            ),
+                            padding: EdgeInsets.symmetric(horizontal: card ? 0 : Space.lg),
                             child: children[i],
                           )
                         : children[i],
@@ -433,6 +435,7 @@ class SettingsNavRow extends StatelessWidget {
       'SettingsNavRow needs an icon or a leading widget',
     );
     final c = context.colors;
+    final card = context.onCard;
     return AppListRow(
       title: title,
       subtitle: subtitle,
@@ -441,16 +444,21 @@ class SettingsNavRow extends StatelessWidget {
       selected: selected,
       onTap: onTap,
       leading: Container(
-        width: Sizes.controlSm,
-        height: Sizes.controlSm,
-        decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-        child: leading ?? (icon == null ? null : AppGlyphIcon(icon!, size: 20, color: c.iconSecondary)),
+        width: card ? 36 : Sizes.controlSm,
+        height: card ? 36 : Sizes.controlSm,
+        decoration: BoxDecoration(
+          color: card ? c.bgAccentSubtle : c.bgSubtle,
+          shape: card ? BoxShape.rectangle : BoxShape.circle,
+          borderRadius: card ? Radii.circular(Radii.md) : null,
+        ),
+        child: leading ?? (icon == null ? null : AppGlyphIcon(icon!, size: 20, color: card ? c.textBrand : c.iconSecondary)),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           ?status,
-          if (onTap != null) ...[
+          // Beside the page it opens, the tint of the open row says that rows lead there.
+          if (onTap != null && !card) ...[
             const SizedBox(width: Space.sm),
             // chevron_right mirrors itself in right-to-left, so it points toward the end of the row (left in Hebrew).
             AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
@@ -620,12 +628,16 @@ class SaveButton extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => AppButton(
-    label: busy ? 'שומרים…' : label,
-    expand: true,
-    loading: busy,
-    onPressed: dirty && !busy ? onSave : null,
-  );
+  Widget build(BuildContext context) {
+    final card = context.onCard;
+    final button = AppButton(
+      label: busy ? 'שומרים…' : label,
+      expand: !card,
+      loading: busy,
+      onPressed: dirty && !busy ? onSave : null,
+    );
+    return card ? Align(alignment: AlignmentDirectional.centerStart, child: button) : button;
+  }
 }
 
 /// A brand logo in its own colors, for the round leading slot of a [SettingsNavRow] (the settings list, the setup sheet).

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
 import '../brand/ink_curtain.dart';
+import '../app_desk.dart';
 import 'ink_live.dart';
 import 'ink_mesh.dart';
 import 'ink_soft.dart';
@@ -23,6 +24,7 @@ Future<T?> showInkDialog<T>({
 }) {
   final flows = inkFlows(context);
   final surface = color ?? context.colors.bgSurface;
+  Widget content(BuildContext context) => DeskScope.card(context, child: Builder(builder: builder));
   return showDialog<T>(
     context: context,
     useRootNavigator: useRootNavigator,
@@ -37,8 +39,8 @@ Future<T?> showInkDialog<T>({
       child: ConstrainedBox(
         constraints: constraints,
         child: flows
-            ? InkDialogCard(color: surface, radius: Radii.xl, from: PressTouch.recent, child: Builder(builder: builder))
-            : Builder(builder: builder),
+            ? InkDialogCard(color: surface, radius: Radii.xl, from: PressTouch.recent, child: Builder(builder: content))
+            : Builder(builder: content),
       ),
     ),
     // The card brings its own way in, so the route shows it at once; it still fades out with the route.

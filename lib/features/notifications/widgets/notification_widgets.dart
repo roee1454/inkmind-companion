@@ -223,14 +223,14 @@ class NotificationTable extends StatelessWidget {
 
   /// The height a notification takes in the table, for cutting the list into pages: its line, and when it is the first
   /// of the table ([first]) or of its day ([opensDay]) the day's name over it and the table's frame.
-  static double extentOf({required bool first, required bool opensDay}) =>
-      _line + (first ? _opening : (opensDay ? Space.lg + _opening : 0));
+  static double extentOf(BuildContext context, {required bool first, required bool opensDay}) =>
+      _line + (first ? _opening(context) : (opensDay ? Space.lg + _opening(context) : 0));
 
   /// A line holds icon buttons, so it is full to the brim and carries its hairline on top.
   static const double _line = AppTable.lineExtent + 1;
 
   /// The day's name with the space under it, and the frame of the day's table (whose first line has no hairline).
-  static const double _opening = 20 + Space.sm + AppTable.frameExtent - 1;
+  static double _opening(BuildContext context) => 20 + Space.sm + AppTable.frameExtent(context) - 1;
 
   @override
   Widget build(BuildContext context) {

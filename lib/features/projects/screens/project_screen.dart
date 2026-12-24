@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/routing/back_navigation.dart';
 import '../../../core/routing/route_guard.dart';
-import '../../../theme/app_theme.dart';
+import '../../../ui/ui.dart';
 import 'project_panel.dart';
 
 /// A project as a page of its own (`/projects/:id`), the way it opens on a phone. A computer shows the same address as
@@ -13,7 +13,7 @@ class ProjectScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    backgroundColor: context.colors.bgCanvas,
+    backgroundColor: context.ground,
     body: SafeArea(child: ProjectPanel(projectId: projectId, onBack: () => goBack(context, fallback: Paths.projects))),
   );
 }

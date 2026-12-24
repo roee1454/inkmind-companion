@@ -16,49 +16,7 @@ class SheetFrame extends StatelessWidget {
   final Widget? footer;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor,
-      ),
-      child: KeyboardAnchored(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.lg,
-                0,
-                Space.lg,
-                Space.lg,
-              ),
-              child: SheetHeader(title: title),
-            ),
-            Container(height: 1, color: c.borderDefault),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(Space.lg),
-                child: body,
-              ),
-            ),
-            if (footer != null) ...[
-              Container(height: 1, color: c.borderDefault),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  Space.lg,
-                  Space.lg,
-                  Space.lg,
-                  Space.lg + MediaQuery.viewPaddingOf(context).bottom,
-                ),
-                child: footer,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppSheetFrame(title: title, body: body, footer: footer);
 }
 
 Future<T?> showSheet<T>(

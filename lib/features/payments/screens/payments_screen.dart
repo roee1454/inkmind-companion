@@ -62,7 +62,6 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final selectedId = ref.watch(selectedDebtProvider);
     final debts = ref.watch(paymentsProvider).value?.overview.debts ?? const <DebtRow>[];
     DebtRow? selected;
@@ -72,13 +71,13 @@ class _PaymentsScreenState extends ConsumerState<PaymentsScreen> {
     _autoPick(selectedId, debts.firstOrNull?.projectId);
     final pane = _ListPane(search: _search, onClearSearch: _clearSearch, onDebt: _openDebt, onDeposit: _openDeposit, selectedId: _wide ? selectedId : null);
     return Scaffold(
-      backgroundColor: c.bgCanvas,
+      backgroundColor: context.ground,
       body: _wide
           ? SafeArea(
               bottom: false,
               child: MasterDetail(
                 list: pane,
-                listWidth: 440,
+                roomy: true,
                 emptyIcon: AppIcons.wallet,
                 emptyText: 'בחרו חוב כדי לראות את הכספים של הפרויקט',
                 detail: selected == null

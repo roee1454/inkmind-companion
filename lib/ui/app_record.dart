@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
+import 'app_desk.dart';
 import 'app_list.dart' show SectionHeader;
 
 /// The scrolling page of one record beside its list on a computer (a project, a customer, a team member): [header] and
@@ -105,7 +106,7 @@ class RecordHeader extends StatelessWidget {
                   Flexible(
                     child: Semantics(
                       header: true,
-                      child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.titleLarge.copyWith(color: c.textPrimary)),
+                      child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.titleLarge.copyWith(color: context.onDesk ? c.textBrand : c.textPrimary)),
                     ),
                   ),
                   for (final b in badges) ...[const SizedBox(width: Space.sm), b],
@@ -174,7 +175,7 @@ class AppStatRow extends StatelessWidget {
         container: true,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
-          decoration: BoxDecoration(color: background, borderRadius: Radii.circular(Radii.md)),
+          decoration: BoxDecoration(color: s.tone == StatusTone.neutral ? context.inset : background, borderRadius: Radii.circular(context.onDesk ? Radii.inner : Radii.md)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
 import 'app_button.dart' show AppBackButton, AppIconButton;
+import 'app_desk.dart';
 import 'app_icons.dart';
 import 'app_menu.dart';
+import 'app_segmented_control.dart';
 import 'app_tabs.dart' show AppTabData, TabToneDot;
 import 'app_text_field.dart' show AppSearchField;
 import 'motion/ink_island.dart';
@@ -14,10 +16,13 @@ import 'pressable.dart';
 
 /// Search in the top bar: an icon that opens the field under the row. Closing it clears what was typed.
 class TopBarSearch {
-  const TopBarSearch({required this.hint, required this.controller, required this.onChanged});
+  const TopBarSearch({required this.hint, required this.controller, required this.onChanged, this.pinned = false});
   final String hint;
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
+
+  /// The field is always there in the computer's card look, for a list that is mostly searched.
+  final bool pinned;
 }
 
 /// The top of a screen: the screen's name, large, at the start and its icon actions at the end, and under it the
@@ -31,6 +36,9 @@ class TopBarSearch {
 ///
 /// The ink is in what you touch: the chosen filter stands on a blot that follows the finger across the capsule, and
 /// the way back from a page one level down is a small island of ink.
+///
+/// In the computer's card look ([Desk]) it is a page's heading, or the head of a pane: the name and the actions on one
+/// line, with the filters beside the name on a page and under it in a pane.
 ///
 /// In the look without ink ([InkLook.none]) it is a white bar that runs up under the status bar, a little lower, with a
 /// line under the chosen filter.
@@ -115,6 +123,7 @@ class _AppTopBarState extends State<AppTopBar> {
     final heading = titled ? widget.title! : widget.tabs.first.label;
     final showTabs = multi && !useMenu;
     final onBack = widget.onBack;
+    if (context.onDesk) return _desk(context, heading: heading, showTabs: showTabs, useMenu: useMenu);
     final ink = DisplayScope.of(context).components.hasInk;
     Widget bar = Column(
       mainAxisSize: MainAxisSize.min,
@@ -222,18 +231,82 @@ class _AppTopBarState extends State<AppTopBar> {
         child: surface,
       );
     }
-    if (onBack != null) {
-      // The system back (Android back, the browser's) goes where the button goes when the page has nothing under it to
-      // pop to; otherwise the navigator pops as usual, with its own transition.
-      surface = PopScope(
-        canPop: Navigator.canPop(context),
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop) onBack();
-        },
-        child: surface,
-      );
-    }
-    return ArrivingPart(child: surface);
+    return ArrivingPart(child: _withBack(context, surface));
+  }
+
+  /// The system back (Android back, the browser's) goes where the button goes when the page has nothing under it to pop to;
+  /// otherwise the navigator pops as usual, with its own transition.
+  Widget _withBack(BuildContext context, Widget child) {
+    final onBack = widget.onBack;
+    if (onBack == null) return child;
+    return PopScope(
+      canPop: Navigator.canPop(context),
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onBack();
+      },
+      child: child,
+    );
+  }
+
+  Widget _desk(BuildContext context, {required String heading, required bool showTabs, required bool useMenu}) {
+    final card = context.onCard;
+    final search = widget.search;
+    final searchOpen = search != null && (_searchOpen || search.pinned);
+    final tabs = AppFilterTabs(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged);
+    final under = <Widget>[
+      if (searchOpen) AppSearchField(autofocus: !search.pinned, hint: search.hint, controller: search.controller, onChanged: search.onChanged),
+      if (showTabs && card) tabs,
+    ];
+    final bar = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ?widget.notice,
+        Padding(
+          padding: card ? const EdgeInsetsDirectional.fromSTEB(DeskSizes.edge, 18, DeskSizes.edge, Space.md) : const EdgeInsets.only(bottom: 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: Space.md,
+            children: [
+              DeskTitle(
+                title: heading,
+                leading: widget.onBack == null ? null : AppBackButton(onPressed: widget.onBack),
+                beside: [
+                  if (useMenu) _FilterMenu(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged),
+                  if (showTabs && !card) SizedBox(width: AppFilterTabs.deskWidth(context, widget.tabs), child: tabs),
+                ],
+                actions: [
+                  if (search != null && !search.pinned)
+                    AppIconButton(
+                      icon: _searchOpen ? AppIcons.close : AppIcons.search,
+                      onPressed: _toggleSearch,
+                      semanticLabel: _searchOpen ? 'סגירת החיפוש' : 'חיפוש',
+                      badge: !_searchOpen && search.controller.text.isNotEmpty,
+                    ),
+                  ...widget.actions,
+                ],
+              ),
+              ...under,
+              ?widget.below,
+            ],
+          ),
+        ),
+      ],
+    );
+    final width = widget.maxWidth;
+    return ArrivingPart(
+      child: _withBack(
+        context,
+        // In a wide pane the name and the actions keep to the column of what is under them.
+        width == null || !card
+            ? bar
+            : Align(
+                alignment: AlignmentDirectional.topStart,
+                child: ConstrainedBox(constraints: BoxConstraints(maxWidth: width), child: bar),
+              ),
+      ),
+    );
   }
 }
 
@@ -246,8 +319,14 @@ class AppFilterTabs extends StatelessWidget {
   final int index;
   final ValueChanged<int> onChanged;
 
+  static const double deskHeight = 40;
+
+  /// How wide the filters stand beside a page's name: as wide each as the longest asks for, its count included.
+  static double deskWidth(BuildContext context, List<AppTabData> tabs) =>
+      (AppSegmentedControl.optionWidth(context, tabs.map((t) => t.label)) + (tabs.any((t) => t.count != null || t.tone != null) ? 28 : 0)) * tabs.length + 8;
+
   @override
-  Widget build(BuildContext context) => DisplayScope.of(context).components.hasInk
+  Widget build(BuildContext context) => DisplayScope.of(context).components.hasInk || context.onDesk
       ? _TabCapsule(tabs: tabs, index: index, onChanged: onChanged)
       : _TabLine(tabs: tabs, index: index, onChanged: onChanged);
 }
@@ -263,28 +342,36 @@ class _TabCapsule extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    // In the card look the capsule is a track set into the page or the card, not something that floats over it.
+    final desk = context.onDesk;
+    final height = desk ? AppFilterTabs.deskHeight : AppTopBar.tabsHeight;
+    final tabHeight = desk ? height - 8 : AppTopBar.tabHeight;
+    final blot = tabHeight - (desk ? 0 : 2);
+    final ink = DisplayScope.of(context).components.hasInk;
     return Container(
-      height: AppTopBar.tabsHeight,
+      height: height,
       decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: Radii.circular(AppTopBar.tabsHeight / 2),
-        border: Border.all(color: c.borderDefault),
+        color: desk ? c.bgSubtle : c.bgSurface,
+        borderRadius: Radii.circular(height / 2),
+        border: desk ? null : Border.all(color: c.borderDefault),
         // Kept short: the page under the bar is painted after it, and would cut a longer shadow.
-        boxShadow: const [BoxShadow(color: Color(0x140A1F4D), offset: Offset(0, 2), blurRadius: 8)],
+        boxShadow: desk ? null : const [BoxShadow(color: Color(0x140A1F4D), offset: Offset(0, 2), blurRadius: 8)],
       ),
       child: ScrubbableNavWrapper(
         itemCount: tabs.length,
         selectedIndex: index,
         onSelected: onChanged,
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 3),
-        indicatorHeight: AppTopBar.tabHeight - 2,
-        mark: InkMark(color: c.textBrand, radius: AppTopBar.tabHeight / 2 - 1, rough: 0.8, dripWidth: 8),
-        indicator: CustomPaint(size: Size.infinite, painter: InkBlotPainter(color: c.textBrand, radius: AppTopBar.tabHeight / 2 - 1, rough: 0.8, fleck: false)),
+        padding: EdgeInsets.symmetric(horizontal: 4, vertical: desk ? 4 : 3),
+        indicatorHeight: blot,
+        mark: ink ? InkMark(color: c.textBrand, radius: blot / 2, rough: 0.8, dripWidth: 8) : null,
+        indicator: ink
+            ? CustomPaint(size: Size.infinite, painter: InkBlotPainter(color: c.textBrand, radius: blot / 2, rough: 0.8, fleck: false))
+            : DecoratedBox(decoration: BoxDecoration(color: c.textBrand, borderRadius: Radii.circular(blot / 2))),
         builder: (context, current) => Row(
           children: [
             for (var i = 0; i < tabs.length; i++)
               Expanded(
-                child: _Tab(tabs[i], color: i == current ? c.textOnPrimary : c.textSecondary, onTap: () => onChanged(i)),
+                child: _Tab(tabs[i], height: tabHeight, color: i == current ? c.textOnPrimary : c.textSecondary, onTap: () => onChanged(i)),
               ),
           ],
         ),

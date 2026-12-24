@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_desk.dart';
 import 'app_overlays.dart';
+import 'app_picker_popover.dart';
 import 'app_wheel.dart';
 import 'pressable.dart';
 
@@ -366,6 +368,19 @@ class _PickerSheetState<T> extends State<_PickerSheet<T>> {
 
   @override
   Widget build(BuildContext context) {
+    if (context.onDesk) {
+      return AppSheetFrame(
+        title: widget.title,
+        subtitle: widget.subtitle,
+        body: widget.bodyBuilder(context, _value, (v) => setState(() => _value = v)),
+        footer: SheetActions(
+          primaryLabel: widget.confirmLabel,
+          onPrimary: () => Navigator.of(context).pop(_value),
+          secondaryLabel: widget.cancelLabel,
+          onSecondary: () => Navigator.of(context).pop(),
+        ),
+      );
+    }
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
@@ -441,12 +456,13 @@ Future<DateTime?> showAppDatePicker(
   context,
   title: title,
   initial: initial,
-  bodyBuilder: (_, value, set) => DateWheel(
-    value: value,
-    onChanged: set,
-    firstYear: firstYear ?? initial.year - 1,
-    lastYear: lastYear ?? initial.year + 3,
-  ),
+  bodyBuilder: (context, value, set) {
+    final from = firstYear ?? initial.year - 1;
+    final to = lastYear ?? initial.year + 3;
+    return context.onDesk
+        ? Center(child: AppDateGrid(value: value, onChanged: set, first: DateTime(from), last: DateTime(to, 12, 31)))
+        : DateWheel(value: value, onChanged: set, firstYear: from, lastYear: to);
+  },
 );
 
 Future<DateTime?> showAppMonthPicker(

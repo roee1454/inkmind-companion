@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_button.dart';
+import 'app_desk.dart';
 import 'app_icons.dart';
 import 'app_feedback.dart';
 import 'app_overlays.dart';
@@ -52,22 +53,23 @@ class AppMenuItem extends StatelessWidget {
         : entry.danger
         ? c.textDanger
         : c.textPrimary;
+    final desk = context.onDesk;
     return Pressable(
       onTap: entry.enabled ? (onTap ?? entry.onSelected) : null,
-      borderRadius: Radii.sm,
+      borderRadius: desk ? Radii.md : Radii.sm,
       semanticLabel: entry.label,
       builder: (_, pressed) => Container(
-        height: height,
-        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+        height: desk ? 42 : height,
+        padding: EdgeInsets.symmetric(horizontal: desk ? Space.md : Space.lg),
         decoration: BoxDecoration(
           color: pressed ? c.bgSubtle : Colors.transparent,
-          borderRadius: Radii.circular(Radii.sm),
+          borderRadius: Radii.circular(desk ? Radii.md : Radii.sm),
         ),
         child: Row(
           children: [
             if (entry.icon != null) ...[
-              AppGlyphIcon(entry.icon!, color: color),
-              const SizedBox(width: Space.md),
+              AppGlyphIcon(entry.icon!, size: desk ? 20 : Sizes.iconMd, color: color),
+              SizedBox(width: desk ? 10 : Space.md),
             ],
             Expanded(
               child: Text(
@@ -125,14 +127,16 @@ class _AppMenuButtonState extends State<AppMenuButton> {
   Widget build(BuildContext context) => MenuAnchor(
     controller: _controller,
     alignmentOffset: const Offset(0, _gap),
-    style: _menuStyle(context.colors),
+    style: _menuStyle(context),
     menuChildren: _menuItems(context.colors, widget.entries, _controller),
     builder: (context, controller, _) => widget.builder(context, _toggle),
   );
 }
 
 /// The look of every menu: a white panel with a soft shadow and a hairline border, under its trigger or at the pointer.
-MenuStyle _menuStyle(AppColors c) => MenuStyle(
+MenuStyle _menuStyle(BuildContext context) {
+  final c = context.colors;
+  return MenuStyle(
     backgroundColor: WidgetStatePropertyAll(c.bgSurface),
     surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
     elevation: const WidgetStatePropertyAll(8),
@@ -144,11 +148,12 @@ MenuStyle _menuStyle(AppColors c) => MenuStyle(
     alignment: AlignmentDirectional.bottomStart,
     shape: WidgetStatePropertyAll(
       RoundedRectangleBorder(
-        borderRadius: Radii.circular(Radii.md),
-        side: BorderSide(color: c.borderDefault),
+        borderRadius: Radii.circular(context.onDesk ? 18 : Radii.md),
+        side: BorderSide(color: context.onDesk ? c.borderHair : c.borderDefault),
       ),
     ),
   );
+}
 
 /// The least width of a menu panel.
 const double _menuMinItemWidth = 208;
@@ -205,7 +210,7 @@ class _AppContextMenuState extends State<AppContextMenu> {
       onExit: (_) => _browserMenu(true),
       child: MenuAnchor(
         controller: _controller,
-        style: _menuStyle(context.colors),
+        style: _menuStyle(context),
         menuChildren: _menuItems(context.colors, widget.entries, _controller),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
