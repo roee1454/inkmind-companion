@@ -69,8 +69,11 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final noticeText = offline ? 'אין חיבור. מציגים שיחות שמורות.' : null;
     final now = DateTime.now();
 
+    // A failed load is tried again by itself for about a minute. A computer says so meanwhile, with the button; the list
+    // takes its place as soon as one try succeeds.
+    final failed = _desktop && chats.hasError;
     Widget body;
-    if (chats.isLoading && chats.value == null) {
+    if (chats.isLoading && chats.value == null && !failed) {
       body = ListView(
         physics: const NeverScrollableScrollPhysics(),
         children: [for (var i = 0; i < (_desktop ? 9 : 7); i++) const ListRowSkeleton()],

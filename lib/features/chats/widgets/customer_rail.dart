@@ -41,7 +41,7 @@ class CustomerGlance extends ConsumerWidget {
     final List<Widget> words = o == null
         ? overview.hasError
               ? [Expanded(child: Text(_failed, maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet))]
-              : const [AppSkeleton(width: 150, height: 14), AppSkeleton(width: 66, height: 22, radius: 11), Spacer()]
+              : const [AppSkeleton(width: 120, height: 14), AppSkeleton(width: 60, height: 22, radius: 11), Spacer()]
         : first == null
         ? [Expanded(child: Text(_none, maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet))]
         : [
@@ -167,9 +167,19 @@ class _RailContent extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(DeskSizes.edge, 0, DeskSizes.edge, DeskSizes.edge),
       children: [
         heading('פרויקטים'),
-        overview.when(
-          skipLoadingOnRefresh: false,
-          loading: () => const Padding(
+        // A failed load is tried again by itself for about a minute; it says so meanwhile.
+        if (overview.value case final o?)
+          o.projects.isEmpty ? note(_none) : Column(children: [for (final (i, p) in _ordered(o.projects).indexed) _ProjectRow(project: p, line: i > 0)])
+        else if (overview.hasError)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              note(_failed),
+              AppLinkText('ניסיון חוזר', onTap: () => ref.invalidate(customerOverviewProvider(customerId))),
+            ],
+          )
+        else
+          const Padding(
             padding: EdgeInsets.symmetric(vertical: Space.md),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,17 +187,6 @@ class _RailContent extends ConsumerWidget {
               children: [AppSkeleton.line(width: 160), AppSkeleton(width: 200, height: 11), AppSkeleton.line(width: 120)],
             ),
           ),
-          error: (_, _) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              note(_failed),
-              AppLinkText('ניסיון חוזר', onTap: () => ref.invalidate(customerOverviewProvider(customerId))),
-            ],
-          ),
-          data: (o) => o.projects.isEmpty
-              ? note(_none)
-              : Column(children: [for (final (i, p) in _ordered(o.projects).indexed) _ProjectRow(project: p, line: i > 0)]),
-        ),
         if (totals != null) ...[
           const SizedBox(height: Space.md),
           heading('כסף'),

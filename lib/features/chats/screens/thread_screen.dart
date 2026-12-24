@@ -17,6 +17,7 @@ import '../logic/album_groups.dart';
 import '../logic/thread_view.dart';
 import '../modals/chat_modals.dart';
 import '../state/bot_draft_state.dart';
+import '../state/chats_state.dart';
 import '../state/thread_state.dart';
 import '../widgets/bot_draft_bar.dart';
 import '../widgets/chat_widgets.dart';
@@ -35,6 +36,8 @@ class ThreadScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(threadProvider(chatId));
+    // A conversation opens from the list, so when the list does not load it never gets to fail by itself.
+    final listFailed = context.onDesk && ref.watch(chatListProvider.select((l) => l.hasError && !l.hasValue));
     ref.listen(threadProvider(chatId), (prev, next) {
       final before = prev?.value?.messages.where((m) => m.failed).length ?? 0;
       final after = next.value?.messages.where((m) => m.failed).length ?? 0;
@@ -51,6 +54,31 @@ class ThreadScreen extends ConsumerWidget {
       }
     });
 
+    final failed = Column(
+      children: [
+        if (!embedded) Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
+            padding: const EdgeInsets.all(Space.sm),
+            child: AppBackButton(onPressed: () => goBack(context, fallback: Paths.chats)),
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: AppEmptyState(
+              icon: AppIcons.alertCircle,
+              title: 'לא הצלחנו לפתוח את השיחה',
+              description: 'בדקו את החיבור ונסו שוב.',
+              actionLabel: 'ניסיון חוזר',
+              onAction: () {
+                if (listFailed) ref.invalidate(chatListProvider);
+                ref.invalidate(threadProvider(chatId));
+              },
+            ),
+          ),
+        ),
+      ],
+    );
     return Scaffold(
       backgroundColor: context.ground,
       body: SafeArea(
@@ -59,29 +87,13 @@ class ThreadScreen extends ConsumerWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: embedded ? double.infinity : 760),
             child: async.when(
-              loading: () => context.onDesk ? ThreadDeskSkeleton(chatId: chatId) : const Center(child: AppSpinner()),
-              error: (e, _) => Column(
-                children: [
-                  if (!embedded) Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Padding(
-                      padding: const EdgeInsets.all(Space.sm),
-                      child: AppBackButton(onPressed: () => goBack(context, fallback: Paths.chats)),
-                    ),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: AppEmptyState(
-                        icon: AppIcons.alertCircle,
-                        title: 'לא הצלחנו לפתוח את השיחה',
-                        description: 'בדקו את החיבור ונסו שוב.',
-                        actionLabel: 'ניסיון חוזר',
-                        onAction: () => ref.invalidate(threadProvider(chatId)),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              // A failed load is tried again by itself for about a minute; a computer says so meanwhile.
+              loading: () => switch (context.onDesk) {
+                true when async.hasError || listFailed => failed,
+                true => ThreadDeskSkeleton(chatId: chatId),
+                _ => const Center(child: AppSpinner()),
+              },
+              error: (_, _) => failed,
               data: (s) => _Body(chatId: chatId, state: s, embedded: embedded),
             ),
           ),
