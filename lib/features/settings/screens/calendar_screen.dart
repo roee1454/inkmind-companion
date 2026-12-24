@@ -176,6 +176,8 @@ class CalendarView extends StatelessWidget {
       IntegrationStatus.connected => email ?? 'התורים שלך מסונכרנים',
       IntegrationStatus.failed => 'לא הצלחנו להתחבר',
     };
+    // On a phone the badge says how it stands, and only the account itself is worth a line.
+    final line = context.onPhone ? (connected ? email : null) : subtitle;
     final (String actionLabel, AppButtonStyle actionStyle, AppGlyph actionIcon) = switch (status) {
       IntegrationStatus.notConnected => ('חיבור יומן גוגל', AppButtonStyle.primary, AppIcons.link),
       IntegrationStatus.waiting => ('בדיקת החיבור', AppButtonStyle.secondary, AppIcons.refresh),
@@ -191,7 +193,7 @@ class CalendarView extends StatelessWidget {
           children: [
             AppListRow(
               title: 'היומן שלי',
-              subtitle: subtitle,
+              subtitle: line,
               showDivider: false,
               leading: const BrandTile(asset: 'assets/brands/google_calendar.svg', label: 'יומן גוגל'),
               trailing: StatusBadge(label: statusLabel, tone: tone, dot: false),
@@ -203,7 +205,7 @@ class CalendarView extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
             child: AppBanner(message: error!, tone: FeedbackTone.danger),
           ),
-        SettingsGroup(
+        if (!context.onPhone) SettingsGroup(
           title: connected ? 'מה מסונכרן' : 'מה תקבלו',
           inset: true,
           children: [
@@ -220,7 +222,7 @@ class CalendarView extends StatelessWidget {
               ),
           ],
         ),
-        if (onDisconnectOther != null)
+        if (onDisconnectOther != null && !(context.onPhone && others.isEmpty))
           SettingsGroup(
             title: others.isEmpty ? 'יומנים של הצוות' : 'יומנים של הצוות · ${others.length}',
             children: [
@@ -253,7 +255,7 @@ class CalendarView extends StatelessWidget {
             spacing: Space.sm,
             children: [
               AppButton(label: actionLabel, icon: actionIcon, style: actionStyle, expand: true, onPressed: onAction),
-              if (connected)
+              if (connected && !context.onPhone)
                 Text(
                   'ניתוק מפסיק את הסנכרון ומבטל את ההרשאה שנתת לגוגל.',
                   textAlign: TextAlign.center,

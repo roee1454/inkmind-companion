@@ -175,7 +175,9 @@ class ActionListRow extends StatelessWidget {
                       if (meta != null) Text(meta!, style: AppText.caption.copyWith(color: metaWarning ? c.textWarning : c.textTertiary)),
                     ],
                   ),
-                  Text(label, style: AppText.labelMedium.copyWith(color: tone)),
+                  // On a phone one line under the name: the facts when there are any (the mark on the avatar and the
+                  // button say what kind of thing it is), and otherwise what is asked.
+                  if (!context.onPhone || (detail ?? '').isEmpty) Text(label, style: AppText.labelMedium.copyWith(color: tone)),
                   if ((detail ?? '').isNotEmpty)
                     Text(detail!, style: context.under.copyWith(color: c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
                   if (actions.isNotEmpty) ...[
@@ -230,7 +232,7 @@ class AttentionStrip extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: AppText.labelLarge.copyWith(color: c.textOnPrimary)),
-                  if (subtitle != null) Text(subtitle!, style: AppText.bodySmall.copyWith(color: c.textOnPrimary.withValues(alpha: 0.75))),
+                  if (subtitle != null) Text(subtitle!, style: (context.onPhone ? AppText.under : AppText.bodySmall).copyWith(color: c.textOnPrimary.withValues(alpha: context.onPhone ? 0.88 : 0.75))),
                 ],
               ),
             ),
@@ -318,11 +320,7 @@ class PendingActionBar extends StatelessWidget {
       semanticLabel: '$title. פתיחת הפרטים',
       builder: (_, pressed) => Container(
         padding: const EdgeInsetsDirectional.fromSTEB(Space.sm, Space.sm, Space.xs, Space.sm),
-        decoration: BoxDecoration(
-          color: pressed ? c.bgSubtle : c.bgSurface,
-          borderRadius: Radii.circular(Radii.md),
-          border: Border.all(color: c.borderDefault),
-        ),
+        decoration: cardFrame(context, pressed: pressed, radius: Radii.md),
         child: Row(
           spacing: Space.sm,
           children: [

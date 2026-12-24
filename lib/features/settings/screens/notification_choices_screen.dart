@@ -93,12 +93,12 @@ class _DeviceNotice extends ConsumerWidget {
       title: context.onCard ? 'המכשיר הזה לא מציג התראות מהאפליקציה' : null,
       message: context.onCard
           ? 'הבחירה חלה על שאר המכשירים שלך.'
-          : 'המכשיר הזה לא מציג התראות מהאפליקציה. הבחירה חלה על שאר המכשירים שלך.',
+          : 'המכשיר הזה לא מציג התראות מהאפליקציה.',
       tone: FeedbackTone.neutral,
     ),
     _ => AppBanner(
       title: context.onCard ? 'במכשיר הזה ההתראות לא מופעלות' : null,
-      message: context.onCard ? 'במסך ההרשאות כתוב מה לעשות.' : 'במכשיר הזה ההתראות לא מופעלות. במסך ההרשאות כתוב מה לעשות.',
+      message: context.onCard ? 'במסך ההרשאות כתוב מה לעשות.' : 'ההתראות כבויות במכשיר הזה.',
       tone: FeedbackTone.warning,
       actionLabel: 'להרשאות',
       onAction: () => goBack(context, fallback: SettingsPaths.permissions),
@@ -199,7 +199,7 @@ class _MemberChoiceRow extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) => AppListRow(
         title: member.name,
-        subtitle: roleLabel(member.role),
+        subtitle: context.explain(roleLabel(member.role)),
         leading: MemberAvatar(member: member),
         showDivider: false,
         onTap: () => showNotificationChoiceSheet(context, member),

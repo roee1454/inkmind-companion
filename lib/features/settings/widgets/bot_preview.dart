@@ -22,7 +22,7 @@ class BotStepPreview extends StatelessWidget {
     children: [
       BotPreviewPanel(children: _parts()),
       // A computer says it beside the name of the part.
-      if (!context.onDesk)
+      if (!context.onDesk && !context.onPhone)
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.xs),
         child: Text(

@@ -22,7 +22,7 @@ Future<int?> showBotWheelSheet(
 }) => showAppPickerSheet<int>(
   context,
   title: title,
-  subtitle: subtitle,
+  subtitle: context.explain(subtitle),
   initial: current,
   confirmLabel: 'שמירה',
   bodyBuilder: (_, value, set) => SizedBox(
@@ -59,7 +59,7 @@ Future<String?> showBotFieldSheet(
   context,
   (_) => _FieldSheet(
     title: title,
-    subtitle: subtitle,
+    subtitle: context.explain(subtitle),
     label: label,
     initial: initial,
     hint: hint,

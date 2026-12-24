@@ -22,7 +22,7 @@ class NextStepCard extends StatelessWidget {
     this.onTap,
   });
   final String title;
-  final String description;
+  final String? description;
 
   /// The amber variant: the project is waiting on a session nobody booked.
   final bool warning;
@@ -60,11 +60,13 @@ class NextStepCard extends StatelessWidget {
                     title,
                     style: AppText.labelLarge.copyWith(color: c.textPrimary),
                   ),
-                  const SizedBox(height: Space.xs),
-                  Text(
-                    description,
-                    style: context.under.copyWith(color: c.textSecondary),
-                  ),
+                  if (description case final description?) ...[
+                    const SizedBox(height: Space.xs),
+                    Text(
+                      description,
+                      style: context.under.copyWith(color: c.textSecondary),
+                    ),
+                  ],
                 ],
               ),
             ),

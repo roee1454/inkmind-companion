@@ -69,7 +69,7 @@ class TimelineStep extends StatelessWidget {
                       fontWeight: current ? FontWeight.w600 : null,
                     ),
                   ),
-                  Text(data.date, style: context.meta.copyWith(color: c.textTertiary)),
+                  if (data.date.isNotEmpty) Text(data.date, style: context.meta.copyWith(color: c.textTertiary)),
                 ],
               ),
             ),

@@ -129,13 +129,16 @@ class _BotContextFormState extends ConsumerState<BotContextForm> with SubmitMixi
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.md,
           children: [
-            const _Lead(_lead),
+            if (!context.onPhone) const _Lead(_lead),
             field,
-            const _Ideas(),
+            // The words in the empty field already say what is worth writing.
+            if (!context.onPhone) const _Ideas(),
           ],
         ),
-        const AppBanner(message: 'זה מידע, לא הוראות. $_notOrders', tone: FeedbackTone.neutral),
-        const _FaqLink(title: _faqTitle, subtitle: _faqNote),
+        if (!context.onPhone) ...const [
+          AppBanner(message: 'זה מידע, לא הוראות. $_notOrders', tone: FeedbackTone.neutral),
+          _FaqLink(title: _faqTitle, subtitle: _faqNote),
+        ],
       ],
     );
   }
@@ -183,17 +186,19 @@ class _ReadOnly extends StatelessWidget {
       readOnly: true,
       children: [
         if (text.isEmpty)
-          const _Lead('הסטודיו עוד לא כתב מידע לבוט. כשבעלים או מנהל יכתבו אותו, הוא יופיע כאן.')
+          context.onPhone
+              ? const AppEmptyState(icon: AppIcons.fileText, title: 'הסטודיו עוד לא כתב מידע לבוט', description: '')
+              : const _Lead('הסטודיו עוד לא כתב מידע לבוט. כשבעלים או מנהל יכתבו אותו, הוא יופיע כאן.')
         else
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.md,
             children: [
-              const _Lead('זה מה שהסטודיו כתב לבוט. הוא קורא את זה לפני כל תשובה, ועונה מזה כשלקוח שואל.'),
+              if (!context.onPhone) const _Lead('זה מה שהסטודיו כתב לבוט. הוא קורא את זה לפני כל תשובה, ועונה מזה כשלקוח שואל.'),
               SettingsCard(child: Text(text, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
             ],
           ),
-        const _FaqLink(title: _readFaqTitle, subtitle: _readFaqNote),
+        if (!context.onPhone) const _FaqLink(title: _readFaqTitle, subtitle: _readFaqNote),
       ],
     );
   }

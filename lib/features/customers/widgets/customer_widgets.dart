@@ -83,7 +83,7 @@ class CustomerRow extends StatelessWidget {
                     children: [
                       if (customer.hasName)
                         Text(phoneDisplay(customer.phone), textDirection: TextDirection.ltr, style: context.under.copyWith(color: c.textSecondary)),
-                      if (source != null)
+                      if (source != null && !(context.onPhone && customer.hasName))
                         Flexible(
                           child: Text(
                             customer.hasName ? ' · $source' : source,
@@ -186,7 +186,7 @@ class CustomerProfileHeader extends StatelessWidget {
           const SizedBox(height: Space.sm),
           Text(phoneDisplay(customer.phone), textDirection: TextDirection.ltr, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
         ],
-        Text('לקוח מאז ${monthYear(customer.createdAt)}', style: context.meta.copyWith(color: c.textTertiary)),
+        if (!context.onPhone) Text('לקוח מאז ${monthYear(customer.createdAt)}', style: context.meta.copyWith(color: c.textTertiary)),
       ],
     );
   }
@@ -202,18 +202,14 @@ class CardBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.md),
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        border: Border.all(color: c.borderDefault),
-        borderRadius: Radii.circular(Radii.lg),
-      ),
+      padding: context.onPhone && !phoneGroupsRaised ? const EdgeInsets.only(top: Space.sm) : const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.md),
+      decoration: groupFrame(context),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
             height: 32,
-            child: Align(alignment: AlignmentDirectional.centerStart, child: Text(title, style: AppText.titleSmall.copyWith(color: c.textPrimary))),
+            child: Align(alignment: AlignmentDirectional.centerStart, child: Text(title, style: AppText.titleSmall.copyWith(color: context.onPhone ? c.textBrand : c.textPrimary))),
           ),
           child,
         ],
@@ -278,8 +274,8 @@ class HealthCard extends StatelessWidget {
             const SizedBox(width: Space.md),
             Expanded(
               child: Text(
-                healthMissing,
-                style: AppText.bodySmall.copyWith(color: c.textPrimary),
+                context.onPhone ? 'הלקוח עוד לא חתם על הצהרת בריאות.' : healthMissing,
+                style: (context.onPhone ? AppText.under : AppText.bodySmall).copyWith(color: c.textPrimary),
               ),
             ),
           ],
@@ -291,8 +287,8 @@ class HealthCard extends StatelessWidget {
       semanticLabel: 'הצהרת בריאות, פתח',
       builder: (context, pressed) => Container(
         constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
-        decoration: BoxDecoration(color: pressed ? c.bgSubtle : Colors.transparent, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.md)),
+        padding: EdgeInsets.symmetric(horizontal: context.onPhone ? 0 : Space.md, vertical: Space.sm),
+        decoration: BoxDecoration(color: pressed ? c.bgSubtle : Colors.transparent, border: context.onPhone ? null : Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.md)),
         child: Row(
           children: [
             const StatusBadge(label: 'חתומה', tone: StatusTone.success),

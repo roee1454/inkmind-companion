@@ -177,14 +177,14 @@ class CalBlockTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      EventBlock(title: block.reason, time: block.plainRange, status: EventStatus.closure, subtitle: 'חסימת זמן · ${block.staffName ?? ''}', onTap: onTap),
+      EventBlock(title: block.reason, time: block.plainRange, status: EventStatus.closure, subtitle: context.onPhone ? block.staffName : 'חסימת זמן · ${block.staffName ?? ''}', onTap: onTap),
       if (block.conflicts > 0)
         Padding(
           padding: const EdgeInsets.only(top: Space.sm, left: Space.xs, right: Space.xs),
           child: Row(children: [
             AppGlyphIcon(AppIcons.alertCircle, size: 16, color: c.textWarning),
             const SizedBox(width: Space.xs),
-            Expanded(child: Text(block.conflicts == 1 ? 'תור אחד נמצא בתוך החסימה' : '${block.conflicts} תורים נמצאים בתוך החסימה', style: AppText.caption.copyWith(color: c.textWarning))),
+            Expanded(child: Text(block.conflicts == 1 ? 'תור אחד נמצא בתוך החסימה' : '${block.conflicts} תורים נמצאים בתוך החסימה', style: (context.onPhone ? AppText.meta : AppText.caption).copyWith(color: c.textWarning))),
           ]),
         ),
     ]);
@@ -224,7 +224,7 @@ class CalGapLabel extends StatelessWidget {
         Flexible(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: Space.md),
-            child: Text('פנוי ${duration(to - from)} · ${ltrRange('${minutesToHhmm(from)}–${minutesToHhmm(to)}')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textTertiary)),
+            child: Text(context.onPhone ? 'פנוי ${duration(to - from)}' : 'פנוי ${duration(to - from)} · ${ltrRange('${minutesToHhmm(from)}–${minutesToHhmm(to)}')}', maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textTertiary)),
           ),
         ),
         Expanded(child: Container(height: 1, color: c.borderDefault)),
@@ -250,8 +250,8 @@ class CalMonthGrid extends StatelessWidget {
     final days = DateTime(month.year, month.month + 1, 0).day;
     final rows = ((lead + days) / 7).ceil();
     return Container(
-      padding: const EdgeInsets.all(Space.md),
-      decoration: BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
+      padding: context.onPhone ? EdgeInsets.zero : const EdgeInsets.all(Space.md),
+      decoration: context.onPhone ? null : BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
       child: Column(children: [
         Row(children: [for (var i = 0; i < 7; i++) Expanded(child: Center(child: Text(calWeekdayLetters[i], style: context.meta.copyWith(color: c.textTertiary))))]),
         const SizedBox(height: Space.xs),
@@ -278,7 +278,7 @@ class CalMonthGrid extends StatelessWidget {
           height: 52,
           margin: const EdgeInsets.all(1.5),
           decoration: BoxDecoration(
-            color: isSel ? c.actionPrimary : closed ? c.bgSubtle : null,
+            color: isSel ? c.actionPrimary : closed && !context.onPhone ? c.bgSubtle : null,
             borderRadius: Radii.circular(Radii.sm),
             border: !isSel && sameDay(d, today) ? Border.all(color: c.borderFocus, width: 2) : null,
           ),
@@ -338,8 +338,8 @@ class CalKeyValueCard extends StatelessWidget {
       );
     }
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-      decoration: BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
+      padding: EdgeInsets.symmetric(horizontal: context.groupInset),
+      decoration: groupFrame(context),
       child: Column(children: [
         for (var i = 0; i < rows.length; i++) ...[rows[i], if (i != rows.length - 1) Container(height: 1, color: c.borderDefault)],
       ]),

@@ -77,11 +77,7 @@ class ProjectCard extends StatelessWidget {
       semanticLabel: spoken,
       builder: (_, pressed) => Container(
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: pressed ? c.bgSubtle : c.bgSurface,
-          borderRadius: Radii.circular(Radii.lg),
-          border: Border.all(color: selected ? c.borderFocus : c.borderDefault, width: selected ? Strokes.thick : Strokes.thin),
-        ),
+        decoration: cardFrame(context, pressed: pressed, border: selected ? c.borderFocus : null, width: selected ? Strokes.thick : Strokes.thin),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -255,7 +251,8 @@ class _CloseBand extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('$what · ${whenText(waiting.start)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textWarning)),
-                Text('ממתין לסגירה', style: AppText.caption.copyWith(color: c.textWarning)),
+                // The button beside it says the same.
+                if (!context.onPhone) Text('ממתין לסגירה', style: AppText.caption.copyWith(color: c.textWarning)),
               ],
             ),
           ),
@@ -345,7 +342,6 @@ class ProjectCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     if (context.onCard) {
       return const DeskListRow(
         child: Row(
@@ -372,7 +368,7 @@ class ProjectCardSkeleton extends StatelessWidget {
     }
     return Container(
       padding: const EdgeInsets.all(Space.md),
-      decoration: BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.lg), border: Border.all(color: c.borderDefault)),
+      decoration: cardFrame(context),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -418,7 +414,7 @@ class LeadTile extends StatelessWidget {
 class ActionPanel extends StatelessWidget {
   const ActionPanel({super.key, required this.title, required this.description, this.actionLabel, this.onAction});
   final String title;
-  final String description;
+  final String? description;
   final String? actionLabel;
   final VoidCallback? onAction;
 
@@ -432,8 +428,10 @@ class ActionPanel extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-          const SizedBox(height: Space.xs),
-          Text(description, style: context.under.copyWith(color: c.textSecondary)),
+          if (description case final description?) ...[
+            const SizedBox(height: Space.xs),
+            Text(description, style: context.under.copyWith(color: c.textSecondary)),
+          ],
           if (actionLabel != null) ...[
             const SizedBox(height: Space.md),
             Align(
@@ -476,22 +474,21 @@ class ApptTile extends StatelessWidget {
       semanticLabel: '${apptLabel(appt)}, ${whenText(appt.start)}',
       builder: (_, pressed) => Container(
         padding: const EdgeInsets.all(Space.lg),
-        decoration: BoxDecoration(
-          color: pressed ? c.bgSubtle : c.bgSurface,
-          borderRadius: Radii.circular(Radii.lg),
-          border: Border.all(color: waiting ? c.textWarning : c.borderDefault),
-        ),
+        decoration: cardFrame(context, pressed: pressed, border: waiting ? c.textWarning : null),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(color: waiting ? c.bgWarningSubtle : c.bgSubtle, shape: BoxShape.circle),
-                  child: AppGlyphIcon(AppIcons.calendar, size: 20, color: waiting ? c.textWarning : c.iconSecondary),
-                ),
+                if (context.onPhone)
+                  AppGlyphIcon(AppIcons.calendar, size: 26, color: waiting ? c.textWarning : c.textBrand)
+                else
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(color: waiting ? c.bgWarningSubtle : c.bgSubtle, shape: BoxShape.circle),
+                    child: AppGlyphIcon(AppIcons.calendar, size: 20, color: waiting ? c.textWarning : c.iconSecondary),
+                  ),
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Column(

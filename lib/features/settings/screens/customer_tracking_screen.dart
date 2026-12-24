@@ -32,15 +32,15 @@ class CustomerTrackingScreen extends ConsumerWidget {
           Widget row(_Count n) {
             final value = n.read(p) ?? n.fallback;
             return BotValueRow(
-              title: n.title,
-              subtitle: n.subtitle,
+              title: context.onPhone ? n.phoneTitle : n.title,
+              subtitle: context.explain(n.subtitle),
               value: n.labelOf(value),
               onTap: !admin
                   ? null
                   : () async {
                       final v = await showBotWheelSheet(
                         context,
-                        title: n.title,
+                        title: context.onPhone ? n.phoneTitle : n.title,
                         subtitle: n.subtitle,
                         choices: withCurrent(n.choices, value),
                         current: value,
@@ -121,10 +121,13 @@ class _DeskListState extends ConsumerState<_DeskList> {
 }
 
 class _Count {
-  const _Count(this.key, this.title, this.subtitle, this.deskNote, this.fallback, this.choices, this.labelOf, this.read);
+  const _Count(this.key, this.title, this.phoneTitle, this.subtitle, this.deskNote, this.fallback, this.choices, this.labelOf, this.read);
 
   final String key;
   final String title;
+
+  /// The name with the number's meaning in it, so a phone needs no line under it.
+  final String phoneTitle;
   final String subtitle;
 
   /// What the number does, on a computer: a whole sentence before the number at the end of its line.
@@ -141,6 +144,7 @@ final _counts = [
   _Count(
     'consultationFollowupDays',
     'מעקב אחרי ייעוץ',
+    'חוזרים ללקוח אחרי',
     'חוזרים ללקוח שהיה בייעוץ ולא קבע',
     'הודעה אחת ללקוח שהיה בייעוץ ולא קבע תור.',
     3,
@@ -151,6 +155,7 @@ final _counts = [
   _Count(
     'consultationLostAfterDays',
     'ייעוץ שנעלם',
+    'ייעוץ נחשב אבוד אחרי',
     'בלי תשובה, הלקוח נחשב אבוד',
     'הלקוח לא ענה ולא קבע תור, והפרויקט מסומן כאבוד.',
     30,
@@ -161,6 +166,7 @@ final _counts = [
   _Count(
     'inquiryLostAfterDays',
     'פנייה שנעלמה',
+    'פנייה נחשבת אבודה אחרי',
     'פנייה חדשה בלי תשובה נחשבת אבודה',
     'אין תשובה לפנייה או להצעת המחיר, והפרויקט מסומן כאבוד.',
     7,
@@ -171,6 +177,7 @@ final _counts = [
   _Count(
     'dormantAfterMonths',
     'לקוח רדום',
+    'לקוח נחשב רדום אחרי',
     'בלי פרויקט חדש, הלקוח נחשב רדום',
     'לא היה בסטודיו ואין לו פרויקט פתוח.',
     12,

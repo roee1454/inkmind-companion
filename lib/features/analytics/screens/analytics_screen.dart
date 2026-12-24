@@ -141,7 +141,7 @@ class _QuestionsTitle extends StatelessWidget {
   const _QuestionsTitle();
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => context.onPhone ? const SizedBox(height: Space.lg) : Padding(
     padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.xl, Space.xs, Space.sm),
     child: Text(questionsTitle, style: AppText.labelMedium.copyWith(color: context.colors.textSecondary)),
   );
@@ -158,10 +158,10 @@ class _Questions extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     clipBehavior: Clip.antiAlias,
     decoration: settingsPanel(context),
-    child: Column(
+    child: FlushRows(child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [for (final q in Question.values) builder(q, answerFor(q, report), q == Question.values.last)],
-    ),
+    )),
   );
 }
 
@@ -170,7 +170,7 @@ class _Foot extends StatelessWidget {
   const _Foot();
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => context.onPhone ? const SizedBox.shrink() : Padding(
     padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.md, Space.xs, 0),
     child: Text(
       whatIsAnInquiry,

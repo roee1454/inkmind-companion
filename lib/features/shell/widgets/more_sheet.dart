@@ -29,8 +29,10 @@ Future<Destination?> showMoreSheet(
         for (final (title, paths) in _groups) ...[
           if (title != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.sm, Space.lg, Space.sm, Space.sm),
-              child: Text(title, style: AppText.labelSmall.copyWith(color: sheetContext.colors.textSecondary)),
+              padding: sheetContext.onPhone ? const EdgeInsets.only(top: Space.lg) : const EdgeInsets.fromLTRB(Space.sm, Space.lg, Space.sm, Space.sm),
+              child: sheetContext.onPhone
+                  ? SectionHeader(title: title)
+                  : Text(title, style: AppText.labelSmall.copyWith(color: sheetContext.colors.textSecondary)),
             )
           else
             const SizedBox(height: Space.lg),
@@ -64,17 +66,13 @@ class _Group extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: Radii.circular(Radii.lg),
-        border: Border.all(color: c.borderDefault),
-      ),
+      decoration: groupFrame(context),
       child: ClipRRect(
-        borderRadius: Radii.circular(Radii.lg),
+        borderRadius: Radii.circular(context.onPhone && !phoneGroupsRaised ? 0 : Radii.lg),
         child: Column(
           children: [
             for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) Container(height: 1, margin: const EdgeInsetsDirectional.only(start: 64), color: c.borderDefault),
+              if (i > 0) Container(height: 1, margin: EdgeInsetsDirectional.only(start: context.onPhone && !phoneGroupsRaised ? 0 : 64), color: c.borderDefault),
               children[i],
             ],
           ],
@@ -100,7 +98,7 @@ class _MoreRow extends StatelessWidget {
       semanticLabel: destination.label,
       builder: (_, pressed) => Container(
         height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: Space.md),
+        padding: EdgeInsets.symmetric(horizontal: context.onPhone && !phoneGroupsRaised ? 0 : Space.md),
         color: pressed ? c.bgSubtle : Colors.transparent,
         child: Row(
           children: [
@@ -110,15 +108,15 @@ class _MoreRow extends StatelessWidget {
               width: 36,
               height: 36,
               alignment: Alignment.center,
-              decoration: tile
+              decoration: tile && !context.onPhone
                   ? BoxDecoration(color: selected ? c.bgAccentSubtle : c.bgSubtle, borderRadius: Radii.circular(Radii.md))
                   : null,
               child: AppGlyphIcon(
                 destination.icon,
-                size: tile ? 20 : 22,
+                size: context.onPhone ? 26 : tile ? 20 : 22,
                 color: selected
                     ? c.textBrand
-                    : tile
+                    : tile && !context.onPhone
                     ? c.iconSecondary
                     : c.iconPrimary,
               ),
@@ -127,10 +125,12 @@ class _MoreRow extends StatelessWidget {
             Expanded(
               child: Text(
                 destination.label,
-                style: AppText.bodyMedium.copyWith(
-                  color: c.textPrimary,
-                  fontWeight: selected ? FontWeight.w600 : null,
-                ),
+                style: context.onPhone
+                    ? AppText.labelLarge.copyWith(color: selected ? c.textBrand : c.textPrimary)
+                    : AppText.bodyMedium.copyWith(
+                        color: c.textPrimary,
+                        fontWeight: selected ? FontWeight.w600 : null,
+                      ),
               ),
             ),
             if (count != null) ...[CountBadge(count!), const SizedBox(width: Space.sm)],

@@ -68,11 +68,11 @@ class BotStepScreen extends ConsumerWidget {
           ),
           if (next != null)
             SettingsGroup(
-              title: 'השלב הבא',
+              title: context.onPhone ? null : 'השלב הבא',
               children: [
                 SettingsNavRow(
                   icon: next.icon,
-                  title: next.title,
+                  title: context.onPhone ? 'השלב הבא: ${next.title}' : next.title,
                   subtitle: 'שלב ${next.number} מתוך ${BotStep.values.length}',
                   onTap: () => context.pushReplacement(SettingsPaths.botStep(next.number)),
                 ),

@@ -53,7 +53,10 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen> {
 
           final whole = _Setting(
             label: 'כל האפליקציה',
-            note: wholeLookText(look, byDevice: byDevice && chosen.calm == null),
+            // On a phone the examples show what each look does; only a choice the device made is said.
+            note: card || !context.onPhone || (byDevice && chosen.calm == null && look.whole == WholeLook.calm)
+                ? wholeLookText(look, byDevice: byDevice && chosen.calm == null)
+                : null,
             options: [for (final whole in WholeLook.values) whole.label],
             flex: _wholeFlex,
             selected: look.whole?.index ?? -1,
@@ -190,7 +193,7 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen> {
               const SectionHeader(title: 'צבעים'),
               const SizedBox(height: Space.xs),
               const SettingsCard(child: _ThemeModeChoice()),
-              Padding(
+              if (!context.onPhone) Padding(
                 padding: const EdgeInsets.fromLTRB(Space.xs, Space.lg, Space.xs, 0),
                 child: Text(_saved, style: context.under.copyWith(color: context.colors.textSecondary)),
               ),
@@ -358,7 +361,7 @@ class _Choices extends StatelessWidget {
                       count: tiles.length,
                       builder: (i, width) => AppExampleTile(
                         title: tiles[i].words.$1,
-                        note: tiles[i].words.$2,
+                        note: context.explain(tiles[i].words.$2) ?? '',
                         example: tiles[i].example(width),
                         selected: tiles[i].selected,
                         onTap: () => choose(tiles[i]),
@@ -371,7 +374,7 @@ class _Choices extends StatelessWidget {
                           final beside = card && box.maxWidth >= 600;
                           return AppExampleTile.toggle(
                             title: last.words.$1,
-                            note: last.words.$2,
+                            note: context.explain(last.words.$2) ?? '',
                             example: last.example(beside ? AppExampleTile.besideWidth : box.maxWidth),
                             beside: beside,
                             value: last.selected,
@@ -385,10 +388,10 @@ class _Choices extends StatelessWidget {
               },
             ),
           ),
-          if (footer != null)
+          if (context.explain(footer) case final footer?)
             Padding(
               padding: card ? const EdgeInsets.only(top: Space.lg) : const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.xs, 0),
-              child: Text(footer!, style: context.under.copyWith(color: context.colors.textSecondary)),
+              child: Text(footer, style: context.under.copyWith(color: context.colors.textSecondary)),
             ),
         ],
       ),

@@ -269,7 +269,10 @@ class _PanelBody extends ConsumerWidget {
                 for (var i = 0; i < projectFunnel.length; i++)
                   TimelineStepData(
                     label: stageLabel(projectFunnel[i]),
-                    date: i < currentIndex
+                    // On a phone the marks say what is done and what is ahead; only the stage it stands in has a date.
+                    date: context.onPhone && i != currentIndex
+                        ? ''
+                        : i < currentIndex
                         ? 'בוצע'
                         : i == currentIndex
                         ? (d.stageChangedAt == null ? 'כרגע' : 'עודכן ב־${shortDate(d.stageChangedAt!)}')
@@ -341,8 +344,8 @@ class _CustomerTile extends StatelessWidget {
       wash: true,
       semanticLabel: 'כרטיס לקוח: $name',
       builder: (_, pressed) => Container(
-        padding: const EdgeInsets.all(Space.lg),
-        decoration: BoxDecoration(color: pressed ? c.bgSubtle : c.bgSurface, borderRadius: Radii.circular(Radii.lg), border: Border.all(color: c.borderDefault)),
+        padding: context.onPhone ? EdgeInsets.zero : const EdgeInsets.all(Space.lg),
+        decoration: context.onPhone ? null : BoxDecoration(color: pressed ? c.bgSubtle : c.bgSurface, borderRadius: Radii.circular(Radii.lg), border: Border.all(color: c.borderDefault)),
         child: Row(
           children: [
             CustomerAvatar(customerId: detail.customerId, initials: rowInitials(detail.customerName)),
@@ -356,7 +359,7 @@ class _CustomerTile extends StatelessWidget {
                 ],
               ),
             ),
-            Text('כרטיס לקוח', style: AppText.labelSmall.copyWith(color: c.textLink)),
+            if (!context.onPhone) Text('כרטיס לקוח', style: AppText.labelSmall.copyWith(color: c.textLink)),
             AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
           ],
         ),

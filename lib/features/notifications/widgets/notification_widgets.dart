@@ -86,24 +86,30 @@ class NotificationRow extends StatelessWidget {
     final c = context.colors;
     final n = notification;
     final unread = !n.read;
+    final phone = context.onPhone;
     return GestureDetector(
       onLongPress: onMenu,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 3),
+        padding: phone ? const EdgeInsets.symmetric(horizontal: Space.lg) : const EdgeInsets.symmetric(horizontal: Space.md, vertical: 3),
         child: Pressable(
           onTap: onTap,
-          borderRadius: Radii.lg,
+          borderRadius: phone ? Radii.none : Radii.lg,
           wash: true,
           semanticLabel: '${unread ? 'לא נקראה. ' : ''}${n.title}. ${n.message}',
           builder: (_, pressed) => AnimatedContainer(
             duration: const Duration(milliseconds: 120),
-            padding: const EdgeInsetsDirectional.only(
-              start: Space.md,
-              end: Space.xs,
-              top: Space.sm,
-              bottom: Space.sm,
-            ),
-            decoration: BoxDecoration(
+            padding: phone
+                ? const EdgeInsets.symmetric(vertical: Space.md)
+                : const EdgeInsetsDirectional.only(
+                    start: Space.md,
+                    end: Space.xs,
+                    top: Space.sm,
+                    bottom: Space.sm,
+                  ),
+            // On a phone the row stands on the page; what was not read yet has a dot and a bold name.
+            decoration: phone
+                ? BoxDecoration(border: Border(bottom: BorderSide(color: c.borderDefault)))
+                : BoxDecoration(
               // Unread cards are a soft tint of the accent, read ones are plain and quiet.
               color: pressed
                   ? c.bgSubtle
@@ -132,12 +138,16 @@ class NotificationRow extends StatelessWidget {
                     children: [
                       Row(
                         children: [
+                          if (phone && unread) ...[
+                            Container(width: 9, height: 9, decoration: BoxDecoration(color: c.actionPrimary, shape: BoxShape.circle)),
+                            const SizedBox(width: 6),
+                          ],
                           Expanded(
                             child: Text(
                               n.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppText.labelMedium.copyWith(
+                              style: (phone ? AppText.labelLarge : AppText.labelMedium).copyWith(
                                 color: unread ? c.textPrimary : c.textSecondary,
                                 fontWeight: unread ? FontWeight.w600 : FontWeight.w500,
                               ),
@@ -154,7 +164,7 @@ class NotificationRow extends StatelessWidget {
                         n.message,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.bodySmall.copyWith(
+                        style: context.under.copyWith(
                           color: c.textSecondary,
                           height: 1.35,
                         ),
@@ -203,6 +213,9 @@ class DayHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (context.onPhone) {
+      return Padding(padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0), child: SectionHeader(title: group.label));
+    }
     return Container(
       width: double.infinity,
       color: c.bgCanvas,

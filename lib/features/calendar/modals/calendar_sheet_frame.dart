@@ -78,7 +78,7 @@ class CalSwitchRow extends StatelessWidget {
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-          if (subtitle != null) Text(subtitle!, style: context.under.copyWith(color: c.textSecondary)),
+          if (context.explain(subtitle) case final text?) Text(text, style: context.under.copyWith(color: c.textSecondary)),
         ]),
       ),
       const SizedBox(width: Space.md),

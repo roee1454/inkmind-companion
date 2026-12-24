@@ -77,11 +77,7 @@ class AppointmentCard extends StatelessWidget {
       semanticLabel: '$clientName, $time',
       builder: (_, pressed) => Container(
         padding: const EdgeInsets.all(Space.lg),
-        decoration: BoxDecoration(
-          color: pressed ? c.bgSubtle : c.bgSurface,
-          borderRadius: Radii.circular(Radii.lg),
-          border: Border.all(color: c.borderDefault),
-        ),
+        decoration: cardFrame(context, pressed: pressed),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -208,11 +204,7 @@ class EventBlock extends StatelessWidget {
       wash: true,
       semanticLabel: '$title $time',
       builder: (_, pressed) => Container(
-        decoration: BoxDecoration(
-          color: pressed ? c.bgSubtle : c.bgSurface,
-          borderRadius: Radii.circular(Radii.md),
-          border: Border.all(color: closure ? c.borderStrong : c.borderDefault),
-        ),
+        decoration: cardFrame(context, pressed: pressed, radius: Radii.md, border: closure && !context.onPhone ? c.borderStrong : null),
         constraints: BoxConstraints(minHeight: compact ? 52 : 68),
         padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm + 2),
         child: IntrinsicHeight(
@@ -349,11 +341,7 @@ class IntegrationCard extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.all(Space.lg),
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: Radii.circular(Radii.lg),
-        border: Border.all(color: c.borderDefault),
-      ),
+      decoration: cardFrame(context),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -377,8 +365,8 @@ class IntegrationCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
-                    if (description != null)
-                      Text(description!, style: context.under.copyWith(color: c.textSecondary)),
+                    if (context.explain(description) case final description?)
+                      Text(description, style: context.under.copyWith(color: c.textSecondary)),
                     if (detail != null) detail!,
                   ],
                 ),

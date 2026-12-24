@@ -84,7 +84,9 @@ class _Body extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xxl),
       children: [
         MonthSummary(month: month, onSetBudget: setBudget),
-        Padding(
+        if (context.onPhone)
+          const Padding(padding: EdgeInsets.only(top: Space.lg, bottom: Space.xs), child: SectionHeader(title: servicesTitle))
+        else Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.xl, Space.xs, Space.sm),
           child: Text(servicesTitle, style: AppText.labelMedium.copyWith(color: c.textSecondary)),
         ),
@@ -123,7 +125,7 @@ class _Foot extends ConsumerWidget {
       padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.md, 0, 0),
       child: Row(
         children: [
-          Expanded(child: Text(footLine(month), style: context.meta.copyWith(color: c.textTertiary))),
+          Expanded(child: context.onPhone ? const SizedBox.shrink() : Text(footLine(month), style: context.meta.copyWith(color: c.textTertiary))),
           refreshing
               ? const Padding(padding: EdgeInsets.all(Space.md), child: AppSpinner(size: SpinnerSize.small))
               : AppIconButton(

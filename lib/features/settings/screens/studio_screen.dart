@@ -187,12 +187,13 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
                     'לוגו',
                     style: AppText.labelLarge.copyWith(color: c.textPrimary),
                   ),
-                  Text(
-                    studio.logoUrl == null
-                        ? 'עדיין אין לוגו לסטודיו.'
-                        : 'הלוגו של הסטודיו.',
-                    style: context.under.copyWith(color: c.textSecondary),
-                  ),
+                  if (!context.onPhone)
+                    Text(
+                      studio.logoUrl == null
+                          ? 'עדיין אין לוגו לסטודיו.'
+                          : 'הלוגו של הסטודיו.',
+                      style: context.under.copyWith(color: c.textSecondary),
+                    ),
                 ],
               ),
             ),

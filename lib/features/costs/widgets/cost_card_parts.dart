@@ -18,10 +18,17 @@ class CostCardFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    // On a phone the parts stand on the page itself.
+    if (context.onPhone && !phoneGroupsRaised) {
+      return Padding(
+        padding: padding.resolve(Directionality.of(context)).copyWith(left: 0, right: 0),
+        child: FlushRows(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: gap, children: children)),
+      );
+    }
     return Container(
       padding: padding,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
+      decoration: context.onPhone ? phoneCard(context) : BoxDecoration(
         color: c.bgSurface,
         borderRadius: Radii.circular(Radii.lg),
         border: Border.all(color: c.borderDefault),

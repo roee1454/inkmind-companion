@@ -57,6 +57,61 @@ class CalendarScreen extends ConsumerWidget {
       CalendarView.month => monthTitle(focus.month),
     };
 
+    final phone = context.onPhone;
+    // Which day, week or month is shown: on a phone it belongs to the header and stays while the list under it scrolls.
+    final where = <Widget>[
+      Row(
+        children: [
+          // In right-to-left "previous" is on the right and points right; the chevrons mirror themselves.
+          CalNavButton(
+            icon: AppIcons.back,
+            label: 'הקודם',
+            onTap: () => focusCtl.step(-1),
+          ),
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: showToday ? focusCtl.today : null,
+              child: Column(
+                children: [
+                  Text(
+                    title,
+                    textAlign: TextAlign.center,
+                    style: AppText.titleSmall.copyWith(
+                      color: c.textPrimary,
+                    ),
+                  ),
+                  if (showToday)
+                    Text(
+                      'חזרה להיום',
+                      style: AppText.caption.copyWith(
+                        color: c.textLink,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          CalNavButton(
+            icon: AppIcons.forward,
+            label: 'הבא',
+            onTap: () => focusCtl.step(1),
+          ),
+        ],
+      ),
+      const SizedBox(height: Space.md),
+      if (data != null && focus.view != CalendarView.month) ...[
+        CalDayStrip(
+          data: data,
+          weekOf: focus.day,
+          selected: focus.day,
+          today: today,
+          staffId: focus.staffId,
+          onSelect: focusCtl.pick,
+        ),
+        const SizedBox(height: Space.md),
+      ],
+    ];
     return Scaffold(
       backgroundColor: c.bgCanvas,
       body: Column(
@@ -129,6 +184,7 @@ class CalendarScreen extends ConsumerWidget {
           ),
           // Under the bar, not in it: the setup is about the studio, not this page.
           const StudioSetupStrip(),
+          if (phone) Padding(padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, 0), child: Column(children: where)),
           Expanded(
             child: UnderTopBar(child: Center(
               child: ConstrainedBox(
@@ -140,57 +196,7 @@ class CalendarScreen extends ConsumerWidget {
                     // The end of the list clears what floats over the page (the navigation island).
                     padding: EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.xl + MediaQuery.paddingOf(context).bottom),
                     children: [
-                      Row(
-                        children: [
-                          // In right-to-left "previous" is on the right and points right; the chevrons mirror themselves.
-                          CalNavButton(
-                            icon: AppIcons.back,
-                            label: 'הקודם',
-                            onTap: () => focusCtl.step(-1),
-                          ),
-                          Expanded(
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: showToday ? focusCtl.today : null,
-                              child: Column(
-                                children: [
-                                  Text(
-                                    title,
-                                    textAlign: TextAlign.center,
-                                    style: AppText.titleSmall.copyWith(
-                                      color: c.textPrimary,
-                                    ),
-                                  ),
-                                  if (showToday)
-                                    Text(
-                                      'חזרה להיום',
-                                      style: AppText.caption.copyWith(
-                                        color: c.textLink,
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          CalNavButton(
-                            icon: AppIcons.forward,
-                            label: 'הבא',
-                            onTap: () => focusCtl.step(1),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: Space.md),
-                      if (data != null && focus.view != CalendarView.month) ...[
-                        CalDayStrip(
-                          data: data,
-                          weekOf: focus.day,
-                          selected: focus.day,
-                          today: today,
-                          staffId: focus.staffId,
-                          onSelect: focusCtl.pick,
-                        ),
-                        const SizedBox(height: Space.md),
-                      ],
+                      if (!phone) ...where,
                       if (data != null && filtered) ...[
                         CalFilterSummary(
                           filters: filters,
@@ -238,7 +244,9 @@ class CalendarScreen extends ConsumerWidget {
         const SizedBox(height: Space.md),
         AppBanner(
           message: failed == 1
-              ? 'תור אחד לא עודכן ביומן גוגל. הוא נשמר כאן ואפשר לנסות שוב.'
+              ? (context.onPhone ? 'תור אחד לא עודכן ביומן גוגל.' : 'תור אחד לא עודכן ביומן גוגל. הוא נשמר כאן ואפשר לנסות שוב.')
+              : context.onPhone
+              ? '$failed תורים לא עודכנו ביומן גוגל.'
               : '$failed תורים לא עודכנו ביומן גוגל. הם נשמרו כאן ואפשר לנסות שוב.',
           tone: FeedbackTone.danger,
           actionLabel: 'ניסיון חוזר',
@@ -333,7 +341,7 @@ class CalendarScreen extends ConsumerWidget {
           title: 'הסטודיו סגור ביום הזה',
           description: closure.reason,
         ),
-        const AppBanner(
+        if (!context.onPhone) const AppBanner(
           message: 'אפשר לקבוע תור ביום סגור רק באישור חריגה.',
           tone: FeedbackTone.info,
         ),
@@ -371,7 +379,8 @@ class CalendarScreen extends ConsumerWidget {
     final pending = appts.where((a) => a.status == ApptStatus.pending).length;
     final blocks = entries.length - appts.length;
     final out = <Widget>[
-      Wrap(
+      // The dots of the strip and the badges of the cards say it on a phone.
+      if (!context.onPhone) Wrap(
         spacing: Space.sm,
         runSpacing: Space.xs,
         children: [
@@ -389,7 +398,7 @@ class CalendarScreen extends ConsumerWidget {
           if (blocks > 0) StatusBadge(label: '$blocks חסימות זמן', dot: false),
         ],
       ),
-      const SizedBox(height: Space.md),
+      if (!context.onPhone) const SizedBox(height: Space.md),
     ];
     int? lastEnd;
     for (final e in entries) {
@@ -397,7 +406,7 @@ class CalendarScreen extends ConsumerWidget {
         out.add(CalGapLabel(lastEnd, e.startMinutes));
       out.add(
         Padding(
-          padding: const EdgeInsets.only(bottom: Space.sm),
+          padding: EdgeInsets.only(bottom: context.onPhone ? Space.md : Space.sm),
           child: e.appt != null
               ? CalApptTile(e.appt!, onTap: () => _openAppt(context, e.appt!))
               : CalBlockTile(
@@ -429,8 +438,8 @@ class CalendarScreen extends ConsumerWidget {
             columns: 4,
             onSelected: (_) => newAppt(),
           ),
-          const SizedBox(height: Space.sm),
-          Text(
+          if (!context.onPhone) const SizedBox(height: Space.sm),
+          if (!context.onPhone) Text(
             'שעות עם קו אינן פנויות',
             style: context.meta.copyWith(color: c.textTertiary),
           ),
@@ -449,6 +458,7 @@ class CalendarScreen extends ConsumerWidget {
     CalendarFocus focus,
   ) {
     final c = context.colors;
+    final phone = context.onPhone;
     final start = weekStart(focus.day);
     final out = <Widget>[];
     for (var i = 0; i < 7; i++) {
@@ -457,14 +467,16 @@ class CalendarScreen extends ConsumerWidget {
       final entries = data.agendaOn(d, staffId: focus.staffId);
       final count = entries.where((e) => e.appt?.isOpen ?? false).length;
       final closed = closure != null || isSaturday(d);
+      // A phone's week lists only the days that hold something; the strip over it shows the empty and the closed ones.
+      if (phone && entries.isEmpty) continue;
       out.add(
         SectionHeader(
           title: '${weekdayName(d)} · ${d.day}.${d.month}',
-          actionLabel: closed || count == 0 ? null : '$count תורים',
+          actionLabel: closed || count == 0 || phone ? null : '$count תורים',
           onAction: () => ref.read(calendarFocusProvider.notifier).openDay(d),
         ),
       );
-      if (closure != null) {
+      if (closure != null && !phone) {
         out.add(
           EventBlock(
             status: EventStatus.closure,
@@ -473,7 +485,7 @@ class CalendarScreen extends ConsumerWidget {
             subtitle: 'הסטודיו סגור',
           ),
         );
-      } else if (isSaturday(d)) {
+      } else if (isSaturday(d) && !phone) {
         out.add(
           Text(
             'הסטודיו סגור',
@@ -491,13 +503,24 @@ class CalendarScreen extends ConsumerWidget {
         for (final e in entries) {
           out.add(
             Padding(
-              padding: const EdgeInsets.only(bottom: Space.xs),
+              padding: EdgeInsets.only(bottom: phone ? Space.sm : Space.xs),
               child: _compact(context, e),
             ),
           );
         }
       }
       out.add(const SizedBox(height: Space.md));
+    }
+    if (out.isEmpty) {
+      return [
+        AppEmptyState(
+          icon: AppIcons.calendar,
+          title: 'אין תורים השבוע',
+          description: '',
+          actionLabel: 'קביעת תור',
+          onAction: () => showCalSheet<void>(context, NewAppointmentSheet(day: focus.day, staffId: focus.staffId)),
+        ),
+      ];
     }
     return out;
   }
@@ -533,8 +556,7 @@ class CalendarScreen extends ConsumerWidget {
         staffId: focus.staffId,
         onSelect: ref.read(calendarFocusProvider.notifier).pick,
       ),
-      const SizedBox(height: Space.md),
-      const CalLegend(),
+      if (!context.onPhone) ...const [SizedBox(height: Space.md), CalLegend()],
       const SizedBox(height: Space.lg),
       SectionHeader(
         title: longDate(focus.day),
@@ -547,16 +569,16 @@ class CalendarScreen extends ConsumerWidget {
           status: EventStatus.closure,
           title: closure.reason,
           time: 'כל היום',
-          subtitle: 'הסטודיו סגור',
+          subtitle: context.explain('הסטודיו סגור'),
         )
       else if (isSaturday(focus.day))
         Text(
-          'הסטודיו סגור בשבת',
+          context.onPhone ? 'סגור' : 'הסטודיו סגור בשבת',
           style: context.under.copyWith(color: c.textTertiary),
         )
       else if (entries.isEmpty)
         Text(
-          'אין תורים ביום הזה',
+          context.onPhone ? 'אין תורים' : 'אין תורים ביום הזה',
           style: context.under.copyWith(color: c.textTertiary),
         )
       else

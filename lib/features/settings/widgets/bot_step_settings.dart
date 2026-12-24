@@ -30,7 +30,7 @@ class BotStepSettings {
     BotStep.hold => _hold(),
     BotStep.formDeposit => _formDeposit(),
     BotStep.booked => [
-      const Padding(
+      if (!context.onPhone) const Padding(
         padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
         child: AppBanner(
           message: 'אין כאן הגדרות: התזכורות יוצאות 3 ימים ויום לפני התור, ב-10:00.',
@@ -156,7 +156,7 @@ class BotStepSettings {
         children: [
           _wheelRow(
             title: 'תזכורת ללקוח אחרי',
-            sheetTitle: 'תזכורת ללקוח שלא ענה',
+            sheetTitle: context.onPhone ? 'תזכורת ללקוח אחרי' : 'תזכורת ללקוח שלא ענה',
             sheetSubtitle: 'כמה זמן בלי תשובה עד שהבוט מזכיר. צריך להיות לפני שהבקשה נסגרת.',
             value: b.requestNudgeHours,
             choices: nudgeChoices.where((h) => h < b.requestAbandonHours).toList(),
@@ -193,7 +193,7 @@ class BotStepSettings {
             onSaved: (v) => _bot({'bookingHorizonDays': v}),
           ),
           BotSwitchRow(
-            title: 'אישור צוות לפני שריון',
+            title: context.onPhone ? 'הצוות מאשר לפני שריון' : 'אישור צוות לפני שריון',
             description: 'כרטיס החלטה לצוות. המועד נשמר רק אחרי אישור.',
             value: b.staffApprovalBeforeHold,
             onChanged: canEdit ? (v) => _bot({'staffApprovalBeforeHold': v}) : null,
@@ -308,8 +308,8 @@ class BotStepSettings {
           _depositRow('קעקוע', 'depositSession', b.depositSession),
           _depositRow('טאץ׳-אפ', 'depositTouchUp', b.depositTouchUp),
           BotValueRow(
-            title: 'בפרויקט',
-            subtitle: 'כשיש כמה מפגשים',
+            title: context.onPhone ? 'בפרויקט המקדמה יורדת' : 'בפרויקט',
+            subtitle: context.explain('כשיש כמה מפגשים'),
             value: (project.depositApplication ?? DepositApplication.firstSession) == DepositApplication.firstSession
                 ? 'במפגש הראשון'
                 : 'במפגש האחרון',
@@ -329,7 +329,7 @@ class BotStepSettings {
                   },
           ),
           BotSwitchRow(
-            title: 'מקדמה לכל מפגש',
+            title: context.onPhone ? 'מקדמה בכל מפגש של פרויקט' : 'מקדמה לכל מפגש',
             description: 'כל מפגש בפרויקט דורש מקדמה משלו.',
             value: perSession,
             onChanged: canEdit
@@ -362,8 +362,8 @@ class BotStepSettings {
         footer: 'קרוב יותר, הבוט מעביר לצוות, וביטול עולה ללקוח את המקדמה.',
         children: [
           BotValueRow(
-            title: 'ביטול או הזזה',
-            subtitle: 'עד מתי הבוט מטפל לבד',
+            title: context.onPhone ? 'הבוט מבטל לבד' : 'ביטול או הזזה',
+            subtitle: context.explain('עד מתי הבוט מטפל לבד'),
             value: cancellationValue(cutoff),
             onTap: !canEdit
                 ? null
@@ -440,8 +440,8 @@ class BotStepSettings {
           ),
           if (project.touchUpPolicy == TouchUpPolicy.freeWithinDays)
             _wheelRow(
-              title: 'חינם עד',
-              subtitle: 'מהסשן האחרון',
+              title: context.onPhone ? 'חינם אחרי הסשן האחרון' : 'חינם עד',
+              subtitle: context.explain('מהסשן האחרון'),
               sheetTitle: 'עד מתי הטאץ׳-אפ חינם',
               value: project.touchUpFreeDays ?? 30,
               choices: touchUpDaysChoices,

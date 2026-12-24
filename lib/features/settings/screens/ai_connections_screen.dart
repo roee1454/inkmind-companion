@@ -128,7 +128,7 @@ class AiConnectionsView extends StatelessWidget {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: Space.xxl),
       children: [
-        Padding(
+        if (!context.onPhone) Padding(
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
           child: Text(
             _about,
@@ -136,7 +136,7 @@ class AiConnectionsView extends StatelessWidget {
           ),
         ),
         SettingsGroup(
-          title: 'חיבור עוזר חדש',
+          title: context.onPhone ? 'חיבור עוזר' : 'חיבור עוזר חדש',
           footer: 'הדרך הפשוטה: נותנים לעוזר כתובת ומתחברים עם חשבון Google של הסטודיו. בלי טרמינל ובלי להעתיק גישה.',
           children: [
             for (final a in AiAgent.values.where((a) => a.hasChatApp))
@@ -150,7 +150,7 @@ class AiConnectionsView extends StatelessWidget {
           ],
         ),
         SettingsGroup(
-          title: 'שורת פקודה (מתקדם)',
+          title: context.onPhone ? 'שורת פקודה' : 'שורת פקודה (מתקדם)',
           footer: 'הגישה מוצגת פעם אחת, יחד עם ההוראות לחיבור. החיבור הוא דרך שורת הפקודה של כל עוזר (Claude Code, Codex, Gemini CLI).',
           children: [
             for (final a in AiAgent.values)
@@ -164,7 +164,7 @@ class AiConnectionsView extends StatelessWidget {
           ],
         ),
         if (tokens.isEmpty)
-          Padding(
+          context.onPhone ? const SizedBox.shrink() : Padding(
             padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
             child: Text(
               'עוד לא חיברתם עוזר. הגישות שתיצרו יופיעו כאן, ושם אפשר לנתק אותן.',
@@ -215,7 +215,7 @@ class _TokenRow extends StatelessWidget {
     final expiry = accessExpiryNote(token, now);
     return AppListRow(
       title: token.name,
-      subtitle: [token.access.label, ?account, accessLastUse(token, now)].join(' · '),
+      subtitle: [token.access.label, if (!context.onPhone) ?account, accessLastUse(token, now)].join(' · '),
       showChevron: false,
       showDivider: false,
       onTap: onTap,

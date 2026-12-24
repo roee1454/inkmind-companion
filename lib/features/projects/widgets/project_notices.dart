@@ -20,14 +20,19 @@ List<Widget> projectNotices(BuildContext context, ProjectDetail d, {required Val
   final who = customerLabel(d.customerName, d.customerPhone);
   final attach = d.attachable.length;
   return [
-    if (!d.canManage) const AppBanner(message: 'הפרויקט של מקעקע אחר. אפשר לצפות בו אבל לא לערוך.', tone: FeedbackTone.neutral),
+    if (!d.canManage) const AppBanner(message: 'הפרויקט של מקעקע אחר, לצפייה בלבד.', tone: FeedbackTone.neutral),
     if (next != null)
       NextStepCard(
         warning: next.kind == NextStepKind.between,
         title: next.kind == NextStepKind.first
             ? 'הצעד הבא: ${next.number == 1 ? 'לקבוע את הסשן הראשון' : 'לקבוע את סשן ${next.number}'}'
             : 'אין סשן הבא${next.weeks == null || next.weeks! < 1 ? '' : ' · ${weeksPassedText(next.weeks!)}'}',
-        description: next.kind == NextStepKind.first
+        // On a phone the title is the step, and under it only what is known: the price, the sessions done.
+        description: context.onPhone
+            ? (next.kind == NextStepKind.first
+                  ? (quote == null ? null : 'הצעת המחיר $quote${estimate == null ? '' : ' · $estimate סשנים'}')
+                  : '$done${estimate == null ? ' סשנים הושלמו' : ' מתוך ~$estimate סשנים הושלמו'}')
+            : next.kind == NextStepKind.first
             ? (quote == null
                   ? 'הייעוץ הסתיים. אפשר לקבוע עכשיו את הסשן.'
                   : 'הצעת המחיר $quote${estimate == null ? '' : ' · מוערך ב־$estimate סשנים'}. כשהלקוח מוכן, קובעים את הסשן.')
@@ -43,12 +48,14 @@ List<Widget> projectNotices(BuildContext context, ProjectDetail d, {required Val
     if (d.stage == 'quoted')
       ActionPanel(
         title: 'ממתינים לתשובת הלקוח',
-        description: 'הצעת המחיר${quote == null ? '' : ' $quote'} נשלחה. אם הלקוח לא יענה, הפרויקט יסומן כאבוד אוטומטית.',
+        description: context.onPhone
+            ? (quote == null ? null : 'הצעת המחיר $quote')
+            : 'הצעת המחיר${quote == null ? '' : ' $quote'} נשלחה. אם הלקוח לא יענה, הפרויקט יסומן כאבוד אוטומטית.',
       ),
     if (d.canManage && !d.closed && attach > 0)
       ActionPanel(
         title: 'יש ללקוח תור בפרויקט אחר',
-        description: '${attach == 1 ? 'תור אחד' : '$attach תורים'} של $who ${attach == 1 ? 'משויך' : 'משויכים'} לפרויקט אחר. אפשר לשייך ${attach == 1 ? 'אותו' : 'אותם'} לכאן.',
+        description: context.onPhone ? null : '${attach == 1 ? 'תור אחד' : '$attach תורים'} של $who ${attach == 1 ? 'משויך' : 'משויכים'} לפרויקט אחר. אפשר לשייך ${attach == 1 ? 'אותו' : 'אותם'} לכאן.',
         actionLabel: 'שיוך תור',
         onAction: () => onAction(ProjectAction.attach),
       ),

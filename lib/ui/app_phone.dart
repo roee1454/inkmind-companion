@@ -15,6 +15,12 @@ extension PhoneContext on BuildContext {
   /// something about this very thing (its time, its sum, its last message) and never to explain the name.
   TextStyle get under => onPhone ? AppText.under : AppText.bodySmall;
 
+  /// Words that explain a name. A computer has the room for them; a phone leaves them out, and the name says it by itself.
+  String? explain(String? text) => onPhone ? null : text;
+
+  /// The side padding of a line that stands in a group: none on a phone, where the group has no edge of its own.
+  double get groupInset => onPhone && !phoneGroupsRaised ? 0 : Space.lg;
+
   /// A time, a count, a unit beside something.
   TextStyle get meta => onPhone ? AppText.meta : AppText.caption;
 }
@@ -36,6 +42,30 @@ BoxDecoration phoneCard(BuildContext context, {double radius = Radii.card, Color
   border: Border.all(color: border ?? context.colors.borderDefault),
   boxShadow: PhoneShadows.card(context),
 );
+
+/// The frame of a card that is one thing to act on: raised on a phone, an outlined panel elsewhere.
+BoxDecoration cardFrame(BuildContext context, {bool pressed = false, Color? border, double radius = Radii.lg, double width = Strokes.thin}) {
+  final c = context.colors;
+  if (context.onPhone) {
+    final card = phoneCard(context, border: border);
+    return card.copyWith(color: pressed ? c.bgSubtle : null, border: Border.all(color: border ?? c.borderDefault, width: width));
+  }
+  return BoxDecoration(
+    color: pressed ? c.bgSubtle : c.bgSurface,
+    borderRadius: Radii.circular(radius),
+    border: Border.all(color: border ?? c.borderDefault, width: width),
+  );
+}
+
+/// The frame of a group of facts: none on a phone, where they stand on the page, an outlined panel elsewhere.
+BoxDecoration groupFrame(BuildContext context, {double radius = Radii.lg}) {
+  if (context.onPhone) return phoneGroupsRaised ? phoneCard(context) : const BoxDecoration();
+  return BoxDecoration(
+    color: context.colors.bgSurface,
+    borderRadius: Radii.circular(radius),
+    border: Border.all(color: context.colors.borderDefault),
+  );
+}
 
 /// The shadow a phone's header throws on what scrolls under it, a little deeper once something is under it.
 class HeaderShadow extends StatefulWidget {

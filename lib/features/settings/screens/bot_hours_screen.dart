@@ -73,7 +73,7 @@ class BotHoursScreen extends ConsumerWidget {
                   },
                 ),
               ),
-              Padding(
+              if (!context.onPhone) Padding(
                 padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
                 child: AppBanner(
                   message: custom ? _customNote : _alwaysNote,

@@ -145,7 +145,7 @@ class _SetupStageListState extends ConsumerState<SetupStageList> {
           ),
         if (setup.skipped.isNotEmpty)
           SettingsGroup(title: 'דילגת עליהם', children: [for (final s in setup.skipped) _StepRow(s)]),
-        Padding(
+        if (!context.onPhone) Padding(
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
           child: Text(
             'כל ההגדרות מופיעות כשמכבים את "רק מה שחסר".',
@@ -184,7 +184,11 @@ class _StageHeader extends StatelessWidget {
         : (c.bgSubtle, c.textSecondary);
     return AppListRow(
       title: setupStageNames[stage]!,
-      subtitle: done ? 'הושלם' : '${open == 1 ? 'חסר אחד' : 'חסרים $open'} · ${setupStageWhy[stage]}',
+      subtitle: done
+          ? 'הושלם'
+          : context.onPhone
+          ? (open == 1 ? 'חסר אחד' : 'חסרים $open')
+          : '${open == 1 ? 'חסר אחד' : 'חסרים $open'} · ${setupStageWhy[stage]}',
       subtitleMaxLines: 2,
       showDivider: false,
       onTap: onTap,
@@ -271,7 +275,7 @@ class SetupPageContext extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('שלב ${first.stage} · ${setupStageNames[first.stage]}', style: AppText.labelLarge.copyWith(color: fg)),
-            for (final s in here)
+            if (!context.onPhone) for (final s in here)
               Padding(
                 padding: const EdgeInsets.only(top: Space.xxs),
                 child: Text(

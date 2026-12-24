@@ -61,13 +61,13 @@ class _NotificationPermissionBannerState
       VoidCallback? onAction,
     ) = switch (status) {
       NotificationPermission.undecided => (
-        'הפעילו התראות כדי לראות הודעות ותורים חדשים ברגע שהם מגיעים.',
+        context.onPhone ? 'ההתראות כבויות במכשיר הזה.' : 'הפעילו התראות כדי לראות הודעות ותורים חדשים ברגע שהם מגיעים.',
         'הפעלת התראות',
         _enable,
       ),
       NotificationPermission.blocked => (
         kIsWeb
-            ? 'ההתראות חסומות. אפשר להפעיל אותן בהגדרות האתר של הדפדפן.'
+            ? (context.onPhone ? 'ההתראות חסומות בהגדרות האתר.' : 'ההתראות חסומות. אפשר להפעיל אותן בהגדרות האתר של הדפדפן.')
             : 'ההתראות כבויות. אפשר להפעיל אותן בהגדרות המכשיר.',
         kIsWeb ? null : 'פתיחת ההגדרות',
         kIsWeb ? null : _openSettings,
@@ -98,11 +98,7 @@ class _NotificationPermissionBannerState
           top: Space.sm,
           bottom: Space.xs,
         ),
-        decoration: BoxDecoration(
-          color: c.bgSurface,
-          borderRadius: Radii.circular(Radii.lg),
-          border: Border.all(color: c.borderDefault),
-        ),
+        decoration: cardFrame(context),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -119,7 +115,7 @@ class _NotificationPermissionBannerState
                     padding: const EdgeInsets.only(top: Space.sm),
                     child: Text(
                       message,
-                      style: AppText.bodySmall.copyWith(color: c.textPrimary),
+                      style: (context.onPhone ? AppText.under : AppText.bodySmall).copyWith(color: c.textPrimary),
                     ),
                   ),
                   if (action != null)

@@ -22,8 +22,9 @@ class InquiriesSummary extends StatelessWidget {
         children: [
           Text('פניות חדשות', style: AppText.labelMedium.copyWith(color: c.textSecondary)),
           Text('${r.inquiries}', style: AppText.displayLarge.copyWith(color: c.textPrimary, fontSize: 40, height: 1.2)),
-          const SizedBox(height: Space.xs),
-          Text(heroSentence(r), style: AppText.bodyMedium.copyWith(color: c.textPrimary)),
+          // The bars under it say the same, step by step.
+          if (!context.onPhone || r.inquiries == 0) const SizedBox(height: Space.xs),
+          if (!context.onPhone || r.inquiries == 0) Text(heroSentence(r), style: AppText.bodyMedium.copyWith(color: c.textPrimary)),
           if (r.inquiries > 0) ...[const SizedBox(height: Space.md), StepBars(steps: journeySteps(r))],
         ],
       ),

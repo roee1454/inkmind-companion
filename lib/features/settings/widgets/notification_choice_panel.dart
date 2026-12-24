@@ -107,11 +107,11 @@ class _NotificationChoicePanelState extends ConsumerState<NotificationChoicePane
             children: [
               AppListRow(
                 title: 'לקבל התראות',
-                subtitle: switchText(enabled: enabled, other: other),
+                subtitle: context.explain(switchText(enabled: enabled, other: other)),
                 subtitleMaxLines: 2,
                 showDivider: false,
                 onTap: () => _setEnabled(!enabled),
-                leading: widget.self
+                leading: widget.self && !context.onPhone
                     ? Container(
                         width: Sizes.controlSm,
                         height: Sizes.controlSm,
@@ -145,7 +145,7 @@ class _NotificationChoicePanelState extends ConsumerState<NotificationChoicePane
   }
 
   /// In the sheet the panels are white on white and their rows cover the panel's own hairline, so it is drawn over them.
-  Widget _framed(SettingsGroup group) => widget.self
+  Widget _framed(SettingsGroup group) => widget.self || (context.onPhone && !phoneGroupsRaised)
       ? group
       : DecoratedBox(
           position: DecorationPosition.foreground,
@@ -179,9 +179,9 @@ class _LevelRow extends StatelessWidget {
         semanticLabel: title,
         builder: (_, pressed) => Container(
           color: pressed ? c.bgSubtle : c.bgSurface,
-          padding: const EdgeInsets.all(Space.lg),
+          padding: EdgeInsets.symmetric(horizontal: context.groupInset, vertical: Space.lg),
           child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: context.onPhone ? CrossAxisAlignment.center : CrossAxisAlignment.start,
             children: [
               AppRadio(selected: selected),
               const SizedBox(width: Space.md),
@@ -191,7 +191,7 @@ class _LevelRow extends StatelessWidget {
                   spacing: Space.xxs,
                   children: [
                     Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                    Text(description, style: context.under.copyWith(color: c.textSecondary)),
+                    if (context.explain(description) case final text?) Text(text, style: context.under.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),

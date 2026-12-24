@@ -182,7 +182,7 @@ class BotSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
+      padding: EdgeInsets.symmetric(horizontal: context.groupInset, vertical: Space.md),
       child: Row(
         children: [
           Expanded(
@@ -190,7 +190,7 @@ class BotSwitchRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                Text(description, style: context.under.copyWith(color: c.textSecondary)),
+                if (context.explain(description) case final text?) Text(text, style: context.under.copyWith(color: c.textSecondary)),
               ],
             ),
           ),
@@ -212,11 +212,13 @@ class BotStepHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.md),
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        border: Border(bottom: BorderSide(color: c.borderDefault)),
-      ),
+      padding: EdgeInsets.fromLTRB(Space.lg, context.onPhone ? Space.lg : Space.md, Space.lg, context.onPhone ? 0 : Space.md),
+      decoration: context.onPhone
+          ? null
+          : BoxDecoration(
+              color: c.bgSurface,
+              border: Border(bottom: BorderSide(color: c.borderDefault)),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.sm,
@@ -227,8 +229,10 @@ class BotStepHeader extends StatelessWidget {
                 'שלב ${step.number} מתוך ${BotStep.values.length}',
                 style: context.meta.copyWith(color: c.textSecondary),
               ),
-              const Spacer(),
-              Text('הדרך של לקוח', style: context.meta.copyWith(color: c.textSecondary)),
+              if (!context.onPhone) ...[
+                const Spacer(),
+                Text('הדרך של לקוח', style: context.meta.copyWith(color: c.textSecondary)),
+              ],
             ],
           ),
           AppStepper(steps: BotStep.values.length, current: step.number),
@@ -238,14 +242,14 @@ class BotStepHeader extends StatelessWidget {
   }
 }
 
-/// A line of small print under a page's header.
+/// A line of small print under a page's header. A phone leaves it out.
 class BotIntro extends StatelessWidget {
   const BotIntro(this.text, {super.key});
 
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => context.onPhone ? const SizedBox.shrink() : Padding(
     padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
     child: Text(text, style: context.under.copyWith(color: context.colors.textSecondary)),
   );

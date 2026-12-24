@@ -86,7 +86,18 @@ class _WhatsAppViewState extends State<WhatsAppView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.md,
             children: [
-              IntegrationCard(
+              if (context.onPhone)
+                AppListRow(
+                  title: 'וואטסאפ עסקי',
+                  showDivider: false,
+                  leading: const BrandTile(asset: 'assets/brands/whatsapp.svg', label: 'וואטסאפ'),
+                  trailing: StatusBadge(
+                    label: configured ? 'מחובר' : 'לא מחובר',
+                    tone: configured ? StatusTone.success : StatusTone.neutral,
+                    dot: false,
+                  ),
+                )
+              else IntegrationCard(
                 brandAsset: 'assets/brands/whatsapp.svg',
                 title: 'וואטסאפ עסקי',
                 status: configured
@@ -175,9 +186,9 @@ class _WhatsAppViewState extends State<WhatsAppView> {
           ],
         ),
         if (details != null)
-          if (o.errors.isEmpty)
+          if (o.errors.isEmpty && !context.onPhone)
             const _Empty(title: 'שגיאות אחרונות', text: 'אין שגיאות לאחרונה.')
-          else
+          else if (o.errors.isNotEmpty)
             SettingsGroup(
               title: 'שגיאות אחרונות',
               children: [for (final e in o.errors) _ErrorRow(error: e)],

@@ -492,7 +492,7 @@ class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStat
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            color: Color.lerp(c.bgSubtle, c.borderDefault, Curves.easeInOut.transform(1 - (2 * _anim.value - 1).abs())),
+            color: Color.lerp(c.bgSubtle, context.onPhone ? c.bgAccentSubtle : c.borderDefault, Curves.easeInOut.transform(1 - (2 * _anim.value - 1).abs())),
             shape: widget.circle ? BoxShape.circle : BoxShape.rectangle,
             borderRadius: widget.circle ? null : Radii.circular(widget.radius),
           ),
