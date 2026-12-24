@@ -16,5 +16,6 @@ class TeamSheetFrame extends StatelessWidget {
   Widget build(BuildContext context) => AppSheetFrame(title: title, subtitle: subtitle, body: body, footer: footer, onClose: onClose);
 }
 
-Future<T?> showTeamSheet<T>(BuildContext context, WidgetBuilder builder) =>
-    showAdaptiveSheet<T>(context: context, useRootNavigator: true, isScrollControlled: true, useSafeArea: true, constraints: sheetConstraints(context), builder: builder);
+/// [dialogWidth] is the width of the dialog a computer shows it as.
+Future<T?> showTeamSheet<T>(BuildContext context, WidgetBuilder builder, {double dialogWidth = 560}) =>
+    showAdaptiveSheet<T>(context: context, dialogWidth: dialogWidth, useRootNavigator: true, isScrollControlled: true, useSafeArea: true, constraints: sheetConstraints(context), builder: builder);

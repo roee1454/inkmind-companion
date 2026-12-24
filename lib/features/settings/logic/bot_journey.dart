@@ -85,7 +85,7 @@ class BotSample {
     'weekday': weekday,
     'date': date,
     'time': time,
-    'deposit': bot.depositSession == null ? 'בלי מקדמה' : '₪${bot.depositSession}',
+    'deposit': bot.depositSession == null ? '(סכום המקדמה)' : '₪${bot.depositSession}',
     'link': (formUrl ?? '').trim().isEmpty ? '(קישור לטופס)' : formUrl!.trim(),
     'paymentInstructions': (paymentInstructions ?? '').trim().isEmpty
         ? '(הוראות התשלום)'
@@ -138,6 +138,14 @@ class BotSample {
   }
 }
 
+/// A template on one line of a list: every one opens with the same greeting, so the line starts after it. Null for none.
+String? templateLine(String? text) {
+  if (text == null) return null;
+  final line = wordingLine(text);
+  final after = line.replaceFirst(RegExp('^היי ${BotSample.customer}[^\\p{L}\\p{N}]*', unicode: true), '');
+  return after.isEmpty ? line : after;
+}
+
 // ── the words for numbers ──
 
 String botHours(int h) => switch (h) {
@@ -170,6 +178,13 @@ String botReminderList(List<int> hours) {
   final head = hours.sublist(0, hours.length - 1).join(', ');
   return 'אחרי $head ו-${hours.last} שעות';
 }
+
+/// "2 תזכורות", "תזכורת אחת".
+String botReminderCount(int n) => switch (n) {
+  0 => 'בלי תזכורות',
+  1 => 'תזכורת אחת',
+  _ => '$n תזכורות',
+};
 
 /// Choices offered on the wheel for a number, with the saved value always among them.
 List<int> withCurrent(List<int> choices, int current) => {...choices, current}.toList()..sort();
@@ -216,13 +231,14 @@ String shortLink(String? url) {
 
 const _dayLetters = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'ש׳'];
 
-/// "א׳–ה׳ 09:00–21:00 · ו׳ 09:00–14:00": the week in one line, days with the same hours together.
-String hoursSummary(BotScheduleMode mode, List<BotWindow> windows) {
+/// "א׳–ה׳ 09:00–21:00 · ו׳ 09:00–14:00": the week in one line, days with the same hours together. [to] stands between the
+/// two ends of a range.
+String hoursSummary(BotScheduleMode mode, List<BotWindow> windows, {String to = '–'}) {
   if (mode == BotScheduleMode.alwaysOn) return 'עונה בכל שעה';
   if (windows.isEmpty) return 'אין שעות פעילות';
   String dayHours(int d) {
     final mine = windows.where((w) => w.day == d).toList()..sort((a, b) => a.start.compareTo(b.start));
-    return mine.map((w) => '${w.start}–${w.end}').join(', ');
+    return mine.map((w) => '${w.start}$to${w.end}').join(', ');
   }
 
   final parts = <String>[];
@@ -234,7 +250,7 @@ String hoursSummary(BotScheduleMode mode, List<BotWindow> windows) {
       last++;
     }
     if (hours.isNotEmpty) {
-      final days = last == d ? _dayLetters[d] : '${_dayLetters[d]}–${_dayLetters[last]}';
+      final days = last == d ? _dayLetters[d] : '${_dayLetters[d]}$to${_dayLetters[last]}';
       parts.add('$days $hours');
     }
     d = last + 1;

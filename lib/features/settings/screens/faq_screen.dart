@@ -7,6 +7,7 @@ import '../data/settings_models.dart';
 import '../settings_paths.dart';
 import '../sheets/faq_sheet.dart';
 import '../state/settings_state.dart';
+import '../widgets/bot_desk.dart';
 import '../widgets/settings_frame.dart';
 
 /// The questions clients ask most and the answers the assistant gives them.
@@ -16,11 +17,19 @@ class FaqScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
+    final desk = context.onCard;
+    final value = ref.watch(faqProvider);
+    // With no questions the page's middle says what they are and holds the one button.
+    final bare = value.hasValue ? value.requireValue.isEmpty : value.hasError;
     return SettingsPageFrame(
       title: 'שאלות נפוצות',
+      subtitle: bare ? null : 'תשובות קבועות, נשלחות ללקוח כמו שנכתבו.${admin ? '' : ' רק בעלים ומנהלים יכולים לשנות שאלות.'}',
+      fill: true,
       backTo: SettingsPaths.customerBot,
       actions: [
-        if (admin)
+        if (desk) ...[
+          if (admin && !bare) AppButton(label: 'הוספת שאלה', icon: AppIcons.plus, size: AppButtonSize.small, onPressed: () => showFaqSheet(context)),
+        ] else if (admin)
           AppIconButton(
             icon: AppIcons.plus,
             semanticLabel: 'הוספת שאלה',
@@ -28,13 +37,19 @@ class FaqScreen extends ConsumerWidget {
           ),
       ],
       body: SectionView<List<FaqEntry>>(
-        value: ref.watch(faqProvider),
+        value: value,
         onRetry: ref.read(faqProvider.notifier).retry,
         errorTitle: 'לא הצלחנו לטעון את השאלות',
-        skeleton: ListView(
-          physics: const NeverScrollableScrollPhysics(),
-          children: [for (var i = 0; i < 6; i++) const ListRowSkeleton()],
-        ),
+        skeleton: desk
+            ? SettingsForm(
+                children: [
+                  SettingsGroup(margin: EdgeInsets.zero, children: [for (var i = 0; i < 6; i++) BotTextLineSkeleton(at: i, minHeight: 62)]),
+                ],
+              )
+            : ListView(
+                physics: const NeverScrollableScrollPhysics(),
+                children: [for (var i = 0; i < 6; i++) const ListRowSkeleton()],
+              ),
         builder: (context, entries) => FaqList(
           entries: entries,
           canEdit: admin,
@@ -72,7 +87,7 @@ class FaqList extends StatelessWidget {
           icon: AppIcons.helpCircle,
           title: 'אין עדיין שאלות נפוצות',
           description: canEdit
-              ? 'הוסיפו את השאלות שלקוחות שואלים הכי הרבה, והעוזר ישתמש בתשובות שלכם.'
+              ? 'הוסיפו את השאלות שלקוחות שואלים הכי הרבה, והבוט ישתמש בתשובות שלכם.'
               : 'כשהבעלים או המנהלים יוסיפו שאלות, הן יופיעו כאן.',
           actionLabel: canEdit ? 'הוספת שאלה' : null,
           onAction: onAdd,
@@ -80,6 +95,26 @@ class FaqList extends StatelessWidget {
       );
     }
     final c = context.colors;
+    // On a computer the answer is read on its line, and a long list is cut into pages that fit the window.
+    if (context.onCard) {
+      return PagedList(
+        count: entries.length,
+        extent: 63,
+        keyOf: (i) => entries[i].id,
+        itemBuilder: (_, i) => SettingsColumn(
+          child: DecoratedBox(
+            decoration: BoxDecoration(border: i == entries.length - 1 ? null : Border(bottom: BorderSide(color: c.borderHair))),
+            child: BotTextLine(
+              title: entries[i].question,
+              text: entries[i].answer.replaceAll(RegExp(r'\s*\n\s*'), ' '),
+              lines: 2,
+              minHeight: 62,
+              onTap: onOpen == null ? null : () => onOpen!(entries[i]),
+            ),
+          ),
+        ),
+      );
+    }
     Widget row(int i) => AppListRow(
       title: entries[i].question,
       subtitle: entries[i].answer,
@@ -87,10 +122,6 @@ class FaqList extends StatelessWidget {
       onTap: onOpen == null ? null : () => onOpen!(entries[i]),
       trailing: AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),
     );
-    // On a computer a long list of questions is cut into pages that fit the window.
-    if (AppMotion.isWide(context)) {
-      return PagedList(count: entries.length, extent: 61, keyOf: (i) => entries[i].id, itemBuilder: (_, i) => row(i));
-    }
     final list = ListView.builder(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: Space.xxl),

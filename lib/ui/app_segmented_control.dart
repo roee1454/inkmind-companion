@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_desk.dart';
+import 'motion/ink_squiggle.dart';
 import 'motion/scrubbable_nav_wrapper.dart';
 import 'pressable.dart';
 
@@ -17,6 +18,7 @@ class AppSegmentedControl extends StatelessWidget {
     this.shrink = false,
     this.fit = false,
     this.marks,
+    this.busy = false,
   });
 
   final List<String> options;
@@ -33,6 +35,9 @@ class AppSegmentedControl extends StatelessWidget {
   /// A ring in a colour of its own before an option (an artist's), null for an option without one. The options are then as
   /// wide as what they hold ([fit]).
   final List<Color?>? marks;
+
+  /// The chosen option is being saved: it shows so, and none of them takes a press.
+  final bool busy;
 
   /// The width one option asks for.
   static double optionWidth(BuildContext context, Iterable<String> options) {
@@ -74,7 +79,7 @@ class AppSegmentedControl extends StatelessWidget {
       child: ScrubbableNavWrapper(
         itemCount: options.length,
         selectedIndex: selectedIndex,
-        onSelected: onChanged,
+        onSelected: busy ? (_) {} : onChanged,
         flex: flex == null ? null : [for (final f in flex) f.toDouble()],
         padding: const EdgeInsets.all(Space.xs),
         indicatorHeight: height - Space.xs * 2,
@@ -88,7 +93,7 @@ class AppSegmentedControl extends StatelessWidget {
               Expanded(
                 flex: flex?[i] ?? 1,
                 child: Pressable(
-                  onTap: () => onChanged(i),
+                  onTap: busy ? null : () => onChanged(i),
                   borderRadius: Radii.sm,
                   semanticLabel: options[i],
                   motion: PressMotion.none,
@@ -103,13 +108,17 @@ class AppSegmentedControl extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                       ],
+                      if (busy && i == selectedIndex) ...[
+                        InkSquiggle(width: 20, strokeWidth: 2, color: desk ? c.textOnPrimary : c.textBrand, plateColor: (desk ? c.textOnPrimary : c.textBrand).withValues(alpha: 0.3)),
+                        const SizedBox(width: 8),
+                      ],
                       Flexible(
                         child: Text(
                           options[i],
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppText.labelMedium.copyWith(
-                            color: i != current ? c.textSecondary : desk ? c.textOnPrimary : c.textPrimary,
+                            color: i != current ? (busy ? c.textDisabled : c.textSecondary) : desk ? c.textOnPrimary : c.textPrimary,
                           ),
                         ),
                       ),
