@@ -15,7 +15,7 @@ import '../widgets/calendar_week_grid.dart' show CalWeekGrid;
 Future<void> showCalendarFilterSheet(BuildContext context) => showAppSheet<void>(
   context,
   title: 'סינון היומן',
-  subtitle: 'בחירה מרובה בכל סעיף, בלי בחירה מוצג הכל',
+  subtitle: context.explain('בחירה מרובה בכל סעיף, בלי בחירה מוצג הכל'),
   body: const CalendarFilterBody(),
   footer: const CalendarFilterFooter(),
 );

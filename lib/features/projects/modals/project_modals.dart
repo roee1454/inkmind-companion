@@ -417,7 +417,7 @@ class _MoveAppointmentSheetState extends ConsumerState<MoveAppointmentSheet> {
             ),
           OptionTile(
             title: 'פרויקט חדש לתור הזה',
-            subtitle: 'הפרדה: התור יעבור לפרויקט משלו',
+            subtitle: context.explain('הפרדה: התור יעבור לפרויקט משלו'),
             leading: AppIcons.plus,
             selected: _selected < 0,
             onTap: _saving ? null : () => setState(() => _selected = -1),

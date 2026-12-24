@@ -99,7 +99,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
     final busy = _submit.submitting;
     return TeamSheetFrame(
       title: 'הזמנת איש צוות',
-      subtitle: 'ההזמנה נשלחת באימייל עם קישור להצטרפות.',
+      subtitle: context.explain('ההזמנה נשלחת באימייל עם קישור להצטרפות.'),
       onClose: () => Navigator.of(context).pop(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

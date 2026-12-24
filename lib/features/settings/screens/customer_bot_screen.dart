@@ -353,7 +353,7 @@ class _LevelPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.all(Space.lg),
+      padding: EdgeInsets.symmetric(horizontal: context.groupInset, vertical: context.onPhone ? Space.sm : Space.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Space.md,
@@ -373,7 +373,7 @@ class _LevelPanel extends ConsumerWidget {
               );
             },
           ),
-          Text(botLevelDescription(level), style: context.under.copyWith(color: c.textSecondary)),
+          Text(context.onPhone ? botLevelShort(level) : botLevelDescription(level), style: context.under.copyWith(color: c.textSecondary)),
         ],
       ),
     );

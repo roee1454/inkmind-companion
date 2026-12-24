@@ -19,7 +19,9 @@ class WelcomePage extends ConsumerWidget {
     return WizardScaffold(
       title: wizard.joining ? 'ברוכים הבאים לצוות' : 'ברוכים הבאים',
       subtitle: wizard.joining
-          ? 'עוד כמה צעדים קצרים והיומן שלכם מוכן. זה ייקח כשתי דקות.'
+          ? (context.onPhone ? 'שתי דקות והיומן שלכם מוכן.' : 'עוד כמה צעדים קצרים והיומן שלכם מוכן. זה ייקח כשתי דקות.')
+          : context.onPhone
+          ? 'שלוש דקות והסטודיו מוכן לעבודה.'
           : 'כמה צעדים קצרים והסטודיו מוכן לעבודה. זה ייקח כשלוש דקות.',
       fields: [
         if (steps.contains(WizardStep.details)) const InfoRow(icon: AppIcons.check, text: 'השם ומספר הטלפון שלכם'),

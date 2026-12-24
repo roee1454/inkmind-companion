@@ -61,7 +61,7 @@ class _InviteStepState extends ConsumerState<InviteStep> {
 
     return WizardScaffold(
       title: 'הזמנת צוות',
-      subtitle: 'שלחו הזמנה לאמנים ולעובדים. הם יקבלו קישור להגדרת סיסמה.',
+      subtitle: context.explain('שלחו הזמנה לאמנים ולעובדים. הם יקבלו קישור להגדרת סיסמה.') ?? '',
       number: wizard.number,
       total: wizard.total,
       onBack: notifier.back,
@@ -102,7 +102,7 @@ class _InviteStepState extends ConsumerState<InviteStep> {
     _link.text = invite.inviteUrl;
     return WizardScaffold(
       title: 'ההזמנה נשלחה',
-      subtitle: 'שלחנו אימייל ל${wizard.invitedName}. אפשר גם לשלוח לו את הקישור בעצמכם.',
+      subtitle: context.explain('שלחנו אימייל ל${wizard.invitedName}. אפשר גם לשלוח לו את הקישור בעצמכם.') ?? '',
       number: wizard.number,
       total: wizard.total,
       onBack: notifier.back,

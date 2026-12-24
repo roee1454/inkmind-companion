@@ -82,7 +82,7 @@ class _BotDraftBarState extends ConsumerState<BotDraftBar> {
                 AppGlyphIcon(AppIcons.sparkle, size: 18, color: c.textLink),
                 Expanded(
                   child: Text(
-                    'טיוטה מהבוט · לא נשלחה ללקוח',
+                    context.onPhone ? 'טיוטה מהבוט' : 'טיוטה מהבוט · לא נשלחה ללקוח',
                     style: AppText.labelMedium.copyWith(color: c.textLink),
                   ),
                 ),

@@ -382,8 +382,11 @@ class _StatusState extends ConsumerState<ChangeStatusSheet> {
           else
           AppListRow(
             title: s.label,
-            subtitle: hint(s),
-            leading: StatusBadge(label: s.label, tone: s.tone),
+            // Only the way that is not plain from the name: a session closes with a price.
+            subtitle: context.onPhone && hint(s) == _hint(s) ? null : hint(s),
+            leading: context.onPhone
+                ? Container(width: 12, height: 12, decoration: BoxDecoration(color: statusToneColors(c, s.tone).$2, shape: BoxShape.circle))
+                : StatusBadge(label: s.label, tone: s.tone),
             trailing: s == target ? AppGlyphIcon(AppIcons.check, color: c.textBrand) : null,
             onTap: () => setState(() => _target = s),
           ),

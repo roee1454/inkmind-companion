@@ -60,7 +60,7 @@ Future<bool?> showPwaInstallSheet(BuildContext context, {required InstallOffer o
   return showAppSheet<bool>(
     context,
     title: 'להתקין את האפליקציה?',
-    subtitle: 'פתיחה מהירה ממסך הבית, במסך מלא וללא סרגל הדפדפן.',
+    subtitle: context.explain('פתיחה מהירה ממסך הבית, במסך מלא וללא סרגל הדפדפן.'),
     body: PwaInstallBody(install: install, selected: selected),
     footer: _Actions(install: install, selected: selected),
   ).whenComplete(selected.dispose);

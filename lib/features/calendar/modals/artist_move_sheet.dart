@@ -193,6 +193,7 @@ class _MoveToArtistState extends ConsumerState<MoveToArtistSheet> {
             const SizedBox(height: Space.lg),
             CalSwitchRow(
               title: 'להעביר גם את הפרויקט',
+              detail: context.onPhone ? project.title : null,
               subtitle: '${project.title} · התורים הבאים ייקבעו אצל ${artist.firstName}',
               value: moveProject,
               onChanged: (v) => setState(() => _moveProject = v),
@@ -201,7 +202,8 @@ class _MoveToArtistState extends ConsumerState<MoveToArtistSheet> {
           const SizedBox(height: Space.lg),
           CalSwitchRow(
             title: 'לעדכן את הלקוח',
-            subtitle: a.chatId == null ? 'ללקוח אין שיחה בוואטסאפ' : 'הודעה קצרה בוואטסאפ עם השם של ${artist.firstName}',
+            detail: a.chatId == null ? 'ללקוח אין שיחה בוואטסאפ' : null,
+            subtitle: 'הודעה קצרה בוואטסאפ עם השם של ${artist.firstName}',
             value: _notify && a.chatId != null,
             onChanged: a.chatId == null ? null : (v) => setState(() => _notify = v),
           ),

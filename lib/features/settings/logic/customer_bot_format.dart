@@ -15,6 +15,13 @@ String botLevelDescription(BotLevel l) => switch (l) {
   BotLevel.free => 'הבוט שולח את התשובות בעצמו, ומעביר לצוות מה שדורש החלטה.',
 };
 
+/// The same in one short line, for a phone.
+String botLevelShort(BotLevel l) => switch (l) {
+  BotLevel.off => 'הצוות עונה ללקוחות בעצמו.',
+  BotLevel.supervised => 'הבוט מנסח, והצוות שולח.',
+  BotLevel.free => 'הבוט עונה בעצמו.',
+};
+
 /// The studio's context on one row: where its text starts, or that nothing was written yet.
 String botContextSummary(String text) {
   final first = text.split('\n').map((l) => l.trim()).firstWhere((l) => l.isNotEmpty, orElse: () => '');

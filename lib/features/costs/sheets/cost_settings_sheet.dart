@@ -126,7 +126,7 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
     );
     return TeamSheetFrame(
       title: 'תקציבים',
-      subtitle: 'המסך מתריע כשהחודש מתקרב לתקציב או צפוי לעבור אותו.',
+      subtitle: context.explain('המסך מתריע כשהחודש מתקרב לתקציב או צפוי לעבור אותו.'),
       onClose: () => Navigator.of(context).pop(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

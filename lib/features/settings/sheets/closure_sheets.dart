@@ -249,7 +249,7 @@ class _HolidaysSheetState extends ConsumerState<HolidaysSheet> {
     final desk = context.onDesk;
     return TeamSheetFrame(
       title: 'חגים',
-      subtitle: 'חג שמסמנים סוגר את הסטודיו בכל ימי החג, בכל שנה.',
+      subtitle: context.explain('חג שמסמנים סוגר את הסטודיו בכל ימי החג, בכל שנה.'),
       onClose: () => Navigator.of(context).pop(),
       body: desk
           ? _desk(context, holidays)
@@ -278,7 +278,7 @@ class _HolidaysSheetState extends ConsumerState<HolidaysSheet> {
                 for (final h in holidays.requireValue)
                   SwitchRow(
                     title: h.hebrew,
-                    description:
+                    detail:
                         '${closureDateLabel(h.day)}${h.days > 1 ? ' · ${h.days} ימים' : ''}',
                     value: _closed[h.key] ?? h.closed,
                     onChanged: _busy.contains(h.key)
@@ -287,7 +287,7 @@ class _HolidaysSheetState extends ConsumerState<HolidaysSheet> {
                   ),
                 SwitchRow(
                   title: 'הצגת חגים קטנים וצומות',
-                  description: 'ט״ו בשבט, ל״ג בעומר, פורים קטן ועוד.',
+                  description: context.explain('ט״ו בשבט, ל״ג בעומר, פורים קטן ועוד.'),
                   value: _minor,
                   onChanged: (v) => setState(() => _minor = v),
                 ),
@@ -341,7 +341,7 @@ class _HolidaysSheetState extends ConsumerState<HolidaysSheet> {
           Container(height: 1, color: context.colors.borderDefault),
           SwitchRow(
             title: 'הצגת חגים קטנים וצומות',
-            description: 'ט״ו בשבט, ל״ג בעומר, פורים קטן ועוד.',
+            description: context.explain('ט״ו בשבט, ל״ג בעומר, פורים קטן ועוד.'),
             value: _minor,
             onChanged: (v) => setState(() => _minor = v),
           ),
@@ -401,7 +401,7 @@ class _HolidayClosureSheetState extends ConsumerState<HolidayClosureSheet> {
     final h = widget.holiday;
     return TeamSheetFrame(
       title: h.name,
-      subtitle: 'הסטודיו סגור בחג הזה בכל שנה.',
+      subtitle: context.explain('הסטודיו סגור בחג הזה בכל שנה.'),
       onClose: () => Navigator.of(context).pop(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

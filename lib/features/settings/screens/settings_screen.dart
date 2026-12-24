@@ -407,7 +407,7 @@ class _Account extends StatelessWidget {
                     roleLabel(role),
                     style: context.under.copyWith(color: c.textSecondary),
                   ),
-                if (viewer.email != null)
+                if (viewer.email != null && !context.onPhone)
                   LtrText(
                     viewer.email!,
                     style: context.under.copyWith(color: c.textTertiary),

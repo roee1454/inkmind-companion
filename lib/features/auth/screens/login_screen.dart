@@ -40,10 +40,10 @@ class LoginScreen extends ConsumerWidget {
 
     final (String title, String subtitle) = switch ((problem, expired, name)) {
       (final problem?, _, _) => (problem.title, problem.body),
-      (_, true, final name?) => ('היי $name, עבר זמן', 'מטעמי אבטחה צריך להיכנס שוב. תמשיכו מאותו מקום.'),
-      (_, true, _) => ('צריך להיכנס שוב', 'עבר זמן מאז הכניסה האחרונה. תמשיכו מאותו מקום.'),
-      (_, _, final name?) => ('היי $name', 'נכנסים שוב לסטודיו.'),
-      _ => ('כניסה לסטודיו', 'עם חשבון Google שהוזמן לצוות.'),
+      (_, true, final name?) => ('היי $name, עבר זמן', context.onPhone ? 'צריך להיכנס שוב.' : 'מטעמי אבטחה צריך להיכנס שוב. תמשיכו מאותו מקום.'),
+      (_, true, _) => ('צריך להיכנס שוב', context.explain('עבר זמן מאז הכניסה האחרונה. תמשיכו מאותו מקום.') ?? ''),
+      (_, _, final name?) => ('היי $name', context.explain('נכנסים שוב לסטודיו.') ?? ''),
+      _ => ('כניסה לסטודיו', context.explain('עם חשבון Google שהוזמן לצוות.') ?? ''),
     };
 
     void signInWithGoogle() {

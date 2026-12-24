@@ -642,20 +642,26 @@ class SwitchRow extends StatelessWidget {
   const SwitchRow({
     super.key,
     required this.title,
-    required this.description,
+    this.description,
+    this.detail,
     required this.value,
     required this.onChanged,
   });
 
   final String title;
-  final String description;
+
+  /// Explains the switch; left out on a phone.
+  final String? description;
+
+  /// Something about this very item, such as the date of a holiday; shown everywhere.
+  final String? detail;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     if (context.onCard) {
-      return SettingsLine(title: title, note: description, control: AppSwitch(value: value, semanticLabel: title, onChanged: onChanged));
+      return SettingsLine(title: title, note: description ?? detail, control: AppSwitch(value: value, semanticLabel: title, onChanged: onChanged));
     }
     final c = context.colors;
     return SettingsCard(
@@ -673,9 +679,9 @@ class SwitchRow extends StatelessWidget {
                   title,
                   style: AppText.labelLarge.copyWith(color: c.textPrimary),
                 ),
-                if (!context.onPhone)
+                if (detail ?? context.explain(description) case final under?)
                   Text(
-                    description,
+                    under,
                     style: context.under.copyWith(color: c.textSecondary),
                   ),
               ],

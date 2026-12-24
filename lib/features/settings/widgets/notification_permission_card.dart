@@ -129,6 +129,12 @@ class _NotificationPermissionCardState extends ConsumerState<NotificationPermiss
       icon: AppIcons.bell,
       title: title,
       text: text,
+      phoneText: switch (status) {
+        NotificationPermission.blocked =>
+          kIsWeb ? 'מפעילים בהגדרות האתר, ובאייפון בהגדרות הטלפון תחת ״התראות״.' : null,
+        NotificationPermission.installFirst => 'ב־Safari: שיתוף, ״הוספה למסך הבית״, ופתיחה משם.',
+        _ => null,
+      },
       state: notificationStatusBadge(status),
       children: [
         if (status == NotificationPermission.undecided)

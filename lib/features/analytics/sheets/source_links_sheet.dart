@@ -21,7 +21,7 @@ const _places = <String, String>{
 Future<void> showSourceLinksSheet(BuildContext context) => showAppSheet<void>(
   context,
   title: 'קישורים למעקב',
-  subtitle: 'קישור וואטסאפ נפרד לכל מקום שבו הסטודיו מפרסם. מי שנכנס דרכו נספר למקום הזה.',
+  subtitle: context.explain('קישור וואטסאפ נפרד לכל מקום שבו הסטודיו מפרסם. מי שנכנס דרכו נספר למקום הזה.'),
   body: const _Links(),
 );
 
@@ -117,7 +117,7 @@ class _LinkRow extends StatelessWidget {
     Future<void> copy() => copyText(context, url!, done: 'הקישור של $name הועתק');
     return AppListRow(
       title: name,
-      subtitle: _places[link.source],
+      subtitle: context.explain(_places[link.source]),
       trailing: url == null
           ? null
           : AppButton(label: 'העתקה', icon: AppIcons.copy, style: AppButtonStyle.tertiary, size: AppButtonSize.small, onPressed: copy),

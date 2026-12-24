@@ -119,12 +119,13 @@ class ThreadHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final phone = context.onPhone;
     return Container(
-      height: 72,
+      height: phone ? 68 : 72,
       padding: const EdgeInsets.symmetric(horizontal: Space.sm),
       decoration: BoxDecoration(
         color: c.bgSurface,
-        border: Border(bottom: BorderSide(color: c.borderDefault)),
+        border: phone ? null : Border(bottom: BorderSide(color: c.borderDefault)),
       ),
       child: Row(
         children: [
@@ -146,6 +147,10 @@ class ThreadHeader extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppText.labelLarge.copyWith(color: c.textPrimary),
                 ),
+                // On a phone the one line under the name is who answers now; the number is in the customer's card.
+                if (phone)
+                  _StatusLine(label: statusLabel, tone: tone)
+                else
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Directionality(
@@ -159,8 +164,7 @@ class ThreadHeader extends StatelessWidget {
               ],
             ),
           ),
-          StatusBadge(label: statusLabel, tone: tone),
-          const SizedBox(width: Space.xs),
+          if (!phone) ...[StatusBadge(label: statusLabel, tone: tone), const SizedBox(width: Space.xs)],
           AppIconButton(
             icon: AppIcons.more,
             onPressed: onMore,
@@ -168,6 +172,34 @@ class ThreadHeader extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Who answers in the conversation now, under the customer's name on a phone.
+class _StatusLine extends StatelessWidget {
+  const _StatusLine({required this.label, required this.tone});
+
+  final String label;
+  final StatusTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (dot, ink) = switch (tone) {
+      StatusTone.success => (c.textSuccess, c.textSecondary),
+      StatusTone.warning => (c.textWarning, c.textWarning),
+      StatusTone.danger => (c.actionDanger, c.textDanger),
+      _ => (c.iconSecondary, c.textSecondary),
+    };
+    return Row(
+      spacing: 6,
+      children: [
+        Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
+        Flexible(
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.under.copyWith(color: ink)),
+        ),
+      ],
     );
   }
 }
@@ -195,18 +227,12 @@ class ActionPanel extends StatelessWidget {
     final c = context.colors;
     final p = panel.primary;
     final s = panel.secondary;
+    final description = context.onPhone ? panel.brief ?? '' : panel.description;
     return Container(
       margin: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.sm),
       padding: const EdgeInsets.all(Space.lg),
-      decoration: BoxDecoration(
-        color: danger ? c.bgDangerSubtle : c.bgSurface,
-        borderRadius: Radii.circular(Radii.lg),
-        border: Border.all(
-          color: danger
-              ? c.actionDanger.withValues(alpha: 0.4)
-              : c.borderDefault,
-        ),
-      ),
+      decoration: cardFrame(context, border: danger ? c.actionDanger.withValues(alpha: 0.4) : null)
+          .copyWith(color: danger ? c.bgDangerSubtle : null),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -226,10 +252,10 @@ class ActionPanel extends StatelessWidget {
               ),
             ],
           ),
-          if (panel.description.isNotEmpty) ...[
+          if (description.isNotEmpty) ...[
             const SizedBox(height: Space.xs),
             Text(
-              panel.description,
+              description,
               style: context.under.copyWith(color: c.textSecondary),
             ),
           ],

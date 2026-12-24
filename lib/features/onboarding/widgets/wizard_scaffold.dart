@@ -70,7 +70,7 @@ class WizardScaffold extends StatelessWidget {
       spacing: Space.sm,
       children: [
         Text(title, style: (wide ? AppText.displayLarge : AppText.titleLarge).copyWith(color: c.textPrimary)),
-        Text(subtitle, style: (wide ? AppText.bodyLarge : AppText.bodyMedium).copyWith(color: c.textSecondary)),
+        if (subtitle.isNotEmpty) Text(subtitle, style: (wide ? AppText.bodyLarge : AppText.under).copyWith(color: c.textSecondary)),
       ],
     );
   }

@@ -167,10 +167,10 @@ class _InkLayout extends StatelessWidget {
             spacing: Space.sm,
             children: [
               Text(page.title, textAlign: TextAlign.center, style: AppText.displayLarge.copyWith(color: c.textPrimary)),
-              Text(
+              if (page.subtitle.isNotEmpty) Text(
                 page.subtitle,
                 textAlign: TextAlign.center,
-                style: (wide ? AppText.bodyLarge : AppText.bodyMedium).copyWith(color: c.textSecondary),
+                style: (wide ? AppText.bodyLarge : AppText.under).copyWith(color: c.textSecondary),
               ),
             ],
           ),
@@ -318,7 +318,7 @@ class _PlainPage extends StatelessWidget {
       spacing: Space.sm,
       children: [
         Text(page.title, textAlign: align, style: (wide ? AppText.displayLarge : AppText.titleLarge).copyWith(color: c.textPrimary)),
-        Text(page.subtitle, textAlign: align, style: (wide ? AppText.bodyLarge : AppText.bodyMedium).copyWith(color: c.textSecondary)),
+        if (page.subtitle.isNotEmpty) Text(page.subtitle, textAlign: align, style: (wide ? AppText.bodyLarge : AppText.bodyMedium).copyWith(color: c.textSecondary)),
       ],
     );
   }

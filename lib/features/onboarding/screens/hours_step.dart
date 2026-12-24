@@ -18,7 +18,7 @@ class HoursStep extends ConsumerWidget {
     final problem = wizard.submit.fieldErrors['hours'];
     return WizardScaffold(
       title: 'שעות העבודה שלכם',
-      subtitle: 'סמנו את הימים שבהם אתם עובדים ואת השעות.',
+      subtitle: context.explain('סמנו את הימים שבהם אתם עובדים ואת השעות.') ?? '',
       number: wizard.number,
       total: wizard.total,
       onBack: notifier.back,
