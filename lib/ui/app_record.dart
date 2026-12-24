@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
 import 'app_desk.dart';
+import 'app_feedback.dart' show AppSkeleton;
 import 'app_link.dart' show AppLinkText;
 
 /// The scrolling page of one record beside its list on a computer (a project, a customer, a team member): [header] and
@@ -106,11 +107,14 @@ class RecordColumns extends StatelessWidget {
 /// The head of a [RecordColumns] page: who or what this is with its badges, what can be done with it at the end of the
 /// row, and a line of links to who it belongs to. In a narrow page the actions take a row of their own, under the links.
 class RecordHeader extends StatelessWidget {
-  const RecordHeader({super.key, required this.title, this.leading, this.badges = const [], this.details = const [], this.actions = const []});
+  const RecordHeader({super.key, required this.title, this.subtitle, this.leading, this.badges = const [], this.details = const [], this.actions = const []});
 
   /// A person's picture.
   final Widget? leading;
   final String title;
+
+  /// What this person is here for, quietly under the name.
+  final String? subtitle;
   final List<Widget> badges;
 
   /// Links and small facts under the title.
@@ -144,6 +148,7 @@ class RecordHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (narrow || actions.isEmpty) name else Row(children: [Expanded(child: name), const SizedBox(width: Space.lg), does]),
+                if (subtitle != null) Text(subtitle!, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
                 if (details.isNotEmpty) ...[
                   const SizedBox(height: 6),
                   Wrap(
@@ -278,4 +283,35 @@ class AppStatRow extends StatelessWidget {
       },
     );
   }
+}
+
+/// The tiles of an [AppStatRow] while their figures load.
+class AppStatRowSkeleton extends StatelessWidget {
+  const AppStatRowSkeleton({super.key, this.count = 3});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    spacing: Space.md,
+    children: [
+      for (var i = 0; i < count; i++)
+        Expanded(
+          child: Container(
+            height: 64,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Space.md),
+            decoration: BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner)),
+            child: const FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: Space.sm,
+                children: [AppSkeleton(width: 48, height: 11), AppSkeleton(width: 80, height: 18)],
+              ),
+            ),
+          ),
+        ),
+    ],
+  );
 }

@@ -67,6 +67,7 @@ class AppTextField extends StatefulWidget {
     this.ltr = false,
     this.currency,
     this.onAmountChanged,
+    this.autofocus = false,
   });
 
   /// A money input: whole numbers with thousands separators and the [symbol] beside them, e.g. "₪ 1,250".
@@ -82,6 +83,7 @@ class AppTextField extends StatefulWidget {
     ValueChanged<int?>? onAmountChanged,
     ValueChanged<String>? onSubmitted,
     TextInputAction? textInputAction,
+    bool autofocus = false,
   }) : this(
          key: key,
          label: label,
@@ -94,6 +96,7 @@ class AppTextField extends StatefulWidget {
          onAmountChanged: onAmountChanged,
          onSubmitted: onSubmitted,
          textInputAction: textInputAction,
+         autofocus: autofocus,
        );
 
   /// The whole number in a currency text field's text ("1,250" → 1250), or null when empty.
@@ -126,6 +129,9 @@ class AppTextField extends StatefulWidget {
   /// Called with the whole amount (null when empty) for a currency field.
   final ValueChanged<int?>? onAmountChanged;
 
+  /// Take the keyboard on first build, for the one field of a box that opens on demand.
+  final bool autofocus;
+
   @override
   State<AppTextField> createState() => _AppTextFieldState();
 }
@@ -156,6 +162,7 @@ class _AppTextFieldState extends State<AppTextField> with _FocusTracking {
               controller: widget.controller,
               focusNode: focusNode,
               enabled: widget.enabled,
+              autofocus: widget.autofocus,
               obscureText: widget.obscureText,
               keyboardType: money ? TextInputType.number : widget.keyboardType,
               textInputAction: widget.textInputAction,

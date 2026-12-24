@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/errors/app_error.dart';
 import '../../../core/routing/app_links.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
@@ -9,7 +8,8 @@ import '../../chats/modals/sheet_frame.dart';
 import '../data/payment_models.dart';
 import '../logic/payment_format.dart';
 import '../screens/debt_detail.dart';
-import '../state/payments_state.dart';
+import '../widgets/deposit_form.dart';
+import '../widgets/min_amount_filter.dart';
 
 /// A project's money in a bottom sheet (phone).
 Future<void> showDebtSheet(BuildContext context, DebtRow debt) => showAdaptiveSheet<void>(
@@ -34,7 +34,7 @@ Future<void> showDebtSheet(BuildContext context, DebtRow debt) => showAdaptiveSh
 /// Opens the "mark the deposit as received" sheet. Resolves to true when it was marked.
 Future<bool?> showDepositSheet(BuildContext context, DepositRow deposit) => showSheet<bool>(context, (_) => DepositSheet(deposit: deposit));
 
-/// Records a deposit that was asked for and has now arrived. The amount is editable, since customers sometimes pay a different sum.
+/// Records a deposit that was asked for and has now arrived.
 class DepositSheet extends ConsumerStatefulWidget {
   const DepositSheet({super.key, required this.deposit});
   final DepositRow deposit;
@@ -43,39 +43,13 @@ class DepositSheet extends ConsumerStatefulWidget {
   ConsumerState<DepositSheet> createState() => _DepositSheetState();
 }
 
-class _DepositSheetState extends ConsumerState<DepositSheet> {
-  late final _amount = TextEditingController(text: formatAmount(widget.deposit.amount));
-  late int? _value = widget.deposit.amount;
-  String? _error;
-  String? _banner;
-  bool _saving = false;
+class _DepositSheetState extends ConsumerState<DepositSheet> with DepositForm<DepositSheet> {
+  @override
+  DepositRow get deposit => widget.deposit;
 
   @override
-  void dispose() {
-    _amount.dispose();
-    super.dispose();
-  }
-
-  Future<void> _save() async {
-    if ((_value ?? 0) <= 0) {
-      setState(() => _error = 'נא להזין סכום מקדמה גדול מאפס');
-      return;
-    }
-    setState(() {
-      _saving = true;
-      _error = null;
-      _banner = null;
-    });
-    try {
-      await ref.read(paymentsProvider.notifier).markDepositPaid(widget.deposit, amount: _value);
-      if (mounted) Navigator.of(context).pop(true);
-    } on AppError catch (e) {
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _banner = e.message;
-      });
-    }
+  void onPaid() {
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   @override
@@ -85,15 +59,15 @@ class _DepositSheetState extends ConsumerState<DepositSheet> {
     return SheetFrame(
       title: 'קבלת מקדמה',
       footer: SheetActions(
-        primaryLabel: _saving ? 'שומר…' : 'סימון המקדמה כשולמה',
-        onPrimary: _saving ? null : _save,
+        primaryLabel: saving ? 'שומר…' : 'סימון המקדמה כשולמה',
+        onPrimary: saving ? null : save,
         secondaryLabel: 'ביטול',
-        onSecondary: _saving ? null : () => Navigator.of(context).pop(),
+        onSecondary: saving ? null : () => Navigator.of(context).pop(),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_banner != null) ...[AppBanner(message: _banner!, tone: FeedbackTone.danger), const SizedBox(height: Space.lg)],
+          if (failure != null) ...[AppBanner(message: failure!, tone: FeedbackTone.danger), const SizedBox(height: Space.lg)],
           InfoCardLines(
             rows: [
               ('לקוח', d.customerName),
@@ -103,26 +77,16 @@ class _DepositSheetState extends ConsumerState<DepositSheet> {
             ],
           ),
           const SizedBox(height: Space.lg),
-          AppTextField.currency(
-            label: 'סכום שהתקבל',
-            helper: 'התבקשו ${money(d.amount)}. אפשר לתקן אם שולם סכום אחר.',
-            controller: _amount,
-            errorText: _error,
-            enabled: !_saving,
-            onAmountChanged: (v) => setState(() {
-              _value = v;
-              _error = null;
-            }),
-          ),
+          amountField(money),
           const SizedBox(height: Space.md),
-          Text('הסימון נרשם בספר התשלומים, והתור מפסיק להופיע כמחכה למקדמה.', style: AppText.caption.copyWith(color: c.textSecondary)),
+          Text(depositNote, style: AppText.caption.copyWith(color: c.textSecondary)),
           if (d.chatId != null) ...[
             const SizedBox(height: Space.lg),
             AppButton(
               label: 'פתיחת השיחה עם הלקוח',
               style: AppButtonStyle.tertiary,
               expand: true,
-              onPressed: _saving
+              onPressed: saving
                   ? null
                   : () => AppLinks.chat(context, d.chatId!, leaveSheet: true),
             ),
@@ -166,21 +130,9 @@ class MinAmountSheet extends ConsumerStatefulWidget {
   ConsumerState<MinAmountSheet> createState() => _MinAmountSheetState();
 }
 
-class _MinAmountSheetState extends ConsumerState<MinAmountSheet> {
-  late final int? _saved = ref.read(paymentsMinAmountProvider);
-  late final _controller = TextEditingController(text: _saved == null ? '' : formatAmount(_saved));
-  late int? _value = _saved;
-
+class _MinAmountSheetState extends ConsumerState<MinAmountSheet> with MinAmountForm<MinAmountSheet> {
   @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _apply(int? v) {
-    ref.read(paymentsMinAmountProvider.notifier).set(v);
-    Navigator.of(context).pop();
-  }
+  void close() => Navigator.of(context).pop();
 
   @override
   Widget build(BuildContext context) {
@@ -188,19 +140,14 @@ class _MinAmountSheetState extends ConsumerState<MinAmountSheet> {
       title: 'סינון לפי סכום',
       footer: SheetActions(
         primaryLabel: 'הצגת התוצאות',
-        onPrimary: () => _apply(_value),
-        secondaryLabel: _saved == null && _value == null ? 'ביטול' : 'ניקוי הסינון',
-        onSecondary: _saved == null && _value == null ? () => Navigator.of(context).pop() : () => _apply(null),
+        onPrimary: () => apply(value),
+        secondaryLabel: clears ? 'ניקוי הסינון' : 'ביטול',
+        onSecondary: clears ? () => apply(null) : close,
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppTextField.currency(
-            label: 'סכום מינימלי',
-            helper: 'חובות ומקדמות מתחת לסכום הזה יוסתרו.',
-            controller: _controller,
-            onAmountChanged: (v) => setState(() => _value = v),
-          ),
+          amountField(),
         ],
       ),
     );

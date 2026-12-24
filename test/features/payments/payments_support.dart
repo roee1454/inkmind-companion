@@ -14,6 +14,7 @@ import 'package:companion/features/payments/data/payments_repository.dart';
 import 'package:companion/features/payments/screens/payments_screen.dart';
 import 'package:companion/features/projects/data/projects_repository.dart';
 import 'package:companion/theme/app_theme.dart';
+import 'package:companion/ui/ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
@@ -100,7 +101,11 @@ Future<PumpedPayments> pumpPayments(WidgetTester tester, PaymentsRepository repo
   addTearDown(container.dispose);
   final router = GoRouter(
     routes: [
-      GoRoute(path: '/', builder: (_, _) => const PaymentsScreen()),
+      GoRoute(
+        path: '/',
+        // The computer's frame says that its pages stand on the card look's ground.
+        builder: (_, _) => size.width >= Breakpoints.desktop ? const DeskScope(desk: Desk.page, child: PaymentsScreen()) : const PaymentsScreen(),
+      ),
       GoRoute(path: '/projects/:id', builder: (_, s) => Scaffold(body: Text('project ${s.pathParameters['id']}'))),
       GoRoute(path: '/chats/:id', builder: (_, s) => Scaffold(body: Text('thread ${s.pathParameters['id']}'))),
       GoRoute(path: '/customers/:id', builder: (_, s) => Scaffold(body: Text('customer ${s.pathParameters['id']}'))),

@@ -11,10 +11,14 @@ import 'pressable.dart';
 /// What a computer opens under a field instead of a sheet: a small floating card that closes on a press outside it. The
 /// field is [builder]'s, which is told whether the card is open; [panel] is handed the way to close it.
 class AppPopover extends StatefulWidget {
-  const AppPopover({super.key, required this.builder, required this.panel});
+  const AppPopover({super.key, required this.builder, required this.panel, this.atEnd = false});
 
   final Widget Function(BuildContext context, VoidCallback toggle, bool open) builder;
   final Widget Function(BuildContext context, VoidCallback close) panel;
+
+  /// Lined up with the end edge of what opened it, for a button at the end of its row: the card grows back over the row
+  /// instead of past it.
+  final bool atEnd;
 
   @override
   State<AppPopover> createState() => _AppPopoverState();
@@ -23,14 +27,22 @@ class AppPopover extends StatefulWidget {
 class _AppPopoverState extends State<AppPopover> {
   final _menu = MenuController();
 
-  void _toggle() => _menu.isOpen ? _menu.close() : _menu.open();
+  static const double _gap = 6;
+
+  void _toggle() {
+    if (_menu.isOpen) return _menu.close();
+    final box = context.findRenderObject();
+    // A place given by hand is the card's left corner, which is the end only when reading from the right.
+    if (widget.atEnd && box is RenderBox && Directionality.of(context) == TextDirection.rtl) return _menu.open(position: Offset(0, box.size.height + _gap));
+    _menu.open();
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     return MenuAnchor(
       controller: _menu,
-      alignmentOffset: const Offset(0, 6),
+      alignmentOffset: const Offset(0, _gap),
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(c.bgSurface),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),

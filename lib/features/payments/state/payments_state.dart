@@ -25,8 +25,8 @@ class PaymentsMinAmount extends Notifier<int?> {
   void set(int? v) => state = (v == null || v <= 0) ? null : v;
 }
 
-/// On a wide screen the project's money opens beside the list; this is the project it shows.
-class SelectedDebt extends Notifier<String?> {
+/// On a wide screen a row opens beside its list; this is the one that is open.
+class SelectedRow extends Notifier<String?> {
   @override
   String? build() => null;
   void set(String? id) => state = id;
@@ -35,7 +35,11 @@ class SelectedDebt extends Notifier<String?> {
 final paymentsTabProvider = NotifierProvider<PaymentsTab, int>(PaymentsTab.new);
 final paymentsQueryProvider = NotifierProvider<PaymentsQuery, String>(PaymentsQuery.new);
 final paymentsMinAmountProvider = NotifierProvider<PaymentsMinAmount, int?>(PaymentsMinAmount.new);
-final selectedDebtProvider = NotifierProvider<SelectedDebt, String?>(SelectedDebt.new);
+/// The project of the open debt.
+final selectedDebtProvider = NotifierProvider<SelectedRow, String?>(SelectedRow.new);
+
+/// The appointment of the open deposit.
+final selectedDepositProvider = NotifierProvider<SelectedRow, String?>(SelectedRow.new);
 
 /// The page as last loaded. [offline] means the last refresh failed and this is what was kept from before.
 class PaymentsState {

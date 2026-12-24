@@ -1,14 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../customers/logic/customer_format.dart';
+import '../../customers/state/customers_state.dart' show blacklistOfProvider;
 import '../../projects/data/project_models.dart';
+import '../../projects/logic/project_format.dart' show customerLabel, rowInitials;
 import '../data/payment_models.dart';
 import '../logic/payment_format.dart';
-import '../../customers/widgets/blacklist_widgets.dart' show CustomerAvatar;
+import '../../customers/widgets/blacklist_widgets.dart' show BlacklistBadge, CustomerAvatar;
 
-/// The two totals at the top: what customers owe and what deposits are missing. Each one opens its list.
+/// The total of the open list at the top of a phone's page (a computer has `TotalsSwitch`).
 class PaymentsSummary extends StatelessWidget {
   const PaymentsSummary({super.key, required this.overview, required this.tab});
 
@@ -71,8 +74,8 @@ class SummaryTile extends StatelessWidget {
   }
 }
 
-/// A project that owes money.
-class DebtTile extends StatelessWidget {
+/// A project that owes money. On a computer's card the sum is in red words instead of a badge.
+class DebtTile extends ConsumerWidget {
   const DebtTile({super.key, required this.debt, required this.onTap, this.selected = false, this.now});
 
   final DebtRow debt;
@@ -81,51 +84,25 @@ class DebtTile extends StatelessWidget {
   final DateTime? now;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final card = context.onCard;
     final when = debtWhen(debt, now: now);
-    return Container(
-      color: selected ? c.bgAccentSubtle : null,
-      child: AppListRow(
-        leading: CustomerAvatar(customerId: debt.customerId, initials: initialsOf(debt.displayName)),
-        title: debt.displayName,
-        subtitle: debtSubtitle(debt),
-        trailing: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            StatusBadge(label: money(debt.due), tone: StatusTone.danger, dot: false),
-            if (when != null) ...[const SizedBox(height: Space.xxs), Text(when, style: AppText.caption.copyWith(color: c.textSecondary))],
-          ],
-        ),
-        onTap: onTap,
-      ),
-    );
-  }
-}
-
-/// An appointment that still waits for its deposit.
-class DepositTile extends StatelessWidget {
-  const DepositTile({super.key, required this.deposit, required this.onTap, this.now});
-
-  final DepositRow deposit;
-  final VoidCallback onTap;
-  final DateTime? now;
-
-  @override
-  Widget build(BuildContext context) {
-    final overdue = depositOverdue(deposit, now: now);
     return AppListRow(
-      leading: CustomerAvatar(customerId: deposit.customerId, initials: initialsOf(deposit.customerName)),
-      title: deposit.customerName,
-      subtitle: depositSubtitle(deposit, now: now),
+      selected: selected,
+      leading: CustomerAvatar(customerId: debt.customerId, initials: card ? rowInitials(debt.customerName) : initialsOf(debt.displayName)),
+      title: card ? customerLabel(debt.customerName, debt.customerPhone) : debt.displayName,
+      titleTrailing: card && ref.watch(blacklistOfProvider(debt.customerId)) != null ? const BlacklistBadge() : null,
+      subtitle: debtSubtitle(debt),
       trailing: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          AmountDisplay(deposit.amount, size: AmountSize.small),
-          const SizedBox(height: Space.xxs),
-          StatusBadge(label: overdue ? 'התור עבר' : (deposit.confirmed ? 'אושר' : 'ממתין'), tone: overdue ? StatusTone.danger : StatusTone.warning, dot: false),
+          if (card)
+            Text(sumText(debt.due), style: AppText.labelLarge.copyWith(color: c.textDanger))
+          else
+            StatusBadge(label: money(debt.due), tone: StatusTone.danger, dot: false),
+          if (when != null) ...[const SizedBox(height: Space.xxs), Text(when, style: AppText.caption.copyWith(color: c.textSecondary))],
         ],
       ),
       onTap: onTap,
@@ -133,49 +110,57 @@ class DepositTile extends StatelessWidget {
   }
 }
 
-/// The last refresh failed; what is shown was kept from before.
-class PaymentsOfflineBanner extends StatelessWidget {
-  const PaymentsOfflineBanner({super.key});
+/// Where the appointment of a missing deposit stands.
+class DepositBadge extends StatelessWidget {
+  const DepositBadge({super.key, required this.deposit, this.now});
+
+  final DepositRow deposit;
+  final DateTime? now;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      width: double.infinity,
-      color: c.bgWarningSubtle,
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 10),
-      child: Row(
-        children: [
-          AppGlyphIcon(AppIcons.alertCircle, size: 18, color: c.textWarning),
-          const SizedBox(width: Space.md),
-          Text('אין חיבור. מציגים תשלומים שמורים.', style: AppText.labelMedium.copyWith(color: c.textWarning)),
-        ],
-      ),
+    final overdue = depositOverdue(deposit, now: now);
+    return StatusBadge(
+      label: overdue ? 'התור עבר' : (deposit.confirmed ? 'אושר' : 'ממתין'),
+      tone: overdue
+          ? StatusTone.danger
+          : deposit.confirmed && context.onCard
+          ? StatusTone.success
+          : StatusTone.warning,
+      dot: false,
     );
   }
 }
 
-/// The page while it loads for the first time: two summary tiles and a few rows.
-class PaymentsSkeleton extends StatelessWidget {
-  const PaymentsSkeleton({super.key});
+/// An appointment that still waits for its deposit.
+class DepositTile extends ConsumerWidget {
+  const DepositTile({super.key, required this.deposit, required this.onTap, this.selected = false, this.now});
+
+  final DepositRow deposit;
+  final VoidCallback onTap;
+  final bool selected;
+  final DateTime? now;
 
   @override
-  Widget build(BuildContext context) {
-    return ListView(
-      physics: const NeverScrollableScrollPhysics(),
-      children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
-          child: Row(
-            children: [
-              Expanded(child: AppSkeleton(height: 104, radius: 14)),
-              SizedBox(width: Space.md),
-              Expanded(child: AppSkeleton(height: 104, radius: 14)),
-            ],
-          ),
-        ),
-        for (var i = 0; i < 6; i++) const ListRowSkeleton(),
-      ],
+  Widget build(BuildContext context, WidgetRef ref) {
+    final d = deposit;
+    final card = context.onCard;
+    return AppListRow(
+      selected: selected,
+      leading: CustomerAvatar(customerId: d.customerId, initials: card ? rowInitials(d.customerName) : initialsOf(d.customerName)),
+      title: card ? customerLabel(d.customerName, d.customerPhone ?? '') : d.customerName,
+      titleTrailing: card && ref.watch(blacklistOfProvider(d.customerId)) != null ? const BlacklistBadge() : null,
+      subtitle: card ? deskDepositSubtitle(d, now: now) : depositSubtitle(d, now: now),
+      trailing: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (card) Text(sumText(d.amount), style: AppText.labelLarge.copyWith(color: context.colors.textPrimary)) else AmountDisplay(d.amount, size: AmountSize.small),
+          const SizedBox(height: Space.xxs),
+          DepositBadge(deposit: d, now: now),
+        ],
+      ),
+      onTap: onTap,
     );
   }
 }
@@ -190,17 +175,12 @@ class LedgerView extends StatelessWidget {
     final c = context.colors;
     final f = finance;
     Widget amount(int v) => AmountDisplay(v, size: AmountSize.small);
-    final waiting = f.payments.where((p) => p.status == 'pending_verification').toList();
+    final waiting = waitingText(f.payments);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (waiting.isNotEmpty) ...[
-          AppBanner(
-            tone: FeedbackTone.warning,
-            message: waiting.length == 1
-                ? 'תשלום של ${money(waiting.first.amount)} מחכה לאימות ועדיין לא נספר ביתרה.'
-                : '${waiting.length} תשלומים (${money(waiting.fold(0, (s, p) => s + p.amount))}) מחכים לאימות ועדיין לא נספרים ביתרה.',
-          ),
+        if (waiting != null) ...[
+          AppBanner(tone: FeedbackTone.warning, message: waiting),
           const SizedBox(height: Space.md),
         ],
         InfoCard(
