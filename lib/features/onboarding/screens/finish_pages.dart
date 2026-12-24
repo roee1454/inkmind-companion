@@ -14,14 +14,16 @@ class AllSetPage extends ConsumerWidget {
     if (ref.watch(wizardProvider.select((w) => w.joining))) {
       return WizardScaffold(
         title: 'הכול מוכן',
-        subtitle: 'הפרטים שלכם נשמרו והיומן מוכן לתורים.',
+        subtitle: context.explain('הפרטים שלכם נשמרו והיומן מוכן לתורים.') ?? '',
         actions: [AppButton(label: 'כניסה לאפליקציה', expand: true, onPressed: ref.read(wizardProvider.notifier).enterApp)],
       );
     }
     return WizardScaffold(
       title: 'הכול מוכן',
-      subtitle: 'ההגדרות החיוניות הושלמו. עוד כמה הגדרות מחכות בלוח הבקרה כדי שהכול יעבוד כמו שצריך.',
-      fields: const [AppBanner(message: 'וואטסאפ, מקדמה, בוט וטופס בריאות: את אלה כדאי להשלים ראשונים.')],
+      subtitle: context.onPhone
+          ? 'כדאי להשלים עכשיו וואטסאפ, מקדמה, בוט וטופס בריאות.'
+          : 'ההגדרות החיוניות הושלמו. עוד כמה הגדרות מחכות בלוח הבקרה כדי שהכול יעבוד כמו שצריך.',
+      fields: context.onPhone ? const [] : const [AppBanner(message: 'וואטסאפ, מקדמה, בוט וטופס בריאות: את אלה כדאי להשלים ראשונים.')],
       actions: [AppButton(label: 'כניסה ללוח הבקרה', expand: true, onPressed: ref.read(wizardProvider.notifier).enterApp)],
     );
   }
@@ -36,7 +38,7 @@ class IncompletePage extends ConsumerWidget {
     final wizard = ref.watch(wizardProvider);
     return WizardScaffold(
       title: 'כמעט סיימנו',
-      subtitle: 'לפני שנסיים צריך להשלים שלב אחד.',
+      subtitle: context.explain('לפני שנסיים צריך להשלים שלב אחד.') ?? '',
       number: wizard.total,
       total: wizard.total,
       fields: [AppBanner(message: 'לא ניתן לסיים עדיין: ${wizard.missing?.message ?? ''}', tone: FeedbackTone.danger)],

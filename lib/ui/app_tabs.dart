@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
 import 'app_list.dart' show HoverLit;
+import 'app_phone.dart';
 import 'app_segmented_control.dart';
 import 'motion/scrubbable_nav_wrapper.dart';
 import 'pressable.dart';
@@ -143,7 +144,7 @@ class AppTabs extends StatelessWidget {
                             ),
                           ),
                         ),
-                        if (tabs[i].count != null) ...[
+                        if (tabs[i].count != null && !(context.onPhone && tabs[i].count == 0)) ...[
                           const SizedBox(width: 6),
                           CountBadge(tabs[i].count!),
                         ],

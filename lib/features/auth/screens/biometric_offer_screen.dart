@@ -31,7 +31,7 @@ class BiometricOfferScreen extends ConsumerWidget {
     final busy = form.submitting;
     return AuthScaffold(
       title: 'כניסה מהירה עם $name',
-      subtitle: 'בפעם הבאה נכנסים בלי Google. הזיהוי נשאר אצלכם במכשיר.',
+      subtitle: context.explain('בפעם הבאה נכנסים בלי Google. הזיהוי נשאר אצלכם במכשיר.') ?? '',
       status: StatusIconTone.accent,
       statusIcon: AppIcons.fingerprint,
       fields: [if (form.error != null) AppBanner(message: form.error!.message, tone: FeedbackTone.danger)],
@@ -51,7 +51,7 @@ class BiometricOfferScreen extends ConsumerWidget {
         Text(
           'אפשר לכבות בהגדרות, תחת הרשאות.',
           textAlign: TextAlign.center,
-          style: AppText.bodySmall.copyWith(color: context.colors.textSecondary),
+          style: context.under.copyWith(color: context.colors.textSecondary),
         ),
       ],
     );

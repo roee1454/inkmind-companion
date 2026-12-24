@@ -109,7 +109,7 @@ class _StageHeader extends StatelessWidget {
           header: true,
           child: Text(setupStageNames[stage]!, style: AppText.titleSmall.copyWith(color: c.textBrand)),
         ),
-        if (!done) Text(setupStageWhy[stage]!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+        if (!done) Text(setupStageWhy[stage]!, style: context.under.copyWith(color: c.textSecondary)),
       ],
     );
     final row = ConstrainedBox(

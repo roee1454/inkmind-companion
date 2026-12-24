@@ -125,7 +125,7 @@ Future<bool?> showProposeSlotSheet(BuildContext context, {required BotCard card,
         spacing: Space.lg,
         children: [
           if (form.error != null) AppBanner(message: form.error!, tone: FeedbackTone.danger),
-          if (card.start != null) Text('המועד שהלקוח ביקש: ${botSlotLabel(card.start!)}', style: AppText.bodySmall.copyWith(color: context.colors.textSecondary)),
+          if (card.start != null) Text('המועד שהלקוח ביקש: ${botSlotLabel(card.start!)}', style: context.under.copyWith(color: context.colors.textSecondary)),
           form.fields,
         ],
       ),

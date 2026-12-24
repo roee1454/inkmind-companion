@@ -29,8 +29,8 @@ Future<Destination?> showMoreSheet(
         for (final (title, paths) in _groups) ...[
           if (title != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(Space.sm, Space.lg, Space.sm, Space.sm),
-              child: Text(title, style: AppText.labelSmall.copyWith(color: sheetContext.colors.textSecondary)),
+              padding: const EdgeInsets.only(top: Space.lg),
+              child: SectionHeader(title: title),
             )
           else
             const SizedBox(height: Space.lg),
@@ -64,21 +64,14 @@ class _Group extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: Radii.circular(Radii.lg),
-        border: Border.all(color: c.borderDefault),
-      ),
-      child: ClipRRect(
-        borderRadius: Radii.circular(Radii.lg),
-        child: Column(
-          children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) Container(height: 1, margin: const EdgeInsetsDirectional.only(start: 64), color: c.borderDefault),
-              children[i],
-            ],
+      decoration: groupFrame(context),
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0) Container(height: 1, color: c.borderDefault),
+            children[i],
           ],
-        ),
+        ],
       ),
     );
   }
@@ -94,43 +87,30 @@ class _MoreRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final tile = DisplayScope.of(context).icons == IconLook.regular;
     return Pressable(
       onTap: () => Navigator.of(context, rootNavigator: true).pop(destination),
       semanticLabel: destination.label,
       builder: (_, pressed) => Container(
         height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: Space.md),
         color: pressed ? c.bgSubtle : Colors.transparent,
         child: Row(
           children: [
-            // The icon stands on the row itself, in ink with its splash of paint, as on the navigation bar; without ink it
-            // has a tile of its own.
+            // The icon stands on the row itself, in ink with its splash of paint, as on the navigation bar.
             Container(
               width: 36,
               height: 36,
               alignment: Alignment.center,
-              decoration: tile
-                  ? BoxDecoration(color: selected ? c.bgAccentSubtle : c.bgSubtle, borderRadius: Radii.circular(Radii.md))
-                  : null,
               child: AppGlyphIcon(
                 destination.icon,
-                size: tile ? 20 : 22,
-                color: selected
-                    ? c.textBrand
-                    : tile
-                    ? c.iconSecondary
-                    : c.iconPrimary,
+                size: 26,
+                color: selected ? c.textBrand : c.iconPrimary,
               ),
             ),
             const SizedBox(width: Space.md),
             Expanded(
               child: Text(
                 destination.label,
-                style: AppText.bodyMedium.copyWith(
-                  color: c.textPrimary,
-                  fontWeight: selected ? FontWeight.w600 : null,
-                ),
+                style: AppText.labelLarge.copyWith(color: selected ? c.textBrand : c.textPrimary),
               ),
             ),
             if (count != null) ...[CountBadge(count!), const SizedBox(width: Space.sm)],

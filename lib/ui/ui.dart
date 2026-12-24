@@ -33,6 +33,7 @@ export 'app_pager.dart';
 export 'app_panel.dart';
 export 'app_top_bar.dart';
 export 'app_picker_popover.dart';
+export 'app_phone.dart';
 export 'app_pickers.dart';
 export 'app_record.dart';
 export 'app_segmented_control.dart';

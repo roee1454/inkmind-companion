@@ -65,9 +65,14 @@ class CalFieldLabel extends StatelessWidget {
 
 /// Label, switch and an optional explanation in one row.
 class CalSwitchRow extends StatelessWidget {
-  const CalSwitchRow({super.key, required this.title, this.subtitle, required this.value, required this.onChanged});
+  const CalSwitchRow({super.key, required this.title, this.subtitle, this.detail, required this.value, required this.onChanged});
   final String title;
+
+  /// Explains the switch; left out on a phone.
   final String? subtitle;
+
+  /// A fact about this very appointment, shown everywhere, under the title.
+  final String? detail;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
@@ -78,7 +83,7 @@ class CalSwitchRow extends StatelessWidget {
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-          if (subtitle != null) Text(subtitle!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+          if (detail ?? context.explain(subtitle) case final text?) Text(text, style: context.under.copyWith(color: c.textSecondary)),
         ]),
       ),
       const SizedBox(width: Space.md),

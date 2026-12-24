@@ -60,7 +60,7 @@ class _ThreadBotCardsState extends ConsumerState<ThreadBotCards> {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.bgSurface,
-        border: Border(top: BorderSide(color: c.borderDefault)),
+        border: context.onPhone ? null : Border(top: BorderSide(color: c.borderDefault)),
       ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(Space.md, Space.sm, Space.md, Space.sm),

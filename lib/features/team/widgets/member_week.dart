@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
+import '../../../ui/app_phone.dart';
 import '../data/team_models.dart';
 import '../logic/team_format.dart';
 
@@ -15,10 +16,10 @@ class MemberWeek extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    if (windows.isEmpty) return Text('לא הוגדרו שעות עבודה.', style: AppText.bodySmall.copyWith(color: c.textSecondary));
+    if (windows.isEmpty) return Text('לא הוגדרו שעות עבודה.', style: context.under.copyWith(color: c.textSecondary));
     final week = fullWeek(windows);
     final hours = AppText.labelMedium.copyWith(color: c.textPrimary);
-    final closed = Text('סגור', style: AppText.bodySmall.copyWith(color: c.textTertiary));
+    final closed = Text('סגור', style: context.under.copyWith(color: c.textTertiary));
 
     if (strip) {
       return Container(
@@ -37,7 +38,7 @@ class MemberWeek extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(day, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                          Text(day, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary)),
                           if (shifts.isEmpty) closed,
                           for (final (n, w) in shifts.indexed)
                             Padding(
@@ -67,7 +68,7 @@ class MemberWeek extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: Text(day, style: AppText.bodySmall.copyWith(color: c.textSecondary))),
+                  Expanded(child: Text(day, style: context.under.copyWith(color: c.textSecondary))),
                   if (shifts.isEmpty)
                     closed
                   else

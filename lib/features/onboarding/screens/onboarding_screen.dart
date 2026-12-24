@@ -29,6 +29,7 @@ class OnboardingScreen extends ConsumerWidget {
             icon: AppIcons.refresh,
             title: 'לא הצלחנו לטעון את ההגדרות',
             description: failure.message,
+            tells: true,
             actionLabel: 'נסו שוב',
             onAction: ref.read(wizardProvider.notifier).load,
           ),

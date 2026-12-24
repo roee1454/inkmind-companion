@@ -53,20 +53,15 @@ class SummaryTile extends StatelessWidget {
       label: '$label ${money(amount)}',
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(Space.md),
-        decoration: BoxDecoration(
-          color: c.bgSurface,
-          border: Border.all(color: c.borderDefault),
-          borderRadius: Radii.circular(Radii.lg),
-        ),
+        padding: const EdgeInsets.symmetric(vertical: Space.sm),
+        decoration: groupFrame(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(label, style: AppText.labelMedium.copyWith(color: c.textSecondary)),
             const SizedBox(height: Space.xs),
             AmountDisplay(amount),
-            const SizedBox(height: Space.xxs),
-            Text(caption, style: AppText.caption.copyWith(color: c.textSecondary)),
+            // The tab counts the same on a phone.
           ],
         ),
       ),
@@ -102,7 +97,7 @@ class DebtTile extends ConsumerWidget {
             Text(sumText(debt.due), style: AppText.labelLarge.copyWith(color: c.textDanger))
           else
             StatusBadge(label: money(debt.due), tone: StatusTone.danger, dot: false),
-          if (when != null) ...[const SizedBox(height: Space.xxs), Text(when, style: AppText.caption.copyWith(color: c.textSecondary))],
+          if (when != null) ...[const SizedBox(height: Space.xxs), Text(when, style: context.meta.copyWith(color: c.textSecondary))],
         ],
       ),
       onTap: onTap,
@@ -200,7 +195,7 @@ class LedgerView extends StatelessWidget {
         const SectionHeader(title: 'תנועות'),
         const SizedBox(height: Space.sm),
         if (f.payments.isEmpty)
-          Text('עוד לא נרשמו תשלומים בפרויקט.', style: AppText.bodySmall.copyWith(color: c.textSecondary))
+          Text('עוד לא נרשמו תשלומים בפרויקט.', style: context.under.copyWith(color: c.textSecondary))
         else
           InfoCard(rows: [for (final p in f.payments) LedgerRow(payment: p)]),
       ],
@@ -225,7 +220,7 @@ class LedgerRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('${paymentKindLabel(p.kind)} · ${paymentMethodLabel(p.method)}', style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-                if (p.receivedAt != null) Text(dateText(p.receivedAt!), style: AppText.caption.copyWith(color: c.textSecondary)),
+                if (p.receivedAt != null) Text(dateText(p.receivedAt!), style: context.meta.copyWith(color: c.textSecondary)),
               ],
             ),
           ),

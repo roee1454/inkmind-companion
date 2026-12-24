@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_avatar.dart';
 import 'app_badge.dart';
 import 'app_button.dart';
@@ -41,7 +42,11 @@ class AppointmentCard extends StatelessWidget {
     this.onTap,
     this.statusLabel,
     this.blackened = false,
+    this.flags = const [],
   });
+
+  /// Marks about the appointment itself, a last row of the card: held by the bot, outside the hours.
+  final List<Widget> flags;
 
   /// Replaces the badge text (the calendar uses the server's labels).
   final String? statusLabel;
@@ -76,11 +81,7 @@ class AppointmentCard extends StatelessWidget {
       semanticLabel: '$clientName, $time',
       builder: (_, pressed) => Container(
         padding: const EdgeInsets.all(Space.lg),
-        decoration: BoxDecoration(
-          color: pressed ? c.bgSubtle : c.bgSurface,
-          borderRadius: Radii.circular(Radii.lg),
-          border: Border.all(color: c.borderDefault),
-        ),
+        decoration: cardFrame(context, pressed: pressed),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -115,13 +116,14 @@ class AppointmentCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(clientName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
-                      Text(service, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                      Text(service, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary)),
                     ],
                   ),
                 ),
                 if (deposit != null) AmountDisplay(deposit!, size: AmountSize.small),
               ],
             ),
+            if (flags.isNotEmpty) Wrap(spacing: Space.sm, runSpacing: Space.xs, children: flags),
           ],
         ),
       ),
@@ -196,7 +198,7 @@ class EventBlock extends StatelessWidget {
           children: [
             Text(start, maxLines: 1, style: AppText.labelLarge.copyWith(color: cancelled ? c.textTertiary : c.textPrimary, fontFeatures: const [FontFeature.tabularFigures()])),
             if (end != null && !compact)
-              Text(end, maxLines: 1, style: AppText.caption.copyWith(color: c.textTertiary, fontFeatures: const [FontFeature.tabularFigures()])),
+              Text(end, maxLines: 1, style: context.meta.copyWith(color: c.textTertiary, fontFeatures: const [FontFeature.tabularFigures()])),
           ],
         ),
       ),
@@ -207,11 +209,7 @@ class EventBlock extends StatelessWidget {
       wash: true,
       semanticLabel: '$title $time',
       builder: (_, pressed) => Container(
-        decoration: BoxDecoration(
-          color: pressed ? c.bgSubtle : c.bgSurface,
-          borderRadius: Radii.circular(Radii.md),
-          border: Border.all(color: closure ? c.borderStrong : c.borderDefault),
-        ),
+        decoration: cardFrame(context, pressed: pressed, radius: Radii.md, border: closure && !context.onPhone ? c.borderStrong : null),
         constraints: BoxConstraints(minHeight: compact ? 52 : 68),
         padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm + 2),
         child: IntrinsicHeight(
@@ -236,7 +234,7 @@ class EventBlock extends StatelessWidget {
                     else
                       Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: titleStyle),
                     if (subtitle != null && subtitle!.isNotEmpty)
-                      Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                      Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),
@@ -348,11 +346,7 @@ class IntegrationCard extends StatelessWidget {
     };
     return Container(
       padding: const EdgeInsets.all(Space.lg),
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: Radii.circular(Radii.lg),
-        border: Border.all(color: c.borderDefault),
-      ),
+      decoration: cardFrame(context),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -376,8 +370,8 @@ class IntegrationCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
-                    if (description != null)
-                      Text(description!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    if (context.explain(description) case final description?)
+                      Text(description, style: context.under.copyWith(color: c.textSecondary)),
                     if (detail != null) detail!,
                   ],
                 ),

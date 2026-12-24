@@ -57,7 +57,7 @@ class AnswerRow extends StatelessWidget {
           alignment: AlignmentDirectional.topCenter,
           child: open
               ? Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg),
+                  padding: EdgeInsets.fromLTRB(context.groupInset, Space.xs, context.groupInset, Space.lg),
                   child: SizedBox(width: double.infinity, child: details),
                 )
               : const SizedBox(width: double.infinity),
@@ -83,7 +83,7 @@ class _Figure extends StatelessWidget {
       spacing: Space.xxs,
       children: [
         Text(answer.figure!, style: AppText.numberLarge.copyWith(color: answer.concluded ? c.textPrimary : c.textSecondary)),
-        if (answer.caption != null) Text(answer.caption!, style: AppText.caption.copyWith(color: c.textSecondary)),
+        if (answer.caption != null) Text(answer.caption!, style: context.meta.copyWith(color: c.textSecondary)),
       ],
     );
   }

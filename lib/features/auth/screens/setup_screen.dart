@@ -21,7 +21,7 @@ class SetupScreen extends ConsumerWidget {
     final problem = error == null ? null : googleAccountProblem(error);
     return AuthScaffold(
       title: problem?.title ?? 'מקימים את הסטודיו',
-      subtitle: problem?.body ?? 'החשבון הראשון הוא של בעל הסטודיו. אחרי הכניסה מזמינים את הצוות.',
+      subtitle: problem?.body ?? (context.onPhone ? 'נכנסים עם החשבון של בעל הסטודיו.' : 'החשבון הראשון הוא של בעל הסטודיו. אחרי הכניסה מזמינים את הצוות.'),
       fields: [if (error != null && problem == null) AppBanner(message: error.message, tone: FeedbackTone.danger)],
       actions: [
         GoogleSignInButton(
@@ -34,11 +34,12 @@ class SetupScreen extends ConsumerWidget {
                   ref.read(googleSignInFormProvider.notifier).signIn();
                 },
         ),
-        Text(
-          'העמוד הזה נסגר אחרי שנוצר החשבון הראשון.',
-          textAlign: TextAlign.center,
-          style: AppText.bodySmall.copyWith(color: context.colors.textSecondary),
-        ),
+        if (!context.onPhone)
+          Text(
+            'העמוד הזה נסגר אחרי שנוצר החשבון הראשון.',
+            textAlign: TextAlign.center,
+            style: context.under.copyWith(color: context.colors.textSecondary),
+          ),
         const MockPresetPicker(),
       ],
     );

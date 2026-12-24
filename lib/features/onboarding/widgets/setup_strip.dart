@@ -87,7 +87,7 @@ class SetupHomePanel extends ConsumerWidget {
             Text(
               'חסר בהגדרות: ${open.map((s) => s.id.info.title).join(', ')}.',
               textAlign: TextAlign.center,
-              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+              style: context.under.copyWith(color: c.textSecondary),
             ),
           ],
         ),

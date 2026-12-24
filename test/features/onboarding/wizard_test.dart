@@ -88,7 +88,7 @@ void main() {
       expect(find.text('הפרטים שלכם'), findsOneWidget);
       expect(find.text('שלב 1 מתוך 6'), findsOneWidget);
       expect(tester.widget<EditableText>(inputLabelled('שם מלא')).controller.text, 'דנה כהן');
-      expect(tester.widget<EditableText>(inputLabelled('טלפון')).controller.text, '050-1234567');
+      expect(tester.widget<EditableText>(inputLabelled('טלפון (רק הצוות רואה)')).controller.text, '050-1234567');
     });
 
     testWidgets('an empty name is marked and nothing is saved', (tester) async {
@@ -103,7 +103,7 @@ void main() {
     testWidgets('a short phone is marked and nothing is saved', (tester) async {
       final app = await open(tester);
       await start(tester);
-      await type(tester, 'טלפון', '050');
+      await type(tester, 'טלפון (רק הצוות רואה)', '050');
       await go(tester, 'אישור והמשך');
       expect(find.text('נא להזין מספר טלפון תקין'), findsOneWidget);
       expect(app.onboarding.calls, isEmpty);

@@ -97,7 +97,7 @@ class _ResumeState extends ConsumerState<ResumeBotSheet> {
           if (!windowOpen)
             Text(
               'חלון 24 השעות של וואטסאפ נסגר, אז הבוט לא יכול לכתוב ראשון. הוא יענה כשהלקוח יכתוב.',
-              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+              style: context.under.copyWith(color: c.textSecondary),
             )
           else
             Row(
@@ -345,49 +345,39 @@ class _OptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     if (context.onDesk) return AppPickRow(title: title, detail: subtitle, selected: selected, leading: leading, divider: !last, onTap: onTap);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Space.sm),
-      child: Pressable(
-        onTap: onTap,
-        borderRadius: Radii.md,
-        semanticLabel: title,
-        builder: (_, _) => Container(
-          padding: const EdgeInsets.all(Space.md),
-          decoration: BoxDecoration(
-            color: selected ? c.bgAccentSubtle : c.bgSurface,
-            borderRadius: Radii.circular(Radii.md),
-            border: Border.all(
-              color: selected ? c.borderFocus : c.borderDefault,
-              width: selected ? 2 : 1,
-            ),
-          ),
-          child: Row(
-            children: [
-              if (leading != null) ...[
-                leading!,
-                const SizedBox(width: Space.md),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppText.labelLarge.copyWith(color: c.textPrimary),
-                    ),
-                    Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Text(
-                        subtitle,
-                        style: AppText.caption.copyWith(color: c.textSecondary),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (selected) AppGlyphIcon(AppIcons.check, color: c.textBrand),
+    return Pressable(
+      onTap: onTap,
+      borderRadius: Radii.md,
+      semanticLabel: title,
+      builder: (_, _) => Container(
+        padding: const EdgeInsets.symmetric(vertical: Space.md),
+        decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: c.borderDefault))),
+        child: Row(
+          children: [
+            if (leading != null) ...[
+              leading!,
+              const SizedBox(width: Space.md),
             ],
-          ),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppText.labelLarge.copyWith(color: c.textPrimary),
+                  ),
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Text(
+                      subtitle,
+                      style: context.meta.copyWith(color: c.textSecondary),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (selected) AppGlyphIcon(AppIcons.check, color: c.textBrand),
+          ],
         ),
       ),
     );
@@ -633,7 +623,7 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
               const SizedBox(height: Space.md),
               Text(
                 'ייווצר כרטיס לקוח/ה עם השם והטלפון, ושם הלקוח/ה ישובץ אוטומטית בתבנית.',
-                style: AppText.caption.copyWith(color: c.textSecondary),
+                style: context.meta.copyWith(color: c.textSecondary),
               ),
             ],
           ] else ...[
@@ -750,7 +740,7 @@ class _GalleryState extends State<InspirationGallerySheet> {
                 _tab == 0
                     ? 'אין תמונות השראה בשיחה הזאת'
                     : 'אין אסמכתות בשיחה הזאת',
-                style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                style: context.under.copyWith(color: c.textSecondary),
               ),
             )
           else
@@ -1116,7 +1106,7 @@ class StaffReasonSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           section('מה זה אומר', reason.explanation),
-          section('מה הבוט כתב לצוות', reason.botNote ?? 'הבוט לא הוסיף הסבר.'),
+          if (reason.botNote != null || !context.onPhone) section('מה הבוט כתב לצוות', reason.botNote ?? 'הבוט לא הוסיף הסבר.'),
           if (reason.lastCustomerMessage != null && desk)
             QuotedText(label: 'ההודעה האחרונה של הלקוח', text: reason.lastCustomerMessage!)
           else if (reason.lastCustomerMessage != null)

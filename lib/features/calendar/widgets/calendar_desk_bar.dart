@@ -62,7 +62,7 @@ class CalDeskBar extends ConsumerWidget {
                 if (emptyDay) ...[
                   const SizedBox(width: Space.md),
                   Flexible(
-                    child: Text('אין תורים ביום הזה', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    child: Text('אין תורים ביום הזה', maxLines: 1, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary)),
                   ),
                 ],
               ],

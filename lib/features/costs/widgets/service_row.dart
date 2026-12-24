@@ -46,7 +46,6 @@ class ServiceRow extends StatelessWidget {
           expanded: open,
           child: AppListRow(
             title: serviceName(p.provider),
-            subtitle: serviceWhat(p.provider),
             leading: BrandTile(
               asset: providerAsset(p.provider),
               label: providerName(p.provider),
@@ -72,11 +71,7 @@ class ServiceRow extends StatelessWidget {
           child: open
               ? Container(
                   width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: c.bgCanvas,
-                    border: Border(top: BorderSide(color: c.borderDefault)),
-                  ),
-                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.lg),
+                  padding: const EdgeInsets.only(top: Space.sm, bottom: Space.lg),
                   child: ServiceDetails(provider: p, month: month, onSetBudget: onSetBudget),
                 )
               : const SizedBox(width: double.infinity),
@@ -108,7 +103,8 @@ class _Figure extends StatelessWidget {
           Text('חינם', style: AppText.labelLarge.copyWith(color: c.textSuccess))
         else if (p.hasFigures)
           AmountDisplay(p.amount, size: AmountSize.small, symbol: currencySymbol(currency)),
-        if (caption != null) Text(caption.$1, style: AppText.caption.copyWith(color: toneColor(context, caption.$2))),
+        // "חינם" needs no second word for it on a phone.
+        if (caption != null && !isFree(p)) Text(caption.$1, style: AppText.meta.copyWith(color: toneColor(context, caption.$2))),
       ],
     );
   }
@@ -134,7 +130,7 @@ class ServiceDetails extends ConsumerWidget {
     final c = context.colors;
     final p = provider;
     final cur = month.currency;
-    final biller = Text(serviceBiller(p.provider), style: AppText.caption.copyWith(color: c.textTertiary));
+    final biller = Text(serviceBiller(p.provider), style: context.meta.copyWith(color: c.textTertiary));
 
     if (p.status == ProviderStatus.notConfigured) {
       return _Column(children: [AppBanner(message: notConnectedText(p.provider)), ..._connect(context, ref), biller]);
@@ -192,7 +188,7 @@ class ServiceDetails extends ConsumerWidget {
           if (p.provider == CostProvider.groq)
             Text(
               groqEstimate,
-              style: AppText.caption.copyWith(color: c.textTertiary),
+              style: context.meta.copyWith(color: c.textTertiary),
             ),
           if (p.provider != CostProvider.groq)
             Align(

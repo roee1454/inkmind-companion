@@ -79,7 +79,7 @@ class _LedgerTable extends StatelessWidget {
       final c = context.colors;
       final short = box.maxWidth < _columnsFrom;
       bool off(FinancePayment p) => p.status == 'voided' || p.status == 'rejected';
-      Widget soft(String s, {int lines = 1}) => Text(s, maxLines: lines, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary));
+      Widget soft(String s, {int lines = 1}) => Text(s, maxLines: lines, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary));
       Widget kind(FinancePayment p) => Text(paymentKindLabel(p.kind), maxLines: 1, style: AppText.labelMedium.copyWith(color: off(p) ? c.textTertiary : c.textPrimary));
       // A payment that counts is the usual thing and says nothing.
       Widget? state(FinancePayment p) => p.status == 'verified' ? null : StatusBadge(label: paymentStatusLabel(p.status), tone: paymentStatusTone(p.status), dot: false);

@@ -89,6 +89,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           description: network
               ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.'
               : 'יש בעיה בחיבור לשרת. נסו שוב.',
+          tells: network,
           actionLabel: 'ניסיון חוזר',
           onAction: ref.read(chatListProvider.notifier).retry,
         ),

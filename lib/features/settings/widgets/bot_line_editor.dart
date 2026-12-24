@@ -253,7 +253,7 @@ class _EditorFrameState extends State<_EditorFrame> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(widget.title, style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
-                Text(widget.why, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                Text(widget.why, style: context.under.copyWith(color: c.textSecondary)),
               ],
             ),
             Focus(focusNode: _fields, child: widget.field),

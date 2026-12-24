@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_desk.dart';
+import 'app_phone.dart';
 import 'motion/ink_squiggle.dart';
 import 'motion/scrubbable_nav_wrapper.dart';
 import 'pressable.dart';
@@ -62,8 +63,8 @@ class AppSegmentedControl extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     // In the computer's card look: a pill, and the chosen option is filled.
-    final desk = context.onDesk;
-    final height = desk ? 40.0 : 44.0;
+    final desk = context.onDesk || context.onPhone;
+    final height = context.onDesk ? 40.0 : 44.0;
     final marks = this.marks;
     final widths = marks == null && !fit ? null : [for (var i = 0; i < options.length; i++) optionWidth(context, [options[i]]) + (marks?[i] == null ? 0 : 20)];
     final flex = widths == null ? this.flex : [for (final w in widths) w.ceil()];
@@ -73,7 +74,8 @@ class AppSegmentedControl extends StatelessWidget {
           ? null
           : (widths?.fold<double>(0, (sum, w) => sum + w.ceil()) ?? optionWidth(context, options) * options.length) + Space.xs * 2,
       decoration: BoxDecoration(
-        color: c.bgSubtle,
+        color: context.onPhone ? c.bgSurface : c.bgSubtle,
+        border: context.onPhone ? Border.all(color: c.borderDefault) : null,
         borderRadius: Radii.circular(desk ? height / 2 : Radii.md),
       ),
       child: ScrubbableNavWrapper(
@@ -82,7 +84,8 @@ class AppSegmentedControl extends StatelessWidget {
         onSelected: busy ? (_) {} : onChanged,
         flex: flex == null ? null : [for (final f in flex) f.toDouble()],
         padding: const EdgeInsets.all(Space.xs),
-        indicatorHeight: height - Space.xs * 2,
+        // The ring round it on a phone takes its line from the inside.
+        indicatorHeight: height - Space.xs * 2 - (context.onPhone ? Strokes.thin * 2 : 0),
         indicatorTop: 0,
         indicator: DecoratedBox(
           decoration: BoxDecoration(color: desk ? c.actionPrimary : c.bgSurface, borderRadius: Radii.circular(desk ? height / 2 - Space.xs : Radii.sm)),

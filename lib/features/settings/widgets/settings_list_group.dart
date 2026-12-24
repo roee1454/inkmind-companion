@@ -32,7 +32,7 @@ class SettingsListGroup extends StatelessWidget {
           if (i > 0) Container(height: 1, margin: side, color: row.selected || rows[i - 1].selected ? Colors.transparent : c.borderHair),
           row,
         ],
-        if (footer != null) Padding(padding: side.copyWith(top: Space.sm), child: Text(footer!, style: AppText.bodySmall.copyWith(color: c.textTertiary))),
+        if (footer != null) Padding(padding: side.copyWith(top: Space.sm), child: Text(footer!, style: context.under.copyWith(color: c.textTertiary))),
       ],
     );
   }

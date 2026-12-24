@@ -293,7 +293,8 @@ class _BotTemplateScreenState extends ConsumerState<BotTemplateScreen> {
           : lock != null
           ? [lock]
           : [
-              BotNote(_writeNote(lang)),
+              // The sheet that opens says when the new wording takes over.
+              if (!context.onPhone) BotNote(_writeNote(lang)),
               AppButton(label: _writeLabel(lang), icon: AppIcons.edit, onPressed: _busy ? null : () => _write(t, fill, lang.draft)),
             ],
     );
@@ -312,14 +313,13 @@ class _BotTemplateScreenState extends ConsumerState<BotTemplateScreen> {
     final used = lang.inUse;
 
     Widget bubble(String body, String label) => _bubble(fill(body), label);
-    Widget small(String text) => Text(text, style: AppText.bodySmall.copyWith(color: c.textSecondary));
+    Widget small(String text) => Text(text, style: context.under.copyWith(color: c.textSecondary));
 
     Future<void> open(String title, String body, TemplateWording? w) => _open(data, t, admin, fill, title: title, body: body, w: w);
 
     return ListView(
       padding: const EdgeInsets.only(bottom: Space.xxl),
       children: [
-        BotIntro(t.when),
         Padding(
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
           child: _languages(),
@@ -426,13 +426,11 @@ class _BotTemplateScreenState extends ConsumerState<BotTemplateScreen> {
         if (lang.others.isNotEmpty || (used != null && lang.originalBody != null))
           SettingsGroup(
             title: 'נוסחים נוספים',
-            footer: admin ? 'לחיצה על נוסח מאושר מאפשרת לחזור אליו בלי אישור נוסף.' : null,
             children: [
               if (used != null && lang.originalBody != null)
                 SettingsNavRow(
                   icon: AppIcons.mail,
                   title: 'הנוסח המקורי',
-                  subtitle: wordingLine(fill(lang.originalBody!)),
                   status: lang.originalApproved ? null : const StatusBadge(label: 'לא מאושר', tone: StatusTone.warning, dot: false),
                   onTap: () => open('הנוסח המקורי', lang.originalBody!, null),
                 ),
@@ -440,7 +438,6 @@ class _BotTemplateScreenState extends ConsumerState<BotTemplateScreen> {
                 SettingsNavRow(
                   icon: AppIcons.mail,
                   title: wordingTitle(w),
-                  subtitle: wordingLine(fill(w.body)),
                   status: _stateBadge(w.state),
                   onTap: () => open(wordingTitle(w), w.body, w),
                 ),

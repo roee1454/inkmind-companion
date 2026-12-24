@@ -20,6 +20,9 @@ const whatsappBenefits = [
 const whatsappHowTo =
     'החיבור לוואטסאפ מוגדר בשרת ולא מתוך האפליקציה. כדי לחבר קו, צריך להגדיר בשרת את מזהה המספר ואת טוקן הגישה של חשבון Meta העסקי.';
 
+/// The same on a phone, in one sentence.
+const whatsappHowToShort = 'מחברים בשרת, עם מזהה המספר וטוקן הגישה של Meta.';
+
 /// The WhatsApp page on a computer: the line, its check and the answer of the check stand together at the top; the ids and
 /// the tokens are folded away at the end and open by themselves only when one is missing.
 class WhatsAppDesk extends ConsumerStatefulWidget {
@@ -252,7 +255,7 @@ class _ErrorLineState extends State<_ErrorLine> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final e = widget.error;
-    final style = AppText.bodySmall.copyWith(color: c.textSecondary);
+    final style = context.under.copyWith(color: c.textSecondary);
     return LayoutBuilder(
       builder: (context, box) {
         final words = isolateLatin(e.message);
@@ -274,7 +277,7 @@ class _ErrorLineState extends State<_ErrorLine> {
                 children: [
                   Expanded(child: Text(whatsappSourceLabel(e.source), style: AppText.labelMedium.copyWith(color: c.textPrimary))),
                   const SizedBox(width: Space.lg),
-                  Text(ago(e.createdAt), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  Text(ago(e.createdAt), style: context.under.copyWith(color: c.textSecondary)),
                   if (long) ...[
                     const SizedBox(width: Space.sm),
                     AppGlyphIcon(_open ? AppIcons.chevronUp : AppIcons.chevronDown, size: 18, color: c.iconSecondary),

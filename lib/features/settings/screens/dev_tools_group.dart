@@ -32,7 +32,7 @@ class DevToolsGroup extends ConsumerWidget {
           onTap: () => _confirmAndReset(context, ref, scope),
         ),
     ];
-    return card ? SettingsListGroup(title: title, footer: footer, rows: rows) : SettingsGroup(title: title, footer: footer, children: rows);
+    return card ? SettingsListGroup(title: title, footer: footer, rows: rows) : SettingsGroup(title: title, children: rows);
   }
 
   Future<void> _confirmAndReset(

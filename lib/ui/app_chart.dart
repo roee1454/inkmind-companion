@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 
 /// One series of a chart: its name in the legend and its colour (from [DataColors.series], in order).
 class ChartSeries {
@@ -114,7 +115,7 @@ class _DailyBarsChartState extends State<DailyBarsChart> {
                       ghost: c.borderStrong,
                       highlight: c.bgSubtle,
                       budgetColor: c.textSecondary,
-                      label: AppText.caption.copyWith(color: c.textTertiary),
+                      label: context.meta.copyWith(color: c.textTertiary),
                       todayLabel: AppText.labelSmall.copyWith(color: c.textSecondary),
                       formatValue: widget.formatValue,
                       axis: _axis,
@@ -185,7 +186,7 @@ class ChartKey extends StatelessWidget {
               )
             : Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: Radii.circular(3))),
         const SizedBox(width: Space.xs),
-        Text(label, style: AppText.caption.copyWith(color: c.textSecondary)),
+        Text(label, style: context.meta.copyWith(color: c.textSecondary)),
       ],
     );
   }

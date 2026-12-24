@@ -53,14 +53,12 @@ void main() {
       await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.customerBot);
       expect(find.text('מה הבוט יודע'), findsOneWidget);
       expect(find.text('מידע על הסטודיו'), findsOneWidget);
-      expect(find.text('עוד לא נכתב'), findsOneWidget);
       expect(find.text('שאלות נפוצות'), findsOneWidget);
       expect(find.text('שאלה אחת'), findsOneWidget);
     });
 
-    testWidgets('the context row starts with what was written and opens its page', (tester) async {
+    testWidgets('the context row opens its page', (tester) async {
       final h = await pumpSettings(tester, await _studioWith(_written), at: SettingsPaths.customerBot);
-      expect(find.text('הסטודיו בקומה השנייה, בלי מעלית.'), findsOneWidget);
       await _open(tester, 'מידע על הסטודיו');
       expect(h.location, SettingsPaths.botContext);
     });
@@ -80,13 +78,12 @@ void main() {
   });
 
   group('the page', () {
-    testWidgets('starts empty, with what is worth writing and no save bar', (tester) async {
+    testWidgets('starts empty, with nothing to read before the field and no save bar', (tester) async {
       await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.botContext);
       expect(find.text('מידע על הסטודיו'), findsWidgets);
       expect(tester.widget<EditableText>(_input).controller.text, isEmpty);
       expect(find.text('0/$botContextMax'), findsOneWidget);
-      expect(find.text('מה כדאי לכתוב'), findsOneWidget);
-      expect(find.textContaining('זה מידע, לא הוראות.'), findsOneWidget);
+      expect(find.text('מה כדאי לכתוב'), findsNothing);
       expect(button('שמירה'), findsNothing);
     });
 
@@ -157,13 +154,6 @@ void main() {
       expect(tester.widget<AppButton>(button('שמירה')).onPressed, isNotNull);
     });
 
-    testWidgets('the fixed answers are one step away', (tester) async {
-      final h = await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.botContext);
-      expect(find.text('צריך תשובה מילה במילה?'), findsOneWidget);
-      await _open(tester, 'שאלות נפוצות');
-      expect(h.location, SettingsPaths.botFaq);
-    });
-
     testWidgets('the back arrow returns to the bot page', (tester) async {
       final h = await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.botContext);
       await tester.tap(find.bySemanticsLabel('חזרה'));
@@ -176,12 +166,11 @@ void main() {
     testWidgets('the text is there to read, with nothing to type in or save', (tester) async {
       final repo = await _studioWith(_written);
       await pumpSettings(tester, repo, at: SettingsPaths.botContext, role: StaffRole.staff);
-      expect(find.text('רק בעלים ומנהלים יכולים לשנות את ההגדרות האלה.'), findsOneWidget);
+      expect(find.text('לצפייה בלבד. רק בעלים ומנהלים משנים.'), findsOneWidget);
       expect(find.text(_written), findsOneWidget);
       expect(find.byType(AppTextArea), findsNothing);
       expect(find.text('מה כדאי לכתוב'), findsNothing);
       expect(button('שמירה'), findsNothing);
-      expect(find.text('שאלות נפוצות'), findsOneWidget);
     });
 
     testWidgets('an empty context says so', (tester) async {

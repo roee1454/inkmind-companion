@@ -25,7 +25,7 @@ class SetupCard extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
       child: Container(
-        padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.sm),
+        padding: EdgeInsets.fromLTRB(context.groupInset, Space.md, context.groupInset, Space.sm),
         decoration: settingsPanel(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -33,7 +33,7 @@ class SetupCard extends ConsumerWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text('הכנת הסטודיו', style: AppText.titleSmall.copyWith(color: c.textPrimary)),
+                  child: Text('הכנת הסטודיו', style: AppText.titleSmall.copyWith(color: c.textBrand)),
                 ),
                 if (setup.botReady)
                   AppButton(
@@ -45,7 +45,7 @@ class SetupCard extends ConsumerWidget {
                 else
                   Text(
                     '${setup.doneCount} מתוך ${setup.steps.length}',
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                    style: context.under.copyWith(color: c.textSecondary),
                   ),
               ],
             ),
@@ -54,7 +54,7 @@ class SetupCard extends ConsumerWidget {
             const SizedBox(height: Space.md),
             Text(
               setupLeft(setup, stage),
-              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+              style: context.under.copyWith(color: c.textSecondary),
             ),
             const SizedBox(height: Space.sm),
             Container(height: 1, color: c.borderDefault),
@@ -122,7 +122,6 @@ class _SetupStageListState extends ConsumerState<SetupStageList> {
     final setup = ref.watch(visibleSetupProvider);
     final current = setup?.stage;
     if (setup == null || current == null) return const SizedBox.shrink();
-    final c = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -145,14 +144,6 @@ class _SetupStageListState extends ConsumerState<SetupStageList> {
           ),
         if (setup.skipped.isNotEmpty)
           SettingsGroup(title: 'דילגת עליהם', children: [for (final s in setup.skipped) _StepRow(s)]),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-          child: Text(
-            'כל ההגדרות מופיעות כשמכבים את "רק מה שחסר".',
-            textAlign: TextAlign.center,
-            style: AppText.bodySmall.copyWith(color: c.textTertiary),
-          ),
-        ),
       ],
     );
   }
@@ -184,7 +175,9 @@ class _StageHeader extends StatelessWidget {
         : (c.bgSubtle, c.textSecondary);
     return AppListRow(
       title: setupStageNames[stage]!,
-      subtitle: done ? 'הושלם' : '${open == 1 ? 'חסר אחד' : 'חסרים $open'} · ${setupStageWhy[stage]}',
+      subtitle: done
+          ? 'הושלם'
+          : (open == 1 ? 'חסר אחד' : 'חסרים $open'),
       subtitleMaxLines: 2,
       showDivider: false,
       onTap: onTap,
@@ -262,35 +255,21 @@ class SetupPageContext extends ConsumerWidget {
     if (context.onDesk) return _desk(context, first.stage, here, next);
     final c = context.colors;
     final (Color bg, Color fg) = statusToneColors(c, setupStageTone(first.stage));
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 0),
-      child: Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(Space.md, Space.md, Space.md, Space.sm),
-        decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.lg)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    // A phone has one line, and only when there is somewhere to go on to.
+    if (next == null) return const SizedBox.shrink();
+    return Pressable(
+      onTap: () => openSetupStep(context, next.id),
+      semanticLabel: 'הצעד הבא בהכנת הסטודיו: ${next.id.info.title}',
+      builder: (_, _) => Container(
+        margin: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
+        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 10),
+        decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.md)),
+        child: Row(
           children: [
-            Text('שלב ${first.stage} · ${setupStageNames[first.stage]}', style: AppText.labelLarge.copyWith(color: fg)),
-            for (final s in here)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.xxs),
-                child: Text(
-                  _why(here, s),
-                  style: AppText.bodySmall.copyWith(color: fg),
-                ),
-              ),
-            if (next != null)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: AppButton(
-                  label: 'הצעד הבא: ${next.id.info.title}',
-                  style: AppButtonStyle.tertiary,
-                  size: AppButtonSize.small,
-                  onPressed: () => openSetupStep(context, next.id),
-                ),
-              )
-            else
-              const SizedBox(height: Space.xs),
+            Expanded(
+              child: Text('הצעד הבא: ${next.id.info.title}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: fg)),
+            ),
+            AppGlyphIcon(AppIcons.forward, size: 18, color: fg),
           ],
         ),
       ),

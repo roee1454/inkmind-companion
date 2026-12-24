@@ -89,32 +89,17 @@ class NotificationRow extends StatelessWidget {
     return GestureDetector(
       onLongPress: onMenu,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
         child: Pressable(
           onTap: onTap,
-          borderRadius: Radii.lg,
+          borderRadius: Radii.none,
           wash: true,
           semanticLabel: '${unread ? 'לא נקראה. ' : ''}${n.title}. ${n.message}',
           builder: (_, pressed) => AnimatedContainer(
             duration: const Duration(milliseconds: 120),
-            padding: const EdgeInsetsDirectional.only(
-              start: Space.md,
-              end: Space.xs,
-              top: Space.sm,
-              bottom: Space.sm,
-            ),
-            decoration: BoxDecoration(
-              // Unread cards are a soft tint of the accent, read ones are plain and quiet.
-              color: pressed
-                  ? c.bgSubtle
-                  : unread
-                  ? c.bgAccentSubtle.withValues(alpha: 0.45)
-                  : c.bgSurface,
-              borderRadius: Radii.circular(Radii.lg),
-              border: Border.all(
-                color: unread ? Colors.transparent : c.borderDefault.withValues(alpha: 0.5),
-              ),
-            ),
+            padding: const EdgeInsets.symmetric(vertical: Space.md),
+            // The row stands on the page; what was not read yet has a dot and a bold name.
+            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderDefault))),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -132,12 +117,16 @@ class NotificationRow extends StatelessWidget {
                     children: [
                       Row(
                         children: [
+                          if (unread) ...[
+                            Container(width: 9, height: 9, decoration: BoxDecoration(color: c.actionPrimary, shape: BoxShape.circle)),
+                            const SizedBox(width: 6),
+                          ],
                           Expanded(
                             child: Text(
                               n.title,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppText.labelMedium.copyWith(
+                              style: AppText.labelLarge.copyWith(
                                 color: unread ? c.textPrimary : c.textSecondary,
                                 fontWeight: unread ? FontWeight.w600 : FontWeight.w500,
                               ),
@@ -146,7 +135,7 @@ class NotificationRow extends StatelessWidget {
                           const SizedBox(width: Space.sm),
                           Text(
                             notificationTime(n.createdAt, now),
-                            style: AppText.caption.copyWith(color: c.textTertiary),
+                            style: context.meta.copyWith(color: c.textTertiary),
                           ),
                         ],
                       ),
@@ -154,7 +143,7 @@ class NotificationRow extends StatelessWidget {
                         n.message,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.bodySmall.copyWith(
+                        style: context.under.copyWith(
                           color: c.textSecondary,
                           height: 1.35,
                         ),
@@ -201,23 +190,10 @@ class DayHeader extends StatelessWidget {
   final DayGroup group;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Container(
-      width: double.infinity,
-      color: c.bgCanvas,
-      padding: const EdgeInsetsDirectional.fromSTEB(
-        Space.xl,
-        Space.lg,
-        Space.lg,
-        Space.xs,
-      ),
-      child: Text(
-        group.label,
-        style: AppText.caption.copyWith(color: c.textTertiary, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
+    child: SectionHeader(title: group.label),
+  );
 }
 
 /// A banner shown above the list while the server cannot be reached and the saved list is on screen.

@@ -84,7 +84,7 @@ class _AiChatConnectSheetState extends ConsumerState<AiChatConnectSheet> {
     final desk = context.onDesk;
     return TeamSheetFrame(
       title: 'חיבור ל-${agent.label}',
-      subtitle: 'באפליקציה או באתר, בלי טרמינל',
+      subtitle: context.explain('באפליקציה או באתר, בלי טרמינל'),
       onClose: () => Navigator.of(context).pop(),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

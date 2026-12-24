@@ -19,5 +19,5 @@ void applyThemeChrome(ThemeMode mode) {
   }
   web.document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', dark ? '#0B1220' : '#F5F8FC');
+      ?.setAttribute('content', dark ? '#0B1220' : web.window.matchMedia('(max-width: 1023.98px)').matches ? '#FFFFFF' : '#F5F8FC');
 }

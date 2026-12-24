@@ -57,14 +57,14 @@ class ProjectCard extends StatelessWidget {
             'סיבה: ${lostReasonLabel(p.lostReason)}${lostNote == null || lostNote.isEmpty ? '' : ' · $lostNote'}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            style: context.under.copyWith(color: c.textSecondary),
           )
         : questionWaiting && !p.closed && !_soon(p.nextAppointmentAt)
         ? _Meta(AppIcons.helpCircle, 'שאלה של הלקוח מחכה לתשובה', c.textWarning)
         : p.nextAppointmentAt != null && !p.closed
         ? _Meta(AppIcons.calendar, whenText(p.nextAppointmentAt!), c.textSecondary)
         : p.closed && p.stageChangedAt != null
-        ? Text(agoText(p.stageChangedAt!), style: AppText.bodySmall.copyWith(color: c.textTertiary))
+        ? Text(agoText(p.stageChangedAt!), style: context.under.copyWith(color: c.textTertiary))
         : null;
     final spoken =
         '${p.title}, ${stageLabel(p.stage)}${balance == null ? '' : ', $balance'}${waiting == null ? '' : ', סשן ממתין לסגירה'}'
@@ -77,11 +77,7 @@ class ProjectCard extends StatelessWidget {
       semanticLabel: spoken,
       builder: (_, pressed) => Container(
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: pressed ? c.bgSubtle : c.bgSurface,
-          borderRadius: Radii.circular(Radii.lg),
-          border: Border.all(color: selected ? c.borderFocus : c.borderDefault, width: selected ? Strokes.thick : Strokes.thin),
-        ),
+        decoration: cardFrame(context, pressed: pressed, border: selected ? c.borderFocus : null, width: selected ? Strokes.thick : Strokes.thin),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -111,7 +107,7 @@ class ProjectCard extends StatelessWidget {
                     progress == null ? who : '$who · $progress',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                    style: context.under.copyWith(color: c.textSecondary),
                   ),
                   const SizedBox(height: Space.sm),
                   Wrap(
@@ -144,7 +140,7 @@ class ProjectCard extends StatelessWidget {
   }) {
     final c = context.colors;
     final p = project;
-    final quiet = AppText.bodySmall.copyWith(color: c.textSecondary);
+    final quiet = context.under.copyWith(color: c.textSecondary);
     return DeskListRow(
       selected: selected,
       onTap: onTap,
@@ -255,7 +251,8 @@ class _CloseBand extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('$what · ${whenText(waiting.start)}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textWarning)),
-                Text('ממתין לסגירה', style: AppText.caption.copyWith(color: c.textWarning)),
+                // The button beside it says the same.
+                if (!context.onPhone) Text('ממתין לסגירה', style: AppText.caption.copyWith(color: c.textWarning)),
               ],
             ),
           ),
@@ -345,7 +342,6 @@ class ProjectCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     if (context.onCard) {
       return const DeskListRow(
         child: Row(
@@ -372,7 +368,7 @@ class ProjectCardSkeleton extends StatelessWidget {
     }
     return Container(
       padding: const EdgeInsets.all(Space.md),
-      decoration: BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.lg), border: Border.all(color: c.borderDefault)),
+      decoration: cardFrame(context),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -405,7 +401,7 @@ class LeadTile extends StatelessWidget {
       title: name,
       subtitle: [if (lead.name?.trim().isNotEmpty == true) _phone(lead.phone), ?sourceText].join(' · '),
       leading: CustomerAvatar(customerId: lead.customerId, initials: rowInitials(lead.name)),
-      trailing: Text(agoText(lead.updatedAt), style: AppText.caption.copyWith(color: c.textTertiary)),
+      trailing: Text(agoText(lead.updatedAt), style: context.meta.copyWith(color: c.textTertiary)),
       showChevron: true,
       onTap: onTap,
     );
@@ -416,30 +412,25 @@ class LeadTile extends StatelessWidget {
 
 /// A note with an optional action: "waiting for the customer", "this customer has an appointment in another project".
 class ActionPanel extends StatelessWidget {
-  const ActionPanel({super.key, required this.title, required this.description, this.actionLabel, this.onAction});
+  const ActionPanel({super.key, required this.title, this.actionLabel, this.onAction});
   final String title;
-  final String description;
   final String? actionLabel;
   final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    // One line: what it is, and what to do about it beside it.
     return Container(
-      padding: const EdgeInsets.all(Space.lg),
+      padding: EdgeInsetsDirectional.fromSTEB(Space.lg, Space.sm, actionLabel == null ? Space.lg : Space.sm, Space.sm),
+      constraints: const BoxConstraints(minHeight: 52),
       decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.lg)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+      child: Row(
         children: [
-          Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-          const SizedBox(height: Space.xs),
-          Text(description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+          Expanded(child: Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary))),
           if (actionLabel != null) ...[
-            const SizedBox(height: Space.md),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: AppButton(label: actionLabel!, size: AppButtonSize.small, onPressed: onAction),
-            ),
+            const SizedBox(width: Space.sm),
+            AppButton(label: actionLabel!, size: AppButtonSize.small, onPressed: onAction),
           ],
         ],
       ),
@@ -476,29 +467,20 @@ class ApptTile extends StatelessWidget {
       semanticLabel: '${apptLabel(appt)}, ${whenText(appt.start)}',
       builder: (_, pressed) => Container(
         padding: const EdgeInsets.all(Space.lg),
-        decoration: BoxDecoration(
-          color: pressed ? c.bgSubtle : c.bgSurface,
-          borderRadius: Radii.circular(Radii.lg),
-          border: Border.all(color: waiting ? c.textWarning : c.borderDefault),
-        ),
+        decoration: cardFrame(context, pressed: pressed, border: waiting ? c.textWarning : null),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(color: waiting ? c.bgWarningSubtle : c.bgSubtle, shape: BoxShape.circle),
-                  child: AppGlyphIcon(AppIcons.calendar, size: 20, color: waiting ? c.textWarning : c.iconSecondary),
-                ),
+                AppGlyphIcon(AppIcons.calendar, size: 26, color: waiting ? c.textWarning : c.textBrand),
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(apptLabel(appt), style: AppText.labelLarge.copyWith(color: dim ? c.textTertiary : c.textPrimary, height: 1.375)),
-                      Text(whenText(appt.start), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                      Text(whenText(appt.start), style: context.under.copyWith(color: c.textSecondary)),
                     ],
                   ),
                 ),
@@ -553,7 +535,7 @@ class OptionTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-                    if (subtitle != null) Text(subtitle!, style: AppText.caption.copyWith(color: c.textSecondary)),
+                    if (subtitle != null) Text(subtitle!, style: context.meta.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_avatar.dart';
 import 'app_desk.dart';
 import 'app_time_grid.dart';
@@ -320,7 +321,7 @@ class _Legend extends StatelessWidget {
             ),
             const SizedBox(width: 6),
           ],
-          Flexible(child: Text(text, style: AppText.caption.copyWith(color: c.textTertiary))),
+          Flexible(child: Text(text, style: context.meta.copyWith(color: c.textTertiary))),
         ],
       ),
     );

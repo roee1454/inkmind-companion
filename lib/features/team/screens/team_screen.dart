@@ -102,6 +102,7 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
           icon: AppIcons.alertCircle,
           title: 'לא הצלחנו לטעון את הצוות',
           description: network ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.' : 'יש בעיה בחיבור לשרת. נסו שוב.',
+          tells: network,
           actionLabel: 'ניסיון חוזר',
           onAction: ref.read(teamListProvider.notifier).retry,
         ),

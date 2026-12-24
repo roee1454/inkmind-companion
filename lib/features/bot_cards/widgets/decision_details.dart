@@ -96,7 +96,7 @@ class DecisionHead extends ConsumerWidget {
                       text: '${d.question} · ',
                       children: [TextSpan(text: botCardSince(d.since, now), style: waitedStyle(c, late: d.late(now)))],
                     ),
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                    style: context.under.copyWith(color: c.textSecondary),
                   ),
                   if (under) Padding(padding: const EdgeInsets.only(top: Space.sm), child: Wrap(spacing: 18, runSpacing: Space.xs, children: links)),
                 ],
@@ -228,7 +228,7 @@ class _Answers extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Space.xxs,
               children: [
-                Text(a.question, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                Text(a.question, style: context.under.copyWith(color: c.textSecondary)),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 6,

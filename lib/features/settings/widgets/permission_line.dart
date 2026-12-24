@@ -39,7 +39,7 @@ class PermissionSteps extends StatelessWidget {
                 Expanded(child: Text(step, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
               ],
             ),
-          if (more != null) Text(more!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+          if (more != null) Text(more!, style: context.under.copyWith(color: c.textSecondary)),
         ],
       ),
     );
@@ -101,7 +101,7 @@ class _PermissionTipState extends State<PermissionTip> {
           if (_open)
             Padding(
               padding: const EdgeInsets.only(top: Space.xs, bottom: Space.xs),
-              child: Text(widget.answer, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+              child: Text(widget.answer, style: context.under.copyWith(color: c.textSecondary)),
             ),
         ],
       ),

@@ -113,7 +113,7 @@ class _OfferSheetState extends State<_OfferSheet> {
   @override
   Widget build(BuildContext context) => AppSheetFrame(
     title: 'כניסה מהירה עם ${biometricName()}?',
-    subtitle: 'בפעם הבאה נכנסים בלי Google.',
+    subtitle: context.explain('בפעם הבאה נכנסים בלי Google.'),
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

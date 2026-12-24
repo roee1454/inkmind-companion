@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_button.dart' show AppIconButton;
 import 'app_desk.dart';
 import 'app_icons.dart';
@@ -225,7 +226,7 @@ class _AppDateGridState extends State<AppDateGrid> {
             children: [
               for (final d in const ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'])
                 Expanded(
-                  child: Text(d, textAlign: TextAlign.center, style: AppText.caption.copyWith(color: c.textSecondary)),
+                  child: Text(d, textAlign: TextAlign.center, style: context.meta.copyWith(color: c.textSecondary)),
                 ),
             ],
           ),

@@ -34,11 +34,10 @@ class BotStaffScreen extends ConsumerWidget {
         skeleton: context.onCard ? _DeskList(bot: null, canEdit: admin) : null,
         builder: (context, bot) {
           if (context.onCard) return _DeskList(bot: bot, canEdit: admin);
-          Future<void> pick(String key, String title, String subtitle, int current, {List<int> choices = staffReminderChoices}) async {
+          Future<void> pick(String key, String title, int current, {List<int> choices = staffReminderChoices}) async {
             final v = await showBotWheelSheet(
               context,
               title: title,
-              subtitle: subtitle,
               choices: withCurrent(choices, current),
               current: current,
               labelOf: botHours,
@@ -51,32 +50,27 @@ class BotStaffScreen extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: Space.xxl),
             children: [
               if (!admin) const Padding(padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0), child: ReadOnlyNotice()),
-              const BotIntro(_intro),
               SettingsGroup(
                 title: 'מתי להזכיר',
                 children: [
                   BotValueRow(
                     title: 'שיחה אצל הצוות בלי תשובה',
-                    subtitle: 'מישהו לקח את השיחה ולא כתב',
                     value: botHours(bot.staffIdleReminderHours),
                     onTap: admin
                         ? () => pick(
                             'staffIdleReminderHours',
                             'שיחה בלי תשובה',
-                            'אחרי כמה זמן להזכיר לצוות על לקוח שמחכה לתשובה.',
                             bot.staffIdleReminderHours,
                           )
                         : null,
                   ),
                   BotValueRow(
                     title: 'צילום תשלום שמחכה לאישור',
-                    subtitle: 'השריון עוצר עד שמאשרים',
                     value: botHours(bot.proofReviewReminderHours),
                     onTap: admin
                         ? () => pick(
                             'proofReviewReminderHours',
                             'תשלום שמחכה לאישור',
-                            'אחרי כמה זמן להזכיר לצוות לבדוק צילום תשלום.',
                             bot.proofReviewReminderHours,
                           )
                         : null,
@@ -84,13 +78,10 @@ class BotStaffScreen extends ConsumerWidget {
                 ],
               ),
               SettingsGroup(
-                title: 'שאלות שהבוט לא יודע לענות עליהן',
+                title: 'שאלה שהבוט לא יודע',
                 children: [
                   BotSwitchRow(
-                    title: 'הבוט ממשיך בהזמנה',
-                    description: bot.parkUnknownQuestions
-                        ? _goesOn
-                        : 'כבוי: שאלה שהבוט לא יודע מעבירה את כל השיחה לצוות.',
+                    title: 'הבוט ממשיך בלי לחכות לתשובה',
                     value: bot.parkUnknownQuestions,
                     onChanged: admin
                         ? (v) => saveBotSetting(context, () => ref.read(customerBotProvider.notifier).save({'parkUnknownQuestions': v}))
@@ -98,28 +89,24 @@ class BotStaffScreen extends ConsumerWidget {
                   ),
                   if (bot.parkUnknownQuestions) ...[
                     BotValueRow(
-                      title: 'שאלה שמחכה לתשובה',
-                      subtitle: 'תזכורת ראשונה',
+                      title: 'תזכורת ראשונה',
                       value: botHours(bot.parkedQuestionReminderHours),
                       onTap: admin
                           ? () => pick(
                               'parkedQuestionReminderHours',
                               'שאלה שמחכה לתשובה',
-                              'אחרי כמה זמן להזכיר לצוות על שאלה של לקוח שעוד לא נענתה.',
                               bot.parkedQuestionReminderHours,
                               choices: [for (final h in staffReminderChoices) if (h < bot.parkedQuestionEscalateHours) h],
                             )
                           : null,
                     ),
                     BotValueRow(
-                      title: 'שאלה שעדיין לא נענתה',
-                      subtitle: 'תזכורת שנייה, מודגשת',
+                      title: 'תזכורת שנייה',
                       value: botHours(bot.parkedQuestionEscalateHours),
                       onTap: admin
                           ? () => pick(
                               'parkedQuestionEscalateHours',
                               'שאלה שעדיין לא נענתה',
-                              'אחרי כמה זמן מהשאלה להזכיר שוב. חייב להיות אחרי התזכורת הראשונה.',
                               bot.parkedQuestionEscalateHours,
                               choices: [for (final h in staffReminderChoices) if (h > bot.parkedQuestionReminderHours) h],
                             )
@@ -127,13 +114,6 @@ class BotStaffScreen extends ConsumerWidget {
                     ),
                   ],
                 ],
-              ),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
-                child: AppBanner(
-                  message: _atOnce,
-                  tone: FeedbackTone.neutral,
-                ),
               ),
             ],
           );

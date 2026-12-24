@@ -130,7 +130,7 @@ class _DecisionSheet extends ConsumerWidget {
                             Text(decision.customerName, style: AppText.titleSmall.copyWith(color: c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
                             Text(
                               '${decision.question} · ${botCardSince(card.since, now)}',
-                              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                              style: context.under.copyWith(color: c.textSecondary),
                             ),
                           ],
                         ),
@@ -201,6 +201,26 @@ class _Facts extends StatelessWidget {
     final c = context.colors;
     final rows = factsOf(card);
     if (rows.isEmpty) return const SizedBox.shrink();
+    // On a phone the facts stand on the sheet itself, a hairline between them.
+    if (context.onPhone) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (i, r) in rows.indexed)
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              decoration: i == 0 ? null : BoxDecoration(border: Border(top: BorderSide(color: c.borderDefault))),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(width: 112, child: Text(r.$1, style: context.under.copyWith(color: c.textSecondary))),
+                  Expanded(child: Text(r.$2, style: AppText.labelLarge.copyWith(color: c.textPrimary))),
+                ],
+              ),
+            ),
+        ],
+      );
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.sm),
       decoration: BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.md)),
@@ -214,7 +234,7 @@ class _Facts extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(width: 104, child: Text(r.$1, style: AppText.bodySmall.copyWith(color: c.textSecondary))),
+                  SizedBox(width: 104, child: Text(r.$1, style: context.under.copyWith(color: c.textSecondary))),
                   Expanded(child: Text(r.$2, style: AppText.labelMedium.copyWith(color: c.textPrimary))),
                 ],
               ),

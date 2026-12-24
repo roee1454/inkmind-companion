@@ -27,12 +27,16 @@ class ThreadPanel {
   const ThreadPanel({
     required this.title,
     this.description = '',
+    this.brief,
     this.primary,
     this.secondary,
     this.reason,
   });
   final String title;
   final String description;
+
+  /// What a phone says instead of [description]: only what the title and the buttons do not say already.
+  final String? brief;
   final PanelButton? primary;
   final PanelButton? secondary;
 
@@ -226,11 +230,13 @@ ThreadPanel staffReasonPanel({
   ThreadPanel card({
     String? title,
     String description = '',
+    String? brief,
     PanelButton? primary = answer,
     PanelButton? secondary,
   }) => ThreadPanel(
     title: title ?? label,
     description: description,
+    brief: brief,
     primary: primary,
     secondary: secondary,
     reason: why,
@@ -259,21 +265,25 @@ ThreadPanel staffReasonPanel({
     ),
     'security_alert' => card(
       description: 'זוהתה בקשה חשודה בשיחה. הבוט הושהה עד לבדיקה.',
+      brief: 'הבוט מושהה עד לבדיקה.',
       primary: const PanelButton('בדיקת השיחה', PanelAction.reviewChat),
       secondary: const PanelButton('חסימת לקוח', PanelAction.block),
     ),
     'system_model_error' || 'ai_error' => card(
       description: 'הבוט לא הצליח לענות והפסיק לטפל בשיחה. אפשר לענות ידנית.',
+      brief: 'הבוט הפסיק לענות בשיחה הזו.',
       primary: const PanelButton('קחו את השיחה', PanelAction.takeOver),
       secondary: const PanelButton('ניסיון חוזר לבוט', PanelAction.retryBot),
     ),
     'system_database_error' => card(
       description: 'הייתה תקלה פנימית והבוט לא ענה. אפשר לענות ידנית.',
+      brief: 'הבוט לא ענה להודעה האחרונה.',
       primary: const PanelButton('קחו את השיחה', PanelAction.takeOver),
       secondary: const PanelButton('ניסיון חוזר לבוט', PanelAction.retryBot),
     ),
     'system_whatsapp_error' || 'whatsapp_error' => card(
       description: 'הודעות לא נשלחות כרגע. בדקו את החיבור לוואטסאפ בהגדרות.',
+      brief: 'הודעות לא נשלחות כרגע.',
       primary: const PanelButton('בדיקת חיבור', PanelAction.checkConnection),
       secondary: const PanelButton('פתיחת הגדרות', PanelAction.openSettings),
     ),
@@ -354,6 +364,7 @@ ThreadView deriveThreadView({
     panel = const ThreadPanel(
       title: 'תקלת וואטסאפ',
       description: 'הודעות לא נשלחות כרגע. בדקו את החיבור לוואטסאפ בהגדרות.',
+      brief: 'הודעות לא נשלחות כרגע.',
       primary: PanelButton('בדיקת חיבור', PanelAction.checkConnection),
       secondary: PanelButton('פתיחת הגדרות', PanelAction.openSettings),
     );

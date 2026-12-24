@@ -13,7 +13,6 @@ Future<void> showNotificationChoiceSheet(BuildContext context, TeamMember member
   return showAppSheet<void>(
     context,
     title: 'ההתראות של $name',
-    subtitle: 'הבחירה שמורה בחשבון של $name, ואפשר לשנות אותה גם משם.',
     body: _MemberChoice(id: member.id),
   );
 }

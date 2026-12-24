@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 
 /// How a usage stands against its ceiling: within it, close to it (80% or a forecast past it), or past it.
 enum UsageTone { ok, warn, over }
@@ -109,7 +110,7 @@ class UsageMeter extends StatelessWidget {
                 const SizedBox(width: Space.sm),
                 // On a narrow screen the figures may wrap rather than push the meter past its card.
                 Flexible(
-                  child: Text(valueText, textAlign: TextAlign.end, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  child: Text(valueText, textAlign: TextAlign.end, style: context.under.copyWith(color: c.textSecondary)),
                 ),
               ],
             ),
@@ -141,7 +142,7 @@ class UsageMeter extends StatelessWidget {
                   if (caption != null && captionEnd != null) const SizedBox(width: Space.sm),
                   if (captionEnd != null)
                     Flexible(
-                      child: Text(captionEnd!, textAlign: TextAlign.end, style: AppText.caption.copyWith(color: c.textTertiary)),
+                      child: Text(captionEnd!, textAlign: TextAlign.end, style: context.meta.copyWith(color: c.textTertiary)),
                     ),
                 ],
               ),

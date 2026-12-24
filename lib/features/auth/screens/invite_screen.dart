@@ -82,7 +82,9 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     final error = form.error;
     return AuthScaffold(
       title: 'הצטרפות בלי Google',
-      subtitle: 'מספר טלפון מפעיל את החשבון. בכניסות הבאות תצטרכו ${biometricName()} במכשיר הזה, או חשבון Google של הכתובת.',
+      subtitle: context.onPhone
+          ? 'בכניסה הבאה: ${biometricName()} או Google.'
+          : 'מספר טלפון מפעיל את החשבון. בכניסות הבאות תצטרכו ${biometricName()} במכשיר הזה, או חשבון Google של הכתובת.',
       fields: [
         if (error != null) AppBanner(message: error.message, tone: FeedbackTone.danger),
         AppTextField(
@@ -116,7 +118,7 @@ class _InviteScreenState extends ConsumerState<InviteScreen> {
     final problem = error == null ? null : googleAccountProblem(error);
     return AuthScaffold(
       title: problem?.title ?? '${_firstName(invite)}, הוזמנת לצוות',
-      subtitle: problem?.body ?? 'מצטרפים עם חשבון Google של הכתובת שאליה נשלחה ההזמנה.',
+      subtitle: problem?.body ?? (context.onPhone ? 'מצטרפים עם חשבון Google הזה:' : 'מצטרפים עם חשבון Google של הכתובת שאליה נשלחה ההזמנה.'),
       fields: [
         if (error != null && problem == null) AppBanner(message: error.message, tone: FeedbackTone.danger),
         InviteCard(email: invite.email!, role: invite.role!),

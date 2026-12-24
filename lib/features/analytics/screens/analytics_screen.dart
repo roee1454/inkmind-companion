@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/errors/app_error.dart';
 import '../../../core/auth/session_controller.dart' show isAdminProvider;
 import '../../../core/routing/back_navigation.dart' show moreBack;
 import '../../../core/routing/route_guard.dart' show Paths;
@@ -119,7 +120,7 @@ class _Body extends StatelessWidget {
           const SizedBox(height: Space.md),
           AppBanner(message: tooFewNotice(report), tone: FeedbackTone.info),
         ],
-        const _QuestionsTitle(),
+        const SizedBox(height: Space.lg),
         _Questions(
           report: report,
           builder: (q, answer, last) => AnswerRow(
@@ -131,19 +132,8 @@ class _Body extends StatelessWidget {
             showDivider: !last,
           ),
         ),
-        const _Foot(),
       ],
     ],
-  );
-}
-
-class _QuestionsTitle extends StatelessWidget {
-  const _QuestionsTitle();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.xl, Space.xs, Space.sm),
-    child: Text(questionsTitle, style: AppText.labelMedium.copyWith(color: context.colors.textSecondary)),
   );
 }
 
@@ -158,24 +148,10 @@ class _Questions extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     clipBehavior: Clip.antiAlias,
     decoration: settingsPanel(context),
-    child: Column(
+    child: FlushRows(child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [for (final q in Question.values) builder(q, answerFor(q, report), q == Question.values.last)],
-    ),
-  );
-}
-
-/// What counts as an inquiry, in one quiet line.
-class _Foot extends StatelessWidget {
-  const _Foot();
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.md, Space.xs, 0),
-    child: Text(
-      whatIsAnInquiry,
-      style: AppText.caption.copyWith(color: context.colors.textTertiary),
-    ),
+    )),
   );
 }
 
@@ -187,8 +163,6 @@ class _NoInquiries extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
-    final longest = ref.watch(analyticsPeriodProvider) == AnalyticsPeriod.values.last;
     return Padding(
       padding: const EdgeInsets.only(top: Space.md),
       child: SettingsCard(
@@ -196,10 +170,6 @@ class _NoInquiries extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: Space.md,
           children: [
-            Text(
-              noInquiriesText(longest: longest),
-              style: AppText.bodyMedium.copyWith(color: c.textSecondary),
-            ),
             AppButton(label: 'קישורים למעקב', icon: AppIcons.link, onPressed: onOpenLinks),
           ],
         ),
@@ -224,11 +194,14 @@ class _Failed extends ConsumerWidget {
   final Object error;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AppEmptyState(
-    icon: AppIcons.trendUp,
-    title: loadFailedTitle,
-    description: loadFailedText(error),
-    actionLabel: 'ניסיון חוזר',
-    onAction: ref.read(analyticsProvider.notifier).retry,
+  Widget build(BuildContext context, WidgetRef ref) => Center(
+    child: AppEmptyState(
+      icon: AppIcons.trendUp,
+      title: loadFailedTitle,
+      description: loadFailedText(error),
+      tells: AppError.isNetwork(error),
+      actionLabel: 'ניסיון חוזר',
+      onAction: ref.read(analyticsProvider.notifier).retry,
+    ),
   );
 }

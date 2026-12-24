@@ -5,6 +5,7 @@ import 'app_bubble.dart' show wordsDirection;
 import 'app_button.dart';
 import 'app_controls.dart';
 import 'app_desk.dart';
+import 'app_phone.dart';
 import 'app_icons.dart';
 import 'dialog_enter.dart';
 import 'motion/elastic_sheet.dart';
@@ -37,7 +38,7 @@ class SheetHeader extends StatelessWidget {
               Text(title, style: (desk ? AppText.titleLarge.copyWith(fontSize: 22) : AppText.titleMedium).copyWith(color: desk ? c.textBrand : c.textPrimary)),
               if (subtitle != null) ...[
                 const SizedBox(height: Space.xxs),
-                Text(subtitle!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                Text(subtitle!, style: context.under.copyWith(color: c.textSecondary)),
               ],
             ],
           ),
@@ -478,7 +479,7 @@ class AppPickRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                        if ((detail ?? '').isNotEmpty) Text(detail!, textDirection: wordsDirection(detail!), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                        if ((detail ?? '').isNotEmpty) Text(detail!, textDirection: wordsDirection(detail!), style: context.under.copyWith(color: c.textSecondary)),
                       ],
                     ),
                   ),

@@ -185,8 +185,10 @@ class _EditProjectSheetState extends ConsumerState<EditProjectSheet> {
               Expanded(child: AppTextField(label: desk ? 'מחיר מקסימלי (₪)' : null, hint: desk ? null : 'מקסימום', controller: _max, keyboardType: TextInputType.number, ltr: true, errorText: _rangeError, enabled: !_saving)),
             ],
           ),
-          const SizedBox(height: Space.sm),
-          Text('עריכת המחיר לא שולחת הצעה ללקוח ולא משנה את שלב הפרויקט.', style: AppText.caption.copyWith(color: c.textSecondary)),
+          if (context.explain('עריכת המחיר לא שולחת הצעה ללקוח ולא משנה את שלב הפרויקט.') case final note?) ...[
+            const SizedBox(height: Space.sm),
+            Text(note, style: context.meta.copyWith(color: c.textSecondary)),
+          ],
           const SizedBox(height: Space.lg),
           AppTextField(
             label: 'מספר סשנים משוער',
@@ -324,7 +326,7 @@ class _AttachAppointmentSheetState extends ConsumerState<AttachAppointmentSheet>
                 if (context.onDesk)
                   const SheetLabel('התורים של הלקוח שמשויכים היום לפרויקט אחר')
                 else ...[
-                  Text('התורים של הלקוח שמשויכים היום לפרויקט אחר:', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  Text('התורים של הלקוח שמשויכים היום לפרויקט אחר:', style: context.under.copyWith(color: c.textSecondary)),
                   const SizedBox(height: Space.md),
                 ],
                 for (var i = 0; i < items.length; i++)
@@ -386,7 +388,7 @@ class _MoveAppointmentSheetState extends ConsumerState<MoveAppointmentSheet> {
     final others = widget.detail.otherProjects;
     final desk = context.onDesk;
     final what = '${apptLabel(widget.appointment)} · ${whenText(widget.appointment.start)}';
-    final rule = Text('אפשר להעביר רק לפרויקט של אותו לקוח.', style: AppText.bodySmall.copyWith(color: c.textSecondary));
+    final rule = Text('אפשר להעביר רק לפרויקט של אותו לקוח.', style: context.under.copyWith(color: c.textSecondary));
     return SheetFrame(
       title: 'העברת תור',
       subtitle: desk ? what : null,
@@ -417,7 +419,7 @@ class _MoveAppointmentSheetState extends ConsumerState<MoveAppointmentSheet> {
             ),
           OptionTile(
             title: 'פרויקט חדש לתור הזה',
-            subtitle: 'הפרדה: התור יעבור לפרויקט משלו',
+            subtitle: context.explain('הפרדה: התור יעבור לפרויקט משלו'),
             leading: AppIcons.plus,
             selected: _selected < 0,
             onTap: _saving ? null : () => setState(() => _selected = -1),

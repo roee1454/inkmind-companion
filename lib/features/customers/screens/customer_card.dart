@@ -47,7 +47,7 @@ class CustomerCard extends ConsumerWidget {
                 Expanded(
                   child: Padding(
                     padding: const EdgeInsetsDirectional.only(start: Space.md),
-                    child: Text('כרטיס לקוח', style: AppText.titleSmall.copyWith(color: c.textPrimary)),
+                    child: Text('לקוח', style: AppText.titleLarge.copyWith(color: c.textPrimary)),
                   ),
                 ),
                 if (customer.value != null)
@@ -57,11 +57,11 @@ class CustomerCard extends ConsumerWidget {
           ),
         ),
         Expanded(
-          child: customer.when(
+          child: HeaderShadow(child: customer.when(
             loading: () => const _CardSkeleton(),
             error: (e, _) => _CardError(error: e, onRetry: retry),
             data: (data) => _CardBody(customer: data),
-          ),
+          )),
         ),
       ],
     );
@@ -89,7 +89,7 @@ class _CardBody extends ConsumerWidget {
 
     Widget empty(String text) => Padding(
       padding: const EdgeInsets.symmetric(vertical: Space.md),
-      child: Text(text, style: AppText.bodySmall.copyWith(color: c.textTertiary)),
+      child: Text(text, style: context.under.copyWith(color: c.textSecondary)),
     );
 
     final Widget projects = overview.when(
@@ -119,22 +119,14 @@ class _CardBody extends ConsumerWidget {
           child: AdaptiveColumns(
             narrowMaxWidth: 640,
             primary: [
+              const SizedBox(height: Space.lg),
               CustomerProfileHeader(customer: customer),
               const SizedBox(height: Space.lg),
               if (customer.blacklisted) ...[BlacklistBlock(customer: customer), const SizedBox(height: Space.lg)],
               Row(
                 children: [
                   Expanded(child: AppButton(label: chatLabel, icon: AppIcons.chat, expand: true, onPressed: () => openCustomerChat(context, customer))),
-                  const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: AppButton(
-                      label: 'עריכה',
-                      icon: AppIcons.edit,
-                      style: AppButtonStyle.secondary,
-                      expand: true,
-                      onPressed: () => showCustomerFormSheet(context, customer: customer),
-                    ),
-                  ),
+                  // The pencil in the header does the same on a phone.
                 ],
               ),
               if (ref.watch(deviceApisProvider).canShare) ...[
@@ -156,8 +148,8 @@ class _CardBody extends ConsumerWidget {
                 child: Column(
                   children: [
                     DetailRow('טלפון', phoneDisplay(customer.phone), ltr: true),
-                    DetailRow('אימייל', email == null || email.isEmpty ? 'לא הוזן' : email, ltr: email != null && email.isNotEmpty, muted: email == null || email.isEmpty),
-                    DetailRow('מקור', source ?? 'לא ידוע', muted: source == null),
+                    if (email != null && email.isNotEmpty) DetailRow('אימייל', email, ltr: true),
+                    if (source != null) DetailRow('מקור', source),
                     DetailRow('נוצר ב', dateText(customer.createdAt)),
                   ],
                 ),
@@ -207,6 +199,7 @@ class _CardError extends StatelessWidget {
         icon: AppIcons.alertCircle,
         title: 'לא הצלחנו לטעון את הלקוח',
         description: network ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.' : 'יש בעיה בחיבור לשרת. נסו שוב.',
+        tells: network,
         actionLabel: 'ניסיון חוזר',
         onAction: onRetry,
       ),
@@ -227,7 +220,7 @@ class _InlineError extends StatelessWidget {
         children: [
           AppGlyphIcon(AppIcons.alertCircle, size: 18, color: c.textDanger),
           const SizedBox(width: Space.sm),
-          Expanded(child: Text('לא הצלחנו לטעון את הנתונים.', style: AppText.bodySmall.copyWith(color: c.textSecondary))),
+          Expanded(child: Text('לא הצלחנו לטעון את הנתונים.', style: context.under.copyWith(color: c.textSecondary))),
           AppButton(label: 'ניסיון חוזר', size: AppButtonSize.small, style: AppButtonStyle.tertiary, onPressed: onRetry),
         ],
       ),

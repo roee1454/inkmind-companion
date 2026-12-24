@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/settings_models.dart';
 import '../logic/bot_journey.dart';
@@ -29,15 +28,8 @@ class BotStepSettings {
     BotStep.slot => _slot(),
     BotStep.hold => _hold(),
     BotStep.formDeposit => _formDeposit(),
-    BotStep.booked => [
-      const Padding(
-        padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-        child: AppBanner(
-          message: 'אין כאן הגדרות: התזכורות יוצאות 3 ימים ויום לפני התור, ב-10:00.',
-          tone: FeedbackTone.neutral,
-        ),
-      ),
-    ],
+    // Nothing to set: the reminders go out three days and one day before the appointment, at 10:00.
+    BotStep.booked => const [],
     BotStep.cancel => _cancel(),
     BotStep.after => _after(),
   };
@@ -55,16 +47,13 @@ class BotStepSettings {
   /// A row whose value is a number on a wheel, saved to the bot under [key].
   Widget _wheelRow({
     required String title,
-    String? subtitle,
     required String sheetTitle,
-    String? sheetSubtitle,
     required int value,
     required List<int> choices,
     required String Function(int) labelOf,
     required void Function(int) onSaved,
   }) => BotValueRow(
     title: title,
-    subtitle: subtitle,
     value: labelOf(value),
     onTap: !canEdit
         ? null
@@ -72,7 +61,6 @@ class BotStepSettings {
             final v = await showBotWheelSheet(
               context,
               title: sheetTitle,
-              subtitle: sheetSubtitle,
               choices: withCurrent(choices, value),
               current: value,
               labelOf: labelOf,
@@ -86,7 +74,6 @@ class BotStepSettings {
     required String title,
     required String? value,
     required String sheetTitle,
-    String? sheetSubtitle,
     required String label,
     String? hint,
     bool link = false,
@@ -105,7 +92,6 @@ class BotStepSettings {
               final v = await showBotFieldSheet(
                 context,
                 title: sheetTitle,
-                subtitle: sheetSubtitle,
                 label: label,
                 hint: hint,
                 initial: shown,
@@ -128,7 +114,6 @@ class BotStepSettings {
             final v = await showBotFieldSheet(
               context,
               title: 'מקדמה ל$title',
-              subtitle: 'השאירו ריק אם אין מקדמה.',
               label: 'סכום',
               initial: value?.toString() ?? '',
               currency: true,
@@ -152,12 +137,10 @@ class BotStepSettings {
     return [
       SettingsGroup(
         title: 'כשהלקוח משתתק',
-        footer: 'אחרי שהבקשה נסגרת הלקוח יכול לחזור בכל רגע, והבוט ממשיך מאיפה שעצרו.',
         children: [
           _wheelRow(
             title: 'תזכורת ללקוח אחרי',
-            sheetTitle: 'תזכורת ללקוח שלא ענה',
-            sheetSubtitle: 'כמה זמן בלי תשובה עד שהבוט מזכיר. צריך להיות לפני שהבקשה נסגרת.',
+            sheetTitle: 'תזכורת ללקוח אחרי',
             value: b.requestNudgeHours,
             choices: nudgeChoices.where((h) => h < b.requestAbandonHours).toList(),
             labelOf: botHours,
@@ -166,7 +149,6 @@ class BotStepSettings {
           _wheelRow(
             title: 'הבקשה נסגרת אחרי',
             sheetTitle: 'הבקשה נסגרת אחרי',
-            sheetSubtitle: 'כמה זמן בלי תשובה עד שהבקשה נסגרת בשקט. צריך להיות אחרי התזכורת.',
             value: b.requestAbandonHours,
             choices: abandonChoices.where((h) => h > b.requestNudgeHours).toList(),
             labelOf: botHours,
@@ -186,15 +168,13 @@ class BotStepSettings {
           _wheelRow(
             title: 'מציע מועדים עד',
             sheetTitle: 'כמה זמן קדימה',
-            sheetSubtitle: 'הבוט מציע מועדים פנויים עד התאריך הזה.',
             value: b.bookingHorizonDays,
             choices: horizonChoices,
             labelOf: (d) => '${botDays(d)} קדימה',
             onSaved: (v) => _bot({'bookingHorizonDays': v}),
           ),
           BotSwitchRow(
-            title: 'אישור צוות לפני שריון',
-            description: 'כרטיס החלטה לצוות. המועד נשמר רק אחרי אישור.',
+            title: 'הצוות מאשר לפני שריון',
             value: b.staffApprovalBeforeHold,
             onChanged: canEdit ? (v) => _bot({'staffApprovalBeforeHold': v}) : null,
           ),
@@ -202,12 +182,10 @@ class BotStepSettings {
       ),
       SettingsGroup(
         title: 'רשימת המתנה',
-        footer: 'אם הלקוח לא עונה להצעה בזמן, המועד מוצע לבא בתור.',
         children: [
           _wheelRow(
             title: 'זמן לענות להצעה',
             sheetTitle: 'זמן לענות להצעה',
-            sheetSubtitle: 'כמה זמן מועד שהתפנה שמור ללקוח מרשימת ההמתנה.',
             value: b.waitlistOfferMinutes,
             choices: waitlistOfferChoices,
             labelOf: botMinutes,
@@ -216,7 +194,6 @@ class BotStepSettings {
           _wheelRow(
             title: 'לקוח נשאר ברשימה',
             sheetTitle: 'כמה זמן ברשימת ההמתנה',
-            sheetSubtitle: 'אחרי הזמן הזה הבקשה נסגרת והלקוח מקבל הודעה.',
             value: b.waitlistExpiryDays,
             choices: waitlistExpiryChoices,
             labelOf: botDays,
@@ -233,12 +210,10 @@ class BotStepSettings {
     return [
       SettingsGroup(
         title: 'שריון',
-        footer: 'השעון רץ רק בשעות הפעילות, ועוצר כשהצוות בודק תשלום. התזכורות נספרות מתחילת השריון.',
         children: [
           _wheelRow(
             title: 'המועד נשמר',
             sheetTitle: 'המועד נשמר',
-            sheetSubtitle: 'אם ההצהרה או המקדמה לא הושלמו עד אז, המועד משתחרר.',
             value: b.holdHours,
             choices: holdChoices.where((h) => h > lastReminder).toList(),
             labelOf: botHours,
@@ -267,13 +242,11 @@ class BotStepSettings {
     return [
       SettingsGroup(
         title: 'הצהרת בריאות',
-        footer: 'לקוח עם הצהרה בתוקף לא מתבקש למלא שוב.',
         children: [
           _fieldRow(
             title: 'קישור לטופס',
             value: p.healthDeclarationFormUrl,
             sheetTitle: 'קישור לטופס הצהרת בריאות',
-            sheetSubtitle: 'הלקוח מקבל את הקישור אחרי שהמועד נשמר. השאירו ריק אם אין טופס.',
             label: 'קישור',
             hint: 'https://',
             link: true,
@@ -308,8 +281,7 @@ class BotStepSettings {
           _depositRow('קעקוע', 'depositSession', b.depositSession),
           _depositRow('טאץ׳-אפ', 'depositTouchUp', b.depositTouchUp),
           BotValueRow(
-            title: 'בפרויקט',
-            subtitle: 'כשיש כמה מפגשים',
+            title: 'בפרויקט המקדמה יורדת',
             value: (project.depositApplication ?? DepositApplication.firstSession) == DepositApplication.firstSession
                 ? 'במפגש הראשון'
                 : 'במפגש האחרון',
@@ -329,8 +301,7 @@ class BotStepSettings {
                   },
           ),
           BotSwitchRow(
-            title: 'מקדמה לכל מפגש',
-            description: 'כל מפגש בפרויקט דורש מקדמה משלו.',
+            title: 'מקדמה בכל מפגש של פרויקט',
             value: perSession,
             onChanged: canEdit
                 ? (v) => _project({
@@ -342,7 +313,6 @@ class BotStepSettings {
             title: 'איך משלמים',
             value: p.paymentInstructions,
             sheetTitle: 'איך משלמים',
-            sheetSubtitle: 'נשלח ללקוח עם סכום המקדמה.',
             label: 'הוראות תשלום',
             hint: 'לדוגמה: ביט או פייבוקס ל-050-0000000',
             multiline: true,
@@ -359,11 +329,9 @@ class BotStepSettings {
     return [
       SettingsGroup(
         title: 'ביטולים',
-        footer: 'קרוב יותר, הבוט מעביר לצוות, וביטול עולה ללקוח את המקדמה.',
         children: [
           BotValueRow(
-            title: 'ביטול או הזזה',
-            subtitle: 'עד מתי הבוט מטפל לבד',
+            title: 'הבוט מבטל לבד',
             value: cancellationValue(cutoff),
             onTap: !canEdit
                 ? null
@@ -393,14 +361,10 @@ class BotStepSettings {
     return [
       SettingsGroup(
         title: 'החלמה וטאץ׳-אפ',
-        footer: project.touchUpDecided
-            ? null
-            : 'כל עוד מדיניות הטאץ׳-אפ להחלטה, הבוט לא מבטיח כלום ומעביר לצוות.',
         children: [
           _wheelRow(
             title: 'תקופת החלמה',
             sheetTitle: 'תקופת החלמה',
-            sheetSubtitle: 'בסוף התקופה הבוט בודק מה שלום הלקוח, ומזמין לסשן הבא כשיש עוד אחד בפרויקט.',
             value: healing,
             choices: healingChoices,
             labelOf: botDays,
@@ -440,8 +404,7 @@ class BotStepSettings {
           ),
           if (project.touchUpPolicy == TouchUpPolicy.freeWithinDays)
             _wheelRow(
-              title: 'חינם עד',
-              subtitle: 'מהסשן האחרון',
+              title: 'חינם אחרי הסשן האחרון',
               sheetTitle: 'עד מתי הטאץ׳-אפ חינם',
               value: project.touchUpFreeDays ?? 30,
               choices: touchUpDaysChoices,
@@ -457,7 +420,6 @@ class BotStepSettings {
             title: 'קישור לגוגל',
             value: data.policy.reviewLink,
             sheetTitle: 'קישור לביקורת בגוגל',
-            sheetSubtitle: 'נשלח ללקוח שלושה ימים אחרי הסשן האחרון.',
             label: 'קישור',
             hint: 'https://g.page/r/…',
             link: true,
@@ -467,7 +429,6 @@ class BotStepSettings {
             title: 'קישור קל',
             value: project.easyReviewLink,
             sheetTitle: 'קישור ביקורת קל',
-            sheetSubtitle: 'קישור אחד שמוביל ישר לכתיבת ביקורת. אפשר להשאיר ריק.',
             label: 'קישור',
             hint: 'https://',
             link: true,

@@ -27,13 +27,9 @@ class MonthSummary extends StatelessWidget {
         if (budget != null && budget > 0) ...[
           AppProgressBar(value: m.total.amount / budget, thick: true, tone: _barTone(m)),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              Text(
-                m.running ? '${money(m.total.amount, currency: m.currency)} עד עכשיו' : '${money(m.total.amount, currency: m.currency)} בסך הכול',
-                style: AppText.caption.copyWith(color: c.textTertiary),
-              ),
-              Text('תקציב ${money(budget, currency: m.currency)}', style: AppText.caption.copyWith(color: c.textTertiary)),
+              Text('תקציב ${money(budget, currency: m.currency)}', style: context.meta.copyWith(color: c.textTertiary)),
             ],
           ),
         ],
@@ -77,7 +73,7 @@ class StatusSentence extends StatelessWidget {
       spacing: Space.sm,
       children: [
         Padding(padding: const EdgeInsets.only(top: 1), child: AppGlyphIcon(icon, size: desk ? 20 : 18, color: color)),
-        Expanded(child: Text(text, style: (desk ? AppText.bodyMedium.copyWith(fontSize: 15) : AppText.bodySmall).copyWith(color: c.textPrimary))),
+        Expanded(child: Text(text, style: (desk ? AppText.bodyMedium.copyWith(fontSize: 15) : context.under).copyWith(color: c.textPrimary))),
       ],
     );
   }

@@ -7,6 +7,7 @@ import 'app_button.dart';
 import 'app_desk.dart';
 import 'app_icons.dart';
 import 'app_link.dart';
+import 'app_phone.dart';
 import 'app_list.dart' show FlushRows;
 import 'app_usage.dart' show DataColors, UsageTone;
 import 'motion/ink_bar.dart';
@@ -324,7 +325,7 @@ class AppBanner extends StatelessWidget {
         : AppButton(label: actionLabel!, icon: actionIcon, size: AppButtonSize.small, style: primary ? AppButtonStyle.primary : AppButtonStyle.secondary, onPressed: onAction);
     return Container(
       padding: desk ? const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md) : const EdgeInsets.all(Space.md),
-      decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(desk ? Radii.lg : Radii.md)),
+      decoration: context.onPhone && tone == FeedbackTone.neutral ? phoneCard(context, radius: Radii.lg) : BoxDecoration(color: bg, borderRadius: Radii.circular(desk || context.onPhone ? Radii.lg : Radii.md)),
       child: Row(
         crossAxisAlignment: under
             ? CrossAxisAlignment.start
@@ -339,7 +340,7 @@ class AppBanner extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (title != null) Text(title!, style: AppText.labelMedium.copyWith(color: words)),
-                  Text(message, style: AppText.bodySmall.copyWith(color: words)),
+                  Text(message, style: context.under.copyWith(color: words)),
                   if (way != null && under) Padding(padding: const EdgeInsets.only(top: 10), child: way),
                 ],
               ),
@@ -366,11 +367,16 @@ class AppEmptyState extends StatelessWidget {
     this.onSecond,
     this.small = false,
     this.primary = false,
+    this.tells = false,
   });
 
   final AppGlyph icon;
   final String title;
   final String description;
+
+  /// [description] says something the title does not (there is no connection, which holiday it is), so a phone shows
+  /// it too. Without this a phone shows the title alone.
+  final bool tells;
 
   /// In one of several cards of a page, where the sign and the words of a whole page would be too loud.
   final bool small;
@@ -403,15 +409,15 @@ class AppEmptyState extends StatelessWidget {
             child: AppGlyphIcon(icon, size: small ? 22 : desk ? 28 : 32, color: c.textBrand),
           ),
           const SizedBox(height: Space.md),
-          Text(title, textAlign: TextAlign.center, style: (small ? AppText.labelLarge : desk ? AppText.titleMedium : AppText.titleSmall).copyWith(color: desk ? c.textBrand : c.textPrimary)),
-          if (!desk || description.isNotEmpty) ...[
+          Text(title, textAlign: TextAlign.center, style: (small ? AppText.labelLarge : desk || context.onPhone ? AppText.titleMedium : AppText.titleSmall).copyWith(color: desk ? c.textBrand : c.textPrimary)),
+          if (context.onPhone ? tells : !desk || description.isNotEmpty) ...[
             const SizedBox(height: Space.xs),
             ConstrainedBox(
               constraints: BoxConstraints(maxWidth: desk ? 360 : double.infinity),
               child: Text(
                 description,
                 textAlign: TextAlign.center,
-                style: (small ? AppText.bodySmall : AppText.bodyMedium).copyWith(color: c.textSecondary),
+                style: (context.onPhone ? context.under : small ? AppText.bodySmall : AppText.bodyMedium).copyWith(color: c.textSecondary),
               ),
             ),
           ],
@@ -484,6 +490,8 @@ class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStat
   Widget build(BuildContext context) {
     final c = context.colors;
     final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    // Navy at this strength reads as grey on a phone's white page, so the shapes there are pale azure.
+    final (Color ink, double tint) = context.onPhone ? (c.bgAccentSubtle, widget.height > 60 && !widget.circle ? 0.45 : 0.8) : (c.textBrand, AppSkeleton.tint);
     if (!DisplayScope.of(context).components.hasInk) {
       return AnimatedBuilder(
         animation: _anim,
@@ -491,7 +499,7 @@ class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStat
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            color: Color.lerp(c.bgSubtle, c.borderDefault, Curves.easeInOut.transform(1 - (2 * _anim.value - 1).abs())),
+            color: Color.lerp(c.bgSubtle, context.onPhone ? c.bgAccentSubtle : c.borderDefault, Curves.easeInOut.transform(1 - (2 * _anim.value - 1).abs())),
             shape: widget.circle ? BoxShape.circle : BoxShape.rectangle,
             borderRadius: widget.circle ? null : Radii.circular(widget.radius),
           ),
@@ -512,7 +520,7 @@ class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStat
             painter: InkSkeletonPainter(
               circle: widget.circle,
               radius: widget.radius,
-              ink: c.textBrand.withValues(alpha: reduced ? AppSkeleton.tint * (0.7 + 0.3 * held) : AppSkeleton.tint),
+              ink: ink.withValues(alpha: reduced ? tint * (0.7 + 0.3 * held) : tint),
               splash: AppGlyphIcon.splashFor(c.textBrand).withValues(alpha: 0.75),
               slip: reduced ? 0 : AppSkeleton.drift * (1 - held),
               grown: reduced ? 0.4 : 1 - held,

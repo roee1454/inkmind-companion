@@ -54,7 +54,7 @@ class CalendarDesk extends StatelessWidget {
       IntegrationStatus.failed => ('ניסיון חוזר', AppButtonStyle.primary, AppIcons.refresh),
     };
     final connected = status == IntegrationStatus.connected;
-    final quiet = AppText.bodySmall.copyWith(color: c.textSecondary);
+    final quiet = context.under.copyWith(color: c.textSecondary);
     return SettingsForm(
       onRefresh: onRefresh,
       children: [

@@ -4,7 +4,6 @@ import '../../../ui/ui.dart';
 import '../../customers/logic/customer_format.dart' show lostReasonLabel, quoteText;
 import '../data/project_models.dart';
 import '../logic/booking_logic.dart';
-import '../logic/project_format.dart';
 import '../modals/project_booking_sheet.dart';
 import '../modals/project_modals.dart';
 import 'booking_widgets.dart';
@@ -13,25 +12,17 @@ import 'project_widgets.dart';
 /// What the viewer should know or do before anything else in the project: that it is not theirs, the next step, why it
 /// ended, an appointment that belongs here. For a phone; a computer shows [projectBanners].
 List<Widget> projectNotices(BuildContext context, ProjectDetail d, {required ValueChanged<ProjectAction> onAction}) {
-  final quote = quoteText(d.quoteMin, d.quoteMax);
   final estimate = d.estimatedSessions;
   final done = d.timeline.where((a) => a.kind == 'session' && a.status == 'completed').length;
   final next = nextStepOf(d);
-  final who = customerLabel(d.customerName, d.customerPhone);
   final attach = d.attachable.length;
   return [
-    if (!d.canManage) const AppBanner(message: 'הפרויקט של מקעקע אחר. אפשר לצפות בו אבל לא לערוך.', tone: FeedbackTone.neutral),
-    if (next != null)
+    if (!d.canManage) const AppBanner(message: 'הפרויקט של מקעקע אחר, לצפייה בלבד.', tone: FeedbackTone.neutral),
+    // The first booking is the filled button at the bottom of the page.
+    if (next != null && next.kind == NextStepKind.between)
       NextStepCard(
-        warning: next.kind == NextStepKind.between,
-        title: next.kind == NextStepKind.first
-            ? 'הצעד הבא: ${next.number == 1 ? 'לקבוע את הסשן הראשון' : 'לקבוע את סשן ${next.number}'}'
-            : 'אין סשן הבא${next.weeks == null || next.weeks! < 1 ? '' : ' · ${weeksPassedText(next.weeks!)}'}',
-        description: next.kind == NextStepKind.first
-            ? (quote == null
-                  ? 'הייעוץ הסתיים. אפשר לקבוע עכשיו את הסשן.'
-                  : 'הצעת המחיר $quote${estimate == null ? '' : ' · מוערך ב־$estimate סשנים'}. כשהלקוח מוכן, קובעים את הסשן.')
-            : '$done${estimate == null ? ' סשנים הושלמו' : ' מתוך ~$estimate סשנים הושלמו'}. כדאי לקבוע את ${next.number == 1 ? 'הסשן הראשון' : 'סשן ${next.number}'} לפני שהלקוח מתקרר.',
+        title: 'אין סשן הבא${next.weeks == null || next.weeks! < 1 ? '' : ' · ${weeksPassedText(next.weeks!)}'}',
+        description: '$done${estimate == null ? ' סשנים הושלמו' : ' מתוך ~$estimate סשנים הושלמו'}',
         onTap: () => showProjectBooking(context, d),
       ),
     if (d.stage == 'lost')
@@ -41,14 +32,11 @@ List<Widget> projectNotices(BuildContext context, ProjectDetail d, {required Val
       ),
     if (d.stage == 'completed') const AppBanner(message: 'הפרויקט הושלם.', tone: FeedbackTone.success),
     if (d.stage == 'quoted')
-      ActionPanel(
-        title: 'ממתינים לתשובת הלקוח',
-        description: 'הצעת המחיר${quote == null ? '' : ' $quote'} נשלחה. אם הלקוח לא יענה, הפרויקט יסומן כאבוד אוטומטית.',
-      ),
+      // The price itself is in the summary under it.
+      const ActionPanel(title: 'ממתינים לתשובת הלקוח'),
     if (d.canManage && !d.closed && attach > 0)
       ActionPanel(
         title: 'יש ללקוח תור בפרויקט אחר',
-        description: '${attach == 1 ? 'תור אחד' : '$attach תורים'} של $who ${attach == 1 ? 'משויך' : 'משויכים'} לפרויקט אחר. אפשר לשייך ${attach == 1 ? 'אותו' : 'אותם'} לכאן.',
         actionLabel: 'שיוך תור',
         onAction: () => onAction(ProjectAction.attach),
       ),

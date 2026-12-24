@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../settings/widgets/settings_frame.dart' show SettingsPageFrame;
@@ -76,7 +77,6 @@ class _Body extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final providers = month.providers;
     void setBudget() => showCostSettingsSheet(context, month);
     return ListView(
@@ -84,10 +84,7 @@ class _Body extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xxl),
       children: [
         MonthSummary(month: month, onSetBudget: setBudget),
-        Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.xl, Space.xs, Space.sm),
-          child: Text(servicesTitle, style: AppText.labelMedium.copyWith(color: c.textSecondary)),
-        ),
+        const Padding(padding: EdgeInsets.only(top: Space.lg, bottom: Space.xs), child: SectionHeader(title: servicesTitle)),
         CostCardFrame(
           padding: EdgeInsets.zero,
           gap: 0,
@@ -103,36 +100,22 @@ class _Body extends StatelessWidget {
               ),
           ],
         ),
-        _Foot(month: month),
+        const _Foot(),
       ],
     );
   }
 }
 
-/// How fresh the figures are, in one quiet line, and a button to fetch them now.
+/// A spinner while the figures are being fetched. New ones are asked for by pulling the page down.
 class _Foot extends ConsumerWidget {
-  const _Foot({required this.month});
-
-  final CostsMonth month;
+  const _Foot();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
-    final refreshing = ref.watch(costsProvider).value?.refreshing ?? false;
-    return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(Space.xs, Space.md, 0, 0),
-      child: Row(
-        children: [
-          Expanded(child: Text(footLine(month), style: AppText.caption.copyWith(color: c.textTertiary))),
-          refreshing
-              ? const Padding(padding: EdgeInsets.all(Space.md), child: AppSpinner(size: SpinnerSize.small))
-              : AppIconButton(
-                  icon: AppIcons.refresh,
-                  semanticLabel: refreshNow,
-                  onPressed: ref.read(costsProvider.notifier).refreshFromProviders,
-                ),
-        ],
-      ),
+    if (!(ref.watch(costsProvider).value?.refreshing ?? false)) return const SizedBox.shrink();
+    return const Padding(
+      padding: EdgeInsetsDirectional.only(top: Space.xl, end: Space.md),
+      child: Align(alignment: AlignmentDirectional.centerEnd, child: AppSpinner(size: SpinnerSize.small)),
     );
   }
 }
@@ -159,11 +142,14 @@ class _Failed extends ConsumerWidget {
   final Object error;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AppEmptyState(
-    icon: AppIcons.receipt,
-    title: loadFailedTitle,
-    description: loadFailedText(error),
-    actionLabel: 'ניסיון חוזר',
-    onAction: ref.read(costsProvider.notifier).retry,
+  Widget build(BuildContext context, WidgetRef ref) => Center(
+    child: AppEmptyState(
+      icon: AppIcons.receipt,
+      title: loadFailedTitle,
+      description: loadFailedText(error),
+      tells: AppError.isNetwork(error),
+      actionLabel: 'ניסיון חוזר',
+      onAction: ref.read(costsProvider.notifier).retry,
+    ),
   );
 }

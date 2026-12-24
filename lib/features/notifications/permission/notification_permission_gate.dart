@@ -89,7 +89,7 @@ Future<NotificationPermission?> showNotificationPrimer(
 }) => showAppSheet<NotificationPermission>(
   context,
   title: 'להפעיל התראות?',
-  subtitle: 'כדי שלא תפספסו הודעה מלקוח או שינוי בתור.',
+  subtitle: context.explain('כדי שלא תפספסו הודעה מלקוח או שינוי בתור.'),
   dialogWidth: kSmallDialogWidth,
   body: const NotificationPrimerBody(),
   footer: _PrimerActions(request: request),

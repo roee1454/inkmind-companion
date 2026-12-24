@@ -24,7 +24,7 @@ class ProjectInspiration extends ConsumerWidget {
     final pictures = [for (final f in detail.inspiration) if (f.isPicture) f];
     final others = [for (final f in detail.inspiration) if (!f.isPicture) f];
     if (detail.inspiration.isEmpty) {
-      return Text('הלקוח עוד לא שלח תמונות השראה. מה שישלח בוואטסאפ יופיע כאן.', style: AppText.bodySmall.copyWith(color: c.textSecondary));
+      return Text('הלקוח עוד לא שלח תמונות השראה. מה שישלח בוואטסאפ יופיע כאן.', style: context.under.copyWith(color: c.textSecondary));
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

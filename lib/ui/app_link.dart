@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_desk.dart';
 import 'app_glyph.dart';
 import 'app_icons.dart';
@@ -118,6 +119,7 @@ class AppLinkRow extends StatelessWidget {
     final c = context.colors;
     final enabled = onTap != null;
     if (context.onCard) return _DeskLinkRow(this);
+    final flat = context.onPhone;
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.none,
@@ -127,14 +129,14 @@ class AppLinkRow extends StatelessWidget {
         link: enabled,
         child: Container(
           constraints: BoxConstraints(minHeight: label == null && detail == null ? 48 : 56),
-          padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+          padding: EdgeInsets.symmetric(horizontal: flat ? 0 : Space.lg),
           decoration: BoxDecoration(
             color: pressed ? c.bgSubtle : null,
             border: showDivider ? Border(bottom: BorderSide(color: c.borderDefault)) : null,
           ),
           child: Row(
             children: [
-              leading ??
+              if (flat && leading == null) AppGlyphIcon(icon, size: 26, color: c.iconPrimary) else leading ??
                   Container(
                     width: 36,
                     height: 36,
@@ -150,9 +152,9 @@ class AppLinkRow extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (label != null) Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
-                      Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: enabled ? c.textLink : c.textPrimary)),
-                      if (detail != null) Text(detail!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
+                      if (label != null) Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textSecondary)),
+                      Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: (flat ? AppText.labelLarge : AppText.labelMedium).copyWith(color: enabled && !flat ? c.textLink : c.textPrimary)),
+                      if (detail != null) Text(detail!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textSecondary)),
                     ],
                   ),
                 ),
@@ -175,7 +177,7 @@ class _DeskLinkRow extends StatelessWidget {
     final c = context.colors;
     final r = row;
     final enabled = r.onTap != null;
-    Text small(String s) => Text(s, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary));
+    Text small(String s) => Text(s, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary));
     return HoverLit(
       enabled: enabled,
       builder: (context, lit) => Pressable(
@@ -255,7 +257,7 @@ class AppLinkList extends StatelessWidget {
 
   static Widget _surface(BuildContext context, List<AppLinkRow> rows) {
     final c = context.colors;
-    final card = context.onCard;
+    final card = context.onCard || context.onPhone;
     return Container(
       decoration: card ? null : BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.md), border: Border.all(color: c.borderDefault)),
       clipBehavior: card ? Clip.none : Clip.antiAlias,

@@ -180,21 +180,7 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
             ),
             const SizedBox(width: Space.md),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'לוגו',
-                    style: AppText.labelLarge.copyWith(color: c.textPrimary),
-                  ),
-                  Text(
-                    studio.logoUrl == null
-                        ? 'עדיין אין לוגו לסטודיו.'
-                        : 'הלוגו של הסטודיו.',
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
-                  ),
-                ],
-              ),
+              child: Text('לוגו', style: AppText.labelLarge.copyWith(color: c.textPrimary)),
             ),
             if (studio.logoUrl != null && widget.canEdit)
               AppButton(
@@ -233,8 +219,6 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
         if (card) _fixed() else SettingsGroup(
           margin: EdgeInsets.zero,
           inset: true,
-          footer:
-              'אזור הזמן והמטבע נקבעים בהקמת השרת ואי אפשר לשנות אותם מכאן.',
           children: [
             KeyValueRow(
               label: 'אזור זמן',

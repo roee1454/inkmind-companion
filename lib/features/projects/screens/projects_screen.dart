@@ -186,6 +186,7 @@ class _ListPane extends ConsumerWidget {
           icon: AppIcons.alertCircle,
           title: 'לא הצלחנו לטעון את הפרויקטים',
           description: network ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.' : 'יש בעיה בחיבור לשרת. נסו שוב.',
+          tells: network,
           actionLabel: 'ניסיון חוזר',
           onAction: ref.read(projectBoardProvider.notifier).retry,
         ),

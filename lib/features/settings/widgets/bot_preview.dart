@@ -22,12 +22,12 @@ class BotStepPreview extends StatelessWidget {
     children: [
       BotPreviewPanel(children: _parts()),
       // A computer says it beside the name of the part.
-      if (!context.onDesk)
+      if (!context.onDesk && !context.onPhone)
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: Space.xs),
         child: Text(
           'לקריאה בלבד. הערכים מתמלאים מההגדרות שלמעלה.',
-          style: AppText.bodySmall.copyWith(color: context.colors.textSecondary),
+          style: context.under.copyWith(color: context.colors.textSecondary),
         ),
       ),
     ],

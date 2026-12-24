@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_bubble.dart';
 import 'app_desk.dart';
 import 'app_feedback.dart';
@@ -81,7 +82,7 @@ class _BrokenImage extends StatelessWidget {
           spacing: Space.xs,
           children: [
             AppGlyphIcon(AppIcons.imageBroken, size: 28, color: c.iconSecondary),
-            Text('התמונה לא נטענה', style: AppText.caption.copyWith(color: c.textSecondary)),
+            Text('התמונה לא נטענה', style: context.meta.copyWith(color: c.textSecondary)),
           ],
         ),
       ),
@@ -858,7 +859,7 @@ class AttachmentTile extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-                        Text(fileMeta(name: name, mime: mime, bytes: size), maxLines: 1, style: AppText.caption.copyWith(color: c.textSecondary)),
+                        Text(fileMeta(name: name, mime: mime, bytes: size), maxLines: 1, style: context.meta.copyWith(color: c.textSecondary)),
                       ],
                     ),
                   ),
@@ -1338,7 +1339,7 @@ class FileRow extends StatelessWidget {
                   children: [
                     Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
                     if (subtitle != null)
-                      Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
+                      Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),

@@ -100,7 +100,7 @@ Future<void> settle(WidgetTester tester) async {
 void main() {
   testWidgets('the draft shows above the composer, marked as not sent', (tester) async {
     await pumpPage(tester);
-    expect(find.text('טיוטה מהבוט · לא נשלחה ללקוח'), findsOneWidget);
+    expect(find.text('טיוטה מהבוט'), findsOneWidget);
     expect(find.text(_draft.text), findsOneWidget);
     expect(button('שליחה'), findsOneWidget);
     expect(button('עריכה'), findsOneWidget);

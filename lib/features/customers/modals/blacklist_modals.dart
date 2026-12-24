@@ -162,14 +162,14 @@ class _BlacklistDetailsSheet extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(customerName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
-                  Text(blacklistByLine(mark), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  Text(blacklistByLine(mark), style: context.under.copyWith(color: c.textSecondary)),
                 ],
               ),
             ),
           ],
         ),
         const SizedBox(height: Space.lg),
-        Text('מה קרה', style: AppText.caption.copyWith(color: c.textSecondary)),
+        Text('מה קרה', style: context.meta.copyWith(color: c.textSecondary)),
         const SizedBox(height: Space.xs),
         Text(mark.headline, style: (mark.inOwnWords ? AppText.bodyMedium : AppText.labelLarge).copyWith(color: c.textPrimary)),
         if (detail != null) ...[
@@ -181,7 +181,7 @@ class _BlacklistDetailsSheet extends ConsumerWidget {
           mark.byBot
               ? 'אם הבוט טעה, אפשר להסיר את הסימון. הלקוח ממשיך לקבל שירות כרגיל, גם מהבוט.'
               : 'הלקוח ממשיך לקבל שירות כרגיל, גם מהבוט. הסימון הוא אזהרה לצוות.',
-          style: AppText.bodySmall.copyWith(color: c.textSecondary),
+          style: context.under.copyWith(color: c.textSecondary),
         ),
       ],
     );
@@ -281,7 +281,7 @@ class _BlacklistFormSheetState extends ConsumerState<BlacklistFormSheet> {
           if (!_editing) ...[
             Text(
               'הלקוח ימשיך לקבל שירות כרגיל, גם מהבוט. הצוות יראה אזהרה בכל מקום שהלקוח מופיע.',
-              style: AppText.bodySmall.copyWith(color: c.textSecondary),
+              style: context.under.copyWith(color: c.textSecondary),
             ),
             const SizedBox(height: Space.lg),
           ],

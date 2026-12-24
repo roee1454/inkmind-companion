@@ -63,7 +63,6 @@ class NotificationChoicesScreen extends ConsumerWidget {
                 SettingsGroup(
                   title: 'מה מגיע לצוות',
                   margin: EdgeInsets.zero,
-                  footer: notificationUnassignedRule,
                   children: [for (final m in others) _MemberChoiceRow(member: m)],
                 ),
             ],
@@ -93,12 +92,12 @@ class _DeviceNotice extends ConsumerWidget {
       title: context.onCard ? 'המכשיר הזה לא מציג התראות מהאפליקציה' : null,
       message: context.onCard
           ? 'הבחירה חלה על שאר המכשירים שלך.'
-          : 'המכשיר הזה לא מציג התראות מהאפליקציה. הבחירה חלה על שאר המכשירים שלך.',
+          : 'המכשיר הזה לא מציג התראות מהאפליקציה.',
       tone: FeedbackTone.neutral,
     ),
     _ => AppBanner(
       title: context.onCard ? 'במכשיר הזה ההתראות לא מופעלות' : null,
-      message: context.onCard ? 'במסך ההרשאות כתוב מה לעשות.' : 'במכשיר הזה ההתראות לא מופעלות. במסך ההרשאות כתוב מה לעשות.',
+      message: context.onCard ? 'במסך ההרשאות כתוב מה לעשות.' : 'ההתראות כבויות במכשיר הזה.',
       tone: FeedbackTone.warning,
       actionLabel: 'להרשאות',
       onAction: () => goBack(context, fallback: SettingsPaths.permissions),
@@ -156,7 +155,7 @@ class _TeamChoicesState extends State<_TeamChoices> {
           const SizedBox(height: Space.md),
           Text(
             'הבחירה שמורה בחשבון של ${firstNameOf(m.name)}, ואפשר לשנות אותה גם משם.',
-            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            style: context.under.copyWith(color: c.textSecondary),
           ),
         ],
       ),
@@ -199,7 +198,6 @@ class _MemberChoiceRow extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) => AppListRow(
         title: member.name,
-        subtitle: roleLabel(member.role),
         leading: MemberAvatar(member: member),
         showDivider: false,
         onTap: () => showNotificationChoiceSheet(context, member),
@@ -215,7 +213,7 @@ class _MemberChoiceRow extends StatelessWidget {
                         levelShort(member.notificationLevel, mine: false),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                        style: context.under.copyWith(color: c.textSecondary),
                       )
                     : const StatusBadge(label: 'כבויות', tone: StatusTone.warning, dot: false),
               ),

@@ -26,6 +26,7 @@ class PaymentsFailed extends StatelessWidget {
         icon: AppIcons.alertCircle,
         title: 'לא הצלחנו לטעון את התשלומים',
         description: e is AppError && e.code == AppError.network.code ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.' : 'יש בעיה בחיבור לשרת. נסו שוב.',
+        tells: e is AppError && e.code == AppError.network.code,
         actionLabel: 'ניסיון חוזר',
         onAction: onRetry,
       ),
@@ -88,14 +89,8 @@ class PaymentsSkeleton extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       children: [
         const Padding(
-          padding: EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
-          child: Row(
-            children: [
-              Expanded(child: AppSkeleton(height: 104, radius: 14)),
-              SizedBox(width: Space.md),
-              Expanded(child: AppSkeleton(height: 104, radius: 14)),
-            ],
-          ),
+          padding: EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.lg),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.md, children: [AppSkeleton(width: 64, height: 12), AppSkeleton(width: 120, height: 24)]),
         ),
         for (var i = 0; i < 6; i++) const ListRowSkeleton(),
       ],

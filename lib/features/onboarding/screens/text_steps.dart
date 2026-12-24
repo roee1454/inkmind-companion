@@ -58,7 +58,7 @@ class _OneFieldStepState extends ConsumerState<_OneFieldStep> {
     final banner = errorBanner(wizard.submit.error);
     return WizardScaffold(
       title: widget.title,
-      subtitle: widget.subtitle,
+      subtitle: context.explain(widget.subtitle) ?? '',
       number: wizard.number,
       total: wizard.total,
       onBack: notifier.back,
@@ -115,7 +115,7 @@ class _DetailsStepState extends ConsumerState<DetailsStep> {
     final banner = errorBanner(wizard.submit.error);
     return WizardScaffold(
       title: 'הפרטים שלכם',
-      subtitle: 'השם והטלפון מוצגים לצוות, כדי שיוכלו ליצור קשר. הטלפון לא יוצג ללקוחות.',
+      subtitle: context.explain('השם והטלפון מוצגים לצוות, כדי שיוכלו ליצור קשר. הטלפון לא יוצג ללקוחות.') ?? '',
       number: wizard.number,
       total: wizard.total,
       onBack: notifier.back,
@@ -135,7 +135,7 @@ class _DetailsStepState extends ConsumerState<DetailsStep> {
           },
         ),
         AppTextField(
-          label: 'טלפון',
+          label: context.onPhone ? 'טלפון (רק הצוות רואה)' : 'טלפון',
           hint: '050-1234567',
           controller: _phone,
           enabled: !busy,

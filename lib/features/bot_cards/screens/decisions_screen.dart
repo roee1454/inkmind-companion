@@ -74,6 +74,12 @@ class _List extends ConsumerWidget {
     final now = DateTime.now();
     void notify(String m, FeedbackTone tone) => AppToast.show(context, m, tone: tone);
 
+    if (all.isEmpty && context.onPhone) {
+      return CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [SliverFillRemaining(hasScrollBody: false, child: Center(child: _Empty(nothing: true, type: type)))],
+      );
+    }
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: Space.xxl),

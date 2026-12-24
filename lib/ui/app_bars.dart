@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_chart.dart' show ChartKey;
 import 'app_desk.dart';
 import 'app_feedback.dart' show AppSkeleton;
@@ -77,7 +78,7 @@ class BarRow extends StatelessWidget {
                       if (detail != null) TextSpan(text: ' · $detail'),
                     ],
                   ),
-                  style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                  style: context.under.copyWith(color: c.textSecondary),
                 ),
               ),
             ],
@@ -134,7 +135,7 @@ class BarTable extends StatelessWidget {
         child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerEnd, child: Text(text, maxLines: 1, style: style)),
       ),
     );
-    final quiet = AppText.caption.copyWith(color: c.textSecondary);
+    final quiet = context.meta.copyWith(color: c.textSecondary);
     final header = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 28),
       child: Row(

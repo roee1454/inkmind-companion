@@ -223,7 +223,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
                   Flexible(child: Text(a.forWhom, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.titleSmall.copyWith(fontSize: 19, color: c.textPrimary))),
                   if (ref.watch(blacklistOfProvider(a.customerId)) != null) ...[const SizedBox(width: Space.sm), const BlacklistBadge()],
                 ]),
-                Text(a.service, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                Text(a.service, style: context.under.copyWith(color: c.textSecondary)),
               ]),
             ),
             const SizedBox(width: Space.md),
@@ -267,7 +267,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(a.forWhom, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
-              Text(a.service, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+              Text(a.service, style: context.under.copyWith(color: c.textSecondary)),
             ]),
           ),
           StatusBadge(label: a.status.label, tone: a.status.tone),
@@ -283,7 +283,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
         if (a.notes != null && a.notes!.isNotEmpty) ...[
           const SizedBox(height: Space.lg),
           const SectionHeader(title: 'הערות'),
-          Text(a.notes!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+          Text(a.notes!, style: context.under.copyWith(color: c.textSecondary)),
         ],
         const SizedBox(height: Space.lg),
         Container(height: 1, color: c.borderDefault),
@@ -373,7 +373,7 @@ class _StatusState extends ConsumerState<ChangeStatusSheet> {
       subtitle: desk ? when : null,
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (!desk) ...[
-          Text(when, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+          Text(when, style: context.under.copyWith(color: c.textSecondary)),
           const SizedBox(height: Space.md),
         ],
         for (final (i, s) in options.indexed)
@@ -382,8 +382,11 @@ class _StatusState extends ConsumerState<ChangeStatusSheet> {
           else
           AppListRow(
             title: s.label,
-            subtitle: hint(s),
-            leading: StatusBadge(label: s.label, tone: s.tone),
+            // Only the way that is not plain from the name: a session closes with a price.
+            subtitle: context.onPhone && hint(s) == _hint(s) ? null : hint(s),
+            leading: context.onPhone
+                ? Container(width: 12, height: 12, decoration: BoxDecoration(color: statusToneColors(c, s.tone).$2, shape: BoxShape.circle))
+                : StatusBadge(label: s.label, tone: s.tone),
             trailing: s == target ? AppGlyphIcon(AppIcons.check, color: c.textBrand) : null,
             onTap: () => setState(() => _target = s),
           ),
@@ -462,7 +465,7 @@ class _StatusOption extends StatelessWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(label, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                  Text(hint, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  Text(hint, style: context.under.copyWith(color: c.textSecondary)),
                 ]),
               ),
               if (current) ...[const SizedBox(width: Space.sm), const StatusBadge(label: 'עכשיו', dot: false)],
@@ -612,7 +615,7 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
       subtitle: desk ? when : null,
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (projectLine != null) Text(projectLine, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-        if (!desk) Text(when, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+        if (!desk) Text(when, style: context.under.copyWith(color: c.textSecondary)),
         if (!desk || projectLine != null) const SizedBox(height: Space.lg),
         AppAmountField(
           key: ValueKey('price-$_filled-$_noCharge'),
@@ -658,7 +661,7 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
               for (final (label, value) in sums)
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
+                    Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textSecondary)),
                     Text(shekel(value), style: AppText.titleSmall.copyWith(fontSize: 19, color: c.textPrimary)),
                   ]),
                 ),
@@ -699,7 +702,7 @@ class SlotPicker extends ConsumerWidget {
     final closure = data?.closureOn(day);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (slots.isEmpty)
-        Text(closure != null ? 'הסטודיו סגור ביום הזה: ${closure.reason}.' : 'אין שעות מוצעות ביום הזה. אפשר לבחור שעה אחרת כחריגה.', style: AppText.bodySmall.copyWith(color: c.textSecondary))
+        Text(closure != null ? 'הסטודיו סגור ביום הזה: ${closure.reason}.' : 'אין שעות מוצעות ביום הזה. אפשר לבחור שעה אחרת כחריגה.', style: context.under.copyWith(color: c.textSecondary))
       else ...[
         AppSlotGrid(
           slots: [for (final s in slots) AppSlot(s.text, taken: s.taken)],
@@ -708,7 +711,7 @@ class SlotPicker extends ConsumerWidget {
           onSelected: (t) => onChanged(hhmmToMinutes(t)),
         ),
         const SizedBox(height: Space.sm),
-        Text('שעות עם קו אינן פנויות', style: AppText.caption.copyWith(color: c.textTertiary)),
+        Text('שעות עם קו אינן פנויות', style: context.meta.copyWith(color: c.textTertiary)),
       ],
       const SizedBox(height: Space.md),
       Row(children: [
@@ -943,7 +946,7 @@ class _BlockState extends ConsumerState<TimeBlockSheet> {
         subtitle: desk ? about : null,
         body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           if (!desk) ...[
-            Text(about, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+            Text(about, style: context.under.copyWith(color: c.textSecondary)),
             const SizedBox(height: Space.lg),
           ],
           CalKeyValueCard(rows: [
@@ -980,7 +983,7 @@ class _BlockState extends ConsumerState<TimeBlockSheet> {
       subtitle: desk ? 'שעות בתוך החסימה יפסיקו להיות מוצעות ללקוחות ולבוט.' : null,
       body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (!desk) ...[
-          Text('שעות בתוך החסימה יפסיקו להיות מוצעות ללקוחות ולבוט.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+          Text('שעות בתוך החסימה יפסיקו להיות מוצעות ללקוחות ולבוט.', style: context.under.copyWith(color: c.textSecondary)),
           const SizedBox(height: Space.lg),
         ],
         AppSelectField(

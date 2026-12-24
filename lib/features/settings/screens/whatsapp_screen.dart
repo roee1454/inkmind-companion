@@ -86,18 +86,21 @@ class _WhatsAppViewState extends State<WhatsAppView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.md,
             children: [
-              IntegrationCard(
-                brandAsset: 'assets/brands/whatsapp.svg',
-                title: 'וואטסאפ עסקי',
-                status: configured
-                    ? IntegrationStatus.connected
-                    : IntegrationStatus.notConnected,
-                benefits: whatsappBenefits,
-                showAction: false,
+              FlushRows(
+                child: AppListRow(
+                  title: 'וואטסאפ עסקי',
+                  showDivider: false,
+                  leading: const BrandTile(asset: 'assets/brands/whatsapp.svg', label: 'וואטסאפ'),
+                  trailing: StatusBadge(
+                    label: configured ? 'מחובר' : 'לא מחובר',
+                    tone: configured ? StatusTone.success : StatusTone.neutral,
+                    dot: false,
+                  ),
+                ),
               ),
               if (!configured)
-                const AppBanner(
-                  message: whatsappHowTo,
+                AppBanner(
+                  message: whatsappHowToShort,
                   tone: FeedbackTone.info,
                 ),
             ],
@@ -107,7 +110,6 @@ class _WhatsAppViewState extends State<WhatsAppView> {
           SettingsGroup(
             title: 'פרטי החיבור',
             inset: true,
-            footer: 'הערכים עצמם לא מוצגים באפליקציה, רק אם הם קיימים בשרת.',
             children: [
               KeyValueRow(
                 label: 'מזהה מספר',
@@ -167,21 +169,15 @@ class _WhatsAppViewState extends State<WhatsAppView> {
             SettingsNavRow(
               icon: AppIcons.mail,
               title: 'התבניות של הבוט',
-              subtitle: configured
-                  ? '${o.templates.length} מאושרות · לפי שלבי הבוט'
-                  : 'התבניות יופיעו אחרי שהקו יתחבר',
               onTap: () => context.push(SettingsPaths.botMessages),
             ),
           ],
         ),
-        if (details != null)
-          if (o.errors.isEmpty)
-            const _Empty(title: 'שגיאות אחרונות', text: 'אין שגיאות לאחרונה.')
-          else
-            SettingsGroup(
-              title: 'שגיאות אחרונות',
-              children: [for (final e in o.errors) _ErrorRow(error: e)],
-            ),
+        if (details != null && o.errors.isNotEmpty)
+          SettingsGroup(
+            title: 'שגיאות אחרונות',
+            children: [for (final e in o.errors) _ErrorRow(error: e)],
+          ),
       ],
     );
   }
@@ -201,32 +197,6 @@ class _WhatsAppViewState extends State<WhatsAppView> {
   );
 }
 
-/// A section with nothing in it: its heading and one quiet line.
-class _Empty extends StatelessWidget {
-  const _Empty({required this.title, required this.text});
-
-  final String title;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, 0),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.xs,
-      children: [
-        SectionHeader(title: title),
-        Text(
-          text,
-          style: AppText.bodyMedium.copyWith(
-            color: context.colors.textSecondary,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 class _ErrorRow extends StatelessWidget {
   const _ErrorRow({required this.error});
 
@@ -236,10 +206,7 @@ class _ErrorRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: Space.lg,
-        vertical: Space.md,
-      ),
+      padding: const EdgeInsets.symmetric(vertical: Space.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Space.xs,
@@ -254,7 +221,7 @@ class _ErrorRow extends StatelessWidget {
               ),
               Text(
                 ago(error.createdAt),
-                style: AppText.caption.copyWith(color: c.textTertiary),
+                style: context.meta.copyWith(color: c.textTertiary),
               ),
             ],
           ),

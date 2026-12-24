@@ -47,7 +47,7 @@ class _CalendarStepState extends ConsumerState<CalendarStep> with WidgetsBinding
     };
     return WizardScaffold(
       title: 'חיבור יומן גוגל',
-      subtitle: 'התורים יסונכרנו ליומן שלכם אוטומטית. אפשר לדלג ולחבר אחר כך.',
+      subtitle: context.explain('התורים יסונכרנו ליומן שלכם אוטומטית. אפשר לדלג ולחבר אחר כך.') ?? '',
       number: wizard.number,
       total: wizard.total,
       onBack: notifier.back,

@@ -78,8 +78,10 @@ class _DepositSheetState extends ConsumerState<DepositSheet> with DepositForm<De
           ),
           const SizedBox(height: Space.lg),
           amountField(money),
-          const SizedBox(height: Space.md),
-          Text(depositNote, style: AppText.caption.copyWith(color: c.textSecondary)),
+          if (context.explain(depositNote) case final note?) ...[
+            const SizedBox(height: Space.md),
+            Text(note, style: context.meta.copyWith(color: c.textSecondary)),
+          ],
           if (d.chatId != null) ...[
             const SizedBox(height: Space.lg),
             AppButton(
@@ -105,9 +107,10 @@ class InfoCardLines extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final flat = context.onPhone;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-      decoration: BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
+      padding: flat ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: Space.lg),
+      decoration: flat ? null : BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[

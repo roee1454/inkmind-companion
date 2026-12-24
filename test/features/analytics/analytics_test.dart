@@ -125,7 +125,6 @@ void main() {
       await pumpAnalytics(tester, repo());
       expect(find.text('אנליטיקה'), findsOneWidget);
       expect(find.text('פניות חדשות'), findsOneWidget);
-      expect(find.text('27 מהן קיבלו הצעת מחיר, ו-17 קבעו תור.'), findsOneWidget);
       expect(tester.widget<StepBars>(find.byType(StepBars)).steps, [
         ('פנו לסטודיו', 46),
         ('ביקשו לקבוע', 38),
@@ -201,8 +200,6 @@ void main() {
       addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
       await pumpAnalytics(tester, repo());
       await _tap(tester, button('קישורים למעקב'));
-      expect(find.text('לביו של האינסטגרם'), findsOneWidget);
-      expect(find.text('לפרופיל העסק בגוגל'), findsOneWidget);
       await tester.tap(button('העתקה').first);
       await tester.pump();
       expect(copied.single, startsWith('https://wa.me/972501234567?text='));

@@ -138,7 +138,7 @@ class _Empty extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Text(text, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary));
+  Widget build(BuildContext context) => Text(text, style: context.under.copyWith(color: context.colors.textSecondary));
 }
 
 class _Failed extends StatelessWidget {
@@ -292,7 +292,7 @@ class _PaymentsState extends State<_Payments> {
       style: AppText.labelMedium.copyWith(color: dead(p) ? c.textTertiary : c.textPrimary),
     );
     Widget date(CustomerPayment p) =>
-        Text(p.receivedAt == null ? '—' : dateText(p.receivedAt!), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary));
+        Text(p.receivedAt == null ? '—' : dateText(p.receivedAt!), maxLines: 1, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary));
     Widget project(CustomerPayment p) => AppLinkText(p.projectTitle, onTap: () => AppLinks.project(context, p.projectId));
     Widget status(CustomerPayment p) => StatusBadge(label: paymentStatusLabel(p.status), tone: paymentStatusTone(p.status), dot: false);
     // A sum that is longer than its column shrinks: half a sum of money is a wrong one.
@@ -357,7 +357,7 @@ class _Health extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(label, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+            Text(label, style: context.under.copyWith(color: c.textSecondary)),
             Text(v.isEmpty ? 'לא צוינו' : v, style: AppText.labelMedium.copyWith(color: v.isEmpty ? c.textTertiary : c.textPrimary)),
           ],
         ),
@@ -366,7 +366,7 @@ class _Health extends StatelessWidget {
 
     return RecordSection(
       title: title,
-      beside: p.healthDate == null ? null : Text(dateText(p.healthDate!), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+      beside: p.healthDate == null ? null : Text(dateText(p.healthDate!), maxLines: 1, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary)),
       atEnd: StatusBadge(label: state, tone: tone, dot: false),
       child: InfoCard(
         rows: [

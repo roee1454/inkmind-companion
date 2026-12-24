@@ -53,7 +53,10 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen> {
 
           final whole = _Setting(
             label: 'כל האפליקציה',
-            note: wholeLookText(look, byDevice: byDevice && chosen.calm == null),
+            // On a phone the examples show what each look does; only a choice the device made is said.
+            note: card || (byDevice && chosen.calm == null && look.whole == WholeLook.calm)
+                ? wholeLookText(look, byDevice: byDevice && chosen.calm == null)
+                : null,
             options: [for (final whole in WholeLook.values) whole.label],
             flex: _wholeFlex,
             selected: look.whole?.index ?? -1,
@@ -61,7 +64,6 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen> {
           );
           final navigation = _Choices(
             title: 'תפריט הניווט',
-            footer: card ? null : _apart,
             columns: (width) => width >= 480 ? 2 : 1,
             tiles: [
               for (final value in NavLook.values)
@@ -120,7 +122,6 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen> {
           final signIn = _Choices(
             title: 'מסכי כניסה',
             headed: !card,
-            footer: card ? null : signInFooter(look),
             columns: fourOrTwo,
             tiles: [
               for (final value in InkLook.values)
@@ -190,10 +191,6 @@ class _DisplayScreenState extends ConsumerState<DisplayScreen> {
               const SectionHeader(title: 'צבעים'),
               const SizedBox(height: Space.xs),
               const SettingsCard(child: _ThemeModeChoice()),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(Space.xs, Space.lg, Space.xs, 0),
-                child: Text(_saved, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary)),
-              ),
             ],
           );
         },
@@ -244,7 +241,7 @@ class _Views extends StatelessWidget {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
-      final text = Text(note, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary));
+      final text = Text(note, style: context.under.copyWith(color: context.colors.textSecondary));
       final views = Row(mainAxisSize: MainAxisSize.min, spacing: 10, children: buttons);
       return box.maxWidth < SettingsLine.narrow
           ? Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.md, children: [text, views])
@@ -291,7 +288,7 @@ class _Setting extends StatelessWidget {
         if (note != null)
           Semantics(
             liveRegion: true,
-            child: Text(note!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+            child: Text(note!, style: context.under.copyWith(color: c.textSecondary)),
           ),
       ],
     );
@@ -358,7 +355,7 @@ class _Choices extends StatelessWidget {
                       count: tiles.length,
                       builder: (i, width) => AppExampleTile(
                         title: tiles[i].words.$1,
-                        note: tiles[i].words.$2,
+                        note: context.explain(tiles[i].words.$2) ?? '',
                         example: tiles[i].example(width),
                         selected: tiles[i].selected,
                         onTap: () => choose(tiles[i]),
@@ -371,7 +368,7 @@ class _Choices extends StatelessWidget {
                           final beside = card && box.maxWidth >= 600;
                           return AppExampleTile.toggle(
                             title: last.words.$1,
-                            note: last.words.$2,
+                            note: context.explain(last.words.$2) ?? '',
                             example: last.example(beside ? AppExampleTile.besideWidth : box.maxWidth),
                             beside: beside,
                             value: last.selected,
@@ -385,10 +382,10 @@ class _Choices extends StatelessWidget {
               },
             ),
           ),
-          if (footer != null)
+          if (context.explain(footer) case final footer?)
             Padding(
               padding: card ? const EdgeInsets.only(top: Space.lg) : const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.xs, 0),
-              child: Text(footer!, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary)),
+              child: Text(footer, style: context.under.copyWith(color: context.colors.textSecondary)),
             ),
         ],
       ),

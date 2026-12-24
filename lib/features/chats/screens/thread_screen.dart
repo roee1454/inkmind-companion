@@ -91,7 +91,20 @@ class ThreadScreen extends ConsumerWidget {
               loading: () => switch (context.onDesk) {
                 true when async.hasError || listFailed => failed,
                 true => ThreadDeskSkeleton(chatId: chatId),
-                _ => const Center(child: AppSpinner()),
+                // The way back is there from the start.
+                _ => Column(
+                  children: [
+                    if (!embedded)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 10),
+                          child: AppBackButton(onPressed: () => goBack(context, fallback: Paths.chats)),
+                        ),
+                      ),
+                    const Expanded(child: HeaderShadow(child: Center(child: AppSpinner()))),
+                  ],
+                ),
               },
               error: (_, _) => failed,
               data: (s) => _Body(chatId: chatId, state: s, embedded: embedded),
@@ -205,23 +218,32 @@ class _Body extends ConsumerWidget {
           onMore: () =>
               showThreadOverflow(context, ref, thread: state),
         ),
-        if (view.banner != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
-            child: AppBanner(message: view.banner!, tone: view.bannerTone),
+        Expanded(
+          child: HeaderShadow(
+            child: Column(
+              children: [
+                if (view.banner != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+                    child: AppBanner(message: view.banner!, tone: view.bannerTone),
+                  ),
+                // Before the first line is read: who is writing.
+                BlacklistNotice(
+                  customerId: state.chat.customerId,
+                  customerName: state.chat.customerName,
+                  flagged: state.chat.customerBlacklisted,
+                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+                ),
+                Expanded(child: messages),
+              ],
+            ),
           ),
-        // Before the first line is read: who is writing.
-        BlacklistNotice(
-          customerId: state.chat.customerId,
-          customerName: state.chat.customerName,
-          flagged: state.chat.customerBlacklisted,
-          padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
         ),
-        Expanded(child: messages),
         ParkedQuestionsBar(conversationId: chatId, onSent: t.received),
         ThreadBotCards(conversationId: chatId, customerId: state.chat.customerId),
         if (draft != null) _draft(context, draft),
-        if (view.panel != null)
+        // On a phone the header says until when the bot is paused, and the line over the field gives the way back to it.
+        if (view.panel != null && !(context.onPhone && state.chat.control == ChatControl.paused && view.footer == ThreadFooter.composer))
           ActionPanel(
             panel: view.panel!,
             danger: state.chat.needsStaff || state.problems.whatsappDown,

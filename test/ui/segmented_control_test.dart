@@ -31,7 +31,7 @@ void main() {
 
   /// Where the marker is, from the start of the control (the right in Hebrew), and how wide.
   ({int start, int width}) marker(WidgetTester tester) {
-    final box = tester.getRect(find.byWidgetPredicate((w) => w is DecoratedBox && w.child == null && (w.decoration as BoxDecoration).color == AppColors.light.bgSurface));
+    final box = tester.getRect(find.byWidgetPredicate((w) => w is DecoratedBox && w.child == null && (w.decoration as BoxDecoration).color == AppColors.light.actionPrimary));
     return (start: (tester.getRect(find.byType(AppSegmentedControl)).right - box.right).round(), width: box.width.round());
   }
 
@@ -41,11 +41,11 @@ void main() {
 
   testWidgets('the marker is as wide as the option it is on', (tester) async {
     final chosen = await pump(tester, flex: const [2, 1, 1]);
-    expect(marker(tester), (start: 4, width: 150));
+    expect(marker(tester), (start: 5, width: 149));
     await tester.tap(find.text('ג'));
     await tester.pumpAndSettle();
     expect(chosen.value, 2);
-    expect(marker(tester), (start: 229, width: 75));
+    expect(marker(tester), (start: 228, width: 75));
   });
 
   testWidgets('a tap chooses the option under the finger, right up to its edge', (tester) async {
@@ -64,7 +64,7 @@ void main() {
     await tester.tap(find.text('ב'));
     await tester.pumpAndSettle();
     expect((chosen.value, shown(tester)), (1, 1.0));
-    expect(marker(tester), (start: 104, width: 100));
+    expect(marker(tester), (start: 104, width: 99));
     chosen.value = -1;
     await tester.pumpAndSettle();
     expect(shown(tester), 0);

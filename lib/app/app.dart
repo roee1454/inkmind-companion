@@ -44,11 +44,14 @@ class InkmindApp extends ConsumerWidget {
         builder: (context, child) => ValueListenableBuilder<DisplayLook>(
           valueListenable: ref.watch(displayLookProvider),
           builder: (context, look, app) => DisplayScope(look: look, child: app!),
-          child: OpeningAnimation(
-            child: LaunchLoader(
-              child: SignInPour(
-                child: PushBridge(
-                  child: DesktopFrame(child: child ?? const SizedBox.shrink()),
+          child: Theme(
+            data: AppMotion.isWide(context) ? Theme.of(context) : AppTheme.phone(Theme.of(context).brightness),
+            child: OpeningAnimation(
+              child: LaunchLoader(
+                child: SignInPour(
+                  child: PushBridge(
+                    child: DesktopFrame(child: child ?? const SizedBox.shrink()),
+                  ),
                 ),
               ),
             ),

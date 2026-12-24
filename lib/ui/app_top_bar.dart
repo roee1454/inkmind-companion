@@ -6,6 +6,7 @@ import 'app_button.dart' show AppBackButton, AppIconButton;
 import 'app_desk.dart';
 import 'app_icons.dart';
 import 'app_menu.dart';
+import 'app_phone.dart';
 import 'app_segmented_control.dart';
 import 'app_tabs.dart' show AppTabData, TabToneDot;
 import 'app_text_field.dart' show AppSearchField;
@@ -203,7 +204,7 @@ class _AppTopBarState extends State<AppTopBar> {
         if (showTabs && !ink) AppFilterTabs(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged),
         if (showTabs && ink)
           Padding(
-            padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.sm),
+            padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md),
             child: AppFilterTabs(tabs: widget.tabs, index: widget.index, onChanged: widget.onChanged),
           ),
         ?widget.below,
@@ -353,8 +354,6 @@ class _TabCapsule extends StatelessWidget {
         color: desk ? c.bgSubtle : c.bgSurface,
         borderRadius: Radii.circular(height / 2),
         border: desk ? null : Border.all(color: c.borderDefault),
-        // Kept short: the page under the bar is painted after it, and would cut a longer shadow.
-        boxShadow: desk ? null : const [BoxShadow(color: Color(0x140A1F4D), offset: Offset(0, 2), blurRadius: 8)],
       ),
       child: ScrubbableNavWrapper(
         itemCount: tabs.length,
@@ -448,7 +447,7 @@ class _Tab extends StatelessWidget {
                 style: AppText.labelMedium.copyWith(color: color),
               ),
             ),
-            if (data.count != null) ...[const SizedBox(width: 4), CountBadge(data.count!)],
+            if (data.count != null && !(context.onPhone && data.count == 0)) ...[const SizedBox(width: 4), CountBadge(data.count!)],
             if (data.tone != null) ...[const SizedBox(width: 6), TabToneDot(data.tone!)],
           ],
         ),
@@ -488,7 +487,9 @@ class UnderTopBar extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => ArrivingPart(
-    child: MediaQuery.removePadding(context: context, removeTop: true, child: child),
+  Widget build(BuildContext context) => HeaderShadow(
+    child: ArrivingPart(
+      child: MediaQuery.removePadding(context: context, removeTop: true, child: child),
+    ),
   );
 }

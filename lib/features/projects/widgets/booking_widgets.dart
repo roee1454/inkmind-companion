@@ -11,28 +11,22 @@ import '../../calendar/modals/calendar_sheets.dart'
 import '../logic/booking_logic.dart';
 import '../state/booking_state.dart';
 
-/// "What to do next" at the top of a project that has nothing planned: accent for the first session, amber when a
-/// project in progress has gone quiet. Tapping it opens the booking sheet.
+/// "What to do next" at the top of a project in progress that has gone quiet: it waits on a session nobody booked.
+/// Tapping it opens the booking sheet.
 class NextStepCard extends StatelessWidget {
   const NextStepCard({
     super.key,
     required this.title,
     required this.description,
-    this.warning = false,
     this.onTap,
   });
   final String title;
   final String description;
-
-  /// The amber variant: the project is waiting on a session nobody booked.
-  final bool warning;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final bg = warning ? c.bgWarningSubtle : c.bgAccentSubtle;
-    final tone = warning ? c.textWarning : c.textLink;
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.lg,
@@ -40,17 +34,14 @@ class NextStepCard extends StatelessWidget {
       builder: (_, pressed) => Container(
         padding: const EdgeInsets.all(Space.lg),
         decoration: BoxDecoration(
-          color: bg,
+          color: c.bgWarningSubtle,
           borderRadius: Radii.circular(Radii.lg),
-          border: Border.all(
-            color: warning ? c.textWarning : c.borderFocus,
-            width: Strokes.thin,
-          ),
+          border: Border.all(color: c.textWarning, width: Strokes.thin),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AppGlyphIcon(warning ? AppIcons.clock : AppIcons.sparkle, color: tone),
+            AppGlyphIcon(AppIcons.clock, color: c.textWarning),
             const SizedBox(width: Space.md),
             Expanded(
               child: Column(
@@ -63,12 +54,12 @@ class NextStepCard extends StatelessWidget {
                   const SizedBox(height: Space.xs),
                   Text(
                     description,
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                    style: context.under.copyWith(color: c.textSecondary),
                   ),
                 ],
               ),
             ),
-            if (onTap != null) AppGlyphIcon(AppIcons.forward, color: tone),
+            if (onTap != null) AppGlyphIcon(AppIcons.forward, color: c.textWarning),
           ],
         ),
       ),
@@ -199,7 +190,7 @@ class _ChooserState extends ConsumerState<SessionSlotChooser> {
         if (s.isEmpty)
           Text(
             'לא נמצאו מועדים פנויים בתקופה הקרובה. אפשר לבחור מועד אחר.',
-            style: AppText.bodySmall.copyWith(color: c.textSecondary),
+            style: context.under.copyWith(color: c.textSecondary),
           )
         else
           for (var i = 0; i < s.length; i++) ...[
@@ -267,7 +258,7 @@ class _ChooserState extends ConsumerState<SessionSlotChooser> {
                 _b.copied
                     ? 'משך: ${duration(_b.minutes)}, כמו הסשן הקודם'
                     : 'משך: ${duration(_b.minutes)}',
-                style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                style: context.under.copyWith(color: c.textSecondary),
               ),
             ),
           ],
@@ -349,7 +340,7 @@ class SlotRadioRow extends StatelessWidget {
                   ),
                   Text(
                     length,
-                    style: AppText.caption.copyWith(color: c.textSecondary),
+                    style: context.meta.copyWith(color: c.textSecondary),
                   ),
                 ],
               ),

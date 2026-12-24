@@ -218,7 +218,7 @@ class _PaletteState extends ConsumerState<_Palette> {
                                 dense: true,
                                 showDivider: false,
                                 leading: AppGlyphIcon(r.icon, size: 20, color: c.textBrand),
-                                trailing: Text(r.kind, style: AppText.caption.copyWith(color: c.textTertiary)),
+                                trailing: Text(r.kind, style: context.meta.copyWith(color: c.textTertiary)),
                                 onTap: () => _open(r),
                               );
                             },
@@ -227,7 +227,7 @@ class _PaletteState extends ConsumerState<_Palette> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: DeskSizes.edge, vertical: 10),
                     color: c.bgCanvas,
-                    child: Text('↑ ↓ לבחירה · Enter לפתיחה · Esc לסגירה', style: AppText.caption.copyWith(color: c.textTertiary)),
+                    child: Text('↑ ↓ לבחירה · Enter לפתיחה · Esc לסגירה', style: context.meta.copyWith(color: c.textTertiary)),
                   ),
                 ],
               ),

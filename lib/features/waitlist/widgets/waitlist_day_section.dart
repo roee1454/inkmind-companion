@@ -54,7 +54,7 @@ class WaitlistDaySection extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: Text(waitlistDayTitle(group.day, now), maxLines: 1, style: AppText.labelMedium.copyWith(color: c.textSecondary)),
+          child: Text(waitlistDayTitle(group.day, now), maxLines: 1, style: context.onPhone ? AppText.titleSmall.copyWith(color: c.textBrand) : AppText.labelMedium.copyWith(color: c.textSecondary)),
         ),
         // How long the line is, where there is a line.
         if (inLine > 1) Text('$inLine', style: AppText.labelMedium.copyWith(color: c.textTertiary)),
@@ -89,13 +89,13 @@ class WaitlistDaySection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(Space.xs, Space.md, Space.xs, Space.sm),
-          child: SizedBox(height: 20, child: _heading(context)),
+          padding: const EdgeInsets.only(top: Space.lg, bottom: Space.xs),
+          child: SizedBox(height: 28, child: _heading(context)),
         ),
         Container(
           decoration: settingsPanel(context),
           clipBehavior: Clip.antiAlias,
-          child: Column(
+          child: FlushRows(child: Column(
             children: [
               for (final (i, e) in entries.indexed)
                 AppListRow(
@@ -109,7 +109,7 @@ class WaitlistDaySection extends StatelessWidget {
                   onTap: () => onOpen(e),
                 ),
             ],
-          ),
+          )),
         ),
       ],
     );

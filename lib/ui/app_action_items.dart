@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_avatar.dart';
 import 'app_button.dart';
 import 'app_desk.dart';
@@ -174,9 +175,11 @@ class ActionListRow extends StatelessWidget {
                       if (meta != null) Text(meta!, style: AppText.caption.copyWith(color: metaWarning ? c.textWarning : c.textTertiary)),
                     ],
                   ),
-                  Text(label, style: AppText.labelMedium.copyWith(color: tone)),
+                  // On a phone one line under the name: the facts when there are any (the mark on the avatar and the
+                  // button say what kind of thing it is), and otherwise what is asked.
+                  if (!context.onPhone || (detail ?? '').isEmpty) Text(label, style: AppText.labelMedium.copyWith(color: tone)),
                   if ((detail ?? '').isNotEmpty)
-                    Text(detail!, style: AppText.bodySmall.copyWith(color: c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(detail!, style: context.under.copyWith(color: c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
                   if (actions.isNotEmpty) ...[
                     const SizedBox(height: Space.sm),
                     Wrap(spacing: Space.sm, runSpacing: Space.sm, children: actions),
@@ -229,7 +232,7 @@ class AttentionStrip extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: AppText.labelLarge.copyWith(color: c.textOnPrimary)),
-                  if (subtitle != null) Text(subtitle!, style: AppText.bodySmall.copyWith(color: c.textOnPrimary.withValues(alpha: 0.75))),
+                  if (context.explain(subtitle) case final text?) Text(text, style: AppText.bodySmall.copyWith(color: c.textOnPrimary.withValues(alpha: 0.75))),
                 ],
               ),
             ),
@@ -270,7 +273,7 @@ class AttentionStrip extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                    if (subtitle != null) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                    if (subtitle != null) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.under.copyWith(color: c.textSecondary)),
                   ],
                 ),
               ),
@@ -317,11 +320,7 @@ class PendingActionBar extends StatelessWidget {
       semanticLabel: '$title. פתיחת הפרטים',
       builder: (_, pressed) => Container(
         padding: const EdgeInsetsDirectional.fromSTEB(Space.sm, Space.sm, Space.xs, Space.sm),
-        decoration: BoxDecoration(
-          color: pressed ? c.bgSubtle : c.bgSurface,
-          borderRadius: Radii.circular(Radii.md),
-          border: Border.all(color: c.borderDefault),
-        ),
+        decoration: cardFrame(context, pressed: pressed, radius: Radii.md),
         child: Row(
           spacing: Space.sm,
           children: [
@@ -332,7 +331,7 @@ class PendingActionBar extends StatelessWidget {
                 children: [
                   Text(title, style: AppText.labelMedium.copyWith(color: c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
                   if ((subtitle ?? '').isNotEmpty)
-                    Text(subtitle!, style: AppText.caption.copyWith(color: c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text(subtitle!, style: context.meta.copyWith(color: c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
                 ],
               ),
             ),

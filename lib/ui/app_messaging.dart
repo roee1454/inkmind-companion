@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_bubble.dart';
 import 'app_button.dart';
 import 'app_desk.dart';
@@ -119,7 +120,7 @@ class MessageNote extends StatelessWidget {
             children: [
               AppGlyphIcon(icon, size: 14, color: c.textTertiary),
               Flexible(
-                child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary)),
+                child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textSecondary)),
               ),
             ],
           ),
@@ -157,9 +158,9 @@ class QuotedText extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.xs,
           children: [
-            if (label != null) Text(label!, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+            if (label != null) Text(label!, style: context.under.copyWith(color: c.textSecondary)),
             Text(text, textDirection: wordsDirection(text), style: (strong ? AppText.labelLarge.copyWith(height: 1.5) : AppText.bodyMedium).copyWith(color: c.textPrimary)),
-            if ((meta ?? '').isNotEmpty) Text(meta!, style: AppText.caption.copyWith(color: c.textSecondary)),
+            if ((meta ?? '').isNotEmpty) Text(meta!, style: context.meta.copyWith(color: c.textSecondary)),
           ],
         ),
       );
@@ -179,7 +180,7 @@ class QuotedText extends StatelessWidget {
           ),
           child: Text(text, style: AppText.bodyMedium.copyWith(color: c.textPrimary)),
         ),
-        if ((meta ?? '').isNotEmpty) Text(meta!, style: AppText.caption.copyWith(color: c.textTertiary)),
+        if ((meta ?? '').isNotEmpty) Text(meta!, style: context.meta.copyWith(color: c.textTertiary)),
       ],
     );
   }
@@ -243,7 +244,7 @@ class _TypingIndicatorState extends State<TypingIndicator> with SingleTickerProv
             mainAxisSize: MainAxisSize.min,
             spacing: Space.sm,
             children: [
-              if (studio) Text('הבוט מקליד…', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+              if (studio) Text('הבוט מקליד…', style: context.under.copyWith(color: c.textSecondary)),
               dots,
             ],
           ),
@@ -264,7 +265,7 @@ class _TypingIndicatorState extends State<TypingIndicator> with SingleTickerProv
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (studio) ...[
-              Text('הבוט מקליד…', style: AppText.caption.copyWith(color: c.textSecondary)),
+              Text('הבוט מקליד…', style: context.meta.copyWith(color: c.textSecondary)),
               const SizedBox(height: 2),
             ],
             dots,
@@ -287,14 +288,14 @@ class DaySeparator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    if (context.onDesk) return Center(child: Text(label, style: AppText.caption.copyWith(color: c.textSecondary)));
+    if (context.onDesk || context.onPhone) return Center(child: Text(label, style: context.meta.copyWith(color: c.textSecondary)));
     return Center(
       child: Container(
         height: 24,
         padding: const EdgeInsets.symmetric(horizontal: Space.md),
         alignment: Alignment.center,
         decoration: BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.full)),
-        child: Text(label, style: AppText.caption.copyWith(color: c.textSecondary)),
+        child: Text(label, style: context.meta.copyWith(color: c.textSecondary)),
       ),
     );
   }
@@ -524,6 +525,19 @@ class TakeoverBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     if (onReturnToBot != null) {
+      // On a phone the header says already who answers; this is only the way back.
+      if (context.onPhone) {
+        return Container(
+          padding: const EdgeInsetsDirectional.only(start: Space.lg, end: Space.sm),
+          decoration: BoxDecoration(color: c.bgSurface, border: Border(top: BorderSide(color: c.borderDefault))),
+          child: Row(
+            children: [
+              Expanded(child: Text('הבוט מושהה', style: AppText.labelLarge.copyWith(color: c.textSecondary))),
+              AppButton(label: 'החזרה לבוט', onPressed: onReturnToBot, style: AppButtonStyle.tertiary, size: AppButtonSize.small),
+            ],
+          ),
+        );
+      }
       return Container(
         color: c.bgWarningSubtle,
         padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.sm),
@@ -561,26 +575,27 @@ class TakeoverBar extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: Space.md,
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-                    child: AppGlyphIcon(AppIcons.bot, color: c.textBrand),
-                  ),
-                  const SizedBox(width: Space.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('הבוט מנהל את השיחה', style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
-                        Text('אפשר להשתלט בכל רגע', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-                      ],
+              if (!context.onPhone)
+                Row(
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
+                      child: AppGlyphIcon(AppIcons.bot, color: c.textBrand),
                     ),
-                  ),
-                ],
-              ),
+                    const SizedBox(width: Space.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('הבוט מנהל את השיחה', style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
+                          Text('אפשר להשתלט בכל רגע', style: context.under.copyWith(color: c.textSecondary)),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               AppButton(label: 'קחו את השיחה', onPressed: onTakeover, expand: true),
             ],
           ),

@@ -7,6 +7,7 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/settings_models.dart';
 import '../logic/closures_logic.dart';
+import '../../team/logic/team_format.dart' show dayName;
 import '../logic/settings_format.dart';
 import '../sheets/closure_sheets.dart';
 import '../state/settings_state.dart';
@@ -115,9 +116,7 @@ class ClosuresList extends StatelessWidget {
               AppEmptyState(
                 icon: AppIcons.closures,
                 title: 'לא הוגדרו ימי סגירה',
-                description: canEdit
-                    ? 'הוסיפו חגים וימים שהסטודיו סגור, כדי שלא ייקבעו בהם תורים.'
-                    : 'כשהבעלים או המנהלים יוסיפו ימי סגירה, הם יופיעו כאן.',
+                description: '',
                 actionLabel: canEdit ? 'הוספת יום סגירה' : null,
                 onAction: onAdd,
               ),
@@ -235,6 +234,34 @@ class _Heading extends StatelessWidget {
   );
 }
 
+/// "יום חמישי", with the year when it is not this one. The day and the month stand beside it ([_DateMark]).
+String _dayAndYear(DateTime d) => d.year == DateTime.now().year ? dayName(d.weekday % 7) : '${dayName(d.weekday % 7)}, ${d.year}';
+
+/// The date at the start of a phone's row: the day over its month, so the list reads by date.
+class _DateMark extends StatelessWidget {
+  const _DateMark(this.day);
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return SizedBox(
+      width: 52,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('${day.day}', style: AppText.titleMedium.copyWith(color: c.textBrand, height: 1.1)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(dayMonth(day).split(' ב').last, maxLines: 1, style: context.meta.copyWith(color: c.textSecondary)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// One closed day: what it is for, when it falls and whether it repeats or came from the holiday list.
 class ClosureRow extends StatelessWidget {
   const ClosureRow({
@@ -259,17 +286,10 @@ class ClosureRow extends StatelessWidget {
     return AppListRow(
       title: reason.isEmpty ? 'סגור' : reason,
       // What kind of closure it is goes in words under the name, once, instead of a pill on every row.
-      subtitle: closure.isRecurring
-          ? '${closureDateLabel(next)} · חוזר מדי שנה'
-          : closureDateLabel(next),
+      subtitle: [_dayAndYear(next), if (closure.isRecurring) 'כל שנה'].join(' · '),
       showDivider: showDivider,
       onTap: onTap,
-      leading: Container(
-        width: Sizes.controlSm,
-        height: Sizes.controlSm,
-        decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-        child: AppGlyphIcon(AppIcons.closures, size: 20, color: c.iconSecondary),
-      ),
+      leading: _DateMark(next),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -299,16 +319,10 @@ class HolidayClosureRow extends StatelessWidget {
     final c = context.colors;
     return AppListRow(
       title: holiday.name,
-      subtitle:
-          '${closureDateLabel(holiday.next)}${holiday.days > 1 ? ' · ${holiday.days} ימים' : ''}',
+      subtitle: '${_dayAndYear(holiday.next)}${holiday.days > 1 ? ' · ${holiday.days} ימים' : ''}',
       showDivider: showDivider,
       onTap: onTap,
-      leading: Container(
-        width: Sizes.controlSm,
-        height: Sizes.controlSm,
-        decoration: BoxDecoration(color: c.bgSubtle, shape: BoxShape.circle),
-        child: AppGlyphIcon(AppIcons.closures, size: 20, color: c.iconSecondary),
-      ),
+      leading: _DateMark(holiday.next),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [

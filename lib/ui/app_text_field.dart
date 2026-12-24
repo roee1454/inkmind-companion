@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_desk.dart';
+import 'app_phone.dart';
 import 'app_field.dart';
 import 'app_icons.dart';
 import 'motion/ink_squiggle.dart';
@@ -279,7 +280,7 @@ class _AppTextAreaState extends State<AppTextArea> with _FocusTracking {
             '${_controller.text.length}/${widget.maxLength}',
             style: _controller.text.length > widget.maxLength
                 ? AppText.caption.copyWith(color: c.textDanger, fontWeight: FontWeight.w700)
-                : AppText.caption.copyWith(color: c.textTertiary),
+                : context.meta.copyWith(color: c.textTertiary),
           ),
         ],
       ),
@@ -364,7 +365,7 @@ class _AppSearchFieldState extends State<AppSearchField> with _FocusTracking {
       enabled: widget.enabled,
       focused: focused,
       radius: Radii.full,
-      fill: focused ? c.bgSurface : context.onDesk ? (context.onCard ? c.bgCanvas : c.bgSurface) : c.bgSubtle,
+      fill: focused ? c.bgSurface : context.onDesk ? (context.onCard ? c.bgCanvas : c.bgSurface) : context.onPhone ? c.bgSurface : c.bgSubtle,
       child: field,
     );
   }

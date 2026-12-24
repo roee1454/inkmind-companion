@@ -7,6 +7,7 @@ import 'package:companion/core/auth/passkeys/passkey_platform.dart';
 import 'package:companion/features/settings/screens/permissions_screen.dart';
 import 'package:companion/features/settings/widgets/biometric_permission_card.dart'
     show biometricName;
+import 'package:companion/features/settings/widgets/permission_row.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:flutter/widgets.dart' show Scrollable;
 import 'package:flutter_test/flutter_test.dart';
@@ -17,9 +18,9 @@ import '../../support/passkey_fakes.dart';
 import '../notifications/notification_permission_fake.dart';
 import 'settings_support.dart';
 
-const subtitle = 'התראות, מיקרופון ואימות ביומטרי במכשיר הזה';
+const title = 'הרשאות';
 Finder row() =>
-    find.ancestor(of: find.text(subtitle), matching: find.byType(AppListRow));
+    find.ancestor(of: find.text(title), matching: find.byType(AppListRow));
 
 Future<FakePermission> open(
   WidgetTester tester,
@@ -51,7 +52,7 @@ void main() {
         notifications: permission,
       );
       await tester.scrollUntilVisible(
-        find.text(subtitle),
+        find.text(title),
         300,
         scrollable: find
             .descendant(
@@ -110,7 +111,7 @@ void main() {
     'an iPhone outside the home screen is told to install the app first',
     (tester) async {
       await open(tester, NotificationPermission.installFirst);
-      expect(find.textContaining('קודם להתקין את האפליקציה'), findsOneWidget);
+      expect(find.textContaining('הוספה למסך הבית'), findsOneWidget);
       expect(find.widgetWithText(AppButton, 'הפעלת התראות'), findsNothing);
     },
   );
@@ -119,7 +120,7 @@ void main() {
     tester,
   ) async {
     await open(tester, NotificationPermission.unsupported);
-    expect(find.textContaining('לא מאפשרים להציג התראות'), findsOneWidget);
+    expect(find.descendant(of: find.widgetWithText(PermissionRow, 'התראות'), matching: find.text('לא נתמך')), findsOneWidget);
   });
 
   group('microphone', () {

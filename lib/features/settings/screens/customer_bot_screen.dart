@@ -38,13 +38,11 @@ class CustomerBotScreen extends ConsumerWidget {
             if (!canEdit) const Padding(padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0), child: ReadOnlyNotice()),
             SettingsGroup(
               title: 'רמת הבוט',
-              footer: 'אפשר לשנות רמה לשיחה אחת מתוך השיחה.',
               children: [
                 _LevelPanel(level: bot.level, now: botNow(bot, DateTime.now()), canEdit: canEdit),
                 SettingsNavRow(
                   icon: AppIcons.clock,
                   title: 'שעות פעילות',
-                  subtitle: hoursSummary(bot.scheduleMode, bot.activeHours),
                   status: upcoming == null || upcoming == 0
                       ? null
                       : SettingsStateText(_closures(upcoming)),
@@ -54,18 +52,15 @@ class CustomerBotScreen extends ConsumerWidget {
             ),
             SettingsGroup(
               title: 'מה הבוט יודע',
-              footer: 'את המידע הבוט מנסח במילים שלו. תשובה לשאלה נפוצה נשלחת בדיוק כמו שנכתבה.',
               children: [
                 SettingsNavRow(
                   icon: AppIcons.fileText,
                   title: 'מידע על הסטודיו',
-                  subtitle: botContextSummary(bot.studioContext),
                   onTap: () => context.push(SettingsPaths.botContext),
                 ),
                 SettingsNavRow(
                   icon: AppIcons.helpCircle,
                   title: 'שאלות נפוצות',
-                  subtitle: 'תשובות קבועות',
                   status: data.faq == null ? null : SettingsStateText(faqCount(data.faq!.length)),
                   onTap: () => context.push(SettingsPaths.botFaq),
                 ),
@@ -73,13 +68,11 @@ class CustomerBotScreen extends ConsumerWidget {
             ),
             SettingsGroup(
               title: 'הדרך של לקוח',
-              footer: 'כל שלב פותח את ההגדרות וההודעות שלו, לפי הסדר שהלקוח פוגש אותן.',
               children: [
                 for (final step in BotStep.values)
                   SettingsNavRow(
                     icon: step.icon,
                     title: '${step.number}. ${step.title}',
-                    subtitle: _summary(step, data),
                     status: _stepBadge(step, data),
                     onTap: () => context.push(SettingsPaths.botStep(step.number)),
                   ),
@@ -91,15 +84,11 @@ class CustomerBotScreen extends ConsumerWidget {
                 SettingsNavRow(
                   icon: AppIcons.bell,
                   title: 'תזכורות לצוות',
-                  subtitle:
-                      'שיחה בלי תשובה ${botHours(bot.staffIdleReminderHours)} · תשלום ${botHours(bot.proofReviewReminderHours)}'
-                      '${bot.parkUnknownQuestions ? ' · שאלה ${botHours(bot.parkedQuestionReminderHours)}' : ''}',
                   onTap: () => context.push(SettingsPaths.botStaff),
                 ),
                 SettingsNavRow(
                   icon: AppIcons.fileText,
                   title: 'כל ההודעות והתבניות',
-                  subtitle: '${BotTextKey.values.length} קבועות · ${data.catalog?.length ?? '…'} תבניות',
                   status: pending == null || pending == 0
                       ? null
                       : StatusBadge(label: _pendingLabel(pending), tone: StatusTone.warning, dot: false),
@@ -212,7 +201,7 @@ class _DeskHubState extends ConsumerState<_DeskHub> with BotLineSaves {
         else
           Text(botLevelLabel(level), style: AppText.labelLarge.copyWith(color: c.textPrimary)),
         const SizedBox(height: Space.sm),
-        Text('${botLevelDescription(level)}\nאפשר לשנות רמה לשיחה אחת מתוך השיחה.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+        Text('${botLevelDescription(level)}\nאפשר לשנות רמה לשיחה אחת מתוך השיחה.', style: context.under.copyWith(color: c.textSecondary)),
       ],
     );
   }
@@ -353,7 +342,7 @@ class _LevelPanel extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.all(Space.lg),
+      padding: EdgeInsets.symmetric(horizontal: context.groupInset, vertical: Space.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: Space.md,
@@ -373,7 +362,7 @@ class _LevelPanel extends ConsumerWidget {
               );
             },
           ),
-          Text(botLevelDescription(level), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+          Text(botLevelShort(level), style: context.under.copyWith(color: c.textSecondary)),
         ],
       ),
     );

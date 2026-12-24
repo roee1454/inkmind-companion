@@ -191,7 +191,7 @@ class SettingsLineValue extends StatelessWidget {
       text,
       textDirection: ltr ? TextDirection.ltr : null,
       textAlign: ltr ? TextAlign.left : TextAlign.end,
-      style: strong ? AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375) : AppText.bodySmall.copyWith(color: c.textSecondary),
+      style: strong ? AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375) : context.under.copyWith(color: c.textSecondary),
     );
   }
 }

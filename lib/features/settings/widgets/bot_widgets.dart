@@ -163,18 +163,16 @@ class BotValueRow extends StatelessWidget {
   }
 }
 
-/// A switch with its name and what it does, as a row of a group.
+/// A switch with its name, as a row of a group on a phone.
 class BotSwitchRow extends StatelessWidget {
   const BotSwitchRow({
     super.key,
     required this.title,
-    required this.description,
     required this.value,
     required this.onChanged,
   });
 
   final String title;
-  final String description;
   final bool value;
   final ValueChanged<bool>? onChanged;
 
@@ -182,17 +180,11 @@ class BotSwitchRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
+      padding: EdgeInsets.symmetric(horizontal: context.groupInset, vertical: Space.md),
       child: Row(
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-                Text(description, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-              ],
-            ),
+            child: Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
           ),
           const SizedBox(width: Space.md),
           AppSwitch(value: value, semanticLabel: title, onChanged: onChanged),
@@ -211,44 +203,18 @@ class BotStepHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.md),
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        border: Border(bottom: BorderSide(color: c.borderDefault)),
-      ),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: Space.sm,
         children: [
-          Row(
-            children: [
-              Text(
-                'שלב ${step.number} מתוך ${BotStep.values.length}',
-                style: AppText.caption.copyWith(color: c.textSecondary),
-              ),
-              const Spacer(),
-              Text('הדרך של לקוח', style: AppText.caption.copyWith(color: c.textSecondary)),
-            ],
-          ),
+          Text('שלב ${step.number} מתוך ${BotStep.values.length}', style: context.meta.copyWith(color: c.textSecondary)),
           AppStepper(steps: BotStep.values.length, current: step.number),
         ],
       ),
     );
   }
-}
-
-/// A line of small print under a page's header.
-class BotIntro extends StatelessWidget {
-  const BotIntro(this.text, {super.key});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 0),
-    child: Text(text, style: AppText.bodySmall.copyWith(color: context.colors.textSecondary)),
-  );
 }
 
 /// The state of a template on its row: where the studio's own wording stands when it has one, otherwise whether the

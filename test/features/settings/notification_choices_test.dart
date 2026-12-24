@@ -71,14 +71,12 @@ void main() {
     await open(tester, role: StaffRole.staff);
     expect(find.text('ניהול התראות'), findsOneWidget);
     expect(find.text('לקבל התראות'), findsOneWidget);
-    expect(find.text('בכל המכשירים שלי'), findsOneWidget);
     expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).value, isTrue);
     for (final title in [mineTitle, systemTitle, everythingTitle]) {
       expect(find.text(title), findsOneWidget);
     }
     expect(chosen(tester, everythingTitle), isTrue);
     expect(chosen(tester, mineTitle), isFalse);
-    expect(find.text('לקוחות שיש להם תור, בקשה או פרויקט אצלי.'), findsOneWidget);
     expect(find.text('מה מגיע לצוות'), findsNothing);
     expect(find.text('מיכל לוי'), findsNothing);
   });
@@ -91,14 +89,13 @@ void main() {
     expect(chosen(tester, everythingTitle), isFalse);
   });
 
-  testWidgets('the switch turns notifications off for every device and says so', (tester) async {
+  testWidgets('the switch turns notifications off for every device', (tester) async {
     final team = await open(tester, role: StaffRole.staff);
     await tapAndSettle(tester, find.byType(AppSwitch));
     expect(team.calls.where((c) => c.startsWith('update')), [
       'update s1 name=null phone=null portfolio=null role=null active=null notifications=false',
     ]);
     expect(tester.widget<AppSwitch>(find.byType(AppSwitch)).value, isFalse);
-    expect(find.text('כבוי. שום דבר לא קופץ, באף מכשיר.'), findsOneWidget);
     // The level stays in reach: it still decides what the notifications screen lists.
     expect(chosen(tester, everythingTitle), isTrue);
 
@@ -122,11 +119,6 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  testWidgets('an owner is told that matters nobody is on reach them too', (tester) async {
-    await open(tester);
-    expect(find.text('לקוחות שיש להם תור, בקשה או פרויקט אצלי, וגם פניות שעוד לא שויכו למקעקע.'), findsOneWidget);
-  });
-
   testWidgets('an owner sees what each active member gets', (tester) async {
     await open(tester);
     await tester.ensureVisible(find.text('מה מגיע לצוות'));
@@ -135,7 +127,6 @@ void main() {
     expect(find.text('יובל אברהם'), findsOneWidget);
     expect(find.widgetWithText(StatusBadge, 'כבויות'), findsOneWidget);
     expect(find.text('נועם דור'), findsNothing);
-    expect(find.text('פנייה שעוד לא שויכה למקעקע מגיעה לבעלים ולמנהלים, ולמי שבחר לקבל את כל התראות המערכת.'), findsOneWidget);
   });
 
   testWidgets('an owner changes what a member gets from the sheet of that member', (tester) async {
@@ -143,7 +134,6 @@ void main() {
     await tapAndSettle(tester, find.text('מיכל לוי'));
     expect(find.text('ההתראות של מיכל'), findsOneWidget);
     expect(find.text('רק מה שנוגע למיכל'), findsOneWidget);
-    expect(find.text('בכל המכשירים של מיכל'), findsOneWidget);
 
     await tapAndSettle(tester, find.text(systemTitle).last);
     expect(team.calls.last, 'update michal name=null phone=null portfolio=null role=null active=null level=system');
@@ -151,7 +141,6 @@ void main() {
 
     await tapAndSettle(tester, find.byType(AppSwitch).last);
     expect(team.calls.last, 'update michal name=null phone=null portfolio=null role=null active=null notifications=false');
-    expect(find.text('כבוי. שום דבר לא קופץ, באף מכשיר.'), findsOneWidget);
   });
 
   testWidgets('a device that was never asked gets a notice with a button that asks', (tester) async {

@@ -352,7 +352,7 @@ class _ListCard extends ConsumerWidget {
               Expanded(
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: LtrText(email ?? '', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  child: LtrText(email ?? '', style: context.under.copyWith(color: c.textSecondary)),
                 ),
               ),
               const SizedBox(width: Space.sm),
@@ -405,12 +405,7 @@ class _Account extends StatelessWidget {
                 if (role != null)
                   Text(
                     roleLabel(role),
-                    style: AppText.bodySmall.copyWith(color: c.textSecondary),
-                  ),
-                if (viewer.email != null)
-                  LtrText(
-                    viewer.email!,
-                    style: AppText.bodySmall.copyWith(color: c.textTertiary),
+                    style: context.under.copyWith(color: c.textSecondary),
                   ),
               ],
             ),

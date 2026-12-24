@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_desk.dart';
 import 'app_time_grid.dart';
 import 'app_week_board.dart' show TimeGridMore;
@@ -63,7 +64,7 @@ class MonthGrid extends StatelessWidget {
             height: headerHeight,
             child: Row(
               children: [
-                for (var i = 0; i < 7; i++) place(i, Text(weekdays[i], textAlign: TextAlign.center, style: AppText.bodySmall.copyWith(color: c.textSecondary))),
+                for (var i = 0; i < 7; i++) place(i, Text(weekdays[i], textAlign: TextAlign.center, style: context.under.copyWith(color: c.textSecondary))),
               ],
             ),
           ),
@@ -165,7 +166,7 @@ class _Day extends StatelessWidget {
                                 date,
                                 if (closed)
                                   Expanded(
-                                    child: Text(day.closedLabel!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textTertiary)),
+                                    child: Text(day.closedLabel!, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textTertiary)),
                                   ),
                               ],
                             ),

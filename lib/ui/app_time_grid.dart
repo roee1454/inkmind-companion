@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_avatar.dart';
 import 'app_desk.dart';
 import 'app_glyph.dart';
@@ -312,7 +313,7 @@ class TimeGridHeader extends StatelessWidget {
     final c = context.colors;
     final empty = col.closedLabel != null && col.events.isEmpty;
     final person = col.initials != null;
-    final note = col.note == null ? null : Text(col.note!, maxLines: 1, style: AppText.caption.copyWith(color: c.textTertiary));
+    final note = col.note == null ? null : Text(col.note!, maxLines: 1, style: context.meta.copyWith(color: c.textTertiary));
     final Widget content;
     if (person) {
       content = LayoutBuilder(
@@ -329,7 +330,7 @@ class TimeGridHeader extends StatelessWidget {
                   if (col.subtitle.isNotEmpty)
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(col.subtitle, maxLines: 1, style: AppText.caption.copyWith(color: c.textTertiary)),
+                      child: Text(col.subtitle, maxLines: 1, style: context.meta.copyWith(color: c.textTertiary)),
                     ),
                 ],
               ),
@@ -441,7 +442,7 @@ class _Gutter extends StatelessWidget {
             child: Text(
               timeGridTime((startHour + h) * 60),
               textAlign: TextAlign.end,
-              style: AppText.caption.copyWith(color: c.textTertiary),
+              style: context.meta.copyWith(color: c.textTertiary),
             ),
           ),
       ],

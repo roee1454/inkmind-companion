@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_phone.dart';
 import 'app_feedback.dart';
 import 'app_icons.dart';
 import 'app_usage.dart' show DataColors, UsageTone;
@@ -68,7 +69,7 @@ class TimelineStep extends StatelessWidget {
                       fontWeight: current ? FontWeight.w600 : null,
                     ),
                   ),
-                  Text(data.date, style: AppText.caption.copyWith(color: c.textTertiary)),
+                  if (data.date.isNotEmpty) Text(data.date, style: context.meta.copyWith(color: c.textTertiary)),
                 ],
               ),
             ),
@@ -124,14 +125,9 @@ class StageTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     return Container(
-      padding: const EdgeInsets.all(Space.lg),
-      decoration: BoxDecoration(
-        color: c.bgSurface,
-        borderRadius: Radii.circular(Radii.lg),
-        border: Border.all(color: c.borderDefault),
-      ),
+      padding: context.onPhone ? const EdgeInsets.only(top: Space.sm) : const EdgeInsets.all(Space.lg),
+      decoration: groupFrame(context),
       child: Column(
         children: [
           for (var i = 0; i < steps.length; i++) TimelineStep(data: steps[i], last: i == steps.length - 1),

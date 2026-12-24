@@ -294,7 +294,7 @@ class _Ask extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(title, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
-        Text(body, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+        Text(body, style: context.under.copyWith(color: c.textSecondary)),
       ],
     );
     final buttons = Row(
