@@ -259,7 +259,7 @@ class SetupPageContext extends ConsumerWidget {
       for (final s in setup.openIn(first.stage))
         if (!here.contains(s)) s,
     ].firstOrNull;
-    if (context.onCard) return _desk(context, first.stage, here, next);
+    if (context.onDesk) return _desk(context, first.stage, here, next);
     final c = context.colors;
     final (Color bg, Color fg) = statusToneColors(c, setupStageTone(first.stage));
     return Padding(
@@ -305,7 +305,8 @@ class SetupPageContext extends ConsumerWidget {
     final (Color bg, Color fg) = stage == 1 ? (c.bgWarningSubtle, c.textWarning) : (c.bgAccentSubtle, c.textPrimary);
     final way = next == null ? null : AppLinkText('הצעד הבא: ${next.id.info.title}', onTap: () => openSetupStep(context, next.id));
     return Padding(
-      padding: const EdgeInsets.fromLTRB(DeskSizes.edge, Space.sm, DeskSizes.edge, Space.md),
+      // Straight on the page's ground it is as wide as the cards under it.
+      padding: context.onCard ? const EdgeInsets.fromLTRB(DeskSizes.edge, Space.sm, DeskSizes.edge, Space.md) : const EdgeInsets.only(bottom: DeskSizes.gap),
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
         decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.lg)),

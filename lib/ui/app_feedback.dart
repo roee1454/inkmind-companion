@@ -345,6 +345,8 @@ class AppEmptyState extends StatelessWidget {
     required this.description,
     this.actionLabel,
     this.onAction,
+    this.secondLabel,
+    this.onSecond,
     this.small = false,
     this.primary = false,
   });
@@ -360,6 +362,10 @@ class AppEmptyState extends StatelessWidget {
   final bool primary;
   final String? actionLabel;
   final VoidCallback? onAction;
+
+  /// On a computer, another way to begin beside [actionLabel], quieter than a [primary] one.
+  final String? secondLabel;
+  final VoidCallback? onSecond;
 
   @override
   Widget build(BuildContext context) {
@@ -391,7 +397,15 @@ class AppEmptyState extends StatelessWidget {
           ],
           if (actionLabel != null) ...[
             const SizedBox(height: Space.lg),
-            AppButton(label: actionLabel!, onPressed: onAction, size: AppButtonSize.small, style: desk && !primary ? AppButtonStyle.secondary : AppButtonStyle.primary),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: Space.sm,
+              runSpacing: Space.sm,
+              children: [
+                AppButton(label: actionLabel!, onPressed: onAction, size: AppButtonSize.small, style: desk && !primary ? AppButtonStyle.secondary : AppButtonStyle.primary),
+                if (desk && secondLabel != null) AppButton(label: secondLabel!, onPressed: onSecond, size: AppButtonSize.small, style: AppButtonStyle.secondary),
+              ],
+            ),
           ],
         ],
       ),

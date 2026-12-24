@@ -18,6 +18,7 @@ import 'package:companion/features/settings/data/customer_bot_models.dart';
 import 'package:companion/features/settings/data/settings_models.dart';
 import 'package:companion/features/settings/data/settings_repository.dart';
 import 'package:companion/features/settings/data/template_wordings_repository.dart';
+import 'package:companion/features/settings/screens/closures_screen.dart';
 import 'package:companion/features/settings/settings_routes.dart';
 import 'package:companion/features/settings/state/dev_tools_state.dart';
 import 'package:companion/features/settings/state/settings_state.dart';
@@ -796,7 +797,11 @@ Future<SettingsHarness> pumpSettings(
     initialLocation: at,
     routes: [
       settingsRoute(rootKey),
-      closuresRoute(),
+      // The computer's frame says that its pages stand on the card look's ground.
+      if (size.width < Breakpoints.desktop)
+        closuresRoute()
+      else
+        GoRoute(path: '/closures', builder: (_, _) => const DeskScope(desk: Desk.page, child: ClosuresScreen())),
       GoRoute(path: '/team', builder: (_, _) => const Text('team-page')),
     ],
   );
