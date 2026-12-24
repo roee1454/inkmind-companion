@@ -24,7 +24,10 @@ Future<T?> showInkDialog<T>({
 }) {
   final flows = inkFlows(context);
   final surface = color ?? context.colors.bgSurface;
-  Widget content(BuildContext context) => DeskScope.card(context, child: Builder(builder: builder));
+  // Read here: the dialog itself opens over the whole app, outside the page's scope.
+  final onDesk = context.onDesk;
+  Widget content(BuildContext context) =>
+      onDesk ? DeskScope(desk: Desk.card, child: Builder(builder: builder)) : Builder(builder: builder);
   return showDialog<T>(
     context: context,
     useRootNavigator: useRootNavigator,

@@ -153,27 +153,29 @@ void main() {
   });
 
   group('a project', () {
-    testWidgets('leads to the customer, from its header and from the related list', (tester) async {
+    testWidgets('leads to the customer, the artist and the conversation from its header', (tester) async {
       final (app, router) = await open(tester, '/projects/p-1');
       expect(find.byType(ProjectRecord), findsOneWidget);
       await follow(tester, find.descendant(of: find.byType(RecordHeader), matching: find.text('דנה לוי')));
       expect(app.location, '/customers/cust-1');
-      router.go('/projects/p-1');
-      await settleProjects(tester);
-      await follow(tester, linkRow('דנה לוי'));
-      expect(app.location, '/customers/cust-1');
+      for (final (link, to) in [('רואי חיילי', '/team'), ('שיחה בוואטסאפ', '/chats/')]) {
+        router.go('/projects/p-1');
+        await settleProjects(tester);
+        await follow(tester, find.descendant(of: find.byType(RecordHeader), matching: find.text(link)).hitTestable());
+        expect(app.location, startsWith(to), reason: link);
+      }
     });
 
     testWidgets('its health declaration opens with every answer', (tester) async {
       await open(tester, '/projects/p-1');
       expect(find.textContaining('תרופות'), findsNothing);
-      await follow(tester, linkRow('הצהרת בריאות'));
+      await follow(tester, find.descendant(of: find.byType(AppLinkList), matching: find.textContaining('הצהרת בריאות חתומה')).hitTestable());
       expect(find.textContaining('תרופות'), findsWidgets);
     });
 
     testWidgets('its next appointment opens the calendar on that day', (tester) async {
       final (app, _) = await open(tester, '/projects/p-1');
-      await follow(tester, linkRow('התור הבא של הפרויקט'));
+      await follow(tester, linkRow('התור הבא ביומן'));
       expect(app.location, startsWith('/calendar?day='));
     });
   });

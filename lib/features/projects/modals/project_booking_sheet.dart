@@ -123,25 +123,37 @@ class _BookingState extends ConsumerState<ProjectBookingSheet> {
 
     final b = booking.value;
     final now = ref.read(calendarClockProvider)();
+    final desk = context.onDesk;
+    final estimate = d.estimatedSessions == null
+        ? null
+        : 'מתוך ~${d.estimatedSessions} סשנים';
     return CalSheetFrame(
       title: label,
-      subtitle: d.estimatedSessions == null
-          ? null
-          : 'מתוך ~${d.estimatedSessions} סשנים',
+      // On a computer what is already known fits in one line under the title.
+      subtitle: desk
+          ? [
+              d.title,
+              customerLabel(d.customerName, d.customerPhone),
+              if (b != null) 'אצל ${b.artistName}',
+              ?estimate,
+            ].join(' · ')
+          : estimate,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CalKeyValueCard(
-            rows: [
-              KeyValueRow(label: 'פרויקט', value: d.title),
-              KeyValueRow(
-                label: 'לקוח',
-                value: customerLabel(d.customerName, d.customerPhone),
-              ),
-              KeyValueRow(label: 'אמן/ית', value: b?.artistName ?? '...'),
-            ],
-          ),
-          const SizedBox(height: Space.lg),
+          if (!desk) ...[
+            CalKeyValueCard(
+              rows: [
+                KeyValueRow(label: 'פרויקט', value: d.title),
+                KeyValueRow(
+                  label: 'לקוח',
+                  value: customerLabel(d.customerName, d.customerPhone),
+                ),
+                KeyValueRow(label: 'אמן/ית', value: b?.artistName ?? '...'),
+              ],
+            ),
+            const SizedBox(height: Space.lg),
+          ],
           if (b != null)
             SessionSlotChooser(
               key: const ValueKey('chooser'),
@@ -154,6 +166,13 @@ class _BookingState extends ConsumerState<ProjectBookingSheet> {
                 now: now,
               ),
               onChanged: (v) => setState(() => _choice = v),
+            )
+          else if (booking.hasError && desk)
+            AppBanner(
+              message: 'לא הצלחנו לטעון את הזמנים של המקעקע.',
+              tone: FeedbackTone.danger,
+              actionLabel: 'ניסיון חוזר',
+              onAction: () => ref.invalidate(bookingContextProvider(_key)),
             )
           else if (booking.hasError)
             Column(
@@ -181,7 +200,7 @@ class _BookingState extends ConsumerState<ProjectBookingSheet> {
             Padding(
               padding: const EdgeInsets.only(top: Space.sm),
               child: Text(
-                'טוען את היומן של האמן/ית…',
+                desk ? 'טוענים את היומן של המקעקע…' : 'טוען את היומן של האמן/ית…',
                 style: AppText.caption.copyWith(color: c.textSecondary),
               ),
             ),
@@ -308,23 +327,59 @@ class _FollowUpState extends ConsumerState<SessionClosedFollowUp> {
     final b = booking.value;
     final now = ref.read(calendarClockProvider)();
     final estimate = d.estimatedSessions;
+    final desk = context.onDesk;
+    final question = 'לקבוע את סשן $number עכשיו?';
+    final closed = _ClosedHeader(
+      title: _closedTitle(closedNumber, widget.price),
+      subtitle: estimate == null
+          ? '$done סשנים הושלמו'
+          : '$done מתוך ~$estimate סשנים הושלמו',
+    );
+    final book = _busy || _choice == null || b == null
+        ? null
+        : () => _guarded(() async {
+            final choice = _choice!;
+            final created = await bookChosenSlot(
+              context,
+              ref,
+              projectId: d.id,
+              customerId: d.customerId,
+              booking: b,
+              choice: choice,
+            );
+            if (created != null && context.mounted) {
+              AppToast.show(context, _bookedToast(number, choice), done: true);
+              Navigator.pop(context);
+            }
+          });
+    final later = _busy ? null : () => Navigator.pop(context);
+    final wasLast = _busy
+        ? null
+        : () => _guarded(() async {
+            await ref.read(projectActionsProvider).complete(d.id);
+            if (context.mounted) {
+              AppToast.show(context, 'הפרויקט סומן כהושלם', done: true);
+              Navigator.pop(context);
+            }
+          });
 
     return CalSheetFrame(
-      title: _closedTitle(closedNumber, widget.price),
-      header: _ClosedHeader(
-        title: _closedTitle(closedNumber, widget.price),
-        subtitle: estimate == null
-            ? '$done סשנים הושלמו'
-            : '$done מתוך ~$estimate סשנים הושלמו',
-      ),
+      // A computer's dialog has one heading, the question; what was closed opens its body.
+      title: desk ? question : _closedTitle(closedNumber, widget.price),
+      header: desk ? null : closed,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'לקבוע את סשן $number עכשיו?',
-            style: AppText.titleSmall.copyWith(color: c.textPrimary),
-          ),
-          const SizedBox(height: Space.md),
+          if (desk) ...[
+            closed,
+            const SizedBox(height: Space.lg),
+          ] else ...[
+            Text(
+              question,
+              style: AppText.titleSmall.copyWith(color: c.textPrimary),
+            ),
+            const SizedBox(height: Space.md),
+          ],
           const CalFieldLabel('בעוד בערך'),
           AppChoice<int>(
             options: [for (final i in _intervals) (i.$2, i.$1)],
@@ -346,8 +401,9 @@ class _FollowUpState extends ConsumerState<SessionClosedFollowUp> {
               onChanged: (v) => setState(() => _choice = v),
             )
           else if (booking.hasError)
-            const AppBanner(
-              message: 'לא הצלחנו לטעון את זמני האמן/ית. אפשר לקבוע את הסשן מאוחר יותר מהפרויקט.',
+            AppBanner(
+              message:
+                  'לא הצלחנו לטעון את ${desk ? 'הזמנים של המקעקע' : 'זמני האמן/ית'}. אפשר לקבוע את הסשן מאוחר יותר מהפרויקט.',
               tone: FeedbackTone.warning,
             )
           else
@@ -358,62 +414,61 @@ class _FollowUpState extends ConsumerState<SessionClosedFollowUp> {
           ],
         ],
       ),
-      footer: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AppButton(
-            label: next,
-            expand: true,
-            onPressed: _busy || _choice == null || b == null
-                ? null
-                : () => _guarded(() async {
-                    final choice = _choice!;
-                    final created = await bookChosenSlot(
-                      context,
-                      ref,
-                      projectId: d.id,
-                      customerId: d.customerId,
-                      booking: b,
-                      choice: choice,
-                    );
-                    if (created != null && context.mounted) {
-                      AppToast.show(context, _bookedToast(number, choice), done: true);
-                      Navigator.pop(context);
-                    }
-                  }),
-          ),
-          const SizedBox(height: Space.sm),
-          Row(
-            children: [
-              Expanded(
-                child: AppButton(
-                  label: 'אחר כך',
-                  style: AppButtonStyle.tertiary,
-                  expand: true,
-                  onPressed: _busy ? null : () => Navigator.pop(context),
-                ),
+      footer: desk
+          ? SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                runSpacing: Space.sm,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: Space.sm,
+                    children: [
+                      AppButton(label: next, onPressed: book),
+                      AppButton(
+                        label: 'אחר כך',
+                        style: AppButtonStyle.tertiary,
+                        onPressed: later,
+                      ),
+                    ],
+                  ),
+                  AppButton(
+                    label: 'זה היה הסשן האחרון',
+                    style: AppButtonStyle.tertiary,
+                    onPressed: wasLast,
+                  ),
+                ],
               ),
-              const SizedBox(width: Space.sm),
-              Expanded(
-                child: AppButton(
-                  label: 'זה היה הסשן האחרון',
-                  style: AppButtonStyle.tertiary,
-                  expand: true,
-                  onPressed: _busy
-                      ? null
-                      : () => _guarded(() async {
-                          await ref.read(projectActionsProvider).complete(d.id);
-                          if (context.mounted) {
-                            AppToast.show(context, 'הפרויקט סומן כהושלם', done: true);
-                            Navigator.pop(context);
-                          }
-                        }),
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                AppButton(label: next, expand: true, onPressed: book),
+                const SizedBox(height: Space.sm),
+                Row(
+                  children: [
+                    Expanded(
+                      child: AppButton(
+                        label: 'אחר כך',
+                        style: AppButtonStyle.tertiary,
+                        expand: true,
+                        onPressed: later,
+                      ),
+                    ),
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: AppButton(
+                        label: 'זה היה הסשן האחרון',
+                        style: AppButtonStyle.tertiary,
+                        expand: true,
+                        onPressed: wasLast,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            ],
-          ),
-        ],
-      ),
+              ],
+            ),
     );
   }
 }
@@ -448,24 +503,32 @@ class _OfferState extends ConsumerState<LastSessionClosedOffer> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final done = widget.done;
-    return CalSheetFrame(
+    final desk = context.onDesk;
+    const question = 'לסמן את הפרויקט כהושלם?';
+    final closed = _ClosedHeader(
       title: _closedTitle(widget.number, widget.price),
-      header: _ClosedHeader(
-        title: _closedTitle(widget.number, widget.price),
-        subtitle: done == null
-            ? 'סימנת שזה הסשן האחרון'
-            : (widget.estimate == null
-                  ? '$done סשנים הושלמו'
-                  : '$done מתוך ~${widget.estimate} סשנים הושלמו'),
-      ),
+      subtitle: done == null
+          ? 'סימנת שזה הסשן האחרון'
+          : (widget.estimate == null
+                ? '$done סשנים הושלמו'
+                : '$done מתוך ~${widget.estimate} סשנים הושלמו'),
+    );
+    return CalSheetFrame(
+      title: desk ? question : _closedTitle(widget.number, widget.price),
+      header: desk ? null : closed,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'לסמן את הפרויקט כהושלם?',
-            style: AppText.titleSmall.copyWith(color: c.textPrimary),
-          ),
-          const SizedBox(height: Space.sm),
+          if (desk) ...[
+            closed,
+            const SizedBox(height: Space.lg),
+          ] else ...[
+            Text(
+              question,
+              style: AppText.titleSmall.copyWith(color: c.textPrimary),
+            ),
+            const SizedBox(height: Space.sm),
+          ],
           Text(
             'זה היה הסשן האחרון, אז אין צורך לקבוע עוד סשן. אפשר לפתוח את הפרויקט מחדש בכל שלב.',
             style: AppText.bodySmall.copyWith(color: c.textSecondary),

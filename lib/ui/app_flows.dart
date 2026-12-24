@@ -149,11 +149,35 @@ class StageTrack extends StatelessWidget {
 
   final List<TimelineStepData> steps;
 
+  /// Under this width a stage's share is too small for its name, and only the current one says it.
+  static const double _namesFrom = 520;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) => _track(context, names: box.maxWidth >= _namesFrom));
+
+  Widget _track(BuildContext context, {required bool names}) {
     final c = context.colors;
     // Half a connector on each side of a marker, so it stands over the middle of its name whatever the name's length.
     Widget line(bool show, bool done) => Expanded(child: show ? Container(height: 2, color: done ? c.actionPrimary : c.borderDefault) : const SizedBox());
+    Widget words(TimelineStepData s) {
+      final current = s.state == TimelineState.current;
+      return Column(
+        children: [
+          Text(
+            s.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: (current ? AppText.labelSmall : AppText.caption).copyWith(
+              color: current ? c.textPrimary : s.state == TimelineState.done ? c.textSecondary : c.textTertiary,
+            ),
+          ),
+          if (current)
+            Text(s.date, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.caption.copyWith(color: c.textSecondary)),
+        ],
+      );
+    }
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -168,28 +192,48 @@ class StageTrack extends StatelessWidget {
                   Row(
                     children: [
                       line(i > 0, s.state != TimelineState.upcoming),
-                      _StageDot(s.state),
+                      Padding(padding: const EdgeInsets.symmetric(horizontal: 3), child: _TrackDot(s.state)),
                       line(i < steps.length - 1, s.state == TimelineState.done),
                     ],
                   ),
-                  const SizedBox(height: Space.sm),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.xxs),
-                    child: Text(
-                      s.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                      style: AppText.labelSmall.copyWith(color: s.state == TimelineState.upcoming ? c.textTertiary : c.textPrimary),
+                  const SizedBox(height: 6),
+                  if (names)
+                    Padding(padding: const EdgeInsets.symmetric(horizontal: Space.xxs), child: words(s))
+                  else if (s.state == TimelineState.current)
+                    // The one name there is may be wider than its share of the row.
+                    SizedBox(
+                      height: MediaQuery.textScalerOf(context).scale(32),
+                      child: OverflowBox(maxWidth: 160, alignment: Alignment.topCenter, child: words(s)),
                     ),
-                  ),
-                  if (s.state == TimelineState.current)
-                    Text(s.date, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: AppText.caption.copyWith(color: c.textSecondary)),
                 ],
               ),
             ),
           ),
       ],
+    );
+  }
+}
+
+/// A stage of a [StageTrack]: a full mark once it is done, a ring where the project stands, an empty one ahead.
+class _TrackDot extends StatelessWidget {
+  const _TrackDot(this.state);
+
+  final TimelineState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final done = state == TimelineState.done;
+    return Container(
+      width: 22,
+      height: 22,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: done ? c.actionPrimary : null,
+        border: done ? null : Border.all(color: state == TimelineState.current ? c.actionPrimary : c.borderDefault, width: state == TimelineState.current ? 6 : Strokes.thick),
+      ),
+      child: done ? AppGlyphIcon(AppIcons.check, size: 14, color: c.textOnPrimary) : null,
     );
   }
 }

@@ -310,6 +310,17 @@ void main() {
       expect(shown(tester), first, reason: 'and the page of the old search is forgotten');
     });
 
+    testWidgets('reveal turns once to the page of a row that is not shown', (tester) async {
+      Widget list(Object? reveal) => PagedList(count: 20, extent: 50, keyOf: (i) => 'k$i', reveal: reveal, itemBuilder: (_, i) => row(i));
+      await pump(tester, list('k12'));
+      await tester.pump();
+      expect(shown(tester), contains(12));
+      await tester.tap(find.bySemanticsLabel('העמוד הקודם'));
+      await tester.pump();
+      await tester.pump();
+      expect(shown(tester), isNot(contains(12)), reason: 'it does not pull the reader back');
+    });
+
     testWidgets('a row taller than the window can be scrolled', (tester) async {
       await pump(tester, PagedList(count: 3, extent: 50, itemBuilder: (_, i) => row(i, height: 700)));
       expect(shown(tester), [0]);

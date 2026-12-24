@@ -8,15 +8,19 @@ class SheetFrame extends StatelessWidget {
   const SheetFrame({
     super.key,
     required this.title,
+    this.subtitle,
     required this.body,
     this.footer,
   });
   final String title;
+
+  /// A quiet line under the title: what the sheet is about.
+  final String? subtitle;
   final Widget body;
   final Widget? footer;
 
   @override
-  Widget build(BuildContext context) => AppSheetFrame(title: title, body: body, footer: footer);
+  Widget build(BuildContext context) => AppSheetFrame(title: title, subtitle: subtitle, body: body, footer: footer);
 }
 
 Future<T?> showSheet<T>(

@@ -74,7 +74,8 @@ enum AppointmentColumn {
 
 /// The appointments of a project, a customer or an artist on a computer. A row opens the appointment; the customer, the
 /// project and the artist in it are links of their own. A session that waits to be closed is tinted and, for whoever may
-/// close it, carries the button.
+/// close it, carries the button. Where there is no room for the columns every appointment takes two lines: what and when,
+/// and at the end its state and price.
 class AppointmentTable extends StatefulWidget {
   const AppointmentTable({super.key, required this.lines, required this.columns, this.limit, this.onClose, this.menuOf, this.now});
 
@@ -98,8 +99,12 @@ class AppointmentTable extends StatefulWidget {
 class _AppointmentTableState extends State<AppointmentTable> {
   bool _all = false;
 
+  static const double _columnsFrom = 540;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) => _table(context, short: box.maxWidth < _columnsFrom));
+
+  Widget _table(BuildContext context, {required bool short}) {
     final c = context.colors;
     final limit = widget.limit;
     // "One more" under the table would take the line that appointment needs.
@@ -108,7 +113,8 @@ class _AppointmentTableState extends State<AppointmentTable> {
     final hidden = widget.lines.length - shown.length;
     return AppTable(
       arrows: true,
-      columns: [for (final col in widget.columns) AppTableColumn(col.label, flex: col.flex)],
+      showHeader: !short,
+      columns: short ? const [AppTableColumn('תור', flex: 3), AppTableColumn('סטטוס', flex: 2)] : [for (final col in widget.columns) AppTableColumn(col.label, flex: col.flex)],
       rows: [
         for (final l in shown)
           AppTableRow(
@@ -120,7 +126,7 @@ class _AppointmentTableState extends State<AppointmentTable> {
               AppMenuEntry(label: 'הצגה ביומן', icon: AppIcons.clock, onSelected: () => AppLinks.calendarDay(context, l.start)),
               ...?widget.menuOf?.call(l),
             ],
-            cells: [for (final col in widget.columns) _cell(context, c, col, l)],
+            cells: short ? _short(context, c, l) : [for (final col in widget.columns) _cell(context, c, col, l)],
           ),
       ],
       footer: hidden == 0
@@ -129,7 +135,22 @@ class _AppointmentTableState extends State<AppointmentTable> {
     );
   }
 
-  Widget _cell(BuildContext context, AppColors c, AppointmentColumn col, AppointmentLine l) {
+  /// The same cells in pairs. Who it is for, or with, joins the first pair when the table has them.
+  List<Widget> _short(BuildContext context, AppColors c, AppointmentLine l) {
+    Widget cell(AppointmentColumn col, {bool atEnd = false}) => _cell(context, c, col, l, atEnd: atEnd);
+    final columns = widget.columns;
+    final people = [for (final col in columns) if (col == AppointmentColumn.customer || col == AppointmentColumn.project || col == AppointmentColumn.artist) cell(col)];
+    final start = AppTableStack(cell(AppointmentColumn.what), cell(AppointmentColumn.when));
+    return [
+      people.isEmpty ? start : Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.xs, children: [start, ...people]),
+      columns.contains(AppointmentColumn.price)
+          ? AppTableStack(cell(AppointmentColumn.status, atEnd: true), cell(AppointmentColumn.price, atEnd: true), atEnd: true)
+          : cell(AppointmentColumn.status, atEnd: true),
+    ];
+  }
+
+  Widget _cell(BuildContext context, AppColors c, AppointmentColumn col, AppointmentLine l, {bool atEnd = false}) {
+    final side = atEnd ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart;
     final off = l.status == ApptStatus.cancelled || l.status == ApptStatus.noShow;
     Widget text(String? s, {bool strong = false}) => Text(
       s ?? '—',
@@ -142,7 +163,7 @@ class _AppointmentTableState extends State<AppointmentTable> {
         : id == null
         ? text(s)
         : Align(
-            alignment: AlignmentDirectional.centerStart,
+            alignment: side,
             child: AppLinkText(s, onTap: () => open(context, id)),
           );
     return switch (col) {
@@ -152,16 +173,16 @@ class _AppointmentTableState extends State<AppointmentTable> {
       AppointmentColumn.project => link(l.projectTitle, l.projectId, AppLinks.project),
       AppointmentColumn.artist => link(l.staffName, l.staffId, AppLinks.member),
       AppointmentColumn.status => Align(
-        alignment: AlignmentDirectional.centerStart,
+        alignment: side,
         // The button already says the session waits; without it the badge does.
         child: l.waiting && widget.onClose != null && !widget.columns.contains(AppointmentColumn.price)
             ? _closeButton(l)
             : l.waiting
-            ? const StatusBadge(label: 'ממתין לסגירה', tone: StatusTone.warning)
-            : StatusBadge(label: l.status.label, tone: l.status.tone),
+            ? const StatusBadge(label: 'ממתין לסגירה', tone: StatusTone.warning, dot: false)
+            : StatusBadge(label: l.status.label, tone: l.status.tone, dot: false),
       ),
       AppointmentColumn.price => l.waiting && widget.onClose != null
-          ? Align(alignment: AlignmentDirectional.centerStart, child: _closeButton(l))
+          ? Align(alignment: side, child: _closeButton(l))
           : text(l.price, strong: l.price?.startsWith('₪') ?? false),
     };
   }

@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_button.dart' show AppIconButton;
+import 'app_desk.dart';
 import 'app_icons.dart';
 import 'motion/ink_island.dart' show InkBlotPainter;
 import 'pressable.dart';
@@ -27,7 +28,7 @@ List<int?> pagerSlots({required int page, required int pages, int max = 7}) {
 /// stands on ink (or on a filled circle in the look without ink).
 ///
 /// It fits itself to its width: seven numbers across a page, five in a pane beside an open item, and in a very narrow
-/// place only "עמוד 2 מתוך 9" between the arrows.
+/// place only "עמוד 2 מתוך 9" between the arrows. On a card it is the card's foot, under a hairline.
 class AppPager extends StatelessWidget {
   const AppPager({super.key, required this.page, required this.pages, required this.onPage, this.more = false});
 
@@ -52,8 +53,9 @@ class AppPager extends StatelessWidget {
     return Semantics(
       container: true,
       label: known,
-      child: SizedBox(
+      child: Container(
         height: height,
+        decoration: context.onCard ? BoxDecoration(border: Border(top: BorderSide(color: c.borderHair))) : null,
         child: LayoutBuilder(
           builder: (context, box) {
             // Two arrows, the numbers and the dots of a list that goes on.
@@ -181,6 +183,7 @@ class PagedList extends StatefulWidget {
     this.gap = 0,
     this.resetKey,
     this.position,
+    this.reveal,
   }) : pageBuilder = null,
        extentOf = null;
 
@@ -198,6 +201,7 @@ class PagedList extends StatefulWidget {
   }) : itemBuilder = null,
        extent = 0,
        keyOf = null,
+       reveal = null,
        gap = 0;
 
   /// How many rows are loaded.
@@ -234,6 +238,10 @@ class PagedList extends StatefulWidget {
   /// Keeps the open page outside the list, for a list that is on screen in more than one copy.
   final PagedListPosition? position;
 
+  /// The [keyOf] of a row somebody came for by its address: when it is not on the open page, the list turns to it. Once for
+  /// each value, so paging away from it stays possible.
+  final Object? reveal;
+
   @override
   State<PagedList> createState() => _PagedListState();
 }
@@ -250,6 +258,9 @@ class _PagedListState extends State<PagedList> {
 
   /// Rows that were laid out, by [PagedList.keyOf].
   final _heights = <Object, double>{};
+
+  /// The last [PagedList.reveal] that was looked for.
+  Object? _revealed;
 
   /// What the given heights of the open page add up to, for the check in [_onFit].
   double? _declared;
@@ -344,7 +355,20 @@ class _PagedListState extends State<PagedList> {
       _fit = fit;
       changed = true;
     }
+    if (fit.token == _generation && _turnToRevealed(fit)) return;
     if (changed) setState(() {});
+  }
+
+  /// Turns to the page of [PagedList.reveal] when [fit] does not show it.
+  bool _turnToRevealed(_Fit fit) {
+    final wanted = widget.reveal;
+    if (wanted == null || wanted == _revealed) return false;
+    final row = [for (var i = 0; i < widget.count; i++) _key(i)].indexOf(wanted);
+    if (row < 0) return false;
+    _revealed = wanted;
+    if (row >= fit.first && row < fit.first + fit.fitted) return false;
+    _go(row);
+    return true;
   }
 
   @override

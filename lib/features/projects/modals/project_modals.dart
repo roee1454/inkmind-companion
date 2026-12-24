@@ -24,18 +24,19 @@ Future<void> showCloseSession(BuildContext context, String appointmentId) => sho
 /// What the ⋮ menu of a project can do.
 enum ProjectAction { edit, attach, moveArtist, complete, lost, reopen }
 
-/// ⋮ menu: which rows show depends on the stage and on what the customer has elsewhere.
-Future<void> showProjectActionsSheet(BuildContext context, ProjectDetail detail, ValueChanged<ProjectAction> onAction) => showAppActionSheet(
-  context,
-  entries: [
-    if (!detail.closed) AppMenuEntry(label: 'עריכת פרטים', icon: AppIcons.edit, onSelected: () => onAction(ProjectAction.edit)),
-    if (!detail.closed && detail.attachable.isNotEmpty) AppMenuEntry(label: 'שיוך תור קיים לפרויקט', icon: AppIcons.link, onSelected: () => onAction(ProjectAction.attach)),
-    if (!detail.closed) AppMenuEntry(label: 'העברה למקעקע אחר', icon: AppIcons.team, onSelected: () => onAction(ProjectAction.moveArtist)),
-    if (!detail.closed) AppMenuEntry(label: 'סימון כהושלם', icon: AppIcons.check, onSelected: () => onAction(ProjectAction.complete)),
-    if (!detail.closed) AppMenuEntry(label: 'סימון כאבוד', icon: AppIcons.close, danger: true, onSelected: () => onAction(ProjectAction.lost)),
-    if (detail.closed) AppMenuEntry(label: 'פתיחה מחדש', icon: AppIcons.refresh, onSelected: () => onAction(ProjectAction.reopen)),
-  ],
-);
+/// ⋮ menu: which rows show depends on the stage and on what the customer has elsewhere. A sheet on a phone
+/// ([showProjectActionsSheet]), a menu under the button on a computer.
+List<AppMenuEntry> projectMenu(ProjectDetail detail, ValueChanged<ProjectAction> onAction) => [
+  if (!detail.closed) AppMenuEntry(label: 'עריכת פרטים', icon: AppIcons.edit, onSelected: () => onAction(ProjectAction.edit)),
+  if (!detail.closed && detail.attachable.isNotEmpty) AppMenuEntry(label: 'שיוך תור קיים לפרויקט', icon: AppIcons.link, onSelected: () => onAction(ProjectAction.attach)),
+  if (!detail.closed) AppMenuEntry(label: 'העברה למקעקע אחר', icon: AppIcons.team, onSelected: () => onAction(ProjectAction.moveArtist)),
+  if (!detail.closed) AppMenuEntry(label: 'סימון כהושלם', icon: AppIcons.check, onSelected: () => onAction(ProjectAction.complete)),
+  if (!detail.closed) AppMenuEntry(label: 'סימון כאבוד', icon: AppIcons.close, danger: true, onSelected: () => onAction(ProjectAction.lost)),
+  if (detail.closed) AppMenuEntry(label: 'פתיחה מחדש', icon: AppIcons.refresh, onSelected: () => onAction(ProjectAction.reopen)),
+];
+
+Future<void> showProjectActionsSheet(BuildContext context, ProjectDetail detail, ValueChanged<ProjectAction> onAction) =>
+    showAppActionSheet(context, entries: projectMenu(detail, onAction));
 
 /// Runs [action] for [detail]: opens its sheet or confirmation, calls the server and tells the user how it went.
 Future<void> runProjectAction(BuildContext context, WidgetRef ref, ProjectDetail detail, ProjectAction action) async {
@@ -159,10 +160,12 @@ class _EditProjectSheetState extends ConsumerState<EditProjectSheet> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    // On a computer each price has its name over it; a phone's one label stands over both.
+    final desk = context.onDesk;
     return SheetFrame(
       title: 'עריכת פרויקט',
       footer: SheetActions(
-        primaryLabel: _saving ? 'שומר…' : 'שמירה',
+        primaryLabel: _saving ? (desk ? 'שומרים…' : 'שומר…') : 'שמירה',
         onPrimary: _saving ? null : _save,
         secondaryLabel: 'ביטול',
         onSecondary: _saving ? null : () => Navigator.of(context).pop(),
@@ -173,13 +176,13 @@ class _EditProjectSheetState extends ConsumerState<EditProjectSheet> {
           if (_banner != null) ...[AppBanner(message: _banner!, tone: FeedbackTone.danger), const SizedBox(height: Space.lg)],
           AppTextField(label: 'שם הפרויקט', hint: 'למשל: שרוול יפני · זרוע ימין', controller: _title, errorText: _titleError, enabled: !_saving, textInputAction: TextInputAction.next),
           const SizedBox(height: Space.lg),
-          const SheetLabel('טווח מחירים (₪)'),
+          if (!desk) const SheetLabel('טווח מחירים (₪)'),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(child: AppTextField(hint: 'מינימום', controller: _min, keyboardType: TextInputType.number, ltr: true, enabled: !_saving)),
-              const SizedBox(width: Space.sm),
-              Expanded(child: AppTextField(hint: 'מקסימום', controller: _max, keyboardType: TextInputType.number, ltr: true, errorText: _rangeError, enabled: !_saving)),
+              Expanded(child: AppTextField(label: desk ? 'מחיר מינימלי (₪)' : null, hint: desk ? null : 'מינימום', controller: _min, keyboardType: TextInputType.number, ltr: true, enabled: !_saving)),
+              SizedBox(width: desk ? Space.md : Space.sm),
+              Expanded(child: AppTextField(label: desk ? 'מחיר מקסימלי (₪)' : null, hint: desk ? null : 'מקסימום', controller: _max, keyboardType: TextInputType.number, ltr: true, errorText: _rangeError, enabled: !_saving)),
             ],
           ),
           const SizedBox(height: Space.sm),
@@ -244,8 +247,9 @@ class _MarkLostSheetState extends ConsumerState<MarkLostSheet> {
   @override
   Widget build(BuildContext context) => SheetFrame(
     title: 'סימון הפרויקט כאבוד',
+    subtitle: context.onDesk ? widget.detail.title : null,
     footer: SheetActions(
-      primaryLabel: _saving ? 'שומר…' : 'סימון כאבוד',
+      primaryLabel: _saving ? (context.onDesk ? 'שומרים…' : 'שומר…') : 'סימון כאבוד',
       onPrimary: _saving ? null : _save,
       secondaryLabel: 'ביטול',
       onSecondary: _saving ? null : () => Navigator.of(context).pop(),
@@ -302,10 +306,11 @@ class _AttachAppointmentSheetState extends ConsumerState<AttachAppointmentSheet>
     final items = widget.detail.attachable;
     return SheetFrame(
       title: 'שיוך תור לפרויקט',
+      subtitle: context.onDesk ? widget.detail.title : null,
       footer: items.isEmpty
           ? SheetActions(primaryLabel: 'סגירה', onPrimary: () => Navigator.of(context).pop())
           : SheetActions(
-              primaryLabel: _saving ? 'משייך…' : 'שיוך לפרויקט',
+              primaryLabel: _saving ? (context.onDesk ? 'משייכים…' : 'משייך…') : 'שיוך לפרויקט',
               onPrimary: _saving ? null : _save,
               secondaryLabel: 'ביטול',
               onSecondary: _saving ? null : () => Navigator.of(context).pop(),
@@ -316,8 +321,12 @@ class _AttachAppointmentSheetState extends ConsumerState<AttachAppointmentSheet>
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (_banner != null) ...[AppBanner(message: _banner!, tone: FeedbackTone.danger), const SizedBox(height: Space.lg)],
-                Text('התורים של הלקוח שמשויכים היום לפרויקט אחר:', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-                const SizedBox(height: Space.md),
+                if (context.onDesk)
+                  const SheetLabel('התורים של הלקוח שמשויכים היום לפרויקט אחר')
+                else ...[
+                  Text('התורים של הלקוח שמשויכים היום לפרויקט אחר:', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  const SizedBox(height: Space.md),
+                ],
                 for (var i = 0; i < items.length; i++)
                   OptionTile(
                     title: '${kindLabel(items[i].kind)} · ${whenText(items[i].start)}',
@@ -375,10 +384,14 @@ class _MoveAppointmentSheetState extends ConsumerState<MoveAppointmentSheet> {
   Widget build(BuildContext context) {
     final c = context.colors;
     final others = widget.detail.otherProjects;
+    final desk = context.onDesk;
+    final what = '${apptLabel(widget.appointment)} · ${whenText(widget.appointment.start)}';
+    final rule = Text('אפשר להעביר רק לפרויקט של אותו לקוח.', style: AppText.bodySmall.copyWith(color: c.textSecondary));
     return SheetFrame(
       title: 'העברת תור',
+      subtitle: desk ? what : null,
       footer: SheetActions(
-        primaryLabel: _saving ? 'מעביר…' : (_selected < 0 ? 'הפרדה לפרויקט חדש' : 'העברה'),
+        primaryLabel: _saving ? (desk ? 'מעבירים…' : 'מעביר…') : (_selected < 0 ? 'הפרדה לפרויקט חדש' : 'העברה'),
         onPrimary: _saving ? null : _save,
         secondaryLabel: 'ביטול',
         onSecondary: _saving ? null : () => Navigator.of(context).pop(),
@@ -387,10 +400,12 @@ class _MoveAppointmentSheetState extends ConsumerState<MoveAppointmentSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_banner != null) ...[AppBanner(message: _banner!, tone: FeedbackTone.danger), const SizedBox(height: Space.lg)],
-          Text('${apptLabel(widget.appointment)} · ${whenText(widget.appointment.start)}', style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-          const SizedBox(height: Space.xs),
-          Text('אפשר להעביר רק לפרויקט של אותו לקוח.', style: AppText.bodySmall.copyWith(color: c.textSecondary)),
-          const SizedBox(height: Space.lg),
+          if (!desk) ...[
+            Text(what, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
+            const SizedBox(height: Space.xs),
+            rule,
+            const SizedBox(height: Space.lg),
+          ],
           if (others.isNotEmpty) const SheetLabel('הפרויקטים של הלקוח'),
           for (var i = 0; i < others.length; i++)
             OptionTile(
@@ -407,6 +422,7 @@ class _MoveAppointmentSheetState extends ConsumerState<MoveAppointmentSheet> {
             selected: _selected < 0,
             onTap: _saving ? null : () => setState(() => _selected = -1),
           ),
+          if (desk) ...[const SizedBox(height: Space.md), rule],
         ],
       ),
     );

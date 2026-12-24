@@ -14,6 +14,7 @@ class MasterDetail extends StatelessWidget {
     required this.detail,
     required this.emptyIcon,
     required this.emptyText,
+    this.emptyDescription = '',
     this.roomy = false,
   });
 
@@ -23,6 +24,9 @@ class MasterDetail extends StatelessWidget {
   final Widget? detail;
   final AppGlyph emptyIcon;
   final String emptyText;
+
+  /// A quiet line under [emptyText].
+  final String emptyDescription;
 
   /// The list's rows carry more than a name and a line, and get a wider card ([DeskSizes.list]).
   final bool roomy;
@@ -34,7 +38,7 @@ class MasterDetail extends StatelessWidget {
       roomy: roomy,
       list: list,
       // With a mouse, the open item's text can be selected and copied (a phone number, an address, a note).
-      detail: detail == null ? DeskNothingOpen(icon: emptyIcon, text: emptyText) : SelectionArea(child: detail!),
+      detail: detail == null ? DeskNothingOpen(icon: emptyIcon, text: emptyText, description: emptyDescription) : SelectionArea(child: detail!),
     ),
   );
 }

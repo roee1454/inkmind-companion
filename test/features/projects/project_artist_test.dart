@@ -14,6 +14,14 @@ import 'projects_support.dart';
 /// Staff of the offline server.
 const yuval = 'mock-staff-2', noam = 'mock-staff-4';
 
+/// On a computer the artist is chosen from a dropdown.
+Future<void> pickArtist(WidgetTester tester, String name) async {
+  await tester.tap(find.text('בחרו מקעקע'));
+  await settleProjects(tester);
+  await tester.tap(find.text(name).last);
+  await settleProjects(tester);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -73,10 +81,14 @@ void main() {
     await settleProjects(tester);
     expect(find.byType(ProjectArtistSheet), findsOneWidget);
     expect(find.textContaining('כרגע אצל יובל אברהם'), findsOneWidget);
-    expect(find.descendant(of: find.byType(ProjectArtistSheet), matching: find.text('יובל אברהם')), findsNothing, reason: 'the artist it has is not offered');
     expect(tester.widget<AppButton>(find.widgetWithText(AppButton, 'העברה')).onPressed, isNull, reason: 'nobody chosen yet');
+    expect(
+      tester.widget<AppDropdown<String>>(find.byType(AppDropdown<String>).last).options,
+      allOf(contains(('נועם דור', noam)), isNot(contains(('יובל אברהם', yuval)))),
+      reason: 'the artist it has is not offered',
+    );
 
-    await tester.tap(find.text('נועם דור'));
+    await pickArtist(tester, 'נועם דור');
     await settleProjects(tester);
     expect(find.text('להעביר גם את התור הפתוח'), findsOneWidget, reason: 'one session is still ahead');
     expect(find.text('לעדכן את הלקוח'), findsOneWidget);
@@ -104,7 +116,7 @@ void main() {
     await settleProjects(tester);
     await tester.tap(find.text('העברה למקעקע אחר'));
     await settleProjects(tester);
-    await tester.tap(find.text('נועם דור'));
+    await pickArtist(tester, 'נועם דור');
     await settleProjects(tester);
     await tester.tap(find.widgetWithText(AppButton, 'העברה לנועם'));
     await settleProjects(tester);

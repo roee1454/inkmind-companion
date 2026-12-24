@@ -122,22 +122,40 @@ class AppTable extends StatelessWidget {
                 borderRadius: Radii.none,
                 motion: PressMotion.none,
                 semanticLabel: r.semanticLabel,
-                builder: (_, pressed) => Container(
-                  constraints: const BoxConstraints(minHeight: 56),
-                  padding: edge.copyWith(top: Space.sm, bottom: Space.sm),
-                  decoration: BoxDecoration(
-                    color: r.warning
-                        ? c.bgWarningSubtle.withValues(alpha: pressed ? 1 : 0.6)
-                        : pressed
-                        ? c.bgSubtle
-                        : r.emphasized
-                        ? c.bgAccentSubtle.withValues(alpha: 0.45)
-                        : null,
-                    border: showHeader || i > 0 ? Border(top: BorderSide(color: rule)) : null,
-                  ),
-                  alignment: AlignmentDirectional.centerStart,
-                  child: line(r.cells, end: _end(c, r)),
-                ),
+                builder: (_, pressed) {
+                  final tint = r.warning
+                      ? c.bgWarningSubtle.withValues(alpha: pressed ? 1 : 0.6)
+                      : pressed
+                      ? c.bgSubtle
+                      : r.emphasized
+                      ? c.bgAccentSubtle.withValues(alpha: 0.45)
+                      : null;
+                  final cells = line(r.cells, end: _end(c, r));
+                  final border = showHeader || i > 0;
+                  if (!card) {
+                    return Container(
+                      constraints: const BoxConstraints(minHeight: 56),
+                      padding: edge.copyWith(top: Space.sm, bottom: Space.sm),
+                      decoration: BoxDecoration(color: tint, border: border ? Border(top: BorderSide(color: rule)) : null),
+                      alignment: AlignmentDirectional.centerStart,
+                      child: cells,
+                    );
+                  }
+                  // A tinted line on a card is rounded, and the hairlines above and under it give way.
+                  bool filled(AppTableRow r) => r.warning || r.emphasized;
+                  final bare = filled(r) || (i > 0 && filled(rows[i - 1]));
+                  return Container(
+                    constraints: const BoxConstraints(minHeight: 56),
+                    decoration: border ? BoxDecoration(border: Border(top: BorderSide(color: bare ? Colors.transparent : rule))) : null,
+                    child: Container(
+                      constraints: BoxConstraints(minHeight: border ? 55 : 56),
+                      padding: edge.copyWith(top: Space.sm, bottom: Space.sm),
+                      decoration: BoxDecoration(color: tint, borderRadius: Radii.circular(Radii.inner)),
+                      alignment: AlignmentDirectional.centerStart,
+                      child: cells,
+                    ),
+                  );
+                },
               ),
             ),
           if (footer != null)
@@ -151,4 +169,22 @@ class AppTable extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Two things of a table's row one above the other, for a table too narrow for a column each: its cells pair up, and the
+/// ones at the row's end keep to that side.
+class AppTableStack extends StatelessWidget {
+  const AppTableStack(this.top, this.bottom, {super.key, this.atEnd = false});
+
+  final Widget top;
+  final Widget bottom;
+  final bool atEnd;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: atEnd ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+    spacing: Space.xs,
+    children: [top, bottom],
+  );
 }
