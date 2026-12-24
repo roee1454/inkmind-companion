@@ -54,9 +54,10 @@ mixin MemberActions<W extends ConsumerStatefulWidget> on ConsumerState<W> {
       selected: m.role,
       options: [for (final r in StaffRole.values) AppOption(r, roleLabel(r))],
     );
-    if (picked == null || picked == m.role) return;
-    await _run(() => _team.save(m.id, role: picked), done: 'התפקיד עודכן ל${roleLabel(picked)}');
+    if (picked != null && picked != m.role) await setRole(m, picked);
   }
+
+  Future<void> setRole(TeamMember m, StaffRole role) => _run(() => _team.save(m.id, role: role), done: 'התפקיד עודכן ל${roleLabel(role)}');
 
   Future<void> setActive(TeamMember m, bool active) async {
     if (!active) {
@@ -142,7 +143,7 @@ class _MemberSheetState extends ConsumerState<MemberSheet> with MemberActions<Me
         isMe: isMe,
         manage: viewer.isAdmin && !isMe ? manageFor(member) : null,
         onEditHours: canEdit ? () => editHours(member) : null,
-        onResend: viewer.isAdmin && member.status == MemberStatus.invited ? () => resend(member) : null,
+        onResend: viewer.isAdmin && member.status == MemberStatus.invited ? () => busy ? null : resend(member) : null,
       ),
       footer: canEdit
           ? SheetActions(primaryLabel: 'עריכת פרטים', onPrimary: busy ? null : () => editMember(member), secondaryLabel: 'סגירה', onSecondary: () => Navigator.of(context).pop())
@@ -161,7 +162,7 @@ class MemberManagement {
   final VoidCallback onDelete;
 }
 
-/// The body of the details sheet, without any state of its own (the same widget fills the Widgetbook and the tests).
+/// The body of the details sheet on a phone, without any state of its own.
 class MemberDetails extends StatelessWidget {
   const MemberDetails({super.key, required this.member, this.isMe = false, this.manage, this.onResend, this.onEditHours});
 
@@ -192,9 +193,8 @@ class MemberDetails extends StatelessWidget {
     ],
   );
 
-  /// Picture, name and badges, and the invite's state while it is open. [trailing] sits at the end of the name's row (the
-  /// pane's buttons).
-  List<Widget> header(BuildContext context, {List<Widget> trailing = const []}) {
+  /// Picture, name and badges, and the invite's state while it is open.
+  List<Widget> header(BuildContext context) {
     final c = context.colors;
     return [
       Row(
@@ -219,42 +219,31 @@ class MemberDetails extends StatelessWidget {
               ],
             ),
           ),
-          for (final t in trailing) ...[const SizedBox(width: Space.sm), t],
         ],
       ),
-      if (member.status == MemberStatus.invited) ...[const SizedBox(height: Space.lg), ...inviteNotice()],
-    ];
-  }
-
-  /// That the invite is still open, with a way to send it again.
-  List<Widget> inviteNotice() => [
-        AppBanner(
-          message: 'ההזמנה נשלחה ועדיין לא אושרה${member.inviteExpiresAt == null ? '' : ' · ${inviteExpiry(member.inviteExpiresAt)}'}.',
-          tone: FeedbackTone.warning,
-        ),
+      if (member.status == MemberStatus.invited) ...[
+        const SizedBox(height: Space.lg),
+        AppBanner(message: inviteNotice(member), tone: FeedbackTone.warning),
         if (onResend != null) ...[
           const SizedBox(height: Space.sm),
           AppButton(label: 'שליחת הזמנה מחדש', style: AppButtonStyle.secondary, size: AppButtonSize.small, icon: AppIcons.send, expand: true, onPressed: onResend),
         ],
-      ];
+      ],
+    ];
+  }
 
-  List<Widget> contact(BuildContext context) => [const SectionHeader(title: 'פרטי קשר'), ...contactRows(context)];
-
-  List<Widget> contactRows(BuildContext context) => [
+  List<Widget> contact(BuildContext context) => [
+    const SectionHeader(title: 'פרטי קשר'),
     KeyValueRow(label: 'אימייל', valueWidget: _ltr(context, member.email)),
     KeyValueRow(label: 'טלפון', valueWidget: member.phone == null ? _muted(context, 'לא הוזן') : _ltr(context, member.phone!)),
     KeyValueRow(label: 'תיק עבודות', valueWidget: member.portfolioUrl == null ? _muted(context, 'לא הוזן') : _ltr(context, member.portfolioUrl!)),
     KeyValueRow(label: 'חבר מאז', value: monthYear(member.createdAt)),
   ];
 
-  List<Widget> hours(BuildContext context) => [
-    SectionHeader(title: 'שעות עבודה', actionLabel: onEditHours == null ? null : 'עריכה', onAction: onEditHours),
-    ...hoursRows(context),
-  ];
-
-  List<Widget> hoursRows(BuildContext context) {
+  List<Widget> hours(BuildContext context) {
     final week = weekHours(member.workHours);
     return [
+      SectionHeader(title: 'שעות עבודה', actionLabel: onEditHours == null ? null : 'עריכה', onAction: onEditHours),
       if (week.isEmpty)
         Padding(
           padding: const EdgeInsets.symmetric(vertical: Space.sm),
@@ -267,25 +256,21 @@ class MemberDetails extends StatelessWidget {
 
   List<Widget> calendar(BuildContext context) => [
     const SectionHeader(title: 'סנכרון יומן'),
-    googleRow(),
+    KeyValueRow(
+      label: 'יומן גוגל',
+      valueWidget: StatusBadge(label: member.calendarConnected ? 'מחובר' : 'לא מחובר', tone: member.calendarConnected ? StatusTone.success : StatusTone.neutral),
+    ),
   ];
-
-  Widget googleRow() => KeyValueRow(
-    label: 'יומן גוגל',
-    valueWidget: StatusBadge(label: member.calendarConnected ? 'מחובר' : 'לא מחובר', tone: member.calendarConnected ? StatusTone.success : StatusTone.neutral),
-  );
 
   /// Role, status and deletion; empty unless [manage] is set. Starts with its own gap.
   List<Widget> management(BuildContext context) {
-    if (manage == null) return const [];
-    return [const SizedBox(height: Space.md), const SectionHeader(title: 'ניהול'), const SizedBox(height: Space.sm), ...managementControls(context)];
-  }
-
-  List<Widget> managementControls(BuildContext context) {
     final m = manage;
     if (m == null) return const [];
     final c = context.colors;
     return [
+      const SizedBox(height: Space.md),
+      const SectionHeader(title: 'ניהול'),
+      const SizedBox(height: Space.sm),
       AppSelectField(label: 'תפקיד', value: roleLabel(member.role), helper: roleHint(member.role), enabled: !m.busy, onTap: m.onPickRole),
       const SizedBox(height: Space.md),
       Row(

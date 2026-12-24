@@ -18,8 +18,10 @@ void openSetupStep(BuildContext context, SetupStepId id) {
   path.startsWith(SettingsPaths.home) ? openSettingsPage(context, path) : context.push(path);
 }
 
-/// Opens the settings with "only what is missing" on: where the strip and the home panel lead.
+/// Opens the setup in the settings: where the strip and the home panel lead. A computer has a page for it, a phone the list
+/// with "only what is missing" on.
 void openSetupInSettings(BuildContext context, WidgetRef ref) {
+  if (AppMotion.isWide(context)) return context.go(SettingsPaths.setup);
   ref.read(missingOnlyProvider.notifier).set(true);
   context.go(Paths.settings);
 }
@@ -76,14 +78,15 @@ class SetupHomePanel extends ConsumerWidget {
       actionLabel: 'להגדרות',
       onAction: () => openSetupInSettings(context, ref),
       child: Padding(
-        padding: const EdgeInsets.all(Space.lg),
+        padding: const EdgeInsets.fromLTRB(DeskSizes.edge, Space.xxs, DeskSizes.edge, Space.xs),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.md,
+          spacing: Space.sm,
           children: [
             StageStepper(labels: setupStageNames.values.toList(), current: stage),
             Text(
-              'שלב $stage: ${setupStageNames[stage]}. חסר בהגדרות: ${open.map((s) => s.id.info.title).join(', ')}.',
+              'חסר בהגדרות: ${open.map((s) => s.id.info.title).join(', ')}.',
+              textAlign: TextAlign.center,
               style: AppText.bodySmall.copyWith(color: c.textSecondary),
             ),
           ],

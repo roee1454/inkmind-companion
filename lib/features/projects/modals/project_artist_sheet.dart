@@ -78,11 +78,19 @@ class _ProjectArtistSheetState extends ConsumerState<ProjectArtistSheet> {
     final now = DateTime.now();
     final ahead = d.timeline.where((a) => (a.status == 'pending' || a.status == 'confirmed') && a.start.isAfter(now)).length;
 
+    void choose(String id) => setState(() {
+      _staffId = id;
+      _refused = null;
+      _allow = false;
+    });
+    final desk = context.onDesk;
+
     return SheetFrame(
       title: 'העברה למקעקע אחר',
+      subtitle: desk ? d.title : null,
       footer: SheetActions(
         primaryLabel: _saving
-            ? 'מעביר…'
+            ? (desk ? 'מעבירים…' : 'מעביר…')
             : chosen == null
             ? 'העברה'
             : _refused != null
@@ -96,8 +104,7 @@ class _ProjectArtistSheetState extends ConsumerState<ProjectArtistSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (_banner != null) ...[AppBanner(message: _banner!, tone: FeedbackTone.danger), const SizedBox(height: Space.lg)],
-          Text(d.title, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-          const SizedBox(height: Space.xs),
+          if (!desk) ...[Text(d.title, style: AppText.labelMedium.copyWith(color: c.textPrimary)), const SizedBox(height: Space.xs)],
           Text(
             '${d.primaryStaffId == null ? 'הפרויקט עוד לא משויך למקעקע' : 'כרגע אצל ${current?.name ?? 'מקעקע שכבר לא פעיל'}'}. התורים הבאים של הפרויקט ייקבעו אצל מי שיקבל אותו.',
             style: AppText.bodySmall.copyWith(color: c.textSecondary),
@@ -105,28 +112,24 @@ class _ProjectArtistSheetState extends ConsumerState<ProjectArtistSheet> {
           const SizedBox(height: Space.lg),
           const SheetLabel('עובר אל'),
           if (staff.isLoading)
-            const AppSkeleton.block(height: 120)
+            desk ? const ChoiceRowsSkeleton() : const AppSkeleton.block(height: 120)
           else if (staff.hasError)
             const AppBanner(message: 'לא הצלחנו לטעון את רשימת הצוות. נסו שוב.', tone: FeedbackTone.danger)
           else if (others.isEmpty)
             Text('אין בסטודיו מקעקע נוסף להעביר אליו.', style: AppText.bodySmall.copyWith(color: c.textSecondary))
+          else if (desk)
+            AppDropdown<String>(
+              hint: 'בחרו מקעקע',
+              value: _staffId,
+              options: [for (final s in others) (s.name, s.id)],
+              onChanged: _saving ? null : (id) => id == null ? null : choose(id),
+            )
           else
             for (final s in others)
-              OptionTile(
-                title: s.name,
-                leading: AppIcons.user,
-                selected: s.id == _staffId,
-                onTap: _saving
-                    ? null
-                    : () => setState(() {
-                        _staffId = s.id;
-                        _refused = null;
-                        _allow = false;
-                      }),
-              ),
+              OptionTile(title: s.name, leading: AppIcons.user, selected: s.id == _staffId, onTap: _saving ? null : () => choose(s.id)),
           if (chosen != null) ...[
             if (ahead > 0) ...[
-              const SizedBox(height: Space.md),
+              SizedBox(height: desk ? Space.lg : Space.md),
               CalSwitchRow(
                 title: ahead == 1 ? 'להעביר גם את התור הפתוח' : 'להעביר גם את התורים הפתוחים',
                 subtitle: ahead == 1 ? 'תור אחד שעוד לא התקיים' : '$ahead תורים שעוד לא התקיימו',

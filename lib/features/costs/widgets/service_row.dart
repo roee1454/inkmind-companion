@@ -13,7 +13,7 @@ import 'cost_card_parts.dart';
 import 'month_summary.dart' show StatusSentence;
 
 /// Where an Admin key of the Anthropic Console organization is made.
-final _adminKeysPage = Uri.parse('https://console.anthropic.com/settings/admin-keys');
+final adminKeysPage = Uri.parse('https://console.anthropic.com/settings/admin-keys');
 
 /// One service in plain words: its name, what it is for, what it cost and one word on how it stands. A tap opens its
 /// details in place, under the row.
@@ -137,33 +137,20 @@ class ServiceDetails extends ConsumerWidget {
     final biller = Text(serviceBiller(p.provider), style: AppText.caption.copyWith(color: c.textTertiary));
 
     if (p.status == ProviderStatus.notConfigured) {
-      return _Column(children: [..._notConnected(context, ref), biller]);
+      return _Column(children: [AppBanner(message: notConnectedText(p.provider)), ..._connect(context, ref), biller]);
     }
     if (p.status == ProviderStatus.pending) {
-      return _Column(children: [const AppBanner(message: 'הנתונים עוד לא נמשכו. הם יופיעו כאן אחרי המשיכה הראשונה.'), biller]);
+      return _Column(children: [const AppBanner(message: nothingFetchedYet), biller]);
     }
 
     final budgetLine = serviceBudgetLine(p, running: month.running, currency: cur);
-    final lines = [
-      // Claude's categories are the vendor's (tokens, cache): they say nothing to the studio, so its details stay on the budget.
-      if (p.provider != CostProvider.claude)
-        for (final l in p.lines)
-          if (l.amount != null) l,
-    ];
-    final today = p.allowances.where((a) => a.key == 'audio_day').firstOrNull;
-    final free = p.allowances.where((a) => a.unit == AllowanceUnit.messages).firstOrNull;
-    final busy = [
-      for (final a in p.allowances)
-        if (a.key != 'audio_day' && a.unit != AllowanceUnit.messages && a.state != AllowanceState.ok) a,
-    ];
+    final today = todayAllowance(p);
 
     return _Column(
       children: [
         if (p.status == ProviderStatus.failed) ...[
           AppBanner(
-            message: p.hasFigures
-                ? '${p.errorMessage ?? 'המשיכה האחרונה נכשלה.'} מוצגים המספרים האחרונים שנמשכו.'
-                : p.errorMessage ?? 'המשיכה נכשלה.',
+            message: fetchFailedText(p),
             tone: FeedbackTone.danger,
           ),
           Align(
@@ -182,15 +169,15 @@ class ServiceDetails extends ConsumerWidget {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final l in lines)
+              for (final l in billLines(p))
                 CostLineRow(
                   label: plainLineLabel(l),
-                  detail: l.key == 'service' && free != null ? freeUseLine(free) : l.detail,
+                  detail: billDetail(p, l),
                   amount: l.amount!,
                   currency: cur,
                 ),
               if (today != null) KeyValueRow(label: 'היום', value: freeUseLine(today)),
-              for (final a in busy)
+              for (final a in tightAllowances(p))
                 KeyValueRow(
                   label: a.label,
                   valueWidget: Text(
@@ -204,7 +191,7 @@ class ServiceDetails extends ConsumerWidget {
           ),
           if (p.provider == CostProvider.groq)
             Text(
-              'הערכה: ל-Groq אין נתוני חיוב, אז המספרים מחושבים מאורך ההקלטות.',
+              groqEstimate,
               style: AppText.caption.copyWith(color: c.textTertiary),
             ),
           if (p.provider != CostProvider.groq)
@@ -223,12 +210,8 @@ class ServiceDetails extends ConsumerWidget {
     );
   }
 
-  List<Widget> _notConnected(BuildContext context, WidgetRef ref) => switch (provider.provider) {
+  List<Widget> _connect(BuildContext context, WidgetRef ref) => switch (provider.provider) {
     CostProvider.claude => [
-      const AppBanner(
-        message: 'כדי לראות כמה הבוט עולה צריך מפתח Admin של הארגון ב-Anthropic Console. את המפתח שומרים בשרת, במשתנה ANTHROPIC_ADMIN_KEY.',
-        tone: FeedbackTone.info,
-      ),
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: AppButton(
@@ -236,12 +219,11 @@ class ServiceDetails extends ConsumerWidget {
           style: AppButtonStyle.secondary,
           size: AppButtonSize.small,
           icon: AppIcons.link,
-          onPressed: () => ref.read(urlOpenerProvider).open(_adminKeysPage),
+          onPressed: () => ref.read(urlOpenerProvider).open(adminKeysPage),
         ),
       ),
     ],
     CostProvider.whatsapp => [
-      const AppBanner(message: 'וואטסאפ לא מחובר, אז אין הודעות לחייב.', tone: FeedbackTone.info),
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: AppButton(
@@ -252,9 +234,7 @@ class ServiceDetails extends ConsumerWidget {
         ),
       ),
     ],
-    CostProvider.groq => [
-      const AppBanner(message: 'תמלול ההקלטות לא פעיל בשרת (אין מפתח Groq), אז אין שימוש להציג.', tone: FeedbackTone.info),
-    ],
+    CostProvider.groq => const [],
   };
 }
 

@@ -90,6 +90,7 @@ Future<NotificationPermission?> showNotificationPrimer(
   context,
   title: 'להפעיל התראות?',
   subtitle: 'כדי שלא תפספסו הודעה מלקוח או שינוי בתור.',
+  dialogWidth: kSmallDialogWidth,
   body: const NotificationPrimerBody(),
   footer: _PrimerActions(request: request),
 );
@@ -119,6 +120,7 @@ class _PrimerActionsState extends State<_PrimerActions> {
   Widget build(BuildContext context) => SheetActions(
     primaryLabel: 'הפעלת התראות',
     onPrimary: _busy ? null : _enable,
+    loading: _busy && context.onDesk,
     secondaryLabel: 'לא עכשיו',
     onSecondary: _busy ? null : () => Navigator.of(context).pop(),
   );
@@ -129,86 +131,15 @@ class NotificationPrimerBody extends StatelessWidget {
   const NotificationPrimerBody({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Center(
-          child: Container(
-            width: 88,
-            height: 88,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: c.bgAccentSubtle,
-              shape: BoxShape.circle,
-            ),
-            child: AppGlyphIcon(AppIcons.bell, size: 44, color: c.textBrand),
-          ),
-        ),
-        const SizedBox(height: Space.lg),
-        const _Reason(
-          icon: AppIcons.chat,
-          text: 'הודעות חדשות מלקוחות בוואטסאפ',
-        ),
-        const _Reason(
-          icon: AppIcons.calendar,
-          text: 'תורים שנקבעו, שונו או בוטלו',
-        ),
-        const _Reason(
-          icon: AppIcons.alertCircle,
-          text: 'עדכונים חשובים על הסטודיו והבוט',
-        ),
-        const SizedBox(height: Space.xs),
-        Text(
-          'אפשר לשנות את זה בכל רגע בהגדרות המכשיר.',
-          textAlign: TextAlign.center,
-          style: AppText.caption.copyWith(color: c.textSecondary),
-        ),
-      ],
-    );
-  }
-}
-
-class _Reason extends StatelessWidget {
-  const _Reason({required this.icon, required this.text});
-
-  final AppGlyph icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Space.md),
-      child: Container(
-        padding: const EdgeInsets.all(Space.md),
-        decoration: BoxDecoration(
-          color: c.bgCanvas,
-          borderRadius: Radii.circular(Radii.md),
-          border: Border.all(color: c.borderDefault),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: c.bgAccentSubtle,
-                shape: BoxShape.circle,
-              ),
-              child: AppGlyphIcon(icon, color: c.textBrand),
-            ),
-            const SizedBox(width: Space.md),
-            Expanded(
-              child: Text(
-                text,
-                style: AppText.bodyMedium.copyWith(color: c.textPrimary),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      OfferSign(icon: AppIcons.bell),
+      OfferLine(icon: AppIcons.chat, text: 'הודעות חדשות מלקוחות בוואטסאפ'),
+      OfferLine(icon: AppIcons.calendar, text: 'תורים שנקבעו, שונו או בוטלו'),
+      OfferLine(icon: AppIcons.alertCircle, text: 'עדכונים חשובים על הסטודיו והבוט'),
+      SizedBox(height: Space.xs),
+      OfferNote('אפשר לשנות את זה בכל רגע בהגדרות המכשיר.'),
+    ],
+  );
 }

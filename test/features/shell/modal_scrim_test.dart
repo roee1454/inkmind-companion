@@ -41,6 +41,42 @@ void main() {
     expect(scrim.routes, isEmpty);
   });
 
+  testWidgets('a dialog over a dialog dims the area beside the navigator once more, as it does the page', (tester) async {
+    final scrim = ModalScrim.instance..reset();
+    final navKey = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Row(
+          textDirection: TextDirection.ltr,
+          children: [
+            const SizedBox(width: 200, child: ModalScrimLayer(key: Key('side'))),
+            Expanded(
+              child: Navigator(
+                key: navKey,
+                observers: [scrim.observer()],
+                onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('page'))),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final dims = find.descendant(of: find.byKey(const Key('side')), matching: find.byType(ColoredBox));
+    for (final text in ['first', 'second']) {
+      showDialog<void>(context: navKey.currentContext!, useRootNavigator: false, barrierColor: const Color(0x80000000), builder: (_) => Dialog(child: Text(text)));
+      await tester.pumpAndSettle();
+    }
+    expect(dims, findsNWidgets(2));
+
+    // A click there closes the upper one only.
+    await tester.tapAt(const Offset(100, 300));
+    await tester.pumpAndSettle();
+    expect(find.text('second'), findsNothing);
+    expect(find.text('first'), findsOneWidget);
+    expect(dims, findsOneWidget);
+    scrim.reset();
+  });
+
   testWidgets('a menu or a sheet without a barrier colour leaves the navigation alone', (tester) async {
     final scrim = ModalScrim.instance..reset();
     final navKey = GlobalKey<NavigatorState>();

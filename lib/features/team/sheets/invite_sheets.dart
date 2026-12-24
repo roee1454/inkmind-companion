@@ -10,6 +10,7 @@ import '../../../ui/ui.dart';
 import '../data/team_models.dart';
 import '../logic/team_format.dart';
 import '../state/team_state.dart';
+import '../widgets/role_field.dart';
 import '../widgets/team_sheet.dart';
 
 /// Inviting a member: a form, then the link to share (shown once).
@@ -42,12 +43,14 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
     super.dispose();
   }
 
+  static const _roles = [StaffRole.staff, StaffRole.admin];
+
   Future<void> _pickRole() async {
     final picked = await showAppOptionsSheet<StaffRole>(
       context,
       title: 'תפקיד',
       selected: _role,
-      options: [for (final r in [StaffRole.staff, StaffRole.admin]) AppOption(r, roleLabel(r))],
+      options: [for (final r in _roles) AppOption(r, roleLabel(r))],
     );
     if (picked != null) setState(() => _role = picked);
   }
@@ -107,6 +110,7 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
             label: 'שם מלא',
             hint: 'ליאור לוי',
             controller: _name,
+            autofocus: context.onDesk,
             enabled: !busy,
             errorText: _submit.fieldErrors['name'],
             textInputAction: TextInputAction.next,
@@ -124,10 +128,27 @@ class _InviteMemberSheetState extends ConsumerState<InviteMemberSheet> {
             onChanged: (_) => _clear('email'),
             onSubmitted: (_) => _send(),
           ),
-          AppSelectField(label: 'תפקיד', value: roleLabel(_role), helper: roleHint(_role), enabled: !busy, onTap: _pickRole),
+          if (context.onDesk)
+            // What the role may do stands outside the field, so that the menu opens right under it.
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.xs,
+              children: [
+                RoleField(label: 'תפקיד', value: _role, roles: _roles, onChanged: busy ? null : (r) => setState(() => _role = r)),
+                Text(roleHint(_role), style: AppText.caption.copyWith(color: context.colors.textSecondary)),
+              ],
+            )
+          else
+            AppSelectField(label: 'תפקיד', value: roleLabel(_role), helper: roleHint(_role), enabled: !busy, onTap: _pickRole),
         ],
       ),
-      footer: SheetActions(primaryLabel: busy ? 'שולחים…' : 'שליחת הזמנה', onPrimary: busy ? null : _send, secondaryLabel: 'ביטול', onSecondary: busy ? null : () => Navigator.of(context).pop()),
+      footer: SheetActions(
+        primaryLabel: busy ? 'שולחים…' : 'שליחת הזמנה',
+        loading: context.onDesk && busy,
+        onPrimary: busy ? null : _send,
+        secondaryLabel: 'ביטול',
+        onSecondary: busy ? null : () => Navigator.of(context).pop(),
+      ),
     );
   }
 
@@ -177,26 +198,28 @@ class _InviteLinkBodyState extends State<InviteLinkBody> {
   @override
   Widget build(BuildContext context) {
     final invite = widget.invite;
+    final desk = context.onDesk;
+    final copy = AppButton(
+      label: 'העתקת קישור',
+      style: AppButtonStyle.secondary,
+      size: AppButtonSize.small,
+      icon: AppIcons.copy,
+      expand: !desk,
+      onPressed: () async {
+        await Clipboard.setData(ClipboardData(text: invite.inviteUrl));
+        if (context.mounted) AppToast.show(context, 'הקישור הועתק');
+      },
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: Space.lg,
       children: [
         if (invite.emailSent)
-          AppBanner(message: widget.email == null ? 'שלחנו להם אימייל עם הקישור.' : 'האימייל נשלח אל ${widget.email}')
+          AppBanner(icon: desk ? AppIcons.mail : null, message: widget.email == null ? 'שלחנו להם אימייל עם הקישור.' : 'האימייל נשלח אל ${widget.email}')
         else
           const AppBanner(message: 'לא הצלחנו לשלוח אימייל. שלחו להם את הקישור בעצמכם.', tone: FeedbackTone.warning),
-        AppTextField(label: 'קישור הזמנה', controller: _link, enabled: false, ltr: true),
-        AppButton(
-          label: 'העתקת קישור',
-          style: AppButtonStyle.secondary,
-          size: AppButtonSize.small,
-          icon: AppIcons.copy,
-          expand: true,
-          onPressed: () async {
-            await Clipboard.setData(ClipboardData(text: invite.inviteUrl));
-            if (context.mounted) AppToast.show(context, 'הקישור הועתק');
-          },
-        ),
+        AppTextField(label: 'קישור הזמנה', controller: _link, enabled: false, ltr: true, trailing: desk ? copy : null),
+        if (!desk) copy,
         const AppBanner(message: 'הקישור מוצג פעם אחת בלבד. שמרו אותו לפני שתסגרו.', tone: FeedbackTone.danger),
       ],
     );

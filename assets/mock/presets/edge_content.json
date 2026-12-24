@@ -14,6 +14,21 @@
     "calendarConnected": "owner"
   },
   "files": {
+    "settings/access_tokens.json": [
+      {"name": "Claude", "access": "staff", "createdAt": "@now-1h", "lastUsedAt": null, "expiresAt": "@now+90d", "revokedAt": null},
+      {"name": "Claude Desktop for Studio Front Desk (MacBook Pro 16, Tel Aviv)", "access": "staff", "createdAt": "@now-5d", "lastUsedAt": "@now-40d", "expiresAt": "@now+6d12h", "revokedAt": null},
+      {"name": "העוזר של דלפק הקבלה בסטודיו, מחשב נייד ישן", "access": "read", "createdAt": "@now-84d", "lastUsedAt": null, "expiresAt": null, "revokedAt": null},
+      {"name": "Gemini", "access": "read", "createdAt": "@now-26d", "lastUsedAt": "@now-21h", "expiresAt": "@now+14d", "revokedAt": null},
+      {"name": "אחר", "access": "read", "createdAt": "@now-34d", "lastUsedAt": "@now-22d", "expiresAt": "@now+3d12h", "revokedAt": null},
+      {"name": "ChatGPT", "access": "staff", "createdAt": "@now-84d", "lastUsedAt": "@now", "expiresAt": "@now+1d12h", "revokedAt": null},
+      {"name": "Claude", "access": "read", "createdAt": "@now-90d", "lastUsedAt": "@now-48m", "expiresAt": "@now+12h", "revokedAt": null},
+      {"name": "Gemini", "access": "read", "createdAt": "@now-113d", "lastUsedAt": "@now-40d", "expiresAt": "@now-23d", "revokedAt": null},
+      {"name": "Claude", "access": "staff", "createdAt": "@now-136d", "lastUsedAt": "@now-60d", "expiresAt": null, "revokedAt": "@now-59d"},
+      {"name": "אחר", "access": "read", "createdAt": "@now-145d", "lastUsedAt": null, "expiresAt": null, "revokedAt": "@now-140d"},
+      {"name": "ChatGPT", "access": "read", "createdAt": "@now-155d", "lastUsedAt": "@now-143d", "expiresAt": null, "revokedAt": "@now-142d"},
+      {"name": "Claude", "access": "staff", "createdAt": "@now-196d", "lastUsedAt": "@now-106d", "expiresAt": "@now-106d", "revokedAt": null},
+      {"name": "Gemini", "access": "read", "createdAt": "@now-205d", "lastUsedAt": null, "expiresAt": "@now-175d", "revokedAt": null}
+    ],
     "notifications/list.json": {
       "items": [
         {
@@ -28,7 +43,7 @@
         },
         {
           "id": "n-e2",
-          "title": "972501234567+",
+          "title": "+972501234567",
           "message": "Hi! Can I book a session for next week? 🙏🔥",
           "type": "info",
           "kind": "whatsapp_message",

@@ -22,27 +22,35 @@ class CalSheetFrame extends StatelessWidget {
   final Key? scrollKey;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.9),
-      child: KeyboardAnchored(
-        child: Column(mainAxisSize: fixedHeight ? MainAxisSize.max : MainAxisSize.min, children: [
-          Padding(padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg), child: header ?? SheetHeader(title: title, subtitle: subtitle)),
-          Container(height: 1, color: c.borderDefault),
-          Flexible(fit: fixedHeight ? FlexFit.tight : FlexFit.loose, child: SingleChildScrollView(key: scrollKey, padding: const EdgeInsets.all(Space.lg), child: body)),
-          if (footer != null) ...[
-            Container(height: 1, color: c.borderDefault),
-            Padding(padding: EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.lg + (MediaQuery.viewInsetsOf(context).bottom > 0 ? 0 : MediaQuery.viewPaddingOf(context).bottom)), child: footer),
-          ],
-        ]),
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      AppSheetFrame(title: title, subtitle: subtitle, header: header, body: body, footer: footer, fixedHeight: fixedHeight, scrollKey: scrollKey);
 }
 
-Future<T?> showCalSheet<T>(BuildContext context, Widget sheet) =>
-    showAdaptiveSheet<T>(context: context, isScrollControlled: true, useSafeArea: true, useRootNavigator: true, constraints: sheetConstraints(context), builder: (_) => sheet);
+/// [dialogWidth] is how wide it opens on a computer.
+Future<T?> showCalSheet<T>(BuildContext context, Widget sheet, {double dialogWidth = 560}) =>
+    showAdaptiveSheet<T>(context: context, dialogWidth: dialogWidth, isScrollControlled: true, useSafeArea: true, useRootNavigator: true, constraints: sheetConstraints(context), builder: (_) => sheet);
+
+/// The two columns of a computer's appointment dialog while it loads.
+class CalSheetSkeleton extends StatelessWidget {
+  const CalSheetSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: Space.xl,
+    children: [
+      const Row(
+        spacing: 14,
+        children: [
+          AppSkeleton.circle(size: 64),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.sm, children: [AppSkeleton(width: 150, height: 18), AppSkeleton(width: 200, height: 12)]),
+        ],
+      ),
+      for (final (label, value) in const [(90.0, 130.0), (70.0, 110.0), (80.0, 120.0), (60.0, 100.0), (86.0, 126.0)])
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [AppSkeleton(width: label, height: 13), AppSkeleton(width: value, height: 13)]),
+    ],
+  );
+}
 
 /// A label above a group of controls inside a sheet.
 class CalFieldLabel extends StatelessWidget {

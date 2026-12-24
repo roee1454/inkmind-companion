@@ -248,6 +248,7 @@ class WhatsAppOverview {
     this.catalog = const [],
     this.details,
     this.errors = const [],
+    this.detailsFailed = false,
   });
 
   final WhatsAppStatus status;
@@ -257,6 +258,9 @@ class WhatsAppOverview {
   final List<BotTemplate> catalog;
   final WhatsAppDetails? details;
   final List<WhatsAppError> errors;
+
+  /// The diagnostics did not load (all of them or the errors alone), while the rest of the page did.
+  final bool detailsFailed;
 }
 
 /// A member who has linked a Google calendar.

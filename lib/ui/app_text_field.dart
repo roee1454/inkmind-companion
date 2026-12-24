@@ -2,8 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_desk.dart';
 import 'app_field.dart';
 import 'app_icons.dart';
+import 'motion/ink_squiggle.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
 
@@ -65,6 +67,7 @@ class AppTextField extends StatefulWidget {
     this.ltr = false,
     this.currency,
     this.onAmountChanged,
+    this.autofocus = false,
   });
 
   /// A money input: whole numbers with thousands separators and the [symbol] beside them, e.g. "₪ 1,250".
@@ -80,6 +83,7 @@ class AppTextField extends StatefulWidget {
     ValueChanged<int?>? onAmountChanged,
     ValueChanged<String>? onSubmitted,
     TextInputAction? textInputAction,
+    bool autofocus = false,
   }) : this(
          key: key,
          label: label,
@@ -92,6 +96,7 @@ class AppTextField extends StatefulWidget {
          onAmountChanged: onAmountChanged,
          onSubmitted: onSubmitted,
          textInputAction: textInputAction,
+         autofocus: autofocus,
        );
 
   /// The whole number in a currency text field's text ("1,250" → 1250), or null when empty.
@@ -124,6 +129,9 @@ class AppTextField extends StatefulWidget {
   /// Called with the whole amount (null when empty) for a currency field.
   final ValueChanged<int?>? onAmountChanged;
 
+  /// Take the keyboard on first build, for the one field of a box that opens on demand.
+  final bool autofocus;
+
   @override
   State<AppTextField> createState() => _AppTextFieldState();
 }
@@ -154,6 +162,7 @@ class _AppTextFieldState extends State<AppTextField> with _FocusTracking {
               controller: widget.controller,
               focusNode: focusNode,
               enabled: widget.enabled,
+              autofocus: widget.autofocus,
               obscureText: widget.obscureText,
               keyboardType: money ? TextInputType.number : widget.keyboardType,
               textInputAction: widget.textInputAction,
@@ -287,6 +296,7 @@ class AppSearchField extends StatefulWidget {
     this.onChanged,
     this.enabled = true,
     this.autofocus = false,
+    this.bare = false,
   });
 
   final String hint;
@@ -296,6 +306,9 @@ class AppSearchField extends StatefulWidget {
 
   /// Take the keyboard on first build, for a field that opens on demand.
   final bool autofocus;
+
+  /// Without a frame of its own, as the head of a box that is all about the search.
+  final bool bare;
 
   @override
   State<AppSearchField> createState() => _AppSearchFieldState();
@@ -313,44 +326,46 @@ class _AppSearchFieldState extends State<AppSearchField> with _FocusTracking {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final field = Row(
+      children: [
+        AppGlyphIcon(AppIcons.search, color: c.iconSecondary),
+        const SizedBox(width: Space.sm),
+        Expanded(
+          child: TextField(
+            controller: _controller,
+            focusNode: focusNode,
+            enabled: widget.enabled,
+            autofocus: widget.autofocus,
+            textInputAction: TextInputAction.search,
+            onChanged: (v) {
+              setState(() {});
+              widget.onChanged?.call(v);
+            },
+            cursorColor: c.borderFocus,
+            style: AppText.bodyMedium.copyWith(color: c.textPrimary),
+            decoration: bareInputDecoration(widget.hint, c.textTertiary, AppText.bodyMedium),
+          ),
+        ),
+        if (_controller.text.isNotEmpty)
+          Pressable(
+            borderRadius: Radii.full,
+            semanticLabel: 'ניקוי חיפוש',
+            onTap: () {
+              _controller.clear();
+              setState(() {});
+              widget.onChanged?.call('');
+            },
+            builder: (_, _) => AppGlyphIcon(AppIcons.close, size: 20, color: c.iconSecondary),
+          ),
+      ],
+    );
+    if (widget.bare) return SizedBox(height: 60, child: field);
     return FieldFrame(
       enabled: widget.enabled,
       focused: focused,
       radius: Radii.full,
-      fill: focused ? c.bgSurface : c.bgSubtle,
-      child: Row(
-        children: [
-          AppGlyphIcon(AppIcons.search, color: c.iconSecondary),
-          const SizedBox(width: Space.sm),
-          Expanded(
-            child: TextField(
-              controller: _controller,
-              focusNode: focusNode,
-              enabled: widget.enabled,
-              autofocus: widget.autofocus,
-              textInputAction: TextInputAction.search,
-              onChanged: (v) {
-                setState(() {});
-                widget.onChanged?.call(v);
-              },
-              cursorColor: c.borderFocus,
-              style: AppText.bodyMedium.copyWith(color: c.textPrimary),
-              decoration: bareInputDecoration(widget.hint, c.textTertiary, AppText.bodyMedium),
-            ),
-          ),
-          if (_controller.text.isNotEmpty)
-            Pressable(
-              borderRadius: Radii.full,
-              semanticLabel: 'ניקוי חיפוש',
-              onTap: () {
-                _controller.clear();
-                setState(() {});
-                widget.onChanged?.call('');
-              },
-              builder: (_, _) => AppGlyphIcon(AppIcons.close, size: 20, color: c.iconSecondary),
-            ),
-        ],
-      ),
+      fill: focused ? c.bgSurface : context.onDesk ? (context.onCard ? c.bgCanvas : c.bgSurface) : c.bgSubtle,
+      child: field,
     );
   }
 }
@@ -365,6 +380,7 @@ class AppPhoneField extends StatefulWidget {
     this.controller,
     this.onChanged,
     this.enabled = true,
+    this.autofocus = false,
   });
 
   final String label;
@@ -373,6 +389,7 @@ class AppPhoneField extends StatefulWidget {
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
   final bool enabled;
+  final bool autofocus;
 
   @override
   State<AppPhoneField> createState() => _AppPhoneFieldState();
@@ -407,6 +424,7 @@ class _AppPhoneFieldState extends State<AppPhoneField> with _FocusTracking {
               controller: widget.controller,
               focusNode: focusNode,
               enabled: widget.enabled,
+              autofocus: widget.autofocus,
               keyboardType: TextInputType.phone,
               textDirection: TextDirection.ltr,
               textAlign: TextAlign.right,
@@ -426,7 +444,8 @@ class _AppPhoneFieldState extends State<AppPhoneField> with _FocusTracking {
   }
 }
 
-/// Money input in whole currency units: a small symbol beside a big number.
+/// Money input in whole currency units: a small symbol beside a big number. In the computer's card look it is a field like
+/// the others.
 class AppAmountField extends StatefulWidget {
   const AppAmountField({
     super.key,
@@ -469,13 +488,15 @@ class _AppAmountFieldState extends State<AppAmountField> with _FocusTracking {
     final c = context.colors;
     final empty = _controller.text.isEmpty;
     final numberColor = empty ? c.textTertiary : c.textPrimary;
+    final desk = context.onDesk;
+    final number = desk ? AppText.labelLarge : AppText.amountFieldNumber;
     return FieldFrame(
       label: widget.label,
       helper: widget.helper,
       error: widget.errorText,
       enabled: widget.enabled,
       focused: focused,
-      height: 80,
+      height: desk ? Sizes.controlMd : 80,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: widget.enabled ? focusNode.requestFocus : null,
@@ -486,7 +507,7 @@ class _AppAmountFieldState extends State<AppAmountField> with _FocusTracking {
             children: [
               IntrinsicWidth(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 24),
+                  constraints: BoxConstraints(minWidth: desk ? 10 : 24),
                   child: TextField(
                     controller: _controller,
                     focusNode: focusNode,
@@ -503,15 +524,15 @@ class _AppAmountFieldState extends State<AppAmountField> with _FocusTracking {
                       widget.onChanged?.call(v.isEmpty ? null : int.parse(v));
                     },
                     cursorColor: c.borderFocus,
-                    style: AppText.amountFieldNumber.copyWith(
+                    style: number.copyWith(
                       color: widget.enabled ? numberColor : c.textDisabled,
                     ),
-                    decoration: bareInputDecoration('0', c.textTertiary, AppText.amountFieldNumber),
+                    decoration: bareInputDecoration('0', c.textTertiary, number),
                   ),
                 ),
               ),
               const SizedBox(width: 6),
-              Text(widget.symbol, style: AppText.amountFieldSymbol.copyWith(color: numberColor)),
+              Text(widget.symbol, style: (desk ? number : AppText.amountFieldSymbol).copyWith(color: numberColor)),
             ],
           ),
         ),
@@ -532,6 +553,10 @@ class AppSelectField extends StatefulWidget {
     this.leadingIcon,
     required this.onTap,
     this.enabled = true,
+    this.semanticLabel,
+    this.busy = false,
+    this.open = false,
+    this.endIcon,
   });
 
   final String? label;
@@ -543,24 +568,42 @@ class AppSelectField extends StatefulWidget {
   final VoidCallback? onTap;
   final bool enabled;
 
+  /// What a screen reader calls the field when its name stands beside it and not in [label].
+  final String? semanticLabel;
+
+  /// The choice is being saved: a spinner stands in the arrow's place.
+  final bool busy;
+
+  /// What it opens hangs under it now.
+  final bool open;
+
+  /// In place of the arrow, for a field that opens something of its own kind (a calendar page).
+  final AppGlyph? endIcon;
+
   @override
   State<AppSelectField> createState() => _AppSelectFieldState();
 }
 
 class _AppSelectFieldState extends State<AppSelectField> {
+  bool _focused = false;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final filled = widget.value != null;
+    final desk = context.onDesk;
     return Pressable(
       onTap: widget.enabled ? widget.onTap : null,
-      semanticLabel: widget.label,
+      semanticLabel: widget.semanticLabel ?? widget.label,
+      // In the card look only the box lights up, not the name above it.
+      hoverTint: !desk,
+      onFocusLit: desk ? (v) => setState(() => _focused = v) : null,
       builder: (_, pressed) => FieldFrame(
         label: widget.label,
         helper: widget.helper,
         error: widget.errorText,
         enabled: widget.enabled,
-        focused: pressed,
+        focused: pressed || widget.open || (desk && _focused),
         child: Row(
           children: [
             if (widget.leadingIcon != null) ...[
@@ -581,7 +624,10 @@ class _AppSelectFieldState extends State<AppSelectField> {
                 ),
               ),
             ),
-            AppGlyphIcon(AppIcons.chevronDown, color: widget.enabled ? c.iconSecondary : c.iconDisabled),
+            if (widget.busy)
+              InkSquiggle(width: 26, strokeWidth: 2, color: c.textLink, plateColor: c.textLink.withValues(alpha: 0.3))
+            else
+              AppGlyphIcon(widget.endIcon ?? AppIcons.chevronDown, color: widget.enabled ? c.iconSecondary : c.iconDisabled),
           ],
         ),
       ),

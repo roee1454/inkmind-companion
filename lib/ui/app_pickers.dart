@@ -1,7 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_desk.dart';
+import 'app_glyph.dart';
+import 'app_icons.dart';
 import 'app_overlays.dart';
+import 'app_picker_popover.dart';
+import 'app_text_field.dart';
 import 'app_wheel.dart';
 import 'pressable.dart';
 
@@ -260,7 +265,7 @@ class AppSlotGrid extends StatelessWidget {
               ],
             ],
           ),
-          if (row != rows.last) const SizedBox(height: Space.md),
+          if (row != rows.last) SizedBox(height: context.onDesk ? Space.sm : Space.md),
         ],
       ],
     );
@@ -279,21 +284,23 @@ class _SlotChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = colors;
     final taken = slot.taken;
+    // On a card a free hour is a quiet tile, and one that is taken only its struck-through words.
+    final desk = context.onDesk;
     return Pressable(
       onTap: taken ? null : onTap,
       semanticLabel: slot.time,
       builder: (_, pressed) => AnimatedContainer(
         duration: const Duration(milliseconds: 120),
-        height: Sizes.controlMd - 4,
+        height: desk ? 36 : Sizes.controlMd - 4,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: taken
-              ? c.bgSubtle
+              ? (desk ? Colors.transparent : c.bgSubtle)
               : selected
               ? (pressed ? c.actionPrimaryPressed : c.actionPrimary)
-              : (pressed ? c.bgSubtle : c.bgSurface),
+              : (pressed ? c.bgSubtle : desk ? context.inset : c.bgSurface),
           borderRadius: Radii.circular(Radii.md),
-          border: (taken || selected) ? null : Border.all(color: c.borderStrong),
+          border: (taken || selected || desk) ? null : Border.all(color: c.borderStrong),
         ),
         child: Directionality(
           textDirection: TextDirection.ltr,
@@ -305,6 +312,7 @@ class _SlotChip extends StatelessWidget {
                   : selected
                   ? c.textOnPrimary
                   : c.textPrimary,
+              decoration: taken && desk ? TextDecoration.lineThrough : null,
             ),
           ),
         ),
@@ -366,6 +374,19 @@ class _PickerSheetState<T> extends State<_PickerSheet<T>> {
 
   @override
   Widget build(BuildContext context) {
+    if (context.onDesk) {
+      return AppSheetFrame(
+        title: widget.title,
+        subtitle: widget.subtitle,
+        body: widget.bodyBuilder(context, _value, (v) => setState(() => _value = v)),
+        footer: SheetActions(
+          primaryLabel: widget.confirmLabel,
+          onPrimary: () => Navigator.of(context).pop(_value),
+          secondaryLabel: widget.cancelLabel,
+          onSecondary: () => Navigator.of(context).pop(),
+        ),
+      );
+    }
     return SafeArea(
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
@@ -431,6 +452,100 @@ Future<(TimeOfDay, TimeOfDay)?> showAppTimeRangePicker(
   },
 ).then((r) => r == null ? null : (r.$1, r.$2));
 
+/// A field that holds a day. On a computer the month opens under it, and a press on a day chooses it and closes; on a phone
+/// it opens the sheet with the wheel.
+class AppDateField extends StatelessWidget {
+  const AppDateField({
+    super.key,
+    this.label,
+    this.hint = 'בחירת תאריך',
+    required this.value,
+    required this.text,
+    required this.onChanged,
+    this.title = 'בחירת תאריך',
+    this.firstYear,
+    this.lastYear,
+    this.opensAt,
+    this.enabled = true,
+    this.errorText,
+    this.leadingIcon = AppIcons.calendar,
+  });
+
+  final String? label;
+  final String hint;
+
+  /// Null while no day is chosen.
+  final DateTime? value;
+
+  /// How the chosen day reads in the field.
+  final String Function(DateTime day) text;
+  final ValueChanged<DateTime> onChanged;
+
+  /// Of the phone's sheet.
+  final String title;
+
+  /// The years on offer: from last year to three years ahead when null. The chosen day's own year is always among them.
+  final int? firstYear;
+  final int? lastYear;
+
+  /// The day the picker opens on instead of the chosen one, such as today for a day that has passed.
+  final DateTime? opensAt;
+  final bool enabled;
+  final String? errorText;
+
+  /// On a phone. A computer's field has the calendar at its end.
+  final AppGlyph? leadingIcon;
+
+  @override
+  Widget build(BuildContext context) {
+    final value = this.value;
+    final shown = value == null ? null : text(value);
+    final from = opensAt ?? value ?? DateTime.now();
+    final first = _least(firstYear ?? from.year - 1, from.year);
+    final last = _most(lastYear ?? from.year + 3, from.year);
+    if (!context.onDesk) {
+      return AppSelectField(
+        label: label,
+        hint: hint,
+        value: shown,
+        leadingIcon: leadingIcon,
+        enabled: enabled,
+        errorText: errorText,
+        onTap: () async {
+          final picked = await showAppDatePicker(context, initial: from, firstYear: first, lastYear: last, title: title);
+          if (picked != null) onChanged(DateUtils.dateOnly(picked));
+        },
+      );
+    }
+    return AppPopover(
+      panel: (context, close) => AppDateGrid(
+        value: value,
+        opensAt: from,
+        first: DateTime(first),
+        last: DateTime(last, 12, 31),
+        onChanged: (day) {
+          close();
+          onChanged(day);
+        },
+      ),
+      builder: (context, toggle, open) => AppSelectField(
+        label: label,
+        hint: hint,
+        value: shown,
+        endIcon: AppIcons.calendar,
+        open: open,
+        enabled: enabled,
+        errorText: errorText,
+        onTap: toggle,
+      ),
+    );
+  }
+
+  static int _least(int a, int b) => a < b ? a : b;
+  static int _most(int a, int b) => a > b ? a : b;
+}
+
+/// The day picker in a sheet or a dialog of its own, for a place that has no field. A field is an [AppDateField].
 Future<DateTime?> showAppDatePicker(
   BuildContext context, {
   required DateTime initial,
@@ -441,12 +556,13 @@ Future<DateTime?> showAppDatePicker(
   context,
   title: title,
   initial: initial,
-  bodyBuilder: (_, value, set) => DateWheel(
-    value: value,
-    onChanged: set,
-    firstYear: firstYear ?? initial.year - 1,
-    lastYear: lastYear ?? initial.year + 3,
-  ),
+  bodyBuilder: (context, value, set) {
+    final from = firstYear ?? initial.year - 1;
+    final to = lastYear ?? initial.year + 3;
+    return context.onDesk
+        ? Center(child: AppDateGrid(value: value, onChanged: set, first: DateTime(from), last: DateTime(to, 12, 31)))
+        : DateWheel(value: value, onChanged: set, firstYear: from, lastYear: to);
+  },
 );
 
 Future<DateTime?> showAppMonthPicker(

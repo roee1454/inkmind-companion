@@ -2,6 +2,7 @@ import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/features/calendar/data/calendar_models.dart' show ApptStatus;
 import 'package:companion/features/calendar/widgets/appointment_table.dart';
 import 'package:companion/features/chats/modals/sheet_frame.dart';
+import 'package:companion/features/projects/data/project_models.dart';
 import 'package:companion/features/projects/state/projects_state.dart';
 import 'package:companion/features/projects/widgets/project_widgets.dart';
 import 'package:companion/ui/ui.dart';
@@ -219,15 +220,45 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('a project opened by its address turns the list to its page, once', (tester) async {
+      await pumpProjects(tester, mockProjectsRepository(), size: const Size(1280, 800), selectedId: 'p-6');
+      expect(find.text('קעקוע גב').hitTestable(), findsNWidgets(2), reason: 'its row and its page');
+      expect(pagerOf(tester).page, isNot(0));
+      final there = pagerOf(tester).page;
+      pagerOf(tester).onPage(0);
+      await settleProjects(tester);
+      expect(there, isNot(pagerOf(tester).page));
+      expect(pagerOf(tester).page, 0, reason: 'paging away from it stays possible');
+    });
+
+    for (final size in const [Size(1024, 700), Size(1280, 800), Size(1920, 1000)]) {
+      testWidgets('a very long project name fits at ${size.width.round()}', (tester) async {
+        final repo = mockProjectsRepository();
+        await tester.runAsync(() => repo.update('p-1', ProjectEdit(title: 'קעקוע שרוול מלא עם פרחים, עלים וציפורים ' * 3, estimatedSessions: 4)));
+        await pumpProjects(tester, repo, size: size, selectedId: 'p-1');
+        expect(find.textContaining('קעקוע שרוול מלא').hitTestable(), findsAtLeastNWidgets(2), reason: 'its row and its page');
+        expect(tester.takeException(), isNull);
+        expect(find.widgetWithText(AppButton, 'סגירת סשן 3').hitTestable(), findsOneWidget, reason: 'the name does not push the buttons out');
+      });
+    }
+
+    testWidgets('the leads tab on a computer says to choose one', (tester) async {
+      await pumpProjects(tester, mockProjectsRepository(), size: const Size(1280, 800));
+      await tester.tap(find.text('ללא פרויקט (2)'));
+      await settleProjects(tester);
+      expect(find.text('בחרו פנייה'), findsOneWidget);
+      expect(find.byType(StageTrack), findsNothing, reason: 'no project stays open beside them');
+    });
+
     testWidgets('opens the first project by itself, then the one whose card is tapped', (tester) async {
       final container = await pumpProjects(tester, mockProjectsRepository(), size: wide);
-      expect(find.text('בחרו פרויקט כדי לראות את הפרטים שלו'), findsNothing, reason: 'a computer never starts with an empty half');
+      expect(find.text('בחרו פרויקט'), findsNothing, reason: 'a computer never starts with an empty half');
       expect(container.read(selectedProjectProvider), container.read(visibleProjectsProvider)!.first.projectId);
       await openCard(tester, 'קעקוע שרוול · זרוע ימין');
-      for (final t in ['תורים (6)', 'כספים', 'תשלומים (3)', 'קשור לפרויקט', 'פרטים']) {
+      for (final t in ['תורים (6)', 'כספים', 'אסמכתאות (1)', 'קשור לפרויקט', 'פרטים']) {
         expect(find.text(t), findsWidgets, reason: t);
       }
-      expect(find.text('עריכת פרטים'), findsOneWidget);
+      expect(find.widgetWithText(AppButton, 'עריכה'), findsOneWidget);
       expect(find.byType(StageTrack), findsOneWidget, reason: 'the stages run across the page');
       expect(find.textContaining('סגירת סשן '), findsOneWidget, reason: 'a session that started and was not closed comes first');
       expect(find.text('סימון כהושלם'), findsNothing, reason: 'marking the whole project completed moves to the menu');
@@ -251,7 +282,7 @@ void main() {
       await settleProjects(tester);
       expect(find.textContaining('סומן כאבוד · המחיר היה גבוה מדי'), findsOneWidget);
       expect(find.text('פתיחה מחדש'), findsOneWidget);
-      expect(find.text('עריכת פרטים'), findsNothing);
+      expect(find.widgetWithText(AppButton, 'עריכה'), findsNothing);
       expect(find.byType(StageTrack), findsNothing, reason: 'a lost project has no funnel');
     });
 

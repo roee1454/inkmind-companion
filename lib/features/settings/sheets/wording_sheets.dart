@@ -6,8 +6,9 @@ import '../../../ui/ui.dart';
 import '../../team/widgets/team_sheet.dart';
 import '../data/template_wording_models.dart';
 import '../../team/logic/team_format.dart' show fullDate;
+import '../logic/settings_format.dart' show isolateLatin;
 import '../logic/wording_rules.dart';
-import 'bot_sheets.dart' show BotPreviewPanel;
+import 'bot_sheets.dart' show BotEditorBody, BotPreviewPanel;
 
 /// The sheets of a template's page: the editor of a new wording, and one wording to read and act on.
 
@@ -31,6 +32,7 @@ Future<bool?> showWordingEditorSheet(
     preview: preview,
     onSubmit: onSubmit,
   ),
+  dialogWidth: BotEditorBody.dialogWidth,
 );
 
 class WordingEditorSheet extends StatefulWidget {
@@ -117,10 +119,8 @@ class _WordingEditorSheetState extends State<WordingEditorSheet> {
       title: english ? 'נוסח חדש באנגלית' : 'נוסח חדש',
       subtitle: '${t.label} · ${t.when}',
       onClose: _sending ? null : () => Navigator.of(context).pop(),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.md,
-        children: [
+      body: BotEditorBody(
+        field: [
           AppTextArea(
             label: 'הנוסח',
             controller: _ctrl,
@@ -142,10 +142,18 @@ class _WordingEditorSheetState extends State<WordingEditorSheet> {
             AppActionChoices(actions: [for (final v in t.variables) (v.label, () => _insert(v.key))]),
           ],
           if (salesWord != null)
-            AppBanner(
-              message: 'המילה "$salesWord" נשמעת למטא כמו שיווק. נוסח שמטא מסווגת כשיווקי לא נשלח ללקוחות.',
-              tone: FeedbackTone.warning,
-            ),
+            context.onDesk
+                ? AppBanner(
+                    title: 'המילה "$salesWord" נשמעת למטא כמו שיווק',
+                    message: 'נוסח שמטא מסווגת כשיווקי לא נשלח ללקוחות.',
+                    tone: FeedbackTone.warning,
+                  )
+                : AppBanner(
+                    message: 'המילה "$salesWord" נשמעת למטא כמו שיווק. נוסח שמטא מסווגת כשיווקי לא נשלח ללקוחות.',
+                    tone: FeedbackTone.warning,
+                  ),
+        ],
+        preview: [
           if (_ctrl.text.trim().isNotEmpty) ...[
             Text('כך הלקוח יראה', style: AppText.labelMedium.copyWith(color: c.textSecondary)),
             BotPreviewPanel(
@@ -159,6 +167,8 @@ class _WordingEditorSheetState extends State<WordingEditorSheet> {
               ],
             ),
           ],
+        ],
+        under: [
           Text(
             'מטא מאשרת כאן רק הודעות שירות: עדכון על התור או על הבקשה של הלקוח, בלי מבצעים, הטבות או פנייה שיווקית. '
             '${widget.replaces ? 'עד שהנוסח מאושר, הלקוחות ממשיכים לקבל את הנוסח הנוכחי.' : 'אחרי האישור התבנית נשלחת בנוסח הזה.'}',
@@ -167,7 +177,7 @@ class _WordingEditorSheetState extends State<WordingEditorSheet> {
         ],
       ),
       footer: SheetActions(
-        primaryLabel: _sending ? 'שולח למטא…' : 'שליחה לאישור של מטא',
+        primaryLabel: _sending ? (context.onDesk ? 'שולחים למטא…' : 'שולח למטא…') : 'שליחה לאישור של מטא',
         loading: _sending,
         onPrimary: problem == null && !_unchanged ? _send : null,
         secondaryLabel: 'ביטול',
@@ -203,10 +213,12 @@ Future<WordingAction?> showWordingSheet(
         spacing: Space.md,
         children: [
           if (wording != null && wordingNote(wording) != null)
-            AppBanner(
-              message: wordingNote(wording)!,
-              tone: wording.state == WordingState.rejected ? FeedbackTone.danger : FeedbackTone.warning,
-            ),
+            sheetContext.onDesk
+                ? WordingRefusal(wording)
+                : AppBanner(
+                    message: wordingNote(wording)!,
+                    tone: wording.state == WordingState.rejected ? FeedbackTone.danger : FeedbackTone.warning,
+                  ),
           BotPreviewPanel(
             children: [MessageBubble(text: text, sender: MessageSender.bot, senderLabel: 'תבנית', time: '10:00')],
           ),
@@ -254,3 +266,30 @@ String? wordingNote(TemplateWording w) => switch (w.state) {
   WordingState.stopped => 'מטא עצרה את הנוסח הזה או מחקה אותו, ולכן הוא לא נשלח.',
   WordingState.waiting || WordingState.approved => null,
 };
+
+/// Why a wording is not sent, on a computer: what happened as the line above, and the reason or what to do under it.
+class WordingRefusal extends StatelessWidget {
+  const WordingRefusal(this.wording, {super.key});
+
+  final TemplateWording wording;
+
+  @override
+  Widget build(BuildContext context) => switch (wording.state) {
+    WordingState.rejected => AppBanner(
+      title: 'מטא לא אישרה את הנוסח',
+      message: '${isolateLatin((wording.reason ?? 'מטא לא מסרה סיבה').replaceFirst(RegExp(r'\.$'), ''))}.',
+      tone: FeedbackTone.danger,
+    ),
+    WordingState.marketing => const AppBanner(
+      title: 'מטא סיווגה את הנוסח כשיווקי, ולכן הוא לא נשלח',
+      message: 'נוסח שעובר הוא עדכון על התור או הבקשה של הלקוח, בלי מבצעים, הטבות או פנייה שיווקית.',
+      tone: FeedbackTone.warning,
+    ),
+    WordingState.stopped => const AppBanner(
+      title: 'הנוסח לא נשלח',
+      message: 'מטא עצרה אותו או מחקה אותו.',
+      tone: FeedbackTone.warning,
+    ),
+    WordingState.waiting || WordingState.approved => const SizedBox.shrink(),
+  };
+}

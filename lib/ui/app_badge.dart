@@ -16,7 +16,7 @@ enum StatusTone { neutral, info, success, warning, danger }
 
 /// Small coloured pill with the state of something (appointment, payment).
 class StatusBadge extends StatelessWidget {
-  const StatusBadge({super.key, required this.label, this.tone = StatusTone.neutral, this.dot = true, this.icon});
+  const StatusBadge({super.key, required this.label, this.tone = StatusTone.neutral, this.dot = true, this.icon, this.onTint = false});
 
   final String label;
   final StatusTone tone;
@@ -25,6 +25,9 @@ class StatusBadge extends StatelessWidget {
   /// A glyph in place of the dot, for a state with a sign of its own (the warning of a blacklisted customer).
   final AppGlyph? icon;
 
+  /// On a row that is tinted itself (the open one), where the pill's own tint would be lost: it is the surface's colour.
+  final bool onTint;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -32,7 +35,7 @@ class StatusBadge extends StatelessWidget {
     return Container(
       height: 24,
       padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.full)),
+      decoration: BoxDecoration(color: onTint ? c.bgSurface : bg, borderRadius: Radii.circular(Radii.full)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -52,9 +55,12 @@ class StatusBadge extends StatelessWidget {
 
 /// Red unread counter.
 class CountBadge extends StatelessWidget {
-  const CountBadge(this.count, {super.key});
+  const CountBadge(this.count, {super.key, this.quiet = false});
 
   final int count;
+
+  /// Grey instead of red: a number that says how many there are and calls nobody.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {
@@ -64,10 +70,10 @@ class CountBadge extends StatelessWidget {
       height: 18,
       padding: const EdgeInsets.symmetric(horizontal: 5),
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: c.actionDanger, borderRadius: Radii.circular(Radii.full)),
+      decoration: BoxDecoration(color: quiet ? c.bgSubtle : c.actionDanger, borderRadius: Radii.circular(Radii.full)),
       child: Text(
         count > 99 ? '99+' : '$count',
-        style: AppText.badgeCount.copyWith(color: c.textOnDanger, height: 1),
+        style: AppText.badgeCount.copyWith(color: quiet ? c.textSecondary : c.textOnDanger, height: 1),
       ),
     );
   }

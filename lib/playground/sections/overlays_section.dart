@@ -105,15 +105,12 @@ class _OverlaysSectionState extends State<OverlaysSection> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              AppSelectField(
+              AppDateField(
                 label: 'תאריך',
                 hint: 'בחרו תאריך',
-                leadingIcon: AppIcons.calendar,
-                value: _date == null ? null : '${_date!.day}.${_date!.month}.${_date!.year}',
-                onTap: () async {
-                  final d = await showAppDatePicker(context, initial: _date ?? DateTime.now());
-                  if (d != null) setState(() => _date = d);
-                },
+                value: _date,
+                text: (d) => '${d.day}.${d.month}.${d.year}',
+                onChanged: (d) => setState(() => _date = d),
               ),
               AppSelectField(
                 label: 'שעה',

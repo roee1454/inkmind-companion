@@ -19,6 +19,11 @@ abstract final class Radii {
   static const double md = 12;
   static const double lg = 16;
   static const double xl = 24;
+
+  /// The computer's cards ([Desk]): a card on the page, a pane of a pair, and what is set inside one (a tile, a row).
+  static const double card = 20;
+  static const double pane = 22;
+  static const double inner = 14;
   static const double full = 9999;
 
   static BorderRadius circular(double r) => BorderRadius.circular(r);

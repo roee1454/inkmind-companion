@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_desk.dart';
 import 'motion/ink_focus.dart';
 import 'motion/ink_soft.dart' show inkFlows;
 
@@ -36,6 +37,10 @@ class FieldFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
+    final height = desk && this.height == Sizes.controlMd ? 46.0 : this.height;
+    final radius = desk && this.radius == Radii.md ? Radii.inner : this.radius;
+    final resting = desk ? c.borderDefault : c.borderStrong;
     final hasError = error != null && enabled;
     final borderColor = !enabled
         ? c.borderDefault
@@ -43,7 +48,7 @@ class FieldFrame extends StatelessWidget {
         ? c.borderDanger
         : focused
         ? c.borderFocus
-        : c.borderStrong;
+        : resting;
     final borderWidth = (focused && enabled) ? Strokes.thick : Strokes.thin;
     final below = error ?? helper;
     // Where the ink moves it writes the focused border itself, over the resting one.
@@ -54,7 +59,7 @@ class FieldFrame extends StatelessWidget {
       decoration: BoxDecoration(
         color: fill ?? (enabled ? c.bgSurface : c.bgSubtle),
         borderRadius: Radii.circular(radius),
-        border: Border.all(color: written && focused && enabled && !hasError ? c.borderStrong : borderColor, width: written ? Strokes.thin : borderWidth),
+        border: Border.all(color: written && focused && enabled && !hasError ? resting : borderColor, width: written ? Strokes.thin : borderWidth),
       ),
       child: child,
     );

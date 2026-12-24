@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_button.dart';
+import 'app_desk.dart';
 import 'app_icons.dart';
 import 'app_link.dart';
+import 'app_list.dart' show FlushRows;
 import 'app_usage.dart' show DataColors, UsageTone;
 import 'motion/ink_bar.dart';
 import 'motion/ink_check.dart';
@@ -27,7 +29,8 @@ AppGlyph _toneIcon(FeedbackTone tone) => switch (tone) {
   FeedbackTone.neutral => AppIcons.info,
 };
 
-/// Transient message at the top edge of the screen, below the status bar. It drops in on a spring and leaves after a
+/// Transient message at the top edge of the screen, below the status bar; on a computer at the bottom, in the corner away
+/// from the menu, as wide as its words and red for a failure. It drops in on a spring and leaves after a
 /// few seconds, on a swipe up or sideways (see [TactileToastWrapper]), or when its action is tapped.
 ///
 /// [done] marks an action that matters finishing (a session closed, a payment recorded, an appointment booked): its
@@ -147,16 +150,23 @@ class _ToastViewState extends State<_ToastView> {
     final c = widget.colors;
     final top = MediaQuery.paddingOf(context).top;
     final flows = inkFlows(context);
+    final desk = context.onDesk;
+    final danger = desk && widget.tone == FeedbackTone.danger;
+    final fg = danger ? c.textOnDanger : c.textOnPrimary;
     return Positioned(
-      top: top + Space.sm,
-      left: Space.lg,
-      right: Space.lg,
+      top: desk ? null : top + Space.sm,
+      bottom: desk ? 28 : null,
+      left: desk ? Space.xxl : Space.lg,
+      right: desk ? Space.xxl : Space.lg,
       child: Align(
-        alignment: Alignment.topCenter,
+        alignment: desk ? Alignment.bottomLeft : Alignment.topCenter,
+        // In the corner it takes its own height only; the page above it stays free.
+        heightFactor: desk ? 1 : null,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 560),
+          constraints: BoxConstraints(maxWidth: desk ? 480 : 560),
           child: TactileToastWrapper(
             controller: _motion,
+            fromBelow: desk,
             onHoldChanged: _hold,
             dropsIn: !flows,
             onDismissed: _gone,
@@ -167,15 +177,18 @@ class _ToastViewState extends State<_ToastView> {
                 child: ToastCard(
                   controller: _ink,
                   onGone: _gone,
+                  danger: danger,
                   child: Row(
+                    mainAxisSize: desk ? MainAxisSize.min : MainAxisSize.max,
                     children: [
                       if (widget.done)
-                        InkCheck(size: 24, color: c.textOnPrimary)
+                        InkCheck(size: desk ? 20 : 24, color: fg)
                       else
-                        AppGlyphIcon(_toneIcon(widget.tone), color: c.textOnPrimary),
-                      const SizedBox(width: Space.md),
-                      Expanded(
-                        child: Text(widget.message, style: AppText.bodyMedium.copyWith(color: c.textOnPrimary)),
+                        AppGlyphIcon(_toneIcon(widget.tone), size: desk ? 20 : Sizes.iconMd, color: fg),
+                      SizedBox(width: desk ? 10 : Space.md),
+                      Flexible(
+                        fit: desk ? FlexFit.loose : FlexFit.tight,
+                        child: Text(widget.message, style: AppText.bodyMedium.copyWith(color: fg)),
                       ),
                       if (widget.actionLabel != null)
                         Pressable(
@@ -189,9 +202,9 @@ class _ToastViewState extends State<_ToastView> {
                             child: Text(
                               widget.actionLabel!,
                               style: AppText.labelMedium.copyWith(
-                                color: c.textOnPrimary,
+                                color: fg,
                                 decoration: TextDecoration.underline,
-                                decorationColor: c.textOnPrimary,
+                                decorationColor: fg,
                               ),
                             ),
                           ),
@@ -211,23 +224,29 @@ class _ToastViewState extends State<_ToastView> {
 /// The surface of a toast, for the content of one: a plain filled box, or a drop that spreads into one where the ink
 /// moves ([InkToastCard]).
 class ToastCard extends StatelessWidget {
-  const ToastCard({super.key, required this.child, this.controller, this.onGone, this.above});
+  const ToastCard({super.key, required this.child, this.controller, this.onGone, this.above, this.danger = false});
 
   final Widget child;
   final InkToastController? controller;
   final VoidCallback? onGone;
   final double? above;
 
+  /// Something failed: red instead of the brand's ink.
+  final bool danger;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final shadow = BoxShadow(color: const Color(0xFF0A1F4D).withValues(alpha: 0.28), offset: const Offset(0, 6), blurRadius: 18);
-    final content = Padding(padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14), child: child);
+    final desk = context.onDesk;
+    final color = danger ? c.actionDanger : c.actionPrimary;
+    final radius = desk ? 24.0 : Radii.md;
+    final content = Padding(padding: desk ? const EdgeInsets.symmetric(horizontal: 18, vertical: 12) : const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14), child: child);
     if (inkFlows(context)) {
-      return InkToastCard(color: c.actionPrimary, radius: Radii.md, shadow: shadow, controller: controller, onGone: onGone, above: above, child: content);
+      return InkToastCard(color: color, radius: radius, shadow: shadow, controller: controller, onGone: onGone, above: above, fromBelow: desk && above == null, child: content);
     }
     return DecoratedBox(
-      decoration: BoxDecoration(color: c.actionPrimary, borderRadius: Radii.circular(Radii.md), boxShadow: [shadow]),
+      decoration: BoxDecoration(color: color, borderRadius: Radii.circular(radius), boxShadow: [shadow]),
       child: content,
     );
   }
@@ -243,7 +262,11 @@ class AppBanner extends StatelessWidget {
     this.icon,
     this.actionLabel,
     this.onAction,
+    this.actionIcon,
+    this.wraps = false,
     this.quiet = false,
+    this.primary = false,
+    this.onClose,
   });
 
   final String message;
@@ -261,10 +284,28 @@ class AppBanner extends StatelessWidget {
 
   /// One way out, as a small button at the end of the banner (retry, reconnect) instead of a full-width button under it.
   final String? actionLabel;
+
+  /// Null shows the button switched off (it is being done).
   final VoidCallback? onAction;
+  final AppGlyph? actionIcon;
+
+  /// For a button with a long name: in a narrow place it goes under the message, which would else have no room.
+  final bool wraps;
+
+  static const double _narrow = 420;
+
+  /// The action is what the banner is there for (turning something on) and not a way back: its button is filled.
+  final bool primary;
+
+  /// For an offer that can be put away: a close button at the very end.
+  final VoidCallback? onClose;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => wraps && actionLabel != null
+      ? LayoutBuilder(builder: (context, box) => _banner(context, under: box.maxWidth < _narrow))
+      : _banner(context);
+
+  Widget _banner(BuildContext context, {bool under = false}) {
     final c = context.colors;
     final (Color bg, Color icon) = switch (tone) {
       FeedbackTone.neutral => (c.bgSubtle, c.iconSecondary),
@@ -273,33 +314,39 @@ class AppBanner extends StatelessWidget {
       FeedbackTone.warning => (c.bgWarningSubtle, c.textWarning),
       FeedbackTone.danger => (c.bgDangerSubtle, c.textDanger),
     };
+    // On a computer the words carry the tone too, and a single line stands in the middle of its band.
+    final desk = context.onDesk;
+    final words = desk && (tone == FeedbackTone.warning || tone == FeedbackTone.danger || tone == FeedbackTone.success) ? icon : c.textPrimary;
+    final way = actionLabel == null
+        ? null
+        : quiet
+        ? AppLinkText(actionLabel!, onTap: onAction)
+        : AppButton(label: actionLabel!, icon: actionIcon, size: AppButtonSize.small, style: primary ? AppButtonStyle.primary : AppButtonStyle.secondary, onPressed: onAction);
     return Container(
-      padding: const EdgeInsets.all(Space.md),
-      decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(Radii.md)),
+      padding: desk ? const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md) : const EdgeInsets.all(Space.md),
+      decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(desk ? Radii.lg : Radii.md)),
       child: Row(
-        crossAxisAlignment: quiet ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+        crossAxisAlignment: under
+            ? CrossAxisAlignment.start
+            : quiet || desk ? CrossAxisAlignment.center : CrossAxisAlignment.start,
         children: [
           AppGlyphIcon(this.icon ?? _toneIcon(tone), color: icon),
           const SizedBox(width: Space.md),
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.only(top: 2),
+              padding: EdgeInsets.only(top: desk ? 0 : 2),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (title != null) Text(title!, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
-                  Text(message, style: AppText.bodySmall.copyWith(color: c.textPrimary)),
+                  if (title != null) Text(title!, style: AppText.labelMedium.copyWith(color: words)),
+                  Text(message, style: AppText.bodySmall.copyWith(color: words)),
+                  if (way != null && under) Padding(padding: const EdgeInsets.only(top: 10), child: way),
                 ],
               ),
             ),
           ),
-          if (actionLabel != null) ...[
-            const SizedBox(width: Space.md),
-            if (quiet)
-              AppLinkText(actionLabel!, onTap: onAction)
-            else
-              AppButton(label: actionLabel!, size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: onAction),
-          ],
+          if (way != null && !under) ...[const SizedBox(width: Space.md), way],
+          if (onClose != null) ...[const SizedBox(width: Space.sm), AppIconButton(icon: AppIcons.close, semanticLabel: 'הסתרה', onPressed: onClose)],
         ],
       ),
     );
@@ -313,40 +360,72 @@ class AppEmptyState extends StatelessWidget {
     required this.title,
     required this.description,
     this.actionLabel,
+    this.actionIcon,
     this.onAction,
+    this.secondLabel,
+    this.onSecond,
+    this.small = false,
+    this.primary = false,
   });
 
   final AppGlyph icon;
   final String title;
   final String description;
+
+  /// In one of several cards of a page, where the sign and the words of a whole page would be too loud.
+  final bool small;
+
+  /// On a computer the action is the page's main one (the only thing to do in an empty studio) and not a way back.
+  final bool primary;
   final String? actionLabel;
+
+  /// Before the action's words, when it opens something with a sign of its own.
+  final AppGlyph? actionIcon;
   final VoidCallback? onAction;
+
+  /// On a computer, another way to begin beside [actionLabel], quieter than a [primary] one.
+  final String? secondLabel;
+  final VoidCallback? onSecond;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
     return Padding(
-      padding: const EdgeInsets.all(Space.xxl),
+      padding: EdgeInsets.all(small ? Space.lg : Space.xxl),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 72,
-            height: 72,
+            width: small ? 48 : desk ? 64 : 72,
+            height: small ? 48 : desk ? 64 : 72,
             decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-            child: AppGlyphIcon(icon, size: 32, color: c.textBrand),
+            child: AppGlyphIcon(icon, size: small ? 22 : desk ? 28 : 32, color: c.textBrand),
           ),
           const SizedBox(height: Space.md),
-          Text(title, textAlign: TextAlign.center, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
-          const SizedBox(height: Space.xs),
-          Text(
-            description,
-            textAlign: TextAlign.center,
-            style: AppText.bodyMedium.copyWith(color: c.textSecondary),
-          ),
+          Text(title, textAlign: TextAlign.center, style: (small ? AppText.labelLarge : desk ? AppText.titleMedium : AppText.titleSmall).copyWith(color: desk ? c.textBrand : c.textPrimary)),
+          if (!desk || description.isNotEmpty) ...[
+            const SizedBox(height: Space.xs),
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: desk ? 360 : double.infinity),
+              child: Text(
+                description,
+                textAlign: TextAlign.center,
+                style: (small ? AppText.bodySmall : AppText.bodyMedium).copyWith(color: c.textSecondary),
+              ),
+            ),
+          ],
           if (actionLabel != null) ...[
             const SizedBox(height: Space.lg),
-            AppButton(label: actionLabel!, onPressed: onAction, size: AppButtonSize.small),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: Space.sm,
+              runSpacing: Space.sm,
+              children: [
+                AppButton(label: actionLabel!, icon: actionIcon, onPressed: onAction, size: AppButtonSize.small, style: desk && !primary ? AppButtonStyle.secondary : AppButtonStyle.primary),
+                if (desk && secondLabel != null) AppButton(label: secondLabel!, onPressed: onSecond, size: AppButtonSize.small, style: AppButtonStyle.secondary),
+              ],
+            ),
           ],
         ],
       ),
@@ -451,11 +530,12 @@ class ListRowSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      height: 72,
+    final card = context.onCard;
+    return SizedBox(
+      height: card ? 60 : 72,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: Space.lg),
-        child: Row(
+        padding: EdgeInsets.symmetric(horizontal: FlushRows.of(context) ? 0 : card ? DeskSizes.edge : Space.lg),
+        child: const Row(
           children: [
             AppSkeleton.circle(),
             SizedBox(width: Space.md),
@@ -473,6 +553,30 @@ class ListRowSkeleton extends StatelessWidget {
       ),
     );
   }
+}
+
+/// While a dialog's list of choices loads, the shape of its rows: the mark at the start and two lines of words.
+class ChoiceRowsSkeleton extends StatelessWidget {
+  const ChoiceRowsSkeleton({super.key, this.rows = 3});
+
+  final int rows;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var i = 0; i < rows; i++)
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            spacing: 14,
+            children: [
+              AppSkeleton.circle(size: 22),
+              Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 6, children: [AppSkeleton.line(width: 160), AppSkeleton(width: 110, height: 11)]),
+            ],
+          ),
+        ),
+    ],
+  );
 }
 
 /// [onPrimary] draws on a primary-colored surface, such as a staff message bubble. [warning] and [danger] are the meter

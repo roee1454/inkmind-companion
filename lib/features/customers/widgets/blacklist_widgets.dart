@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../calendar/logic/calendar_format.dart' show ltrRange;
 import '../data/customer_models.dart';
 import '../logic/customer_format.dart';
 import '../modals/blacklist_modals.dart';
@@ -56,12 +57,13 @@ class BlacklistedCustomerRow extends StatelessWidget {
     final since = mark.since;
     final detail = mark.detail;
     final who = mark.byBot ? 'הבוט' : (mark.staffName ?? '');
+    if (context.onCard) return _desk(context, who: who);
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.none,
       semanticLabel: '${customer.displayName}, לקוח מושחר, ${mark.headline}',
       builder: (_, pressed) => Container(
-        constraints: BoxConstraints(minHeight: AppMotion.isWide(context) ? 60 : 76),
+        constraints: BoxConstraints(minHeight: 76),
         padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
         decoration: BoxDecoration(
           color: selected ? c.bgAccentSubtle : (pressed ? c.bgSubtle : c.bgSurface),
@@ -110,6 +112,50 @@ class BlacklistedCustomerRow extends StatelessWidget {
       ),
     );
   }
+
+  Widget _desk(BuildContext context, {required String who}) {
+    final c = context.colors;
+    final since = mark.since;
+    final note = mark.inOwnWords ? mark.headline : mark.detail;
+    Widget small(String s) => Text(s, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textSecondary));
+    return DeskListRow(
+      onTap: onTap,
+      selected: selected,
+      semanticLabel: '${customer.displayName}, לקוח מושחר, ${mark.headline}',
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.id, blackened: true),
+          const SizedBox(width: Space.md),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 2,
+              children: [
+                Text(
+                  customer.hasName ? customer.displayName : ltrRange(phoneDisplay(customer.phone)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.labelLarge.copyWith(color: c.textPrimary),
+                ),
+                if (!mark.inOwnWords) Text(mark.headline, style: AppText.labelMedium.copyWith(color: c.textPrimary)),
+                if (note != null) Text(note, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+              ],
+            ),
+          ),
+          const SizedBox(width: Space.md),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 84),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: 2,
+              children: [if (since != null) small(dateText(since)), if (who.isNotEmpty) small(who)],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 /// The warning of a blacklisted customer where staff are about to decide something about them (a conversation, a
@@ -147,6 +193,54 @@ class BlacklistNotice extends ConsumerWidget {
   }
 }
 
+/// The same warning in one line, on a computer: before the first line of a conversation or a decision is read, who it is
+/// about.
+class BlacklistLine extends ConsumerWidget {
+  const BlacklistLine({super.key, required this.customerId, required this.customerName, this.known});
+
+  final String customerId;
+  final String customerName;
+
+  /// The mark as the surface already has it, shown until the list of marks has it too.
+  final CustomerBlacklist? known;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    final mark = ref.watch(blacklistOfProvider(customerId)) ?? known;
+    final ink = AppText.bodySmall.copyWith(color: c.textDanger);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 40),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(color: c.bgDangerSubtle, borderRadius: Radii.circular(Radii.inner)),
+      child: Row(
+        spacing: 10,
+        children: [
+          AppGlyphIcon(AppIcons.warning, size: 18, color: c.textDanger),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                text: 'לקוח מושחר',
+                style: const TextStyle(fontWeight: FontWeight.w600),
+                children: [
+                  TextSpan(
+                    text: ' · ${mark?.brief ?? 'הסיבה בפרטי הסימון'}',
+                    style: const TextStyle(fontWeight: FontWeight.w400),
+                  ),
+                ],
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: ink,
+            ),
+          ),
+          AppLinkText('פרטים', onTap: () => showBlacklistDetails(context, ref, customerId: customerId, customerName: customerName, known: mark)),
+        ],
+      ),
+    );
+  }
+}
+
 /// The whole mark on the customer's card: what happened, who marked and when, and the ways to change it or take it off.
 class BlacklistBlock extends ConsumerWidget {
   const BlacklistBlock({super.key, required this.customer});
@@ -158,6 +252,7 @@ class BlacklistBlock extends ConsumerWidget {
     final c = context.colors;
     final mark = customer.blacklist;
     if (mark == null) return const SizedBox.shrink();
+    if (context.onCard) return _desk(context, ref, mark);
     final detail = mark.detail;
     return Container(
       padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.sm),
@@ -205,6 +300,62 @@ class BlacklistBlock extends ConsumerWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  /// Across the top of the record: the customer's badge in the head already says that they are marked, so here it is what
+  /// happened, and what can be done with the mark at the end of the row (under the words in a narrow page).
+  Widget _desk(BuildContext context, WidgetRef ref, CustomerBlacklist mark) {
+    final c = context.colors;
+    final detail = mark.detail;
+    final quiet = AppText.caption.copyWith(color: c.textPrimary.withValues(alpha: 0.78));
+    final words = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AppGlyphIcon(AppIcons.warning, size: 22, color: c.textDanger),
+        const SizedBox(width: Space.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: Space.xxs,
+            children: [
+              Text(mark.headline, style: (mark.inOwnWords ? AppText.bodyMedium : AppText.labelLarge).copyWith(color: mark.inOwnWords ? c.textPrimary : c.textDanger)),
+              if (detail != null) Text(detail, style: AppText.bodySmall.copyWith(color: c.textPrimary)),
+              const SizedBox(height: Space.xxs),
+              Text(blacklistByLine(mark), style: quiet),
+              Text('הלקוח ממשיך לקבל שירות כרגיל. הסימון הוא אזהרה לצוות.', style: quiet),
+            ],
+          ),
+        ),
+      ],
+    );
+    final edit = AppButton(
+      label: 'עריכת הסימון',
+      style: AppButtonStyle.secondary,
+      size: AppButtonSize.small,
+      onPressed: () => showBlacklistSheet(context, customerId: customer.id, current: mark),
+    );
+    final remove = AppButton(
+      label: 'הסרה מהרשימה',
+      style: AppButtonStyle.tertiary,
+      size: AppButtonSize.small,
+      onPressed: () => confirmUnblacklist(context, ref, customerId: customer.id, customerName: customer.displayName),
+    );
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14),
+      decoration: BoxDecoration(color: c.bgDangerSubtle, borderRadius: Radii.circular(Radii.inner)),
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 480
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: Space.md,
+                children: [words, Wrap(spacing: Space.xs, runSpacing: Space.xs, children: [edit, remove])],
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Expanded(child: words), const SizedBox(width: Space.lg), Column(spacing: Space.xs, children: [edit, remove])],
+              ),
       ),
     );
   }

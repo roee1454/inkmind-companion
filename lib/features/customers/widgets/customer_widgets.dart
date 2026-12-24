@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/platform/url_opener.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../calendar/logic/calendar_format.dart' show ltrRange;
 import '../data/customer_models.dart';
 import '../logic/customer_format.dart';
 import 'blacklist_widgets.dart';
@@ -11,11 +12,12 @@ import 'health_answers.dart';
 
 /// Status badge for a customer's lifecycle.
 class LifecycleBadge extends StatelessWidget {
-  const LifecycleBadge(this.lifecycle, {super.key});
+  const LifecycleBadge(this.lifecycle, {super.key, this.dot = true});
   final Lifecycle lifecycle;
+  final bool dot;
 
   @override
-  Widget build(BuildContext context) => StatusBadge(label: lifecycleLabel(lifecycle), tone: lifecycleTone(lifecycle));
+  Widget build(BuildContext context) => StatusBadge(label: lifecycleLabel(lifecycle), tone: lifecycleTone(lifecycle), dot: dot);
 }
 
 /// One row of the customers list: avatar, name (+VIP star), phone and source, lifecycle badge and health status.
@@ -30,22 +32,21 @@ class CustomerRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final source = sourceLabel(customer.source);
-    // A computer shows more rows at once: 60 px, and the health form as an icon beside the lifecycle instead of a line of its own.
-    final wide = AppMotion.isWide(context);
-    final health = AppGlyphIcon(
-      customer.healthSigned ? AppIcons.healthSigned : AppIcons.shield,
-      size: wide ? 16 : 14,
-      color: customer.healthSigned ? c.textSuccess : c.textTertiary,
-    );
     final healthText = customer.healthSigned ? 'הצהרה חתומה' : 'אין הצהרה';
     final mark = customer.blacklist;
+    if (context.onCard) return _desk(context, source: source, healthText: healthText);
+    final health = AppGlyphIcon(
+      customer.healthSigned ? AppIcons.healthSigned : AppIcons.shield,
+      size: 14,
+      color: customer.healthSigned ? c.textSuccess : c.textTertiary,
+    );
     final status = mark == null ? LifecycleBadge(customer.lifecycle) : const BlacklistBadge();
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.none,
       semanticLabel: customer.displayName,
       builder: (_, pressed) => Container(
-        height: wide ? 60 : 76,
+        height: 76,
         padding: const EdgeInsets.symmetric(horizontal: Space.lg),
         decoration: BoxDecoration(
           color: selected ? c.bgAccentSubtle : (pressed ? c.bgSubtle : c.bgSurface),
@@ -97,29 +98,56 @@ class CustomerRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: Space.md),
-            if (wide) ...[
-              Tooltip(message: healthText, excludeFromSemantics: true, child: Semantics(label: healthText, child: health)),
-              const SizedBox(width: Space.sm),
-              status,
-            ] else
-              Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  status,
-                  const SizedBox(height: 6),
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      health,
-                      const SizedBox(width: 4),
-                      Text(healthText, style: AppText.caption.copyWith(color: customer.healthSigned ? c.textSuccess : c.textTertiary)),
-                    ],
-                  ),
-                ],
-              ),
+            Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                status,
+                const SizedBox(height: 6),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    health,
+                    const SizedBox(width: 4),
+                    Text(healthText, style: AppText.caption.copyWith(color: customer.healthSigned ? c.textSuccess : c.textTertiary)),
+                  ],
+                ),
+              ],
+            ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _desk(BuildContext context, {required String? source, required String healthText}) {
+    final c = context.colors;
+    final p = customer;
+    final phone = ltrRange(phoneDisplay(p.phone));
+    // In the narrow list of a small window the source beside the phone needs the room: the check mark says "signed".
+    final shortHealth = p.healthSigned && MediaQuery.sizeOf(context).width < Breakpoints.wide;
+    return AppListRow(
+      leading: AppAvatar(initials: p.hasName ? initialsOf(p.displayName) : null, colorKey: p.id, blackened: p.blacklisted),
+      title: p.hasName ? p.displayName : phone,
+      titleTrailing: p.isVip ? AppGlyphIcon(AppIcons.star, size: 16, color: c.textWarning, semanticLabel: 'VIP') : null,
+      subtitle: p.hasName ? [phone, ?source].join(' · ') : source,
+      selected: selected,
+      onTap: onTap,
+      trailing: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: Space.xxs,
+        children: [
+          if (p.blacklisted) const BlacklistBadge() else LifecycleBadge(p.lifecycle, dot: false),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: Space.xs,
+            children: [
+              if (p.healthSigned) AppGlyphIcon(AppIcons.check, size: 14, color: c.textSuccess),
+              Text(shortHealth ? 'הצהרה' : healthText, semanticsLabel: healthText, style: AppText.caption.copyWith(color: c.textSecondary)),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -127,63 +155,38 @@ class CustomerRow extends StatelessWidget {
 
 /// Top of a customer card: big avatar, name, lifecycle and VIP, phone, since when.
 class CustomerProfileHeader extends StatelessWidget {
-  const CustomerProfileHeader({super.key, required this.customer, this.trailing = const []});
+  const CustomerProfileHeader({super.key, required this.customer});
   final Customer customer;
-
-  /// Beside the list on a computer the header is one line: the avatar and the name at the start, these buttons at the end.
-  /// Empty, it is the centred phone header.
-  final List<Widget> trailing;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final inline = trailing.isNotEmpty;
-    final name = Text(
-      customer.displayName,
-      textAlign: inline ? null : TextAlign.center,
-      textDirection: customer.hasName ? null : TextDirection.ltr,
-      style: (inline ? AppText.titleSmall : AppText.titleMedium).copyWith(color: c.textPrimary),
-    );
-    final badges = [
-      if (customer.blacklisted) const BlacklistBadge(),
-      LifecycleBadge(customer.lifecycle),
-      if (customer.isVip) const StatusBadge(label: 'VIP', tone: StatusTone.warning, dot: false),
-    ];
-    final phone = Text(phoneDisplay(customer.phone), textDirection: TextDirection.ltr, style: AppText.bodyMedium.copyWith(color: c.textSecondary));
-    final since = Text('לקוח מאז ${monthYear(customer.createdAt)}', style: AppText.caption.copyWith(color: c.textTertiary));
-    if (inline) {
-      return Row(
-        children: [
-          AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.id, size: AvatarSize.large, blackened: customer.blacklisted),
-          const SizedBox(width: Space.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(spacing: Space.sm, runSpacing: Space.xs, crossAxisAlignment: WrapCrossAlignment.center, children: [name, ...badges]),
-                const SizedBox(height: Space.xs),
-                Wrap(
-                  spacing: Space.sm,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [if (customer.hasName) phone, since],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: Space.md),
-          Wrap(spacing: Space.sm, runSpacing: Space.sm, children: trailing),
-        ],
-      );
-    }
     return Column(
       children: [
         AppAvatar(initials: customer.hasName ? initialsOf(customer.displayName) : null, colorKey: customer.id, size: AvatarSize.large, blackened: customer.blacklisted),
         const SizedBox(height: Space.md),
-        name,
+        Text(
+          customer.displayName,
+          textAlign: TextAlign.center,
+          textDirection: customer.hasName ? null : TextDirection.ltr,
+          style: AppText.titleMedium.copyWith(color: c.textPrimary),
+        ),
         const SizedBox(height: Space.sm),
-        Wrap(spacing: Space.sm, runSpacing: Space.xs, alignment: WrapAlignment.center, children: badges),
-        if (customer.hasName) ...[const SizedBox(height: Space.sm), phone],
-        since,
+        Wrap(
+          spacing: Space.sm,
+          runSpacing: Space.xs,
+          alignment: WrapAlignment.center,
+          children: [
+            if (customer.blacklisted) const BlacklistBadge(),
+            LifecycleBadge(customer.lifecycle),
+            if (customer.isVip) const StatusBadge(label: 'VIP', tone: StatusTone.warning, dot: false),
+          ],
+        ),
+        if (customer.hasName) ...[
+          const SizedBox(height: Space.sm),
+          Text(phoneDisplay(customer.phone), textDirection: TextDirection.ltr, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+        ],
+        Text('לקוח מאז ${monthYear(customer.createdAt)}', style: AppText.caption.copyWith(color: c.textTertiary)),
       ],
     );
   }
@@ -254,6 +257,9 @@ class DetailRow extends StatelessWidget {
   }
 }
 
+/// What a declaration nobody filled in stops.
+const healthMissing = 'הלקוח עוד לא חתם על הצהרת בריאות. אי אפשר לאשר תור סופי לפני כן.';
+
 /// Health declaration status with what the customer wrote.
 class HealthCard extends StatelessWidget {
   const HealthCard({super.key, required this.customer});
@@ -272,7 +278,7 @@ class HealthCard extends StatelessWidget {
             const SizedBox(width: Space.md),
             Expanded(
               child: Text(
-                'הלקוח עוד לא חתם על הצהרת בריאות. אי אפשר לאשר תור סופי לפני כן.',
+                healthMissing,
                 style: AppText.bodySmall.copyWith(color: c.textPrimary),
               ),
             ),
@@ -320,6 +326,19 @@ Future<void> showHealthDeclarationSheet(BuildContext context, Customer customer)
   );
   final (label, tone) = healthState(customer);
   final form = Uri.tryParse(customer.healthUrl ?? '');
+  final hasForm = form != null && form.isScheme('https');
+  Widget openForm(AppButtonStyle style) => Consumer(
+    builder: (_, ref, _) => AppButton(label: 'הטופס שהלקוח מילא', icon: AppIcons.link, style: style, onPressed: () => ref.read(urlOpenerProvider).open(form!)),
+  );
+  if (context.onDesk) {
+    return showAppSheet<void>(
+      context,
+      title: 'הצהרת בריאות',
+      subtitle: customer.displayName,
+      body: _HealthDeclaration(customer: customer),
+      footer: hasForm ? Align(alignment: AlignmentDirectional.centerStart, heightFactor: 1, child: openForm(AppButtonStyle.secondary)) : null,
+    );
+  }
   return showAppSheet<void>(
     context,
     title: 'הצהרת בריאות',
@@ -342,20 +361,45 @@ Future<void> showHealthDeclarationSheet(BuildContext context, Customer customer)
           const SizedBox(height: Space.sm),
           HealthAnswersList(answers: customer.healthAnswers),
         ],
-        if (form != null && form.isScheme('https')) ...[
-          const SizedBox(height: Space.md),
-          Consumer(
-            builder: (_, ref, _) => AppButton(
-              label: 'הטופס שהלקוח מילא',
-              icon: AppIcons.link,
-              style: AppButtonStyle.tertiary,
-              onPressed: () => ref.read(urlOpenerProvider).open(form),
-            ),
-          ),
-        ],
+        if (hasForm) ...[const SizedBox(height: Space.md), openForm(AppButtonStyle.tertiary)],
       ],
     ),
   );
+}
+
+/// The declaration in a computer's dialog: its state, and every fact on a line of its own.
+class _HealthDeclaration extends StatelessWidget {
+  const _HealthDeclaration({required this.customer});
+  final Customer customer;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final (label, tone) = healthState(customer);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          spacing: Space.md,
+          children: [
+            StatusBadge(label: label, tone: tone, dot: false),
+            if (customer.healthDate != null) Text(dateText(customer.healthDate!), style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+          ],
+        ),
+        const SizedBox(height: Space.sm),
+        HealthLine('אלרגיות', customer.allergies, first: true),
+        HealthLine('הערות רפואיות', customer.medicalNotes),
+        if (customer.healthAnswers.isNotEmpty) ...[
+          const SizedBox(height: Space.lg),
+          Text('מה הלקוח ענה', style: AppText.titleSmall.copyWith(color: c.textBrand)),
+          const SizedBox(height: Space.xs),
+          for (final (i, a) in customer.healthAnswers.indexed)
+            HealthLine(a.question, a.answer, alert: a.alert, first: i == 0 || a.alert || customer.healthAnswers[i - 1].alert),
+        ],
+      ],
+    );
+  }
 }
 
 /// Four money totals: paid, still due, credit, waiting for verification.

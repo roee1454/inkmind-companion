@@ -8,8 +8,13 @@ import '../../../core/errors/app_error.dart';
 import '../../../core/api/problem_mapper.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../../core/platform/microphone_permission.dart';
+import '../../../core/platform/notification_permission.dart';
+import '../../notifications/permission/notification_permission_state.dart';
+import '../../team/logic/team_format.dart' show fullDate;
 import '../state/passkeys_state.dart';
 import 'permission_row.dart';
+import 'settings_frame.dart';
 
 /// What the sign-in method is called on this device: Face ID on an iPhone, a fingerprint on Android, otherwise the generic
 /// name (a browser may use either).
@@ -57,8 +62,68 @@ class _BiometricPermissionCardState extends ConsumerState<BiometricPermissionCar
     }
   }
 
+  /// One line on a computer, with the devices under it.
+  Widget _line() {
+    const title = 'אימות ביומטרי';
+    const intro = 'כניסה בלי גוגל. הזיהוי נשאר במכשיר ואף אחד אחר לא רואה אותו.';
+    if (ref.watch(passkeySupportedProvider).value == false) {
+      return const SettingsLine(
+        title: title,
+        note: 'המכשיר או הדפדפן הזה לא תומכים בזיהוי ביומטרי. הכניסה עם גוגל ממשיכה לעבוד.',
+        state: SettingsLineValue('לא נתמך'),
+      );
+    }
+    final passkeys = ref.watch(passkeysProvider);
+    final list = passkeys.value;
+    if (list == null) {
+      return passkeys.hasError && !passkeys.isLoading
+          ? SettingsLine(
+              title: title,
+              note: 'לא הצלחנו לטעון את המכשירים.',
+              wraps: true,
+              control: AppButton(
+                label: 'ניסיון חוזר',
+                style: AppButtonStyle.secondary,
+                size: AppButtonSize.small,
+                onPressed: () => ref.invalidate(passkeysProvider),
+              ),
+            )
+          : const SettingsLine(title: title, note: intro, control: AppSkeleton(width: 160, height: 36, radius: Radii.full));
+    }
+    // The filled button of the page is the first thing that is missing.
+    final first =
+        list.isEmpty &&
+        ref.watch(notificationPermissionProvider).value != NotificationPermission.undecided &&
+        ref.watch(microphonePermissionProvider).value != MicrophonePermission.undecided;
+    return SettingsLine(
+      title: title,
+      note: list.isEmpty ? intro : 'המכשירים שהופעלו',
+      state: SettingsLineValue(list.isEmpty ? 'כבוי' : 'פעיל'),
+      wraps: true,
+      control: AppButton(
+        label: list.isEmpty ? 'הפעלת ${biometricName()}' : 'הוספת המכשיר הזה',
+        icon: list.isEmpty ? AppIcons.fingerprint : AppIcons.plus,
+        style: first ? AppButtonStyle.primary : AppButtonStyle.secondary,
+        size: AppButtonSize.small,
+        loading: _busy,
+        onPressed: _enable,
+      ),
+      below: list.isEmpty
+          ? null
+          : Column(
+              children: [
+                for (final passkey in list) ...[
+                  Container(height: 1, color: context.colors.borderHair),
+                  _DeviceLine(passkey: passkey, onRemove: () => _remove(passkey)),
+                ],
+              ],
+            ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (context.onCard) return _line();
     final supported = ref.watch(passkeySupportedProvider);
     final name = biometricName();
     const intro = 'כניסה לאפליקציה בלי קוד במייל. הזיהוי נשאר במכשיר ואף אחד אחר לא רואה אותו.';
@@ -109,6 +174,37 @@ class _BiometricPermissionCardState extends ConsumerState<BiometricPermissionCar
           onPressed: _enable,
         ),
       ],
+    );
+  }
+}
+
+/// A device that signs in this way, on a computer. The button waits while the server forgets the device.
+class _DeviceLine extends StatefulWidget {
+  const _DeviceLine({required this.passkey, required this.onRemove});
+
+  final Passkey passkey;
+  final Future<void> Function() onRemove;
+
+  @override
+  State<_DeviceLine> createState() => _DeviceLineState();
+}
+
+class _DeviceLineState extends State<_DeviceLine> {
+  bool _busy = false;
+
+  Future<void> _remove() async {
+    setState(() => _busy = true);
+    await widget.onRemove();
+    if (mounted) setState(() => _busy = false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final used = widget.passkey.lastUsedAt;
+    return SettingsLine(
+      title: widget.passkey.deviceName,
+      note: used == null ? 'הופעל ב־${fullDate(widget.passkey.createdAt.toLocal())}' : 'בשימוש אחרון ב־${fullDate(used.toLocal())}',
+      control: SettingsLineAction('הסרה', busy: _busy, onPressed: _remove),
     );
   }
 }

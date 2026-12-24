@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_button.dart';
+import 'app_desk.dart';
 import 'app_icons.dart';
 import 'app_feedback.dart';
 import 'app_overlays.dart';
@@ -18,6 +19,8 @@ class AppMenuEntry {
     this.icon,
     this.danger = false,
     this.enabled = true,
+    this.checked = false,
+    this.detail,
   });
 
   final String label;
@@ -27,6 +30,13 @@ class AppMenuEntry {
   /// Destructive action: red, and set apart by a divider.
   final bool danger;
   final bool enabled;
+
+  /// The chosen one of a list of values: bold, with a check at its end, so the names stay in line.
+  final bool checked;
+
+  /// A quiet line under the label that says what choosing it means. The menu then needs a [AppMenuButton.width], where the
+  /// line wraps.
+  final String? detail;
 }
 
 /// A row with an optional icon and a label.
@@ -52,33 +62,43 @@ class AppMenuItem extends StatelessWidget {
         : entry.danger
         ? c.textDanger
         : c.textPrimary;
-    return Pressable(
+    final desk = context.onDesk;
+    final row = Pressable(
       onTap: entry.enabled ? (onTap ?? entry.onSelected) : null,
-      borderRadius: Radii.sm,
+      borderRadius: desk ? Radii.md : Radii.sm,
       semanticLabel: entry.label,
       builder: (_, pressed) => Container(
-        height: height,
-        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+        height: entry.detail != null ? null : desk ? 42 : height,
+        padding: EdgeInsets.symmetric(horizontal: desk ? Space.md : Space.lg, vertical: entry.detail == null ? 0 : Space.sm),
         decoration: BoxDecoration(
           color: pressed ? c.bgSubtle : Colors.transparent,
-          borderRadius: Radii.circular(Radii.sm),
+          borderRadius: Radii.circular(desk ? Radii.md : Radii.sm),
         ),
         child: Row(
           children: [
             if (entry.icon != null) ...[
-              AppGlyphIcon(entry.icon!, color: color),
-              const SizedBox(width: Space.md),
+              AppGlyphIcon(entry.icon!, size: desk ? 20 : Sizes.iconMd, color: color),
+              SizedBox(width: desk ? 10 : Space.md),
             ],
             Expanded(
-              child: Text(
-                entry.label,
-                style: AppText.bodyMedium.copyWith(color: color),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    entry.label,
+                    style: AppText.bodyMedium.copyWith(color: color, fontWeight: entry.checked || entry.detail != null ? FontWeight.w600 : null),
+                  ),
+                  if (entry.detail != null) Text(entry.detail!, style: AppText.caption.copyWith(color: entry.enabled ? c.textSecondary : c.textDisabled)),
+                ],
               ),
             ),
+            if (entry.checked) ...[const SizedBox(width: Space.sm), AppGlyphIcon(AppIcons.check, size: 20, color: c.textBrand)],
           ],
         ),
       ),
     );
+    return entry.checked ? Semantics(selected: true, child: row) : row;
   }
 }
 
@@ -88,10 +108,14 @@ class AppMenuButton extends StatefulWidget {
     super.key,
     required this.entries,
     required this.builder,
+    this.width,
   });
 
   final List<AppMenuEntry> entries;
   final Widget Function(BuildContext context, VoidCallback toggle) builder;
+
+  /// How wide the open menu is, for one that hangs under a field; null makes it as wide as its longest entry.
+  final double? width;
 
   @override
   State<AppMenuButton> createState() => _AppMenuButtonState();
@@ -125,46 +149,54 @@ class _AppMenuButtonState extends State<AppMenuButton> {
   Widget build(BuildContext context) => MenuAnchor(
     controller: _controller,
     alignmentOffset: const Offset(0, _gap),
-    style: _menuStyle(context.colors),
-    menuChildren: _menuItems(context.colors, widget.entries, _controller),
-    builder: (context, controller, _) => widget.builder(context, _toggle),
+    style: floatingMenuStyle(context),
+    menuChildren: _menuItems(context, widget.entries, _controller, width: widget.width == null ? null : widget.width! - 2 * Space.sm),
+    // The tip that names the trigger would lie over the menu it opened.
+    builder: (context, controller, _) => TooltipVisibility(visible: !controller.isOpen || !context.onDesk, child: Builder(builder: (context) => widget.builder(context, _toggle))),
   );
 }
 
-/// The look of every menu: a white panel with a soft shadow and a hairline border, under its trigger or at the pointer.
-MenuStyle _menuStyle(AppColors c) => MenuStyle(
+/// The look of every menu, and of the card a field opens ([AppPopover]): a white panel with a soft shadow and a hairline
+/// border, under its trigger or at the pointer.
+MenuStyle floatingMenuStyle(BuildContext context, {double padding = Space.sm}) {
+  final c = context.colors;
+  final desk = context.onDesk;
+  return MenuStyle(
     backgroundColor: WidgetStatePropertyAll(c.bgSurface),
     surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-    elevation: const WidgetStatePropertyAll(8),
+    elevation: WidgetStatePropertyAll(desk ? 16 : 8),
     shadowColor: WidgetStatePropertyAll(
-      const Color(0xFF0A1F4D).withValues(alpha: 0.18),
+      const Color(0xFF0A1F4D).withValues(alpha: desk ? 0.4 : 0.18),
     ),
-    padding: const WidgetStatePropertyAll(EdgeInsets.all(Space.sm)),
+    padding: WidgetStatePropertyAll(EdgeInsets.all(padding)),
     // Under the trigger, hanging from its start edge (not beside it).
     alignment: AlignmentDirectional.bottomStart,
     shape: WidgetStatePropertyAll(
       RoundedRectangleBorder(
-        borderRadius: Radii.circular(Radii.md),
-        side: BorderSide(color: c.borderDefault),
+        borderRadius: Radii.circular(desk ? 18 : Radii.md),
+        side: BorderSide(color: desk ? c.borderHair : c.borderDefault),
       ),
     ),
   );
+}
 
 /// The least width of a menu panel.
 const double _menuMinItemWidth = 208;
 
 /// One row per entry, a divider before the destructive ones; a tap closes the menu and runs the entry.
-List<Widget> _menuItems(AppColors c, List<AppMenuEntry> entries, MenuController controller) => [
+List<Widget> _menuItems(BuildContext context, List<AppMenuEntry> entries, MenuController controller, {double? width}) => [
+    // The keys go to the open menu: Escape closes it and the arrows walk in it, also when a mouse opened it.
+    if (context.onDesk) const Focus(autofocus: true, includeSemantics: false, child: SizedBox(width: _menuMinItemWidth)),
     for (var i = 0; i < entries.length; i++) ...[
       if (entries[i].danger && i > 0)
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: Space.xs),
-          child: Container(height: 1, color: c.borderDefault),
+          padding: EdgeInsets.symmetric(vertical: context.onDesk ? 6 : Space.xs, horizontal: context.onDesk ? Space.md : 0),
+          child: Container(height: 1, color: context.onDesk ? context.colors.borderHair : context.colors.borderDefault),
         ),
       // The panel is as wide as its widest entry; this is the least width it gets. (`MenuStyle.minimumSize` does not size the
       // panel itself, it leaves a gap on one side that throws off its alignment with the trigger.)
       ConstrainedBox(
-        constraints: const BoxConstraints(minWidth: _menuMinItemWidth),
+        constraints: width == null ? const BoxConstraints(minWidth: _menuMinItemWidth) : BoxConstraints.tightFor(width: width),
         child: AppMenuItem(
           entry: entries[i],
           onTap: () {
@@ -205,8 +237,8 @@ class _AppContextMenuState extends State<AppContextMenu> {
       onExit: (_) => _browserMenu(true),
       child: MenuAnchor(
         controller: _controller,
-        style: _menuStyle(context.colors),
-        menuChildren: _menuItems(context.colors, widget.entries, _controller),
+        style: floatingMenuStyle(context),
+        menuChildren: _menuItems(context, widget.entries, _controller),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onSecondaryTapUp: (d) => _controller.open(position: d.localPosition),
@@ -223,7 +255,8 @@ class _AppContextMenuState extends State<AppContextMenu> {
 }
 
 /// Bottom sheet listing actions: a title, one row per action (icon in a soft tile, label, chevron), a destructive action set
-/// apart at the end, and a close button pinned underneath.
+/// apart at the end, and a close button pinned underneath. On a computer it is a small dialog of plain rows, closed by its
+/// own close button.
 Future<void> showAppActionSheet(
   BuildContext context, {
   required List<AppMenuEntry> entries,
@@ -231,10 +264,13 @@ Future<void> showAppActionSheet(
   String? subtitle,
   String closeLabel = 'סגירה',
 }) {
+  final wide = AppMotion.isWide(context);
   return showAppSheet<void>(
     context,
     title: title,
     subtitle: subtitle,
+    dialogWidth: kSmallDialogWidth,
+    rows: true,
     body: Builder(
       builder: (sheetContext) {
         final c = sheetContext.colors;
@@ -259,7 +295,9 @@ Future<void> showAppActionSheet(
         );
       },
     ),
-    footer: Builder(
+    footer: wide && title != null
+        ? null
+        : Builder(
       builder: (sheetContext) => AppButton(
         label: closeLabel,
         style: AppButtonStyle.secondary,
@@ -284,6 +322,26 @@ class _ActionRow extends StatelessWidget {
         : entry.danger
         ? c.textDanger
         : c.textPrimary;
+    if (context.onDesk) {
+      return Pressable(
+        onTap: entry.enabled ? onTap : null,
+        borderRadius: Radii.inner,
+        motion: PressMotion.none,
+        semanticLabel: entry.label,
+        builder: (_, pressed) => Container(
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(color: pressed ? c.bgSubtle : Colors.transparent, borderRadius: Radii.circular(Radii.inner)),
+          child: Row(
+            spacing: Space.md,
+            children: [
+              if (entry.icon != null) AppGlyphIcon(entry.icon!, size: 20, color: entry.danger || !entry.enabled ? color : c.iconPrimary),
+              Expanded(child: Text(entry.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: color))),
+            ],
+          ),
+        ),
+      );
+    }
     return Pressable(
       onTap: entry.enabled ? onTap : null,
       borderRadius: Radii.md,
@@ -323,41 +381,95 @@ class _ActionRow extends StatelessWidget {
 /// A choice in a header, shown as a pill with its current value that opens the list: a filter beside a title, the month
 /// of a report.
 class AppMenuPill extends StatelessWidget {
-  const AppMenuPill({super.key, required this.label, required this.entries, required this.semanticLabel});
+  const AppMenuPill({super.key, required this.label, required this.entries, required this.semanticLabel, this.busy = false}) : prefix = null, changed = false, _quiet = false;
+
+  /// For the line under a list's search on a computer: words without a frame, "filter: all". One that is not at its usual
+  /// value ([changed]) is tinted, so that a short list is not taken for the whole one.
+  const AppMenuPill.quiet({super.key, required this.label, required this.entries, required this.semanticLabel, this.prefix, this.changed = false}) : busy = false, _quiet = true;
 
   final String label;
   final List<AppMenuEntry> entries;
   final String semanticLabel;
 
+  /// What is being chosen, in quieter words before the value.
+  final String? prefix;
+  final bool changed;
+
+  /// The chosen value is on its way: a small sign before its name.
+  final bool busy;
+  final bool _quiet;
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final desktop = AppMotion.isWide(context);
+    if (_quiet) return _quietPill(context, c);
+    // On a computer no chips: it is a small button like the ones it stands beside.
+    final desk = context.onDesk;
     return AppMenuButton(
       entries: entries,
       builder: (context, toggle) => Pressable(
         onTap: toggle,
-        borderRadius: desktop ? Radii.sm : Radii.full,
+        borderRadius: Radii.full,
         semanticLabel: semanticLabel,
-        // On a computer no chips: the same choice is a plain dropdown button, square-cornered and outlined like a field.
         builder: (_, _) => Container(
-          height: 34,
-          padding: const EdgeInsetsDirectional.only(start: Space.md, end: Space.sm),
-          decoration: desktop
-              ? BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.sm), border: Border.all(color: c.borderStrong))
+          height: desk ? 36 : 34,
+          padding: EdgeInsetsDirectional.only(start: desk ? 14 : Space.md, end: desk ? Space.md : Space.sm),
+          decoration: desk
+              ? BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.full), border: Border.all(color: c.borderDefault))
               : BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.full)),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              if (busy) ...[const AppSpinner(), const SizedBox(width: Space.sm)],
               Flexible(
-                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: desktop ? c.textPrimary : c.textBrand)),
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textBrand)),
               ),
-              const SizedBox(width: 2),
-              AppGlyphIcon(AppIcons.chevronDown, size: 18, color: desktop ? c.iconSecondary : c.textBrand),
+              SizedBox(width: desk ? Space.sm : 2),
+              AppGlyphIcon(AppIcons.chevronDown, size: 18, color: desk ? c.iconSecondary : c.textBrand),
             ],
           ),
         ),
       ),
     );
   }
+
+  Widget _quietPill(BuildContext context, AppColors c) => AppMenuButton(
+    entries: entries,
+    builder: (_, toggle) => Pressable(
+      onTap: toggle,
+      borderRadius: Radii.full,
+      semanticLabel: semanticLabel,
+      builder: (_, pressed) => Container(
+        height: 34,
+        padding: EdgeInsetsDirectional.only(start: changed ? Space.md : Space.xs, end: changed ? Space.sm : 0),
+        decoration: BoxDecoration(
+          color: changed ? c.bgAccentSubtle : pressed ? c.bgSubtle : Colors.transparent,
+          borderRadius: Radii.circular(Radii.full),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              // The button's own name already says it.
+              child: ExcludeSemantics(
+                child: Text.rich(
+                  TextSpan(
+                    text: prefix == null ? null : '$prefix ',
+                    children: [
+                      TextSpan(text: label, style: AppText.labelMedium.copyWith(color: changed ? c.textLink : c.textPrimary)),
+                    ],
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppText.bodySmall.copyWith(color: c.textSecondary),
+                ),
+              ),
+            ),
+            const SizedBox(width: Space.xs),
+            AppGlyphIcon(AppIcons.chevronDown, size: 18, color: changed ? c.textLink : c.iconSecondary),
+          ],
+        ),
+      ),
+    ),
+  );
 }

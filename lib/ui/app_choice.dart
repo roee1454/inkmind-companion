@@ -85,6 +85,7 @@ class AppDropdown<T> extends StatelessWidget {
     this.noneLabel,
     this.hint = 'בחרו אפשרות',
     this.label,
+    this.errorText,
   });
 
   final List<(String, T)> options;
@@ -95,6 +96,9 @@ class AppDropdown<T> extends StatelessWidget {
 
   /// A label above the field, as on the other form fields.
   final String? label;
+
+  /// What is wrong with the choice, under the field.
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
@@ -111,7 +115,7 @@ class AppDropdown<T> extends StatelessWidget {
         for (final o in options)
           AppMenuEntry(label: o.$1, icon: o.$2 == value ? AppIcons.check : null, onSelected: () => onChanged?.call(o.$2)),
       ],
-      builder: (context, toggle) => AppSelectField(label: label, hint: hint, value: shown, enabled: onChanged != null, onTap: toggle),
+      builder: (context, toggle) => AppSelectField(label: label, hint: hint, errorText: errorText, value: shown, enabled: onChanged != null, onTap: toggle),
     );
   }
 }

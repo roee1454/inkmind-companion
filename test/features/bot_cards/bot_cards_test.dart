@@ -4,13 +4,17 @@ import 'package:companion/features/bot_cards/data/bot_cards_repository.dart';
 import 'package:companion/features/bot_cards/logic/bot_card_format.dart';
 import 'package:companion/features/bot_cards/logic/decisions.dart';
 import 'package:companion/features/bot_cards/screens/decisions_screen.dart';
+import 'package:companion/features/bot_cards/widgets/decision_pane.dart';
 import 'package:companion/features/bot_cards/widgets/decision_row.dart';
 import 'package:companion/features/chats/data/chat_models.dart';
 import 'package:companion/features/chats/state/chats_state.dart';
 import 'package:companion/features/bot_cards/widgets/thread_bot_cards.dart';
+import 'package:companion/features/parked_questions/data/parked_question_models.dart';
+import 'package:companion/features/parked_questions/data/parked_questions_repository.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -126,6 +130,51 @@ BotCard settlementCard() => BotCard(
   amount: 400,
 );
 
+ParkedQuestion question({DateTime? windowExpiresAt}) => ParkedQuestion(
+  id: 'pq1',
+  conversationId: 'c9',
+  customerId: 'u9',
+  customerName: 'רון אביב',
+  topic: ParkedTopic.parking,
+  question: 'יש חניה ליד הסטודיו?',
+  state: ParkedState.open,
+  createdAt: _since,
+  lastAskedAt: _since,
+  windowExpiresAt: windowExpiresAt ?? DateTime.now().add(const Duration(hours: 5)),
+);
+
+class FakeQuestions implements ParkedQuestionsRepository {
+  FakeQuestions([this.questions = const []]);
+
+  List<ParkedQuestion> questions;
+  final calls = <String>[];
+
+  /// The next call fails with this.
+  AppError? failWith;
+
+  @override
+  Future<List<ParkedQuestion>> list({String? conversationId, bool all = false}) async => questions;
+
+  void _answer(String call) {
+    calls.add(call);
+    final error = failWith;
+    if (error != null) {
+      failWith = null;
+      throw error;
+    }
+    questions = const [];
+  }
+
+  @override
+  Future<ChatMessage> answer(String id, String text, {required String clientId, String? faqQuestion}) async {
+    _answer('answer $id $text');
+    return ChatMessage(id: 'm1', sender: MessageSender.staff, body: text, timestamp: DateTime.now());
+  }
+
+  @override
+  Future<void> resolve(String id, ParkedResolution how) async => _answer('resolve $id ${how.wire}');
+}
+
 /// The inbox's conversations, fixed: the decisions page reads handovers and drafts from them.
 class FakeChatList extends ChatListController {
   FakeChatList(this.chats);
@@ -152,18 +201,24 @@ ChatSummary chat(String id, {bool handover = false, bool draft = false, String? 
   draftWaiting: draft,
 );
 
+class _BrokenQuestions extends FakeQuestions {
+  @override
+  Future<List<ParkedQuestion>> list({String? conversationId, bool all = false}) async => throw AppError.network;
+}
+
 Future<void> pumpCards(
   WidgetTester tester,
   FakeBotCardsRepository repo, {
   List<ChatSummary> chats = const [],
   String at = '/chats/decisions',
   Size size = const Size(390, 1400),
+  ParkedQuestionsRepository? questions,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
-    overrides: [botCardsRepositoryProvider.overrideWithValue(repo), chatListProvider.overrideWith(() => FakeChatList(chats))],
+    overrides: [botCardsRepositoryProvider.overrideWithValue(repo), chatListProvider.overrideWith(() => FakeChatList(chats)), if (questions != null) parkedQuestionsRepositoryProvider.overrideWithValue(questions)],
   );
   addTearDown(container.dispose);
   final router = GoRouter(
@@ -311,7 +366,7 @@ void main() {
       final waiting = [for (var i = 10; i < 30; i++) chat('$i', handover: true)];
       await pumpCards(tester, FakeBotCardsRepository([estimateCard()]), chats: waiting, size: const Size(1440, 800));
       expectPageFits(tester);
-      List<Rect> cards() => [for (final e in find.byType(DecisionRow).hitTestable().evaluate()) tester.getRect(find.byWidget(e.widget))];
+      List<Rect> cards() => [for (final e in find.byType(DecisionLine).hitTestable().evaluate()) tester.getRect(find.byWidget(e.widget))];
       final pager = tester.getRect(find.byType(AppPager));
       final first = cards();
       expect(first, isNotEmpty);
@@ -319,12 +374,13 @@ void main() {
         expect(card.bottom, lessThanOrEqualTo(pager.top + 0.5), reason: 'a card is never cut by the pager');
       }
       expect(find.text('הכל 21'), findsOneWidget);
-      expect(find.text('לקוח 10'), findsOneWidget);
+      Finder inList(String text) => find.descendant(of: find.byType(DecisionLine), matching: find.text(text));
+      expect(inList('לקוח 10'), findsOneWidget);
 
       await nextPage(tester);
       await settleCards(tester);
       expectPageFits(tester);
-      expect(find.text('לקוח 10'), findsNothing);
+      expect(inList('לקוח 10'), findsNothing);
       expect(find.text('הכל 21'), findsOneWidget, reason: 'the filter stays over every page');
       expect(pagerOf(tester).page, 1);
       expect(tester.takeException(), isNull);
@@ -335,6 +391,149 @@ void main() {
       expect(find.byType(PagedList), findsNothing);
       expect(find.byType(AppPager), findsNothing);
     });
+  });
+
+  group('on a computer', () {
+    const window = Size(1440, 900);
+    Finder pane(Finder what) => find.descendant(of: find.byType(DecisionPane), matching: what);
+    Finder line(String name) => find.descendant(of: find.byType(DecisionLine), matching: find.text(name));
+    Future<void> desk(WidgetTester tester, FakeBotCardsRepository repo, {List<ChatSummary> chats = const [], FakeQuestions? questions, Size size = window}) =>
+        pumpCards(tester, repo, chats: chats, questions: questions ?? FakeQuestions(), size: size);
+    Future<void> press(WidgetTester tester, Finder what) async {
+      await tester.tap(what);
+      await settleCards(tester);
+    }
+
+    testWidgets('the first decision is open beside the list, with every fact and every answer', (tester) async {
+      await desk(tester, FakeBotCardsRepository([estimateCard(), settlementCard()]));
+      expect(find.byType(DecisionLine), findsNWidgets(2));
+      expect(pane(find.text('פרח לוטוס עדין')), findsOneWidget);
+      expect(pane(button('שליחת ההערכה')), findsOneWidget);
+      expect(pane(button('צריך ייעוץ קודם')), findsOneWidget);
+      expect(pane(button('לא לקחת את העבודה')), findsOneWidget);
+      await press(tester, line('אורי שחר'));
+      expect(pane(find.text('₪400')), findsOneWidget);
+      expect(pane(button('המקדמה לא מוחזרת')), findsOneWidget);
+      expect(find.byType(DecisionRow), findsNothing);
+    });
+
+    testWidgets('an estimate goes out from the page, and the next decision opens', (tester) async {
+      final repo = FakeBotCardsRepository([estimateCard(), approvalCard(), proofCard()]);
+      await desk(tester, repo);
+      expect(tester.widget<AppButton>(button('שליחת ההערכה')).onPressed, isNull);
+      final fields = pane(find.descendant(of: find.byType(AppTextField), matching: find.byType(EditableText)));
+      await tester.enterText(fields.at(0), '800');
+      await tester.enterText(fields.at(1), '1200');
+      await tester.pump();
+      await press(tester, button('שליחת ההערכה'));
+      expect(repo.calls, ['estimate/r1 {action: estimate, estimate: {priceMin: 800, priceMax: 1200, durationMinutes: 120, sessions: 1}}']);
+      expect(find.text('ההערכה נשלחה ללקוח'), findsOneWidget);
+      expect(line('נועה לוי'), findsNothing);
+      expect(pane(find.text('דן כהן')), findsOneWidget);
+    });
+
+    testWidgets('an answer the customer hears about asks in place; Escape and "ביטול" go back', (tester) async {
+      final repo = FakeBotCardsRepository([proofCard()]);
+      await desk(tester, repo);
+      await press(tester, button('לאשר תשלום'));
+      expect(pane(find.text('התשלום יאושר והלקוח יקבל הודעה שהתור נקבע.')), findsOneWidget);
+      expect(find.byType(Dialog), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await settleCards(tester);
+      expect(button('אישור'), findsNothing);
+      await press(tester, button('התשלום לא תקין'));
+      await press(tester, button('ביטול'));
+      expect(repo.calls, isEmpty);
+      await press(tester, button('לאשר תשלום'));
+      await press(tester, button('אישור'));
+      expect(repo.calls, ['proof/d1 {action: verify}']);
+      expect(find.text('אין החלטות פתוחות'), findsOneWidget);
+      expect(find.byType(DecisionPane), findsNothing);
+    });
+
+    testWidgets('a slot is turned down with a reason, in place', (tester) async {
+      final repo = FakeBotCardsRepository([approvalCard()]);
+      await desk(tester, repo);
+      await press(tester, button('לדחות את המועד'));
+      await press(tester, find.text('סיבה אחרת (אכתוב ללקוח)'));
+      expect(tester.widget<AppButton>(button('שליחה ללקוח')).onPressed, isNull);
+      await press(tester, find.text('המועד כבר שמור'));
+      await press(tester, button('שליחה ללקוח'));
+      expect(repo.calls, ['approval/r2 {action: reject, reason: slot_reserved}']);
+    });
+
+    testWidgets('an answer that failed stays with what was written, and somebody else\'s answer takes the card off', (tester) async {
+      final repo = FakeBotCardsRepository([approvalCard(), proofCard()])..failWith = const AppError(code: 'bot_card_not_open', message: 'הכרטיס כבר טופל.', status: 409);
+      await desk(tester, repo);
+      await press(tester, button('להציע מועד אחר'));
+      await press(tester, button('שליחת ההצעה'));
+      expect(find.text('הכרטיס כבר טופל.'), findsOneWidget);
+      expect(line('דן כהן'), findsNothing);
+      expect(pane(find.text('שירה בר')), findsOneWidget);
+    });
+
+    testWidgets('a question is answered or closed beside the list', (tester) async {
+      final questions = FakeQuestions([question()])..failWith = AppError.network;
+      await desk(tester, FakeBotCardsRepository([proofCard()]), questions: questions);
+      await tester.enterText(pane(find.byType(EditableText)).first, 'לגבי החניה: יש חניון מול הסטודיו');
+      await tester.pump();
+      await press(tester, button('לשלוח ללקוח'));
+      expect(find.text('אין חיבור. התשובה נשמרה כאן, אפשר לנסות שוב.'), findsOneWidget);
+      await press(tester, button('לשלוח ללקוח'));
+      expect(questions.calls.last, 'answer pq1 לגבי החניה: יש חניון מול הסטודיו');
+      expect(find.text('התשובה נשלחה'), findsOneWidget);
+      expect(pane(find.text('שירה בר')), findsOneWidget);
+    });
+
+    testWidgets('a question is closed without an answer, and says so', (tester) async {
+      final questions = FakeQuestions([question(windowExpiresAt: DateTime.now().subtract(const Duration(hours: 1)))]);
+      await desk(tester, FakeBotCardsRepository([]), questions: questions);
+      expect(button('שליחת תבנית'), findsOneWidget);
+      await press(tester, button('לא צריך תשובה'));
+      expect(questions.calls, ['resolve pq1 not_needed']);
+      expect(find.text('השאלה נסגרה'), findsOneWidget);
+    });
+
+    testWidgets('a call says why the bot called and leads to the conversation', (tester) async {
+      await desk(tester, FakeBotCardsRepository([]), chats: [chat('8', handover: true, reason: 'complaint')]);
+      expect(pane(find.text('תלונה')), findsOneWidget);
+      expect(pane(find.text('הודעה אחרונה')), findsOneWidget);
+      await press(tester, button('לשיחה'));
+      expect(find.text('chat 8'), findsOneWidget);
+    });
+
+    testWidgets('the type is a dropdown, and an emptied type leads back to the rest', (tester) async {
+      final repo = FakeBotCardsRepository([estimateCard(), proofCard()]);
+      await desk(tester, repo);
+      await press(tester, find.text('הכל 2'));
+      await press(tester, find.text('תשלום 1'));
+      expect(find.byType(DecisionLine), findsOneWidget);
+      expect(pane(find.text('שירה בר')), findsOneWidget);
+      await press(tester, button('לאשר תשלום'));
+      await press(tester, button('אישור'));
+      expect(find.text('אין החלטות מהסוג הזה'), findsOneWidget);
+      await press(tester, button('הצגת הכל'));
+      expect(pane(find.text('נועה לוי')), findsOneWidget);
+    });
+
+    testWidgets('says when a part of the list did not load, instead of leaving it out in silence', (tester) async {
+      final questions = _BrokenQuestions();
+      await desk(tester, FakeBotCardsRepository([proofCard()]), questions: questions);
+      expect(find.text('חלק מההחלטות לא נטענו.'), findsOneWidget);
+      expect(line('שירה בר'), findsOneWidget);
+    });
+
+    for (final size in const [Size(1024, 700), Size(1920, 1080)]) {
+      testWidgets('holds every kind at ${size.width.round()} wide', (tester) async {
+        final cards = [estimateCard(), approvalCard(), proofCard(), healthCard(), settlementCard()];
+        await desk(tester, FakeBotCardsRepository(cards), questions: FakeQuestions([question()]), size: size);
+        for (final name in ['רון אביב', 'נועה לוי', 'דן כהן', 'שירה בר', 'יובל מזרחי', 'אורי שחר']) {
+          await press(tester, line(name));
+          expect(pane(find.text(name)), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
+      });
+    }
   });
 
   group('the decisions (pure)', () {

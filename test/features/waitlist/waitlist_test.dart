@@ -1,4 +1,6 @@
 import 'package:companion/core/errors/app_error.dart';
+import 'package:companion/features/customers/data/customer_models.dart';
+import 'package:companion/features/customers/state/customers_state.dart';
 import 'package:companion/features/waitlist/data/waitlist_models.dart';
 import 'package:companion/features/waitlist/data/waitlist_repository.dart';
 import 'package:companion/features/waitlist/logic/waitlist_format.dart';
@@ -7,6 +9,7 @@ import 'package:companion/features/waitlist/state/waitlist_state.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
+import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -103,17 +106,26 @@ WaitlistEntry tamar() => WaitlistEntry(
   joinedAt: _in(-1, 9),
 );
 
+/// When a person waits, in the entry beside the list, where the hours are kept on one line.
+Finder _when(int days, String from, String to) => find.text('${waitlistDate(_in(days))} · $from\u00A0עד\u00A0$to');
+
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
-Future<void> pumpWaitlist(WidgetTester tester, FakeWaitlistRepository repo, {Size size = const Size(390, 1000)}) async {
+Future<void> pumpWaitlist(WidgetTester tester, FakeWaitlistRepository repo, {Size size = const Size(390, 1000), String? blacklisted}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final container = ProviderContainer(overrides: [waitlistRepositoryProvider.overrideWithValue(repo)]);
+  final container = ProviderContainer(
+    overrides: [
+      waitlistRepositoryProvider.overrideWithValue(repo),
+      if (blacklisted != null)
+        blacklistOfProvider(blacklisted).overrideWithValue(const CustomerBlacklist(reason: BlacklistReason.noShow)),
+    ],
+  );
   addTearDown(container.dispose);
   final router = GoRouter(
     initialLocation: '/waitlist',
@@ -424,7 +436,7 @@ void main() {
       expect(find.text('פרח על הכתף'), findsOneWidget);
       await tester.tap(find.text('תמר רז'));
       await settle(tester);
-      expect(find.text('${waitlistDate(_in(4))} · 12:00 עד 19:00'), findsOneWidget);
+      expect(_when(4, '12:00', '19:00'), findsOneWidget);
       expect(find.text('פרח על הכתף'), findsNothing);
     });
 
@@ -461,7 +473,7 @@ void main() {
       await tester.tap(find.text('to tamar'));
       await settle(tester);
       expect(find.text('נועה לוי'), findsOneWidget);
-      expect(find.text('${waitlistDate(_in(4))} · 12:00 עד 19:00'), findsOneWidget);
+      expect(_when(4, '12:00', '19:00'), findsOneWidget);
     });
 
     testWidgets('the artist is a link to the team', (tester) async {
@@ -480,7 +492,7 @@ void main() {
       await settle(tester);
       expect(repo.removed, ['w1']);
       expect(find.text('נועה לוי כבר לא ברשימת ההמתנה'), findsOneWidget);
-      expect(find.text('${waitlistDate(_in(1))} · 10:00 עד 16:00'), findsOneWidget);
+      expect(_when(1, '10:00', '16:00'), findsOneWidget);
       await tester.pump(const Duration(seconds: 5));
       await settle(tester);
     });
@@ -525,6 +537,100 @@ void main() {
       await pumpWaitlist(tester, FakeWaitlistRepository([noa(), tamar()]), size: desk);
       expect(find.text('כל המקעקעים'), findsOneWidget);
       expect(find.bySemanticsLabel('סינון לפי מקעקע/ת'), findsNothing);
+    });
+
+    testWidgets('the artist filter stays above the list when nobody fits it', (tester) async {
+      await pumpWaitlist(tester, FakeWaitlistRepository([noa(), tamar()]), size: desk);
+      ProviderScope.containerOf(tester.element(find.byType(WaitlistScreen))).read(waitlistFilterProvider.notifier).set(WaitlistFilter.offered);
+      await settle(tester);
+      await tester.tap(find.byType(AppDropdown<String>));
+      await settle(tester);
+      await tester.tap(find.text('יובל אברהם').last);
+      await settle(tester);
+      expect(find.text('אין מי שמתאים לסינון'), findsOneWidget);
+      expect(find.byType(AppDropdown<String>), findsOneWidget);
+      expect(find.text('כאן ייפתח מי שתבחרו מהרשימה'), findsOneWidget);
+    });
+
+    testWidgets('with nobody waiting there is one card, with nothing to search or filter', (tester) async {
+      await pumpWaitlist(tester, FakeWaitlistRepository([]), size: desk);
+      expect(find.text('אין אף אחד ברשימת ההמתנה'), findsOneWidget);
+      expect(find.byType(AppCard), findsOneWidget);
+      expect(find.text('הוצע מקום'), findsNothing);
+      expect(find.bySemanticsLabel('חיפוש'), findsNothing);
+    });
+
+    testWidgets('a blacklisted customer is said in a word, in the list and beside it', (tester) async {
+      await pumpWaitlist(tester, FakeWaitlistRepository([noa(), dan()]), size: desk, blacklisted: 'u1');
+      expect(find.text('מושחר'), findsNWidgets(2));
+      await tester.tap(find.text('דן כהן'));
+      await settle(tester);
+      expect(find.text('מושחר'), findsOneWidget);
+    });
+
+    testWidgets('a person somebody else took off meanwhile leaves the page too', (tester) async {
+      final repo = FakeWaitlistRepository([noa(), dan()]);
+      await pumpWaitlist(tester, repo, size: desk);
+      repo.entries.removeAt(0);
+      repo.failWith = const AppError(code: 'waitlist_entry_not_found', message: 'הרשומה ברשימת ההמתנה לא נמצאה.');
+      await tester.tap(find.text('הוצאה מהרשימה'));
+      await settle(tester);
+      await tester.tap(find.text('הוצאה'));
+      await settle(tester);
+      expect(find.text('הרשומה ברשימת ההמתנה לא נמצאה.'), findsOneWidget);
+      expect(find.text('נועה לוי'), findsNothing);
+      expect(_when(1, '10:00', '16:00'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await settle(tester);
+    });
+
+    testWidgets('a right click offers what a person has', (tester) async {
+      await pumpWaitlist(tester, FakeWaitlistRepository([noa(), dan()]), size: desk);
+      Future<void> rightClick(String name) async {
+        await tester.tap(find.widgetWithText(AppListRow, name), buttons: kSecondaryButton);
+        await settle(tester);
+      }
+
+      await rightClick('דן כהן');
+      expect(find.text('כרטיס הלקוח'), findsOneWidget);
+      expect(find.text('פתיחת השיחה'), findsNothing);
+      expect(find.text('העתקת הטלפון'), findsNothing);
+      await tester.tap(find.text('פתיחה'));
+      await settle(tester);
+      expect(_when(1, '10:00', '16:00'), findsOneWidget);
+      await rightClick('נועה לוי');
+      expect(find.text('העתקת הטלפון'), findsOneWidget);
+      await tester.tap(find.text('פתיחת השיחה'));
+      await settle(tester);
+      expect(find.text('chat c1'), findsOneWidget);
+    });
+
+    testWidgets('long names fit every window, in the list and in the open entry', (tester) async {
+      final long = WaitlistEntry(
+        id: 'w9',
+        customerId: 'u9',
+        customerName: 'Alexandria Montgomery-Featherstonehaugh-Smythe',
+        customerPhone: '+447700900123',
+        conversationId: 'c9',
+        place: 1,
+        status: WaitlistStatus.offered,
+        artistId: 's9',
+        artistName: 'Jean-Baptiste בן־שושן אברמוביץ׳',
+        wantedStart: _in(1, 10),
+        window: WaitlistWindow(days: [_in(1).weekday % 7], from: '10:00', to: '14:00'),
+        offeredStart: _in(1, 12, 15),
+        projectId: 'p9',
+        projectTitle: 'Fine line botanical sleeve · שרוול בוטני עדין עם פרחי שדה',
+        joinedAt: _in(-40),
+      );
+      for (final size in const [Size(1024, 700), Size(1100, 700), Size(1440, 900), Size(1920, 1080)]) {
+        await pumpWaitlist(tester, FakeWaitlistRepository([long, noa(), dan(), tamar()]), size: size, blacklisted: 'u9');
+        expect(tester.takeException(), isNull, reason: '$size');
+        // When they can come and when they were offered to come are two facts here.
+        expect(find.text('מתי'), findsOneWidget);
+        expect(find.text('הוצע'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
     });
   });
 }

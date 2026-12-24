@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'pressable.dart';
+import 'app_desk.dart';
 import 'app_glyph.dart';
 import 'app_icons.dart';
 import 'brand/ink_curtain.dart';
@@ -10,7 +11,8 @@ import 'motion/ink_island.dart';
 import 'motion/ink_soft.dart';
 import 'motion/ink_squiggle.dart';
 
-enum AppButtonStyle { primary, secondary, tertiary, inverse, danger }
+/// [dangerSubtle] opens a destructive question from among other actions; [danger] answers it.
+enum AppButtonStyle { primary, secondary, tertiary, inverse, danger, dangerSubtle }
 
 enum AppButtonSize { medium, small }
 
@@ -48,27 +50,34 @@ class AppButton extends StatelessWidget {
     final enabled = onPressed != null && !loading;
     final medium = size == AppButtonSize.medium;
     final textStyle = medium ? AppText.labelLarge : AppText.labelMedium;
+    // In the computer's card look a button is a pill, a little lower, and only the first one of a page is filled.
+    final desk = context.onDesk;
+    final height = desk ? (medium ? 44.0 : 36.0) : (medium ? Sizes.controlMd : Sizes.controlSm);
 
     return Pressable(
       onTap: enabled ? onPressed : null,
+      borderRadius: desk ? height / 2 : Radii.md,
       semanticLabel: label,
       builder: (context, pressed) {
         // A filled button is soft where the ink moves: the dent under the finger shows the press, not a colour.
+        final outlined = desk && style == AppButtonStyle.secondary;
         final soft = style != AppButtonStyle.tertiary && inkFlows(context);
-        final (Color bg, Color fg) = _colors(c, pressed && !soft, enabled);
-        final border = style == AppButtonStyle.inverse
+        var (Color bg, Color fg) = _colors(c, pressed && !soft, enabled);
+        if (outlined) (bg, fg) = (pressed && !soft ? c.bgSubtle : c.bgSurface, enabled ? c.textBrand : c.textDisabled);
+        if (desk && style == AppButtonStyle.tertiary && enabled) fg = c.textLink;
+        final border = outlined || style == AppButtonStyle.inverse
             ? Border.all(color: c.borderDefault, width: Strokes.thin)
             : null;
         return InkSoft(
           color: bg,
           border: border,
-          radius: Radii.md,
+          radius: desk ? height / 2 : Radii.md,
           enabled: enabled && soft,
-          drips: style == AppButtonStyle.primary || style == AppButtonStyle.secondary,
+          drips: style == AppButtonStyle.primary || (style == AppButtonStyle.secondary && !desk),
           child: Container(
-            height: medium ? Sizes.controlMd : Sizes.controlSm,
+            height: height,
             constraints: BoxConstraints(minWidth: expand ? double.infinity : 0),
-            padding: EdgeInsets.symmetric(horizontal: medium ? Space.xl : Space.lg),
+            padding: EdgeInsets.symmetric(horizontal: medium ? (desk ? 20 : Space.xl) : (desk ? 14 : Space.lg)),
             child: Row(
               mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
@@ -81,7 +90,7 @@ class AppButton extends StatelessWidget {
                   InkCheck(size: Sizes.iconMd, color: fg),
                   const SizedBox(width: Space.sm),
                 ] else if (icon != null) ...[
-                  AppGlyphIcon(icon!, size: Sizes.iconMd, color: fg),
+                  AppGlyphIcon(icon!, size: desk ? 20 : Sizes.iconMd, color: fg),
                   const SizedBox(width: Space.sm),
                 ],
                 Flexible(
@@ -129,6 +138,7 @@ class AppButton extends StatelessWidget {
         pressed ? c.actionDangerPressed : c.actionDanger,
         c.textOnDanger,
       ),
+      AppButtonStyle.dangerSubtle => (c.bgDangerSubtle, c.textDanger),
     };
   }
 }
@@ -141,12 +151,16 @@ class AppIconButton extends StatelessWidget {
     required this.onPressed,
     required this.semanticLabel,
     this.badge = false,
+    this.quiet = false,
   });
 
   final AppGlyph icon;
   final VoidCallback? onPressed;
   final String semanticLabel;
   final bool badge;
+
+  /// Repeated on every row of a list: the sign steps back until the mouse is on its row.
+  final bool quiet;
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +187,12 @@ class AppIconButton extends StatelessWidget {
             children: [
               AppGlyphIcon(
                 icon,
-                color: onPressed == null ? c.iconDisabled : c.iconPrimary,
+                color: onPressed == null
+                    ? c.iconDisabled
+                    : quiet
+                    ? c.textTertiary
+                    : c.iconPrimary,
+                tintOpacity: quiet ? 0.35 : 1,
               ),
               if (badge)
                 PositionedDirectional(
@@ -198,7 +217,7 @@ class AppIconButton extends StatelessWidget {
 }
 
 /// The way back from a page one level down: a small island of ink with paint showing from under it, the size of an
-/// [AppIconButton]. In the look without ink it is an [AppIconButton]. Every page with a way back uses this one.
+/// [AppIconButton]. In the look without ink, and in the computer's card look, it is an [AppIconButton]. Every page with a way back uses this one.
 class AppBackButton extends StatelessWidget {
   const AppBackButton({super.key, required this.onPressed});
 
@@ -208,7 +227,7 @@ class AppBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!DisplayScope.of(context).components.hasInk) return AppIconButton(icon: AppIcons.back, onPressed: onPressed, semanticLabel: label);
+    if (context.onDesk || !DisplayScope.of(context).components.hasInk) return AppIconButton(icon: AppIcons.back, onPressed: onPressed, semanticLabel: label);
     final curtain = inkCurtainColors(context);
     // With a mouse the label shows on hover; touch is left alone (no long-press tip), and screen readers already hear it.
     return Tooltip(

@@ -92,6 +92,10 @@ flutter:
     - family: SecularOne
       fonts:
         - asset: assets/fonts/SecularOne.ttf
+    # The Latin letters, digits and signs of a command; no ligatures.
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono.ttf
 
   assets:
     - assets/mock/

@@ -69,6 +69,14 @@ void main() {
     expect([for (final p in parts.past) p.id], ['old', 'older']);
   });
 
+  test('how far a day is counts days of the calendar, also over the day the clocks change', () {
+    expect(daysAwayWords(daysAway(DateTime(2027, 4, 22), DateTime(2026, 12, 24, 21, 30))), 'בעוד 119 ימים');
+    expect(daysAwayWords(daysAway(DateTime(2026, 12, 24), DateTime(2026, 12, 24, 21, 30))), 'היום');
+    expect(daysAwayWords(daysAway(DateTime(2026, 12, 25), DateTime(2026, 12, 24, 21, 30))), 'מחר');
+    expect(daysAwayWords(daysAway(DateTime(2026, 12, 23), DateTime(2026, 12, 24))), 'אתמול');
+    expect(daysAwayWords(daysAway(DateTime(2026, 11, 24), DateTime(2026, 12, 24))), 'לפני 30 ימים');
+  });
+
   group('holidays the studio is closed for every year', () {
     Closure day(String date, String key) => Closure(
       id: '$key$date',

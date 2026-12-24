@@ -48,6 +48,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.iconPrimary,
     required this.iconSecondary,
     required this.iconDisabled,
+    required this.borderHair,
     required this.textWarning,
     required this.brandPlate,
   });
@@ -91,6 +92,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color iconPrimary;
   final Color iconSecondary;
   final Color iconDisabled;
+
+  /// The line between rows of a card, and the ring around it: fainter than [borderDefault].
+  final Color borderHair;
   final Color textWarning;
 
   /// The colour plate printed a little off register under brand ink: the tint of the hand-drawn icons, the squiggle
@@ -137,6 +141,7 @@ class AppColors extends ThemeExtension<AppColors> {
     iconPrimary: Palette.slate900,
     iconSecondary: Palette.slate600,
     iconDisabled: Palette.slate400,
+    borderHair: Palette.slate100,
     textWarning: Palette.amber900,
     brandPlate: Palette.navy200,
   );
@@ -181,6 +186,7 @@ class AppColors extends ThemeExtension<AppColors> {
     iconPrimary: Palette.slate50,
     iconSecondary: Palette.slate300,
     iconDisabled: Palette.slate600,
+    borderHair: Palette.night750,
     textWarning: Palette.amber100,
     brandPlate: Palette.navy600,
   );
@@ -226,6 +232,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? iconPrimary,
     Color? iconSecondary,
     Color? iconDisabled,
+    Color? borderHair,
     Color? textWarning,
     Color? brandPlate,
   }) {
@@ -269,6 +276,7 @@ class AppColors extends ThemeExtension<AppColors> {
       iconPrimary: iconPrimary ?? this.iconPrimary,
       iconSecondary: iconSecondary ?? this.iconSecondary,
       iconDisabled: iconDisabled ?? this.iconDisabled,
+      borderHair: borderHair ?? this.borderHair,
       textWarning: textWarning ?? this.textWarning,
       brandPlate: brandPlate ?? this.brandPlate,
     );
@@ -317,6 +325,7 @@ class AppColors extends ThemeExtension<AppColors> {
       iconPrimary: Color.lerp(iconPrimary, other.iconPrimary, t)!,
       iconSecondary: Color.lerp(iconSecondary, other.iconSecondary, t)!,
       iconDisabled: Color.lerp(iconDisabled, other.iconDisabled, t)!,
+      borderHair: Color.lerp(borderHair, other.borderHair, t)!,
       textWarning: Color.lerp(textWarning, other.textWarning, t)!,
       brandPlate: Color.lerp(brandPlate, other.brandPlate, t)!,
     );

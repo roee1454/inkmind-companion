@@ -67,25 +67,35 @@ class ProjectPanel extends ConsumerWidget {
             _PanelAction('סימון כהושלם', style: AppButtonStyle.secondary, onPressed: () => run(ProjectAction.complete)),
           ];
 
-    if (onBack == null && value != null) {
-      // Beside the list, and with room for tables: the record's own page. A narrower pane shows it as a phone does.
-      return LayoutBuilder(
-        builder: (context, box) => box.maxWidth < RecordColumns.minWidth
-            ? _narrow(context, ref, detail, value, row, actions, run)
-            : ProjectRecord(
-                detail: value,
-                row: row,
-                onAction: run,
-                actions: [
-                  for (final a in actions.reversed) AppButton(label: a.label, icon: a.icon, style: a.style, size: AppButtonSize.small, onPressed: a.onPressed),
-                ],
+    if (onBack == null) {
+      // Beside the list on a computer: the record's own page, whatever the pane's width.
+      return detail.when(
+        loading: () => const ProjectSkeleton(),
+        error: (e, _) => _PanelError(error: e, onRetry: () => ref.invalidate(projectDetailProvider(projectId))),
+        data: (d) => ProjectRecord(
+          detail: d,
+          row: row,
+          onAction: run,
+          actions: [
+            if (d.canManage && !d.closed)
+              AppButton(label: 'עריכה', icon: AppIcons.edit, size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: () => run(ProjectAction.edit)),
+            // What the project waits for is the one filled button.
+            if (d.canManage && (d.closed || waiting != null || nextStep != null))
+              AppButton(
+                label: actions.first.label,
+                icon: actions.first.icon,
+                size: AppButtonSize.small,
+                style: d.closed ? AppButtonStyle.secondary : AppButtonStyle.primary,
+                onPressed: actions.first.onPressed,
               ),
+          ],
+        ),
       );
     }
-    return _narrow(context, ref, detail, value, row, actions, run);
+    return _page(context, ref, detail, value, row, actions, run);
   }
 
-  Widget _narrow(
+  Widget _page(
     BuildContext context,
     WidgetRef ref,
     AsyncValue<ProjectDetail> detail,
@@ -95,10 +105,6 @@ class ProjectPanel extends ConsumerWidget {
     ValueChanged<ProjectAction> run,
   ) {
     final c = context.colors;
-    // On a phone the actions sit in a bar at the bottom; beside the list on a large screen they join the header, as small
-    // buttons, so the panel does not end in two half-screen-wide slabs. Under [Breakpoints.wide] the panel is too narrow
-    // for the title and the buttons on one line, so the bar stays.
-    final wide = onBack == null && MediaQuery.sizeOf(context).width >= Breakpoints.wide;
     return Column(
       children: [
         SizedBox(
@@ -129,11 +135,6 @@ class ProjectPanel extends ConsumerWidget {
                   ),
                 ),
                 if (value != null) ...[
-                  if (wide)
-                    for (final a in actions.reversed) ...[
-                      AppButton(label: a.label, icon: a.icon, style: a.style, size: AppButtonSize.small, onPressed: a.onPressed),
-                      const SizedBox(width: Space.sm),
-                    ],
                   StatusBadge(label: stageLabel(value.stage), tone: stageTone(value.stage)),
                   const SizedBox(width: Space.xs),
                   if (value.canManage) AppIconButton(icon: AppIcons.more, onPressed: () => showProjectActionsSheet(context, value, run), semanticLabel: 'פעולות'),
@@ -149,7 +150,7 @@ class ProjectPanel extends ConsumerWidget {
             data: (d) => _PanelBody(detail: d, row: row, onAction: run),
           ),
         ),
-        if (actions.isNotEmpty && !wide)
+        if (actions.isNotEmpty)
           Container(
             padding: EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.lg + MediaQuery.viewPaddingOf(context).bottom),
             decoration: BoxDecoration(color: c.bgSurface, border: Border(top: BorderSide(color: c.borderDefault))),
@@ -172,7 +173,7 @@ class ProjectPanel extends ConsumerWidget {
   }
 }
 
-/// One of the panel's main actions: in the bottom bar on a phone, in the header on a computer.
+/// One of the panel's main actions, in the bar at the bottom of a phone.
 class _PanelAction {
   const _PanelAction(this.label, {required this.onPressed, this.icon, this.style = AppButtonStyle.primary, this.flex = 1});
   final String label;
@@ -471,6 +472,27 @@ class _PanelSkeleton extends StatelessWidget {
     physics: const NeverScrollableScrollPhysics(),
     padding: const EdgeInsets.all(Space.lg),
     children: const [AppSkeleton.block(height: 80), SizedBox(height: Space.lg), AppSkeleton.block(height: 180), SizedBox(height: Space.lg), AppSkeleton.block(height: 140)],
+  );
+}
+
+/// A computer's pane while its project loads: the name, the stages, the appointments, the money.
+class ProjectSkeleton extends StatelessWidget {
+  const ProjectSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SingleChildScrollView(
+    physics: NeverScrollableScrollPhysics(),
+    padding: EdgeInsets.symmetric(horizontal: Space.xl, vertical: 26),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 26,
+      children: [
+        Align(alignment: AlignmentDirectional.centerStart, child: AppSkeleton(width: 260, height: 26, radius: 10)),
+        AppSkeleton(height: 44, radius: Radii.inner),
+        AppSkeleton(height: 170, radius: Radii.inner),
+        AppSkeleton(height: 76, radius: Radii.inner),
+      ],
+    ),
   );
 }
 

@@ -8,6 +8,7 @@ import '../data/calendar_models.dart';
 import '../logic/calendar_format.dart';
 import '../logic/calendar_slots.dart';
 import '../state/calendar_state.dart';
+import '../widgets/calendar_widgets.dart';
 import 'calendar_sheet_frame.dart';
 import 'calendar_sheets.dart';
 
@@ -25,7 +26,7 @@ enum _Step {
 }
 
 /// New appointment as a wizard: one decision per page, a fixed-height sheet, a progress bar on top and
-/// back / continue at the bottom. Same server call as before (`calendarDataProvider.create`), same conflict rules.
+/// back / continue at the bottom. On a computer the dialog is as high as its page, and the bar names the pages. Same server call as before (`calendarDataProvider.create`), same conflict rules.
 class NewAppointmentSheet extends ConsumerStatefulWidget {
   const NewAppointmentSheet({super.key, required this.day, this.staffId, this.customer});
   final DateTime day;
@@ -140,15 +141,21 @@ class _NewState extends ConsumerState<NewAppointmentSheet> {
     // With the keyboard open the sheet has little room left: keep only the progress and the page name on top and the
     // main button at the bottom, so the field being typed in stays visible.
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    final desk = context.onDesk;
 
     return CalSheetFrame(
       title: 'תור חדש',
-      fixedHeight: true,
+      fixedHeight: !desk,
       scrollKey: ValueKey(_step),
       header: _WizardHeader(steps: [for (final s in _steps) s.title], index: _index, hint: _step.hint, context: _context(artist), compact: typing),
-      body: AnimatedSwitcher(
-        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
-        child: KeyedSubtree(key: ValueKey(_step), child: _page(context, _step, staff, artist, conflict)),
+      body: ConstrainedBox(
+        // The pages differ in height; the short ones share one, so the buttons stay in place under the mouse.
+        constraints: BoxConstraints(minHeight: desk ? 320 : 0),
+        child: AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
+          layoutBuilder: (current, previous) => Stack(alignment: desk ? Alignment.topCenter : Alignment.center, children: [...previous, ?current]),
+          child: KeyedSubtree(key: ValueKey(_step), child: _page(context, _step, staff, artist, conflict)),
+        ),
       ),
       footer: SheetActions(
         primaryLabel: last ? 'קביעת תור' : 'המשך',
@@ -209,19 +216,14 @@ class _NewState extends ConsumerState<NewAppointmentSheet> {
                 },
         ),
         const SizedBox(height: Space.md),
-        AppSelectField(
+        AppDateField(
           label: 'תאריך',
-          value: longDate(_day),
-          leadingIcon: AppIcons.calendar,
-          onTap: () async {
-            final d = await showAppDatePicker(context, initial: _day);
-            if (d != null && mounted) {
-              setState(() {
-                _day = dateOnly(d);
-                _minutes = null;
-              });
-            }
-          },
+          value: _day,
+          text: longDate,
+          onChanged: (d) => setState(() {
+            _day = d;
+            _minutes = null;
+          }),
         ),
         const SizedBox(height: Space.lg),
         const CalFieldLabel('משך'),
@@ -256,7 +258,7 @@ class _NewState extends ConsumerState<NewAppointmentSheet> {
           ('לקוח', _customer?.name ?? ''),
           ('אמן/ית', artist?.name ?? ''),
           ('מתי', '${shortDate(_day)}, ${minutesToHhmm(_minutes!)} · ${duration(_length)}'),
-          if (_kind.billable && _min != null) ('מחיר', (_max != null && _max != _min) ? '${shekel(_min!)} – ${shekel(_max!)}' : shekel(_min!)),
+          if (_kind.billable && _min != null) ('מחיר', (_max != null && _max != _min) ? '${shekel(_min!)} ${context.onDesk ? 'עד' : '–'} ${shekel(_max!)}' : shekel(_min!)),
           if (_kind.billable && (_deposit ?? 0) > 0) ('מקדמה', '${shekel(_deposit!)}${_paid ? ' · התקבלה' : ''}'),
         ], conflict: conflict != null && _allow),
         const SizedBox(height: Space.lg),
@@ -283,6 +285,7 @@ class _WizardHeader extends StatelessWidget {
   @override
   Widget build(BuildContext buildContext) {
     final c = buildContext.colors;
+    if (buildContext.onDesk) return _desk(c);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       if (!compact) ...[
         Text('תור חדש', style: AppText.labelMedium.copyWith(color: c.textTertiary)),
@@ -309,6 +312,30 @@ class _WizardHeader extends StatelessWidget {
       if (!compact && context != null) Padding(padding: const EdgeInsets.only(top: Space.xs), child: Text(context!, style: AppText.labelSmall.copyWith(color: c.textBrand))),
     ]);
   }
+
+  Widget _desk(AppColors c) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    SheetHeader(title: 'תור חדש', subtitle: hint),
+    const SizedBox(height: Space.lg),
+    Semantics(
+      label: 'שלב ${index + 1} מתוך ${steps.length}: ${steps[index]}',
+      excludeSemantics: true,
+      child: Row(spacing: Space.xs, children: [
+        for (final (i, name) in steps.indexed)
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                height: 3,
+                decoration: BoxDecoration(color: i <= index ? c.actionPrimary : c.borderDefault, borderRadius: BorderRadius.circular(Radii.full)),
+              ),
+              const SizedBox(height: 6),
+              Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: (i == index ? AppText.labelSmall : AppText.caption).copyWith(color: i == index ? c.textBrand : c.textSecondary)),
+            ]),
+          ),
+      ]),
+    ),
+    if (context != null) ...[const SizedBox(height: Space.md), Text(context!, style: AppText.labelMedium.copyWith(color: c.textLink))],
+  ]);
 }
 
 /// The choices, one per line, label then value. Calm: no card per row.
@@ -320,6 +347,15 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (context.onDesk) {
+      return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        CalKeyValueCard(tile: true, rows: [for (final r in rows) KeyValueRow(label: r.$1, value: r.$2)]),
+        if (conflict) ...[
+          const SizedBox(height: Space.sm),
+          Text('התור יסומן כחריגה ביומן', style: AppText.caption.copyWith(color: c.textWarning)),
+        ],
+      ]);
+    }
     return Container(
       padding: const EdgeInsets.all(Space.lg),
       decoration: BoxDecoration(color: c.bgSubtle, borderRadius: BorderRadius.circular(Radii.lg)),

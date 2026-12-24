@@ -19,10 +19,11 @@ class StudioScreen extends ConsumerWidget {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
     return SettingsPageFrame(
       title: 'פרטי הסטודיו',
+      fill: true,
       body: SectionView<StudioInfo>(
         value: ref.watch(studioProvider),
         onRetry: ref.read(studioProvider.notifier).retry,
-        skeleton: const FormSkeleton(fields: 2),
+        skeleton: context.onCard ? const _DeskSkeleton() : const FormSkeleton(fields: 2),
         builder: (context, studio) =>
             StudioForm(studio: studio, canEdit: admin),
       ),
@@ -54,6 +55,9 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
 
   String get _savedAddress => widget.studio.address ?? '';
   bool get _addressChanged => _address.text.trim() != _savedAddress;
+  /// The logo is on its way out: the progress stands on its own button, not in the save bar.
+  bool _removing = false;
+
   bool get _dirty => _name.text.trim() != widget.studio.name || _addressChanged;
 
   String? _checkName() {
@@ -87,10 +91,68 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
       destructive: true,
     );
     if (sure != true) return;
+    setState(() => _removing = true);
     await send(
       const {},
       ref.read(studioProvider.notifier).removeLogo,
       done: 'הלוגו הוסר',
+    );
+    if (mounted) setState(() => _removing = false);
+  }
+
+  static const _addressHelp = 'הבוט כותב אותה ללקוח בהודעת "התור נקבע" וכששואלים איפה אתם.';
+
+  /// The logo, on a computer: one line, and nothing said where there is a logo to see.
+  Widget _logoLine() {
+    final studio = widget.studio;
+    return SettingsLine(
+      leading: Padding(
+        padding: const EdgeInsetsDirectional.only(end: Space.xs),
+        child: AppAvatar(
+          size: AvatarSize.large,
+          initials: initialsOf(studio.name),
+          image: studio.logoUrl == null ? null : NetworkImage(studio.logoUrl!),
+        ),
+      ),
+      title: 'לוגו',
+      note: studio.logoUrl == null ? 'עדיין אין לוגו לסטודיו.' : null,
+      control: studio.logoUrl != null && widget.canEdit
+          ? SettingsLineAction('הסרה', busy: _removing, onPressed: busy ? null : _removeLogo)
+          : null,
+    );
+  }
+
+  /// What the server was set up with, on a computer.
+  Widget _fixed() => SettingsGroup(
+    title: 'נקבע בהקמת השרת',
+    intro: 'אי אפשר לשנות מכאן.',
+    margin: EdgeInsets.zero,
+    children: [
+      SettingsLine(title: 'אזור זמן', state: SettingsLineValue(widget.studio.timezone, strong: true, ltr: true)),
+      SettingsLine(title: 'מטבע', state: SettingsLineValue(_currency(widget.studio.currency), strong: true)),
+    ],
+  );
+
+  /// The page on a computer for whoever may only read it: facts, not dead fields.
+  Widget _facts() {
+    final address = widget.studio.address ?? '';
+    return SettingsForm(
+      readOnly: true,
+      children: [
+        SettingsGroup(
+          margin: EdgeInsets.zero,
+          children: [
+            _logoLine(),
+            SettingsLine(title: 'שם הסטודיו', state: SettingsLineValue(widget.studio.name, strong: true)),
+            SettingsLine(
+              title: 'כתובת הסטודיו',
+              note: _addressHelp,
+              state: SettingsLineValue(address.isEmpty ? 'לא הוגדר' : address, strong: address.isNotEmpty),
+            ),
+          ],
+        ),
+        _fixed(),
+      ],
     );
   }
 
@@ -98,14 +160,16 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
   Widget build(BuildContext context) {
     final c = context.colors;
     final studio = widget.studio;
+    final card = context.onCard;
+    if (card && !widget.canEdit) return _facts();
     return SettingsForm(
       readOnly: !widget.canEdit,
       dirty: _dirty,
-      busy: busy,
+      busy: busy && !(card && _removing),
       onSave: widget.canEdit ? _save : null,
       children: [
         ?errorBanner,
-        Row(
+        if (card) _logoLine() else Row(
           children: [
             AppAvatar(
               size: AvatarSize.large,
@@ -155,7 +219,7 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
         AppTextField(
           label: 'כתובת הסטודיו',
           hint: 'רחוב, מספר, קומה ועיר',
-          helper: 'הבוט כותב אותה ללקוח בהודעת "התור נקבע" וכששואלים איפה אתם.',
+          helper: _addressHelp,
           controller: _address,
           enabled: widget.canEdit && !busy,
           errorText: fieldError('address'),
@@ -166,7 +230,7 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
           },
           onSubmitted: (_) => _dirty ? _save() : null,
         ),
-        SettingsGroup(
+        if (card) _fixed() else SettingsGroup(
           margin: EdgeInsets.zero,
           inset: true,
           footer:
@@ -189,4 +253,22 @@ class _StudioFormState extends ConsumerState<StudioForm> with SubmitMixin {
     'EUR' => 'אירו (€)',
     _ => code,
   };
+}
+
+/// The page on a computer while it loads.
+class _DeskSkeleton extends StatelessWidget {
+  const _DeskSkeleton();
+
+  @override
+  Widget build(BuildContext context) => SettingsForm(
+    children: [
+      const SettingsLineSkeleton(titleWidth: 48, note: 130, mark: AppSkeleton.circle(size: 56), end: null),
+      for (final width in const [86.0, 104.0])
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: Space.sm,
+          children: [AppSkeleton(width: width, height: 14), const AppSkeleton(height: 46, radius: Radii.inner)],
+        ),
+    ],
+  );
 }

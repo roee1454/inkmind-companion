@@ -36,3 +36,7 @@ String levelShort(NotificationLevel level, {required bool mine}) => switch (leve
   NotificationLevel.system => 'כל המערכת',
   NotificationLevel.everything => 'מערכת + וואטסאפ',
 };
+
+/// What the choice decides, and who takes what belongs to nobody yet.
+const notificationChoiceRule = 'הבחירה קובעת מה קופץ במכשיר, וגם מה מופיע במסך ההתראות.';
+const notificationUnassignedRule = 'פנייה שעוד לא שויכה למקעקע מגיעה לבעלים ולמנהלים, ולמי שבחר לקבל את כל התראות המערכת.';

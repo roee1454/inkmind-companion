@@ -86,6 +86,14 @@ class CalDayStrip extends StatelessWidget {
   }
 }
 
+/// What [filters] ask for, in a few words: "ממתין · עד ₪500 · פרויקט אחד".
+String filterSummary(CalendarFilters filters, {String? artist}) => [
+  ?artist,
+  for (final s in ApptStatus.values) if (filters.statuses.contains(s)) s.label,
+  for (final b in PriceBand.values) if (filters.prices.contains(b)) b.label,
+  if (filters.projectIds.isNotEmpty) filters.projectIds.length == 1 ? 'פרויקט אחד' : '${filters.projectIds.length} פרויקטים',
+].join(' · ');
+
 /// One line under the header while filters are on: what is filtered, tap to change, and a clear button.
 class CalFilterSummary extends StatelessWidget {
   const CalFilterSummary({super.key, required this.filters, required this.artist, required this.onClear, required this.onOpen});
@@ -99,12 +107,6 @@ class CalFilterSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final parts = [
-      ?artist,
-      for (final s in ApptStatus.values) if (filters.statuses.contains(s)) s.label,
-      for (final b in PriceBand.values) if (filters.prices.contains(b)) b.label,
-      if (filters.projectIds.isNotEmpty) filters.projectIds.length == 1 ? 'פרויקט אחד' : '${filters.projectIds.length} פרויקטים',
-    ];
     return Container(
       padding: const EdgeInsetsDirectional.only(start: Space.md, end: Space.xs),
       decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.md)),
@@ -117,7 +119,7 @@ class CalFilterSummary extends StatelessWidget {
             onTap: onOpen,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: Space.md),
-              child: Text(parts.join(' · '), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textBrand)),
+              child: Text(filterSummary(filters, artist: artist), maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.labelMedium.copyWith(color: c.textBrand)),
             ),
           ),
         ),
@@ -317,12 +319,24 @@ class CalLegend extends StatelessWidget {
 
 /// Bordered card holding key/value rows with hairlines between them.
 class CalKeyValueCard extends StatelessWidget {
-  const CalKeyValueCard({super.key, required this.rows});
+  const CalKeyValueCard({super.key, required this.rows, this.tile = false});
   final List<Widget> rows;
+
+  /// On a computer the rows stand straight on the dialog, or on a pale tile of their own.
+  final bool tile;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (context.onDesk) {
+      return Container(
+        padding: tile ? const EdgeInsets.symmetric(horizontal: 14, vertical: Space.xs) : EdgeInsets.zero,
+        decoration: tile ? BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner)) : null,
+        child: Column(children: [
+          for (final (i, row) in rows.indexed) ...[SizedBox(height: 37, child: row), if (i != rows.length - 1) Container(height: 1, color: c.borderHair)],
+        ]),
+      );
+    }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Space.lg),
       decoration: BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),

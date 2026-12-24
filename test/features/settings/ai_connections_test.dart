@@ -1,11 +1,22 @@
+import 'package:companion/core/api/api_client.dart';
+import 'package:companion/core/api/mock/mock_api_adapter.dart';
+import 'package:companion/core/api/mock/mock_presets.dart';
+import 'package:companion/core/api/session_tokens.dart';
 import 'package:companion/core/auth/session.dart';
+import 'package:companion/core/config/app_config.dart';
+import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/features/settings/data/settings_models.dart';
+import 'package:companion/features/settings/data/settings_repository.dart';
 import 'package:companion/features/settings/logic/ai_agents.dart';
 import 'package:companion/features/settings/settings_paths.dart';
+import 'package:companion/features/settings/sheets/ai_connect_sheet.dart';
+import 'package:companion/features/settings/widgets/settings_frame.dart';
+import 'package:companion/ui/ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/finders.dart';
+import '../../support/mock_sign_in.dart';
 import 'settings_support.dart';
 
 void main() {
@@ -302,5 +313,183 @@ void main() {
       );
       expect(find.text('Claude'), findsNothing);
     });
+  });
+
+  group('AI connections page on a computer', () {
+    const wide = Size(1440, 900);
+    final now = DateTime.now();
+    AccessToken access(String id, String name, {AiAccess may = AiAccess.read, int? endsIn, int? revoked, int? used}) => AccessToken(
+      id: id,
+      name: name,
+      prefix: 'ink_',
+      access: may,
+      createdAt: now.subtract(const Duration(days: 100)),
+      lastUsedAt: used == null ? null : now.subtract(Duration(minutes: used)),
+      expiresAt: endsIn == null ? null : now.add(Duration(days: endsIn, hours: 1)),
+      revokedAt: revoked == null ? null : now.subtract(Duration(days: revoked)),
+    );
+    List<AccessToken> many() => [
+      access('a', 'Claude · 19.12.26', may: AiAccess.staff, used: 12),
+      access('b', 'ChatGPT · 1.10.26', endsIn: 6),
+      access('c', 'Claude Desktop for Studio Front Desk (MacBook Pro 16, Tel Aviv) · 1.10.26', endsIn: 1),
+      access('d', 'Gemini · 2.9.26', endsIn: -3),
+      for (var i = 0; i < 4; i++) access('p$i', 'Claude · $i.8.26', revoked: 5),
+    ];
+    Finder line(String title) => find.ancestor(of: find.text(title), matching: find.byType(SettingsLine)).first;
+    Finder within(Finder of, String label) => find.descendant(of: of, matching: find.widgetWithText(AppButton, label));
+    Finder commandLine() => line('שורת פקודה (מתקדם)');
+
+    Future<void> openMake(WidgetTester tester, String tool) async {
+      await tester.tap(find.text('שורת פקודה (מתקדם)'));
+      await settleSettings(tester);
+      await tester.tap(within(line(tool), 'חיבור'));
+      await settleSettings(tester);
+    }
+
+    testWidgets('who is connected stands first, each with its button, and the line itself disconnects nothing', (tester) async {
+      final repo = FakeSettingsRepository(tokens: many());
+      await pumpSettings(tester, repo, at: SettingsPaths.ai, size: wide);
+      expect(find.text('מחוברים (3)'), findsOneWidget);
+      expect(find.text('נציג צוות · שימוש אחרון לפני 12 דקות'), findsOneWidget);
+      expect(find.text('פג בעוד 6 ימים'), findsOneWidget);
+      expect(tester.getTopLeft(find.text('מחוברים (3)')).dy, lessThan(tester.getTopLeft(find.text('חיבור עוזר חדש')).dy));
+
+      await tester.tap(find.text('ChatGPT · 1.10.26'));
+      await settleSettings(tester);
+      expect(find.text('ניתוק "ChatGPT · 1.10.26"'), findsNothing);
+      await tester.tap(within(line('ChatGPT · 1.10.26'), 'ניתוק'));
+      await settleSettings(tester);
+      expect(find.text('ניתוק "ChatGPT · 1.10.26"'), findsOneWidget);
+      await tester.tap(button('ניתוק').last);
+      await settleSettings(tester);
+      expect(repo.calls, contains('revokeAccessToken b'));
+      expect(find.text('מחוברים (2)'), findsOneWidget);
+    });
+
+    testWidgets('the ended ones show three, and the rest on request', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(tokens: many()), at: SettingsPaths.ai, size: const Size(1440, 1400));
+      expect(find.text('נותק'), findsNWidgets(2));
+      expect(find.text('פג תוקף'), findsOneWidget);
+      await tester.tap(button('עוד 2 מנותקים'));
+      await settleSettings(tester);
+      expect(find.text('נותק'), findsNWidgets(4));
+      await tester.tap(button('הצגת האחרונים בלבד'));
+      await settleSettings(tester);
+      expect(find.text('נותק'), findsNWidgets(2));
+    });
+
+    testWidgets('with nothing connected it offers the first one, and the command line opens in place', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.ai, size: wide);
+      expect(find.text('חיבור עוזר ראשון'), findsOneWidget);
+      expect(find.textContaining('עוד לא חיברתם עוזר'), findsOneWidget);
+      expect(find.text('Gemini'), findsNothing);
+      await tester.tap(commandLine());
+      await settleSettings(tester);
+      expect(find.text('Gemini'), findsOneWidget);
+      expect(find.text('Claude'), findsNWidgets(2));
+    });
+
+    testWidgets('both levels stand with what they mean, a refusal stays in the dialog, and the command stands under its step', (tester) async {
+      final repo = FakeSettingsRepository(errors: {'createAccessToken': AppError.network});
+      await pumpSettings(tester, repo, at: SettingsPaths.ai, size: wide);
+      await openMake(tester, 'Gemini');
+      expect(find.textContaining('הודעות וואטסאפ אמיתיות'), findsOneWidget);
+      expect(find.textContaining('לא משנה כלום'), findsOneWidget);
+      await tester.tap(find.text('נציג צוות'));
+      await tester.tap(find.text('ללא הגבלה'));
+      await settleSettings(tester);
+      await tester.tap(button('יצירת גישה'));
+      await settleSettings(tester);
+      expect(find.text(AppError.network.message), findsOneWidget);
+      repo.errors = {};
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await settleSettings(tester);
+      expect(repo.calls, contains(allOf(startsWith('createAccessToken Gemini'), contains('access=staff days=null'))));
+      final command = tester.getTopLeft(find.byType(AiCommandBlock)).dy;
+      expect(command, greaterThan(tester.getTopLeft(find.textContaining('הדביקו את הפקודה')).dy));
+      expect(command, lessThan(tester.getTopLeft(find.textContaining('הפעילו את Gemini CLI מחדש')).dy));
+    });
+
+    testWidgets('a tool without a name of its own is called an assistant, and both its lines are copied', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.ai, size: wide);
+      await openMake(tester, 'אחר');
+      expect(find.text('חיבור עוזר אחר'), findsOneWidget);
+      expect(find.textContaining('ל-אחר'), findsNothing);
+      await tester.tap(button('יצירת גישה'));
+      await settleSettings(tester);
+      expect(button('העתקת שתי השורות'), findsOneWidget);
+    });
+
+    testWidgets('a chat app is watched until it was approved and asked its first question', (tester) async {
+      final repo = FakeSettingsRepository();
+      await pumpSettings(tester, repo, at: SettingsPaths.ai, size: wide);
+      await tester.tap(within(line('Claude'), 'חיבור'));
+      await settleSettings(tester);
+      expect(find.textContaining('Claude יפתח חלון כניסה'), findsOneWidget);
+      expect(find.textContaining('ממתין לחיבור של Claude'), findsOneWidget);
+      AccessToken made({DateTime? used}) =>
+          AccessToken(id: 'n', name: 'Claude · 24.12.26', prefix: 'ink_', createdAt: DateTime.now(), lastUsedAt: used);
+      repo.tokenList.add(made());
+      await tester.pump(const Duration(seconds: 5));
+      await settleSettings(tester);
+      expect(find.textContaining('ממתין לשאלה הראשונה של Claude'), findsOneWidget);
+      repo.tokenList[0] = made(used: DateTime.now());
+      await tester.pump(const Duration(seconds: 5));
+      await settleSettings(tester);
+      expect(find.text('Claude מחובר'), findsOneWidget);
+      await tester.tap(button('סיום'));
+      await settleSettings(tester);
+      expect(find.text('מחוברים (1)'), findsOneWidget);
+    });
+
+    testWidgets('an artist who came by a link reads why the page is empty', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.ai, role: StaffRole.staff, size: wide);
+      expect(find.text('העמוד הזה לבעלים ולמנהלים'), findsOneWidget);
+      expect(find.text('Claude'), findsNothing);
+    });
+
+    for (final window in const [Size(1024, 700), Size(1100, 768), Size(1920, 1080)]) {
+      testWidgets('holds a long name and its dialogs in ${window.width.toInt()} by ${window.height.toInt()}', (tester) async {
+        await pumpSettings(tester, FakeSettingsRepository(tokens: many()), at: SettingsPaths.ai, size: window);
+        expect(find.textContaining('MacBook Pro'), findsOneWidget);
+        await tester.ensureVisible(find.text('שורת פקודה (מתקדם)'));
+        await settleSettings(tester);
+        await tester.tap(find.text('שורת פקודה (מתקדם)'));
+        await settleSettings(tester);
+        final connect = within(line('Codex של OpenAI'), 'חיבור');
+        await tester.ensureVisible(connect);
+        await settleSettings(tester);
+        await tester.tap(connect);
+        await settleSettings(tester);
+        await tester.tap(button('יצירת גישה'));
+        await settleSettings(tester);
+        expect(find.byType(AiCommandBlock), findsOneWidget);
+      });
+    }
+  });
+
+  test('the demo studio has accesses to list, makes one, and refuses to end one twice', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    Future<SettingsRepository> repo(String preset) async {
+      final c = ApiClient(
+        config: const AppConfig(apiBaseUrl: 'http://unused', useMockApi: true),
+        session: const NoSession(),
+        adapter: MockApiAdapter(presetId: preset, latency: Duration.zero),
+      );
+      await mockSignIn(c);
+      return SettingsRepository(c);
+    }
+
+    final r = await repo(MockPreset.defaultId);
+    final before = await r.accessTokens();
+    expect(before.where((t) => t.isActive()), hasLength(2));
+    expect(before.first.name, startsWith('Claude · '));
+    final made = await r.createAccessToken(name: 'Gemini · 1.1.27', access: AiAccess.staff, expiresInDays: 30);
+    expect((await r.accessTokens()).first.id, made.token.id);
+    await r.revokeAccessToken(made.token.id);
+    expect((await r.accessTokens()).first.isActive(), isFalse);
+    await expectLater(r.revokeAccessToken(made.token.id), throwsA(isA<AppError>().having((e) => e.code, 'code', 'access_token_not_found')));
+    expect(await (await repo('empty_studio')).accessTokens(), isEmpty);
+    expect(await (await repo('edge_content')).accessTokens(), hasLength(13));
   });
 }

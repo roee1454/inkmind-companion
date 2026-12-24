@@ -9,6 +9,9 @@ abstract final class AppText {
   /// Headings and amounts (weight 600 and up). A single-weight display face, so it is never drawn bold.
   static const String headingFamily = 'SecularOne';
 
+  /// Commands and addresses to copy, where every sign counts. It holds the Latin signs only.
+  static const String codeFamily = 'JetBrainsMono';
+
   static TextStyle _s(double size, int weight, double height) => weight >= 600
       ? TextStyle(
           fontFamily: headingFamily,
@@ -43,6 +46,9 @@ abstract final class AppText {
   static final TextStyle labelMedium = _s(14, 600, 10 / 7);
   static final TextStyle labelSmall = _s(12, 600, 4 / 3);
   static final TextStyle badgeCount = _s(11, 700, 10 / 7);
+
+  /// A command or an address to paste.
+  static const TextStyle code = TextStyle(fontFamily: codeFamily, fontSize: 13, height: 1.6, letterSpacing: 0);
 
   // Number
   static final TextStyle numberLarge = _s(16, 600, 1.5);

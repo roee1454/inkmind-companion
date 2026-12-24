@@ -25,6 +25,7 @@ class BotPageData {
     required this.catalog,
     required this.faq,
     this.wordings,
+    this.templatesFailed = false,
   });
 
   final CustomerBotSettings bot;
@@ -41,6 +42,9 @@ class BotPageData {
   /// The studio's own wordings of the templates; null while they have not come (or failed): the pages then show the
   /// originals only.
   final TemplateWordingsData? wordings;
+
+  /// The WhatsApp line did not answer: [templates] and [catalog] are missing and are not on their way.
+  final bool templatesFailed;
 
   /// The Hebrew text customers get for [t] now, filled with sample values; null while it is not approved or unknown.
   String? sentText(BotTemplate t) {
@@ -65,7 +69,8 @@ AsyncValue<BotPageData> watchBotPage(WidgetRef ref) {
   final bot = ref.watch(customerBotProvider);
   final policy = ref.watch(policyProvider);
   final project = ref.watch(projectPolicyProvider);
-  final whatsapp = ref.watch(whatsappProvider).value;
+  final line = ref.watch(whatsappProvider);
+  final whatsapp = line.value;
   final faq = ref.watch(faqProvider).value;
   final wordings = ref.watch(templateWordingsProvider).value;
   for (final v in [bot, policy, project]) {
@@ -81,6 +86,7 @@ AsyncValue<BotPageData> watchBotPage(WidgetRef ref) {
       catalog: whatsapp?.catalog,
       faq: faq,
       wordings: wordings,
+      templatesFailed: !line.hasValue && line.hasError,
     ),
   );
 }
@@ -90,6 +96,8 @@ void retryBotPage(WidgetRef ref) {
     ref.read(customerBotProvider.notifier).retry,
     ref.read(policyProvider.notifier).retry,
     ref.read(projectPolicyProvider.notifier).retry,
+    // Its own failure is quiet: it is asked again with the rest.
+    if (!ref.read(whatsappProvider).hasValue) ref.read(whatsappProvider.notifier).retry,
   ]) {
     retry();
   }
@@ -276,26 +284,39 @@ int? pendingTemplates(BotPageData data) => data.templates == null || data.catalo
     ? null
     : data.catalog!.where((t) => t.approvedIn(data.templates!) == null).length;
 
-/// A page of the bot settings: the frame, and the body once everything it reads has come.
+/// A page of the bot settings: the frame, and the body once everything it reads has come. On a computer the body gets the
+/// whole card and keeps to the page's column itself.
 class BotPage extends ConsumerWidget {
-  const BotPage({super.key, required this.title, required this.builder, this.backTo = SettingsPaths.customerBot});
+  const BotPage({super.key, required this.title, required this.builder, this.backTo = SettingsPaths.customerBot, this.skeleton, this.actions});
 
   final String title;
   final String backTo;
   final Widget Function(BuildContext context, BotPageData data, bool canEdit) builder;
 
+  /// What stands in the body's place while it loads; grey fields when null.
+  final Widget? skeleton;
+
+  /// What stands at the end of the page's name; it gets null while the page has nothing to show.
+  final List<Widget> Function(BotPageData? data)? actions;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
+    final value = watchBotPage(ref);
+    final body = SectionView<BotPageData>(
+      value: value,
+      onRetry: () => retryBotPage(ref),
+      skeleton: skeleton ?? const FormSkeleton(fields: 5),
+      builder: (context, data) => builder(context, data, admin),
+    );
     return SettingsPageFrame(
       title: title,
       backTo: backTo,
-      body: SectionView<BotPageData>(
-        value: watchBotPage(ref),
-        onRetry: () => retryBotPage(ref),
-        skeleton: const FormSkeleton(fields: 5),
-        builder: (context, data) => builder(context, data, admin),
-      ),
+      fill: true,
+      actions: actions?.call(value.value) ?? const [],
+      // Text on a computer can be selected, which needs its place on the screen. A page under another one has none, so its
+      // body waits to be built until it is laid out.
+      body: context.onCard ? LayoutBuilder(builder: (_, _) => body) : body,
     );
   }
 }

@@ -40,9 +40,12 @@ enum CustomerFilter {
 
 /// The customers as last loaded. [offline] means the last refresh failed and these are the ones kept from before.
 class CustomerListState {
-  const CustomerListState({required this.items, this.nextCursor, this.offline = false, this.loadingMore = false, this.moreFailed = false});
+  const CustomerListState({required this.items, this.query = '', this.nextCursor, this.offline = false, this.loadingMore = false, this.moreFailed = false});
 
   final List<Customer> items;
+
+  /// The search these are the answer to; while the next one loads they are still the last one's.
+  final String query;
   final String? nextCursor;
   final bool offline;
   final bool loadingMore;
@@ -54,6 +57,7 @@ class CustomerListState {
 
   CustomerListState copyWith({List<Customer>? items, bool? offline, bool? loadingMore, bool? moreFailed}) => CustomerListState(
     items: items ?? this.items,
+    query: query,
     nextCursor: nextCursor,
     offline: offline ?? this.offline,
     loadingMore: loadingMore ?? this.loadingMore,
@@ -104,15 +108,16 @@ class CustomerListController extends AsyncNotifier<CustomerListState> {
     final query = ref.watch(customerQueryProvider);
     final sort = ref.watch(customerSortProvider);
     final page = await _repo.list(query: query, sort: sort);
-    return CustomerListState(items: page.items, nextCursor: page.nextCursor);
+    return CustomerListState(items: page.items, query: query, nextCursor: page.nextCursor);
   }
 
   /// Reloads without blanking the list; a failure keeps what is shown and marks it offline.
   Future<void> refresh() async {
     final previous = state.value;
     try {
-      final page = await _repo.list(query: ref.read(customerQueryProvider), sort: ref.read(customerSortProvider));
-      state = AsyncData(CustomerListState(items: page.items, nextCursor: page.nextCursor));
+      final query = ref.read(customerQueryProvider);
+      final page = await _repo.list(query: query, sort: ref.read(customerSortProvider));
+      state = AsyncData(CustomerListState(items: page.items, query: query, nextCursor: page.nextCursor));
     } on AppError catch (e) {
       if (previous == null) {
         state = AsyncError(e, StackTrace.current);
@@ -138,7 +143,7 @@ class CustomerListController extends AsyncNotifier<CustomerListState> {
       final page = await _repo.list(query: ref.read(customerQueryProvider), sort: ref.read(customerSortProvider), cursor: current.nextCursor);
       final seen = {for (final c in current.items) c.id};
       state = AsyncData(
-        CustomerListState(items: [...current.items, for (final c in page.items) if (!seen.contains(c.id)) c], nextCursor: page.nextCursor),
+        CustomerListState(items: [...current.items, for (final c in page.items) if (!seen.contains(c.id)) c], query: current.query, nextCursor: page.nextCursor),
       );
     } on AppError {
       state = AsyncData(current.copyWith(loadingMore: false, moreFailed: true));

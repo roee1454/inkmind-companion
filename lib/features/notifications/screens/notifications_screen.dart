@@ -12,6 +12,7 @@ import '../logic/notification_format.dart';
 import '../modals/notification_modals.dart';
 import '../permission/notification_permission_banner.dart';
 import '../state/notifications_state.dart';
+import '../widgets/notification_desk.dart';
 import '../widgets/notification_widgets.dart';
 
 /// The notifications page: tabs for all, WhatsApp and system notifications, grouped by day, with loading, empty, error
@@ -78,7 +79,6 @@ class NotificationsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
     final tab = ref.watch(notificationTabProvider);
     final list = ref.watch(notificationListProvider);
     final counts = ref.watch(unreadCountsProvider).value ?? UnreadCounts.zero;
@@ -87,7 +87,7 @@ class NotificationsScreen extends ConsumerWidget {
     final controller = ref.read(notificationListProvider.notifier);
     final empty = state != null && state.items.isEmpty && !state.hasMore;
     final unread = tab.unread(counts);
-    final wide = AppMotion.isWide(context);
+    final desk = context.onDesk;
 
     final listed =
         !(list.isLoading && state == null) &&
@@ -96,7 +96,7 @@ class NotificationsScreen extends ConsumerWidget {
 
     Widget body;
     if (list.isLoading && state == null) {
-      body = ListView(
+      body = desk ? const NotificationDaysSkeleton() : ListView(
         physics: const NeverScrollableScrollPhysics(),
         children: [for (var i = 0; i < 7; i++) const ListRowSkeleton()],
       );
@@ -146,30 +146,8 @@ class NotificationsScreen extends ConsumerWidget {
           ),
         ),
       );
-    } else if (wide) {
-      // On a computer: a table per day across the page, the actions on each line, cut into pages that fit the window.
-      final now = DateTime.now();
-      final list = ref.read(notificationListProvider.notifier);
-      final items = state!.items;
-      body = PagedList.table(
-        count: items.length,
-        resetKey: tab,
-        padding: const EdgeInsets.fromLTRB(Space.xl, Space.lg, Space.xl, Space.lg),
-        header: const Padding(padding: EdgeInsets.symmetric(horizontal: Space.xl), child: NotificationPermissionBanner()),
-        // The footer asks for the next rows when it is built: a page that reaches the last loaded row has them ready.
-        more: state.hasMore ? LoadMoreFooter(key: ValueKey(items.length), failed: state.moreFailed, onLoad: controller.loadMore) : null,
-        extentOf: (i, first) => NotificationTable.extentOf(
-          first: first,
-          opensDay: i > 0 && dayGroupOf(items[i].createdAt, now) != dayGroupOf(items[i - 1].createdAt, now),
-        ),
-        pageBuilder: (context, start, end) => NotificationTable(
-          groups: groupByDay(items.sublist(start, end), now),
-          now: now,
-          onOpen: (n) => _open(context, ref, n),
-          onMarkRead: (n) => _run(context, () => list.markRead(n)),
-          onDelete: (n) => _run(context, () => list.remove(n), done: 'ההתראה נמחקה'),
-        ),
-      );
+    } else if (desk) {
+      body = _days(context, ref, state!, tab);
     } else {
       final now = DateTime.now();
       final groups = groupByDay(state!.items, now);
@@ -200,48 +178,81 @@ class NotificationsScreen extends ConsumerWidget {
       );
     }
 
-    return Scaffold(
-      backgroundColor: c.bgCanvas,
-      body: Column(
-        children: [
-          AppTopBar(
-            onBack: moreBack(context),
-            title: 'התראות',
-            maxWidth: wide ? null : 760,
-            notice: (state?.offline ?? false) ? OfflineBar(onRetry: controller.refresh) : null,
-            index: tab.index,
-            onChanged: (i) => ref.read(notificationTabProvider.notifier).set(NotificationTab.values[i]),
-            tabs: [for (final t in NotificationTab.values) AppTabData(t.label, count: t.unread(counts) > 0 ? t.unread(counts) : null)],
-            actions: [
-              AppIconButton(
-                icon: AppIcons.checkDouble,
-                onPressed: unread > 0 ? () => _run(context, controller.markAllRead, done: 'הכל סומן כנקרא') : null,
-                semanticLabel: 'סימון הכל כנקרא',
-              ),
-              AppMenuButton(
-                entries: [
-                  AppMenuEntry(
-                    label: tab == NotificationTab.all ? 'מחיקת כל ההתראות' : 'מחיקת התראות ${tab.label}',
-                    icon: AppIcons.trash,
-                    danger: true,
-                    enabled: state != null && !empty,
-                    onSelected: () => _deleteAll(context, ref),
+    final offline = state?.offline ?? false;
+    final markAll = unread > 0 ? () => _run(context, controller.markAllRead, done: 'הכל סומן כנקרא') : null;
+    final bar = AppTopBar(
+      onBack: moreBack(context),
+      title: 'התראות',
+      maxWidth: desk ? null : 760,
+      notice: offline && !desk ? OfflineBar(onRetry: controller.refresh) : null,
+      index: tab.index,
+      onChanged: (i) => ref.read(notificationTabProvider.notifier).set(NotificationTab.values[i]),
+      tabs: [for (final t in NotificationTab.values) AppTabData(t.label, count: t.unread(counts) > 0 ? t.unread(counts) : null)],
+      actions: [
+        if (desk)
+          AppButton(label: 'סימון הכל כנקרא', icon: AppIcons.checkDouble, style: AppButtonStyle.secondary, onPressed: markAll)
+        else
+          AppIconButton(icon: AppIcons.checkDouble, onPressed: markAll, semanticLabel: 'סימון הכל כנקרא'),
+        AppMenuButton(
+          entries: [
+            AppMenuEntry(
+              label: tab == NotificationTab.all ? 'מחיקת כל ההתראות' : 'מחיקת התראות ${tab.label}',
+              icon: AppIcons.trash,
+              danger: true,
+              enabled: state != null && !empty,
+              onSelected: () => _deleteAll(context, ref),
+            ),
+          ],
+          builder: (_, toggle) => AppIconButton(icon: AppIcons.more, onPressed: toggle, semanticLabel: 'עוד פעולות'),
+        ),
+      ],
+    );
+    final content = Opacity(opacity: reloading ? 0.5 : 1, child: body);
+
+    if (desk) {
+      return Scaffold(
+        backgroundColor: context.ground,
+        body: DeskPage(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              bar,
+              if (offline)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: NotificationPermissionBanner.deskGap),
+                  child: AppBanner(
+                    message: 'אין חיבור. מציגים התראות שמורות.',
+                    tone: FeedbackTone.warning,
+                    actionLabel: 'ניסיון חוזר',
+                    onAction: controller.refresh,
                   ),
-                ],
-                builder: (_, toggle) => AppIconButton(icon: AppIcons.more, onPressed: toggle, semanticLabel: 'עוד פעולות'),
+                ),
+              const NotificationPermissionBanner(),
+              Expanded(
+                child: UnderTopBar(
+                  child: listed ? _DaysCard(items: state!.items, hasMore: state.hasMore, child: content) : AppCard.pane(child: content),
+                ),
               ),
             ],
           ),
+        ),
+      );
+    }
+    return Scaffold(
+      backgroundColor: context.ground,
+      body: Column(
+        children: [
+          bar,
           Expanded(
             child: Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: wide ? double.infinity : 760),
+                constraints: const BoxConstraints(maxWidth: 760),
                 child: Column(
                   children: [
                     // In the list states that scroll, the banner is the list's first row; otherwise it sits here.
                     if (!listed) const NotificationPermissionBanner(),
-                    Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: UnderTopBar(child: body))),
+                    Expanded(child: UnderTopBar(child: content)),
                   ],
                 ),
               ),
@@ -251,4 +262,58 @@ class NotificationsScreen extends ConsumerWidget {
       ),
     );
   }
+
+  /// The list on a computer, cut into pages that fit the window.
+  Widget _days(BuildContext context, WidgetRef ref, NotificationListState state, NotificationTab tab) {
+    final now = DateTime.now();
+    final list = ref.read(notificationListProvider.notifier);
+    final items = state.items;
+    return PagedList.table(
+      count: items.length,
+      resetKey: tab,
+      padding: NotificationDays.padding,
+      // The footer asks for the next rows when it is built: a page that reaches the last loaded row has them ready.
+      more: state.hasMore ? LoadMoreFooter(key: ValueKey(items.length), failed: state.moreFailed, onLoad: list.loadMore) : null,
+      extentOf: (i, first) => _extentOf(items, i, now, first: first),
+      pageBuilder: (context, start, end) => NotificationDays(
+        groups: groupByDay(items.sublist(start, end), now),
+        now: now,
+        onOpen: (n) => _open(context, ref, n),
+        onMarkRead: (n) => _run(context, () => list.markRead(n)),
+        onDelete: (n) => _run(context, () => list.remove(n), done: 'ההתראה נמחקה'),
+      ),
+    );
+  }
+
+  static double _extentOf(List<AppNotification> items, int i, DateTime now, {required bool first}) => NotificationDays.extentOf(
+    first: first,
+    opensDay: i > 0 && dayGroupOf(items[i].createdAt, now) != dayGroupOf(items[i - 1].createdAt, now),
+  );
+}
+
+/// The card of the list: as high as its lines when they all fit, and else down to the end of the page, with the pager at
+/// its foot.
+class _DaysCard extends StatelessWidget {
+  const _DaysCard({required this.items, required this.hasMore, required this.child});
+
+  final List<AppNotification> items;
+  final bool hasMore;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final now = DateTime.now();
+      var lines = NotificationDays.padding.vertical;
+      for (var i = 0; i < items.length; i++) {
+        lines += NotificationsScreen._extentOf(items, i, now, first: i == 0);
+      }
+      // Text enlarged by the device makes the lines higher than they are counted.
+      final fits = !hasMore && MediaQuery.textScalerOf(context) == TextScaler.noScaling && lines < box.maxHeight;
+      return Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(height: fits ? lines : box.maxHeight, child: AppCard.pane(child: child)),
+      );
+    },
+  );
 }

@@ -11,14 +11,14 @@ import '../../bot_cards/widgets/decisions_strip.dart';
 import '../../onboarding/widgets/setup_strip.dart';
 import '../modals/chat_modals.dart';
 import '../state/chats_state.dart';
-import '../widgets/chat_context_panel.dart';
+import '../state/customer_rail_state.dart';
 import '../widgets/chat_widgets.dart';
 import 'thread_screen.dart';
 
 /// The conversations inbox: search, filter chips and the list, with loading, empty, error and offline states.
 ///
 /// On a computer it is the conversations workspace: the list, the open conversation beside it ([selectedId], from the
-/// address `/chats/<id>`) and, on a large screen, the customer's projects and money in a third column.
+/// address `/chats/<id>`), with the customer's projects and money inside the conversation's own card.
 class InboxScreen extends ConsumerStatefulWidget {
   const InboxScreen({super.key, this.selectedId});
 
@@ -69,11 +69,14 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final noticeText = offline ? 'אין חיבור. מציגים שיחות שמורות.' : null;
     final now = DateTime.now();
 
+    // A failed load is tried again by itself for about a minute. A computer says so meanwhile, with the button; the list
+    // takes its place as soon as one try succeeds.
+    final failed = _desktop && chats.hasError;
     Widget body;
-    if (chats.isLoading && chats.value == null) {
+    if (chats.isLoading && chats.value == null && !failed) {
       body = ListView(
         physics: const NeverScrollableScrollPhysics(),
-        children: [for (var i = 0; i < 7; i++) const ListRowSkeleton()],
+        children: [for (var i = 0; i < (_desktop ? 9 : 7); i++) const ListRowSkeleton()],
       );
     } else if (chats.hasError && chats.value == null) {
       final network =
@@ -152,13 +155,12 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
       );
     }
 
-    final list = Scaffold(
-      backgroundColor: c.bgCanvas,
-      body: Column(
-        children: [
-          AppTopBar(
-            title: 'שיחות',
-            notice: noticeText != null
+    final sync = AppSyncStrip(
+                    syncing: reconnecting,
+                    label: 'מתחבר… שיחות חדשות יופיעו כשהחיבור יחזור.',
+                    doneLabel: 'מחובר, השיחות מעודכנות',
+                  );
+    final notice = noticeText != null
                 ? Container(
                     width: double.infinity,
                     color: c.bgWarningSubtle,
@@ -183,11 +185,16 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                       ],
                     ),
                   )
-                : AppSyncStrip(
-                    syncing: reconnecting,
-                    label: 'מתחבר… שיחות חדשות יופיעו כשהחיבור יחזור.',
-                    doneLabel: 'מחובר, השיחות מעודכנות',
-                  ),
+                : sync;
+
+    Widget list(BuildContext context) => Scaffold(
+      backgroundColor: context.ground,
+      body: Column(
+        children: [
+          AppTopBar(
+            title: 'שיחות',
+            notice: context.onDesk ? null : notice,
+            below: context.onDesk && noticeText != null ? AppBanner(message: noticeText, tone: FeedbackTone.warning) : null,
             index: filter.index,
             onChanged: (i) =>
                 ref.read(chatFilterProvider.notifier).set(ChatFilter.values[i]),
@@ -205,38 +212,28 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
               ),
             ],
           ),
+          if (context.onDesk && noticeText == null) sync,
           // Under the bar, not in it: the setup is about the studio, not this page.
-          const StudioSetupStrip(),
+          StudioSetupStrip(padding: context.onDesk ? const EdgeInsets.fromLTRB(Space.md, 0, Space.md, Space.sm) : EdgeInsets.zero),
           Expanded(child: UnderTopBar(child: body)),
         ],
       ),
     );
-    if (!_desktop) return list;
+    if (!_desktop) return list(context);
     final id = widget.selectedId;
-    final roomy = MediaQuery.sizeOf(context).width >= Breakpoints.wide;
-    Widget divider() => Container(width: 1, color: c.borderDefault);
-    return Row(
-      children: [
-        SizedBox(width: _listWidth, child: list),
-        divider(),
-        Expanded(
-          child: id == null
-              ? Scaffold(
-                  backgroundColor: c.bgCanvas,
-                  body: const Center(
-                    child: AppEmptyState(
-                      icon: AppIcons.chat,
-                      title: 'בחרו שיחה',
-                      description: 'השיחה תיפתח כאן, ולידה הפרויקטים והכסף של הלקוח.',
-                    ),
-                  ),
-                )
+    final rail = RailPlace.of(context, openIn: ref.watch(customerRailProvider), chatId: id);
+    return Scaffold(
+      backgroundColor: context.ground,
+      body: DeskPage(
+        child: DeskPair(
+          // With the projects standing beside the conversation, the list gives it room.
+          listWidth: rail == RailPlace.beside ? 340 : null,
+          list: Builder(builder: list),
+          detail: id == null
+              ? const DeskNothingOpen(icon: AppIcons.chat, text: 'בחרו שיחה', description: 'השיחה תיפתח כאן, ולידה הפרויקטים והכסף של הלקוח.')
               : ThreadScreen(key: ValueKey(id), chatId: id, embedded: true),
         ),
-        if (id != null && roomy) ...[divider(), ChatContextPanel(key: ValueKey('context-$id'), chatId: id)],
-      ],
+      ),
     );
   }
-
-  static const _listWidth = 380.0;
 }

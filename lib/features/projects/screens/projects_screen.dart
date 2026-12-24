@@ -18,7 +18,7 @@ import '../widgets/project_widgets.dart';
 import 'project_panel.dart';
 
 /// The projects page: the server's leads board as a list. Tabs split projects from customers who never asked to book;
-/// chips filter by stage. From 1024 px wide the project opens beside the list instead of on a page of its own.
+/// chips (a dropdown on a computer) filter by stage. From 1024 px wide the project opens beside the list instead of on a page of its own.
 class ProjectsScreen extends ConsumerStatefulWidget {
   const ProjectsScreen({super.key, this.selectedId});
 
@@ -93,30 +93,49 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final selected = widget.selectedId ?? ref.watch(selectedProjectProvider);
     _autoPick(selected, ref.watch(visibleProjectsProvider)?.firstOrNull?.projectId);
-    final pane = _ListPane(search: _search, scroll: _scroll, onClearSearch: _clearSearch, onOpen: _open, selectedId: _wide ? selected : null);
+    final pane = _ListPane(
+      search: _search,
+      scroll: _scroll,
+      onClearSearch: _clearSearch,
+      onOpen: _open,
+      selectedId: _wide ? selected : null,
+      arrivedAt: widget.selectedId,
+    );
     return Scaffold(
-      backgroundColor: c.bgCanvas,
-      body: _wide
-          ? SafeArea(
-              bottom: false,
-              child: MasterDetail(
-                list: pane,
-                listWidth: 420,
-                emptyIcon: AppIcons.folder,
-                emptyText: 'בחרו פרויקט כדי לראות את הפרטים שלו',
-                detail: selected == null ? null : ProjectPanel(key: ValueKey(selected), projectId: selected),
-              ),
-            )
-          : pane,
+      backgroundColor: context.ground,
+      body: _wide ? SafeArea(bottom: false, child: _desk(context, pane, selected)) : pane,
+    );
+  }
+
+  Widget _desk(BuildContext context, Widget pane, String? selected) {
+    final board = ref.watch(projectBoardProvider);
+    // A studio with nothing here yet: one card, because there is nothing to open beside it.
+    if (_noData(board.value) && widget.selectedId == null) return Padding(padding: DeskSizes.page(context), child: AppCard.pane(child: pane));
+    // The customers without a project open on pages of their own.
+    final leads = ref.watch(projectsTabProvider) == 1 && (ref.watch(visibleLeadsProvider)?.isNotEmpty ?? false);
+    return MasterDetail(
+      list: pane,
+      emptyIcon: leads ? AppIcons.chat : AppIcons.folder,
+      emptyText: leads ? 'בחרו פנייה' : 'בחרו פרויקט',
+      emptyDescription: leads ? 'היא תיפתח בשיחות, ואם אין שיחה, בכרטיס הלקוח.' : 'כאן יופיעו הפרטים שלו.',
+      detail: leads
+          ? null
+          : selected != null
+          ? ProjectPanel(key: ValueKey(selected), projectId: selected)
+          : board.isLoading && !board.hasValue
+          ? const ProjectSkeleton()
+          : null,
     );
   }
 }
 
+/// Loaded, and the studio has neither projects nor customers who asked something.
+bool _noData(BoardState? state) => state != null && state.board.projects.isEmpty && state.board.leads.isEmpty;
+
 class _ListPane extends ConsumerWidget {
-  const _ListPane({required this.search, required this.scroll, required this.onClearSearch, required this.onOpen, required this.selectedId});
+  const _ListPane({required this.search, required this.scroll, required this.onClearSearch, required this.onOpen, required this.selectedId, required this.arrivedAt});
 
   /// Around the cards of the list.
   static const _cardsPadding = EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg);
@@ -126,9 +145,13 @@ class _ListPane extends ConsumerWidget {
   final ValueChanged<String> onOpen;
   final String? selectedId;
 
+  /// The project the address names: a computer's list turns to its page.
+  final String? arrivedAt;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
+    final wide = AppMotion.isWide(context);
     final board = ref.watch(projectBoardProvider);
     final projects = ref.watch(visibleProjectsProvider);
     final leads = ref.watch(visibleLeadsProvider);
@@ -141,7 +164,7 @@ class _ListPane extends ConsumerWidget {
     final offline = state?.offline ?? false;
     final loading = board.isLoading && state == null;
     final failed = board.hasError && state == null;
-    final noData = state != null && state.board.projects.isEmpty && state.board.leads.isEmpty;
+    final noData = _noData(state);
 
     // The states with nothing to show under the search field and the stage chips: they stay on screen, so the way out of
     // an empty search is always one tap away.
@@ -153,8 +176,8 @@ class _ListPane extends ConsumerWidget {
     if (loading) {
       body = ListView(
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg),
-        children: [for (var i = 0; i < 4; i++) const Padding(padding: EdgeInsets.only(bottom: Space.sm), child: ProjectCardSkeleton())],
+        padding: wide ? EdgeInsets.zero : const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg),
+        children: [for (var i = 0; i < (wide ? 7 : 4); i++) Padding(padding: EdgeInsets.only(bottom: wide ? 0 : Space.sm), child: const ProjectCardSkeleton())],
       );
     } else if (failed) {
       final network = board.error is AppError && (board.error as AppError).code == AppError.network.code;
@@ -232,27 +255,8 @@ class _ListPane extends ConsumerWidget {
           ),
         );
       }
-      // A mouse cannot swipe a row of chips sideways, and the computer shows no chips: the stage is one dropdown, with
-      // "waiting to be closed" in it while sessions wait.
-      final stages = Padding(
-        padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, Space.sm),
-        child: AppDropdown<ProjectFilter>(
-          value: filter,
-          options: [
-            for (final f in ProjectFilter.values)
-              if (f != ProjectFilter.awaitingClose || awaiting > 0 || filter == f)
-                (switch (f) {
-                  ProjectFilter.all => 'כל השלבים',
-                  ProjectFilter.awaitingClose => '${f.label} ($awaiting)',
-                  _ => f.label,
-                }, f),
-          ],
-          onChanged: (f) => ref.read(projectFilterProvider.notifier).set(f ?? ProjectFilter.all),
-        ),
-      );
-      final wide = AppMotion.isWide(context);
       if (wide && row != null) {
-        // On a computer the list is cut into pages that fit the window, under the stage dropdown.
+        // On a computer the list is cut into pages that fit the window, under the page's name.
         body = tab == 1
             ? PagedList(
                 key: const ValueKey('leads'),
@@ -265,13 +269,11 @@ class _ListPane extends ConsumerWidget {
             : PagedList(
                 key: const ValueKey('projects'),
                 count: projects!.length,
-                extent: 96,
-                gap: Space.sm,
-                padding: _cardsPadding,
+                extent: 84,
                 keyOf: (i) => projects[i].projectId,
                 resetKey: (query, filter),
                 position: ref.read(listOffsetProvider(Paths.projects)).page,
-                header: stages,
+                reveal: arrivedAt,
                 itemBuilder: (_, i) => row!(i),
               );
       } else {
@@ -282,9 +284,7 @@ class _ListPane extends ConsumerWidget {
             controller: scroll,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              if (tab == 0 && wide)
-                SliverToBoxAdapter(child: stages)
-              else if (tab == 0)
+              if (tab == 0 && !wide)
                 SliverPersistentHeader(
                   pinned: true,
                   delegate: _StageChips(
@@ -305,12 +305,45 @@ class _ListPane extends ConsumerWidget {
     }
 
     final showTools = state != null && !noData;
+    // A mouse cannot swipe a row of chips sideways, and the computer shows no chips: the stage is one dropdown, with
+    // "waiting to be closed" in it while sessions wait.
+    final stages = tab == 1 || noData || failed
+        ? null
+        : loading
+        ? const AppSkeleton(height: 46, radius: Radii.inner)
+        : AppDropdown<ProjectFilter>(
+            value: filter,
+            options: [
+              for (final f in ProjectFilter.values)
+                if (f != ProjectFilter.awaitingClose || awaiting > 0 || filter == f)
+                  (switch (f) {
+                    ProjectFilter.all => 'כל השלבים',
+                    ProjectFilter.awaitingClose => '${f.label} ($awaiting)',
+                    _ => f.label,
+                  }, f),
+            ],
+            onChanged: (f) => ref.read(projectFilterProvider.notifier).set(f ?? ProjectFilter.all),
+          );
+    // A red number on a tab says that something waits. These only say how many there are, so on a computer they are words.
+    AppTabData tabOf(String label, int? count) => wide ? AppTabData(showTools && count != null ? '$label ($count)' : label) : AppTabData(label, count: count);
     return Column(
       children: [
         AppTopBar(
             onBack: moreBack(context),
             title: 'פרויקטים',
-          notice: offline
+          // The one card of an empty page is as wide as the window, and two tabs across it would be too.
+          maxWidth: wide && noData ? DeskSizes.list(context) : null,
+          below: !wide || (!offline && stages == null)
+              ? null
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.md,
+                  children: [
+                    if (offline) const AppBanner(message: 'אין חיבור. מציגים פרויקטים שמורים.', tone: FeedbackTone.warning),
+                    ?stages,
+                  ],
+                ),
+          notice: offline && !wide
               ? Container(
                   width: double.infinity,
                   color: c.bgWarningSubtle,
@@ -326,13 +359,13 @@ class _ListPane extends ConsumerWidget {
               : null,
           index: tab,
           onChanged: (i) => ref.read(projectsTabProvider.notifier).set(i),
-          tabs: [AppTabData('פרויקטים', count: state?.board.projects.length), AppTabData('ללא פרויקט', count: state?.board.leads.length)],
+          tabs: [tabOf('פרויקטים', state?.board.projects.length), tabOf('ללא פרויקט', state?.board.leads.length)],
           search: showTools
               ? TopBarSearch(hint: tab == 0 ? 'חיפוש לפי פרויקט, לקוח או מקעקע' : 'חיפוש לפי שם או טלפון', controller: search, onChanged: (t) => ref.read(projectQueryProvider.notifier).set(t))
               : null,
         ),
         // Under the bar, not in it: the setup is about the studio, not this page.
-        const StudioSetupStrip(),
+        StudioSetupStrip(padding: wide ? const EdgeInsets.fromLTRB(DeskSizes.edge, 0, DeskSizes.edge, Space.md) : EdgeInsets.zero),
         Expanded(child: UnderTopBar(child: body)),
       ],
     );

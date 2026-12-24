@@ -58,6 +58,7 @@ class _BotDraftBarState extends ConsumerState<BotDraftBar> {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (context.onDesk) return _desk(context);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: c.bgAccentSubtle,
@@ -150,6 +151,55 @@ class _BotDraftBarState extends ConsumerState<BotDraftBar> {
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// As the message it will become, where it will stand, in a dashed outline until it is sent.
+  Widget _desk(BuildContext context) {
+    final c = context.colors;
+    Widget button(String label, AppButtonStyle style, VoidCallback onPressed, {AppGlyph? icon, bool loading = false}) =>
+        AppButton(label: label, style: style, icon: icon, size: AppButtonSize.small, loading: loading, onPressed: _busy ? null : onPressed);
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 40),
+      child: Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: DeskBubble.maxWidth),
+          child: CustomPaint(
+            foregroundPainter: TimeGridDashedBorder(color: c.borderFocus, radius: DeskBubble.radius),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Space.md),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                spacing: 10,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 6,
+                    children: [
+                      AppGlyphIcon(AppIcons.sparkle, size: 18, color: c.textLink),
+                      Flexible(
+                        child: Text('טיוטה מהבוט · לא נשלחה ללקוח', style: AppText.labelMedium.copyWith(color: c.textLink)),
+                      ),
+                    ],
+                  ),
+                  Text(widget.draft.text, textDirection: wordsDirection(widget.draft.text), style: AppText.bodyMedium.copyWith(color: c.textPrimary)),
+                  Wrap(
+                    spacing: Space.sm,
+                    runSpacing: Space.sm,
+                    children: [
+                      button('שליחה', AppButtonStyle.primary, () => _run(() => _controller.send(widget.draft), 'ההודעה נשלחה'), icon: AppIcons.send, loading: _busy),
+                      button('עריכה', AppButtonStyle.secondary, _edit),
+                      button('מחיקה', AppButtonStyle.tertiary, () => _run(() => _controller.discard(widget.draft), 'הטיוטה נמחקה')),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

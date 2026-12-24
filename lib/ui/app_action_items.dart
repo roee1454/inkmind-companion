@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_avatar.dart';
 import 'app_button.dart';
+import 'app_desk.dart';
 import 'app_icons.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
@@ -54,22 +55,36 @@ class ToneMark extends StatelessWidget {
 
 /// An avatar with a [ToneMark] on its corner.
 class MarkedAvatar extends StatelessWidget {
-  const MarkedAvatar({super.key, required this.initials, required this.icon, this.tone = MarkTone.neutral, this.colorKey, this.blackened = false});
+  const MarkedAvatar({super.key, required this.initials, required this.icon, this.tone = MarkTone.neutral, this.colorKey, this.blackened = false, this.size = AvatarSize.medium, this.ring});
 
-  final String initials;
+  /// Null for a person without a name.
+  final String? initials;
   final String? colorKey;
   final AppGlyph icon;
   final MarkTone tone;
 
   /// The customer is blacklisted: see [AppAvatar.blackened].
   final bool blackened;
+  final AvatarSize size;
+
+  /// The colour the mark is cut out of the avatar with, where it is not the ground it stands on (a chosen row).
+  final Color? ring;
 
   @override
   Widget build(BuildContext context) => Stack(
     clipBehavior: Clip.none,
     children: [
-      AppAvatar(initials: initials, colorKey: colorKey, blackened: blackened),
-      PositionedDirectional(bottom: -4, end: -6, child: ToneMark(icon: icon, tone: tone, ring: context.colors.bgCanvas)),
+      AppAvatar(initials: initials, colorKey: colorKey, blackened: blackened, size: size),
+      PositionedDirectional(
+        bottom: -4,
+        end: -6,
+        child: ToneMark(
+          icon: icon,
+          tone: tone,
+          size: size == AvatarSize.large ? 26 : 22,
+          ring: ring ?? (context.onCard ? context.colors.bgSurface : context.colors.bgCanvas),
+        ),
+      ),
     ],
   );
 }
@@ -177,9 +192,13 @@ class ActionListRow extends StatelessWidget {
 }
 
 /// The loud way into a queue at the top of a list: how many wait, a line under it, the kinds as marks, and a chevron.
-/// It is the one filled block on its screen, so it is used once, and only while something waits.
+/// It is the one filled block on its screen, so it is used once, and only while something waits. In the computer's card
+/// look, where the open item beside the list has the filled button, it is a plain tile led by [icon].
 class AttentionStrip extends StatelessWidget {
-  const AttentionStrip({super.key, required this.title, this.subtitle, this.marks = const [], required this.onTap});
+  const AttentionStrip({super.key, required this.title, this.subtitle, this.marks = const [], this.icon, required this.onTap});
+
+  /// Leads the tile on a computer.
+  final AppGlyph? icon;
 
   final String title;
   final String? subtitle;
@@ -191,6 +210,7 @@ class AttentionStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (context.onDesk) return _desk(context);
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.lg,
@@ -220,6 +240,45 @@ class AttentionStrip extends StatelessWidget {
               ),
             AppGlyphIcon(AppIcons.forward, color: c.textOnPrimary),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _desk(BuildContext context) {
+    final c = context.colors;
+    return Pressable(
+      onTap: onTap,
+      borderRadius: Radii.inner,
+      semanticLabel: title,
+      builder: (_, pressed) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 10),
+        decoration: BoxDecoration(color: pressed ? c.bgSubtle : context.inset, borderRadius: Radii.circular(Radii.inner)),
+        child: LayoutBuilder(
+          builder: (_, box) => Row(
+            spacing: Space.md,
+            children: [
+              if (icon != null)
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.md)),
+                  child: AppGlyphIcon(icon!, size: 20, color: c.textBrand),
+                ),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.labelLarge.copyWith(color: c.textPrimary)),
+                    if (subtitle != null) Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary)),
+                  ],
+                ),
+              ),
+              // A narrow list keeps the words and lets the kinds go.
+              if (box.maxWidth >= 320) Row(spacing: 6, children: [for (final m in marks.take(3)) AppGlyphIcon(m.$1, size: 18, color: c.textBrand)]),
+              AppGlyphIcon(AppIcons.forward, size: 18, color: c.textSecondary),
+            ],
+          ),
         ),
       ),
     );

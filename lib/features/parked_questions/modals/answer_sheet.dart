@@ -20,40 +20,52 @@ import '../state/parked_questions_state.dart';
 /// conversation. After 24 hours WhatsApp takes only a template: the sheet offers one, then to mark the question answered.
 /// [onSent]: opened from the question's conversation, which shows the sent answer at once.
 Future<void> answerParkedQuestion(BuildContext context, WidgetRef ref, ParkedQuestion q, {AnswerSent? onSent}) async {
-  final outcome = await showSheet<_Outcome>(context, (_) => AnswerSheet(question: q, onSent: onSent));
+  final outcome = await showSheet<_Outcome>(context, (sheet) => _answerSheet(sheet, q, onSent));
   if (!context.mounted) return;
   switch (outcome) {
     case _Outcome.sent:
-      AppToast.show(context, 'התשובה נשלחה', tone: FeedbackTone.success);
+      AppToast.show(context, answerSent, tone: FeedbackTone.success);
     case _Outcome.template:
-      final sent = await showSendTemplateSheet(
-        context,
-        chatId: q.conversationId,
-        customerName: q.displayName,
-        language: q.english ? ChatLanguage.en : ChatLanguage.he,
-      );
-      if (sent != true || !context.mounted) return;
-      final mark = await showAppDialog(
-        context,
-        title: 'לסמן שהשאלה נענתה?',
-        body: 'השאלה "${q.question}" תרד מהרשימה.',
-        confirmLabel: 'לסמן כנענתה',
-        cancelLabel: 'לא עכשיו',
-      );
-      if (mark == true && context.mounted) await resolveParkedQuestion(context, ref, q, ParkedResolution.answeredInChat);
+      await templateForQuestion(context, ref, q);
     case null:
   }
 }
 
-/// "כבר ענינו" and "לא צריך תשובה": closes a question without sending, and says so.
-Future<void> resolveParkedQuestion(BuildContext context, WidgetRef ref, ParkedQuestion q, ParkedResolution how) async {
-  final err = await ref.read(parkedQuestionsProvider.notifier).resolve(q, how);
-  if (!context.mounted) return;
-  AppToast.show(
+const answerSent = 'התשובה נשלחה';
+
+/// After 24 hours: a template to the customer, then whether that answered the question.
+Future<void> templateForQuestion(BuildContext context, WidgetRef ref, ParkedQuestion q, {void Function(String message, FeedbackTone tone)? notify}) async {
+  final sent = await showSendTemplateSheet(
     context,
-    err ?? (how == ParkedResolution.notNeeded ? 'השאלה נסגרה' : 'השאלה סומנה כנענתה'),
-    tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
+    chatId: q.conversationId,
+    customerName: q.displayName,
+    language: q.english ? ChatLanguage.en : ChatLanguage.he,
   );
+  if (sent != true || !context.mounted) return;
+  final mark = await showAppDialog(
+    context,
+    title: 'לסמן שהשאלה נענתה?',
+    body: 'השאלה "${q.question}" תרד מהרשימה.',
+    confirmLabel: 'לסמן כנענתה',
+    cancelLabel: 'לא עכשיו',
+  );
+  if (mark == true && context.mounted) await resolveParkedQuestion(context, ref, q, ParkedResolution.answeredInChat, notify: notify);
+}
+
+/// "כבר ענינו" and "לא צריך תשובה": closes a question without sending, and says so. [notify] says it where [context] leaves
+/// with the question.
+Future<void> resolveParkedQuestion(
+  BuildContext context,
+  WidgetRef ref,
+  ParkedQuestion q,
+  ParkedResolution how, {
+  void Function(String message, FeedbackTone tone)? notify,
+}) async {
+  final err = await ref.read(parkedQuestionsProvider.notifier).resolve(q, how);
+  final message = err ?? (how == ParkedResolution.notNeeded ? 'השאלה נסגרה' : 'השאלה סומנה כנענתה');
+  final tone = err == null ? FeedbackTone.success : FeedbackTone.danger;
+  if (notify != null) return notify(message, tone);
+  if (context.mounted) AppToast.show(context, message, tone: tone);
 }
 
 /// Takes the answer that was just sent, for the open conversation to show it before the live stream brings it.
@@ -90,19 +102,96 @@ Future<void> showParkedQuestionActions(
 
 enum _Outcome { sent, template }
 
-/// The answer: what the customer asked, a field that starts with "לגבי <נושא>: ", answers from the FAQ, and an explicit
-/// choice to save the answer as a frequent question (never checked for you: not every question is a frequent one).
-class AnswerSheet extends ConsumerStatefulWidget {
-  const AnswerSheet({super.key, required this.question, this.onSent});
+Widget _answerSheet(BuildContext sheet, ParkedQuestion q, AnswerSent? onSent) => AnswerForm(
+  question: q,
+  onSent: onSent,
+  onDone: () {
+    if (sheet.mounted) Navigator.of(sheet).pop(_Outcome.sent);
+  },
+  layout: (context, form) => SheetFrame(
+    title: 'תשובה ללקוח',
+    footer: form.windowClosed
+        ? SheetActions(
+            primaryLabel: sendTemplate,
+            onPrimary: () => Navigator.of(context).pop(_Outcome.template),
+            secondaryLabel: 'ביטול',
+            onSecondary: () => Navigator.of(context).pop(),
+          )
+        : SheetActions(
+            primaryLabel: form.busy ? (context.onDesk ? 'שולחים…' : 'שולח...') : sendAnswer,
+            onPrimary: form.send,
+            secondaryLabel: 'ביטול',
+            onSecondary: () => Navigator.of(context).pop(),
+          ),
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: Space.md,
+      children: [AskedQuestion(question: q), ...form.fields],
+    ),
+  ),
+);
+
+const sendAnswer = 'לשלוח ללקוח';
+const sendTemplate = 'שליחת תבנית';
+
+/// What the customer asked, when, how often and in which booking.
+class AskedQuestion extends StatelessWidget {
+  const AskedQuestion({super.key, required this.question, this.strong = false});
 
   final ParkedQuestion question;
+
+  /// See [QuotedText.strong].
+  final bool strong;
+
+  @override
+  Widget build(BuildContext context) => QuotedText(
+    label: '${question.displayName} שאל/ה:',
+    text: question.customerWords ?? question.question,
+    strong: strong,
+    meta: [
+      'נשאל ${botCardSince(question.createdAt, DateTime.now())}',
+      if (question.askCount > 1) 'שאל/ה ${question.askCount} פעמים',
+      ?requestLine(question.request),
+    ].join(' · '),
+  );
+}
+
+/// What [AnswerForm] hands to whatever shows it: the sheet, or the open decision on a computer.
+class AnswerFormParts {
+  const AnswerFormParts({required this.fields, required this.windowClosed, required this.busy, required this.send});
+
+  /// Without what was asked ([AskedQuestion]), which stands before them.
+  final List<Widget> fields;
+
+  /// WhatsApp takes only a template now: [fields] say so, and there is nothing to send.
+  final bool windowClosed;
+  final bool busy;
+
+  /// Null while there is nothing to send or the answer is on its way.
+  final VoidCallback? send;
+}
+
+/// The answer: a field that starts with "לגבי <נושא>: ", answers from the FAQ, and an explicit choice to save the answer as
+/// a frequent question (never checked for you: not every question is a frequent one).
+class AnswerForm extends ConsumerStatefulWidget {
+  const AnswerForm({super.key, required this.question, required this.layout, required this.onDone, this.onGone, this.onSent});
+
+  final ParkedQuestion question;
+  final Widget Function(BuildContext context, AnswerFormParts form) layout;
+
+  /// The answer went.
+  final VoidCallback onDone;
+
+  /// It failed and the form is no longer there to say so: another question was opened meanwhile, or, when this is set,
+  /// somebody else answered first and the question left the list.
+  final ValueChanged<String>? onGone;
   final AnswerSent? onSent;
 
   @override
-  ConsumerState<AnswerSheet> createState() => _AnswerSheetState();
+  ConsumerState<AnswerForm> createState() => _AnswerFormState();
 }
 
-class _AnswerSheetState extends ConsumerState<AnswerSheet> {
+class _AnswerFormState extends ConsumerState<AnswerForm> {
   ParkedQuestion get q => widget.question;
 
   late final _text = TextEditingController(text: answerPrefix(q.topic));
@@ -141,11 +230,10 @@ class _AnswerSheetState extends ConsumerState<AnswerSheet> {
           faqQuestion: _saveAsFaq ? _faqQuestion.text : null,
           onSent: widget.onSent,
         );
+    if (err == null) return widget.onDone();
+    final answered = err.code == 'parked_question_not_open';
+    if (widget.onGone != null && (!mounted || answered)) return widget.onGone!(answered ? _messageOf(err)! : err.message);
     if (!mounted) return;
-    if (err == null) {
-      Navigator.of(context).pop(_Outcome.sent);
-      return;
-    }
     setState(() {
       _busy = false;
       if (err.code == 'whatsapp_window_closed') _windowClosed = true;
@@ -171,33 +259,14 @@ class _AnswerSheetState extends ConsumerState<AnswerSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final now = DateTime.now();
     final faq = rankFaq(ref.watch(faqProvider).value ?? const [], q, text: (e) => '${e.question} ${e.answer}');
-    final context_ = requestLine(q.request);
-    return SheetFrame(
-      title: 'תשובה ללקוח',
-      footer: _windowClosed
-          ? SheetActions(
-              primaryLabel: 'שליחת תבנית',
-              onPrimary: () => Navigator.of(context).pop(_Outcome.template),
-              secondaryLabel: 'ביטול',
-              onSecondary: () => Navigator.of(context).pop(),
-            )
-          : SheetActions(
-              primaryLabel: _busy ? 'שולח...' : 'לשלוח ללקוח',
-              onPrimary: _valid && !_busy ? _send : null,
-              secondaryLabel: 'ביטול',
-              onSecondary: () => Navigator.of(context).pop(),
-            ),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.md,
-        children: [
-          QuotedText(
-            label: '${q.displayName} שאל/ה:',
-            text: q.customerWords ?? q.question,
-            meta: ['נשאל ${botCardSince(q.createdAt, now)}', if (q.askCount > 1) 'שאל/ה ${q.askCount} פעמים', ?context_].join(' · '),
-          ),
+    return widget.layout(
+      context,
+      AnswerFormParts(
+        windowClosed: _windowClosed,
+        busy: _busy,
+        send: _valid && !_busy ? _send : null,
+        fields: [
           if (_windowClosed)
             const AppBanner(message: 'עברו 24 שעות מההודעה האחרונה של הלקוח, אז וואטסאפ מאפשר לשלוח רק תבנית.', tone: FeedbackTone.warning)
           else ...[

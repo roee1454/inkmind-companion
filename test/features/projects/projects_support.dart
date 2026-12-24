@@ -70,7 +70,7 @@ Future<void> warmUp(WidgetTester tester) => tester.runAsync(() async {
 }).then((_) {});
 
 /// Pumps the projects page in Hebrew on a phone-sized view (or [size]).
-Future<ProviderContainer> pumpProjects(WidgetTester tester, ProjectsRepository repo, {Size size = const Size(390, 844), bool settle = true, List<Override> overrides = const []}) async {
+Future<ProviderContainer> pumpProjects(WidgetTester tester, ProjectsRepository repo, {Size size = const Size(390, 844), bool settle = true, String? selectedId, List<Override> overrides = const []}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -86,7 +86,7 @@ Future<ProviderContainer> pumpProjects(WidgetTester tester, ProjectsRepository r
         locale: const Locale('he'),
         supportedLocales: const [Locale('he')],
         localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
-        home: const ProjectsScreen(),
+        home: ProjectsScreen(selectedId: selectedId),
       ),
     ),
   );

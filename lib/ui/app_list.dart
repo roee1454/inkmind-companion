@@ -2,11 +2,23 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
 import 'app_badge.dart';
+import 'app_desk.dart';
 import 'app_icons.dart';
 import 'format.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
 import 'motion/ink_hover.dart';
+
+/// Rows under it start and end where the text around them does, instead of keeping off a card's edges with a rounded frame
+/// of their own: a list inside a form, whose column already keeps its distance. Only the computer's card look has this.
+class FlushRows extends InheritedWidget {
+  const FlushRows({super.key, required super.child});
+
+  static bool of(BuildContext context) => context.onCard && context.dependOnInheritedWidgetOfExactType<FlushRows>() != null;
+
+  @override
+  bool updateShouldNotify(FlushRows old) => false;
+}
 
 /// Row of a list: leading (avatar), title and subtitle, trailing (chevron,
 /// time, badge), hairline divider underneath.
@@ -24,17 +36,38 @@ class AppListRow extends StatelessWidget {
     this.selected = false,
     this.dense = false,
     this.subtitleMaxLines = 1,
+    this.subtitleStyle,
     this.titleTrailing,
+    this.meta,
+    this.subtitleLead,
+    this.deskHeight = 60,
+    this.subtitleLtr = false,
+    this.muted = false,
   });
 
   final String title;
   final String? subtitle;
+
+  /// At the far end of the title's own line (how long it waits), so that the subtitle runs the whole width under it.
+  final Widget? meta;
+
+  /// The first words of the subtitle, in a style of their own over its style: what is asked, before the facts.
+  final TextSpan? subtitleLead;
+
+  /// The subtitle is Latin (an e-mail address): one that is too long is cut at its own end.
+  final bool subtitleLtr;
+
+  /// Something switched off: its name steps back.
+  final bool muted;
 
   /// A small mark right after the title (a badge); the title gives way to it when the row is narrow.
   final Widget? titleTrailing;
 
   /// Lines the subtitle may take before it is cut; 2 for a row whose subtitle explains why it matters.
   final int subtitleMaxLines;
+
+  /// Laid over the subtitle's own style, for a line that says somebody is waited for.
+  final TextStyle? subtitleStyle;
   final Widget? leading;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -51,19 +84,50 @@ class AppListRow extends StatelessWidget {
   /// thumb's target) and 60 px on a computer, where a list shows more at once.
   final bool dense;
 
-  double _height(BuildContext context) => dense ? 48 : (AppMotion.isWide(context) ? 60 : 72);
+  /// The row's height on a computer, for a list under headings that would otherwise not show its groups at once.
+  final double deskHeight;
+
+  double _height(BuildContext context) => dense ? 48 : (AppMotion.isWide(context) ? deskHeight : 72);
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return Pressable(
+    // On a card a row keeps off the edges and is rounded, and only the hairline between rows is left of its frame.
+    final card = context.onCard;
+    // In a form it has no frame to light up, so its name takes the link colour under the mouse.
+    final flush = FlushRows.of(context);
+    if (flush) return HoverLit(enabled: onTap != null, builder: (context, lit) => _row(context, c, card: card, flush: true, lit: lit));
+    return _row(context, c, card: card);
+  }
+
+  Widget _row(BuildContext context, AppColors c, {required bool card, bool flush = false, bool lit = false}) {
+    final under = AppText.bodySmall.copyWith(color: unread ? c.textPrimary : c.textSecondary).merge(subtitleStyle);
+    final name = Row(
+      children: [
+        Flexible(
+          child: Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppText.labelLarge.copyWith(
+              color: lit ? c.textLink : muted ? c.textTertiary : c.textPrimary,
+              height: 1.375,
+              fontWeight: unread ? FontWeight.w700 : null,
+            ),
+          ),
+        ),
+        if (titleTrailing != null) ...[const SizedBox(width: Space.sm), titleTrailing!],
+      ],
+    );
+    final row = Pressable(
       onTap: onTap,
-      borderRadius: Radii.none,
-      hoverTint: !InkHover.of(context),
+      borderRadius: flush ? Radii.sm : card ? Radii.inner : Radii.none,
+      hoverTint: !flush && !InkHover.of(context),
+      motion: flush ? PressMotion.none : PressMotion.spring,
       builder: (_, pressed) => InkHover(
-        enabled: onTap != null,
+        enabled: onTap != null && !flush,
         child: Container(
-          color: pressed ? c.bgSubtle : selected ? c.bgAccentSubtle : c.bgSurface,
+          color: flush ? Colors.transparent : pressed ? c.bgSubtle : selected ? c.bgAccentSubtle : card ? Colors.transparent : c.bgSurface,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -71,7 +135,7 @@ class AppListRow extends StatelessWidget {
               ConstrainedBox(
                 constraints: BoxConstraints.tightFor(height: subtitleMaxLines > 1 ? null : _height(context)).copyWith(minHeight: _height(context)),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: Space.lg, vertical: subtitleMaxLines > 1 ? Space.sm : 0),
+                  padding: EdgeInsets.symmetric(horizontal: flush ? 0 : card ? Space.sm : Space.lg, vertical: subtitleMaxLines > 1 ? Space.sm : 0),
                   child: Row(
                     children: [
                       if (leading != null) ...[leading!, const SizedBox(width: Space.md)],
@@ -80,32 +144,14 @@ class AppListRow extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    title,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppText.labelLarge.copyWith(
-                                      color: c.textPrimary,
-                                      height: 1.375,
-                                      fontWeight: unread ? FontWeight.w700 : null,
-                                    ),
-                                  ),
-                                ),
-                                if (titleTrailing != null) ...[const SizedBox(width: Space.sm), titleTrailing!],
-                              ],
-                            ),
-                            if (subtitle != null)
-                              Text(
-                                subtitle!,
-                                maxLines: subtitleMaxLines,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppText.bodySmall.copyWith(
-                                  color: unread ? c.textPrimary : c.textSecondary,
-                                ),
-                              ),
+                            if (meta == null)
+                              name
+                            else
+                              Row(children: [Expanded(child: name), const SizedBox(width: Space.sm), meta!]),
+                            if (subtitleLead != null)
+                              Text.rich(TextSpan(children: [subtitleLead!, TextSpan(text: subtitle)]), maxLines: subtitleMaxLines, overflow: TextOverflow.ellipsis, style: under)
+                            else if (subtitle != null)
+                              Text(subtitle!, textDirection: subtitleLtr ? TextDirection.ltr : null, maxLines: subtitleMaxLines, overflow: TextOverflow.ellipsis, style: under),
                           ],
                         ),
                       ),
@@ -118,13 +164,90 @@ class AppListRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (showDivider) Container(height: 1, color: c.borderDefault),
+              if (showDivider && (!card || flush)) Container(height: 1, color: flush ? c.borderHair : c.borderDefault),
             ],
           ),
         ),
       ),
     );
+    if (!card || flush) return row;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.md),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ClipRRect(borderRadius: Radii.circular(Radii.inner), child: row),
+          if (showDivider) Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: selected ? Colors.transparent : c.borderHair),
+        ],
+      ),
+    );
   }
+}
+
+/// The frame of a list row on a computer's card, for a row whose content [AppListRow] cannot hold: off the card's edges,
+/// rounded, tinted while it is the open one, and a hairline under it.
+class DeskListRow extends StatelessWidget {
+  const DeskListRow({super.key, required this.child, this.onTap, this.selected = false, this.showDivider = true, this.semanticLabel});
+  final Widget child;
+  final VoidCallback? onTap;
+  final bool selected;
+
+  /// The hairline under it, for every row but the last of a card.
+  final bool showDivider;
+  final String? semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.md),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Pressable(
+            onTap: onTap,
+            // A row that opens nothing is only read.
+            isButton: onTap != null,
+            borderRadius: Radii.inner,
+            motion: PressMotion.none,
+            semanticLabel: semanticLabel,
+            builder: (_, pressed) => Container(
+              padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: 9),
+              decoration: BoxDecoration(
+                color: selected ? c.bgAccentSubtle : pressed ? c.bgSubtle : Colors.transparent,
+                borderRadius: Radii.circular(Radii.inner),
+              ),
+              child: child,
+            ),
+          ),
+          if (showDivider) Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: selected ? Colors.transparent : c.borderHair),
+        ],
+      ),
+    );
+  }
+}
+
+/// Tells [builder] whether the mouse is over what it draws, for a target that says so with its words and not with a tint.
+class HoverLit extends StatefulWidget {
+  const HoverLit({super.key, required this.builder, this.enabled = true});
+
+  final Widget Function(BuildContext context, bool lit) builder;
+  final bool enabled;
+
+  @override
+  State<HoverLit> createState() => _HoverLitState();
+}
+
+class _HoverLitState extends State<HoverLit> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (_) => setState(() => _over = true),
+    onExit: (_) => setState(() => _over = false),
+    child: widget.builder(context, _over && widget.enabled),
+  );
 }
 
 /// Conversation row trailing: time above, unread counter below.
@@ -192,12 +315,13 @@ class InfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final card = context.onCard;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-      decoration: BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
+      padding: EdgeInsets.symmetric(horizontal: card ? 0 : Space.lg),
+      decoration: card ? null : BoxDecoration(color: c.bgSurface, border: Border.all(color: c.borderDefault), borderRadius: Radii.circular(Radii.lg)),
       child: Column(
         children: [
-          for (var i = 0; i < rows.length; i++) ...[if (i > 0) Container(height: 1, color: c.borderDefault), rows[i]],
+          for (var i = 0; i < rows.length; i++) ...[if (i > 0) Container(height: 1, color: card ? c.borderHair : c.borderDefault), rows[i]],
         ],
       ),
     );
@@ -219,7 +343,7 @@ class SectionHeader extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: Text(title, style: AppText.titleSmall.copyWith(color: c.textPrimary)),
+            child: Text(title, style: AppText.titleSmall.copyWith(color: context.onDesk ? c.textBrand : c.textPrimary)),
           ),
           if (actionLabel != null)
             Pressable(

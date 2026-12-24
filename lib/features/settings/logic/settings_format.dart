@@ -32,6 +32,9 @@ String validityLabel(int months) => switch (months) {
 String closureDateLabel(DateTime d) =>
     '${dayName(d.weekday % 7)} · ${fullDate(d)}';
 
+/// "יום שישי, 25 בדצמבר 2026": the same day on a computer, where the dot stands between two facts.
+String closureDay(DateTime d) => '${dayName(d.weekday % 7)}, ${fullDate(d)}';
+
 /// A date as the server writes it: `2026-12-25`.
 String isoDate(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
@@ -72,3 +75,9 @@ String whatsappSourceLabel(String source) => switch (source) {
   'conversation_turn_queue' => 'תור השיחות',
   _ => source,
 };
+
+/// A Hebrew sentence that quotes Latin words (Meta's own error text): each quote keeps its direction and its punctuation.
+String isolateLatin(String text) => text.replaceAllMapped(
+  RegExp(r"""[A-Za-z][A-Za-z0-9 _.,:;#()\[\]{}'/=&?-]*[A-Za-z0-9.)\]}]"""),
+  (m) => '\u2066${m[0]}\u2069',
+);

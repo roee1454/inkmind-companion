@@ -82,8 +82,9 @@ class _ScrimObserver extends NavigatorObserver {
   }
 }
 
-/// The dimming laid over the side navigation while [ModalScrim] has a route open: the colour of the newest route's barrier,
-/// faded in and out with that route. It takes the clicks too, so nothing behind it can be reached while a dialog is open.
+/// The dimming laid over the side navigation while [ModalScrim] has routes open: the colour of each route's barrier, one over
+/// the other as they lie over the page, faded in and out with its route. It takes the clicks too, so nothing behind it can
+/// be reached while a dialog is open.
 class ModalScrimLayer extends StatelessWidget {
   const ModalScrimLayer({super.key, this.scrim});
 
@@ -95,32 +96,41 @@ class ModalScrimLayer extends StatelessWidget {
     final source = scrim ?? ModalScrim.instance;
     return ListenableBuilder(
       listenable: source,
-      builder: (context, _) {
-        final routes = source.routes;
-        if (routes.isEmpty) return const SizedBox.shrink();
-        final route = routes.last;
-        final animation = route.animation;
-        if (animation == null) return const SizedBox.shrink();
-        return AnimatedBuilder(
-          animation: animation,
-          builder: (context, _) {
-            final t = route.barrierCurve.transform(animation.value.clamp(0.0, 1.0));
-            final color = Color.lerp(Colors.transparent, route.barrierColor, t)!;
-            // Leaving: let clicks through at once, as the route's own barrier does.
-            final leaving = animation.status == AnimationStatus.reverse || animation.status == AnimationStatus.dismissed;
-            return IgnorePointer(
-              ignoring: leaving,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  if (route.barrierDismissible && route.isCurrent) route.navigator?.maybePop();
-                },
-                child: ColoredBox(color: color, child: const SizedBox.expand()),
-              ),
-            );
-          },
-        );
-      },
+      builder: (context, _) => Stack(
+        fit: StackFit.expand,
+        children: [
+          for (final route in source.routes)
+            if (route.animation case final animation?) _RouteDim(key: ObjectKey(route), route: route, animation: animation),
+        ],
+      ),
     );
   }
+}
+
+class _RouteDim extends StatelessWidget {
+  const _RouteDim({super.key, required this.route, required this.animation});
+
+  final ModalRoute<dynamic> route;
+  final Animation<double> animation;
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: animation,
+    builder: (context, _) {
+      final t = route.barrierCurve.transform(animation.value.clamp(0.0, 1.0));
+      final color = Color.lerp(Colors.transparent, route.barrierColor, t)!;
+      // Leaving: let clicks through at once, as the route's own barrier does.
+      final leaving = animation.status == AnimationStatus.reverse || animation.status == AnimationStatus.dismissed;
+      return IgnorePointer(
+        ignoring: leaving,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            if (route.barrierDismissible && route.isCurrent) route.navigator?.maybePop();
+          },
+          child: ColoredBox(color: color, child: const SizedBox.expand()),
+        ),
+      );
+    },
+  );
 }

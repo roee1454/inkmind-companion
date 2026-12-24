@@ -1,8 +1,20 @@
+import '../../../core/errors/app_error.dart';
 import '../../../ui/format.dart';
 import '../../calendar/logic/calendar_format.dart' show calMonths;
 import '../data/cost_models.dart';
 
 /// The words of the costs page. The server sends every figure; these only put them into Hebrew.
+
+const servicesTitle = 'על מה משלמים';
+const refreshNow = 'משיכת נתונים עכשיו';
+const offlineNotice = 'אין חיבור לשרת. מוצגים הנתונים האחרונים שנטענו.';
+const loadFailedTitle = 'לא הצלחנו לטעון את העלויות';
+const nothingFetchedYet = 'הנתונים עוד לא נמשכו. הם יופיעו כאן אחרי המשיכה הראשונה.';
+const groqEstimate = 'הערכה: ל-Groq אין נתוני חיוב, אז המספרים מחושבים מאורך ההקלטות.';
+
+String loadFailedText(Object error) => error is AppError && error.code == AppError.network.code
+    ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.'
+    : 'יש בעיה בחיבור לשרת. נסו שוב.';
 
 String providerName(CostProvider p) => switch (p) {
   CostProvider.claude => 'Claude',
@@ -70,6 +82,11 @@ String rateLine(ExchangeRate r, String currency, {required bool auto}) {
     RateSource.manual => auto ? '$value · השער השמור (השער היומי לא נמשך)' : '$value · שער ידני',
   };
 }
+
+/// "דולר = 3.363 ₪ (17.12)" after a sentence that has just named the Bank of Israel. Another source says its name.
+String rateNow(ExchangeRate r, String currency) => r.source == RateSource.boi && r.date != null
+    ? 'דולר = ${rateValue(r.value, currency)} (${r.date!.day}.${r.date!.month})'
+    : rateLine(r, currency, auto: true);
 
 /// The name people use for a service: what it does for the studio, not who bills for it.
 String serviceName(CostProvider p) => switch (p) {
@@ -139,6 +156,56 @@ enum CostTone { quiet, ok, warn, over }
 
 /// A service that costs nothing this month because it runs on a free plan (Groq's).
 bool isFree(ProviderCost p) => p.provider == CostProvider.groq && p.amount == 0 && p.hasFigures;
+
+/// The same on a computer, where the budget and the way to it are drawn beside the words: only what those do not say. The
+/// day a service will pass its budget is said here too, so that most days nothing has to be opened.
+(String, CostTone)? serviceNote(ProviderCost p, {required bool running, String currency = 'ILS'}) {
+  if (p.status != ProviderStatus.ok) return serviceCaption(p, currency: currency);
+  final budget = p.budget;
+  if (budget != null && p.amount > budget) return ('עבר ב-${money(p.amount - budget, currency: currency)}', CostTone.over);
+  if (p.allowances.any((a) => a.unit != AllowanceUnit.messages && a.state == AllowanceState.over)) return ('מעל המגבלה', CostTone.over);
+  if (running && p.projectedOverOn != null) return ('יעבור בערך ב-${dayMonth(p.projectedOverOn!)}', CostTone.warn);
+  if (budget != null && p.amount >= budget * 0.8) return ('קרוב לתקציב', CostTone.warn);
+  if (isFree(p)) return ('בתוכנית החינמית', CostTone.quiet);
+  return null;
+}
+
+/// Why a service that is not connected has nothing to show.
+String notConnectedText(CostProvider p) => switch (p) {
+  CostProvider.claude =>
+    'כדי לראות כמה הבוט עולה צריך מפתח Admin של הארגון ב-Anthropic Console. את המפתח שומרים בשרת, במשתנה $adminKeyVariable.',
+  CostProvider.whatsapp => 'וואטסאפ לא מחובר, אז אין הודעות לחייב.',
+  CostProvider.groq => 'תמלול ההקלטות לא פעיל בשרת (אין מפתח Groq), אז אין שימוש להציג.',
+};
+const adminKeyVariable = 'ANTHROPIC_ADMIN_KEY';
+
+/// What went wrong with the last fetch, and that older figures are shown when they are.
+String fetchFailedText(ProviderCost p) => p.hasFigures
+    ? '${p.errorMessage ?? 'המשיכה האחרונה נכשלה.'} מוצגים המספרים האחרונים שנמשכו.'
+    : p.errorMessage ?? 'המשיכה נכשלה.';
+
+/// The parts of a service's bill that were used this month. Claude's categories are the vendor's (tokens, cache): they say
+/// nothing to the studio, so its details stay on the budget.
+List<CostLine> billLines(ProviderCost p) => [
+  if (p.provider != CostProvider.claude)
+    for (final l in p.lines)
+      if (l.amount != null) l,
+];
+
+/// The quiet line under a part of the bill: for the free WhatsApp messages, how many of them are used.
+String? billDetail(ProviderCost p, CostLine l) {
+  final free = p.allowances.where((a) => a.unit == AllowanceUnit.messages).firstOrNull;
+  return l.key == 'service' && free != null ? freeUseLine(free) : l.detail;
+}
+
+/// Today's share of the free transcription.
+CostAllowance? todayAllowance(ProviderCost p) => p.allowances.where((a) => a.key == 'audio_day').firstOrNull;
+
+/// The other limits, once the use comes close to them.
+List<CostAllowance> tightAllowances(ProviderCost p) => [
+  for (final a in p.allowances)
+    if (a.key != 'audio_day' && a.unit != AllowanceUnit.messages && a.state != AllowanceState.ok) a,
+];
 
 /// The first sentence of a service's details: how it stands against its budget.
 (String, CostTone)? serviceBudgetLine(ProviderCost p, {required bool running, String currency = 'ILS'}) {

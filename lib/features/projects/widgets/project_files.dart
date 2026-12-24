@@ -31,10 +31,14 @@ class ProjectInspiration extends ConsumerWidget {
       spacing: Space.md,
       children: [
         if (pictures.isNotEmpty)
-          ImageStrip(
-            urls: [for (final f in pictures) f.url],
-            wrap: wrap,
-            onOpen: (index) => _view(context, ref, pictures, index, (f) => _sentLabel(detail, f)),
+          LayoutBuilder(
+            builder: (context, box) => ImageStrip(
+              urls: [for (final f in pictures) f.url],
+              wrap: wrap,
+              // Three in a row, whatever the column's width.
+              extent: wrap ? ((box.maxWidth - 2 * Space.sm) / 3).floorToDouble() : 104,
+              onOpen: (index) => _view(context, ref, pictures, index, (f) => _sentLabel(detail, f)),
+            ),
           ),
         if (others.isNotEmpty)
           InfoCard(

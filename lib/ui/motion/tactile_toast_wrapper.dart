@@ -32,6 +32,7 @@ class TactileToastWrapper extends StatefulWidget {
     this.controller,
     this.sideways = true,
     this.dropsIn = true,
+    this.fromBelow = false,
     this.onHoldChanged,
   });
 
@@ -47,6 +48,9 @@ class TactileToastWrapper extends StatefulWidget {
   /// Off: it stands in its place from the start, because its child brings its own way in.
   final bool dropsIn;
 
+  /// It stands at the bottom of the screen: comes up from under the edge, and leaves back down.
+  final bool fromBelow;
+
   /// True while a finger holds the toast (pause its timer), false when it springs back.
   final ValueChanged<bool>? onHoldChanged;
 
@@ -56,6 +60,7 @@ class TactileToastWrapper extends StatefulWidget {
 
 class _TactileToastWrapperState extends State<TactileToastWrapper> with TickerProviderStateMixin {
   late final _x = SpringValue(this);
+  // Away from the screen is negative, whichever edge it hangs from.
   late final _y = SpringValue(this);
   late final Listenable _motion = Listenable.merge([_x.controller, _y.controller]);
   final _velocity = SmoothedVelocity();
@@ -66,6 +71,7 @@ class _TactileToastWrapperState extends State<TactileToastWrapper> with TickerPr
   bool _leaving = false;
   bool _gone = false;
   bool _entered = false;
+  double get _side => widget.fromBelow ? -1 : 1;
 
   @override
   void initState() {
@@ -114,7 +120,8 @@ class _TactileToastWrapperState extends State<TactileToastWrapper> with TickerPr
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return;
     _width = math.max(box.size.width, 1);
-    _hidden = box.localToGlobal(Offset.zero).dy + box.size.height + 8;
+    final top = box.localToGlobal(Offset.zero).dy;
+    _hidden = (widget.fromBelow ? MediaQuery.sizeOf(context).height - top : top + box.size.height) + 8;
   }
 
   void _checkGone() {
@@ -149,7 +156,7 @@ class _TactileToastWrapperState extends State<TactileToastWrapper> with TickerPr
 
   void _update(DragUpdateDetails d) {
     if (!_held) return;
-    _drag += d.delta;
+    _drag += Offset(d.delta.dx, d.delta.dy * _side);
     if (d.sourceTimeStamp != null) _velocity.add(d.delta, d.sourceTimeStamp!);
     final raw = _base + _drag;
     _x.value = widget.sideways ? raw.dx : _config.rubberBand(raw.dx, 10);
@@ -160,7 +167,7 @@ class _TactileToastWrapperState extends State<TactileToastWrapper> with TickerPr
     if (!_held) return;
     _held = false;
     _velocity.reset();
-    final v = d.velocity.pixelsPerSecond;
+    final v = Offset(d.velocity.pixelsPerSecond.dx, d.velocity.pixelsPerSecond.dy * _side);
     final c = _config;
     final w = _width;
     if (widget.sideways && v.dx.abs() > v.dy.abs() && (_x.value.abs() > w * c.toastDismissFraction || v.dx.abs() > c.toastFlingVelocity)) {
@@ -192,7 +199,7 @@ class _TactileToastWrapperState extends State<TactileToastWrapper> with TickerPr
         final x = _x.value, y = _y.value;
         final w = _width;
         final tilt = (x / w).clamp(-1.0, 1.0) * c.toastTiltDegrees * math.pi / 180;
-        final v = _held ? _velocity.value : Offset(_x.velocity, _y.velocity);
+        final v = _held ? _velocity.value : Offset(_x.velocity, _y.velocity * _side);
         final stretch = (v.distance / c.stretchVelocity).clamp(0.0, 1.0) * c.toastStretch;
         final hidden = math.max(_hidden, 1.0);
         final opacity = math.min(
@@ -203,7 +210,7 @@ class _TactileToastWrapperState extends State<TactileToastWrapper> with TickerPr
           opacity: opacity,
           child: Transform(
             alignment: Alignment.center,
-            transform: Matrix4.translationValues(x, y, 0)
+            transform: Matrix4.translationValues(x, y * _side, 0)
               ..multiply(Matrix4.rotationZ(tilt))
               ..multiply(directionalStretch(stretch, v.direction)),
             child: child,

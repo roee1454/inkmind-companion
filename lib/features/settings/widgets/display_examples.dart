@@ -16,7 +16,8 @@ final _navItems = [
   const AppNavItem(icon: AppIcons.more, label: 'עוד'),
 ];
 
-/// The navigation, tapped from one item to the next.
+/// The bottom navigation of a phone, tapped from one item to the next. A phone's on a computer too, whose own one stands
+/// beside the page and changes at once.
 class NavigationExample extends StatelessWidget {
   const NavigationExample({super.key, required this.id, required this.look, required this.width, required this.quiet});
 
@@ -38,7 +39,7 @@ class NavigationExample extends StatelessWidget {
       for (final (at, item) in const [(0.5, 2), (1.7, 1), (2.9, 3), (4.1, 0)])
         ExampleTouch(at, (stage) => Offset(stage.size.width * (1 - (item + 0.5) / _navItems.length), stage.size.height - 45)),
     ],
-    builder: (_, _) => const Align(alignment: Alignment.bottomCenter, child: _LiveNav()),
+    builder: (_, _) => const DeskScope(desk: Desk.none, child: Align(alignment: Alignment.bottomCenter, child: _LiveNav())),
   );
 }
 
@@ -132,8 +133,8 @@ class _ComponentsExampleState extends State<ComponentsExample> {
       builder: (context, _) {
         final tabs = AppFilterTabs(key: _tabs, tabs: _names, index: _index, onChanged: (i) => setState(() => _index = i));
         final button = AppButton(key: _button, label: 'שמירה', expand: true, onPressed: () {});
-        // Without ink the filters are a row of the white bar at the top of the page.
-        if (!DisplayScope.of(context).components.hasInk) {
+        // Without ink the filters of a phone are a row of the white bar at the top of the page.
+        if (!DisplayScope.of(context).components.hasInk && !context.onDesk) {
           final c = context.colors;
           final bar = DecoratedBox(
             decoration: BoxDecoration(color: c.bgSurface, border: Border(bottom: BorderSide(color: c.borderDefault))),
@@ -197,7 +198,8 @@ class _SignInExampleState extends State<SignInExample> {
 }
 
 /// The sign-in page and the app behind it: its button goes in the way the app does, with the ink pouring into the
-/// navigation in the lively look, and lifted out of the way in the gentle one of a computer. Nobody is signed in.
+/// navigation in the lively look, and lifted out of the way in the gentle one of a computer. Nobody is signed in. The
+/// page is outside the computer's card look, as signing in always is; [AppShow] puts the app it leads to in it.
 class SignInShow extends StatefulWidget {
   const SignInShow({super.key, this.onShow, this.onIn});
 
@@ -245,7 +247,7 @@ class SignInShowState extends State<SignInShow> {
   @override
   Widget build(BuildContext context) {
     final calm = DisplayScope.of(context).signInCalm;
-    return InkPour(
+    return DeskScope(desk: Desk.none, child: InkPour(
       key: _pour,
       target: (space) => navigationPlace(space, bottom: _navigation, side: _side),
       onDone: widget.onIn,
@@ -261,7 +263,7 @@ class SignInShowState extends State<SignInShow> {
                 actions: [KeyedSubtree(key: button, child: GoogleSignInButton(onPressed: enter))],
               ),
       ),
-    );
+    ));
   }
 }
 
@@ -293,12 +295,16 @@ class _AppShowState extends State<AppShow> {
 
   @override
   Widget build(BuildContext context) {
-    final page = _conversations();
     if (!AppMotion.isWide(context)) {
       return Scaffold(
         extendBody: true,
         backgroundColor: context.colors.bgCanvas,
-        body: page,
+        body: Column(
+          children: [
+            _bar(),
+            Expanded(child: UnderTopBar(child: _list())),
+          ],
+        ),
         bottomNavigationBar: AppBottomNav(key: widget.navigation, items: _navItems, index: _page, onChanged: (i) => setState(() => _page = i)),
       );
     }
@@ -314,32 +320,44 @@ class _AppShowState extends State<AppShow> {
               index: _sidePage,
               onChanged: (i) => setState(() => _sidePage = i),
             ),
-            Expanded(child: page),
+            Expanded(
+              child: DeskScope(
+                desk: Desk.page,
+                child: DeskPage(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _bar(),
+                      Flexible(
+                        child: AppCard.flush(
+                          child: Padding(padding: const EdgeInsets.symmetric(vertical: Space.sm), child: _list(shrink: true)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
     );
   }
 
-  Widget _conversations() => Column(
-      children: [
-        AppTopBar(
-          title: 'שיחות',
-          tabs: const [AppTabData('הכל'), AppTabData('בוט'), AppTabData('צוות')],
-          index: _tab,
-          onChanged: (i) => setState(() => _tab = i),
-        ),
-        Expanded(
-          child: UnderTopBar(
-            child: ListView(
-              physics: const NeverScrollableScrollPhysics(),
-              children: [
-                for (final (name, text, unread) in _people)
-                  AppListRow(title: name, subtitle: text, unread: unread, leading: AppAvatar(initials: initialsOf(name), colorKey: name)),
-              ],
-            ),
-          ),
-        ),
-      ],
+  Widget _bar() => AppTopBar(
+    title: 'שיחות',
+    tabs: const [AppTabData('הכל'), AppTabData('בוט'), AppTabData('צוות')],
+    index: _tab,
+    onChanged: (i) => setState(() => _tab = i),
+  );
+
+  Widget _list({bool shrink = false}) => ListView(
+    shrinkWrap: shrink,
+    padding: shrink ? EdgeInsets.zero : null,
+    physics: const NeverScrollableScrollPhysics(),
+    children: [
+      for (final (name, text, unread) in _people)
+        AppListRow(title: name, subtitle: text, unread: unread, leading: AppAvatar(initials: initialsOf(name), colorKey: name)),
+    ],
   );
 }

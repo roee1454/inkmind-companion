@@ -133,7 +133,19 @@ class _Frame extends ConsumerWidget {
                     profileInitials: staff == null ? null : initialsOf(staff.name),
                     profileImage: avatarUrl == null ? null : NetworkImage(avatarUrl),
                   ),
-                  Expanded(child: child),
+                  Expanded(
+                    child: DeskScope(
+                      desk: Desk.page,
+                      child: TooltipTheme(
+                        data: TooltipThemeData(
+                          padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: 7),
+                          decoration: BoxDecoration(color: c.actionPrimary, borderRadius: Radii.circular(10)),
+                          textStyle: AppText.bodySmall.copyWith(color: c.textOnPrimary),
+                        ),
+                        child: child,
+                      ),
+                    ),
+                  ),
                 ],
               ),
               // A dialog dims the whole window: its own barrier covers the page, this covers the navigation beside it.

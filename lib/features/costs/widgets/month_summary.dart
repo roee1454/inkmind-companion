@@ -65,9 +65,10 @@ class StatusSentence extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
     final (icon, color) = switch (tone) {
       CostTone.ok => (AppIcons.checkCircle, c.textSuccess),
-      CostTone.warn => (AppIcons.alertCircle, DataColors.usage(context, UsageTone.warn)),
+      CostTone.warn => (AppIcons.alertCircle, desk ? c.textWarning : DataColors.usage(context, UsageTone.warn)),
       CostTone.over => (AppIcons.alertCircle, c.textDanger),
       CostTone.quiet => (AppIcons.info, c.iconSecondary),
     };
@@ -75,8 +76,8 @@ class StatusSentence extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: Space.sm,
       children: [
-        Padding(padding: const EdgeInsets.only(top: 1), child: AppGlyphIcon(icon, size: 18, color: color)),
-        Expanded(child: Text(text, style: AppText.bodySmall.copyWith(color: c.textPrimary))),
+        Padding(padding: const EdgeInsets.only(top: 1), child: AppGlyphIcon(icon, size: desk ? 20 : 18, color: color)),
+        Expanded(child: Text(text, style: (desk ? AppText.bodyMedium.copyWith(fontSize: 15) : AppText.bodySmall).copyWith(color: c.textPrimary))),
       ],
     );
   }

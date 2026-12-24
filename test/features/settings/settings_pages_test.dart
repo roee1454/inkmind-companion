@@ -5,6 +5,7 @@ import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/features/settings/data/settings_models.dart';
 import 'package:companion/features/settings/settings_paths.dart';
 import 'package:companion/ui/ui.dart';
+import 'package:flutter/gestures.dart' show kSecondaryButton;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -243,68 +244,127 @@ void main() {
   });
 
   group('closures', () {
-    testWidgets('on a computer the days are a table with the weekday, date, distance, length and repeat', (tester) async {
-      await pumpSettings(
-        tester,
-        FakeSettingsRepository(
-          closures: [
-            const Closure(id: 'a', date: '2099-05-01', reason: 'חופשה', isRecurring: false, fromHolidays: false),
-            const Closure(id: 'b', date: '2001-05-01', reason: 'אירוע', isRecurring: false, fromHolidays: false),
-            const Closure(id: 'c', date: '2001-03-03', reason: 'יום הולדת לסטודיו', isRecurring: true, fromHolidays: false),
-          ],
-        ),
-        at: '/closures',
-        size: const Size(1440, 900),
-      );
-      expect(find.byType(AppTable), findsNWidgets(2));
-      for (final h in ['סגירה', 'יום', 'תאריך', 'מתי', 'משך', 'חזרה']) {
-        expect(find.text(h), findsNWidgets(2), reason: h);
-      }
-      expect(find.text('חופשה'), findsOneWidget);
-      expect(find.text('פעם אחת'), findsNWidgets(2));
-      expect(find.text('כל שנה'), findsOneWidget, reason: 'a day that comes back every year is always ahead');
+    const desk = Size(1440, 900);
+    const vacation = Closure(id: 'a', date: '2099-05-01', reason: 'חופשה', isRecurring: false, fromHolidays: false);
+    const event = Closure(id: 'b', date: '2001-05-01', reason: 'אירוע', isRecurring: false, fromHolidays: false);
+    const birthday = Closure(id: 'c', date: '2001-03-03', reason: 'יום הולדת לסטודיו', isRecurring: true, fromHolidays: false);
+
+    testWidgets('on a computer every day says its weekday, date, distance, length and repeat, and opens', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(closures: [vacation, event, birthday]), at: '/closures', size: desk);
+      expect(find.text('קרובים'), findsOneWidget);
+      expect(find.text('בעבר'), findsOneWidget);
+      expect(find.text('1 במאי 2099'), findsOneWidget);
+      expect(find.text('יום שישי'), findsOneWidget);
+      expect(find.text('יום אחד · פעם אחת'), findsOneWidget);
+      expect(find.text('יום אחד · כל שנה'), findsOneWidget, reason: 'a day that comes back every year is always ahead');
+      expect(find.text('יום שלישי, 1 במאי 2001'), findsOneWidget);
       expect(find.textContaining('בעוד '), findsNWidgets(2));
       expect(find.textContaining('לפני '), findsOneWidget);
+      // What is coming stands before what has passed, on a wider card.
+      expect(tester.getSize(find.byType(AppPanel).first).width, greaterThan(tester.getSize(find.byType(AppPanel).last).width));
       await tester.tap(find.text('חופשה'));
       await settleSettings(tester);
       expect(find.text('עריכת יום סגירה'), findsOneWidget);
     });
 
-    testWidgets('on a computer a long list of days is in pages that fit the window, and every page names its table', (tester) async {
+    testWidgets('on a computer a right click on a day offers to edit it', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(closures: [vacation]), at: '/closures', size: desk);
+      await tester.tap(find.text('חופשה'), buttons: kSecondaryButton);
+      await settleSettings(tester);
+      await tester.tap(find.text('עריכה'));
+      await settleSettings(tester);
+      expect(find.text('עריכת יום סגירה'), findsOneWidget);
+    });
+
+    testWidgets('on a computer long lists are in pages that fit the window, each card with its own', (tester) async {
       String month(int i) => '$i'.padLeft(2, '0');
       await pumpSettings(
         tester,
         FakeSettingsRepository(
           closures: [
             for (var i = 1; i <= 12; i++) Closure(id: 'u$i', date: '2099-${month(i)}-05', reason: 'חופשה $i', isRecurring: false, fromHolidays: false),
-            for (var i = 1; i <= 9; i++) Closure(id: 'p$i', date: '2001-${month(i)}-05', reason: 'אירוע $i', isRecurring: false, fromHolidays: false),
+            for (var i = 1; i <= 12; i++) Closure(id: 'p$i', date: '2001-${month(i)}-05', reason: 'אירוע $i', isRecurring: false, fromHolidays: false),
           ],
         ),
         at: '/closures',
         size: const Size(1440, 700),
       );
-      final day = RegExp(r'^(חופשה|אירוע) \d+$');
+      List<String> onPage(String name) => [
+        for (final e in find.byType(Text).hitTestable().evaluate())
+          if (RegExp('^$name \\d+\$').hasMatch((e.widget as Text).data ?? '')) (e.widget as Text).data!,
+      ];
+      final pagers = find.byType(AppPager).hitTestable();
+      expect(pagers, findsNWidgets(2));
+      expect(find.text('12'), findsNWidgets(2), reason: 'each card says how many it has in all');
+      AppPager pager(int i) => tester.widget<AppPager>(pagers.at(i));
+      final behind = onPage('אירוע');
       final seen = <String>[];
       for (var page = 0; ; page++) {
-        expectPageFits(tester);
-        expect(pagerOf(tester).page, page);
-        final onPage = [
-          for (final e in find.byType(Text).hitTestable().evaluate())
-            if (day.hasMatch((e.widget as Text).data ?? '')) (e.widget as Text).data!,
-        ];
-        expect(onPage, isNotEmpty);
-        // The name of a table is over its lines on every page they are on, with how many it has in all.
-        expect(find.text('קרובים · 12').hitTestable(), onPage.any((d) => d.startsWith('חופשה')) ? findsOneWidget : findsNothing);
-        expect(find.text('בעבר · 9').hitTestable(), onPage.any((d) => d.startsWith('אירוע')) ? findsOneWidget : findsNothing);
-        seen.addAll(onPage);
-        if (page == pagerOf(tester).pages - 1) break;
-        await nextPage(tester);
+        expect(pager(0).page, page);
+        final now = onPage('חופשה');
+        expect(now, isNotEmpty);
+        expect(onPage('אירוע'), behind, reason: 'the other card stays on its page');
+        seen.addAll(now);
+        if (page == pager(0).pages - 1) break;
+        await tester.tap(find.descendant(of: pagers.at(0), matching: find.bySemanticsLabel('העמוד הבא')));
         await settleSettings(tester);
       }
-      expect(seen, hasLength(21), reason: 'no day is on two pages');
-      expect(seen.toSet(), hasLength(21), reason: 'and none is skipped');
-      // A table that is not as high as its lines were counted reports it in a debug build.
+      expect(seen, hasLength(12), reason: 'no day is on two pages');
+      expect(seen.toSet(), hasLength(12), reason: 'and none is skipped');
+      // A page that is not as high as its lines were counted reports it in a debug build.
       expect(tester.takeException(), isNull);
+    });
+
+    for (final width in const [1024.0, 1100.0, 1920.0]) {
+      testWidgets('a ${width.toInt()} wide window holds long names and days without one', (tester) async {
+        final long = 'Tattoo Convention Berlin, ${'כל הצוות בחוץ לארץ ' * 6}';
+        await pumpSettings(
+          tester,
+          FakeSettingsRepository(
+            closures: [
+              Closure(id: 'a', date: '2099-09-30', reason: long, isRecurring: false, fromHolidays: false),
+              const Closure(id: 'b', date: '2099-09-29', reason: null, isRecurring: true, fromHolidays: false),
+              Closure(id: 'c', date: '2001-09-30', reason: long, isRecurring: false, fromHolidays: false),
+            ],
+          ),
+          at: '/closures',
+          size: Size(width, 700),
+        );
+        expect(tester.takeException(), isNull);
+        expect(find.text('סגור'), findsOneWidget);
+      });
+    }
+
+    testWidgets('an empty page of a computer offers both ways to begin once', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(closures: []), at: '/closures', size: desk);
+      expect(find.text('לא הוגדרו ימי סגירה'), findsOneWidget);
+      expect(button('הוספת יום סגירה'), findsOneWidget);
+      await tester.tap(button('הוספת חגים'));
+      await settleSettings(tester);
+      expect(find.text('חג שמסמנים סוגר את הסטודיו בכל ימי החג, בכל שנה.'), findsOneWidget);
+    });
+
+    testWidgets('on a computer an artist reads the days and opens nothing', (tester) async {
+      await pumpSettings(tester, FakeSettingsRepository(closures: [vacation]), at: '/closures', size: desk, role: StaffRole.staff);
+      expect(find.byType(AppButton), findsNothing);
+      await tester.tap(find.text('חופשה'));
+      await settleSettings(tester);
+      expect(find.text('עריכת יום סגירה'), findsNothing);
+    });
+
+    testWidgets('on a computer the switch of the minor holidays stays when their list does not load', (tester) async {
+      final repo = FakeSettingsRepository(closures: []);
+      await pumpSettings(tester, repo, at: '/closures', size: desk);
+      await tester.tap(button('הוספת חגים'));
+      await settleSettings(tester);
+      repo.errors = {'holidays': const AppError(code: 'hebcal_unavailable', message: 'שירות החגים אינו זמין כרגע. נסו שוב מאוחר יותר.', status: 502)};
+      await tester.tap(find.byType(AppSwitch).last);
+      await settleSettings(tester);
+      expect(find.text('לא הצלחנו לטעון את החגים'), findsOneWidget);
+      repo.errors = {};
+      await tester.tap(find.byType(AppSwitch).last);
+      await settleSettings(tester);
+      expect(find.text('ראש השנה'), findsOneWidget);
     });
 
     testWidgets('lists upcoming and past, and an empty list invites to add', (

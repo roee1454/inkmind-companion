@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_desk.dart';
 import 'app_glyph.dart';
 import 'app_icons.dart';
+import 'app_list.dart' show HoverLit;
 import 'pressable.dart';
 
 /// Words that open something else in the app (a customer, a project, a conversation, a day in the calendar).
@@ -31,7 +33,6 @@ class AppLinkText extends StatefulWidget {
 }
 
 class _AppLinkTextState extends State<AppLinkText> {
-  bool _hovered = false;
   bool _focused = false;
 
   @override
@@ -42,8 +43,8 @@ class _AppLinkTextState extends State<AppLinkText> {
     if (onTap == null) {
       return Text(widget.text, maxLines: widget.maxLines, overflow: TextOverflow.ellipsis, style: base.copyWith(color: c.textPrimary));
     }
-    final lit = _hovered || _focused;
-    final words = Text(
+    final icon = widget.icon;
+    Widget words(bool lit) => Text(
       widget.text,
       maxLines: widget.maxLines,
       overflow: TextOverflow.ellipsis,
@@ -53,7 +54,6 @@ class _AppLinkTextState extends State<AppLinkText> {
         decorationColor: c.textLink,
       ),
     );
-    final icon = widget.icon;
     return Semantics(
       link: true,
       label: widget.semanticLabel ?? widget.text,
@@ -63,26 +63,23 @@ class _AppLinkTextState extends State<AppLinkText> {
         mouseCursor: SystemMouseCursors.click,
         onShowFocusHighlight: (v) => setState(() => _focused = v),
         actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
-            onTap();
-            return null;
-          }),
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => onTap()),
+          // What Enter sends in a browser.
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) => onTap()),
         },
         // The line follows the mouse itself: the detector's own hover report stops after a touch on a touch screen.
-        child: MouseRegion(
-          onEnter: (_) => setState(() => _hovered = true),
-          onExit: (_) => setState(() => _hovered = false),
-          child: GestureDetector(
+        child: HoverLit(
+          builder: (_, over) => GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
             child: icon == null
-                ? words
+                ? words(over || _focused)
                 : Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       AppGlyphIcon(icon, size: 16, color: c.iconSecondary),
                       const SizedBox(width: 6),
-                      Flexible(child: words),
+                      Flexible(child: words(over || _focused)),
                     ],
                   ),
           ),
@@ -95,7 +92,8 @@ class _AppLinkTextState extends State<AppLinkText> {
 /// One thing related to what is on screen, as a row that opens it: a glyph, what it is ("the conversation"), the thing
 /// itself in the link colour ("Dana Levi") and, when there is more to say, a second line. Rows stand in an [AppLinkList].
 ///
-/// With [value] alone it is a single line ("Open the conversation").
+/// With [value] alone it is a single line ("Open the conversation"). On a computer's card the row has no frame and no
+/// padding of its own, and [value] is a title in the text's own colour that takes the link colour under the mouse.
 class AppLinkRow extends StatelessWidget {
   const AppLinkRow({super.key, required this.icon, required this.value, required this.onTap, this.label, this.detail, this.leading, this.showDivider = true});
 
@@ -119,6 +117,7 @@ class AppLinkRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final enabled = onTap != null;
+    if (context.onCard) return _DeskLinkRow(this);
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.none,
@@ -167,7 +166,68 @@ class AppLinkRow extends StatelessWidget {
   }
 }
 
-/// The rows of everything related to a record, in one bordered surface. The last row loses its line. Given a wide place
+class _DeskLinkRow extends StatelessWidget {
+  const _DeskLinkRow(this.row);
+  final AppLinkRow row;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final r = row;
+    final enabled = r.onTap != null;
+    Text small(String s) => Text(s, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: c.textSecondary));
+    return HoverLit(
+      enabled: enabled,
+      builder: (context, lit) => Pressable(
+        onTap: r.onTap,
+        borderRadius: Radii.sm,
+        motion: PressMotion.none,
+        isButton: false,
+        hoverTint: false,
+        builder: (_, _) => Semantics(
+          link: enabled,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsets.symmetric(vertical: Space.sm),
+            decoration: r.showDivider ? BoxDecoration(border: Border(bottom: BorderSide(color: c.borderHair))) : null,
+            child: Row(
+              children: [
+                r.leading ??
+                    Container(
+                      width: 36,
+                      height: 36,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: c.bgAccentSubtle, borderRadius: Radii.circular(Radii.md)),
+                      child: AppGlyphIcon(r.icon, size: 20, color: c.iconPrimary),
+                    ),
+                const SizedBox(width: Space.md),
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (r.label != null) small(r.label!),
+                      Text(
+                        r.value,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppText.labelMedium.copyWith(color: lit ? c.textLink : c.textPrimary),
+                      ),
+                      if (r.detail != null) small(r.detail!),
+                    ],
+                  ),
+                ),
+                if (enabled) ...[const SizedBox(width: Space.sm), AppGlyphIcon(AppIcons.forward, size: 18, color: c.iconSecondary)],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The rows of everything related to a record, in one bordered surface (on a card, straight on it). The last row loses its line. Given a wide place
 /// (under a table instead of beside it) the rows stand in two surfaces side by side, the first half at the start.
 class AppLinkList extends StatelessWidget {
   const AppLinkList({super.key, required this.rows});
@@ -195,9 +255,10 @@ class AppLinkList extends StatelessWidget {
 
   static Widget _surface(BuildContext context, List<AppLinkRow> rows) {
     final c = context.colors;
+    final card = context.onCard;
     return Container(
-      decoration: BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.md), border: Border.all(color: c.borderDefault)),
-      clipBehavior: Clip.antiAlias,
+      decoration: card ? null : BoxDecoration(color: c.bgSurface, borderRadius: Radii.circular(Radii.md), border: Border.all(color: c.borderDefault)),
+      clipBehavior: card ? Clip.none : Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -30,8 +30,9 @@ void main() {
   group('the next step on a project panel', () {
     testWidgets('after the consultation and the quote it offers to book the first session', (tester) async {
       await openProject(tester, 'p-15');
-      expect(find.text('הצעד הבא: לקבוע את הסשן הראשון'), findsOneWidget);
-      expect(find.textContaining('הצעת המחיר ₪1,200–1,500 · מוערך ב־2 סשנים'), findsOneWidget, reason: 'the quote range');
+      expect(find.text('ממתינים לתשובת הלקוח להצעה ₪1,200–1,500'), findsOneWidget, reason: 'the quote range');
+      expect(find.textContaining('הצעד הבא: לקבוע את הסשן הראשון.'), findsOneWidget, reason: 'one banner says both');
+      expect(find.text('0 מתוך ~2 סשנים'), findsOneWidget, reason: 'the estimate, over the appointments');
       expect(find.widgetWithText(AppButton, 'קביעת סשן ראשון'), findsOneWidget);
       expect(find.widgetWithText(AppButton, 'עריכה'), findsOneWidget);
       expect(find.text('סימון כהושלם'), findsNothing, reason: 'it stays in the menu');
@@ -57,7 +58,7 @@ void main() {
       await tester.tap(find.widgetWithText(AppButton, 'קביעת סשן ראשון'));
       await settleProjects(tester);
       expect(find.text('קביעת סשן ראשון'), findsWidgets);
-      expect(find.text('מתוך ~2 סשנים'), findsOneWidget);
+      expect(find.textContaining(' · מתוך ~2 סשנים'), findsOneWidget, reason: 'the project, the customer and the artist stand before it');
       expect(find.text('ליאור נחום'), findsWidgets, reason: 'the customer is already known');
       expect(find.text('הכי קרוב'), findsOneWidget);
       // Three suggested times and, on a computer, "another time" as a fourth radio (no chips there).
@@ -69,7 +70,7 @@ void main() {
       await settleProjects(tester);
       expect(find.textContaining('סשן 1 נקבע ל-'), findsOneWidget);
       // The panel loaded the project again: a session is booked, so there is nothing left to suggest.
-      expect(find.text('הצעד הבא: לקבוע את הסשן הראשון'), findsNothing);
+      expect(find.textContaining('הצעד הבא'), findsNothing);
       final detail = await r.container.read(projectDetailProvider('p-15').future);
       expect(detail.stage, 'booked');
       expect(detail.timeline.where((a) => a.kind == 'session' && a.status == 'confirmed'), hasLength(1));
@@ -91,7 +92,7 @@ void main() {
     Future<void> openClose(WidgetTester tester) async {
       await tester.tap(find.widgetWithText(AppButton, 'סגירת סשן 2'));
       await settleProjects(tester);
-      await tester.tap(find.byWidgetPredicate((w) => w is AmountChip && w.amount == 1500));
+      await tester.tap(find.descendant(of: find.byType(AmountPresets), matching: find.text('₪1,500')));
       await settleProjects(tester);
     }
 
@@ -158,7 +159,7 @@ void main() {
       await openProject(tester, 'p-1');
       await tester.tap(find.widgetWithText(AppButton, 'סגירת סשן 3'));
       await settleProjects(tester);
-      await tester.tap(find.byWidgetPredicate((w) => w is AmountChip && w.amount == 2100));
+      await tester.tap(find.descendant(of: find.byType(AmountPresets), matching: find.text('₪2,100')));
       await settleProjects(tester);
       await tester.tap(find.widgetWithText(AppButton, 'סגירת הסשן'));
       await settleProjects(tester);

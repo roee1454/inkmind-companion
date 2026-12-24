@@ -28,6 +28,12 @@ void main() {
     expect(depositKindLabel('touch_up'), 'מגע אחרון');
   });
 
+  test('a computer writes sums with the sign after, and an hour set apart from its date', () {
+    expect(sumText(1250), '1,250 ₪');
+    expect(deskDepositSubtitle(deposit(DateTime(2026, 12, 20, 11), kind: 'touch_up', staff: 'מיכל לוי'), now: now), '20.12, 11:00 · טאץ׳ אפ · מיכל לוי');
+    expect(deskDepositSubtitle(deposit(DateTime(2026, 12, 12, 10)), now: now), 'מחר 10:00 · סשן');
+  });
+
   test('a deposit is overdue once its appointment has started', () {
     expect(depositOverdue(deposit(DateTime(2026, 12, 11, 14)), now: now), isTrue);
     expect(depositOverdue(deposit(DateTime(2026, 12, 11, 16)), now: now), isFalse);

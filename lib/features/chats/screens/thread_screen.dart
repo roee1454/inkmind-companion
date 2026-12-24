@@ -2,8 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/auth/session.dart';
-import '../../../core/auth/session_controller.dart';
 import '../../../core/routing/back_navigation.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
@@ -19,11 +17,13 @@ import '../logic/album_groups.dart';
 import '../logic/thread_view.dart';
 import '../modals/chat_modals.dart';
 import '../state/bot_draft_state.dart';
+import '../state/chats_state.dart';
 import '../state/thread_state.dart';
 import '../widgets/bot_draft_bar.dart';
 import '../widgets/chat_widgets.dart';
 import '../widgets/media_viewer.dart';
 import '../widgets/thread_composer.dart';
+import '../widgets/thread_desk.dart';
 
 /// One conversation: header, messages, the "what needs you" card and the composer.
 class ThreadScreen extends ConsumerWidget {
@@ -35,8 +35,9 @@ class ThreadScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.colors;
     final async = ref.watch(threadProvider(chatId));
+    // A conversation opens from the list, so when the list does not load it never gets to fail by itself.
+    final listFailed = context.onDesk && ref.watch(chatListProvider.select((l) => l.hasError && !l.hasValue));
     ref.listen(threadProvider(chatId), (prev, next) {
       final before = prev?.value?.messages.where((m) => m.failed).length ?? 0;
       final after = next.value?.messages.where((m) => m.failed).length ?? 0;
@@ -53,37 +54,46 @@ class ThreadScreen extends ConsumerWidget {
       }
     });
 
+    final failed = Column(
+      children: [
+        if (!embedded) Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Padding(
+            padding: const EdgeInsets.all(Space.sm),
+            child: AppBackButton(onPressed: () => goBack(context, fallback: Paths.chats)),
+          ),
+        ),
+        Expanded(
+          child: Center(
+            child: AppEmptyState(
+              icon: AppIcons.alertCircle,
+              title: 'לא הצלחנו לפתוח את השיחה',
+              description: 'בדקו את החיבור ונסו שוב.',
+              actionLabel: 'ניסיון חוזר',
+              onAction: () {
+                if (listFailed) ref.invalidate(chatListProvider);
+                ref.invalidate(threadProvider(chatId));
+              },
+            ),
+          ),
+        ),
+      ],
+    );
     return Scaffold(
-      backgroundColor: c.bgCanvas,
+      backgroundColor: context.ground,
       body: SafeArea(
         bottom: false,
         child: Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: embedded ? double.infinity : 760),
             child: async.when(
-              loading: () => const Center(child: AppSpinner()),
-              error: (e, _) => Column(
-                children: [
-                  if (!embedded) Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Padding(
-                      padding: const EdgeInsets.all(Space.sm),
-                      child: AppBackButton(onPressed: () => goBack(context, fallback: Paths.chats)),
-                    ),
-                  ),
-                  Expanded(
-                    child: Center(
-                      child: AppEmptyState(
-                        icon: AppIcons.alertCircle,
-                        title: 'לא הצלחנו לפתוח את השיחה',
-                        description: 'בדקו את החיבור ונסו שוב.',
-                        actionLabel: 'ניסיון חוזר',
-                        onAction: () => ref.invalidate(threadProvider(chatId)),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              // A failed load is tried again by itself for about a minute; a computer says so meanwhile.
+              loading: () => switch (context.onDesk) {
+                true when async.hasError || listFailed => failed,
+                true => ThreadDeskSkeleton(chatId: chatId),
+                _ => const Center(child: AppSpinner()),
+              },
+              error: (_, _) => failed,
               data: (s) => _Body(chatId: chatId, state: s, embedded: embedded),
             ),
           ),
@@ -150,11 +160,16 @@ class _Body extends ConsumerWidget {
     }
   }
 
+  Widget _draft(BuildContext context, BotDraft draft) => BotDraftBar(
+    key: ValueKey(draft.turnId),
+    chatId: chatId,
+    draft: draft,
+    notify: (m, tone) => AppToast.show(context, m, tone: tone),
+  );
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = DateTime.now();
-    final session = ref.watch(sessionProvider);
-    final admin = session is SignedIn && session.staff.isAdmin;
     final view = deriveThreadView(
       chat: state.chat,
       messages: state.messages,
@@ -165,6 +180,20 @@ class _Body extends ConsumerWidget {
     final draft = ref.watch(botDraftProvider(chatId)).value;
     final questions = ref.watch(conversationQuestionsProvider(chatId)).value ?? const <ParkedQuestion>[];
     final waiting = ref.watch(openQuestionsOfProvider(chatId));
+    final messages = _Messages(
+      state: state,
+      now: now,
+      typing: view.typing,
+      questions: questions,
+      onRetry: t.retry,
+      onTop: t.loadOlder,
+      onOpenImage: (m) => openThreadPictures(context, ref, messages: state.messages, message: m),
+      onOpenLink: (url) => openMediaLink(ref, url),
+      draft: context.onDesk && draft != null ? _draft(context, draft) : null,
+    );
+    if (context.onDesk) {
+      return ThreadDesk(state: state, view: view, messages: messages, hasDraft: draft != null, onAction: (a) => _onAction(context, ref, a));
+    }
 
     return Column(
       children: [
@@ -174,7 +203,7 @@ class _Body extends ConsumerWidget {
           tone: view.tone,
           onBack: embedded ? null : () => goBack(context, fallback: Paths.chats),
           onMore: () =>
-              showThreadOverflow(context, ref, thread: state, admin: admin),
+              showThreadOverflow(context, ref, thread: state),
         ),
         if (view.banner != null)
           Padding(
@@ -188,27 +217,10 @@ class _Body extends ConsumerWidget {
           flagged: state.chat.customerBlacklisted,
           padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
         ),
-        Expanded(
-          child: _Messages(
-            state: state,
-            now: now,
-            typing: view.typing,
-            questions: questions,
-            onRetry: t.retry,
-            onTop: t.loadOlder,
-            onOpenImage: (m) => openThreadPictures(context, ref, messages: state.messages, message: m),
-            onOpenLink: (url) => openMediaLink(ref, url),
-          ),
-        ),
+        Expanded(child: messages),
         ParkedQuestionsBar(conversationId: chatId, onSent: t.received),
         ThreadBotCards(conversationId: chatId, customerId: state.chat.customerId),
-        if (draft != null)
-          BotDraftBar(
-            key: ValueKey(draft.turnId),
-            chatId: chatId,
-            draft: draft,
-            notify: (m, tone) => AppToast.show(context, m, tone: tone),
-          ),
+        if (draft != null) _draft(context, draft),
         if (view.panel != null)
           ActionPanel(
             panel: view.panel!,
@@ -260,6 +272,7 @@ class _Messages extends StatefulWidget {
     required this.onTop,
     required this.onOpenImage,
     required this.onOpenLink,
+    this.draft,
   });
   final ThreadState state;
   final DateTime now;
@@ -271,6 +284,9 @@ class _Messages extends StatefulWidget {
   final VoidCallback onTop;
   final ValueChanged<ChatMessage> onOpenImage;
   final ValueChanged<String> onOpenLink;
+
+  /// On a computer: the bot's draft, after the last message.
+  final Widget? draft;
 
   @override
   State<_Messages> createState() => _MessagesState();
@@ -317,6 +333,8 @@ class _MessagesState extends State<_Messages> {
   Widget build(BuildContext context) {
     final state = widget.state;
     final entries = <Widget>[];
+    final desk = context.onDesk;
+    ChatMessage? previous;
     final asked = {for (final q in widget.questions) ?q.messageId};
     DateTime? lastDay;
     for (final item in groupAlbums(state.messages)) {
@@ -337,7 +355,8 @@ class _MessagesState extends State<_Messages> {
         Padding(
           // Keyed by message, so a reload keeps each bubble (and its loaded picture) instead of rebuilding it.
           key: ValueKey(m.id),
-          padding: const EdgeInsets.only(top: Space.sm),
+          // On a computer the two sides stand a little further apart than one side's own messages.
+          padding: EdgeInsets.only(top: desk && previous != null && previous.sender != m.sender ? 14 : Space.sm),
           child: _noted(
             item.isAlbum
                 ? AlbumBubble(
@@ -356,6 +375,7 @@ class _MessagesState extends State<_Messages> {
           ),
         ),
       );
+      previous = item.messages.last;
     }
     if (widget.typing != null)
       entries.add(
@@ -365,6 +385,15 @@ class _MessagesState extends State<_Messages> {
           child: TypingIndicator(sender: widget.typing!),
         ),
       );
+    if (widget.draft != null) {
+      entries.add(
+        Padding(
+          key: const ValueKey('draft'),
+          padding: const EdgeInsets.only(top: Space.md),
+          child: widget.draft,
+        ),
+      );
+    }
     if (state.loadingOlder)
       entries.add(
         const Padding(
@@ -386,9 +415,13 @@ class _MessagesState extends State<_Messages> {
           child: ListView(
             controller: _scroll,
             reverse: true,
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.lg,
-              vertical: Space.md,
+            padding: EdgeInsets.symmetric(
+              horizontal: !desk
+                  ? Space.lg
+                  : MediaQuery.sizeOf(context).width < Breakpoints.wide
+                  ? 18
+                  : 24,
+              vertical: desk ? Space.lg : Space.md,
             ),
             children: entries.reversed.toList(),
           ),
@@ -432,6 +465,7 @@ class _NewMessagesButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.full,
@@ -441,11 +475,12 @@ class _NewMessagesButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: c.actionPrimary,
           borderRadius: Radii.circular(Radii.full),
+          boxShadow: desk ? DeskShadows.float(context) : null,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('הודעות חדשות', style: AppText.caption.copyWith(color: c.textOnPrimary, fontWeight: FontWeight.w600)),
+            Text('הודעות חדשות', style: (desk ? AppText.bodySmall : AppText.caption).copyWith(color: c.textOnPrimary, fontWeight: FontWeight.w600)),
             const SizedBox(width: Space.xs),
             AppGlyphIcon(AppIcons.chevronDown, size: 16, color: c.textOnPrimary),
           ],

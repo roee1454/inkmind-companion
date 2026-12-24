@@ -164,9 +164,32 @@ class _ChooserState extends ConsumerState<SessionSlotChooser> {
     _report();
   }
 
+  /// The day and the hour of "another time".
+  List<Widget> _otherTime(BuildContext context, DateTime day) => [
+    AppDateField(
+      label: 'תאריך',
+      value: day,
+      text: longDate,
+      onChanged: (d) => _update(() {
+        _day = d;
+        _minutes = null;
+      }),
+    ),
+    const SizedBox(height: Space.lg),
+    SlotPicker(
+      day: day,
+      staffId: _b.staffId,
+      minutes: _b.minutes,
+      data: _b.data,
+      selected: _minutes,
+      onChanged: (m) => _update(() => _minutes = m),
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final desk = context.onDesk;
     final s = widget.suggestions;
     final day = _otherDay;
     return Column(
@@ -190,42 +213,44 @@ class _ChooserState extends ConsumerState<SessionSlotChooser> {
                 _other = false;
               }),
             ),
-            const SizedBox(height: Space.sm),
+            if (!desk) const SizedBox(height: Space.sm),
           ],
-        const SizedBox(height: Space.xs),
-        Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: AppOptionToggle(
-            label: 'מועד אחר',
+        if (desk) ...[
+          if (s.isEmpty) const SizedBox(height: Space.sm),
+          AppPickRow(
+            title: 'מועד אחר',
+            detail: 'בחירת יום ושעה',
+            divider: false,
             selected: _other,
-            onChanged: (v) => _update(() => _other = v),
+            onTap: () => _update(() => _other = true),
           ),
-        ),
+        ] else ...[
+          const SizedBox(height: Space.xs),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AppOptionToggle(
+              label: 'מועד אחר',
+              selected: _other,
+              onChanged: (v) => _update(() => _other = v),
+            ),
+          ),
+        ],
         if (_other) ...[
-          const SizedBox(height: Space.lg),
-          AppSelectField(
-            label: 'תאריך',
-            value: longDate(day),
-            leadingIcon: AppIcons.calendar,
-            onTap: () async {
-              final d = await showAppDatePicker(context, initial: day);
-              if (d != null && mounted) {
-                _update(() {
-                  _day = dateOnly(d);
-                  _minutes = null;
-                });
-              }
-            },
-          ),
-          const SizedBox(height: Space.lg),
-          SlotPicker(
-            day: day,
-            staffId: _b.staffId,
-            minutes: _b.minutes,
-            data: _b.data,
-            selected: _minutes,
-            onChanged: (m) => _update(() => _minutes = m),
-          ),
+          SizedBox(height: desk ? Space.sm : Space.lg),
+          if (desk)
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: context.inset,
+                borderRadius: Radii.circular(Radii.inner),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _otherTime(context, day),
+              ),
+            )
+          else
+            ..._otherTime(context, day),
           ConflictNotice(
             reason: _conflict,
             allow: _allow,
@@ -252,7 +277,8 @@ class _ChooserState extends ConsumerState<SessionSlotChooser> {
   }
 }
 
-/// One suggested time: a radio, when it is and how long it lasts. The selected row is accent-tinted with a blue border.
+/// One suggested time: a radio, when it is and how long it lasts. The selected row is accent-tinted, on a phone with a blue
+/// border.
 class SlotRadioRow extends StatelessWidget {
   const SlotRadioRow({
     super.key,
@@ -272,6 +298,22 @@ class SlotRadioRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.colors;
     final end = slot.start.add(Duration(minutes: minutes));
+    final length = '${duration(minutes)} · ${timeRange(slot.start, end)}';
+    const closest = StatusBadge(
+      label: 'הכי קרוב',
+      tone: StatusTone.info,
+      dot: false,
+    );
+    if (context.onDesk) {
+      return AppPickRow(
+        title: slot.text,
+        detail: length,
+        divider: false,
+        trailing: nearest ? closest : null,
+        selected: selected,
+        onTap: onTap,
+      );
+    }
     return Pressable(
       onTap: onTap,
       borderRadius: Radii.md,
@@ -306,18 +348,13 @@ class SlotRadioRow extends StatelessWidget {
                     style: AppText.labelLarge.copyWith(color: c.textPrimary),
                   ),
                   Text(
-                    '${duration(minutes)} · ${timeRange(slot.start, end)}',
+                    length,
                     style: AppText.caption.copyWith(color: c.textSecondary),
                   ),
                 ],
               ),
             ),
-            if (nearest)
-              const StatusBadge(
-                label: 'הכי קרוב',
-                tone: StatusTone.info,
-                dot: false,
-              ),
+            if (nearest) closest,
           ],
         ),
       ),

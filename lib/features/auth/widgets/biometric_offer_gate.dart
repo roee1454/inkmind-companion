@@ -64,44 +64,70 @@ class _BiometricOfferGateState extends ConsumerState<BiometricOfferGate> {
 }
 
 /// The offer sheet. Resolves to true when the passkey was created, null when the person chose "not now" or closed it.
-Future<bool?> showBiometricOffer(BuildContext context, {required Future<Object?> Function() register}) => showAppSheet<bool>(
-  context,
-  title: 'כניסה מהירה עם ${biometricName()}?',
-  subtitle: 'בפעם הבאה נכנסים בלי Google.',
-  body: const BiometricOfferBody(),
-  footer: _OfferActions(register: register),
+Future<bool?> showBiometricOffer(BuildContext context, {required Future<Object?> Function() register}) => showAdaptiveSheet<bool>(
+  context: context,
+  dialogWidth: kSmallDialogWidth,
+  useRootNavigator: true,
+  isScrollControlled: true,
+  useSafeArea: true,
+  constraints: sheetConstraints(context),
+  builder: (_) => _OfferSheet(register: register),
 );
 
-class _OfferActions extends StatefulWidget {
-  const _OfferActions({required this.register});
+class _OfferSheet extends StatefulWidget {
+  const _OfferSheet({required this.register});
 
   final Future<Object?> Function() register;
 
   @override
-  State<_OfferActions> createState() => _OfferActionsState();
+  State<_OfferSheet> createState() => _OfferSheetState();
 }
 
-class _OfferActionsState extends State<_OfferActions> {
+class _OfferSheetState extends State<_OfferSheet> {
   bool _busy = false;
 
+  /// Why it failed, in the dialog itself; a phone says it in a toast.
+  String? _problem;
+
   Future<void> _enable() async {
-    setState(() => _busy = true);
+    setState(() {
+      _busy = true;
+      _problem = null;
+    });
     try {
       await widget.register();
       if (mounted) Navigator.of(context).pop(true);
     } catch (error) {
+      if (!mounted) return;
       // A closed system dialog leaves the sheet as it was, so the person can try again or choose "not now".
-      if (!isPasskeyCancelled(error) && mounted) AppToast.show(context, appErrorFrom(error).message, tone: FeedbackTone.danger);
-      if (mounted) setState(() => _busy = false);
+      final problem = isPasskeyCancelled(error) ? null : appErrorFrom(error).message;
+      final desk = context.onDesk;
+      if (problem != null && !desk) AppToast.show(context, problem, tone: FeedbackTone.danger);
+      setState(() {
+        _busy = false;
+        _problem = desk ? problem : null;
+      });
     }
   }
 
   @override
-  Widget build(BuildContext context) => SheetActions(
-    primaryLabel: 'הפעלת ${biometricName()}',
-    onPrimary: _busy ? null : _enable,
-    secondaryLabel: 'לא עכשיו',
-    onSecondary: _busy ? null : () => Navigator.of(context).pop(),
+  Widget build(BuildContext context) => AppSheetFrame(
+    title: 'כניסה מהירה עם ${biometricName()}?',
+    subtitle: 'בפעם הבאה נכנסים בלי Google.',
+    body: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_problem != null) ...[AppBanner(message: _problem!, tone: FeedbackTone.danger), const SizedBox(height: Space.sm)],
+        const BiometricOfferBody(),
+      ],
+    ),
+    footer: SheetActions(
+      primaryLabel: 'הפעלת ${biometricName()}',
+      onPrimary: _busy ? null : _enable,
+      loading: _busy && context.onDesk,
+      secondaryLabel: 'לא עכשיו',
+      onSecondary: _busy ? null : () => Navigator.of(context).pop(),
+    ),
   );
 }
 
@@ -110,65 +136,14 @@ class BiometricOfferBody extends StatelessWidget {
   const BiometricOfferBody({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Center(
-          child: Container(
-            width: 88,
-            height: 88,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-            child: AppGlyphIcon(AppIcons.fingerprint, size: 44, color: c.textBrand),
-          ),
-        ),
-        const SizedBox(height: Space.lg),
-        const _Reason(icon: AppIcons.bolt, text: 'כניסה בנגיעה אחת, בלי לעבור דרך Google'),
-        const _Reason(icon: AppIcons.lock, text: 'הזיהוי נשאר אצלכם במכשיר'),
-        const SizedBox(height: Space.xs),
-        Text(
-          'אפשר לכבות בכל רגע בהגדרות, תחת הרשאות.',
-          textAlign: TextAlign.center,
-          style: AppText.caption.copyWith(color: c.textSecondary),
-        ),
-      ],
-    );
-  }
-}
-
-class _Reason extends StatelessWidget {
-  const _Reason({required this.icon, required this.text});
-
-  final AppGlyph icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Space.md),
-      child: Container(
-        padding: const EdgeInsets.all(Space.md),
-        decoration: BoxDecoration(
-          color: c.bgCanvas,
-          borderRadius: Radii.circular(Radii.md),
-          border: Border.all(color: c.borderDefault),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-              child: AppGlyphIcon(icon, color: c.textBrand),
-            ),
-            const SizedBox(width: Space.md),
-            Expanded(child: Text(text, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      OfferSign(icon: AppIcons.fingerprint),
+      OfferLine(icon: AppIcons.bolt, text: 'כניסה בנגיעה אחת, בלי לעבור דרך Google'),
+      OfferLine(icon: AppIcons.lock, text: 'הזיהוי נשאר אצלכם במכשיר'),
+      SizedBox(height: Space.xs),
+      OfferNote('אפשר לכבות בכל רגע בהגדרות, תחת הרשאות.'),
+    ],
+  );
 }

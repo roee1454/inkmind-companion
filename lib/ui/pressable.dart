@@ -38,6 +38,7 @@ class Pressable extends StatefulWidget {
     this.motion = PressMotion.spring,
     this.hoverTint = true,
     this.wash = false,
+    this.onFocusLit,
   });
 
   final Widget Function(BuildContext context, bool pressed) builder;
@@ -54,6 +55,10 @@ class Pressable extends StatefulWidget {
   /// A card: where the ink itself moves, a press spreads thinned ink inside it from the finger ([InkWash]) instead of
   /// the pressed colour.
   final bool wash;
+
+  /// For a target that shows the keyboard's focus by itself (a field lights its own frame): told when to, and no ring is
+  /// drawn around the whole of it.
+  final ValueChanged<bool>? onFocusLit;
 
   @override
   State<Pressable> createState() => _PressableState();
@@ -124,13 +129,12 @@ class _PressableState extends State<Pressable> {
       child: FocusableActionDetector(
         enabled: _enabled,
         mouseCursor: _enabled ? SystemMouseCursors.click : MouseCursor.defer,
-        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        onShowFocusHighlight: widget.onFocusLit ?? (v) => setState(() => _focused = v),
         onShowHoverHighlight: (v) => setState(() => _hovered = v),
         actions: {
-          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
-            widget.onTap?.call();
-            return null;
-          }),
+          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => widget.onTap?.call()),
+          // What Enter sends in a browser; the space bar sends the one above.
+          ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: (_) => widget.onTap?.call()),
         },
         child: RawGestureDetector(
           behavior: HitTestBehavior.opaque,

@@ -8,8 +8,18 @@ import '../data/customer_bot_models.dart';
 import '../logic/customer_bot_format.dart';
 import '../settings_paths.dart';
 import '../state/settings_state.dart';
+import '../widgets/bot_desk.dart';
 import '../widgets/settings_frame.dart';
 import '../widgets/submit_mixin.dart';
+
+const _lead = 'ספרו לבוט על הסטודיו במילים שלכם. הוא קורא את זה לפני כל תשובה, ועונה מזה כשלקוח שואל.';
+const _notOrders =
+    'הבוט לא משנה לפיו את סגנון הדיבור או את סדר קביעת התור. '
+    'שעות, מקדמה וביטולים נקבעים בהגדרות שלהם.';
+const _faqTitle = 'צריך תשובה מילה במילה?';
+const _faqNote = 'תשובה קבועה, נשלחת כמו שכתבתם';
+const _readFaqTitle = 'תשובות קבועות';
+const _readFaqNote = 'נשלחות ללקוח כמו שנכתבו';
 
 /// "מידע על הסטודיו": what the studio tells the bot about itself, in its own words. The bot reads it before every reply
 /// and answers from it. It is information and never orders, and the page says so: a studio that writes "answer shorter"
@@ -21,12 +31,13 @@ class BotContextScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final admin = ref.watch(settingsViewerProvider).isAdmin;
     return SettingsPageFrame(
+      fill: true,
       title: 'מידע על הסטודיו',
       backTo: SettingsPaths.customerBot,
       body: SectionView<CustomerBotSettings>(
         value: ref.watch(customerBotProvider),
         onRetry: ref.read(customerBotProvider.notifier).retry,
-        skeleton: const FormSkeleton(fields: 2),
+        skeleton: context.onCard ? _DeskSkeleton(canEdit: admin) : const FormSkeleton(fields: 2),
         builder: (context, bot) => BotContextForm(text: bot.studioContext, canEdit: admin),
       ),
     );
@@ -75,6 +86,38 @@ class _BotContextFormState extends ConsumerState<BotContextForm> with SubmitMixi
   Widget build(BuildContext context) {
     if (!widget.canEdit) return _ReadOnly(text: widget.text);
     final tooLong = botContextTooLong(_text.text);
+    final field = Semantics(
+      container: true,
+      label: 'מידע על הסטודיו',
+      child: AppTextArea(
+        controller: _text,
+        hint: _hint,
+        maxLength: botContextMax,
+        minLines: 8,
+        maxLines: 16,
+        enforceMax: false,
+        enabled: !busy,
+        errorText: tooLong ?? fieldError(_field),
+        onChanged: (_) {
+          clearError(_field);
+          setState(() {});
+        },
+      ),
+    );
+    if (context.onCard) {
+      return SettingsForm(
+        dirty: _typed != widget.text,
+        busy: busy,
+        canSave: tooLong == null,
+        onSave: _save,
+        children: [
+          ?errorBanner,
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.md, children: [const BotNote(_lead), field]),
+          const _DeskHelp(),
+          const _DeskFaqLink(title: _faqTitle, note: _faqNote),
+        ],
+      );
+    }
     return SettingsForm(
       dirty: _typed != widget.text,
       busy: busy,
@@ -86,35 +129,13 @@ class _BotContextFormState extends ConsumerState<BotContextForm> with SubmitMixi
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: Space.md,
           children: [
-            const _Lead('ספרו לבוט על הסטודיו במילים שלכם. הוא קורא את זה לפני כל תשובה, ועונה מזה כשלקוח שואל.'),
-            Semantics(
-              container: true,
-              label: 'מידע על הסטודיו',
-              child: AppTextArea(
-                controller: _text,
-                hint: _hint,
-                maxLength: botContextMax,
-                minLines: 8,
-                maxLines: 16,
-                enforceMax: false,
-                enabled: !busy,
-                errorText: tooLong ?? fieldError(_field),
-                onChanged: (_) {
-                  clearError(_field);
-                  setState(() {});
-                },
-              ),
-            ),
+            const _Lead(_lead),
+            field,
             const _Ideas(),
           ],
         ),
-        const AppBanner(
-          message:
-              'זה מידע, לא הוראות. הבוט לא משנה לפיו את סגנון הדיבור או את סדר קביעת התור. '
-              'שעות, מקדמה וביטולים נקבעים בהגדרות שלהם.',
-          tone: FeedbackTone.neutral,
-        ),
-        const _FaqLink(title: 'צריך תשובה מילה במילה?', subtitle: 'תשובה קבועה, נשלחת כמו שכתבתם'),
+        const AppBanner(message: 'זה מידע, לא הוראות. $_notOrders', tone: FeedbackTone.neutral),
+        const _FaqLink(title: _faqTitle, subtitle: _faqNote),
       ],
     );
   }
@@ -129,6 +150,35 @@ class _ReadOnly extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    if (context.onCard) {
+      return SettingsForm(
+        readOnly: true,
+        children: [
+          if (text.isEmpty)
+            const AppEmptyState(icon: AppIcons.fileText, title: 'הסטודיו עוד לא כתב מידע לבוט', description: 'כשבעלים או מנהל יכתבו אותו, הוא יופיע כאן.')
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: Space.md,
+              children: [
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SectionHeader(title: 'מה הסטודיו כתב לבוט'),
+                    BotNote('הוא קורא את זה לפני כל תשובה, ועונה מזה כשלקוח שואל.'),
+                  ],
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14),
+                  decoration: BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner)),
+                  child: Text(text, style: AppText.bodyMedium.copyWith(color: c.textPrimary)),
+                ),
+              ],
+            ),
+          const _DeskFaqLink(title: _readFaqTitle, note: _readFaqNote),
+        ],
+      );
+    }
     return SettingsForm(
       readOnly: true,
       children: [
@@ -143,7 +193,7 @@ class _ReadOnly extends StatelessWidget {
               SettingsCard(child: Text(text, style: AppText.bodyMedium.copyWith(color: c.textPrimary))),
             ],
           ),
-        const _FaqLink(title: 'תשובות קבועות', subtitle: 'נשלחות ללקוח כמו שנכתבו'),
+        const _FaqLink(title: _readFaqTitle, subtitle: _readFaqNote),
       ],
     );
   }
@@ -216,6 +266,77 @@ class _FaqLink extends StatelessWidget {
         subtitle: subtitle,
         onTap: () => context.push(SettingsPaths.botFaq),
       ),
+    ],
+  );
+}
+
+/// On a computer, under the field: what is worth writing, and what this text does not do, beside each other.
+class _DeskHelp extends StatelessWidget {
+  const _DeskHelp();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    Widget part(String title, List<Widget> children) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Space.xs,
+        children: [SectionHeader(title: title), ...children],
+      ),
+    );
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: MediaQuery.sizeOf(context).width < Breakpoints.wide ? 20 : 32,
+      children: [
+        part('מה כדאי לכתוב', [
+          for (final line in _Ideas._lines)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 9,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 7),
+                  child: SizedBox.square(dimension: 5, child: DecoratedBox(decoration: BoxDecoration(color: c.borderStrong, shape: BoxShape.circle))),
+                ),
+                Expanded(child: BotNote(line)),
+              ],
+            ),
+        ]),
+        part('זה מידע, לא הוראות', const [BotNote(_notOrders)]),
+      ],
+    );
+  }
+}
+
+class _DeskFaqLink extends StatelessWidget {
+  const _DeskFaqLink({required this.title, required this.note});
+
+  final String title;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) => SettingsGroup(
+    title: title,
+    margin: EdgeInsets.zero,
+    children: [BotOpenLine(title: 'שאלות נפוצות', value: note, onTap: () => context.push(SettingsPaths.botFaq))],
+  );
+}
+
+class _DeskSkeleton extends StatelessWidget {
+  const _DeskSkeleton({required this.canEdit});
+
+  final bool canEdit;
+
+  @override
+  Widget build(BuildContext context) => SettingsForm(
+    readOnly: !canEdit,
+    children: [
+      if (canEdit)
+        const Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.md, children: [BotNote(_lead), AppSkeleton(height: 252, radius: Radii.inner)])
+      else
+        const AppSkeleton(height: 200, radius: Radii.inner),
+      if (canEdit) const _DeskHelp(),
+      canEdit ? const _DeskFaqLink(title: _faqTitle, note: _faqNote) : const _DeskFaqLink(title: _readFaqTitle, note: _readFaqNote),
     ],
   );
 }

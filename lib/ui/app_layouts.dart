@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_desk.dart';
 import 'app_glyph.dart';
-import 'motion/page_arrival.dart';
 
-/// A list beside the item it opened, for computers: the list at the start edge in a fixed width, a line, and the item
-/// filling the rest. With nothing open the item's side says what to do, under an icon. The open item's text can be
-/// selected with the mouse.
+/// A list beside the item it opened, for computers: two cards that fill the page, the list in a fixed width at the start
+/// edge and the item in the rest. With nothing open the item's card says what to do, under an icon. The open item's text
+/// can be selected with the mouse.
 class MasterDetail extends StatelessWidget {
   const MasterDetail({
     super.key,
@@ -14,7 +14,8 @@ class MasterDetail extends StatelessWidget {
     required this.detail,
     required this.emptyIcon,
     required this.emptyText,
-    this.listWidth = 400,
+    this.emptyDescription = '',
+    this.roomy = false,
   });
 
   final Widget list;
@@ -23,42 +24,23 @@ class MasterDetail extends StatelessWidget {
   final Widget? detail;
   final AppGlyph emptyIcon;
   final String emptyText;
-  final double listWidth;
+
+  /// A quiet line under [emptyText].
+  final String emptyDescription;
+
+  /// The list's rows carry more than a name and a line, and get a wider card ([DeskSizes.list]).
+  final bool roomy;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(width: listWidth, child: ArrivingPart(child: list)),
-        Container(width: 1, color: c.borderDefault),
-        Expanded(
-          // With a mouse, the open item's text can be selected and copied (a phone number, an address, a note).
-          child: ArrivingPart(
-            child: detail != null
-                ? SelectionArea(child: detail!)
-                :
-                Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Container(
-                        width: 64,
-                        height: 64,
-                        decoration: BoxDecoration(color: c.bgAccentSubtle, shape: BoxShape.circle),
-                        child: AppGlyphIcon(emptyIcon, size: 28, color: c.textBrand),
-                      ),
-                      const SizedBox(height: Space.md),
-                      Text(emptyText, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
-                    ],
-                  ),
-                ),
-          ),
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: DeskSizes.page(context),
+    child: DeskPair(
+      roomy: roomy,
+      list: list,
+      // With a mouse, the open item's text can be selected and copied (a phone number, an address, a note).
+      detail: detail == null ? DeskNothingOpen(icon: emptyIcon, text: emptyText, description: emptyDescription) : SelectionArea(child: detail!),
+    ),
+  );
 }
 
 /// The scrolling body of an item's page. Narrow, it is one column of [primary] then [secondary], at most [narrowMaxWidth]

@@ -11,8 +11,8 @@ import 'booking_widgets.dart';
 import 'project_widgets.dart';
 
 /// What the viewer should know or do before anything else in the project: that it is not theirs, the next step, why it
-/// ended, an appointment that belongs here. [slim] says the plain notes in one line each, for a computer.
-List<Widget> projectNotices(BuildContext context, ProjectDetail d, {required ValueChanged<ProjectAction> onAction, bool slim = false}) {
+/// ended, an appointment that belongs here. For a phone; a computer shows [projectBanners].
+List<Widget> projectNotices(BuildContext context, ProjectDetail d, {required ValueChanged<ProjectAction> onAction}) {
   final quote = quoteText(d.quoteMin, d.quoteMax);
   final estimate = d.estimatedSessions;
   final done = d.timeline.where((a) => a.kind == 'session' && a.status == 'completed').length;
@@ -41,27 +41,51 @@ List<Widget> projectNotices(BuildContext context, ProjectDetail d, {required Val
       ),
     if (d.stage == 'completed') const AppBanner(message: 'הפרויקט הושלם.', tone: FeedbackTone.success),
     if (d.stage == 'quoted')
-      if (slim)
-        AppBanner(message: 'ממתינים לתשובת הלקוח${quote == null ? '' : ' להצעה $quote'}. בלי תשובה הפרויקט יסומן כאבוד אוטומטית.')
-      else
-        ActionPanel(
-          title: 'ממתינים לתשובת הלקוח',
-          description: 'הצעת המחיר${quote == null ? '' : ' $quote'} נשלחה. אם הלקוח לא יענה, הפרויקט יסומן כאבוד אוטומטית.',
-        ),
+      ActionPanel(
+        title: 'ממתינים לתשובת הלקוח',
+        description: 'הצעת המחיר${quote == null ? '' : ' $quote'} נשלחה. אם הלקוח לא יענה, הפרויקט יסומן כאבוד אוטומטית.',
+      ),
     if (d.canManage && !d.closed && attach > 0)
-      if (slim)
-        AppBanner(
-          message: 'ל$who יש ${attach == 1 ? 'תור אחד שרשום' : '$attach תורים שרשומים'} בפרויקט אחר.',
-          quiet: true,
-          actionLabel: 'שיוך תור לכאן',
-          onAction: () => onAction(ProjectAction.attach),
-        )
-      else
-        ActionPanel(
-          title: 'יש ללקוח תור בפרויקט אחר',
-          description: '${attach == 1 ? 'תור אחד' : '$attach תורים'} של $who ${attach == 1 ? 'משויך' : 'משויכים'} לפרויקט אחר. אפשר לשייך ${attach == 1 ? 'אותו' : 'אותם'} לכאן.',
-          actionLabel: 'שיוך תור',
-          onAction: () => onAction(ProjectAction.attach),
-        ),
+      ActionPanel(
+        title: 'יש ללקוח תור בפרויקט אחר',
+        description: '${attach == 1 ? 'תור אחד' : '$attach תורים'} של $who ${attach == 1 ? 'משויך' : 'משויכים'} לפרויקט אחר. אפשר לשייך ${attach == 1 ? 'אותו' : 'אותם'} לכאן.',
+        actionLabel: 'שיוך תור',
+        onAction: () => onAction(ProjectAction.attach),
+      ),
+  ];
+}
+
+/// The same on a computer, a title and a line each. Booking is the header's button there, and the appointment that belongs
+/// here is a note under the table of the appointments.
+List<Widget> projectBanners(ProjectDetail d) {
+  final quote = quoteText(d.quoteMin, d.quoteMax);
+  final next = nextStepOf(d);
+  final lostNote = d.lostNote?.trim() ?? '';
+  String book(int number) => number == 1 ? 'לקבוע את הסשן הראשון' : 'לקבוע את סשן $number';
+  return [
+    if (!d.canManage) const AppBanner(message: 'הפרויקט של מקעקע אחר. אפשר לצפות בו אבל לא לערוך.', tone: FeedbackTone.neutral, icon: AppIcons.eye),
+    if (d.stage == 'quoted')
+      AppBanner(
+        icon: AppIcons.clock,
+        title: 'ממתינים לתשובת הלקוח${quote == null ? '' : ' להצעה $quote'}',
+        message: '${next == null ? '' : 'הצעד הבא: ${book(next.number)}. '}בלי תשובה הפרויקט יסומן כאבוד אוטומטית.',
+      )
+    else if (next != null && next.kind == NextStepKind.first)
+      AppBanner(icon: AppIcons.sparkle, title: 'הצעד הבא: ${book(next.number)}', message: 'הייעוץ הסתיים. אפשר לקבוע עכשיו את הסשן.')
+    else if (next != null)
+      AppBanner(
+        icon: AppIcons.clock,
+        tone: FeedbackTone.warning,
+        title: 'אין סשן הבא${next.weeks == null || next.weeks! < 1 ? '' : ' · ${weeksPassedText(next.weeks!)}'}',
+        message:
+            '${sessionsDone(d)}${d.estimatedSessions == null ? ' סשנים הושלמו' : ' מתוך ~${d.estimatedSessions} סשנים הושלמו'}. כדאי ${book(next.number)} לפני שהלקוח מתקרר.',
+      ),
+    if (d.stage == 'lost')
+      AppBanner(
+        title: lostNote.isEmpty ? null : 'סומן כאבוד · ${lostReasonLabel(d.lostReason)}',
+        message: lostNote.isEmpty ? 'סומן כאבוד · ${lostReasonLabel(d.lostReason)}' : lostNote,
+        tone: FeedbackTone.danger,
+      ),
+    if (d.stage == 'completed') const AppBanner(message: 'הפרויקט הושלם.', tone: FeedbackTone.success),
   ];
 }

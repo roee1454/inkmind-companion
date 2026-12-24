@@ -8,68 +8,32 @@ class SheetFrame extends StatelessWidget {
   const SheetFrame({
     super.key,
     required this.title,
+    this.subtitle,
     required this.body,
     this.footer,
   });
   final String title;
+
+  /// A quiet line under the title: what the sheet is about.
+  final String? subtitle;
   final Widget body;
   final Widget? footer;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor,
-      ),
-      child: KeyboardAnchored(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.lg,
-                0,
-                Space.lg,
-                Space.lg,
-              ),
-              child: SheetHeader(title: title),
-            ),
-            Container(height: 1, color: c.borderDefault),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(Space.lg),
-                child: body,
-              ),
-            ),
-            if (footer != null) ...[
-              Container(height: 1, color: c.borderDefault),
-              Padding(
-                padding: EdgeInsets.fromLTRB(
-                  Space.lg,
-                  Space.lg,
-                  Space.lg,
-                  Space.lg + MediaQuery.viewPaddingOf(context).bottom,
-                ),
-                child: footer,
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppSheetFrame(title: title, subtitle: subtitle, body: body, footer: footer);
 }
 
 Future<T?> showSheet<T>(
   BuildContext context,
-  Widget Function(BuildContext) builder,
-) => showAdaptiveSheet<T>(
+  Widget Function(BuildContext) builder, {
+  double dialogWidth = 560,
+}) => showAdaptiveSheet<T>(
   context: context,
   useRootNavigator: true,
   isScrollControlled: true,
   useSafeArea: true,
   constraints: sheetConstraints(context),
+  dialogWidth: dialogWidth,
   builder: builder,
 );
 

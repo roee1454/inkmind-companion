@@ -17,7 +17,7 @@ class InkToastController {
 /// A toast in the looks that flow: a drop swells down from the top edge of the screen and spreads into the message. In
 /// the lively look it drips once, and leaves the way it came, gathered into a drop. At rest it is the plain toast.
 class InkToastCard extends StatefulWidget {
-  const InkToastCard({super.key, required this.color, required this.radius, required this.shadow, required this.child, this.controller, this.onGone, this.above});
+  const InkToastCard({super.key, required this.color, required this.radius, required this.shadow, required this.child, this.controller, this.onGone, this.above, this.fromBelow = false});
 
   final Color color;
   final double radius;
@@ -28,6 +28,9 @@ class InkToastCard extends StatefulWidget {
 
   /// How far above the card the edge is that the ink comes from; by default the top of the screen.
   final double? above;
+
+  /// The edge is the bottom of the screen, and the ink comes up from it. Nothing hangs then, so nothing drips.
+  final bool fromBelow;
 
   @override
   State<InkToastCard> createState() => _InkToastCardState();
@@ -85,7 +88,8 @@ class _InkToastCardState extends State<InkToastCard> with SingleTickerProviderSt
     final size = box.size;
     if (_low == null) {
       _low = InkWave(size.width, points: 36, pull: 120, damping: 4, pinned: true);
-      _above = widget.above ?? box.localToGlobal(Offset.zero).dy;
+      final top = box.localToGlobal(Offset.zero).dy;
+      _above = widget.above ?? (widget.fromBelow ? MediaQuery.sizeOf(context).height - top - size.height : top);
     }
     final low = _low!, was = _since;
     _since += dt;
@@ -93,7 +97,7 @@ class _InkToastCardState extends State<InkToastCard> with SingleTickerProviderSt
       _knocked = true;
       low.hit(size.width / 2, _lively ? 200 : 110, 40);
     }
-    if (_lively && was <= 0.5 && _since > 0.5) {
+    if (_lively && !widget.fromBelow && was <= 0.5 && _since > 0.5) {
       _drip = InkRunner(x: size.width * 0.29, length: 15, width: 9, reach: 1, rest: 0)..feed();
     }
     final drip = _drip;
@@ -147,7 +151,15 @@ class _ToastPainter extends CustomPainter {
     final card = RRect.fromRectAndRadius(Offset.zero & size, Radius.circular(radius));
 
     if (low == null) return;
+    final up = state.widget.fromBelow;
+    canvas.save();
+    if (up) {
+      canvas
+        ..translate(0, size.height)
+        ..scale(1, -1);
+    }
     final c = size.center(Offset.zero);
+    final offset = Offset(shadow.offset.dx, up ? -shadow.offset.dy : shadow.offset.dy);
     if (left == null && s < 0.9) {
       // The drop that comes down from the edge, lets go and springs back.
       final fall = inkSegment(s, 0, 0.2), back = inkEaseOut(inkSegment(s, 0.2, 0.5)), after = inkSegment(s, 0.28, 0.9);
@@ -162,7 +174,7 @@ class _ToastPainter extends CustomPainter {
       final wide = p > 1 ? 1 + (p - 1) * 0.3 : p;
       final lifted = left == null ? inkSegment(p, 0.7, 1) : 0.0;
       if (lifted > 0) {
-        final under = Rect.fromCenter(center: c + shadow.offset, width: size.width * math.min(wide, 1), height: size.height * math.min(p, 1));
+        final under = Rect.fromCenter(center: c + offset, width: size.width * math.min(wide, 1), height: size.height * math.min(p, 1));
         canvas.drawRRect(
           RRect.fromRectAndRadius(under, Radius.circular(radius)),
           shadow.toPaint()..color = shadow.color.withValues(alpha: shadow.color.a * lifted),
@@ -186,6 +198,7 @@ class _ToastPainter extends CustomPainter {
         canvas.drawPath(drip.path(size.height + low.at(drip.x) - 1, root: 5), fill);
       }
     }
+    canvas.restore();
     state._drops.paint(canvas, color);
   }
 

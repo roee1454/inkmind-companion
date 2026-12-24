@@ -1,9 +1,13 @@
 import 'package:companion/app/app_router.dart';
 import 'package:companion/core/api/api_providers.dart';
 import 'package:companion/features/calendar/widgets/appointment_table.dart';
+import 'package:companion/features/calendar/modals/new_appointment_wizard.dart' show NewAppointmentSheet;
+import 'package:companion/features/chats/modals/chat_modals.dart' show NewConversationSheet;
 import 'package:companion/features/customers/modals/blacklist_modals.dart';
 import 'package:companion/features/customers/screens/customer_record.dart';
+import 'package:companion/features/customers/state/customers_state.dart' show blacklistProvider;
 import 'package:companion/features/customers/widgets/blacklist_widgets.dart';
+import 'package:companion/features/customers/widgets/customer_widgets.dart' show CustomerRow;
 import 'package:companion/features/projects/screens/project_record.dart';
 import 'package:companion/features/projects/state/projects_state.dart';
 import 'package:companion/features/projects/widgets/project_table.dart';
@@ -19,7 +23,6 @@ import 'package:material_ui/material_ui.dart';
 import '../features/projects/projects_support.dart';
 import '../features/team/team_support.dart' show FakeTeamRepository, member;
 import '../support/fakes.dart';
-import '../support/finders.dart';
 import '../support/test_app.dart' show TestApp;
 
 /// The pages of a project, a customer and an artist on a computer, in the whole app over the offline server: each shows
@@ -91,9 +94,10 @@ void main() {
       await open(tester, '/customers/cust-1');
       final page = find.byType(CustomerRecord);
       expect(page, findsOneWidget);
-      for (final t in ['פרויקטים (2)', 'תורים (12)', 'כסף', 'תשלומים (5)', 'הצהרת בריאות', 'קשור ללקוח', 'פרטים']) {
+      for (final t in ['פרויקטים (2)', 'תורים (12)', 'כספים', 'זיכוי', 'הצהרת בריאות', 'קשור ללקוח', 'מקור: וואטסאפ']) {
         expect(find.descendant(of: page, matching: find.text(t)), findsOneWidget, reason: t);
       }
+      expect(find.descendant(of: page, matching: find.textContaining('dana@example.com')), findsOneWidget);
       expect(find.text('לטקס'), findsOneWidget, reason: 'the allergy is on the page itself');
       expect(tester.widget<ProjectTable>(find.byType(ProjectTable)).lines, hasLength(2));
     });
@@ -112,13 +116,25 @@ void main() {
 
       router.go('/customers/cust-1');
       await settleProjects(tester);
-      await follow(tester, linkRow('השיחה עם דנה לוי'));
+      await follow(tester, find.descendant(of: find.byType(RecordHeader), matching: find.text('פתיחת שיחה')).hitTestable());
       expect(app.location, startsWith('/chats/'));
 
       router.go('/customers/cust-1');
       await settleProjects(tester);
       await follow(tester, linkRow('מיכל לוי'));
       expect(app.location, '/team?member=mock-staff-3');
+    });
+
+    testWidgets('a new appointment starts from the list of appointments, with the customer in it', (tester) async {
+      await open(tester, '/customers/cust-1');
+      await follow(tester, find.text('תור חדש').hitTestable());
+      expect(tester.widget<NewAppointmentSheet>(find.byType(NewAppointmentSheet)).customer?.id, 'cust-1');
+    });
+
+    testWidgets('a conversation with one who has none starts with them already chosen', (tester) async {
+      await open(tester, '/customers/cust-20');
+      await follow(tester, find.text('שיחה חדשה').hitTestable());
+      expect(tester.widget<NewConversationSheet>(find.byType(NewConversationSheet)).customer?.id, 'cust-20');
     });
 
     testWidgets('more appointments open in place', (tester) async {
@@ -142,38 +158,72 @@ void main() {
       final page = find.byType(CustomerRecord);
       expect(find.descendant(of: page, matching: find.byType(BlacklistBadge)), findsOneWidget);
       expect(find.descendant(of: page, matching: find.text('הברזה מתור')), findsOneWidget);
-      expect(find.descendant(of: page, matching: find.text('סימון כלקוח מושחר')), findsNothing);
+      expect(find.descendant(of: page, matching: find.bySemanticsLabel('פעולות')), findsNothing, reason: 'marking again is not offered, and nothing else is in that menu here');
 
       router.go('/customers/cust-1');
       await settleProjects(tester);
       expect(find.byType(BlacklistBlock).hitTestable(), findsNothing);
+      await follow(tester, find.descendant(of: page, matching: find.bySemanticsLabel('פעולות')).hitTestable());
       await follow(tester, find.text('סימון כלקוח מושחר').hitTestable());
       expect(find.byType(BlacklistFormSheet), findsOneWidget);
     });
   });
 
+  group('the list of customers', () {
+    testWidgets('its blacklist says how many are on it only in the menu, and has no order to choose', (tester) async {
+      final (app, _) = await open(tester, '/customers');
+      final marked = app.container.read(blacklistProvider).value!.length;
+      expect(marked, greaterThan(1));
+      await follow(tester, find.bySemanticsLabel('סינון: הכל'));
+      await follow(tester, find.text('מושחרים · $marked'));
+      expect(find.byType(BlacklistedCustomerRow), findsNWidgets(marked));
+      expect(find.bySemanticsLabel('סינון: מושחרים'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('^מיון:')), findsNothing);
+    });
+
+    testWidgets('opening one customer after another keeps the page, and so does turning it after that', (tester) async {
+      await open(tester, '/customers', size: const Size(1440, 900));
+      AppPager pager() => tester.widget<AppPager>(find.ancestor(of: find.bySemanticsLabel('העמוד הקודם').hitTestable(), matching: find.byType(AppPager)));
+      for (final i in [1, 2]) {
+        await follow(tester, find.byType(CustomerRow).hitTestable().at(i));
+        expect(pager().page, 0);
+      }
+      await follow(tester, find.bySemanticsLabel('העמוד הבא').hitTestable());
+      expect(pager().page, 1, reason: 'the list does not go back to the customer that is open');
+    });
+
+    testWidgets('an address of somebody further down turns to their page, with the others on it', (tester) async {
+      await open(tester, '/customers/cust-20', size: const Size(1440, 900));
+      final shown = [for (final e in find.byType(CustomerRow).hitTestable().evaluate()) (e.widget as CustomerRow).customer.id];
+      expect(shown, contains('cust-20'));
+      expect(shown.length, greaterThan(2), reason: 'not alone on a page that starts with them');
+    });
+  });
+
   group('a project', () {
-    testWidgets('leads to the customer, from its header and from the related list', (tester) async {
+    testWidgets('leads to the customer, the artist and the conversation from its header', (tester) async {
       final (app, router) = await open(tester, '/projects/p-1');
       expect(find.byType(ProjectRecord), findsOneWidget);
       await follow(tester, find.descendant(of: find.byType(RecordHeader), matching: find.text('דנה לוי')));
       expect(app.location, '/customers/cust-1');
-      router.go('/projects/p-1');
-      await settleProjects(tester);
-      await follow(tester, linkRow('דנה לוי'));
-      expect(app.location, '/customers/cust-1');
+      for (final (link, to) in [('רואי חיילי', '/team'), ('שיחה בוואטסאפ', '/chats/')]) {
+        router.go('/projects/p-1');
+        await settleProjects(tester);
+        await follow(tester, find.descendant(of: find.byType(RecordHeader), matching: find.text(link)).hitTestable());
+        expect(app.location, startsWith(to), reason: link);
+      }
     });
 
     testWidgets('its health declaration opens with every answer', (tester) async {
       await open(tester, '/projects/p-1');
       expect(find.textContaining('תרופות'), findsNothing);
-      await follow(tester, linkRow('הצהרת בריאות'));
+      await follow(tester, find.descendant(of: find.byType(AppLinkList), matching: find.textContaining('הצהרת בריאות חתומה')).hitTestable());
       expect(find.textContaining('תרופות'), findsWidgets);
     });
 
     testWidgets('its next appointment opens the calendar on that day', (tester) async {
       final (app, _) = await open(tester, '/projects/p-1');
-      await follow(tester, linkRow('התור הבא של הפרויקט'));
+      await follow(tester, linkRow('התור הבא ביומן'));
       expect(app.location, startsWith('/calendar?day='));
     });
   });
@@ -192,21 +242,31 @@ void main() {
 
     testWidgets('leads to their calendar and to their projects', (tester) async {
       final (app, router) = await open(tester, '/team?member=mock-staff-3');
-      await follow(tester, linkRow('היומן של מיכל'));
+      await follow(tester, find.descendant(of: find.byType(RecordHeader), matching: find.text('היומן של מיכל')).hitTestable());
       expect(app.location, startsWith('/calendar?day='));
       expect(app.location, endsWith('staff=mock-staff-3'));
       router.go('/team?member=mock-staff-3');
       await settleProjects(tester);
-      await follow(tester, linkRow('כל הפרויקטים של מיכל'));
+      await follow(tester, find.textContaining('הפרויקטים, גם אלה שנסגרו').hitTestable());
       expect(app.location, startsWith('/projects'));
       expect(app.container.read(projectQueryProvider), 'מיכל לוי');
     });
   });
 
-  testWidgets('a small computer window shows the card a phone does, beside the list', (tester) async {
-    await open(tester, '/customers/cust-1', size: const Size(1100, 2600));
-    expect(find.byType(CustomerRecord), findsNothing);
-    expect(find.text('דנה לוי'), findsWidgets);
-    expect(topLocation(GoRouter.of(tester.element(find.text('דנה לוי').first))).path, '/customers/cust-1');
-  });
+  for (final width in [1024.0, 1100.0]) {
+    testWidgets('a small computer window ($width) shows the same record, one thing under the other', (tester) async {
+      final (app, _) = await open(tester, '/customers/cust-1', size: Size(width, 3600));
+      final page = find.byType(CustomerRecord);
+      expect(page, findsOneWidget);
+      double top(String s) => tester.getTopLeft(find.descendant(of: page, matching: find.text(s)).first).dy;
+      final order = [for (final s in ['פרויקטים (2)', 'הצהרת בריאות', 'קשור ללקוח', 'תורים (12)', 'כספים']) top(s)];
+      expect(order, orderedEquals([...order]..sort()));
+      expect(find.textContaining('חייב ₪1,100'), findsOneWidget, reason: 'the balance is whole in the narrow table too');
+      expect(app.location, '/customers/cust-1');
+      expect(tester.takeException(), isNull);
+
+      await follow(tester, find.descendant(of: find.byType(ProjectTable), matching: find.text('כיסוי קעקוע ישן')));
+      expect(app.location, startsWith('/projects/'));
+    });
+  }
 }

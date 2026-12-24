@@ -8,7 +8,8 @@ import '../../../ui/ui.dart';
 import '../../calendar/logic/calendar_format.dart' show hhmm;
 import '../../chats/logic/chat_format.dart' show initialsOf;
 import '../../customers/logic/customer_format.dart' show phoneDisplay;
-import '../../customers/widgets/blacklist_widgets.dart' show CustomerAvatar;
+import '../../customers/state/customers_state.dart' show blacklistOfProvider;
+import '../../customers/widgets/blacklist_widgets.dart' show BlacklistBadge, CustomerAvatar;
 import '../../settings/widgets/settings_frame.dart' show SettingsCard;
 import '../data/waitlist_models.dart';
 import '../logic/waitlist_format.dart';
@@ -33,6 +34,8 @@ class WaitlistEntryView extends ConsumerStatefulWidget {
 class _WaitlistEntryViewState extends ConsumerState<WaitlistEntryView> {
   bool _removing = false;
 
+  static const _movedOn = {'waitlist_entry_not_found', 'waitlist_entry_not_waiting'};
+
   WaitlistEntry get _e => widget.entry;
   String get _name => _e.customerName ?? 'לקוח ללא שם';
 
@@ -54,6 +57,12 @@ class _WaitlistEntryViewState extends ConsumerState<WaitlistEntryView> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _removing = false);
+      // Somebody else took them off, or gave them the place, meanwhile: beside the list the page shows what is true now.
+      if (widget.inPane && e is AppError && _movedOn.contains(e.code)) {
+        if (page.mounted) AppToast.show(page, e.message, tone: FeedbackTone.danger);
+        await ref.read(waitlistProvider.notifier).refresh();
+        return;
+      }
       AppToast.show(context, e is AppError ? e.message : AppError.unexpected.message, tone: FeedbackTone.danger);
       return;
     }
@@ -61,80 +70,36 @@ class _WaitlistEntryViewState extends ConsumerState<WaitlistEntryView> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
+  Widget build(BuildContext context) => widget.inPane ? _desk(context) : _sheet(context);
+
+  /// The three facts: when, with whom, since when. A place that was offered is a line of its own.
+  List<(String, String, VoidCallback?)> _facts(BuildContext context) {
     final e = _e;
-    final phone = e.customerPhone == null ? null : phoneDisplay(e.customerPhone!);
-    final offer = e.offered ? e.offeredStart?.toLocal() : null;
+    final offer = _offer;
     // Someone who waits for an exact time is offered that time: said once, as the offer.
     final sameAsWanted = offer != null && e.window == null && offer == e.wantedStart?.toLocal();
+    final artistId = e.artistId;
+    return [
+      if (!sameAsWanted) ('מתי', waitlistWhen(e), null),
+      if (offer != null) ('הוצע', '${waitlistDate(offer)} · ${hhmm(offer)}', null),
+      (
+        'מקעקע/ת',
+        e.artistName ?? 'כל מקעקע',
+        e.artistName == null || artistId == null ? null : () => AppLinks.member(context, artistId, leaveSheet: !widget.inPane),
+      ),
+      ('ברשימה מאז', waitlistSince(e.joinedAt), null),
+    ];
+  }
+
+  DateTime? get _offer => _e.offered ? _e.offeredStart?.toLocal() : null;
+
+  Widget _related(BuildContext context) {
+    final e = _e;
     final leaveSheet = !widget.inPane;
     // The day the calendar opens on: the place offered now, else the day waited for.
-    final day = offer ?? waitlistDay(e);
+    final day = _offer ?? waitlistDay(e);
     final appointment = e.currentAppointmentStart?.toLocal();
-
-    final header = Row(
-      children: [
-        CustomerAvatar(customerId: e.customerId, initials: e.customerName == null ? null : initialsOf(_name), size: AvatarSize.large),
-        const SizedBox(width: Space.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                spacing: Space.sm,
-                runSpacing: Space.xs,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  Text(_name, style: (widget.inPane ? AppText.titleSmall : AppText.titleMedium).copyWith(color: c.textPrimary)),
-                  e.offered ? const StatusBadge(label: 'הוצע מקום', tone: StatusTone.warning) : const StatusBadge(label: 'ממתין/ה'),
-                ],
-              ),
-              if (phone != null) ...[
-                const SizedBox(height: Space.xs),
-                Pressable(
-                  onTap: () => copyText(context, phone, done: 'הטלפון הועתק'),
-                  borderRadius: Radii.sm,
-                  semanticLabel: 'העתקת הטלפון',
-                  builder: (_, _) => Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(phone, textDirection: TextDirection.ltr, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
-                      const SizedBox(width: Space.sm),
-                      AppGlyphIcon(AppIcons.copy, size: 16, color: c.iconSecondary),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        if (widget.inPane) ...[
-          const SizedBox(width: Space.md),
-          AppButton(label: 'הוצאה מהרשימה', style: AppButtonStyle.tertiary, size: AppButtonSize.small, loading: _removing, onPressed: _remove),
-          if (e.conversationId != null) ...[
-            const SizedBox(width: Space.sm),
-            AppButton(label: 'שיחה', icon: AppIcons.chat, size: AppButtonSize.small, onPressed: () => AppLinks.chat(context, e.conversationId!)),
-          ],
-        ],
-      ],
-    );
-
-    final artist = e.artistName;
-    final facts = _Rows([
-      if (!sameAsWanted) KeyValueRow(label: 'מתי', value: waitlistWhen(e)),
-      if (offer != null) KeyValueRow(label: 'הוצע', value: '${waitlistDate(offer)} · ${hhmm(offer)}'),
-      if (artist == null || e.artistId == null)
-        KeyValueRow(label: 'מקעקע/ת', value: artist ?? 'כל מקעקע')
-      else
-        KeyValueRow(
-          label: 'מקעקע/ת',
-          valueWidget: AppLinkText(artist, style: AppText.labelLarge, onTap: () => AppLinks.member(context, e.artistId!, leaveSheet: leaveSheet)),
-        ),
-      KeyValueRow(label: 'ברשימה מאז', value: waitlistSince(e.joinedAt)),
-    ]);
-
-    final related = AppLinkList(
+    return AppLinkList(
       rows: [
         // Beside the list the conversation is the button at the top.
         if (e.conversationId != null && !widget.inPane)
@@ -156,36 +121,220 @@ class _WaitlistEntryViewState extends ConsumerState<WaitlistEntryView> {
           ),
       ],
     );
+  }
 
+  Widget _avatar() => CustomerAvatar(customerId: _e.customerId, initials: _e.customerName == null ? null : initialsOf(_name), size: AvatarSize.large);
+
+  /// The phone number, which copies itself. Null when there is none.
+  Widget? _phone(BuildContext context) {
+    if (_e.customerPhone == null) return null;
+    final c = context.colors;
+    final phone = phoneDisplay(_e.customerPhone!);
+    return Pressable(
+      onTap: () => copyText(context, phone, done: 'הטלפון הועתק'),
+      borderRadius: Radii.sm,
+      semanticLabel: 'העתקת הטלפון',
+      builder: (_, _) => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(phone, textDirection: TextDirection.ltr, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+          const SizedBox(width: Space.sm),
+          AppGlyphIcon(AppIcons.copy, size: 16, color: c.iconSecondary),
+        ],
+      ),
+    );
+  }
+
+  Widget _desk(BuildContext context) {
+    final conversationId = _e.conversationId;
+    final remove = AppButton(label: 'הוצאה מהרשימה', style: AppButtonStyle.tertiary, size: AppButtonSize.small, loading: _removing, onPressed: _remove);
+    final chat = conversationId == null
+        ? null
+        : AppButton(label: 'שיחה', icon: AppIcons.chat, size: AppButtonSize.small, onPressed: () => AppLinks.chat(context, conversationId));
+    final marked = ref.watch(blacklistOfProvider(_e.customerId)) != null;
+    return _PaneLayout(
+      header: (narrow) => RecordHeader(
+        leading: _avatar(),
+        title: _name,
+        titleLines: 4,
+        badgesWrap: true,
+        badges: [
+          _e.offered ? const StatusBadge(label: 'הוצע מקום', tone: StatusTone.warning, dot: false) : const StatusBadge(label: 'ממתין/ה', dot: false),
+          if (marked) const BlacklistBadge(),
+        ],
+        details: [?_phone(context)],
+        // The filled button stands at the edge: the card's far one, or the reading one in a row of their own.
+        actions: narrow ? [?chat, remove] : [remove, ?chat],
+      ),
+      facts: _DeskFacts(_facts(context)),
+      related: _related(context),
+    );
+  }
+
+  Widget _sheet(BuildContext context) {
+    final c = context.colors;
+    final e = _e;
+    final phone = _phone(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        header,
+        Row(
+          children: [
+            _avatar(),
+            const SizedBox(width: Space.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Wrap(
+                    spacing: Space.sm,
+                    runSpacing: Space.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Text(_name, style: AppText.titleMedium.copyWith(color: c.textPrimary)),
+                      e.offered ? const StatusBadge(label: 'הוצע מקום', tone: StatusTone.warning) : const StatusBadge(label: 'ממתין/ה'),
+                    ],
+                  ),
+                  if (phone != null) ...[const SizedBox(height: Space.xs), phone],
+                ],
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: Space.lg),
-        SettingsCard(padding: const EdgeInsets.symmetric(horizontal: Space.lg), child: facts),
+        SettingsCard(
+          padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final (i, (label, value, onTap)) in _facts(context).indexed) ...[
+                if (i > 0) Container(height: 1, color: c.borderDefault),
+                if (onTap == null) KeyValueRow(label: label, value: value) else KeyValueRow(label: label, valueWidget: AppLinkText(value, style: AppText.labelLarge, onTap: onTap)),
+              ],
+            ],
+          ),
+        ),
         const SizedBox(height: Space.md),
-        related,
-        if (!widget.inPane) ...[
-          const SizedBox(height: Space.md),
-          AppButton(label: 'הוצאה מהרשימה', style: AppButtonStyle.tertiary, expand: true, loading: _removing, onPressed: _remove),
-        ],
+        _related(context),
+        const SizedBox(height: Space.md),
+        AppButton(label: 'הוצאה מהרשימה', style: AppButtonStyle.tertiary, expand: true, loading: _removing, onPressed: _remove),
       ],
     );
   }
 }
 
-/// Rows with a hairline between them.
-class _Rows extends StatelessWidget {
-  const _Rows(this.rows);
-  final List<Widget> rows;
+/// The open person's card on a computer: the head stays while what is under it scrolls, and the links stand beside the
+/// facts while both have room for their words.
+class _PaneLayout extends StatelessWidget {
+  const _PaneLayout({required this.header, required this.facts, required this.related});
+
+  /// The head, told whether the card is too narrow for its buttons beside the name.
+  final Widget Function(bool narrow) header;
+  final Widget facts;
+  final Widget related;
+
+  static const double _links = 264;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final narrow = box.maxWidth - 2 * Space.xl < RecordHeader.stacksUnder;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(padding: const EdgeInsets.fromLTRB(Space.xl, 20, Space.xl, 14), child: header(narrow)),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xl),
+              child: narrow
+                  ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 20, children: [facts, related])
+                  : Align(
+                      alignment: AlignmentDirectional.topStart,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 820),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          spacing: Space.xxl,
+                          children: [Expanded(child: facts), SizedBox(width: _links, child: related)],
+                        ),
+                      ),
+                    ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+/// What a fact is and the fact right after it, all of them starting on one line. As high as the links beside them.
+class _DeskFacts extends StatelessWidget {
+  const _DeskFacts(this.facts);
+  final List<(String, String, VoidCallback?)> facts;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    Widget cell(Widget child) => ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: 56),
+      child: Align(alignment: AlignmentDirectional.centerStart, heightFactor: 1, child: child),
+    );
+    return Table(
+      columnWidths: const {0: IntrinsicColumnWidth(), 1: FlexColumnWidth()},
+      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+      children: [
+        for (final (i, (label, value, onTap)) in facts.indexed)
+          TableRow(
+            decoration: i == facts.length - 1 ? null : BoxDecoration(border: Border(bottom: BorderSide(color: c.borderHair))),
+            children: [
+              cell(
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: Space.xl),
+                  child: Text(label, style: AppText.bodyMedium.copyWith(color: c.textSecondary)),
+                ),
+              ),
+              cell(
+                onTap == null
+                    // A line that wraps does not cut the hours in two.
+                    ? Text(value.replaceAll(' עד ', '\u00A0עד\u00A0'), style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.5))
+                    : AppLinkText(value, style: AppText.labelLarge, maxLines: 2, onTap: onTap),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
+/// The open person's card while the list loads.
+class WaitlistEntrySkeleton extends StatelessWidget {
+  const WaitlistEntrySkeleton({super.key});
+
+  static Widget _lines(List<double> widths) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      for (final (i, row) in rows.indexed) ...[if (i > 0) Container(height: 1, color: context.colors.borderDefault), row],
+      for (final w in widths) SizedBox(height: 56, child: Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: AppSkeleton.line(width: w))),
     ],
+  );
+
+  @override
+  Widget build(BuildContext context) => _PaneLayout(
+    header: (_) => const Row(
+      spacing: Space.lg,
+      children: [
+        AppSkeleton.circle(size: 56),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 10,
+            children: [AppSkeleton(width: 160, height: 22), AppSkeleton.line(width: 110)],
+          ),
+        ),
+      ],
+    ),
+    facts: _lines(const [220, 170, 130]),
+    related: _lines(const [140, 180, 150]),
   );
 }
 

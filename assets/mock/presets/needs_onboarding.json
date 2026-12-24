@@ -11,6 +11,9 @@
       "workHours": []
     }
   },
+  "files": {
+    "settings/access_tokens.json": []
+  },
   "dataset": {
     "customers": 0,
     "chats": 0,

@@ -56,6 +56,61 @@ class HolidayClosure {
 
 DateTime _utc(DateTime d) => DateTime.utc(d.year, d.month, d.day);
 
+/// How many days from [today] to [day]: 0 for today, less than 0 for a day that has passed. Counted on the calendar and not
+/// in hours, because the day the clocks go forward has only 23 of them.
+int daysAway(DateTime day, DateTime today) => _utc(day).difference(_utc(today)).inDays;
+
+/// "היום", "מחר", "בעוד 9 ימים", "לפני 30 ימים".
+String daysAwayWords(int days) => switch (days) {
+  0 => 'היום',
+  1 => 'מחר',
+  -1 => 'אתמול',
+  > 0 => 'בעוד $days ימים',
+  _ => 'לפני ${-days} ימים',
+};
+
+/// One line of the computer's lists: a closed day, or a holiday with all its days.
+class ClosureLine {
+  const ClosureLine({required this.name, required this.day, this.days = 1, required this.repeats, this.closure, this.holiday});
+
+  final String name;
+  final DateTime day;
+  final int days;
+
+  /// Whether it comes back, in words.
+  final String repeats;
+
+  /// What the line opens: one of the two.
+  final Closure? closure;
+  final HolidayClosure? holiday;
+}
+
+/// What the page lists on a computer: what is coming, days and holidays together and the soonest first, and the days behind,
+/// the latest first.
+({List<ClosureLine> upcoming, List<ClosureLine> past}) closureLines(List<Closure> all, DateTime today) {
+  final parts = splitClosures(all, today);
+  ClosureLine line(Closure c, DateTime day) => ClosureLine(name: closureName(c.reason), day: day, repeats: c.isRecurring ? 'כל שנה' : 'פעם אחת', closure: c);
+  return (
+    upcoming: [
+      for (final (c, next) in parts.upcoming) line(c, next),
+      for (final h in holidayClosures(all, today)) ClosureLine(name: h.name, day: h.next, days: h.days, repeats: 'חג, כל שנה', holiday: h),
+    ]..sort((a, b) => a.day.compareTo(b.day)),
+    past: [for (final c in parts.past) line(c, c.day)],
+  );
+}
+
+/// Nothing to list on the page: no closures, or only the days of holidays that are behind.
+bool noClosures(List<Closure> all, DateTime today) {
+  final lines = closureLines(all, today);
+  return lines.upcoming.isEmpty && lines.past.isEmpty;
+}
+
+/// What a closed day is called: its reason, or that the studio is closed when nobody wrote one.
+String closureName(String? reason) {
+  final r = (reason ?? '').trim();
+  return r.isEmpty ? 'סגור' : r;
+}
+
 /// The holidays the studio is closed for, soonest first. One whose closures are all behind us is left out.
 List<HolidayClosure> holidayClosures(List<Closure> all, DateTime today) {
   final day = DateTime(today.year, today.month, today.day);

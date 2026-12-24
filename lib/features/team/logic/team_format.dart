@@ -65,6 +65,14 @@ List<(String day, String hours)> weekHours(List<WorkWindow> windows) {
   ];
 }
 
+/// Sunday to Saturday, each with its shifts in order; a day off has none.
+List<(String day, List<WorkWindow> shifts)> fullWeek(List<WorkWindow> windows) => [
+  for (var d = 0; d < 7; d++) (_days[d], [for (final w in windows) if (w.dayOfWeek == d) w]..sort((a, b) => _hhmm(a.start).compareTo(_hhmm(b.start)))),
+];
+
+/// "10:00" and "עד 19:00", for a place that shows a shift in two lines or in one.
+(String from, String to) shiftWords(WorkWindow w) => (_hhmm(w.start), 'עד ${_hhmm(w.end)}');
+
 const _months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
 
 /// "ינואר 2026".
@@ -75,6 +83,13 @@ String fullDate(DateTime d) {
   final l = d.toLocal();
   return '${l.day} ב${_months[l.month - 1]} ${l.year}';
 }
+
+/// That the invite is still open, and for how long.
+String inviteNotice(TeamMember m, {DateTime? now}) =>
+    'ההזמנה נשלחה ועדיין לא אושרה${m.inviteExpiresAt == null ? '' : ' · ${inviteExpiry(m.inviteExpiresAt, now: now)}'}.';
+
+/// A link as people say it: without `https://` and the slash at its end.
+String shortUrl(String url) => url.replaceFirst(RegExp(r'^https?://(www\.)?'), '').replaceFirst(RegExp(r'/$'), '');
 
 /// How long an open invite lasts, in words: "עוד 3 ימים", "עוד פחות מיום", "פג תוקף".
 String inviteExpiry(DateTime? expiresAt, {DateTime? now}) {
