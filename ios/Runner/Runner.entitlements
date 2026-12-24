@@ -9,5 +9,9 @@
 	<array>
 		<string>applinks:app.inkmind.studio</string>
 	</array>
+	<!-- Push notifications, for a paid developer team. Xcode turns this into "production" when it exports the app for
+	     TestFlight, the App Store or ad hoc installs. -->
+	<key>aps-environment</key>
+	<string>development</string>
 </dict>
 </plist>

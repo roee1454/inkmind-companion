@@ -3,7 +3,7 @@ import 'package:inkmind_api/inkmind_api.dart';
 
 import '../api/api_providers.dart';
 
-/// The server's list of devices that receive push (Web Push subscriptions).
+/// The server's list of devices that receive push (Web Push subscriptions and Firebase tokens).
 class DevicesRepository {
   DevicesRepository(this._api);
   final InkmindApi _api;
@@ -18,6 +18,11 @@ class DevicesRepository {
     await _devices.devicesControllerRegister(
       registerDeviceDto: RegisterDeviceDto(platform: RegisterDeviceDtoPlatformEnum.webPush, token: endpoint, p256dh: p256dh, auth: auth, userAgent: userAgent),
     );
+  }
+
+  /// Registers this iPhone's Firebase token; one the server knows moves to the member signed in now.
+  Future<void> registerFcm(String token) async {
+    await _devices.devicesControllerRegister(registerDeviceDto: RegisterDeviceDto(platform: RegisterDeviceDtoPlatformEnum.fcm, token: token));
   }
 }
 

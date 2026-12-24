@@ -9,6 +9,7 @@ import '../core/auth/session_controller.dart';
 import '../core/platform/notification_permission.dart';
 import '../core/push/background_service.dart';
 import '../core/push/devices_repository.dart';
+import '../core/push/fcm_registration.dart';
 import '../core/push/local_notifier.dart';
 import '../core/push/push_links.dart';
 import '../core/push/push_platform.dart';
@@ -21,6 +22,7 @@ import 'theme_mode.dart' show themePrefsProvider;
 /// Makes notifications reach the person, once they are signed in and have allowed them:
 /// - web: subscribes the browser to Web Push and tells the server (the service worker shows the pushes);
 /// - Android: no push service; while the app runs, the realtime stream announces a new notification and the app shows it;
+/// - iPhone: registers the phone's Firebase token with the server, and iOS shows the pushes;
 /// - every platform: a tapped notification opens the page it is about.
 class PushBridge extends ConsumerStatefulWidget {
   const PushBridge({super.key, required this.child});
@@ -34,6 +36,7 @@ class PushBridge extends ConsumerStatefulWidget {
 class _PushBridgeState extends ConsumerState<PushBridge>
     with WidgetsBindingObserver {
   StreamSubscription<String>? _opened;
+  FcmRegistration? _fcm;
   Timer? _beat;
   bool _wasSignedIn = false;
   bool _registered = false;
@@ -59,6 +62,7 @@ class _PushBridgeState extends ConsumerState<PushBridge>
   @override
   void dispose() {
     unawaited(_opened?.cancel());
+    _fcm?.stop();
     _beat?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
@@ -70,9 +74,11 @@ class _PushBridgeState extends ConsumerState<PushBridge>
     if (!mounted || _mock || _syncing) return;
     _syncing = true;
     try {
-      final signedIn = ref.read(sessionProvider) is SignedIn;
-      if (!signedIn) {
-        if (_wasSignedIn) await _signedOut();
+      final session = ref.read(sessionProvider);
+      if (session is! SignedIn) {
+        // An iPhone may start signed out and still hold a token: the sign-out was offline, or the session ended meanwhile.
+        final mayHoldToken = session is SignedOut && ref.read(pushPlatformProvider).supportsFcm;
+        if (_wasSignedIn || mayHoldToken) await _signedOut();
         _wasSignedIn = false;
         return;
       }
@@ -80,6 +86,7 @@ class _PushBridgeState extends ConsumerState<PushBridge>
       final permission = ref.read(notificationPermissionProvider).value;
       if (permission == NotificationPermission.granted) {
         await _registerWebPush();
+        _registerFcm();
         await _startLocalNotifications();
       }
       _openPending();
@@ -93,10 +100,12 @@ class _PushBridgeState extends ConsumerState<PushBridge>
 
   Future<void> _signedOut() async {
     _registered = false;
+    _fcm?.stop();
+    _fcm = null;
     _beat?.cancel();
     _beat = null;
     await ref.read(backgroundServiceProvider).stop();
-    // The next person to sign in on this browser must not receive this one's pushes.
+    // The next person to sign in on this device must not receive this one's pushes.
     await ref.read(pushPlatformProvider).unsubscribe();
   }
 
@@ -115,6 +124,14 @@ class _PushBridgeState extends ConsumerState<PushBridge>
       auth: subscription.auth,
     );
     _registered = true;
+  }
+
+  /// Not awaited: Apple may take seconds to answer, and a tapped notification must not wait for that.
+  void _registerFcm() {
+    final platform = ref.read(pushPlatformProvider);
+    if (!platform.supportsFcm) return;
+    _fcm ??= FcmRegistration(platform, ref.read(devicesRepositoryProvider));
+    unawaited(_fcm!.sync());
   }
 
   Future<void> _startLocalNotifications() async {

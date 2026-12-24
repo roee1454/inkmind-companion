@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../push/apple_push_support.dart';
 import 'notification_permission.dart';
 
 NotificationPermissionService createNotificationPermissionService() => const _NativeNotificationPermission();
@@ -17,6 +18,7 @@ class _NativeNotificationPermission implements NotificationPermissionService {
   @override
   Future<NotificationPermission> status() async {
     if (Platform.isMacOS) return _mac('status');
+    if (Platform.isIOS && !applePushPossible) return NotificationPermission.unsupported;
     if (Platform.isAndroid || Platform.isIOS) return _fromStatus(await Permission.notification.status);
     // Linux and Windows show desktop notifications without asking.
     return NotificationPermission.granted;
@@ -25,6 +27,7 @@ class _NativeNotificationPermission implements NotificationPermissionService {
   @override
   Future<NotificationPermission> request() async {
     if (Platform.isMacOS) return _mac('request');
+    if (Platform.isIOS && !applePushPossible) return NotificationPermission.unsupported;
     if (Platform.isAndroid || Platform.isIOS) return _fromStatus(await Permission.notification.request());
     return NotificationPermission.granted;
   }

@@ -48,6 +48,9 @@
 			</array>
 		</dict>
 	</array>
+	<!-- No push token before the member signs in and allows notifications; the app turns this on then. -->
+	<key>FirebaseMessagingAutoInitEnabled</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>

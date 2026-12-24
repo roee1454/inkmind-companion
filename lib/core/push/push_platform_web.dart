@@ -85,6 +85,15 @@ class _WebPushPlatform implements PushPlatform {
   }
 
   @override
+  bool get supportsFcm => false;
+
+  @override
+  Future<String?> fcmToken() async => null;
+
+  @override
+  Stream<String> get renewedFcmTokens => const Stream.empty();
+
+  @override
   Future<void> unsubscribe() async {
     if (!supportsWebPush) return;
     final registration = await web.window.navigator.serviceWorker.getRegistration(_scope).toDart;
