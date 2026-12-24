@@ -95,12 +95,13 @@ class _PreviewState extends State<_Preview> {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
+    final edge = AppMotion.isWide(context) ? Space.lg : Space.md;
     final screen = Stack(
       children: [
         Positioned.fill(child: Material(type: MaterialType.transparency, child: Listener(onPointerDown: (_) => _touched(), child: _content()))),
         PositionedDirectional(
-          top: media.padding.top + Space.md,
-          end: Space.md,
+          top: media.padding.top + edge,
+          end: edge,
           child: _CloseButton(onPressed: _close),
         ),
       ],

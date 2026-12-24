@@ -44,31 +44,36 @@ void main() {
 
   group('on a computer', () {
     const desktop = Size(1440, 900);
-    Finder tab(String label) => find.descendant(of: find.byType(AppTopBar), matching: find.text(label));
+    Finder tab(String label) => find.descendant(of: find.byType(AppTabs), matching: find.text(label));
     Future<void> openPart(WidgetTester tester, String label) async {
       await tester.tap(tab(label), warnIfMissed: false);
       await _wait(tester, 400);
     }
 
-    testWidgets('the page is in four parts, as tabs under its name, and shows one part at a time', (tester) async {
+    testWidgets('the whole app and the theme stay at the top, over one of three parts at a time', (tester) async {
       await open(tester, size: desktop);
-      for (final part in DisplayScreen.sections) {
-        expect(tab(part), findsOneWidget, reason: part);
+      expect(find.text('הבחירות נשמרות במכשיר הזה.'), findsOneWidget);
+      void top() {
+        expect(find.text('כל האפליקציה'), findsOneWidget);
+        expect(find.text('ערכת נושא'), findsOneWidget);
+        for (final part in DisplayScreen.parts) {
+          expect(tab(part), findsOneWidget, reason: part);
+        }
       }
-      expect(find.text('כל האפליקציה'), findsOneWidget);
-      expect(find.text('ערכת נושא'), findsOneWidget);
-      expect(find.text('תפריט הניווט'), findsNothing);
 
-      await openPart(tester, 'תפריט ואייקונים');
+      top();
       expect(find.text('תפריט הניווט'), findsOneWidget);
       expect(find.text('אייקונים'), findsOneWidget);
-      expect(find.text('כל האפליקציה'), findsNothing);
+      expect(find.byType(AppExampleTile), findsNWidgets(4));
 
       await openPart(tester, 'רכיבים');
+      top();
       expect(find.byType(AppExampleTile), findsNWidgets(InkLook.values.length + 1), reason: 'the four looks and the calm switch');
       expect(find.text('תפריט הניווט'), findsNothing);
 
       await openPart(tester, 'מסכי כניסה');
+      top();
+      expect(find.byType(AppExampleTile), findsNWidgets(InkLook.values.length));
       expect(button('צפייה בפתיחה'), findsOneWidget);
       expect(button('צפייה בכניסה'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -76,7 +81,7 @@ void main() {
 
     testWidgets('no part needs scrolling in a usual window', (tester) async {
       await open(tester, size: desktop);
-      for (final part in DisplayScreen.sections) {
+      for (final part in DisplayScreen.parts) {
         await openPart(tester, part);
         final list = tester.state<ScrollableState>(find.descendant(of: find.byType(DisplayScreen), matching: find.byType(Scrollable)).first);
         expect(list.position.maxScrollExtent, 0, reason: part);
@@ -85,21 +90,78 @@ void main() {
 
     testWidgets('a choice made in one part is kept when another part is opened', (tester) async {
       final look = await open(tester, size: desktop);
-      await openPart(tester, 'תפריט ואייקונים');
       await tester.tap(_tile('תפריט הניווט', 'רגיל'));
       await _wait(tester, 400);
-      await openPart(tester, 'כללי');
+      await openPart(tester, 'רכיבים');
       await openPart(tester, 'תפריט ואייקונים');
       expect(chosen(tester, 'תפריט הניווט', 'רגיל'), isTrue);
       expect(look.value.navigation, NavLook.plain);
+    });
+
+    Finder tile(String title) => find.widgetWithText(AppExampleTile, title);
+
+    testWidgets('the switch at the top moves the choice in the open part, and less motion goes on and off', (tester) async {
+      final look = await open(tester, size: desktop);
+      await openPart(tester, 'רכיבים');
+      await tester.tap(find.descendant(of: find.byType(AppSegmentedControl).first, matching: find.text('עדין')));
+      await _wait(tester, 400);
+      expect(tester.widget<AppExampleTile>(tile('עדין')).selected, isTrue);
+      expect(find.text('הדיו נמתח ונרגע, ומטפטף רק בכניסה.'), findsOneWidget);
+      await tester.tap(tile('פחות תנועה'));
+      await _wait(tester, 400);
+      expect((look.value.components, look.value.calm), (InkLook.gentle, CalmScope.components));
+      expect(tester.widget<AppSegmentedControl>(find.byType(AppSegmentedControl).first).selectedIndex, -1);
+    });
+
+    testWidgets('the menu and the sign-in are a phone\'s in their examples, the components are the computer\'s', (tester) async {
+      await open(tester, size: desktop);
+      Desk deskOf(Finder at) => Desk.of(tester.element(at.first));
+      expect(deskOf(find.byType(AppBottomNav)), Desk.none);
+      await openPart(tester, 'רכיבים');
+      expect(deskOf(find.byType(AppFilterTabs)), Desk.page);
+      // Without ink the chosen filter stands on a plain pill, as wide as the filter.
+      final plain = find.descendant(of: find.byWidgetPredicate((w) => w is ComponentsExample && w.id == InkLook.none), matching: find.byType(AppFilterTabs));
+      final pill = find.descendant(of: plain, matching: find.byWidgetPredicate((w) => w is DecoratedBox && w.child is SizedBox));
+      expect(tester.getSize(pill).width, closeTo((tester.getSize(plain).width - 8) / 3, 1));
+      await openPart(tester, 'מסכי כניסה');
+      expect(deskOf(find.byType(AuthScaffold)), Desk.none);
+      await tester.tap(tile('חי'));
+      await _wait(tester, 4000);
+      final app = find.byType(AppShow);
+      expect(deskOf(find.descendant(of: app, matching: find.byType(AppTopBar))), Desk.none);
+    });
+
+    testWidgets('a tile is chosen with the keyboard, and its example plays at once', (tester) async {
+      final look = await open(tester, size: desktop);
+      Focus.of(tester.element(find.descendant(of: _tile('תפריט הניווט', 'רגיל'), matching: find.text('רגיל')))).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await _wait(tester, 800);
+      expect(look.value.navigation, NavLook.plain);
+      expect(tester.stateList<ExampleGroupState>(find.byType(ExampleGroup)).first.playing, NavLook.plain);
+      // The next stop is the next tile, not something inside the example.
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final tileNow = FocusManager.instance.primaryFocus!.context!.findAncestorWidgetOfExactType<AppExampleTile>();
+      expect(tileNow?.title, 'דיו');
+      expect(FocusManager.instance.primaryFocus!.context!.findAncestorWidgetOfExactType<AppBottomNav>(), isNull);
+    });
+
+    testWidgets('fits every width of a computer, in every part', (tester) async {
+      for (final size in const [Size(1024, 700), Size(1100, 768), Size(1280, 720), Size(1920, 1080)]) {
+        await open(tester, size: size, look: const DisplayLook(components: InkLook.none, signIn: InkLook.gentle, calm: CalmScope.components));
+        for (final part in DisplayScreen.parts) {
+          await openPart(tester, part);
+          expect(tester.takeException(), isNull, reason: '$size $part');
+        }
+        await tester.pumpWidget(const SizedBox());
+      }
     });
   });
 
   testWidgets('a phone has no tabs: the whole page is one list', (tester) async {
     await open(tester);
-    for (final part in DisplayScreen.sections) {
-      expect(find.descendant(of: find.byType(AppTopBar), matching: find.text(part)), findsNothing, reason: part);
-    }
+    expect(find.byType(AppTabs), findsNothing);
     for (final title in ['כל האפליקציה', 'תפריט הניווט', 'אייקונים', 'רכיבים', 'מסכי כניסה', 'צבעים']) {
       expect(find.text(title), findsOneWidget, reason: title);
     }
@@ -387,7 +449,7 @@ void main() {
       testWidgets('$label fills a computer\'s window and ends in the side navigation', (tester) async {
         const window = Size(1440, 3000);
         await open(tester, size: window);
-        await tester.tap(find.descendant(of: find.byType(AppTopBar), matching: find.text('מסכי כניסה')), warnIfMissed: false);
+        await tester.tap(find.descendant(of: find.byType(AppTabs), matching: find.text('מסכי כניסה')), warnIfMissed: false);
         await _wait(tester, 400);
         await tester.tap(button(label));
         await _wait(tester, 400);

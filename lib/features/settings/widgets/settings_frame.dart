@@ -36,21 +36,10 @@ class SettingsPageFrame extends StatelessWidget {
     this.subtitle,
     this.fill = false,
     this.maxWidth = 720,
-    this.sections,
-    this.section = 0,
-    this.onSection,
   });
 
   final String title;
   final Widget body;
-
-  /// The parts of a long page, as tabs under its name: the page shows one part at a time instead of scrolling through
-  /// them all (a computer, where a page should not scroll far). At most [AppTopBar.maxTabs].
-  final List<String>? sections;
-
-  /// The open part.
-  final int section;
-  final ValueChanged<int>? onSection;
 
   /// On a computer, a sentence under the name that says what the page is. A phone does not show it.
   final String? subtitle;
@@ -101,9 +90,9 @@ class SettingsPageFrame extends StatelessWidget {
                 : null,
             title: title,
             subtitle: subtitle,
-            tabs: [if (sections case final parts?) for (final part in parts) AppTabData(part) else AppTabData(title)],
-            index: sections == null ? 0 : section,
-            onChanged: (i) => onSection?.call(i),
+            tabs: [AppTabData(title)],
+            index: 0,
+            onChanged: (_) {},
             actions: actions,
           ),
           // Which setup stage this page belongs to, while a step it sets is still open. The list beside it has the same address.

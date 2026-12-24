@@ -39,6 +39,7 @@ class SettingsLine extends StatelessWidget {
     this.note,
     this.noteTone,
     this.noteMark,
+    this.noteLive = false,
     this.leading,
     this.state,
     this.control,
@@ -58,6 +59,9 @@ class SettingsLine extends StatelessWidget {
 
   /// A badge the note starts with, for a setting that still waits for a decision.
   final Widget? noteMark;
+
+  /// The note changes with the choice at the end of the line: a screen reader says it anew.
+  final bool noteLive;
   final Widget? leading;
 
   /// Where the setting stands: a [SettingsLineValue], a badge or a skeleton.
@@ -79,7 +83,7 @@ class SettingsLine extends StatelessWidget {
   final String? semanticLabel;
 
   /// Under this width a button goes below the words.
-  static const double _narrow = 460;
+  static const double narrow = 460;
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +117,7 @@ class SettingsLine extends StatelessWidget {
 
   Widget _line(BuildContext context, double width, bool lit) {
     final c = context.colors;
-    final under = wraps && control != null && width < _narrow;
+    final under = wraps && control != null && width < narrow;
     final arrow = switch (expanded) {
       _ when onTap == null => null,
       null => AppIcons.forward,
@@ -139,15 +143,18 @@ class SettingsLine extends StatelessWidget {
                         : AppText.labelLarge.copyWith(color: lit ? c.textLink : c.textPrimary, height: 1.375),
                   ),
                   if (note != null)
-                    Text.rich(
-                      TextSpan(
-                        children: [
-                          if (noteMark != null)
-                            WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsetsDirectional.only(top: 2, end: Space.sm), child: noteMark)),
-                          TextSpan(text: note),
-                        ],
+                    Semantics(
+                      liveRegion: noteLive,
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            if (noteMark != null)
+                              WidgetSpan(alignment: PlaceholderAlignment.middle, child: Padding(padding: const EdgeInsetsDirectional.only(top: 2, end: Space.sm), child: noteMark)),
+                            TextSpan(text: note),
+                          ],
+                        ),
+                        style: AppText.bodySmall.copyWith(color: noteTone == null ? c.textSecondary : statusToneColors(c, noteTone!).$2),
                       ),
-                      style: AppText.bodySmall.copyWith(color: noteTone == null ? c.textSecondary : statusToneColors(c, noteTone!).$2),
                     ),
                   if (under) Padding(padding: const EdgeInsets.only(top: 10, bottom: Space.xxs), child: control),
                 ],
