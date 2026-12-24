@@ -156,17 +156,19 @@ class _Day extends StatelessWidget {
                   spacing: MonthGrid.rowGap,
                   children: [
                     IgnorePointer(
-                      child: Row(
-                        children: [
-                          date,
-                          if (closed) ...[
-                            const SizedBox(width: Space.xs),
-                            Expanded(
-                              child: Text(day.closedLabel!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textTertiary)),
+                      // A narrow cell keeps the date alone, smaller if it must; its ground still says that the day is closed.
+                      child: box.maxWidth < 64
+                          ? FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: date)
+                          : Row(
+                              spacing: Space.xs,
+                              children: [
+                                date,
+                                if (closed)
+                                  Expanded(
+                                    child: Text(day.closedLabel!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppText.caption.copyWith(color: c.textTertiary)),
+                                  ),
+                              ],
                             ),
-                          ],
-                        ],
-                      ),
                     ),
                     for (final e in events.take(shown)) TimeGridEventLine(e),
                     if (!fits) TimeGridMore(count: events.length - shown, onTap: day.onTap),
