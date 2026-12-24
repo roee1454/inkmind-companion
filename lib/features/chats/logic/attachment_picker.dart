@@ -1,9 +1,11 @@
 import 'dart:ui' as ui;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/chat_models.dart';
+import 'pick/ios_files_io.dart' if (dart.library.js_interop) 'pick/ios_files_web.dart';
 import 'pick/system_files_io.dart' if (dart.library.js_interop) 'pick/system_files_web.dart';
 import 'shrink/picture_shrink_io.dart' if (dart.library.js_interop) 'shrink/picture_shrink_web.dart';
 
@@ -15,22 +17,65 @@ const attachmentMaxBytes = 25 * 1024 * 1024;
 const _maxSide = 2560;
 const _quality = 85;
 
-/// Opens the system picker. A seam, so widget tests pick without a platform.
-abstract interface class AttachmentPicker {
-  /// The files picked, in order; empty when the person cancelled. [anchor] is the paperclip on screen, where the
-  /// browser's menu should open from.
-  Future<List<PickedAttachment>> pick({ui.Rect? anchor});
+/// Where a file comes from, on a phone whose system has no one picker for all of them.
+enum AttachmentSource { library, photo, video, files }
+
+/// Why nothing could be picked, in words for the person who tried.
+class AttachmentPickError implements Exception {
+  const AttachmentPickError(this.message);
+  final String message;
 }
 
-/// The phone's own picker, with no menu of ours before it: on an iPhone it offers the photo library, the camera and
-/// files by itself, and Android opens its file picker with the gallery in it (owner, 2026-12-16).
+/// Opens the system picker. A seam, so widget tests pick without a platform.
+abstract interface class AttachmentPicker {
+  /// What the paperclip should ask before it picks. Empty when the system's own picker already offers everything.
+  List<AttachmentSource> get sources;
+
+  /// The files picked, in order; empty when the person cancelled. [anchor] is the paperclip on screen, where the
+  /// browser's menu should open from. [source] is the choice from [sources]. [onPreparing] is called when the person has
+  /// picked and the files take a while to be ready.
+  Future<List<PickedAttachment>> pick({ui.Rect? anchor, AttachmentSource? source, ui.VoidCallback? onPreparing});
+}
+
+/// The phone's own picker, with no menu of ours before it: in Safari on an iPhone it offers the photo library, the camera
+/// and files by itself, and Android opens its file picker with the gallery in it (owner, 2026-12-16).
 class SystemAttachmentPicker implements AttachmentPicker {
   const SystemAttachmentPicker();
 
   @override
-  Future<List<PickedAttachment>> pick({ui.Rect? anchor}) async {
+  List<AttachmentSource> get sources => const [];
+
+  @override
+  Future<List<PickedAttachment>> pick({ui.Rect? anchor, AttachmentSource? source, ui.VoidCallback? onPreparing}) async {
     final files = await pickSystemFiles(anchor: anchor, quality: _quality);
     return [for (final f in files) await _describe(f.bytes, f.name)];
+  }
+}
+
+/// The iPhone app. iOS has a picker for photos, one for the camera and one for files, and the menu that joins them in
+/// Safari belongs to Safari, so here the paperclip asks first, in the same words.
+class IosAttachmentPicker implements AttachmentPicker {
+  const IosAttachmentPicker();
+
+  @override
+  List<AttachmentSource> get sources => AttachmentSource.values;
+
+  @override
+  Future<List<PickedAttachment>> pick({ui.Rect? anchor, AttachmentSource? source, ui.VoidCallback? onPreparing}) async {
+    final files = await pickIosFiles(
+      source ?? AttachmentSource.library,
+      maxSide: _maxSide,
+      quality: _quality / 100,
+      maxBytes: attachmentMaxBytes,
+      onPreparing: onPreparing,
+    );
+    return [
+      for (final f in files)
+        if (f.bytes case final bytes?)
+          await _describe(bytes, f.name)
+        else
+          PickedAttachment(bytes: Uint8List(0), size: f.size, name: f.name, mime: mimeOfName(f.name)),
+    ];
   }
 }
 
@@ -121,4 +166,6 @@ String _withExtension(String name, String mime) {
   return '${dot > 0 ? name.substring(0, dot) : name}.$ext';
 }
 
-final attachmentPickerProvider = Provider<AttachmentPicker>((ref) => const SystemAttachmentPicker());
+final attachmentPickerProvider = Provider<AttachmentPicker>(
+  (ref) => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS ? const IosAttachmentPicker() : const SystemAttachmentPicker(),
+);

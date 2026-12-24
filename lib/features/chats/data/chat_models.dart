@@ -168,9 +168,13 @@ class PickedAttachment {
     required this.mime,
     this.width,
     this.height,
+    this._size,
   });
 
+  /// Empty for a file too big to send ([size] tells): a long video would not fit in memory.
   final Uint8List bytes;
+  final int? _size;
+  int get size => _size ?? bytes.length;
   final String name;
   final String mime;
   final int? width;

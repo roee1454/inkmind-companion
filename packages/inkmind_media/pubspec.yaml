@@ -1,0 +1,17 @@
+name: inkmind_media
+description: Makes a picture or video from an iPhone one that WhatsApp takes. iOS only; Android's picker and the browser do it themselves.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: '^3.14.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: InkmindMediaPlugin

@@ -886,6 +886,36 @@ class AttachmentTile extends StatelessWidget {
   }
 }
 
+/// Stands in the tray while the files just picked are made ready: a photo comes down from iCloud, a video is converted.
+class AttachmentLoadingTile extends StatelessWidget {
+  const AttachmentLoadingTile({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final desk = context.onDesk;
+    final side = desk ? 88.0 : AttachmentTile.extent;
+    return Align(
+      alignment: AlignmentDirectional.bottomStart,
+      widthFactor: 1,
+      heightFactor: desk ? 1 : null,
+      child: Semantics(
+        label: 'הקבצים בהכנה',
+        liveRegion: true,
+        child: Container(
+          width: side,
+          height: side,
+          alignment: Alignment.center,
+          decoration: desk
+              ? BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner))
+              : BoxDecoration(color: c.bgSubtle, borderRadius: Radii.circular(Radii.md), border: Border.all(color: c.borderDefault)),
+          child: const AppSpinner(),
+        ),
+      ),
+    );
+  }
+}
+
 /// The files picked for the next send, right above the [ComposerBar]; the field's text becomes their caption.
 class AttachmentTray extends StatelessWidget {
   const AttachmentTray({super.key, required this.children});

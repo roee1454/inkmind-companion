@@ -10,6 +10,7 @@ import 'app_button.dart';
 import 'app_desk.dart';
 import 'app_field.dart';
 import 'app_icons.dart';
+import 'app_menu.dart';
 import 'app_voice.dart';
 import 'app_glyph.dart';
 
@@ -307,6 +308,7 @@ class ComposerBar extends StatefulWidget {
     super.key,
     required this.onSend,
     this.onAttach,
+    this.attachMenu = const [],
     this.hint = 'כתבו הודעה…',
     this.enabled = true,
     this.voice,
@@ -317,6 +319,10 @@ class ComposerBar extends StatefulWidget {
 
   final ValueChanged<String> onSend;
   final VoidCallback? onAttach;
+
+  /// Where to attach from, asked in a menu on the paperclip instead of calling [onAttach] straight away. The paperclip is
+  /// off without [onAttach] in both cases.
+  final List<AppMenuEntry> attachMenu;
   final String hint;
   final bool enabled;
   final bool hasAttachments;
@@ -418,6 +424,13 @@ class _ComposerBarState extends State<ComposerBar> {
     setState(() {});
   }
 
+  Widget _paperclip() {
+    final on = widget.enabled && widget.onAttach != null;
+    Widget button(VoidCallback? onPressed) => AppIconButton(icon: AppIcons.paperclip, onPressed: on ? onPressed : null, semanticLabel: 'צירוף קובץ');
+    if (widget.attachMenu.isEmpty) return button(widget.onAttach);
+    return AppMenuButton(entries: widget.attachMenu, builder: (_, toggle) => button(toggle));
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
@@ -445,7 +458,7 @@ class _ComposerBarState extends State<ComposerBar> {
           if (locked)
             AppIconButton(icon: AppIcons.trash, onPressed: () => unawaited(voice!.cancel()), semanticLabel: 'מחיקת ההקלטה')
           else if (!recording)
-            AppIconButton(icon: AppIcons.paperclip, onPressed: widget.enabled ? widget.onAttach : null, semanticLabel: 'צירוף קובץ'),
+            _paperclip(),
           Expanded(
             child: recording
                 ? VoiceRecordingStrip(controller: voice!)
@@ -474,11 +487,7 @@ class _ComposerBarState extends State<ComposerBar> {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               if (!recording) ...[
-                AppIconButton(
-                  icon: AppIcons.paperclip,
-                  onPressed: widget.enabled ? widget.onAttach : null,
-                  semanticLabel: 'צירוף קובץ',
-                ),
+                _paperclip(),
                 const SizedBox(width: Space.sm),
               ],
               Expanded(
