@@ -26,7 +26,6 @@ import 'screens/notification_choices_screen.dart';
 import 'screens/permissions_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/setup_screen.dart';
-import 'screens/studio_screen.dart';
 import 'screens/whatsapp_screen.dart';
 import 'settings_paths.dart';
 import 'state/settings_state.dart';
@@ -59,7 +58,6 @@ GoRoute settingsRoute(GlobalKey<NavigatorState> rootKey) => GoRoute(
       redirect: (context, _) => AppMotion.isWide(context) ? null : Paths.settings,
       pageBuilder: (context, state) => settingsPage(context, state, const SetupScreen()),
     ),
-    GoRoute(path: 'studio', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const StudioScreen())),
     GoRoute(path: 'whatsapp', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const WhatsAppScreen())),
     GoRoute(path: 'calendar', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const CalendarSettingsScreen())),
     GoRoute(path: 'tracking', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const CustomerTrackingScreen())),

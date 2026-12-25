@@ -8,7 +8,6 @@ abstract final class SettingsPaths {
 
   /// The studio setup on a computer, beside the list. On a phone it is a card at the top of the list.
   static const setup = '${Paths.settings}/setup';
-  static const studio = '${Paths.settings}/studio';
   static const whatsapp = '${Paths.settings}/whatsapp';
   static const calendar = '${Paths.settings}/calendar';
   static const tracking = '${Paths.settings}/tracking';
@@ -48,7 +47,6 @@ abstract final class SettingsPaths {
   /// Every page that answers to a settings address.
   static const subPages = [
     setup,
-    studio,
     whatsapp,
     calendar,
     tracking,

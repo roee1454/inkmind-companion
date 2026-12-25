@@ -72,15 +72,6 @@ AsyncNotifierProvider<N, T> _section<N extends SettingsSection<T>, T>(
   N Function() create,
 ) => AsyncNotifierProvider<N, T>(create, retry: (_, _) => null);
 
-class StudioSection extends SettingsSection<StudioInfo> {
-  @override
-  Future<StudioInfo> load() => repo.studio();
-
-  Future<void> save({required String name, String? address}) async =>
-      put(await repo.saveStudio(name: name, address: address));
-  Future<void> removeLogo() async => put(await repo.removeLogo());
-}
-
 class PolicySection extends SettingsSection<StudioPolicy> {
   @override
   Future<StudioPolicy> load() => repo.policy();
@@ -229,7 +220,6 @@ class FaqSection extends SettingsSection<List<FaqEntry>> {
   }
 }
 
-final studioProvider = _section<StudioSection, StudioInfo>(StudioSection.new);
 final policyProvider = _section<PolicySection, StudioPolicy>(PolicySection.new);
 final projectPolicyProvider = _section<ProjectPolicySection, ProjectPolicy>(
   ProjectPolicySection.new,

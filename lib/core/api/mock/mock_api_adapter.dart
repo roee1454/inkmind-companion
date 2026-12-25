@@ -382,11 +382,6 @@ class MockApiAdapter implements HttpClientAdapter {
         _studio['onboardingCompleted'] = true;
         return null;
       case 'settings.studio':
-        if (b['studioName'] is String) _studio['studioName'] = b['studioName'];
-        if (b['address'] case final String a) _studio['address'] = a.trim().isEmpty ? null : a.trim();
-        return _studio;
-      case 'settings.logoRemove':
-        _studio['logoUrl'] = null;
         return _studio;
       case 'settings.customerBot':
         // A saved setting stays saved for the session, so a page shows what was just saved on it.
