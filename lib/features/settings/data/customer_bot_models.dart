@@ -74,6 +74,20 @@ enum BotTextKey {
     'date',
     'time',
   ]),
+  arrivalInfo(
+    'arrivalInfo',
+    'איך מגיעים',
+    'נשלח יחד עם "התור נקבע": כתובת וחניה. ריק: לא נשלח.',
+    [],
+    optional: true,
+  ),
+  tattooPreparation(
+    'tattooPreparation',
+    'הכנה לקעקוע',
+    'נשלח אחרי "התור נקבע", רק כשנקבע קעקוע או טאץ׳-אפ. ריק: לא נשלח.',
+    [],
+    optional: true,
+  ),
   holdReminder('holdReminder', 'תזכורת לשריון', 'נשלח לפני שהשריון פג.', [
     'weekday',
     'date',
@@ -102,7 +116,7 @@ enum BotTextKey {
     [],
   );
 
-  const BotTextKey(this.key, this.label, this.when, this.placeholders);
+  const BotTextKey(this.key, this.label, this.when, this.placeholders, {this.optional = false});
 
   final String key;
   final String label;
@@ -112,6 +126,9 @@ enum BotTextKey {
 
   /// The `{names}` the server fills in this text. Any other name is dropped from what the customer sees.
   final List<String> placeholders;
+
+  /// May be left empty: the bot then says nothing there.
+  final bool optional;
 }
 
 /// What each `{placeholder}` stands for, in the words the screen shows beside it.
@@ -150,8 +167,6 @@ class CustomerBotSettings {
     this.parkedQuestionReminderHours = 2,
     this.parkedQuestionEscalateHours = 6,
     required this.depositConsultation,
-    required this.depositSession,
-    required this.depositTouchUp,
     this.studioContext = '',
     required this.texts,
   });
@@ -178,10 +193,9 @@ class CustomerBotSettings {
   final int parkedQuestionReminderHours;
   final int parkedQuestionEscalateHours;
 
-  /// Shekels; null means no deposit for that kind.
+  /// Shekels; null means no deposit for a consultation. A tattoo has no amount here: the artist sets it for each job, in
+  /// the estimate.
   final int? depositConsultation;
-  final int? depositSession;
-  final int? depositTouchUp;
 
   /// What the studio wrote about itself for the bot, in its own words; empty when it wrote nothing. The bot reads it
   /// before every reply as information, never as orders.

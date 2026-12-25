@@ -124,7 +124,7 @@ class _BotMessagesScreenState extends ConsumerState<BotMessagesScreen> {
                     for (final t in step.texts)
                       BotTextLine(
                         title: t.label,
-                        text: wordingLine(data.sample.fill(data.bot.texts[t.key] ?? '')),
+                        text: fixedTextLine(t, data),
                         onTap: () => openBotText(context, ref, t, data, canEdit),
                       ),
                   ],
@@ -249,6 +249,12 @@ Widget textRow(BuildContext context, WidgetRef ref, BotTextKey t, BotPageData da
   title: t.label,
   onTap: () => openBotText(context, ref, t, data, canEdit),
 );
+
+/// The text on one line of a list; one that may be empty, and is, says so.
+String fixedTextLine(BotTextKey t, BotPageData data) {
+  final text = data.bot.texts[t.key] ?? '';
+  return t.optional && text.trim().isEmpty ? 'לא נשלחת' : wordingLine(data.sample.fill(text));
+}
 
 /// Opens a fixed text to edit (or to read) and saves what comes back. On a computer the dialog saves it itself, and stays
 /// open with the text when the save is refused.

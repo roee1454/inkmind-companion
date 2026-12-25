@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/platform/url_opener.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../calendar/logic/calendar_format.dart' show duration;
 import '../../customers/state/customers_state.dart' show blacklistOfProvider;
 import '../../customers/widgets/blacklist_widgets.dart';
 import '../data/bot_card_models.dart';
@@ -28,6 +29,12 @@ List<(String, String)> factsOf(BotCard card) {
     if (card.kind == BotCardKind.approval || card.kind == BotCardKind.settlement) ('סוג', botAppointmentKindLabel(card.appointmentKind)),
     if (card.artistName != null) ('מקעקע/ת', card.artistName!),
     if (card.start != null) (card.kind == BotCardKind.approval ? 'המועד שנבחר' : 'התור', botSlotLabel(card.start!)),
+    if (card.kind == BotCardKind.approval)
+      if (card.estimate case final e?) ...[
+        ('משך', duration(e.durationMinutes)),
+        if (e.priceMin case final low?) ('מחיר', botPriceLabel(low, e.priceMax ?? low)),
+        ('מקדמה', e.deposit == 0 ? 'בלי מקדמה' : '₪${formatAmount(e.deposit)}'),
+      ],
   ];
 }
 

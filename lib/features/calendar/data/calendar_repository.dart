@@ -112,6 +112,13 @@ class CalendarRepository {
     return _appointment(d);
   });
 
+  /// [changes] holds only what changed, by the server's keys. A plain map: the generated client leaves out a null, and a
+  /// price is cleared by sending null.
+  Future<Appointment> edit(String id, Map<String, Object?> changes) => guard(() async {
+    final r = await _api.dio.patch<Object?>('/v1/appointments/$id', data: changes);
+    return _appointment(AppointmentDtoOutput.fromJson(Map<String, dynamic>.from(r.data! as Map)));
+  });
+
   /// Hands the appointment to [staffId], at [start] when the time changes too. The server checks that artist's calendar
   /// (409 `artist_not_available` unless [allowException]), moves the Google event and tells the team; [moveProject] makes
   /// them the project's artist as well, and [notifyCustomer] sends the customer a short message.

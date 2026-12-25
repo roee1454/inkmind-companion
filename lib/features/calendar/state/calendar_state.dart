@@ -182,6 +182,13 @@ class CalendarDataController extends AsyncNotifier<CalendarData> {
     return r;
   }
 
+  /// Changes the length, the prices or the description, by the server's keys.
+  Future<Appointment> edit(Appointment a, Map<String, Object?> changes) async {
+    final r = await _repo.edit(a.id, changes);
+    _replace(r);
+    return r;
+  }
+
   Future<ArtistMove> moveToArtist(
     Appointment a, {
     required String staffId,

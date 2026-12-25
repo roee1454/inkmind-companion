@@ -19,13 +19,15 @@ import '../../projects/modals/project_booking_sheet.dart' show LastSessionClosed
 import '../../projects/state/projects_state.dart' show projectActionsProvider, projectDetailProvider, projectTitlesProvider;
 import '../state/calendar_state.dart';
 import '../widgets/calendar_widgets.dart';
+import 'appointment_edit_sheet.dart';
 import 'artist_move_sheet.dart';
 import 'calendar_sheet_frame.dart';
 
 /// Sheets and dialogs of the calendar. Each maps to one thing the server can do with an appointment:
 /// details and status (PATCH /appointments/:id), close a session (POST /appointments/:id/close-session),
 /// move (PATCH startTime), new (POST /appointments), time blocks (POST/DELETE /time-blocks), retry Google sync.
-/// Handing an appointment to another artist is `artist_move_sheet.dart`.
+/// Handing an appointment to another artist is `artist_move_sheet.dart`; its length, price and description are
+/// `appointment_edit_sheet.dart`.
 
 String _error(Object e) => e is AppError ? e.message : AppError.unexpected.message;
 
@@ -204,6 +206,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
       if (a.chatId != null) (icon: AppIcons.chat, title: 'פתיחת שיחה עם הלקוח', onTap: openChat, chevron: true),
       (icon: AppIcons.user, title: 'כרטיס הלקוח', onTap: () => AppLinks.customer(context, a.customerId, leaveSheet: true), chevron: true),
       (icon: AppIcons.calendar, title: 'הצגה ביומן', onTap: () => AppLinks.calendarDay(context, a.day, leaveSheet: true), chevron: true),
+      if (a.isOpen) (icon: AppIcons.edit, title: 'עריכת פרטי התור', onTap: () => _open(EditAppointmentSheet(appointment: a)), chevron: true),
       (icon: AppIcons.sliders, title: 'שינוי סטטוס', onTap: () => _open(ChangeStatusSheet(id: a.id)), chevron: true),
       if (a.isOpen && otherArtists) (icon: AppIcons.team, title: 'העברה למקעקע אחר', onTap: () => _open(MoveToArtistSheet(id: a.id)), chevron: true),
       if (a.sync == GoogleSync.pushFailed)

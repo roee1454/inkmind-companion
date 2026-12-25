@@ -74,6 +74,16 @@ class CardImage {
   final String name;
 }
 
+/// What the artist gave this job: every one has its own length, price and deposit (0 is "no deposit").
+class CardEstimate {
+  const CardEstimate({required this.durationMinutes, this.priceMin, this.priceMax, required this.deposit});
+
+  final int durationMinutes;
+  final int? priceMin;
+  final int? priceMax;
+  final int deposit;
+}
+
 /// One thing the new bot engine waits for staff to decide. A card is not stored on the server: it is a request, a
 /// deposit or a health form in a waiting state, so it disappears once somebody decides, here or in the conversation.
 class BotCard {
@@ -90,6 +100,7 @@ class BotCard {
     this.artistName,
     this.start,
     this.details,
+    this.estimate,
     this.amount,
     this.receiptUrl,
     this.flagged,
@@ -123,6 +134,9 @@ class BotCard {
   final String? artistName;
   final DateTime? start;
   final BotCardDetails? details;
+
+  /// The estimate the customer chose a time by; null while there is none.
+  final CardEstimate? estimate;
 
   /// A deposit proof: what the customer says they paid, in shekels.
   final int? amount;

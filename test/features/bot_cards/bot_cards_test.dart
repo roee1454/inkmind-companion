@@ -49,9 +49,9 @@ class FakeBotCardsRepository implements BotCardsRepository {
   }
 
   @override
-  Future<void> estimate(BotCard card, {required int priceMin, required int priceMax, required int durationMinutes, required int sessions}) => decide(card, {
+  Future<void> estimate(BotCard card, {required int priceMin, required int priceMax, required int durationMinutes, required int sessions, required int deposit}) => decide(card, {
     'action': 'estimate',
-    'estimate': {'priceMin': priceMin, 'priceMax': priceMax, 'durationMinutes': durationMinutes, 'sessions': sessions},
+    'estimate': {'priceMin': priceMin, 'priceMax': priceMax, 'durationMinutes': durationMinutes, 'sessions': sessions, 'deposit': deposit},
   });
 
   @override
@@ -81,7 +81,8 @@ BotCard estimateCard() => BotCard(
   details: const BotCardDetails(description: 'פרח לוטוס עדין', placement: 'שורש כף היד', size: 6, references: ['a', 'b']),
 );
 
-BotCard approvalCard() => BotCard(
+BotCard approvalCard({CardEstimate? estimate}) => BotCard(
+  estimate: estimate,
   kind: BotCardKind.approval,
   entityId: 'r2',
   customerId: 'u2',
@@ -424,8 +425,13 @@ void main() {
       await tester.enterText(fields.at(0), '800');
       await tester.enterText(fields.at(1), '1200');
       await tester.pump();
+      expect(tester.widget<AppButton>(button('שליחת ההערכה')).onPressed, isNull, reason: 'no length and no deposit were chosen');
+      await press(tester, pane(find.text('בחרו משך')));
+      await press(tester, find.text('שעה וחצי'));
+      expect(tester.widget<AppButton>(button('שליחת ההערכה')).onPressed, isNull);
+      await press(tester, pane(find.text('₪200')));
       await press(tester, button('שליחת ההערכה'));
-      expect(repo.calls, ['estimate/r1 {action: estimate, estimate: {priceMin: 800, priceMax: 1200, durationMinutes: 120, sessions: 1}}']);
+      expect(repo.calls, ['estimate/r1 {action: estimate, estimate: {priceMin: 800, priceMax: 1200, durationMinutes: 90, sessions: 1, deposit: 200}}']);
       expect(find.text('ההערכה נשלחה ללקוח'), findsOneWidget);
       expect(line('נועה לוי'), findsNothing);
       expect(pane(find.text('דן כהן')), findsOneWidget);
@@ -448,6 +454,13 @@ void main() {
       expect(repo.calls, ['proof/d1 {action: verify}']);
       expect(find.text('אין החלטות פתוחות'), findsOneWidget);
       expect(find.byType(DecisionPane), findsNothing);
+    });
+
+    testWidgets('an approval says how long the job is, its price and its deposit', (tester) async {
+      await desk(tester, FakeBotCardsRepository([approvalCard(estimate: const CardEstimate(durationMinutes: 240, priceMin: 1600, priceMax: 1900, deposit: 200))]));
+      expect(pane(find.text('4 שעות')), findsOneWidget);
+      expect(pane(find.text('₪1,600 עד ₪1,900')), findsOneWidget);
+      expect(pane(find.text('₪200')), findsOneWidget);
     });
 
     testWidgets('a slot is turned down with a reason, in place', (tester) async {
@@ -615,7 +628,7 @@ void main() {
   });
 
   group('deciding', () {
-    testWidgets('an estimate needs a range, then goes out with the minutes and sessions, and the card leaves', (tester) async {
+    testWidgets('an estimate needs a range, a length and a deposit of its own, then goes out, and the card leaves', (tester) async {
       final repo = FakeBotCardsRepository([estimateCard()]);
       await pumpCards(tester, repo);
       await tester.tap(button('לשלוח הערכה'));
@@ -625,12 +638,31 @@ void main() {
       await tester.enterText(fields.at(0), '800');
       await tester.enterText(fields.at(1), '1200');
       await tester.pump();
-      await tester.tap(find.text('3 שעות'));
-      await tester.tap(find.text('2').last);
+      expect(tester.widgetList<AppChip>(find.byType(AppChip)).where((c) => c.selected).map((c) => c.label), ['הכל 1', '1'], reason: 'besides the filter of the list, only the number of sessions starts chosen');
+      bool open() => tester.widget<AppButton>(button('שליחת ההערכה')).onPressed != null;
+      Future<void> pick(String label) async {
+        await tester.ensureVisible(find.text(label).last);
+        await tester.tap(find.text(label).last);
+        await tester.pump();
+      }
+
+      await pick('3 שעות');
+      await pick('2');
+      expect(open(), isFalse, reason: 'the deposit was not chosen');
+      await pick('סכום אחר');
+      expect(open(), isFalse);
+      final amount = find.descendant(of: find.byType(AppTextField), matching: find.byType(EditableText)).at(2);
+      await tester.enterText(amount, '1500');
       await tester.pump();
+      expect(find.text('המקדמה גבוהה מהמחיר'), findsOneWidget);
+      expect(open(), isFalse);
+      await tester.enterText(amount, '350');
+      await tester.pump();
+      expect(open(), isTrue);
+      await pick('בלי מקדמה');
       await tester.tap(button('שליחת ההערכה'));
       await settleCards(tester);
-      expect(repo.calls, ['estimate/r1 {action: estimate, estimate: {priceMin: 800, priceMax: 1200, durationMinutes: 180, sessions: 2}}']);
+      expect(repo.calls, ['estimate/r1 {action: estimate, estimate: {priceMin: 800, priceMax: 1200, durationMinutes: 180, sessions: 2, deposit: 0}}']);
       expect(find.text('נועה לוי'), findsNothing);
       expect(find.text('אין החלטות פתוחות'), findsOneWidget);
     });

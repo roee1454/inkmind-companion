@@ -41,6 +41,11 @@ _$CustomerBotSettingsDtoOutputBotTextsFromJson(
     ),
     studioCancelled: $checkedConvert('studioCancelled', (v) => v as String),
     staffHoldAck: $checkedConvert('staffHoldAck', (v) => v as String),
+    arrivalInfo: $checkedConvert('arrivalInfo', (v) => v as String?),
+    tattooPreparation: $checkedConvert(
+      'tattooPreparation',
+      (v) => v as String?,
+    ),
   );
   return val;
 });
@@ -58,4 +63,6 @@ Map<String, dynamic> _$CustomerBotSettingsDtoOutputBotTextsToJson(
   'appointmentReminder': instance.appointmentReminder,
   'studioCancelled': instance.studioCancelled,
   'staffHoldAck': instance.staffHoldAck,
+  'arrivalInfo': ?instance.arrivalInfo,
+  'tattooPreparation': ?instance.tattooPreparation,
 };

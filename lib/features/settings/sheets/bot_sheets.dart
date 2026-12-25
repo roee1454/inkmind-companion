@@ -282,7 +282,7 @@ class _BotMessageSheetState extends State<BotMessageSheet> {
   Future<void> _save() async {
     final text = _ctrl.text.trim();
     final unknown = unknownPlaceholders(text, widget.text.placeholders);
-    final error = text.isEmpty
+    final error = text.isEmpty && !widget.text.optional
         ? 'הטקסט לא יכול להישאר ריק'
         : unknown.isNotEmpty
         ? 'המשתנה {${unknown.first}} לא קיים בהודעה הזאת, והלקוח לא יראה אותו'
@@ -329,7 +329,7 @@ class _BotMessageSheetState extends State<BotMessageSheet> {
             errorText: _error,
             onChanged: (_) => setState(() => _error = null),
           ),
-          if (widget.canEdit) ...[
+          if (widget.canEdit && widget.text.placeholders.isNotEmpty) ...[
             Text('הוספה במקום הסמן', style: context.meta.copyWith(color: c.textSecondary)),
             AppActionChoices(actions: [for (final p in widget.text.placeholders) (botPlaceholderMeaning[p] ?? p, () => _insert(p))]),
           ],
@@ -338,12 +338,15 @@ class _BotMessageSheetState extends State<BotMessageSheet> {
           Text('כך הלקוח יראה', style: AppText.labelMedium.copyWith(color: c.textSecondary)),
           BotPreviewPanel(
             children: [
-              MessageBubble(
-                text: widget.sample.fill(_ctrl.text),
-                sender: MessageSender.bot,
-                senderLabel: 'הבוט',
-                time: '10:00',
-              ),
+              if (_ctrl.text.trim().isEmpty && widget.text.optional)
+                const DaySeparator('בלי טקסט, ההודעה הזאת לא נשלחת')
+              else
+                MessageBubble(
+                  text: widget.sample.fill(_ctrl.text),
+                  sender: MessageSender.bot,
+                  senderLabel: 'הבוט',
+                  time: '10:00',
+                ),
             ],
           ),
         ],

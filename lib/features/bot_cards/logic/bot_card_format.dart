@@ -1,3 +1,4 @@
+import '../../../ui/ui.dart' show formatAmount;
 import '../data/bot_card_models.dart';
 
 String botCardKindLabel(BotCardKind k) => switch (k) {
@@ -67,6 +68,9 @@ String botSizeLabel(Object? size) => switch (size) {
   num n => '${n % 1 == 0 ? n.toInt() : n} ס״מ',
   _ => '',
 };
+
+/// "₪800", "₪800 עד ₪1,200".
+String botPriceLabel(int low, int high) => low == high ? '₪${formatAmount(low)}' : '₪${formatAmount(low)} עד ₪${formatAmount(high)}';
 
 const _weekdays = ['שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת', 'ראשון'];
 

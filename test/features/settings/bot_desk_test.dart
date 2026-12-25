@@ -69,25 +69,24 @@ void main() {
       expect(repo.calls.where((c) => c.startsWith('updatePolicy')), isEmpty);
     });
 
-    testWidgets('the deposit sends only what changed, and a refused save keeps what was typed', (tester) async {
+    testWidgets('the consultation deposit is the only one set here, and a refused save keeps what was typed', (tester) async {
       final repo = FakeSettingsRepository(errors: {'updateCustomerBot': const AppError(code: 'x', message: 'לא נשמר, נסו שוב', status: 500)});
       await pumpSettings(tester, repo, at: SettingsPaths.botStep(4), size: _wide);
-      await tester.tap(find.descendant(of: _line('סכום המקדמה'), matching: find.text('שינוי')));
+      await tester.tap(find.descendant(of: _line('מקדמה לפגישת ייעוץ'), matching: find.text('שינוי')));
       await tester.pump();
       await tester.pump();
-      final fields = find.descendant(of: find.byType(BotAmountsEditor), matching: find.byType(EditableText));
-      await tester.enterText(fields.at(1), '450');
+      await tester.enterText(find.descendant(of: find.byType(BotAmountEditor), matching: find.byType(EditableText)), '450');
       await tester.tap(_button('שמירה'));
       await settleSettings(tester);
-      expect(_botSaves(repo), ['updateCustomerBot {depositSession: 450}']);
+      expect(_botSaves(repo), ['updateCustomerBot {depositConsultation: 450}']);
       expect(find.text('לא נשמר, נסו שוב'), findsOneWidget);
-      expect(find.widgetWithText(BotAmountsEditor, '450'), findsOneWidget);
+      expect(find.widgetWithText(BotAmountEditor, '450'), findsOneWidget);
 
       repo.errors = const {};
       await tester.tap(_button('שמירה'));
       await settleSettings(tester);
-      expect(find.byType(BotAmountsEditor), findsNothing);
-      expect(repo.customerBotData.depositSession, 450);
+      expect(find.byType(BotAmountEditor), findsNothing);
+      expect(repo.customerBotData.depositConsultation, 450);
     });
 
     testWidgets('at most five reminders can be chosen', (tester) async {
@@ -231,8 +230,6 @@ CustomerBotSettings _botOf({required List<BotWindow> hours, Map<String, String>?
     parkedQuestionReminderHours: b.parkedQuestionReminderHours,
     parkedQuestionEscalateHours: b.parkedQuestionEscalateHours,
     depositConsultation: 100000,
-    depositSession: 100000,
-    depositTouchUp: 100000,
     texts: texts ?? b.texts,
     studioContext: context ?? b.studioContext,
   );

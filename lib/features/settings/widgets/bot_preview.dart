@@ -84,7 +84,7 @@ class BotStepPreview extends StatelessWidget {
           _customer('אפשר ביום ${_s.weekday} בצהריים?', '11:20'),
           _fixed(BotTextKey.slotConfirmation, '11:21'),
           _customer('כן!', '11:22'),
-          if (b.depositSession != null) _fixed(BotTextKey.depositNotice, '11:22'),
+          _fixed(BotTextKey.depositNotice, '11:22'),
           if (b.staffApprovalBeforeHold) const DaySeparator('הצוות מאשר בכרטיס החלטה'),
         ];
       case BotStep.hold:
@@ -101,16 +101,16 @@ class BotStepPreview extends StatelessWidget {
       case BotStep.formDeposit:
         return [
           if ((data.policy.healthDeclarationFormUrl ?? '').trim().isNotEmpty) _fixed(BotTextKey.healthFormRequest, '11:30'),
-          if (b.depositSession != null) ...[
-            _fixed(BotTextKey.paymentDetails, '11:30'),
-            _customer('שילמתי, הנה האישור', '12:05'),
-            _phrased('תודה! מעביר לבדיקה ואעדכן אותך ברגע שזה מאושר 🖤', '12:05'),
-            const DaySeparator('הצוות מאשר את התשלום, והשעון של השריון עוצר'),
-          ],
+          _fixed(BotTextKey.paymentDetails, '11:30'),
+          _customer('שילמתי, הנה האישור', '12:05'),
+          _phrased('תודה! מעביר לבדיקה ואעדכן אותך ברגע שזה מאושר 🖤', '12:05'),
+          const DaySeparator('הצוות מאשר את התשלום, והשעון של השריון עוצר'),
         ];
       case BotStep.booked:
         return [
           _fixed(BotTextKey.bookingConfirmed, '12:20'),
+          for (final t in const [BotTextKey.arrivalInfo, BotTextKey.tattooPreparation])
+            if ((_b.texts[t.key] ?? '').trim().isNotEmpty) _fixed(t, '12:20'),
           const DaySeparator('3 ימים לפני, ב-10:00'),
           _fixed(BotTextKey.appointmentReminder, '10:00'),
           const DaySeparator('יום לפני, ב-10:00'),

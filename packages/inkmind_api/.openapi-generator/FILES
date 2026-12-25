@@ -83,6 +83,7 @@ lib/src/model/bot_cards_dto_output.dart
 lib/src/model/bot_cards_dto_output_cards_inner.dart
 lib/src/model/bot_cards_dto_output_cards_inner_customer_blacklist.dart
 lib/src/model/bot_cards_dto_output_cards_inner_details.dart
+lib/src/model/bot_cards_dto_output_cards_inner_estimate.dart
 lib/src/model/bot_cards_dto_output_cards_inner_health_answers_inner.dart
 lib/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart
 lib/src/model/bot_level_override_dto.dart
@@ -130,7 +131,9 @@ lib/src/model/dev_reset_result_dto_output.dart
 lib/src/model/dev_tools_status_dto_output.dart
 lib/src/model/device_dto_output.dart
 lib/src/model/faq_dto_output.dart
+lib/src/model/faq_dto_output_location.dart
 lib/src/model/faq_input_dto.dart
+lib/src/model/faq_input_dto_location.dart
 lib/src/model/google_connection_dto_output.dart
 lib/src/model/google_exchange_dto.dart
 lib/src/model/google_start_dto.dart

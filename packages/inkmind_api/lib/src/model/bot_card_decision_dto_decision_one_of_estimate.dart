@@ -25,6 +25,8 @@ class BotCardDecisionDtoDecisionOneOfEstimate {
     required  this.durationMinutes,
 
      this.sessions,
+
+    required  this.deposit,
   });
 
           // minimum: 0
@@ -83,6 +85,20 @@ class BotCardDecisionDtoDecisionOneOfEstimate {
 
 
 
+          // minimum: 0
+          // maximum: 9007199254740991
+  @JsonKey(
+    
+    name: r'deposit',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final int deposit;
+
+
+
 
 
     @override
@@ -90,14 +106,16 @@ class BotCardDecisionDtoDecisionOneOfEstimate {
       other.priceMin == priceMin &&
       other.priceMax == priceMax &&
       other.durationMinutes == durationMinutes &&
-      other.sessions == sessions;
+      other.sessions == sessions &&
+      other.deposit == deposit;
 
     @override
     int get hashCode =>
         priceMin.hashCode +
         priceMax.hashCode +
         durationMinutes.hashCode +
-        sessions.hashCode;
+        sessions.hashCode +
+        deposit.hashCode;
 
   factory BotCardDecisionDtoDecisionOneOfEstimate.fromJson(Map<String, dynamic> json) => _$BotCardDecisionDtoDecisionOneOfEstimateFromJson(json);
 

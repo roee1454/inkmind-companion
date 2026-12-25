@@ -120,7 +120,7 @@ class CustomerBotScreen extends ConsumerWidget {
       BotStep.inquiry => 'תזכורת אחרי ${botHours(b.requestNudgeHours)}',
       BotStep.slot => 'עד ${botDays(b.bookingHorizonDays)} קדימה${b.staffApprovalBeforeHold ? ' · הצוות מאשר' : ''}',
       BotStep.hold => 'נשמר ${botHours(b.holdHours)} · ${botReminderCount(b.holdReminderHours.length)}',
-      BotStep.formDeposit => b.depositSession == null ? 'הצהרה, בלי מקדמה לקעקוע' : 'הצהרה ו-${botMoney(b.depositSession)} מקדמה לקעקוע',
+      BotStep.formDeposit => 'הצהרה, ומקדמה לפי ההערכה',
       BotStep.booked => 'תזכורת 3 ימים ויום לפני',
       BotStep.cancel => d.policy.cancellationCutoffHours == 0
           ? 'דרך הבוט בכל שלב'
