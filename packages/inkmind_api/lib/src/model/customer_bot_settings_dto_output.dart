@@ -54,10 +54,6 @@ class CustomerBotSettingsDtoOutput {
 
     required  this.depositConsultation,
 
-    required  this.depositSession,
-
-    required  this.depositTouchUp,
-
     required  this.botContext,
 
     required  this.botTexts,
@@ -291,34 +287,6 @@ class CustomerBotSettingsDtoOutput {
 
 
 
-          // minimum: -9007199254740991
-          // maximum: 9007199254740991
-  @JsonKey(
-    
-    name: r'depositSession',
-    required: true,
-    includeIfNull: true,
-  )
-
-
-  final int? depositSession;
-
-
-
-          // minimum: -9007199254740991
-          // maximum: 9007199254740991
-  @JsonKey(
-    
-    name: r'depositTouchUp',
-    required: true,
-    includeIfNull: true,
-  )
-
-
-  final int? depositTouchUp;
-
-
-
   @JsonKey(
     
     name: r'botContext',
@@ -364,8 +332,6 @@ class CustomerBotSettingsDtoOutput {
       other.parkedQuestionReminderHours == parkedQuestionReminderHours &&
       other.parkedQuestionEscalateHours == parkedQuestionEscalateHours &&
       other.depositConsultation == depositConsultation &&
-      other.depositSession == depositSession &&
-      other.depositTouchUp == depositTouchUp &&
       other.botContext == botContext &&
       other.botTexts == botTexts;
 
@@ -388,8 +354,6 @@ class CustomerBotSettingsDtoOutput {
         parkedQuestionReminderHours.hashCode +
         parkedQuestionEscalateHours.hashCode +
         (depositConsultation == null ? 0 : depositConsultation.hashCode) +
-        (depositSession == null ? 0 : depositSession.hashCode) +
-        (depositTouchUp == null ? 0 : depositTouchUp.hashCode) +
         botContext.hashCode +
         botTexts.hashCode;
 

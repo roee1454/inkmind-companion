@@ -120,7 +120,10 @@ class _FaqSheetState extends ConsumerState<FaqSheet> {
         onClose: () => Navigator.of(context).pop(),
         body: SizedBox(
           width: double.infinity,
-          child: Text(entry.answer, style: AppText.bodyMedium.copyWith(color: context.colors.textPrimary)),
+          child: Text(
+            entry.pin == null ? entry.answer : '${entry.answer}\n\nעם התשובה נשלחת גם סיכת מיקום בוואטסאפ: ${entry.pin}',
+            style: AppText.bodyMedium.copyWith(color: context.colors.textPrimary),
+          ),
         ),
         footer: SheetActions(primaryLabel: 'סגירה', onPrimary: () => Navigator.of(context).pop()),
       );
@@ -159,6 +162,7 @@ class _FaqSheetState extends ConsumerState<FaqSheet> {
             enabled: enabled,
             errorText: _submit.fieldErrors['answer'],
           ),
+          if (entry?.pin case final pin?) Text('עם התשובה נשלחת גם סיכת מיקום בוואטסאפ: $pin', style: context.under.copyWith(color: context.colors.textSecondary)),
           if (_editing && widget.canEdit && !desk)
             AppButton(
               label: 'מחיקת השאלה',

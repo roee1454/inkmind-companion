@@ -29,8 +29,6 @@ CustomerBotSettingsDtoOutput _$CustomerBotSettingsDtoOutputFromJson(
       'parkedQuestionReminderHours',
       'parkedQuestionEscalateHours',
       'depositConsultation',
-      'depositSession',
-      'depositTouchUp',
       'botContext',
       'botTexts',
     ],
@@ -117,14 +115,6 @@ CustomerBotSettingsDtoOutput _$CustomerBotSettingsDtoOutputFromJson(
       'depositConsultation',
       (v) => (v as num?)?.toInt(),
     ),
-    depositSession: $checkedConvert(
-      'depositSession',
-      (v) => (v as num?)?.toInt(),
-    ),
-    depositTouchUp: $checkedConvert(
-      'depositTouchUp',
-      (v) => (v as num?)?.toInt(),
-    ),
     botContext: $checkedConvert('botContext', (v) => v as String),
     botTexts: $checkedConvert(
       'botTexts',
@@ -159,8 +149,6 @@ Map<String, dynamic> _$CustomerBotSettingsDtoOutputToJson(
   'parkedQuestionReminderHours': instance.parkedQuestionReminderHours,
   'parkedQuestionEscalateHours': instance.parkedQuestionEscalateHours,
   'depositConsultation': instance.depositConsultation,
-  'depositSession': instance.depositSession,
-  'depositTouchUp': instance.depositTouchUp,
   'botContext': instance.botContext,
   'botTexts': instance.botTexts.toJson(),
 };

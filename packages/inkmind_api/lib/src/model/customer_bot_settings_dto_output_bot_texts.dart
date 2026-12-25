@@ -37,6 +37,10 @@ class CustomerBotSettingsDtoOutputBotTexts {
     required  this.studioCancelled,
 
     required  this.staffHoldAck,
+
+     this.arrivalInfo,
+
+     this.tattooPreparation,
   });
 
   @JsonKey(
@@ -159,6 +163,31 @@ class CustomerBotSettingsDtoOutputBotTexts {
 
 
 
+          // absent from a server older than this client
+  @JsonKey(
+    
+    name: r'arrivalInfo',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? arrivalInfo;
+
+
+
+          // absent from a server older than this client
+  @JsonKey(
+    
+    name: r'tattooPreparation',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final String? tattooPreparation;
+
+
 
 
     @override
@@ -172,7 +201,9 @@ class CustomerBotSettingsDtoOutputBotTexts {
       other.holdExpired == holdExpired &&
       other.appointmentReminder == appointmentReminder &&
       other.studioCancelled == studioCancelled &&
-      other.staffHoldAck == staffHoldAck;
+      other.staffHoldAck == staffHoldAck &&
+      other.arrivalInfo == arrivalInfo &&
+      other.tattooPreparation == tattooPreparation;
 
     @override
     int get hashCode =>
@@ -185,7 +216,9 @@ class CustomerBotSettingsDtoOutputBotTexts {
         holdExpired.hashCode +
         appointmentReminder.hashCode +
         studioCancelled.hashCode +
-        staffHoldAck.hashCode;
+        staffHoldAck.hashCode +
+        (arrivalInfo == null ? 0 : arrivalInfo.hashCode) +
+        (tattooPreparation == null ? 0 : tattooPreparation.hashCode);
 
   factory CustomerBotSettingsDtoOutputBotTexts.fromJson(Map<String, dynamic> json) => _$CustomerBotSettingsDtoOutputBotTextsFromJson(json);
 

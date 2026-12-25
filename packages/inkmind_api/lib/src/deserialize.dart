@@ -42,6 +42,7 @@ import 'package:inkmind_api/src/model/bot_cards_dto_output.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_customer_blacklist.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_details.dart';
+import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_estimate.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_health_answers_inner.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart';
 import 'package:inkmind_api/src/model/bot_level_override_dto.dart';
@@ -89,7 +90,9 @@ import 'package:inkmind_api/src/model/dev_reset_result_dto_output.dart';
 import 'package:inkmind_api/src/model/dev_tools_status_dto_output.dart';
 import 'package:inkmind_api/src/model/device_dto_output.dart';
 import 'package:inkmind_api/src/model/faq_dto_output.dart';
+import 'package:inkmind_api/src/model/faq_dto_output_location.dart';
 import 'package:inkmind_api/src/model/faq_input_dto.dart';
+import 'package:inkmind_api/src/model/faq_input_dto_location.dart';
 import 'package:inkmind_api/src/model/google_connection_dto_output.dart';
 import 'package:inkmind_api/src/model/google_exchange_dto.dart';
 import 'package:inkmind_api/src/model/google_start_dto.dart';
@@ -319,6 +322,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return BotCardsDtoOutputCardsInnerCustomerBlacklist.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardsDtoOutputCardsInnerDetails':
           return BotCardsDtoOutputCardsInnerDetails.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardsDtoOutputCardsInnerEstimate':
+          return BotCardsDtoOutputCardsInnerEstimate.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardsDtoOutputCardsInnerHealthAnswersInner':
           return BotCardsDtoOutputCardsInnerHealthAnswersInner.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardsDtoOutputCardsInnerReferenceImagesInner':
@@ -413,8 +418,12 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return DeviceDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FaqDtoOutput':
           return FaqDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'FaqDtoOutputLocation':
+          return FaqDtoOutputLocation.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'FaqInputDto':
           return FaqInputDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'FaqInputDtoLocation':
+          return FaqInputDtoLocation.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'GoogleConnectionDtoOutput':
           return GoogleConnectionDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'GoogleExchangeDto':

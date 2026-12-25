@@ -278,8 +278,7 @@ class BotStepSettings {
         title: 'מקדמה',
         children: [
           _depositRow('פגישת ייעוץ', 'depositConsultation', b.depositConsultation),
-          _depositRow('קעקוע', 'depositSession', b.depositSession),
-          _depositRow('טאץ׳-אפ', 'depositTouchUp', b.depositTouchUp),
+          const BotValueRow(title: 'קעקוע', value: 'לפי ההערכה של כל עבודה'),
           BotValueRow(
             title: 'בפרויקט המקדמה יורדת',
             value: (project.depositApplication ?? DepositApplication.firstSession) == DepositApplication.firstSession

@@ -332,8 +332,6 @@ class FakeSettingsRepository implements SettingsRepository {
         'depositConsultation',
         b.depositConsultation,
       ),
-      depositSession: deposit('depositSession', b.depositSession),
-      depositTouchUp: deposit('depositTouchUp', b.depositTouchUp),
       texts: {
         ...b.texts,
         ...?(changes['botTexts'] as Map?)?.cast<String, String>(),
@@ -599,8 +597,6 @@ const defaultCustomerBot = CustomerBotSettings(
   staffIdleReminderHours: 4,
   proofReviewReminderHours: 4,
   depositConsultation: null,
-  depositSession: 300,
-  depositTouchUp: null,
   texts: {
     'slotConfirmation': 'רק מוודא: {kind} עם {artist}, יום {weekday} {date} בשעה {time}. מאשר/ת?',
     'depositNotice': 'תתבקש מקדמה של {deposit}.',
@@ -615,6 +611,8 @@ const defaultCustomerBot = CustomerBotSettings(
     'appointmentReminder':
         'נתראה ביום {weekday} {date} בשעה {time} עם {artist}.',
     'staffHoldAck': 'קיבלתי, ההודעה אצל הצוות.',
+    'arrivalInfo': 'מגיעים לרחוב הדקל, יש חניה.',
+    'tattooPreparation': 'לישון ולאכול טוב לפני.',
   },
 );
 

@@ -7,6 +7,7 @@ import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_customer_
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_reference_images_inner.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_details.dart';
 import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_health_answers_inner.dart';
+import 'package:inkmind_api/src/model/bot_cards_dto_output_cards_inner_estimate.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'bot_cards_dto_output_cards_inner.g.dart';
@@ -57,6 +58,8 @@ class BotCardsDtoOutputCardsInner {
     required  this.flagged,
 
     required  this.healthAnswers,
+
+     this.estimate,
   });
 
   @JsonKey(
@@ -279,6 +282,18 @@ class BotCardsDtoOutputCardsInner {
 
 
 
+          // absent from a server older than this client
+  @JsonKey(
+    
+    name: r'estimate',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final BotCardsDtoOutputCardsInnerEstimate? estimate;
+
+
 
 
     @override
@@ -300,7 +315,8 @@ class BotCardsDtoOutputCardsInner {
       other.receiptUrl == receiptUrl &&
       other.referenceImages == referenceImages &&
       other.flagged == flagged &&
-      other.healthAnswers == healthAnswers;
+      other.healthAnswers == healthAnswers &&
+      other.estimate == estimate;
 
     @override
     int get hashCode =>
@@ -321,7 +337,8 @@ class BotCardsDtoOutputCardsInner {
         (receiptUrl == null ? 0 : receiptUrl.hashCode) +
         referenceImages.hashCode +
         (flagged == null ? 0 : flagged.hashCode) +
-        healthAnswers.hashCode;
+        healthAnswers.hashCode +
+        (estimate == null ? 0 : estimate.hashCode);
 
   factory BotCardsDtoOutputCardsInner.fromJson(Map<String, dynamic> json) => _$BotCardsDtoOutputCardsInnerFromJson(json);
 

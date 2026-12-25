@@ -3,6 +3,7 @@
 //
 
 // ignore_for_file: unused_element
+import 'package:inkmind_api/src/model/faq_input_dto_location.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'faq_input_dto.g.dart';
@@ -21,6 +22,8 @@ class FaqInputDto {
     required  this.question,
 
     required  this.answer,
+
+     this.location,
   });
 
   @JsonKey(
@@ -47,17 +50,30 @@ class FaqInputDto {
 
 
 
+  @JsonKey(
+    
+    name: r'location',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final FaqInputDtoLocation? location;
+
+
 
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is FaqInputDto &&
       other.question == question &&
-      other.answer == answer;
+      other.answer == answer &&
+      other.location == location;
 
     @override
     int get hashCode =>
         question.hashCode +
-        answer.hashCode;
+        answer.hashCode +
+        (location == null ? 0 : location.hashCode);
 
   factory FaqInputDto.fromJson(Map<String, dynamic> json) => _$FaqInputDtoFromJson(json);
 

@@ -110,6 +110,7 @@ class FaqList extends StatelessWidget {
               text: entries[i].answer.replaceAll(RegExp(r'\s*\n\s*'), ' '),
               lines: 2,
               minHeight: 62,
+              end: entries[i].pin == null ? null : const SettingsLineValue('עם סיכת מיקום'),
               onTap: onOpen == null ? null : () => onOpen!(entries[i]),
             ),
           ),
@@ -118,7 +119,7 @@ class FaqList extends StatelessWidget {
     }
     Widget row(int i) => AppListRow(
       title: entries[i].question,
-      subtitle: entries[i].answer,
+      subtitle: entries[i].pin == null ? entries[i].answer : 'עם סיכת מיקום · ${entries[i].answer}',
       showDivider: i < entries.length - 1,
       onTap: onOpen == null ? null : () => onOpen!(entries[i]),
       trailing: AppGlyphIcon(AppIcons.forward, color: c.iconSecondary),

@@ -293,6 +293,7 @@ class CalendarMock {
         for (final k in ['durationMinutes', 'priceMin', 'priceMax', 'depositAmount', 'notes']) {
           if (body.containsKey(k)) a[k] = body[k];
         }
+        if (body['tattooDescription'] is String) a['style'] = body['tattooDescription'];
         if (body.containsKey('depositPaid')) a['hasDeposit'] = body['depositPaid'] == true;
         if (a['googleSyncStatus'] == 'synced') a['googleSyncStatus'] = 'pending';
         _blocks.keys.toList().forEach(_recount);

@@ -46,6 +46,10 @@ class BotCardsRepository {
                   references: c.details!.references,
                   followUpAsked: c.details!.followUpAsked,
                 ),
+          estimate: switch (c.estimate) {
+            null => null,
+            final e => CardEstimate(durationMinutes: e.durationMinutes, priceMin: e.priceMin, priceMax: e.priceMax, deposit: e.deposit),
+          },
           amount: c.amount,
           receiptUrl: c.receiptUrl,
           flagged: c.flagged,
@@ -66,9 +70,9 @@ class BotCardsRepository {
     await _client.dio.post<Object?>('/v1/bot-cards/${card.kind.wire}/${card.entityId}', data: {'decision': decision});
   });
 
-  Future<void> estimate(BotCard card, {required int priceMin, required int priceMax, required int durationMinutes, required int sessions}) => decide(card, {
+  Future<void> estimate(BotCard card, {required int priceMin, required int priceMax, required int durationMinutes, required int sessions, required int deposit}) => decide(card, {
     'action': 'estimate',
-    'estimate': {'priceMin': priceMin, 'priceMax': priceMax, 'durationMinutes': durationMinutes, 'sessions': sessions},
+    'estimate': {'priceMin': priceMin, 'priceMax': priceMax, 'durationMinutes': durationMinutes, 'sessions': sessions, 'deposit': deposit},
   });
 
   Future<void> proposeSlot(BotCard card, DateTime start) => decide(card, {'action': 'propose_slot', 'start': start.toUtc().toIso8601String()});

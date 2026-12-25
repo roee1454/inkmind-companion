@@ -49,7 +49,10 @@ BotStep stepOfText(BotTextKey t) => switch (t) {
   BotTextKey.slotConfirmation || BotTextKey.depositNotice => BotStep.slot,
   BotTextKey.holdReminder || BotTextKey.holdExpired => BotStep.hold,
   BotTextKey.healthFormRequest || BotTextKey.paymentDetails => BotStep.formDeposit,
-  BotTextKey.bookingConfirmed || BotTextKey.appointmentReminder => BotStep.booked,
+  BotTextKey.bookingConfirmed ||
+  BotTextKey.arrivalInfo ||
+  BotTextKey.tattooPreparation ||
+  BotTextKey.appointmentReminder => BotStep.booked,
   BotTextKey.studioCancelled => BotStep.cancel,
 };
 
@@ -75,6 +78,9 @@ class BotSample {
   static const artist = 'המקעקע';
   static const time = '12:00';
 
+  /// The artist sets the deposit of each job, so the settings have none to show.
+  static const deposit = '₪200';
+
   String get weekday => dayName(day.weekday % 7).replaceFirst('יום ', '');
   String get date => '${day.day}.${day.month}';
   int get hoursLeft => bot.holdHours - (bot.holdReminderHours.isEmpty ? 0 : bot.holdReminderHours.first);
@@ -85,7 +91,7 @@ class BotSample {
     'weekday': weekday,
     'date': date,
     'time': time,
-    'deposit': bot.depositSession == null ? '(סכום המקדמה)' : '₪${bot.depositSession}',
+    'deposit': deposit,
     'link': (formUrl ?? '').trim().isEmpty ? '(קישור לטופס)' : formUrl!.trim(),
     'paymentInstructions': (paymentInstructions ?? '').trim().isEmpty
         ? '(הוראות התשלום)'

@@ -202,16 +202,22 @@ void main() {
       expect(repo.policyData.paymentInstructions, 'ביט ל-050-1234567');
     });
 
-    testWidgets('an empty deposit clears it, and only that kind is sent', (
+    testWidgets('a consultation has a deposit here; a tattoo gets its own in the estimate', (
       tester,
     ) async {
       final repo = FakeSettingsRepository();
       await pumpSettings(tester, repo, at: SettingsPaths.botDeposit);
-      await openRow(tester, 'קעקוע');
+      expect(find.text('לפי ההערכה של כל עבודה'), findsOneWidget);
+      expect(find.text('טאץ׳-אפ'), findsNothing);
+      await openRow(tester, 'פגישת ייעוץ');
+      await tester.enterText(sheetInput, '150');
+      await saveSheet(tester);
+      expect(repo.calls.last, 'updateCustomerBot {depositConsultation: 150}');
+      await openRow(tester, 'פגישת ייעוץ');
       await tester.enterText(sheetInput, '');
       await saveSheet(tester);
-      expect(repo.calls.last, 'updateCustomerBot {depositSession: null}');
-      expect(repo.customerBotData.depositSession, isNull);
+      expect(repo.calls.last, 'updateCustomerBot {depositConsultation: null}');
+      expect(repo.customerBotData.depositConsultation, isNull);
     });
 
     testWidgets('a deposit that is not a number is refused in the sheet', (
@@ -234,6 +240,21 @@ void main() {
   });
 
   group('the messages', () {
+    testWidgets('a text of the confirmation may be emptied, and the list says it is not sent', (tester) async {
+      final repo = FakeSettingsRepository();
+      await pumpSettings(tester, repo, at: SettingsPaths.botMessages, size: const Size(1440, 1400));
+      expect(find.text('מגיעים לרחוב הדקל, יש חניה.'), findsOneWidget);
+      await tester.tap(find.text('איך מגיעים'));
+      await settleSettings(tester);
+      expect(find.text('הוספה במקום הסמן'), findsNothing, reason: 'nothing to fill in');
+      await tester.enterText(sheetInput, '');
+      await tester.pump();
+      expect(find.text('בלי טקסט, ההודעה הזאת לא נשלחת'), findsOneWidget);
+      await saveSheet(tester);
+      expect(repo.calls.last, 'updateCustomerBot {botTexts: {arrivalInfo: }}');
+      expect(find.text('לא נשלחת'), findsOneWidget);
+    });
+
     testWidgets('on a computer the steps are in pages that fit the window, under the switch between the two kinds', (tester) async {
       await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.botMessages, size: const Size(1440, 700));
       expectPageFits(tester);

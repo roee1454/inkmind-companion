@@ -13,6 +13,12 @@ FaqDtoOutput _$FaqDtoOutputFromJson(Map<String, dynamic> json) =>
         id: $checkedConvert('id', (v) => v as String),
         question: $checkedConvert('question', (v) => v as String),
         answer: $checkedConvert('answer', (v) => v as String),
+        location: $checkedConvert(
+          'location',
+          (v) => v == null
+              ? null
+              : FaqDtoOutputLocation.fromJson(v as Map<String, dynamic>),
+        ),
       );
       return val;
     });
@@ -22,4 +28,5 @@ Map<String, dynamic> _$FaqDtoOutputToJson(FaqDtoOutput instance) =>
       'id': instance.id,
       'question': instance.question,
       'answer': instance.answer,
+      'location': ?instance.location?.toJson(),
     };

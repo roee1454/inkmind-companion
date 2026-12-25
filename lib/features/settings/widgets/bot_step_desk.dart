@@ -251,28 +251,24 @@ class _BotStepLinesState extends ConsumerState<BotStepLines> with BotLineSaves {
 
   Widget _deposits() {
     const key = 'deposits';
-    const title = 'סכום המקדמה';
-    final b = widget.data.bot;
-    final amounts = [
-      ('פגישת ייעוץ', 'depositConsultation', b.depositConsultation),
-      ('קעקוע', 'depositSession', b.depositSession),
-      ('טאץ׳-אפ', 'depositTouchUp', b.depositTouchUp),
-    ];
+    const title = 'מקדמה לפגישת ייעוץ';
+    const note = 'לקעקוע אין סכום קבוע: המקעקע קובע מקדמה בהערכה של כל עבודה.';
+    final amount = widget.data.bot.depositConsultation;
     if (_canEdit && _open.contains(key)) {
-      return BotAmountsEditor(
+      return BotAmountEditor(
         title: title,
         why: 'השאירו ריק אם אין מקדמה.',
-        amounts: amounts,
-        onSave: _bot,
+        amount: amount,
+        onSave: (v) => _bot({'depositConsultation': v}),
         onClose: () => setState(() => _open.remove(key)),
       );
     }
-    final edit = _canEdit ? SettingsLineAction('שינוי', onPressed: () => setState(() => _open.add(key))) : null;
-    final values = _Amounts([for (final a in amounts) (a.$1, a.$3)]);
-    // Three amounts and their names do not fit beside the line's name in a narrow card.
-    return MediaQuery.sizeOf(context).width < Breakpoints.wide
-        ? SettingsLine(title: title, control: edit, below: Padding(padding: const EdgeInsets.only(bottom: Space.md), child: values))
-        : SettingsLine(title: title, state: values, control: edit);
+    return SettingsLine(
+      title: title,
+      note: note,
+      state: SettingsLineValue(amount == null ? 'בלי' : '₪${formatAmount(amount)}', strong: amount != null),
+      control: _canEdit ? SettingsLineAction('שינוי', onPressed: () => setState(() => _open.add(key))) : null,
+    );
   }
 
   Widget _reminders() {
@@ -505,37 +501,6 @@ class _BotStepLinesState extends ConsumerState<BotStepLines> with BotLineSaves {
         ),
       ]),
     ];
-  }
-}
-
-/// The deposit of each kind of appointment, its name over its amount.
-class _Amounts extends StatelessWidget {
-  const _Amounts(this.amounts);
-
-  final List<(String, int?)> amounts;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    return Wrap(
-      spacing: 28,
-      runSpacing: Space.sm,
-      children: [
-        for (final (name, amount) in amounts)
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(name, style: context.meta.copyWith(color: c.textSecondary)),
-              Text(
-                amount == null ? 'בלי' : '₪${formatAmount(amount)}',
-                textDirection: amount == null ? null : TextDirection.ltr,
-                style: amount == null ? AppText.bodyMedium.copyWith(color: c.textSecondary) : AppText.labelLarge.copyWith(color: c.textPrimary),
-              ),
-            ],
-          ),
-      ],
-    );
   }
 }
 

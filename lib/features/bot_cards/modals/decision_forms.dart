@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../calendar/logic/calendar_format.dart' show duration;
 import '../../chats/modals/sheet_frame.dart' show SheetLabel;
 import '../data/bot_card_models.dart';
 import '../data/bot_cards_repository.dart';
@@ -51,7 +52,8 @@ mixin CardFormSending<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   }
 }
 
-/// The price range, the length and the number of sessions of an estimate.
+/// The price range, the length, the number of sessions and the deposit of an estimate. Every job has its own length and
+/// deposit, so neither starts chosen: a forgotten choice must not go out as if somebody made it.
 class EstimateForm extends ConsumerStatefulWidget {
   const EstimateForm({super.key, required this.card, required this.layout, required this.onSent, this.onGone, this.columns = false});
 
@@ -73,23 +75,42 @@ class EstimateForm extends ConsumerStatefulWidget {
 class _EstimateFormState extends ConsumerState<EstimateForm> with CardFormSending {
   final _min = TextEditingController();
   final _max = TextEditingController();
-  int _minutes = 120;
+  final _other = TextEditingController();
+  int? _minutes;
   int _sessions = 1;
+
+  /// The chosen deposit: an amount, 0 for none, [_otherDeposit] for the amount in [_other]; null until somebody chose.
+  int? _depositChoice;
+
+  static const _otherDeposit = -1;
+  static const _lengths = [60, 90, 120, 180, 240, 300, 360, 480];
+  static const _deposits = [('₪100', 100), ('₪200', 200), ('סכום אחר', _otherDeposit), ('בלי מקדמה', 0)];
 
   @override
   void dispose() {
     _min.dispose();
     _max.dispose();
+    _other.dispose();
     super.dispose();
   }
 
   int? get _lo => AppTextField.parseAmount(_min.text);
   int? get _hi => AppTextField.parseAmount(_max.text);
-  bool get _valid => _lo != null && _hi != null && _hi! >= _lo! && _hi! > 0;
+  int? get _deposit => _depositChoice == _otherDeposit ? AppTextField.parseAmount(_other.text) : _depositChoice;
+
+  /// What is wrong with the deposit that was chosen; nothing is said before there is something to say it about.
+  String? get _depositError => switch ((_deposit, _hi)) {
+    (0, _) when _depositChoice == _otherDeposit => 'בלי מקדמה? אפשר לבחור את זה למעלה',
+    (final int d, final int most) when d > most => 'המקדמה גבוהה מהמחיר',
+    _ => null,
+  };
+
+  bool get _valid =>
+      _lo != null && _hi != null && _hi! >= _lo! && _hi! > 0 && _minutes != null && _deposit != null && _depositError == null;
 
   void _send() => submit(
     widget.card,
-    (r) => r.estimate(widget.card, priceMin: _lo!, priceMax: _hi!, durationMinutes: _minutes, sessions: _sessions),
+    (r) => r.estimate(widget.card, priceMin: _lo!, priceMax: _hi!, durationMinutes: _minutes!, sessions: _sessions, deposit: _deposit!),
     onSent: widget.onSent,
     onGone: widget.onGone,
   );
@@ -104,7 +125,8 @@ class _EstimateFormState extends ConsumerState<EstimateForm> with CardFormSendin
       children: [
         const SheetLabel('משך משוער למפגש'),
         AppChoice<int>(
-          options: const [('שעה', 60), ('שעתיים', 120), ('3 שעות', 180), ('4 שעות', 240), ('5 שעות', 300), ('6 שעות', 360)],
+          options: [for (final m in _lengths) (duration(m), m)],
+          hint: 'בחרו משך',
           value: _minutes,
           onChanged: (v) => setState(() => _minutes = v ?? _minutes),
         ),
@@ -121,6 +143,32 @@ class _EstimateFormState extends ConsumerState<EstimateForm> with CardFormSendin
         ),
         SizedBox(height: widget.columns ? Space.sm : Space.md),
         Text('הבוט משריין רק את המפגש הראשון.', style: context.under.copyWith(color: context.colors.textSecondary)),
+      ],
+    );
+    final error = _depositError;
+    final under = context.under;
+    final deposit = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SheetLabel('מקדמה לעבודה הזאת'),
+        // All four in sight from the start, also while none is chosen.
+        if (context.onDesk)
+          AppSegmentedControl(
+            options: [for (final d in _deposits) d.$1],
+            selectedIndex: _deposits.indexWhere((d) => d.$2 == _depositChoice),
+            onChanged: (i) => setState(() => _depositChoice = _deposits[i].$2),
+          )
+        else
+          AppChoice<int>(options: _deposits, value: _depositChoice, onChanged: (v) => setState(() => _depositChoice = v ?? _depositChoice)),
+        if (_depositChoice == _otherDeposit) ...[
+          const SizedBox(height: Space.md),
+          AppTextField.currency(hint: 'סכום המקדמה', controller: _other, errorText: error, onAmountChanged: (_) => setState(() {})),
+        ],
+        SizedBox(height: widget.columns ? Space.sm : Space.md),
+        if (error != null && _depositChoice != _otherDeposit)
+          Text(error, style: under.copyWith(color: context.colors.textDanger))
+        else
+          Text('הבוט יבקש אותה אחרי שהלקוח בוחר מועד, והיא יורדת מהמחיר הסופי.', style: under.copyWith(color: context.colors.textSecondary)),
       ],
     );
     return Column(
@@ -150,6 +198,8 @@ class _EstimateFormState extends ConsumerState<EstimateForm> with CardFormSendin
             children: [Expanded(child: length), Expanded(child: sessions)],
           )
         else ...[length, const SizedBox(height: Space.lg), sessions],
+        const SizedBox(height: Space.lg),
+        deposit,
       ],
     );
   }

@@ -312,11 +312,15 @@ class FaqEntry {
     required this.id,
     required this.question,
     required this.answer,
+    this.pin,
   });
 
   final String id;
   final String question;
   final String answer;
+
+  /// The place whose location pin goes to the customer with the answer; null for an answer in words alone.
+  final String? pin;
 }
 
 /// A personal access token of the signed-in member, for an AI assistant that reads and acts on the studio's data as them.

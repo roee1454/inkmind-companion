@@ -152,8 +152,6 @@ class SettingsRepository {
         parkedQuestionReminderHours: s.parkedQuestionReminderHours,
         parkedQuestionEscalateHours: s.parkedQuestionEscalateHours,
         depositConsultation: s.depositConsultation,
-        depositSession: s.depositSession,
-        depositTouchUp: s.depositTouchUp,
         studioContext: s.botContext,
         texts: {
           'slotConfirmation': s.botTexts.slotConfirmation,
@@ -166,6 +164,9 @@ class SettingsRepository {
           'appointmentReminder': s.botTexts.appointmentReminder,
           'studioCancelled': s.botTexts.studioCancelled,
           'staffHoldAck': s.botTexts.staffHoldAck,
+          // A server older than the app has neither: they show as not sent.
+          'arrivalInfo': ?s.botTexts.arrivalInfo,
+          'tattooPreparation': ?s.botTexts.tattooPreparation,
         },
       );
 
@@ -432,7 +433,7 @@ class SettingsRepository {
   });
 
   static FaqEntry _faq(FaqDtoOutput f) =>
-      FaqEntry(id: f.id, question: f.question, answer: f.answer);
+      FaqEntry(id: f.id, question: f.question, answer: f.answer, pin: f.location == null ? null : '${f.location!.name}, ${f.location!.address}');
 }
 
 final settingsRepositoryProvider = Provider<SettingsRepository>(

@@ -98,47 +98,36 @@ class _BotTextEditorState extends State<BotTextEditor> with _Editing {
   );
 }
 
-/// The deposit of each kind of appointment, together: an amount, or empty for none. Only what changed is saved.
-class BotAmountsEditor extends StatefulWidget {
-  const BotAmountsEditor({super.key, required this.title, required this.why, required this.amounts, required this.onSave, required this.onClose});
+/// One amount, or empty for none.
+class BotAmountEditor extends StatefulWidget {
+  const BotAmountEditor({super.key, required this.title, required this.why, required this.amount, required this.onSave, required this.onClose});
 
   final String title;
   final String why;
-
-  /// The name of each, the key it is saved under and what is saved now.
-  final List<(String, String, int?)> amounts;
-  final Future<void> Function(Map<String, Object?> changes) onSave;
+  final int? amount;
+  final Future<void> Function(int? amount) onSave;
   final VoidCallback onClose;
 
   @override
-  State<BotAmountsEditor> createState() => _BotAmountsEditorState();
+  State<BotAmountEditor> createState() => _BotAmountEditorState();
 }
 
-class _BotAmountsEditorState extends State<BotAmountsEditor> with _Editing {
-  late final _ctrls = [for (final a in widget.amounts) TextEditingController(text: a.$3 == null ? '' : formatAmount(a.$3!))];
-  Set<int> _wrong = const {};
+class _BotAmountEditorState extends State<BotAmountEditor> with _Editing {
+  late final _ctrl = TextEditingController(text: widget.amount == null ? '' : formatAmount(widget.amount!));
+  var _wrong = false;
 
   @override
   void dispose() {
-    for (final c in _ctrls) {
-      c.dispose();
-    }
+    _ctrl.dispose();
     super.dispose();
   }
 
   void _save() {
-    final values = [for (final c in _ctrls) c.text.trim().isEmpty ? null : parseWhole(c.text)];
-    final wrong = {
-      for (final (i, c) in _ctrls.indexed)
-        if (c.text.trim().isNotEmpty && (values[i] == null || values[i]! < 1 || values[i]! > 100000)) i,
-    };
-    if (wrong.isNotEmpty) return setState(() => _wrong = wrong);
-    final changes = <String, Object?>{
-      for (final (i, a) in widget.amounts.indexed)
-        if (values[i] != a.$3) a.$2: values[i],
-    };
-    if (changes.isEmpty) return widget.onClose();
-    run(() => widget.onSave(changes), widget.onClose);
+    final empty = _ctrl.text.trim().isEmpty;
+    final value = empty ? null : parseWhole(_ctrl.text);
+    if (!empty && (value == null || value < 1 || value > 100000)) return setState(() => _wrong = true);
+    if (value == widget.amount) return widget.onClose();
+    run(() => widget.onSave(value), widget.onClose);
   }
 
   @override
@@ -149,26 +138,26 @@ class _BotAmountsEditorState extends State<BotAmountsEditor> with _Editing {
     refusal: refusal,
     onSave: _save,
     onClose: widget.onClose,
-    field: Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: Space.md,
-      children: [
-        for (final (i, a) in widget.amounts.indexed)
-          Expanded(
-            child: AppTextField.currency(
-              label: a.$1,
-              hint: 'בלי',
-              controller: _ctrls[i],
-              enabled: !busy,
-              errorText: _wrong.contains(i) ? 'נא להזין סכום בין 1 ל־100,000, או להשאיר ריק' : null,
-              onAmountChanged: (_) => setState(() {
-                _wrong = {..._wrong}..remove(i);
-                refusal = null;
-              }),
-              onSubmitted: (_) => _save(),
-            ),
+    field: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 280),
+        child: Semantics(
+          container: true,
+          label: widget.title,
+          child: AppTextField.currency(
+            hint: 'בלי',
+            controller: _ctrl,
+            enabled: !busy,
+            errorText: _wrong ? 'נא להזין סכום בין 1 ל־100,000, או להשאיר ריק' : null,
+            onAmountChanged: (_) => setState(() {
+              _wrong = false;
+              refusal = null;
+            }),
+            onSubmitted: (_) => _save(),
           ),
-      ],
+        ),
+      ),
     ),
   );
 }

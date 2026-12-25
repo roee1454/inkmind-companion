@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../logic/bot_journey.dart';
-import '../logic/wording_rules.dart';
 import '../settings_paths.dart';
 import '../widgets/bot_desk.dart';
 import '../widgets/bot_preview.dart';
@@ -174,7 +173,7 @@ class _DeskStepState extends ConsumerState<_DeskStep> {
         for (final t in widget.step.texts)
           BotTextLine(
             title: t.label,
-            text: wordingLine(data.sample.fill(data.bot.texts[t.key] ?? '')),
+            text: fixedTextLine(t, data),
             icon: AppIcons.chat,
             glyph: widget.canEdit ? AppIcons.edit : AppIcons.eye,
             minHeight: 58,

@@ -30,7 +30,8 @@
       "conversationId": "c1",
       "participant": null,
       "referenceImages": [],
-      "healthAnswers": []
+      "healthAnswers": [],
+      "estimate": null
     },
     {
       "kind": "approval",
@@ -53,7 +54,37 @@
       "conversationId": "c2",
       "participant": null,
       "referenceImages": [],
-      "healthAnswers": []
+      "healthAnswers": [],
+      "estimate": null
+    },
+    {
+      "kind": "approval",
+      "entityId": "req_3",
+      "customerId": "cust-5",
+      "customerName": "מיכל אורן",
+      "since": "2026-12-14T09:50:00.000Z",
+      "actions": [
+        "approve",
+        "propose_slot",
+        "reject"
+      ],
+      "appointmentKind": "session",
+      "artistName": "מאיה",
+      "start": "2026-12-22T08:00:00.000Z",
+      "details": null,
+      "amount": null,
+      "receiptUrl": null,
+      "flagged": null,
+      "conversationId": "c5",
+      "participant": null,
+      "referenceImages": [],
+      "healthAnswers": [],
+      "estimate": {
+        "durationMinutes": 240,
+        "priceMin": 1600,
+        "priceMax": 1900,
+        "deposit": 200
+      }
     },
     {
       "kind": "proof",
@@ -76,7 +107,8 @@
       "conversationId": "c3",
       "participant": null,
       "referenceImages": [],
-      "healthAnswers": []
+      "healthAnswers": [],
+      "estimate": null
     },
     {
       "kind": "health_form",
@@ -115,7 +147,8 @@
           "answer": "לא",
           "alert": false
         }
-      ]
+      ],
+      "estimate": null
     }
   ]
 }

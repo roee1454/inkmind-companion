@@ -59,7 +59,8 @@ class SetupMock {
       ...((config['projectPolicy'] as Map?)?.cast<String, dynamic>() ?? const {}),
     };
     for (var i = 0; i < ((config['faq'] as num?)?.toInt() ?? 3); i++) {
-      _faq.add({'id': 'faq-${i + 1}', 'question': _questions[i % _questions.length], 'answer': _answers[i % _answers.length]});
+      final at = i % _questions.length;
+      _faq.add({'id': 'faq-${i + 1}', 'question': _questions[at], 'answer': _answers[at], 'location': at == 0 ? _pin : null});
     }
     final now = DateTime.now();
     for (var i = 0; i < ((config['closures'] as num?)?.toInt() ?? 4); i++) {
@@ -105,6 +106,7 @@ class SetupMock {
     ('review_link', 3),
   ];
   static const _questions = [
+    'מה הכתובת של הסטודיו?',
     'כמה כואב קעקוע?',
     'איך מתכוננים לתור?',
     'מה מדיניות הביטולים?',
@@ -112,7 +114,10 @@ class SetupMock {
     'כמה זמן לוקחת ההחלמה?',
     'מה עושים אם הקעקוע מגרד?',
   ];
+  /// The place whose pin goes out with the address.
+  static const _pin = {'latitude': 32.006199, 'longitude': 34.951401, 'name': 'Ink Mind Tattoo & Piercing', 'address': 'הדקל 30, שוהם'};
   static const _answers = [
+    '📍 הדקל 30, שוהם.',
     'תלוי במיקום. אנחנו מתאימים את הקצב אליכם.',
     'לאכול טוב, לשתות מים ולהגיע רגועים.',
     'ביטול עד 24 שעות לפני התור ללא חיוב.',

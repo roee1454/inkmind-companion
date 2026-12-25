@@ -13,7 +13,12 @@ _$BotCardDecisionDtoDecisionOneOfEstimateFromJson(Map<String, dynamic> json) =>
     ) {
       $checkKeys(
         json,
-        requiredKeys: const ['priceMin', 'priceMax', 'durationMinutes'],
+        requiredKeys: const [
+          'priceMin',
+          'priceMax',
+          'durationMinutes',
+          'deposit',
+        ],
       );
       final val = BotCardDecisionDtoDecisionOneOfEstimate(
         priceMin: $checkedConvert('priceMin', (v) => (v as num).toInt()),
@@ -23,6 +28,7 @@ _$BotCardDecisionDtoDecisionOneOfEstimateFromJson(Map<String, dynamic> json) =>
           (v) => (v as num).toInt(),
         ),
         sessions: $checkedConvert('sessions', (v) => (v as num?)?.toInt()),
+        deposit: $checkedConvert('deposit', (v) => (v as num).toInt()),
       );
       return val;
     });
@@ -34,4 +40,5 @@ Map<String, dynamic> _$BotCardDecisionDtoDecisionOneOfEstimateToJson(
   'priceMax': instance.priceMax,
   'durationMinutes': instance.durationMinutes,
   'sessions': ?instance.sessions,
+  'deposit': instance.deposit,
 };

@@ -104,6 +104,14 @@ BotCardsDtoOutputCardsInner _$BotCardsDtoOutputCardsInnerFromJson(
           )
           .toList(),
     ),
+    estimate: $checkedConvert(
+      'estimate',
+      (v) => v == null
+          ? null
+          : BotCardsDtoOutputCardsInnerEstimate.fromJson(
+              v as Map<String, dynamic>,
+            ),
+    ),
   );
   return val;
 });
@@ -131,6 +139,7 @@ Map<String, dynamic> _$BotCardsDtoOutputCardsInnerToJson(
   'referenceImages': instance.referenceImages.map((e) => e.toJson()).toList(),
   'flagged': instance.flagged,
   'healthAnswers': instance.healthAnswers.map((e) => e.toJson()).toList(),
+  'estimate': ?instance.estimate?.toJson(),
 };
 
 const _$BotCardsDtoOutputCardsInnerKindEnumEnumMap = {
