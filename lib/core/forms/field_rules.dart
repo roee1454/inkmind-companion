@@ -2,8 +2,6 @@
 abstract final class FieldRules {
   static String? name(String value) => value.trim().isEmpty ? 'שם מלא הוא שדה חובה' : null;
 
-  static String? studioName(String value) => value.trim().isEmpty ? 'שם הסטודיו הוא שדה חובה' : null;
-
   static final _email = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
   static String? email(String value) => _email.hasMatch(value.trim()) ? null : 'נא להזין אימייל תקין';
 

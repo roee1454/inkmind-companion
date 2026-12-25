@@ -24,8 +24,6 @@ class StudioSettingsDtoOutput {
 
     required  this.currency,
 
-    required  this.address,
-
     required  this.logoUrl,
 
     required  this.onboardingCompleted,
@@ -69,18 +67,6 @@ class StudioSettingsDtoOutput {
 
   @JsonKey(
     
-    name: r'address',
-    required: true,
-    includeIfNull: true,
-  )
-
-
-  final String? address;
-
-
-
-  @JsonKey(
-    
     name: r'logoUrl',
     required: true,
     includeIfNull: true,
@@ -110,7 +96,6 @@ class StudioSettingsDtoOutput {
       other.studioName == studioName &&
       other.timezone == timezone &&
       other.currency == currency &&
-      other.address == address &&
       other.logoUrl == logoUrl &&
       other.onboardingCompleted == onboardingCompleted;
 
@@ -119,7 +104,6 @@ class StudioSettingsDtoOutput {
         studioName.hashCode +
         timezone.hashCode +
         currency.hashCode +
-        (address == null ? 0 : address.hashCode) +
         (logoUrl == null ? 0 : logoUrl.hashCode) +
         onboardingCompleted.hashCode;
 

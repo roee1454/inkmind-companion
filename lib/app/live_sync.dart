@@ -62,7 +62,6 @@ final Map<String, List<ProviderOrFamily>> _byEntity = {
     unreadCountsProvider,
   ],
   'settings': [
-    studioProvider,
     policyProvider,
     projectPolicyProvider,
     customerBotProvider,

@@ -195,25 +195,6 @@ void main() {
     expect(find.textContaining('וההרשאה בגוגל תבוטל'), findsOneWidget);
   });
 
-  group('the studio', () {
-    testWidgets('an artist reads facts, not dead fields', (tester) async {
-      await pumpSettings(tester, FakeSettingsRepository(), at: SettingsPaths.studio, size: _wide, role: StaffRole.staff);
-      expect(find.byType(AppTextField), findsNothing);
-      expect(find.descendant(of: _line('שם הסטודיו'), matching: find.text('INK MIND')), findsOneWidget);
-      expect(find.descendant(of: _line('כתובת הסטודיו'), matching: find.text('לא הוגדר')), findsOneWidget);
-    });
-
-    testWidgets('the save bar shows only once something changed', (tester) async {
-      final repo = FakeSettingsRepository();
-      await pumpSettings(tester, repo, at: SettingsPaths.studio, size: _wide);
-      expect(_button('שמירה'), findsNothing);
-      await tester.enterText(find.byType(AppTextField).last, 'הרצל 5');
-      await settleSettings(tester);
-      await tapSave(tester);
-      expect(repo.calls, contains('studio INK MIND, address הרצל 5'));
-    });
-  });
-
   group('tracking', () {
     testWidgets('a number is chosen from the list under its field and saved at once', (tester) async {
       final repo = FakeSettingsRepository();
@@ -314,13 +295,6 @@ void main() {
     for (final size in _windows) {
       testWidgets('${size.width.toInt()} wide', (tester) async {
         final repo = FakeSettingsRepository(
-          studioInfo: StudioInfo(
-            name: long,
-            timezone: 'America/Argentina/Buenos_Aires',
-            currency: 'GBP',
-            address: '$long 132, קומה 14',
-            logoUrl: null,
-          ),
           projectPolicyData: const ProjectPolicy(consultationFollowupDays: 365, dormantAfterMonths: 120),
           calendars: [
             CalendarConnection(staffId: 's1', staffName: long, email: 'a.very.long.address.of.a.tattoo.studio.artist@studio.test', connectedAt: DateTime(2026, 11, 3)),
@@ -330,7 +304,6 @@ void main() {
         for (final path in [
           SettingsPaths.whatsapp,
           SettingsPaths.calendar,
-          SettingsPaths.studio,
           SettingsPaths.tracking,
           SettingsPaths.permissions,
           SettingsPaths.setup,

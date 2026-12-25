@@ -53,13 +53,6 @@ const _plainPolicy = StudioPolicy(
 /// without an amount is refused, an unreachable section fails) and records what was asked.
 class FakeSettingsRepository implements SettingsRepository {
   FakeSettingsRepository({
-    this.studioInfo = const StudioInfo(
-      name: 'INK MIND',
-      timezone: 'Asia/Jerusalem',
-      currency: 'ILS',
-      address: null,
-      logoUrl: null,
-    ),
     this.policyData = _plainPolicy,
     this.projectPolicyData = const ProjectPolicy(
       touchUpPolicy: TouchUpPolicy.freeWithinDays,
@@ -99,7 +92,6 @@ class FakeSettingsRepository implements SettingsRepository {
        calendarList = calendars ?? [],
        tokenList = tokens ?? [];
 
-  StudioInfo studioInfo;
   StudioPolicy policyData;
   ProjectPolicy projectPolicyData;
   bool whatsappConfigured;
@@ -171,38 +163,6 @@ class FakeSettingsRepository implements SettingsRepository {
       access: t.access,
       lastUsedAt: t.lastUsedAt,
       revokedAt: DateTime.now(),
-    );
-  }
-
-  @override
-  Future<StudioInfo> studio() async {
-    await _enter('studio');
-    return studioInfo;
-  }
-
-  @override
-  Future<StudioInfo> saveStudio({required String name, String? address}) async {
-    calls.add('studio $name, address ${address ?? 'unchanged'}');
-    return studioInfo = StudioInfo(
-      name: name,
-      timezone: studioInfo.timezone,
-      currency: studioInfo.currency,
-      address: address == null
-          ? studioInfo.address
-          : (address.isEmpty ? null : address),
-      logoUrl: studioInfo.logoUrl,
-    );
-  }
-
-  @override
-  Future<StudioInfo> removeLogo() async {
-    calls.add('removeLogo');
-    return studioInfo = StudioInfo(
-      name: studioInfo.name,
-      timezone: studioInfo.timezone,
-      currency: studioInfo.currency,
-      address: studioInfo.address,
-      logoUrl: null,
     );
   }
 

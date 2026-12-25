@@ -15,7 +15,6 @@ StudioSettingsDtoOutput _$StudioSettingsDtoOutputFromJson(
       'studioName',
       'timezone',
       'currency',
-      'address',
       'logoUrl',
       'onboardingCompleted',
     ],
@@ -24,7 +23,6 @@ StudioSettingsDtoOutput _$StudioSettingsDtoOutputFromJson(
     studioName: $checkedConvert('studioName', (v) => v as String),
     timezone: $checkedConvert('timezone', (v) => v as String),
     currency: $checkedConvert('currency', (v) => v as String),
-    address: $checkedConvert('address', (v) => v as String?),
     logoUrl: $checkedConvert('logoUrl', (v) => v as String?),
     onboardingCompleted: $checkedConvert(
       'onboardingCompleted',
@@ -40,7 +38,6 @@ Map<String, dynamic> _$StudioSettingsDtoOutputToJson(
   'studioName': instance.studioName,
   'timezone': instance.timezone,
   'currency': instance.currency,
-  'address': instance.address,
   'logoUrl': instance.logoUrl,
   'onboardingCompleted': instance.onboardingCompleted,
 };

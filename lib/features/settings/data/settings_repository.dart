@@ -20,38 +20,6 @@ class SettingsRepository {
   InkmindApi get _api => _client.api;
   SettingsApi get _settings => _api.getSettingsApi();
 
-  // ── studio ──
-
-  Future<StudioInfo> studio() => guard(
-    () async => _studio((await _settings.studioSettingsControllerGet()).data!),
-  );
-
-  /// [address] is left as it is when null, and cleared on the server when `''`.
-  Future<StudioInfo> saveStudio({required String name, String? address}) =>
-      guard(
-        () async => _studio(
-          (await _settings.studioSettingsControllerUpdate(
-            updateStudioSettingsDto: UpdateStudioSettingsDto(
-              studioName: name,
-              address: address,
-            ),
-          )).data!,
-        ),
-      );
-
-  Future<StudioInfo> removeLogo() => guard(
-    () async =>
-        _studio((await _settings.studioSettingsControllerRemoveLogo()).data!),
-  );
-
-  static StudioInfo _studio(StudioSettingsDtoOutput s) => StudioInfo(
-    name: s.studioName,
-    timezone: s.timezone,
-    currency: s.currency,
-    address: s.address,
-    logoUrl: s.logoUrl,
-  );
-
   // ── policy ──
 
   Future<StudioPolicy> policy() =>
