@@ -1,0 +1,13 @@
+{
+  "label": "שרת מחזיר שגיאה 500",
+  "description": "ההתחברות עובדת אבל כל קריאת נתונים נכשלת. לבדיקת מסכי שגיאה ו'נסו שוב'.",
+  "faults": [
+    {
+      "path": "^/v1/(?!auth|settings/studio|onboarding)",
+      "kind": "status",
+      "status": 500,
+      "code": "server_error",
+      "detail": "השרת נתקל בבעיה. נסו שוב בעוד רגע."
+    }
+  ]
+}

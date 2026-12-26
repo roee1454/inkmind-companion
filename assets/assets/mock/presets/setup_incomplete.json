@@ -1,0 +1,24 @@
+{
+  "label": "הגדרה לא גמורה",
+  "description": "יש קצת נתונים: וואטסאפ מחובר, אבל בשלב הראשון חסרים יומן והוראות תשלום, ובשלב השני שאלות נפוצות וטופס הצהרת בריאות. ימי סגירה דולגו.",
+  "dataset": {
+    "seed": 3,
+    "team": 0,
+    "customers": 5,
+    "projects": [
+      1,
+      2
+    ],
+    "chats": 3,
+    "calendarConnected": "none"
+  },
+  "setup": {
+    "whatsappConfigured": true,
+    "paymentInstructions": null,
+    "faq": 0,
+    "closures": 0,
+    "dismissed": [
+      "closures"
+    ]
+  }
+}

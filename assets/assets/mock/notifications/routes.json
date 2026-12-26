@@ -1,0 +1,33 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/notifications/unread-count",
+    "file": "list.json",
+    "handler": "notifications.unread"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/notifications/read",
+    "file": "list.json",
+    "handler": "notifications.read"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/notifications/delete",
+    "file": "list.json",
+    "handler": "notifications.deleteMany"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/notifications",
+    "file": "list.json",
+    "handler": "notifications.list"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/notifications/{id}",
+    "file": "list.json",
+    "status": 204,
+    "handler": "notifications.deleteOne"
+  }
+]

@@ -1,0 +1,59 @@
+{
+  "messages": [
+    {
+      "id": "m9-493199",
+      "direction": "outbound",
+      "senderType": "ai_bot",
+      "senderStaffId": null,
+      "senderStaffName": null,
+      "type": "text",
+      "body": "התור נקבע ליום שני ב-11:00",
+      "mediaUrl": null,
+      "status": "read",
+      "timestamp": "@now-2d",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c9-0",
+      "appointmentId": null
+    },
+    {
+      "id": "m9-915902",
+      "direction": "inbound",
+      "senderType": "customer",
+      "senderStaffId": null,
+      "senderStaffName": null,
+      "type": "text",
+      "body": "שלום, מתי התור שלי? ואפשר להגיע עם חבר?",
+      "mediaUrl": null,
+      "status": null,
+      "timestamp": "@now-30h",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c9-1",
+      "appointmentId": null
+    },
+    {
+      "id": "m9-340565",
+      "direction": "outbound",
+      "senderType": "staff",
+      "senderStaffId": "st-mock",
+      "senderStaffName": "נועה",
+      "type": "text",
+      "body": "בדקתי, יום שני ב-11:00",
+      "mediaUrl": null,
+      "status": "delivered",
+      "timestamp": "@now-29h",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c9-2",
+      "appointmentId": null
+    }
+  ],
+  "hasMore": false
+}

@@ -1,0 +1,35 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/settings/studio",
+    "handler": "settings.studio"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/settings/customer-bot",
+    "file": "customer_bot.json"
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/settings/customer-bot",
+    "file": "customer_bot.json",
+    "handler": "settings.customerBot"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/access-tokens",
+    "handler": "tokens.list"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/access-tokens",
+    "status": 201,
+    "handler": "tokens.create"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/access-tokens/{id}",
+    "status": 204,
+    "handler": "tokens.revoke"
+  }
+]

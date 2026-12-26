@@ -1,0 +1,14 @@
+{
+  "label": "שרת לא יציב",
+  "description": "כל קריאת נתונים שלישית נכשלת ב-503. לבדיקת ניסיון חוזר ושחזור אחרי שגיאה.",
+  "faults": [
+    {
+      "path": "^/v1/(?!auth|settings/studio|onboarding)",
+      "kind": "status",
+      "status": 503,
+      "every": 3,
+      "code": "service_unavailable",
+      "detail": "השירות לא זמין כרגע."
+    }
+  ]
+}

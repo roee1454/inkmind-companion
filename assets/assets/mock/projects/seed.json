@@ -1,0 +1,922 @@
+{
+ "projects": [
+  {
+   "id": "p-1",
+   "files": {"inspiration": [{"url": "data:image/jpeg;base64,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", "downloadUrl": "data:image/jpeg;base64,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", "name": "השראה-1.jpg", "mime": "image/jpeg", "width": 160, "height": 120, "receivedAt": "@now-9d", "payment": null}, {"url": "data:image/jpeg;base64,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", "downloadUrl": "data:image/jpeg;base64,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", "name": "השראה-2.jpg", "mime": "image/jpeg", "width": 120, "height": 160, "receivedAt": "@now-9d", "payment": null}, {"url": "data:image/jpeg;base64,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", "downloadUrl": "data:image/jpeg;base64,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", "name": "סקיצה-מהלקוח.jpg", "mime": "image/jpeg", "width": 160, "height": 120, "receivedAt": "@now-6d", "payment": null}], "receipts": [{"url": "data:image/jpeg;base64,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", "downloadUrl": "data:image/jpeg;base64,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", "name": "bit-מקדמה.jpg", "mime": "image/jpeg", "width": 120, "height": 160, "receivedAt": "@now-5d", "payment": {"kind": "deposit", "status": "verified", "amount": 500}}]},
+   "customerId": "cust-1",
+   "title": "קעקוע שרוול · זרוע ימין",
+   "staffId": "mock-staff-owner",
+   "staffName": "רואי חיילי",
+   "quoteMin": 1800,
+   "quoteMax": 2400,
+   "estimatedSessions": 4,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-5d",
+   "appointments": [
+    {
+     "id": "pa-1",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-60d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-2",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-40d",
+     "finalPrice": 1200,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-3",
+     "kind": "session",
+     "status": "cancelled",
+     "startTime": "@now-24d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-4",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-10d",
+     "finalPrice": 1150,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-5",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now+6d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-17",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now-3h",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "deposit",
+     "method": "bit",
+     "amount": 500,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-40d"
+    },
+    {
+     "kind": "payment",
+     "method": "cash",
+     "amount": 750,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-20d"
+    },
+    {
+     "kind": "payment",
+     "method": "bank_transfer",
+     "amount": 350,
+     "status": "pending_verification",
+     "appointmentIndex": 3,
+     "receivedAt": null
+    }
+   ],
+   "reschedules": [
+    {
+     "appointmentIndex": 4,
+     "fromStart": "@now+1d",
+     "toStart": "@now+6d",
+     "actor": "רואי חיילי",
+     "at": "@now-2d"
+    }
+   ],
+   "customerName": "דנה לוי",
+   "customerPhone": "050-123-4567",
+   "conversationId": "c1",
+   "source": "whatsapp"
+  },
+  {
+   "id": "p-2",
+   "customerId": "cust-1",
+   "title": "כיסוי קעקוע ישן",
+   "staffId": "mock-staff-owner",
+   "staffName": "רואי חיילי",
+   "quoteMin": null,
+   "quoteMax": null,
+   "estimatedSessions": 3,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": "@now-250d",
+   "stageChangedAt": "@now-250d",
+   "appointments": [
+    {
+     "id": "pa-6",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-300d",
+     "finalPrice": 300,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-7",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-280d",
+     "finalPrice": 300,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-8",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-250d",
+     "finalPrice": 300,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-9",
+     "kind": "touch_up",
+     "status": "completed",
+     "startTime": "@now-200d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "payment",
+     "method": "credit_card",
+     "amount": 1000,
+     "status": "verified",
+     "appointmentIndex": 2,
+     "receivedAt": "@now-251d"
+    },
+    {
+     "kind": "refund",
+     "method": "bit",
+     "amount": 100,
+     "status": "verified",
+     "appointmentIndex": null,
+     "receivedAt": "@now-250d"
+    }
+   ],
+   "reschedules": [],
+   "customerName": "דנה לוי",
+   "customerPhone": "050-123-4567",
+   "conversationId": "c1",
+   "source": "whatsapp"
+  },
+  {
+   "id": "p-3",
+   "customerId": "cust-2",
+   "title": "ציור על הצלע",
+   "staffId": "mock-staff-2",
+   "staffName": "יובל אברהם",
+   "quoteMin": 600,
+   "quoteMax": 800,
+   "estimatedSessions": null,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-3d",
+   "appointments": [
+    {
+     "id": "pa-10",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-4d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "deposit",
+     "method": "paybox",
+     "amount": 200,
+     "status": "pending_verification",
+     "appointmentIndex": null,
+     "receivedAt": null
+    }
+   ],
+   "reschedules": [],
+   "customerName": "יוסי כהן",
+   "customerPhone": "052-765-4321",
+   "conversationId": "c2",
+   "source": "instagram"
+  },
+  {
+   "id": "p-4",
+   "customerId": "cust-3",
+   "title": "פרח על הכתף",
+   "staffId": "mock-staff-3",
+   "staffName": "מיכל לוי",
+   "quoteMin": 900,
+   "quoteMax": 1200,
+   "estimatedSessions": 2,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-2d",
+   "appointments": [
+    {
+     "id": "pa-11",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-45d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-12",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-30d",
+     "finalPrice": 1200,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-13",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now+3d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-16",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now-26h",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "deposit",
+     "method": "bit",
+     "amount": 300,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-35d"
+    },
+    {
+     "kind": "payment",
+     "method": "credit_card",
+     "amount": 600,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-30d"
+    }
+   ],
+   "reschedules": [],
+   "customerName": "נועה בן־דוד",
+   "customerPhone": "054-222-3344",
+   "conversationId": "c3",
+   "source": "instagram"
+  },
+  {
+   "id": "p-5",
+   "customerId": "cust-3",
+   "title": "כתובת על האמה",
+   "staffId": "mock-staff-3",
+   "staffName": "מיכל לוי",
+   "quoteMin": 350,
+   "quoteMax": 350,
+   "estimatedSessions": 1,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": "@now-400d",
+   "stageChangedAt": "@now-400d",
+   "appointments": [
+    {
+     "id": "pa-14",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-400d",
+     "finalPrice": 350,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "payment",
+     "method": "bit",
+     "amount": 350,
+     "status": "verified",
+     "appointmentIndex": 0,
+     "receivedAt": "@now-400d"
+    }
+   ],
+   "reschedules": [],
+   "customerName": "נועה בן־דוד",
+   "customerPhone": "054-222-3344",
+   "conversationId": "c3",
+   "source": "instagram"
+  },
+  {
+   "id": "p-6",
+   "customerId": "cust-3",
+   "title": "קעקוע גב",
+   "staffId": "mock-staff-3",
+   "staffName": "מיכל לוי",
+   "quoteMin": 3000,
+   "quoteMax": 4000,
+   "estimatedSessions": null,
+   "quoteSent": true,
+   "lostAt": "@now-30d",
+   "lostReason": "price",
+   "lostNote": "מצאה מחיר זול יותר, ביקשה הנחה של 30%.",
+   "completedAt": null,
+   "stageChangedAt": "@now-30d",
+   "appointments": [
+    {
+     "id": "pa-15",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-45d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "deposit",
+     "method": "cash",
+     "amount": 150,
+     "status": "voided",
+     "appointmentIndex": null,
+     "receivedAt": null
+    }
+   ],
+   "reschedules": [],
+   "customerName": "נועה בן־דוד",
+   "customerPhone": "054-222-3344",
+   "conversationId": "c3",
+   "source": "instagram"
+  },
+  {
+   "id": "p-7",
+   "customerId": "cust-6",
+   "title": "קעקוע קטן בשורש כף היד",
+   "staffId": "mock-staff-4",
+   "staffName": "נועם דור",
+   "quoteMin": null,
+   "quoteMax": null,
+   "estimatedSessions": 1,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": "@now-600d",
+   "stageChangedAt": "@now-600d",
+   "appointments": [
+    {
+     "id": "pa-16",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-600d",
+     "finalPrice": 450,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "payment",
+     "method": "cash",
+     "amount": 450,
+     "status": "verified",
+     "appointmentIndex": 0,
+     "receivedAt": "@now-600d"
+    }
+   ],
+   "reschedules": [],
+   "customerName": "עמית גולן",
+   "customerPhone": "058-100-2000",
+   "conversationId": "c6",
+   "source": "google"
+  },
+  {
+   "id": "p-8",
+   "customerId": "cust-9",
+   "title": "שרוול מלא",
+   "staffId": "mock-staff-2",
+   "staffName": "יובל אברהם",
+   "quoteMin": 5000,
+   "quoteMax": 6500,
+   "estimatedSessions": 6,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-14d",
+   "appointments": [
+    {
+     "id": "pa-17",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-125d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-18",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-110d",
+     "finalPrice": 1600,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-19",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-60d",
+     "finalPrice": 1700,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-20",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-14d",
+     "finalPrice": 1700,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-21",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now+10d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "deposit",
+     "method": "bit",
+     "amount": 500,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-120d"
+    },
+    {
+     "kind": "payment",
+     "method": "bank_transfer",
+     "amount": 2000,
+     "status": "verified",
+     "appointmentIndex": 2,
+     "receivedAt": "@now-60d"
+    },
+    {
+     "kind": "payment",
+     "method": "paybox",
+     "amount": 300,
+     "status": "rejected",
+     "appointmentIndex": 3,
+     "receivedAt": null
+    }
+   ],
+   "reschedules": [],
+   "customerName": "שירה מזרחי",
+   "customerPhone": "050-444-5566",
+   "conversationId": "c9",
+   "source": "instagram"
+  },
+  {
+   "id": "p-9",
+   "customerId": "cust-9",
+   "title": "ציור קטן על הקרסול",
+   "staffId": "mock-staff-2",
+   "staffName": "יובל אברהם",
+   "quoteMin": 450,
+   "quoteMax": 450,
+   "estimatedSessions": 1,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": "@now-500d",
+   "stageChangedAt": "@now-500d",
+   "appointments": [
+    {
+     "id": "pa-22",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-500d",
+     "finalPrice": 450,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "payment",
+     "method": "cash",
+     "amount": 450,
+     "status": "verified",
+     "appointmentIndex": 0,
+     "receivedAt": "@now-500d"
+    }
+   ],
+   "reschedules": [],
+   "customerName": "שירה מזרחי",
+   "customerPhone": "050-444-5566",
+   "conversationId": "c9",
+   "source": "instagram"
+  },
+  {
+   "id": "p-10",
+   "customerId": "cust-4",
+   "title": "שמות הילדים · פרק כף יד",
+   "staffId": "mock-staff-3",
+   "staffName": "מיכל לוי",
+   "quoteMin": 700,
+   "quoteMax": 800,
+   "estimatedSessions": 1,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-4d",
+   "appointments": [
+    {
+     "id": "pa-23",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-9d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-24",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now+1d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "deposit",
+     "method": "bit",
+     "amount": 200,
+     "status": "verified",
+     "appointmentIndex": null,
+     "receivedAt": "@now-4d"
+    }
+   ],
+   "reschedules": [],
+   "customerName": "רון אביב",
+   "customerPhone": "053-555-1212",
+   "conversationId": "c4",
+   "source": "tiktok"
+  },
+  {
+   "id": "p-11",
+   "customerId": "cust-5",
+   "title": "מנדלה גדולה · גב",
+   "staffId": "mock-staff-4",
+   "staffName": "נועם דור",
+   "quoteMin": null,
+   "quoteMax": null,
+   "estimatedSessions": null,
+   "quoteSent": false,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-3d",
+   "appointments": [
+    {
+     "id": "pa-25",
+     "kind": "consultation",
+     "status": "confirmed",
+     "startTime": "@now+1d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [],
+   "reschedules": [],
+   "customerName": "מיכל שפירא",
+   "customerPhone": "050-888-7766",
+   "conversationId": "c5",
+   "source": "referral"
+  },
+  {
+   "id": "p-12",
+   "customerId": "cust-7",
+   "title": "לוגו החברה · כתף",
+   "staffId": "mock-staff-2",
+   "staffName": "יובל אברהם",
+   "quoteMin": 1500,
+   "quoteMax": 2000,
+   "estimatedSessions": 2,
+   "quoteSent": true,
+   "lostAt": "@now-12d",
+   "lostReason": "chose_other_studio",
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-12d",
+   "appointments": [
+    {
+     "id": "pa-26",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-25d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [],
+   "reschedules": [],
+   "customerName": "תמר רז",
+   "customerPhone": "052-333-9090",
+   "conversationId": "c7",
+   "source": "website"
+  },
+  {
+   "id": "p-13",
+   "customerId": "cust-8",
+   "title": "דרקון סיני · צלעות",
+   "staffId": "mock-staff-2",
+   "staffName": "יובל אברהם",
+   "quoteMin": null,
+   "quoteMax": null,
+   "estimatedSessions": null,
+   "quoteSent": false,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-6d",
+   "appointments": [
+    {
+     "id": "pa-27",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-6d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [],
+   "reschedules": [],
+   "customerName": "אורן פז",
+   "customerPhone": "054-909-1010",
+   "conversationId": "c8",
+   "source": "instagram"
+  },
+  {
+   "id": "p-14",
+   "customerId": "cust-10",
+   "title": "ורד קטן · צוואר",
+   "staffId": null,
+   "staffName": null,
+   "quoteMin": null,
+   "quoteMax": null,
+   "estimatedSessions": null,
+   "quoteSent": false,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-1h",
+   "appointments": [],
+   "payments": [],
+   "reschedules": [],
+   "customerName": "גל ברק",
+   "customerPhone": "053-717-0707",
+   "conversationId": "c10",
+   "source": "facebook"
+  },
+  {
+   "id": "p-15",
+   "customerId": "cust-11",
+   "title": "כיסוי צלקת · זרוע",
+   "staffId": "mock-staff-owner",
+   "staffName": "רואי חיילי",
+   "quoteMin": 1200,
+   "quoteMax": 1500,
+   "estimatedSessions": 2,
+   "quoteSent": true,
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-9d",
+   "appointments": [
+    {
+     "id": "pa-28",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-11d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [],
+   "reschedules": [],
+   "customerName": "ליאור נחום",
+   "customerPhone": "052-121-3434",
+   "conversationId": "c11",
+   "source": "whatsapp"
+  },
+  {
+   "id": "p-16",
+   "customerId": "cust-12",
+   "title": "כתובת בעברית · צלעות",
+   "staffId": "mock-staff-4",
+   "staffName": "נועם דור",
+   "quoteMin": 600,
+   "quoteMax": 600,
+   "estimatedSessions": 1,
+   "quoteSent": true,
+   "lostAt": "@now-6d",
+   "lostReason": "no_response",
+   "lostNote": null,
+   "completedAt": null,
+   "stageChangedAt": "@now-6d",
+   "appointments": [
+    {
+     "id": "pa-29",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-16d",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [],
+   "reschedules": [],
+   "customerName": "ענבר שלו",
+   "customerPhone": "050-606-7070",
+   "conversationId": "c12",
+   "source": "walk-in"
+  },
+  {
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "quoteSent": true,
+   "conversationId": null,
+   "source": "instagram",
+   "reschedules": [],
+   "id": "p-17",
+   "customerId": "cust-2",
+   "customerName": "יוסי כהן",
+   "customerPhone": "052-765-4321",
+   "title": "פיוני · שכמה",
+   "staffId": "mock-staff-owner",
+   "staffName": "רואי חיילי",
+   "quoteMin": 2800,
+   "quoteMax": 3600,
+   "estimatedSessions": 4,
+   "stageChangedAt": "@now-24d",
+   "appointments": [
+    {
+     "id": "pa-30",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-70d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-31",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-45d",
+     "finalPrice": 1400,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-32",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-24d",
+     "finalPrice": 1500,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "payment",
+     "method": "cash",
+     "amount": 1400,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-45d"
+    },
+    {
+     "kind": "payment",
+     "method": "bit",
+     "amount": 1500,
+     "status": "verified",
+     "appointmentIndex": 2,
+     "receivedAt": "@now-24d"
+    }
+   ]
+  },
+  {
+   "lostAt": null,
+   "lostReason": null,
+   "lostNote": null,
+   "completedAt": null,
+   "quoteSent": true,
+   "conversationId": null,
+   "source": "walk-in",
+   "reschedules": [],
+   "id": "p-18",
+   "customerId": "cust-8",
+   "customerName": "אורן פז",
+   "customerPhone": "054-909-1010",
+   "title": "ענף דובדבן · אמה",
+   "staffId": "mock-staff-owner",
+   "staffName": "רואי חיילי",
+   "quoteMin": 1500,
+   "quoteMax": 1800,
+   "estimatedSessions": 2,
+   "stageChangedAt": "@now-30d",
+   "appointments": [
+    {
+     "id": "pa-33",
+     "kind": "consultation",
+     "status": "completed",
+     "startTime": "@now-40d",
+     "finalPrice": null,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-34",
+     "kind": "session",
+     "status": "completed",
+     "startTime": "@now-30d",
+     "finalPrice": 1600,
+     "chargeWaived": false
+    },
+    {
+     "id": "pa-35",
+     "kind": "session",
+     "status": "confirmed",
+     "startTime": "@now-2h",
+     "finalPrice": null,
+     "chargeWaived": false
+    }
+   ],
+   "payments": [
+    {
+     "kind": "payment",
+     "method": "cash",
+     "amount": 1600,
+     "status": "verified",
+     "appointmentIndex": 1,
+     "receivedAt": "@now-30d"
+    }
+   ]
+  }
+ ],
+ "leadsWithoutProject": [
+  {
+   "customerId": "cust-20",
+   "name": "הדר מילר",
+   "phone": "052-000-1111",
+   "source": "unknown",
+   "conversationId": null,
+   "updatedAt": "@now-3h"
+  },
+  {
+   "customerId": "cust-21",
+   "name": null,
+   "phone": "050-777-8899",
+   "source": "walk-in",
+   "conversationId": null,
+   "updatedAt": "@now-2d"
+  }
+ ]
+}

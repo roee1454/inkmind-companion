@@ -1,0 +1,5 @@
+[
+  { "method": "GET",    "path": "/v1/google-calendar/connections",           "handler": "calendar.connections" },
+  { "method": "POST",   "path": "/v1/staff/{staffId}/google-calendar/connect", "handler": "calendar.connect", "file": "connect_result.json" },
+  { "method": "DELETE", "path": "/v1/staff/{staffId}/google-calendar",         "status": 204, "handler": "calendar.disconnect" }
+]

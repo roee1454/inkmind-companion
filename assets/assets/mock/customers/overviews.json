@@ -1,0 +1,427 @@
+{
+  "cust-1": {
+    "conversationId": "c1",
+    "projects": [
+      {
+        "projectId": "p-1",
+        "title": "קעקוע שרוול · זרוע ימין",
+        "stage": "in_progress",
+        "stageChangedAt": "@now-5d",
+        "customerId": "cust-1",
+        "customerName": "דנה לוי",
+        "customerPhone": "050-123-4567",
+        "source": "whatsapp",
+        "conversationId": "c1",
+        "staffId": "staff-1",
+        "staffName": "רואי חיילי",
+        "quoteMin": 1800,
+        "quoteMax": 2400,
+        "nextAppointmentAt": "@now+6d",
+        "sessionsDone": 2,
+        "estimatedSessions": 4,
+        "lastSessionAt": "@now-10d",
+        "lostReason": null,
+        "lostNote": null,
+        "due": 1100,
+        "credit": 0,
+        "awaitingClose": null
+      },
+      {
+        "projectId": "p-2",
+        "title": "כיסוי קעקוע ישן",
+        "stage": "completed",
+        "stageChangedAt": "@now-5d",
+        "customerId": "cust-1",
+        "customerName": "דנה לוי",
+        "customerPhone": "050-123-4567",
+        "source": "whatsapp",
+        "conversationId": "c1",
+        "staffId": "staff-1",
+        "staffName": "רואי חיילי",
+        "quoteMin": null,
+        "quoteMax": null,
+        "nextAppointmentAt": null,
+        "sessionsDone": 3,
+        "estimatedSessions": 3,
+        "lastSessionAt": "@now-250d",
+        "lostReason": null,
+        "lostNote": null,
+        "due": 0,
+        "credit": 0,
+        "awaitingClose": null
+      }
+    ],
+    "payments": [
+      {
+        "id": "pay-1",
+        "appointmentId": null,
+        "kind": "deposit",
+        "method": "bit",
+        "amount": 500,
+        "status": "verified",
+        "receivedAt": "@now-40d",
+        "createdAt": "@now-40d",
+        "projectId": "p-1",
+        "projectTitle": "קעקוע שרוול"
+      },
+      {
+        "id": "pay-2",
+        "appointmentId": null,
+        "kind": "payment",
+        "method": "cash",
+        "amount": 750,
+        "status": "verified",
+        "receivedAt": "@now-20d",
+        "createdAt": "@now-20d",
+        "projectId": "p-1",
+        "projectTitle": "קעקוע שרוול"
+      },
+      {
+        "id": "pay-3",
+        "appointmentId": null,
+        "kind": "payment",
+        "method": "bank_transfer",
+        "amount": 350,
+        "status": "pending_verification",
+        "receivedAt": null,
+        "createdAt": "@now-3d",
+        "projectId": "p-1",
+        "projectTitle": "קעקוע שרוול"
+      },
+      {
+        "id": "pay-4",
+        "appointmentId": null,
+        "kind": "refund",
+        "method": "bit",
+        "amount": 100,
+        "status": "verified",
+        "receivedAt": "@now-250d",
+        "createdAt": "@now-250d",
+        "projectId": "p-2",
+        "projectTitle": "כיסוי קעקוע ישן"
+      }
+    ],
+    "totals": {
+      "paid": 1250,
+      "due": 1100,
+      "credit": 100,
+      "awaitingVerification": 350
+    }
+  },
+  "cust-2": {
+    "conversationId": "c2",
+    "projects": [
+      {
+        "projectId": "p-3",
+        "title": "ציור על הצלע",
+        "stage": "quoted",
+        "stageChangedAt": "@now-5d",
+        "customerId": "cust-2",
+        "customerName": "יוסי כהן",
+        "customerPhone": "052-765-4321",
+        "source": "instagram",
+        "conversationId": "c2",
+        "staffId": "staff-1",
+        "staffName": "רואי חיילי",
+        "quoteMin": 600,
+        "quoteMax": 800,
+        "nextAppointmentAt": null,
+        "sessionsDone": 0,
+        "estimatedSessions": null,
+        "lastSessionAt": null,
+        "lostReason": null,
+        "lostNote": null,
+        "due": 0,
+        "credit": 0,
+        "awaitingClose": null
+      }
+    ],
+    "payments": [
+      {
+        "id": "pay-5",
+        "appointmentId": null,
+        "kind": "deposit",
+        "method": "paybox",
+        "amount": 200,
+        "status": "pending_verification",
+        "receivedAt": null,
+        "createdAt": "@now-1d",
+        "projectId": "p-3",
+        "projectTitle": "ציור על הצלע"
+      }
+    ],
+    "totals": {
+      "paid": 0,
+      "due": 600,
+      "credit": 0,
+      "awaitingVerification": 200
+    }
+  },
+  "cust-3": {
+    "conversationId": "c3",
+    "projects": [
+      {
+        "projectId": "p-4",
+        "title": "פרח על הכתף",
+        "stage": "in_progress",
+        "stageChangedAt": "@now-5d",
+        "customerId": "cust-3",
+        "customerName": "נועה בן־דוד",
+        "customerPhone": "054-222-3344",
+        "source": "instagram",
+        "conversationId": "c3",
+        "staffId": "staff-1",
+        "staffName": "רואי חיילי",
+        "quoteMin": 900,
+        "quoteMax": 1200,
+        "nextAppointmentAt": "@now+3d",
+        "sessionsDone": 1,
+        "estimatedSessions": 2,
+        "lastSessionAt": "@now-30d",
+        "lostReason": null,
+        "lostNote": null,
+        "due": 300,
+        "credit": 0,
+        "awaitingClose": null
+      },
+      {
+        "projectId": "p-5",
+        "title": "כתובת על האמה",
+        "stage": "completed",
+        "stageChangedAt": "@now-5d",
+        "customerId": "cust-3",
+        "customerName": "נועה בן־דוד",
+        "customerPhone": "054-222-3344",
+        "source": "instagram",
+        "conversationId": "c3",
+        "staffId": "staff-1",
+        "staffName": "רואי חיילי",
+        "quoteMin": null,
+        "quoteMax": null,
+        "nextAppointmentAt": null,
+        "sessionsDone": 1,
+        "estimatedSessions": 1,
+        "lastSessionAt": "@now-400d",
+        "lostReason": null,
+        "lostNote": null,
+        "due": 0,
+        "credit": 0,
+        "awaitingClose": null
+      },
+      {
+        "projectId": "p-6",
+        "title": "קעקוע גב",
+        "stage": "lost",
+        "stageChangedAt": "@now-5d",
+        "customerId": "cust-3",
+        "customerName": "נועה בן־דוד",
+        "customerPhone": "054-222-3344",
+        "source": "instagram",
+        "conversationId": "c3",
+        "staffId": "staff-1",
+        "staffName": "רואי חיילי",
+        "quoteMin": 3000,
+        "quoteMax": 4000,
+        "nextAppointmentAt": null,
+        "sessionsDone": 0,
+        "estimatedSessions": null,
+        "lastSessionAt": null,
+        "lostReason": "price",
+        "lostNote": null,
+        "due": 0,
+        "credit": 0,
+        "awaitingClose": null
+      }
+    ],
+    "payments": [
+      {
+        "id": "pay-6",
+        "appointmentId": null,
+        "kind": "deposit",
+        "method": "bit",
+        "amount": 300,
+        "status": "verified",
+        "receivedAt": "@now-35d",
+        "createdAt": "@now-35d",
+        "projectId": "p-4",
+        "projectTitle": "פרח על הכתף"
+      },
+      {
+        "id": "pay-7",
+        "appointmentId": null,
+        "kind": "payment",
+        "method": "credit_card",
+        "amount": 600,
+        "status": "verified",
+        "receivedAt": "@now-30d",
+        "createdAt": "@now-30d",
+        "projectId": "p-4",
+        "projectTitle": "פרח על הכתף"
+      },
+      {
+        "id": "pay-8",
+        "appointmentId": null,
+        "kind": "deposit",
+        "method": "cash",
+        "amount": 150,
+        "status": "voided",
+        "receivedAt": null,
+        "createdAt": "@now-60d",
+        "projectId": "p-6",
+        "projectTitle": "קעקוע גב"
+      }
+    ],
+    "totals": {
+      "paid": 900,
+      "due": 300,
+      "credit": 0,
+      "awaitingVerification": 0
+    }
+  },
+  "cust-6": {
+    "conversationId": "c6",
+    "projects": [
+      {
+        "projectId": "p-7",
+        "title": "קעקוע קטן בשורש כף היד",
+        "stage": "completed",
+        "stageChangedAt": "@now-5d",
+        "customerId": "cust-6",
+        "customerName": "עמית גולן",
+        "customerPhone": "058-100-2000",
+        "source": "google",
+        "conversationId": "c6",
+        "staffId": "staff-1",
+        "staffName": "רואי חיילי",
+        "quoteMin": null,
+        "quoteMax": null,
+        "nextAppointmentAt": null,
+        "sessionsDone": 1,
+        "estimatedSessions": 1,
+        "lastSessionAt": "@now-600d",
+        "lostReason": null,
+        "lostNote": null,
+        "due": 0,
+        "credit": 0,
+        "awaitingClose": null
+      }
+    ],
+    "payments": [
+      {
+        "id": "pay-9",
+        "appointmentId": null,
+        "kind": "payment",
+        "method": "cash",
+        "amount": 450,
+        "status": "verified",
+        "receivedAt": "@now-600d",
+        "createdAt": "@now-600d",
+        "projectId": "p-7",
+        "projectTitle": "קעקוע קטן בשורש כף היד"
+      }
+    ],
+    "totals": {
+      "paid": 450,
+      "due": 0,
+      "credit": 0,
+      "awaitingVerification": 0
+    }
+  },
+  "cust-9": {
+    "conversationId": "c9",
+    "projects": [
+      {
+        "projectId": "p-8",
+        "title": "שרוול מלא",
+        "stage": "in_progress",
+        "stageChangedAt": "@now-5d",
+        "customerId": "cust-9",
+        "customerName": "שירה מזרחי",
+        "customerPhone": "050-444-5566",
+        "source": "instagram",
+        "conversationId": "c9",
+        "staffId": "staff-1",
+        "staffName": "רואי חיילי",
+        "quoteMin": 5000,
+        "quoteMax": 6500,
+        "nextAppointmentAt": "@now+10d",
+        "sessionsDone": 3,
+        "estimatedSessions": 6,
+        "lastSessionAt": "@now-14d",
+        "lostReason": null,
+        "lostNote": null,
+        "due": 2500,
+        "credit": 0,
+        "awaitingClose": null
+      },
+      {
+        "projectId": "p-9",
+        "title": "ציור קטן על הקרסול",
+        "stage": "completed",
+        "stageChangedAt": "@now-5d",
+        "customerId": "cust-9",
+        "customerName": "שירה מזרחי",
+        "customerPhone": "050-444-5566",
+        "source": "instagram",
+        "conversationId": "c9",
+        "staffId": "staff-1",
+        "staffName": "רואי חיילי",
+        "quoteMin": null,
+        "quoteMax": null,
+        "nextAppointmentAt": null,
+        "sessionsDone": 1,
+        "estimatedSessions": 1,
+        "lastSessionAt": "@now-500d",
+        "lostReason": null,
+        "lostNote": null,
+        "due": 0,
+        "credit": 0,
+        "awaitingClose": null
+      }
+    ],
+    "payments": [
+      {
+        "id": "pay-10",
+        "appointmentId": null,
+        "kind": "deposit",
+        "method": "bit",
+        "amount": 500,
+        "status": "verified",
+        "receivedAt": "@now-120d",
+        "createdAt": "@now-120d",
+        "projectId": "p-8",
+        "projectTitle": "שרוול מלא"
+      },
+      {
+        "id": "pay-11",
+        "appointmentId": null,
+        "kind": "payment",
+        "method": "bank_transfer",
+        "amount": 2000,
+        "status": "verified",
+        "receivedAt": "@now-60d",
+        "createdAt": "@now-60d",
+        "projectId": "p-8",
+        "projectTitle": "שרוול מלא"
+      },
+      {
+        "id": "pay-12",
+        "appointmentId": null,
+        "kind": "payment",
+        "method": "paybox",
+        "amount": 300,
+        "status": "rejected",
+        "receivedAt": null,
+        "createdAt": "@now-5d",
+        "projectId": "p-8",
+        "projectTitle": "שרוול מלא"
+      }
+    ],
+    "totals": {
+      "paid": 2500,
+      "due": 2500,
+      "credit": 0,
+      "awaitingVerification": 0
+    }
+  }
+}

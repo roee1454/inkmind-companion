@@ -1,0 +1,17 @@
+{
+  "projectId": "mock-project",
+  "title": "פרויקט",
+  "appointments": [],
+  "payments": [],
+  "balance": {
+    "billed": 0,
+    "paid": 0,
+    "refunded": 0,
+    "due": 0,
+    "credit": 0
+  },
+  "quoteMin": null,
+  "quoteMax": null,
+  "estimatedSessions": null,
+  "depositApplication": "first_session"
+}
