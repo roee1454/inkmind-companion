@@ -17,7 +17,8 @@ enum DecisionType {
   approval('מועד'),
   proof('תשלום'),
   healthForm('הצהרה'),
-  settlement('מקדמה');
+  settlement('מקדמה'),
+  arrival('הגעה');
 
   const DecisionType(this.chip);
 
@@ -30,6 +31,7 @@ enum DecisionType {
     BotCardKind.proof => DecisionType.proof,
     BotCardKind.healthForm => DecisionType.healthForm,
     BotCardKind.settlement => DecisionType.settlement,
+    BotCardKind.arrival => DecisionType.arrival,
   };
 }
 
@@ -105,7 +107,8 @@ class Decision {
     DecisionType.approval => 'בחר/ה מועד. לאשר?',
     DecisionType.proof => 'שלח/ה אישור תשלום',
     DecisionType.healthForm => card?.flagged == true ? 'יש בהצהרה משהו לבדוק' : 'הצהרת בריאות לבדיקה',
-    DecisionType.settlement => 'תור בוטל, מה עושים במקדמה?',
+    DecisionType.settlement => 'התור לא התקיים, מה עושים במקדמה?',
+    DecisionType.arrival => 'התור התחיל. הלקוח הגיע?',
   };
 
   /// The one line of facts that lets the person decide from the list.
@@ -128,7 +131,7 @@ class Decision {
         if (botSizeLabel(d?.size).isNotEmpty) botSizeLabel(d?.size),
         if ((d?.references.length ?? 0) > 0) d!.references.length == 1 ? 'תמונה אחת' : '${d.references.length} תמונות',
       ].join(' · '),
-      BotCardKind.approval || BotCardKind.settlement => [
+      BotCardKind.approval || BotCardKind.settlement || BotCardKind.arrival => [
         if (c.kind == BotCardKind.settlement && c.amount != null) 'מקדמה ₪${formatAmount(c.amount!)}',
         botAppointmentKindLabel(c.appointmentKind),
         if (c.artistName != null) 'עם ${c.artistName}',

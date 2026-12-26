@@ -55,7 +55,7 @@ Map<String, dynamic> _$BotCardDecisionDtoDecisionToJson(
 };
 
 const _$BotCardDecisionDtoDecisionActionEnumEnumMap = {
-  BotCardDecisionDtoDecisionActionEnum.credit: 'credit',
+  BotCardDecisionDtoDecisionActionEnum.noShow: 'no_show',
   BotCardDecisionDtoDecisionActionEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };

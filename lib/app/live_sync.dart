@@ -24,6 +24,7 @@ import '../features/team/state/team_state.dart';
 /// Invalidating keeps the old value on screen until the new one arrives, and does nothing for a screen nobody is watching.
 final Map<String, List<ProviderOrFamily>> _byEntity = {
   'appointment': [
+    botCardsProvider,
     calendarDataProvider,
     fetchedAppointmentProvider,
     relatedAppointmentsProvider,

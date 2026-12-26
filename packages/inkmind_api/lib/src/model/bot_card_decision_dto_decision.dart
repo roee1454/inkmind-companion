@@ -12,7 +12,9 @@ import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of11.da
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of6.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of_estimate.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of3.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of13.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of4.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of12.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of7.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of10.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of2.dart';
@@ -135,8 +137,8 @@ class BotCardDecisionDtoDecision {
 
 
 enum BotCardDecisionDtoDecisionActionEnum {
-@JsonValue(r'credit')
-credit(r'credit'),
+@JsonValue(r'no_show')
+noShow(r'no_show'),
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

@@ -363,6 +363,8 @@ proof(r'proof'),
 healthForm(r'health_form'),
 @JsonValue(r'settlement')
 settlement(r'settlement'),
+@JsonValue(r'arrival')
+arrival(r'arrival'),
 @JsonValue(r'unknown_default_open_api')
 unknownDefaultOpenApi(r'unknown_default_open_api');
 

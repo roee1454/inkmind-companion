@@ -69,6 +69,8 @@ export 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of.dart
 export 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of1.dart';
 export 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of10.dart';
 export 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of11.dart';
+export 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of12.dart';
+export 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of13.dart';
 export 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of2.dart';
 export 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of3.dart';
 export 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of4.dart';

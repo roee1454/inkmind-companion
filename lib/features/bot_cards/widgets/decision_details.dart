@@ -26,7 +26,7 @@ List<(String, String)> factsOf(BotCard card) {
       if (card.referenceImages.isEmpty && (d?.references.length ?? 0) > 0) ('תמונות השראה', '${d!.references.length}'),
     ],
     if (card.amount != null) (card.kind == BotCardKind.proof ? 'סכום ששולם' : 'מקדמה', '₪${formatAmount(card.amount!)}'),
-    if (card.kind == BotCardKind.approval || card.kind == BotCardKind.settlement) ('סוג', botAppointmentKindLabel(card.appointmentKind)),
+    if (card.kind == BotCardKind.approval || card.kind == BotCardKind.settlement || card.kind == BotCardKind.arrival) ('סוג', botAppointmentKindLabel(card.appointmentKind)),
     if (card.artistName != null) ('מקעקע/ת', card.artistName!),
     if (card.start != null) (card.kind == BotCardKind.approval ? 'המועד שנבחר' : 'התור', botSlotLabel(card.start!)),
     if (card.kind == BotCardKind.approval)

@@ -29,6 +29,8 @@ import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of.dart
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of1.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of10.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of11.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of12.dart';
+import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of13.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of2.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of3.dart';
 import 'package:inkmind_api/src/model/bot_card_decision_dto_decision_one_of4.dart';
@@ -296,6 +298,10 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return BotCardDecisionDtoDecisionOneOf10.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardDecisionDtoDecisionOneOf11':
           return BotCardDecisionDtoDecisionOneOf11.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf12':
+          return BotCardDecisionDtoDecisionOneOf12.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'BotCardDecisionDtoDecisionOneOf13':
+          return BotCardDecisionDtoDecisionOneOf13.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardDecisionDtoDecisionOneOf2':
           return BotCardDecisionDtoDecisionOneOf2.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'BotCardDecisionDtoDecisionOneOf3':

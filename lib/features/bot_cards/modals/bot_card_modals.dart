@@ -54,6 +54,7 @@ String? confirmBody(BotCardAction a, BotCardKind k, {bool desk = false}) => swit
   BotCardAction.refund => 'המקדמה תסומן להחזרה ללקוח.',
   BotCardAction.forfeit => 'המקדמה תישאר בסטודיו ולא תוחזר.',
   BotCardAction.credit => 'המקדמה תישמר כזיכוי לתור הבא של הלקוח.',
+  BotCardAction.noShow => 'התור יסומן "לא הגיע", והבוט יכתוב ללקוח ויציע לו מועד חדש.',
   _ => null,
 };
 

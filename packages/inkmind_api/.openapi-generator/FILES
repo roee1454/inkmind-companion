@@ -70,6 +70,8 @@ lib/src/model/bot_card_decision_dto_decision_one_of.dart
 lib/src/model/bot_card_decision_dto_decision_one_of1.dart
 lib/src/model/bot_card_decision_dto_decision_one_of10.dart
 lib/src/model/bot_card_decision_dto_decision_one_of11.dart
+lib/src/model/bot_card_decision_dto_decision_one_of12.dart
+lib/src/model/bot_card_decision_dto_decision_one_of13.dart
 lib/src/model/bot_card_decision_dto_decision_one_of2.dart
 lib/src/model/bot_card_decision_dto_decision_one_of3.dart
 lib/src/model/bot_card_decision_dto_decision_one_of4.dart
