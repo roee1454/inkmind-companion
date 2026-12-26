@@ -11,8 +11,8 @@ final googleSignInFormProvider = NotifierProvider.autoDispose<GoogleSignInForm, 
 /// The "Sign in with Google" button of the login, setup and invite screens.
 class GoogleSignInForm extends SubmitNotifier {
   /// A closed Google page is not an error to show.
-  Future<bool> signIn() async {
-    final ok = await submit(checks: const {}, action: () => ref.read(sessionProvider.notifier).signInWithGoogle());
+  Future<bool> signIn({String? returnPath}) async {
+    final ok = await submit(checks: const {}, action: () => ref.read(sessionProvider.notifier).signInWithGoogle(returnPath: returnPath));
     if (!ok && state.error?.code == googleCancelled.code) state = const SubmitState();
     return ok;
   }

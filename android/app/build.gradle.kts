@@ -30,8 +30,8 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        // The host of the links the server mails (its APP_URL). Override with -PappLinkHost=app.example.com.
-        manifestPlaceholders["appLinkHost"] = (project.findProperty("appLinkHost") as String?) ?: "app.inkmind.studio"
+        // The host of the links the server sends (its APP_URL), as APP_LINK_HOST in ios/Flutter/App.xcconfig. Override with -PappLinkHost=app.example.com.
+        manifestPlaceholders["appLinkHost"] = (project.findProperty("appLinkHost") as String?) ?: "app-dev.roee.fyi"
     }
 
     // Release signing comes from the environment (CI: GitHub Actions secrets). Without it

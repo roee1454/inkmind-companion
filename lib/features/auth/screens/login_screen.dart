@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/google/google_sign_in_errors.dart';
@@ -6,6 +7,7 @@ import '../../../core/auth/passkeys/passkey_service.dart';
 import '../../../core/auth/session.dart';
 import '../../settings/widgets/biometric_permission_card.dart' show biometricName;
 import '../../../core/auth/session_controller.dart';
+import '../../../core/routing/route_guard.dart' show fromParam;
 import '../../../ui/ui.dart';
 import '../state/google_sign_in_form.dart';
 import '../state/last_member.dart';
@@ -48,7 +50,7 @@ class LoginScreen extends ConsumerWidget {
 
     void signInWithGoogle() {
       ref.read(googleReturnErrorProvider.notifier).show(null);
-      ref.read(googleSignInFormProvider.notifier).signIn();
+      ref.read(googleSignInFormProvider.notifier).signIn(returnPath: GoRouterState.of(context).uri.queryParameters[fromParam]);
     }
 
     final googleButton = GoogleSignInButton(

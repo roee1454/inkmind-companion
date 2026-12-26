@@ -83,12 +83,12 @@ Without the email and refresh token the session test is skipped; the rest need o
 
 `lib/features/shell/destinations.dart` is the one list of pages (path, Hebrew label, icon) behind the bottom bar (four tabs and "More"), the side navigation (from 1024 px wide, every page), the More sheet and the router. Each page is a placeholder until its feature is built.
 
-A page's path is its web URL, its in-app route and its deep link, all the same string (`/chats`, `/customers`, `/settings`, ...). A path the app does not know opens home. A link opened while signed out leads to login and returns to the page afterwards.
+A page's path is its web URL, its in-app route and its deep link, all the same string (`/chats`, `/customers`, `/settings`, ...). A path the app does not know opens home. A link opened while signed out leads to login and returns to the page afterwards, also when the web app leaves for Google in between.
 
 Native links:
 
-- **Android:** `https://<host>/invite` and `/reset-password` open the app (App Links, the paths the server lists in `/.well-known/assetlinks.json`), and `inkmind://app/<path>` opens any page, for example `adb shell am start -a android.intent.action.VIEW -d inkmind://app/chats`. The host is the server's `APP_URL`; set it with `-PappLinkHost=app.example.com` (default `app.inkmind.studio`, unconfirmed). The server also needs `ANDROID_PACKAGE` and `ANDROID_CERT_SHA256` for verification to pass.
-- **iOS:** `inkmind://` works in every build. `https://<host>/invite` and Face ID sign-in need a paid Apple team, see "iPhone" below.
+- **Android:** `https://<host>/invite` and `https://<host>/projects/<id>` (the link in a Google Calendar event) open the app (App Links, the host verified through `/.well-known/assetlinks.json`), and `inkmind://app/<path>` opens any page, for example `adb shell am start -a android.intent.action.VIEW -d inkmind://app/chats`. The host is the server's `APP_URL`; set it with `-PappLinkHost=app.example.com` (default `app-dev.roee.fyi`). The server also needs `ANDROID_PACKAGE` and `ANDROID_CERT_SHA256` for verification to pass.
+- **iOS:** `inkmind://` works in every build. `https://<host>/invite`, `https://<host>/projects/<id>` and Face ID sign-in need a paid Apple team, see "iPhone" below.
 
 ## iPhone
 
@@ -121,7 +121,7 @@ A paid build also needs the server's `APPLE_TEAM_ID` and `IOS_BUNDLE_ID` (`com.i
 
 - **Pages:** the 12 destinations are placeholders (home, chats, calendar, customers, projects, payments, assistant, notifications, team, closures, FAQ, settings). Sign-out lives on the settings placeholder.
 - **iPhone:** compiled in CI, not yet tried on a phone: Face ID, https links, pushes, the camera and the video conversion.
-- **Link host:** `app.inkmind.studio` in `android/app/build.gradle.kts` is a guess; set the server's real `APP_URL`.
+- **Installed web app on iPhone:** iOS opens a tapped link in Safari, never in the web app on the Home Screen, and the two keep separate sign-ins. Only the native app opens links by itself.
 - **Used invite links** show "invitation not found": the server clears an accepted invite's token, so it never answers "already accepted" for them.
 - **Hours:** one working window per day (the server accepts several).
 - **Not in the app yet:** the dashboard setup-checklist card, the Penpot Admin Setup screens still lack the studio-name field the setup form has.
