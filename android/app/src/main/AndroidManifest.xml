@@ -43,14 +43,15 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- Mailed links (invite, reset password) open the app. The paths are the ones the server lists
-                 in /.well-known/assetlinks.json; every other page of the host stays in the browser. -->
+            <!-- Mailed invitations, and the project links of Google Calendar events, open the app. The host is verified
+                 through /.well-known/assetlinks.json; every other page of the host stays in the browser. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW"/>
                 <category android:name="android.intent.category.DEFAULT"/>
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="https" android:host="${appLinkHost}"/>
                 <data android:pathPrefix="/invite"/>
+                <data android:pathPrefix="/projects/"/>
             </intent-filter>
             <!-- inkmind://app/<path> opens any page of the app (push notification taps, testing with adb). -->
             <intent-filter>

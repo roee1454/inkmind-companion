@@ -69,8 +69,10 @@ class SessionController extends Notifier<SessionState> {
   /// Signs in with a passkey (Face ID, a fingerprint or the screen lock). Throws when the person cancels.
   Future<void> signInWithPasskey() async => adopt(await ref.read(passkeyServiceProvider).signIn());
 
-  /// Signs in with Google. Throws [googleCancelled] when the person closes Google's page.
-  Future<void> signInWithGoogle() async => adopt(await ref.read(googleSignInServiceProvider).signIn());
+  /// Signs in with Google, and on the web opens [returnPath] afterwards. Throws [googleCancelled] when the person closes
+  /// Google's page.
+  Future<void> signInWithGoogle({String? returnPath}) async =>
+      adopt(await ref.read(googleSignInServiceProvider).signIn(returnPath: returnPath));
 
   /// The web app came back from Google on `/auth/google` with [query] (`code` or `error`).
   Future<void> completeGoogleReturn(Map<String, String> query) async =>

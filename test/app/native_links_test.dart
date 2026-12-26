@@ -47,6 +47,14 @@ void main() {
     expect(app.location, '/customers');
   });
 
+  testWidgets('the project link of a calendar event opens the project', (tester) async {
+    final app = TestApp(store: MemoryTokenStore(token: 'r'));
+    await firstFrame(tester, app);
+    await tapLink(tester, 'https://studio.test/projects/p1');
+    await settle(tester);
+    expect(app.location, '/projects/p1');
+  });
+
   testWidgets('a link to a page is kept through sign-in', (tester) async {
     final app = TestApp();
     await app.pump(tester);

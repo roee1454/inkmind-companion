@@ -28,17 +28,23 @@ class GoogleSignInService {
   GoogleSignInService(this._repository, this._browser, this._prefs);
 
   static const _verifierKey = 'google_pkce_verifier';
+  static const _returnPathKey = 'google_return_path';
 
   final GoogleSignInRepository _repository;
   final GoogleBrowser _browser;
   final SharedPreferences? _prefs;
 
   /// Runs the whole round trip. On the web the page leaves for Google and [completeReturn] finishes on `/auth/google`.
-  /// Throws an [AppError]: [googleCancelled] when the person closed Google's page.
-  Future<AuthSession> signIn() async {
+  /// [returnPath] is the page the person was on their way to: the web app starts anew after Google, so it is kept on the
+  /// device for [takeReturnPath]. Throws an [AppError]: [googleCancelled] when the person closed Google's page.
+  Future<AuthSession> signIn({String? returnPath}) async {
     final verifier = _newVerifier();
     final url = await _repository.start(codeChallenge: _challenge(verifier), returnTo: kIsWeb ? 'web' : 'app');
-    if (kIsWeb) await _prefs?.setString(_verifierKey, verifier);
+    if (kIsWeb) {
+      await _prefs?.setString(_verifierKey, verifier);
+      // Always written or removed: a try that was given up must not send the next one to its page.
+      returnPath == null ? await _prefs?.remove(_returnPathKey) : await _prefs?.setString(_returnPathKey, returnPath);
+    }
     final Uri back;
     try {
       back = await _browser.open(url);
@@ -55,6 +61,13 @@ class GoogleSignInService {
     await _prefs?.remove(_verifierKey);
     if (verifier == null) throw googleSignInError('invalid_state');
     return _finish(query, verifier);
+  }
+
+  /// The page the person was on their way to when the web app left for Google. Answers once.
+  String? takeReturnPath() {
+    final path = _prefs?.getString(_returnPathKey);
+    _prefs?.remove(_returnPathKey);
+    return path;
   }
 
   Future<AuthSession> _finish(Map<String, String> query, String verifier) {

@@ -318,5 +318,42 @@ void main() {
       expect(app.location, '/login');
       expect(find.text(expired.message), findsOneWidget);
     });
+
+    testWidgets('a project link opened while signed out is the page shown after Google', (tester) async {
+      final app = TestApp();
+      await app.pump(tester);
+      app.container.read(routerProvider).go('/projects/p1');
+      await settle(tester);
+      expect(app.location, '/login?from=%2Fprojects%2Fp1');
+      await tester.tap(googleButton('התחברות עם Google'));
+      await settle(tester);
+      await settle(tester);
+      expect(app.google.returnPath, '/projects/p1');
+      expect(app.location, '/projects/p1');
+    });
+
+    testWidgets('the web return page goes on to the page that was asked for before Google', (tester) async {
+      final app = TestApp(google: FakeGoogleSignIn()..returnPath = '/projects/p1');
+      await app.pump(tester);
+      app.container.read(routerProvider).go('/auth/google?code=abc');
+      await settle(tester);
+      await settle(tester);
+      expect(app.google.returns, [
+        {'code': 'abc'},
+      ]);
+      expect(app.location, '/projects/p1');
+    });
+
+    testWidgets('a refusal on the web keeps the page that was asked for', (tester) async {
+      const refused = AppError(code: 'google_handoff_invalid', message: 'הכניסה עם Google פגה או אינה תקינה. נסו להתחבר שוב.', status: 401);
+      final app = TestApp(google: FakeGoogleSignIn()
+        ..failWith = refused
+        ..returnPath = '/projects/p1');
+      await app.pump(tester);
+      app.container.read(routerProvider).go('/auth/google?code=abc');
+      await settle(tester);
+      await settle(tester);
+      expect(app.location, '/login?from=%2Fprojects%2Fp1');
+    });
   });
 }

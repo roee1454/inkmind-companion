@@ -33,6 +33,9 @@ abstract final class Paths {
   static const playground = '/playground';
 }
 
+/// The part of an address (`/login?from=/projects/abc`) that says which page to open once the person may be there.
+const fromParam = 'from';
+
 /// Where the app opens after signing in: the home page on a computer, the conversations on a phone.
 String landingFor({required bool desktop}) => desktop ? Paths.home : Paths.landing;
 
@@ -56,7 +59,7 @@ String? redirectFor({
   if (location.hasScheme) return Uri(path: location.path.isEmpty ? '/' : location.path, query: location.hasQuery ? location.query : null).toString();
   final path = location.path;
   if (path == Paths.playground) return null;
-  final from = location.queryParameters['from'];
+  final from = location.queryParameters[fromParam];
 
   String toSplash() => path == Paths.splash ? '' : _withFrom(Paths.splash, location);
   String landing() => _safeFrom(from) ?? landingFor(desktop: desktop);
@@ -96,9 +99,9 @@ String? redirectFor({
 
 /// Remembers where the user was going so login or startup can return there. Never remembers an auth page.
 String _withFrom(String page, Uri location, {String? keep}) {
-  final target = keep ?? (location.path == Paths.splash ? location.queryParameters['from'] : _safeFrom(location.toString()));
+  final target = keep ?? (location.path == Paths.splash ? location.queryParameters[fromParam] : _safeFrom(location.toString()));
   if (target == null || _safeFrom(target) == null) return page;
-  return Uri(path: page, queryParameters: {'from': target}).toString();
+  return Uri(path: page, queryParameters: {fromParam: target}).toString();
 }
 
 /// Only in-app paths that are not auth pages or the splash are worth returning to.
