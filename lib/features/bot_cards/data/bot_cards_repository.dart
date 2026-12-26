@@ -22,6 +22,7 @@ class BotCardsRepository {
             'approval' => BotCardKind.approval,
             'proof' => BotCardKind.proof,
             'settlement' => BotCardKind.settlement,
+            'arrival' => BotCardKind.arrival,
             _ => BotCardKind.healthForm,
           },
           entityId: c.entityId,

@@ -14,6 +14,7 @@ AppGlyph decisionIcon(DecisionType t) => switch (t) {
   DecisionType.proof => AppIcons.wallet,
   DecisionType.healthForm => AppIcons.health,
   DecisionType.settlement => AppIcons.deposit,
+  DecisionType.arrival => AppIcons.clock,
 };
 
 /// The tone of a decision type: red only for a customer who waits for a human.
@@ -24,6 +25,7 @@ MarkTone decisionTone(DecisionType t) => switch (t) {
   DecisionType.approval => MarkTone.brand,
   DecisionType.proof => MarkTone.success,
   DecisionType.healthForm => MarkTone.warning,
+  DecisionType.arrival => MarkTone.info,
   DecisionType.draft || DecisionType.settlement => MarkTone.neutral,
 };
 

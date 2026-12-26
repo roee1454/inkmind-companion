@@ -13,6 +13,7 @@ BotCardAction primaryActionOf(BotCardKind k) => switch (k) {
   BotCardKind.proof => BotCardAction.verify,
   BotCardKind.healthForm => BotCardAction.approve,
   BotCardKind.settlement => BotCardAction.credit,
+  BotCardKind.arrival => BotCardAction.arrived,
 };
 
 /// The card's actions with the primary one first, in the server's order otherwise.

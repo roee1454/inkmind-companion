@@ -131,6 +131,19 @@ BotCard settlementCard() => BotCard(
   amount: 400,
 );
 
+BotCard arrivalCard() => BotCard(
+  kind: BotCardKind.arrival,
+  entityId: 'a6',
+  customerId: 'u6',
+  conversationId: 'c6',
+  customerName: 'גל ברק',
+  since: _since,
+  actions: const [BotCardAction.arrived, BotCardAction.noShow],
+  appointmentKind: 'session',
+  artistName: 'דור',
+  start: DateTime.now().subtract(const Duration(minutes: 35)),
+);
+
 ParkedQuestion question({DateTime? windowExpiresAt}) => ParkedQuestion(
   id: 'pq1',
   conversationId: 'c9',
@@ -537,9 +550,9 @@ void main() {
 
     for (final size in const [Size(1024, 700), Size(1920, 1080)]) {
       testWidgets('holds every kind at ${size.width.round()} wide', (tester) async {
-        final cards = [estimateCard(), approvalCard(), proofCard(), healthCard(), settlementCard()];
+        final cards = [estimateCard(), approvalCard(), proofCard(), healthCard(), settlementCard(), arrivalCard()];
         await desk(tester, FakeBotCardsRepository(cards), questions: FakeQuestions([question()]), size: size);
-        for (final name in ['רון אביב', 'נועה לוי', 'דן כהן', 'שירה בר', 'יובל מזרחי', 'אורי שחר']) {
+        for (final name in ['רון אביב', 'נועה לוי', 'דן כהן', 'שירה בר', 'יובל מזרחי', 'אורי שחר', 'גל ברק']) {
           await press(tester, line(name));
           expect(pane(find.text(name)), findsOneWidget);
           expect(tester.takeException(), isNull);
@@ -566,13 +579,35 @@ void main() {
     testWidgets('shows the deposit and its three choices, and crediting asks first', (tester) async {
       final repo = FakeBotCardsRepository([settlementCard()]);
       await pumpCards(tester, repo);
-      expect(find.textContaining('התור בוטל · מקדמה ₪400'), findsOneWidget);
+      expect(find.textContaining('התור לא התקיים · מקדמה ₪400'), findsOneWidget);
       await tester.tap(button('זיכוי לתור הבא'));
       await settleCards(tester);
       expect(find.textContaining('זיכוי לתור הבא של הלקוח'), findsOneWidget);
       await tester.tap(button('אישור'));
       await settleCards(tester);
       expect(repo.calls, ['settlement/d2 {action: credit}']);
+    });
+  });
+
+  group('whether the customer came', () {
+    testWidgets('both answers are on the row; "did not come" says what the bot does and asks first', (tester) async {
+      final repo = FakeBotCardsRepository([arrivalCard()]);
+      await pumpCards(tester, repo);
+      expect(find.textContaining('הלקוח הגיע? · '), findsOneWidget);
+      await tester.tap(button('לא הגיע'));
+      await settleCards(tester);
+      expect(find.textContaining('יציע לו מועד חדש'), findsOneWidget);
+      await tester.tap(button('אישור'));
+      await settleCards(tester);
+      expect(repo.calls, ['arrival/a6 {action: no_show}']);
+    });
+
+    testWidgets('"came" is one tap', (tester) async {
+      final repo = FakeBotCardsRepository([arrivalCard()]);
+      await pumpCards(tester, repo);
+      await tester.tap(button('הגיע'));
+      await settleCards(tester);
+      expect(repo.calls, ['arrival/a6 {action: arrived}']);
     });
   });
 
@@ -615,7 +650,7 @@ void main() {
       );
       await pumpCards(tester, FakeBotCardsRepository([settlementCard(), other]), at: '/thread/c5');
       expect(find.text('2 החלטות מחכות'), findsOneWidget);
-      expect(find.text('תור בוטל, מה עושים במקדמה?'), findsOneWidget);
+      expect(find.text('התור לא התקיים, מה עושים במקדמה?'), findsOneWidget);
       expect(button('זיכוי לתור הבא'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('2 מתוך 2'));
       await settleCards(tester);

@@ -148,6 +148,7 @@ const _$BotCardsDtoOutputCardsInnerKindEnumEnumMap = {
   BotCardsDtoOutputCardsInnerKindEnum.proof: 'proof',
   BotCardsDtoOutputCardsInnerKindEnum.healthForm: 'health_form',
   BotCardsDtoOutputCardsInnerKindEnum.settlement: 'settlement',
+  BotCardsDtoOutputCardsInnerKindEnum.arrival: 'arrival',
   BotCardsDtoOutputCardsInnerKindEnum.unknownDefaultOpenApi:
       'unknown_default_open_api',
 };
