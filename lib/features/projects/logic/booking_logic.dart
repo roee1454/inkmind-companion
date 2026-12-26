@@ -25,6 +25,24 @@ int sessionsDone(ProjectDetail d) => d.timeline
 ProjectAppt? lastSession(ProjectDetail d) =>
     d.timeline.where(_counts).firstOrNull;
 
+/// Whether the tattoo that follows the project's consultation can be booked: the project is open, the viewer may manage it
+/// and it has no session yet.
+bool canBookFirstSession(ProjectDetail d) =>
+    d.canManage && !d.closed && lastSession(d) == null;
+
+/// The day the suggested times for the next session start from: today, or the day after a consultation still ahead.
+DateTime suggestFrom(ProjectDetail d, DateTime now) {
+  final ahead = d.timeline
+      .where(
+        (a) =>
+            a.kind == 'consultation' &&
+            (a.status == 'pending' || a.status == 'confirmed') &&
+            a.start.isAfter(now),
+      )
+      .firstOrNull;
+  return ahead == null ? now : addDays(dateOnly(ahead.start), 1);
+}
+
 /// Where a project stands when nobody has planned what comes next.
 enum NextStepKind {
   /// After the consultation or the quote: the first session is not booked.
