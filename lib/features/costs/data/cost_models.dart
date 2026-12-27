@@ -1,7 +1,7 @@
 import 'package:inkmind_api/inkmind_api.dart';
 
-/// The three providers the costs page shows, in its order.
-enum CostProvider { claude, whatsapp, groq }
+/// The three providers the costs page shows, in its order. [google] is the bot: what its language models cost.
+enum CostProvider { google, whatsapp, groq }
 
 /// `pending`: never fetched yet. `failed`: the last fetch failed; what was fetched before is still shown.
 enum ProviderStatus { ok, notConfigured, pending, failed }
@@ -54,7 +54,7 @@ class DailyCost {
   /// In the studio currency, to the agora.
   final double amount;
 
-  /// Audio seconds for Groq, messages for WhatsApp.
+  /// Audio seconds for Groq, messages for WhatsApp, calls to the model for the bot.
   final int volume;
 }
 
@@ -101,14 +101,14 @@ class ProviderCost {
 
 class CostSettings {
   const CostSettings({
-    required this.claudeBudget,
+    required this.botBudget,
     required this.whatsappBudget,
     required this.usdRate,
     required this.usdRateAuto,
     required this.groqPaidPlan,
   });
 
-  final int claudeBudget;
+  final int botBudget;
   final int whatsappBudget;
 
   /// The saved rate: the one used when [usdRateAuto] is off, or no public source answers.
@@ -204,7 +204,7 @@ class CostsMonth {
             date: d.exchangeRate!.date,
           ),
     settings: CostSettings(
-      claudeBudget: d.settings.claudeBudget,
+      botBudget: d.settings.botBudget,
       whatsappBudget: d.settings.whatsappBudget,
       usdRate: d.settings.usdRate.toDouble(),
       usdRateAuto: d.settings.usdRateAuto,
@@ -214,7 +214,7 @@ class CostsMonth {
 }
 
 CostSettings costSettingsFromDto(CostSettingsDtoOutput d) => CostSettings(
-  claudeBudget: d.claudeBudget,
+  botBudget: d.botBudget,
   whatsappBudget: d.whatsappBudget,
   usdRate: d.usdRate.toDouble(),
   usdRateAuto: d.usdRateAuto,
@@ -238,7 +238,7 @@ ProviderCost _provider(CostsMonthDtoOutputProvidersInner p) => ProviderCost(
   provider: switch (p.provider.value) {
     'whatsapp' => CostProvider.whatsapp,
     'groq' => CostProvider.groq,
-    _ => CostProvider.claude,
+    _ => CostProvider.google,
   },
   status: switch (p.status.value) {
     'ok' => ProviderStatus.ok,

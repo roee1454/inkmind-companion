@@ -18,7 +18,7 @@ class CostSettingsDtoOutput {
   /// Returns a new [CostSettingsDtoOutput] instance.
   CostSettingsDtoOutput({
 
-    required  this.claudeBudget,
+    required  this.botBudget,
 
     required  this.whatsappBudget,
 
@@ -33,13 +33,13 @@ class CostSettingsDtoOutput {
           // maximum: 1000000
   @JsonKey(
     
-    name: r'claudeBudget',
+    name: r'botBudget',
     required: true,
     includeIfNull: false,
   )
 
 
-  final int claudeBudget;
+  final int botBudget;
 
 
 
@@ -99,7 +99,7 @@ class CostSettingsDtoOutput {
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is CostSettingsDtoOutput &&
-      other.claudeBudget == claudeBudget &&
+      other.botBudget == botBudget &&
       other.whatsappBudget == whatsappBudget &&
       other.usdRate == usdRate &&
       other.usdRateAuto == usdRateAuto &&
@@ -107,7 +107,7 @@ class CostSettingsDtoOutput {
 
     @override
     int get hashCode =>
-        claudeBudget.hashCode +
+        botBudget.hashCode +
         whatsappBudget.hashCode +
         usdRate.hashCode +
         usdRateAuto.hashCode +

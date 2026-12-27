@@ -16,14 +16,14 @@ class CostsRepository {
   Future<CostsMonth> month(String? month) =>
       guard(() async => CostsMonth.fromDto((await _costs.costsControllerMonthly(month: month)).data!));
 
-  /// Asks Anthropic and Meta again now.
+  /// Asks Meta again now.
   Future<CostsMonth> refresh(String? month) =>
       guard(() async => CostsMonth.fromDto((await _costs.costsControllerRefresh(month: month)).data!));
 
   Future<CostSettings> saveSettings(CostSettings s) => guard(() async {
     final res = await _costs.costsControllerUpdateSettings(
       costSettingsDto: CostSettingsDto(
-        claudeBudget: s.claudeBudget,
+        botBudget: s.botBudget,
         whatsappBudget: s.whatsappBudget,
         usdRate: s.usdRate,
         usdRateAuto: s.usdRateAuto,

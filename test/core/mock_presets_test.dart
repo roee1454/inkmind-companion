@@ -109,14 +109,14 @@ void main() {
     final now = (await costs.costsControllerMonthly()).data!;
     expect(now.month, _monthKey(DateTime.now()));
     expect(now.today, DateTime.now().day);
-    expect(now.providers.map((p) => p.provider.value), ['claude', 'whatsapp', 'groq']);
+    expect(now.providers.map((p) => p.provider.value), ['google', 'whatsapp', 'groq']);
     for (final p in now.providers) {
       expect(p.daily, hasLength(DateTime.now().day), reason: p.provider.value);
     }
     final saved = (await costs.costsControllerUpdateSettings(
-      costSettingsDto: CostSettingsDto(claudeBudget: 600, whatsappBudget: 0, usdRate: 3.7, usdRateAuto: false, groqPaidPlan: false),
+      costSettingsDto: CostSettingsDto(botBudget: 600, whatsappBudget: 0, usdRate: 3.7, usdRateAuto: false, groqPaidPlan: false),
     )).data!;
-    expect(saved.claudeBudget, 600);
+    expect(saved.botBudget, 600);
     final after = (await costs.costsControllerMonthly()).data!;
     expect(after.providers.firstWhere((p) => p.provider.value == 'whatsapp').budget, isNull);
     expect(after.total.budget, 600);

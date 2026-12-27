@@ -13,9 +13,9 @@
   },
   "providers": [
     {
-      "provider": "claude",
+      "provider": "google",
       "status": "ok",
-      "estimated": false,
+      "estimated": true,
       "syncedAt": "@now-12m",
       "error": null,
       "amount": 280,
@@ -26,34 +26,16 @@
       "projectedOverOn": "2026-12-29",
       "lines": [
         {
-          "key": "output",
-          "label": "טוקני פלט",
-          "detail": "Sonnet 5.5 · Haiku 5.5",
-          "amount": 168
+          "key": "google",
+          "label": "Google Gemini",
+          "detail": "Gemini 4 Hydrogen",
+          "amount": 268
         },
         {
-          "key": "input",
-          "label": "טוקני קלט",
-          "detail": "Sonnet 5.5 · Haiku 5.5",
-          "amount": 61
-        },
-        {
-          "key": "cache_write",
-          "label": "כתיבה ל-cache",
-          "detail": "Sonnet 5.5",
-          "amount": 29
-        },
-        {
-          "key": "cache_read",
-          "label": "קריאה מ-cache",
-          "detail": "Sonnet 5.5",
-          "amount": 14
-        },
-        {
-          "key": "tools",
-          "label": "כלים",
-          "detail": null,
-          "amount": 8
+          "key": "claude",
+          "label": "Claude",
+          "detail": "Claude Haiku 5.5",
+          "amount": 12
         }
       ],
       "allowances": [],
@@ -420,7 +402,7 @@
     "date": "2026-12-17"
   },
   "settings": {
-    "claudeBudget": 480,
+    "botBudget": 480,
     "whatsappBudget": 30,
     "usdRate": 3.6,
     "usdRateAuto": true,

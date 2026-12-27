@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/platform/url_opener.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../settings/settings_paths.dart';
@@ -11,9 +10,6 @@ import '../logic/costs_format.dart';
 import '../state/costs_state.dart';
 import 'cost_card_parts.dart';
 import 'month_summary.dart' show StatusSentence;
-
-/// Where an Admin key of the Anthropic Console organization is made.
-final adminKeysPage = Uri.parse('https://console.anthropic.com/settings/admin-keys');
 
 /// One service in plain words: its name, what it is for, what it cost and one word on how it stands. A tap opens its
 /// details in place, under the row.
@@ -49,7 +45,6 @@ class ServiceRow extends StatelessWidget {
             leading: BrandTile(
               asset: providerAsset(p.provider),
               label: providerName(p.provider),
-              tint: p.provider == CostProvider.claude ? claudeCoral : null,
               size: 40,
             ),
             trailing: Row(
@@ -110,13 +105,6 @@ class _Figure extends StatelessWidget {
   }
 }
 
-Color toneColor(BuildContext context, CostTone tone) => switch (tone) {
-  CostTone.quiet => context.colors.textTertiary,
-  CostTone.ok => context.colors.textSuccess,
-  CostTone.warn => DataColors.caption(context, UsageTone.warn),
-  CostTone.over => context.colors.textDanger,
-};
-
 /// What a service's amount is made of, in plain words, and what can be done about it.
 class ServiceDetails extends ConsumerWidget {
   const ServiceDetails({super.key, required this.provider, required this.month, required this.onSetBudget});
@@ -133,7 +121,7 @@ class ServiceDetails extends ConsumerWidget {
     final biller = Text(serviceBiller(p.provider), style: context.meta.copyWith(color: c.textTertiary));
 
     if (p.status == ProviderStatus.notConfigured) {
-      return _Column(children: [AppBanner(message: notConnectedText(p.provider)), ..._connect(context, ref), biller]);
+      return _Column(children: [AppBanner(message: notConnectedText(p.provider)), ..._connect(context), biller]);
     }
     if (p.status == ProviderStatus.pending) {
       return _Column(children: [const AppBanner(message: nothingFetchedYet), biller]);
@@ -141,6 +129,7 @@ class ServiceDetails extends ConsumerWidget {
 
     final budgetLine = serviceBudgetLine(p, running: month.running, currency: cur);
     final today = todayAllowance(p);
+    final estimate = estimateNote(p);
 
     return _Column(
       children: [
@@ -170,6 +159,7 @@ class ServiceDetails extends ConsumerWidget {
                   label: plainLineLabel(l),
                   detail: billDetail(p, l),
                   amount: l.amount!,
+                  nothing: nothingText(p, l, currency: cur),
                   currency: cur,
                 ),
               if (today != null) KeyValueRow(label: 'היום', value: freeUseLine(today)),
@@ -185,9 +175,9 @@ class ServiceDetails extends ConsumerWidget {
               if (p.budget != null && month.running) KeyValueRow(label: 'צפי לסוף החודש', value: money(p.forecast, currency: cur)),
             ],
           ),
-          if (p.provider == CostProvider.groq)
+          if (estimate != null)
             Text(
-              groqEstimate,
+              estimate,
               style: context.meta.copyWith(color: c.textTertiary),
             ),
           if (p.provider != CostProvider.groq)
@@ -206,19 +196,7 @@ class ServiceDetails extends ConsumerWidget {
     );
   }
 
-  List<Widget> _connect(BuildContext context, WidgetRef ref) => switch (provider.provider) {
-    CostProvider.claude => [
-      Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: AppButton(
-          label: 'איך יוצרים מפתח Admin',
-          style: AppButtonStyle.secondary,
-          size: AppButtonSize.small,
-          icon: AppIcons.link,
-          onPressed: () => ref.read(urlOpenerProvider).open(adminKeysPage),
-        ),
-      ),
-    ],
+  List<Widget> _connect(BuildContext context) => switch (provider.provider) {
     CostProvider.whatsapp => [
       Align(
         alignment: AlignmentDirectional.centerStart,
@@ -230,7 +208,7 @@ class ServiceDetails extends ConsumerWidget {
         ),
       ),
     ],
-    CostProvider.groq => const [],
+    CostProvider.google || CostProvider.groq => const [],
   };
 }
 

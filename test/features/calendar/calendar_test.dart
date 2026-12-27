@@ -22,6 +22,7 @@ import 'package:companion/theme/app_theme.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -97,8 +98,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('תור חדש'), findsOneWidget);
     expect(find.text('חסימת זמן'), findsOneWidget);
-    await tester.tapAt(const Offset(200, 500));
+    // Closed with the key: a tap on the page also reaches the day under the menu, and at some hours an appointment is there.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
+    expect(find.text('חסימת זמן'), findsNothing);
     // The artist filter moved into the header: an icon that opens the filter sheet.
     expect(find.text('כל האמנים'), findsNothing);
     expect(find.bySemanticsLabel('סינון'), findsOneWidget);

@@ -10,20 +10,27 @@ const refreshNow = 'משיכת נתונים עכשיו';
 const offlineNotice = 'אין חיבור לשרת. מוצגים הנתונים האחרונים שנטענו.';
 const loadFailedTitle = 'לא הצלחנו לטעון את העלויות';
 const nothingFetchedYet = 'הנתונים עוד לא נמשכו. הם יופיעו כאן אחרי המשיכה הראשונה.';
-const groqEstimate = 'הערכה: ל-Groq אין נתוני חיוב, אז המספרים מחושבים מאורך ההקלטות.';
+
+/// Why the figures of a service are an estimate, or null when they come from its bill.
+String? estimateNote(ProviderCost p) => switch (p.provider) {
+  _ when !p.estimated => null,
+  CostProvider.google => 'הערכה: גוגל לא מאפשרת למשוך את החיוב, אז המחיר מחושב מהשימוש של הבוט.',
+  CostProvider.whatsapp => null,
+  CostProvider.groq => 'הערכה: ל-Groq אין נתוני חיוב, אז המספרים מחושבים מאורך ההקלטות.',
+};
 
 String loadFailedText(Object error) => error is AppError && error.code == AppError.network.code
     ? 'אין חיבור לשרת. בדקו את החיבור ונסו שוב.'
     : 'יש בעיה בחיבור לשרת. נסו שוב.';
 
 String providerName(CostProvider p) => switch (p) {
-  CostProvider.claude => 'Claude',
+  CostProvider.google => 'Google Gemini',
   CostProvider.whatsapp => 'WhatsApp',
   CostProvider.groq => 'Groq',
 };
 
 String providerAsset(CostProvider p) => switch (p) {
-  CostProvider.claude => 'assets/brands/claude.svg',
+  CostProvider.google => 'assets/brands/gemini.svg',
   CostProvider.whatsapp => 'assets/brands/whatsapp.svg',
   CostProvider.groq => 'assets/brands/groq.svg',
 };
@@ -90,21 +97,21 @@ String rateNow(ExchangeRate r, String currency) => r.source == RateSource.boi &&
 
 /// The name people use for a service: what it does for the studio, not who bills for it.
 String serviceName(CostProvider p) => switch (p) {
-  CostProvider.claude => 'הבוט',
+  CostProvider.google => 'הבוט',
   CostProvider.whatsapp => 'הודעות וואטסאפ',
   CostProvider.groq => 'תמלול הקלטות',
 };
 
 /// What the service is for, under its name.
 String serviceWhat(CostProvider p) => switch (p) {
-  CostProvider.claude => 'עונה ללקוחות',
+  CostProvider.google => 'עונה ללקוחות',
   CostProvider.whatsapp => 'תזכורות ואישורים',
   CostProvider.groq => 'הקלטות של לקוחות',
 };
 
 /// Who sends the bill, at the foot of a service's details.
 String serviceBiller(CostProvider p) => switch (p) {
-  CostProvider.claude => 'מחויב על ידי Anthropic (Claude)',
+  CostProvider.google => 'מחויב על ידי Google (Gemini) ו-Anthropic (Claude)',
   CostProvider.whatsapp => 'מחויב על ידי Meta (WhatsApp)',
   CostProvider.groq => 'מתומלל על ידי Groq',
 };
@@ -172,25 +179,29 @@ bool isFree(ProviderCost p) => p.provider == CostProvider.groq && p.amount == 0 
 
 /// Why a service that is not connected has nothing to show.
 String notConnectedText(CostProvider p) => switch (p) {
-  CostProvider.claude =>
-    'כדי לראות כמה הבוט עולה צריך מפתח Admin של הארגון ב-Anthropic Console. את המפתח שומרים בשרת, במשתנה $adminKeyVariable.',
+  CostProvider.google => 'הבוט לא פעיל בשרת (אין מפתח Gemini), אז אין שימוש להציג.',
   CostProvider.whatsapp => 'וואטסאפ לא מחובר, אז אין הודעות לחייב.',
   CostProvider.groq => 'תמלול ההקלטות לא פעיל בשרת (אין מפתח Groq), אז אין שימוש להציג.',
 };
-const adminKeyVariable = 'ANTHROPIC_ADMIN_KEY';
 
 /// What went wrong with the last fetch, and that older figures are shown when they are.
 String fetchFailedText(ProviderCost p) => p.hasFigures
     ? '${p.errorMessage ?? 'המשיכה האחרונה נכשלה.'} מוצגים המספרים האחרונים שנמשכו.'
     : p.errorMessage ?? 'המשיכה נכשלה.';
 
-/// The parts of a service's bill that were used this month. Claude's categories are the vendor's (tokens, cache): they say
-/// nothing to the studio, so its details stay on the budget.
+/// The parts of a service's bill that were used this month.
 List<CostLine> billLines(ProviderCost p) => [
-  if (p.provider != CostProvider.claude)
-    for (final l in p.lines)
-      if (l.amount != null) l,
+  for (final l in p.lines)
+    if (l.amount != null) l,
 ];
+
+/// The words that stand for a part that rounds to nothing, or null when it has an amount to show. A model of the bot is
+/// never free, only cheap.
+(String, CostTone)? nothingText(ProviderCost p, CostLine l, {String currency = 'ILS'}) => l.amount != 0
+    ? null
+    : p.provider == CostProvider.google
+    ? ('פחות מ-${money(1, currency: currency)}', CostTone.quiet)
+    : ('חינם', CostTone.ok);
 
 /// The quiet line under a part of the bill: for the free WhatsApp messages, how many of them are used.
 String? billDetail(ProviderCost p, CostLine l) {

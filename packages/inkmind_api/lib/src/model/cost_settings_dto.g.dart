@@ -11,7 +11,7 @@ CostSettingsDto _$CostSettingsDtoFromJson(Map<String, dynamic> json) =>
       $checkKeys(
         json,
         requiredKeys: const [
-          'claudeBudget',
+          'botBudget',
           'whatsappBudget',
           'usdRate',
           'usdRateAuto',
@@ -19,8 +19,8 @@ CostSettingsDto _$CostSettingsDtoFromJson(Map<String, dynamic> json) =>
         ],
       );
       final val = CostSettingsDto(
-        claudeBudget: $checkedConvert(
-          'claudeBudget',
+        botBudget: $checkedConvert(
+          'botBudget',
           (v) => (v as num).toInt(),
         ),
         whatsappBudget: $checkedConvert(
@@ -36,7 +36,7 @@ CostSettingsDto _$CostSettingsDtoFromJson(Map<String, dynamic> json) =>
 
 Map<String, dynamic> _$CostSettingsDtoToJson(CostSettingsDto instance) =>
     <String, dynamic>{
-      'claudeBudget': instance.claudeBudget,
+      'botBudget': instance.botBudget,
       'whatsappBudget': instance.whatsappBudget,
       'usdRate': instance.usdRate,
       'usdRateAuto': instance.usdRateAuto,

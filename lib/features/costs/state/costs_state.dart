@@ -59,7 +59,7 @@ class CostsController extends AsyncNotifier<CostsState> {
   /// Reloads what the server has without blanking the page.
   Future<void> reload() => _replace(() => _repo.month(_shown));
 
-  /// Asks the server to fetch from Anthropic and Meta now.
+  /// Asks the server to fetch from Meta now.
   Future<void> refreshFromProviders() async {
     final current = state.value;
     if (current != null) state = AsyncData(CostsState(month: current.month, refreshing: true));

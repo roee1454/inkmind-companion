@@ -141,7 +141,7 @@ Map<String, dynamic> _$CostsMonthDtoOutputProvidersInnerToJson(
 };
 
 const _$CostsMonthDtoOutputProvidersInnerProviderEnumEnumMap = {
-  CostsMonthDtoOutputProvidersInnerProviderEnum.claude: 'claude',
+  CostsMonthDtoOutputProvidersInnerProviderEnum.google: 'google',
   CostsMonthDtoOutputProvidersInnerProviderEnum.whatsapp: 'whatsapp',
   CostsMonthDtoOutputProvidersInnerProviderEnum.groq: 'groq',
   CostsMonthDtoOutputProvidersInnerProviderEnum.unknownDefaultOpenApi:

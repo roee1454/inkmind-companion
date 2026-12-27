@@ -277,8 +277,8 @@ class CostsMonthDtoOutputProvidersInner {
 
 
 enum CostsMonthDtoOutputProvidersInnerProviderEnum {
-@JsonValue(r'claude')
-claude(r'claude'),
+@JsonValue(r'google')
+google(r'google'),
 @JsonValue(r'whatsapp')
 whatsapp(r'whatsapp'),
 @JsonValue(r'groq')

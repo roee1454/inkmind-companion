@@ -16,7 +16,7 @@ Future<void> showCostSettingsSheet(BuildContext context, CostsMonth month) => sh
   (_) => CostSettingsSheet(current: month.settings, currency: month.currency, rate: month.exchangeRate),
 );
 
-/// The monthly ceilings of Claude and WhatsApp, the dollar's rate, and Groq's plan. A ceiling of 0 is none.
+/// The monthly ceilings of the bot and WhatsApp, the dollar's rate, and Groq's plan. A ceiling of 0 is none.
 class CostSettingsSheet extends ConsumerStatefulWidget {
   const CostSettingsSheet({super.key, required this.current, required this.currency, this.rate});
 
@@ -31,7 +31,7 @@ class CostSettingsSheet extends ConsumerStatefulWidget {
 }
 
 class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
-  late int? _claude = widget.current.claudeBudget == 0 ? null : widget.current.claudeBudget;
+  late int? _bot = widget.current.botBudget == 0 ? null : widget.current.botBudget;
   late int? _whatsapp = widget.current.whatsappBudget == 0 ? null : widget.current.whatsappBudget;
   late final _rate = TextEditingController(text: _rateText(widget.current.usdRate));
   late bool _rateAuto = widget.current.usdRateAuto;
@@ -57,7 +57,7 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
           .read(costsProvider.notifier)
           .saveSettings(
             CostSettings(
-              claudeBudget: _claude ?? 0,
+              botBudget: _bot ?? 0,
               whatsappBudget: _whatsapp ?? 0,
               usdRate: rate,
               usdRateAuto: _rateAuto,
@@ -77,14 +77,14 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
     final busy = _submit.submitting;
     final symbol = currencySymbol(widget.currency);
     final desk = context.onDesk;
-    final claude = AppAmountField(
+    final bot = AppAmountField(
       label: 'תקציב חודשי לבוט',
       helper: 'ריק: בלי תקציב',
       symbol: symbol,
-      value: _claude,
+      value: _bot,
       enabled: !busy,
-      errorText: _submit.fieldErrors['claudeBudget'],
-      onChanged: (v) => _claude = v,
+      errorText: _submit.fieldErrors['botBudget'],
+      onChanged: (v) => _bot = v,
     );
     final whatsapp = AppAmountField(
       label: 'תקציב חודשי להודעות וואטסאפ',
@@ -105,7 +105,7 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
     );
     final rateHelp = _rateAuto
         ? 'משמש רק אם בנק ישראל לא עונה. כמה $symbol הם דולר אחד.'
-        : 'כמה $symbol הם דולר אחד. Anthropic מחייבת בדולרים.';
+        : 'כמה $symbol הם דולר אחד. גוגל מחייבת בדולרים.';
     final rateError = _submit.fieldErrors['rate'] ?? _submit.fieldErrors['usdRate'];
     final rate = AppTextField(
       label: _rateAuto ? 'שער גיבוי' : 'שער הדולר',
@@ -134,7 +134,7 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
         children: [
           if (_submit.error != null) AppBanner(message: _submit.error!.message, tone: FeedbackTone.danger),
           if (desk) ...[
-            Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.lg, children: [Expanded(child: claude), Expanded(child: whatsapp)]),
+            Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.lg, children: [Expanded(child: bot), Expanded(child: whatsapp)]),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -155,7 +155,7 @@ class _CostSettingsSheetState extends ConsumerState<CostSettingsSheet> {
               ],
             ),
           ] else ...[
-            claude,
+            bot,
             whatsapp,
             const SectionHeader(title: 'מתקדם'),
             daily,
