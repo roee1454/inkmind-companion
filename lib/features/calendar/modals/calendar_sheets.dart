@@ -14,10 +14,12 @@ import '../data/calendar_models.dart';
 import '../data/calendar_repository.dart';
 import '../logic/calendar_format.dart';
 import '../logic/calendar_slots.dart';
+import '../../payments/logic/closing_sums.dart';
+import '../../projects/data/project_models.dart' show ProjectFinance;
 import '../../projects/logic/booking_logic.dart' show bookSessionLabel, canBookFirstSession, canSendEstimate, nextStepOf, sessionsDone;
 import '../../projects/modals/project_booking_sheet.dart' show LastSessionClosedOffer, SessionClosedFollowUp, showProjectBooking;
 import '../../projects/modals/project_estimate_sheet.dart' show sendEstimateLabel, showProjectEstimate;
-import '../../projects/state/projects_state.dart' show projectActionsProvider, projectDetailProvider, projectTitlesProvider;
+import '../../projects/state/projects_state.dart' show projectActionsProvider, projectDetailProvider, projectFinanceProvider, projectTitlesProvider;
 import '../state/calendar_state.dart';
 import '../widgets/calendar_widgets.dart';
 import 'appointment_edit_sheet.dart';
@@ -555,6 +557,9 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
 
   /// What replaces the form once the session is closed: the offer to book the next one, or to complete the project.
   Widget? _after;
+
+  /// The project's money as it was when the session was closed: closing it changes the ledger, and the sums must not move.
+  ProjectFinance? _closing;
   String? _problem;
   bool _seeded = false;
 
@@ -593,9 +598,17 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
     }
     final c = context.colors;
     final projectLine = a.projectLine(ref.watch(projectTitlesProvider)[a.projectId]);
-    final deposit = a.hasDeposit ? (a.deposit ?? 0) : 0;
+    final isProjectSession = a.kind == ApptKind.session && a.projectId != null;
     final price = _noCharge ? 0 : (_price ?? 0);
-    final balance = (price - deposit).clamp(0, 1 << 30);
+    final money = a.projectId == null ? null : ref.watch(projectFinanceProvider(a.projectId!));
+    final finance = _closing ?? money?.value;
+    // Null until the ledger is here: without it nobody knows what was already paid.
+    final sums = finance != null
+        ? ClosingSums.of(finance, appointmentId: a.id, price: price, last: _last || !isProjectSession)
+        : a.projectId == null
+        ? ClosingSums(price: price, prepaid: a.hasDeposit ? (a.deposit ?? 0) : 0)
+        : null;
+    final balance = sums?.due ?? 0;
     final missing = _submitted && !_noCharge && (_price ?? 0) <= 0;
     final presets = <int>{
       if (a.priceMin != null) a.priceMin!,
@@ -611,6 +624,7 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
       setState(() {
         _busy = true;
         _problem = null;
+        _closing = finance;
       });
       try {
         await _ctl(ref).closeSession(a, finalPrice: _price, chargeWaived: _noCharge, method: _noCharge || balance == 0 ? null : _method, paidNow: balance);
@@ -626,16 +640,19 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
           Navigator.pop(context);
         }
       } catch (e) {
-        if (mounted) setState(() => _problem = _error(e));
+        if (mounted) {
+          setState(() {
+            _problem = _error(e);
+            _closing = null;
+          });
+        }
       } finally {
         if (mounted) setState(() => _busy = false);
       }
     }
 
-    final isProjectSession = a.kind == ApptKind.session && a.projectId != null;
     final desk = context.onDesk;
     final when = '${a.clientName} · ${shortDate(a.day)}, ${a.startText}';
-    final sums = [('מחיר סופי', price), ('מקדמה ששולמה', deposit), ('יתרה לתשלום', balance)];
     return CalSheetFrame(
       title: 'סגירת סשן',
       subtitle: desk ? when : null,
@@ -661,9 +678,21 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
           const SizedBox(height: Space.lg),
         ],
         CalSwitchRow(title: 'ללא חיוב', subtitle: 'הסשן ייסגר בלי מחיר סופי', value: _noCharge, onChanged: (v) => setState(() => _noCharge = v)),
-        if (!_noCharge) ...[
+        const SizedBox(height: Space.lg),
+        if (sums != null)
+          _ClosingSumsView(sums: sums)
+        else if (money!.hasError)
+          AppBanner(
+            message: 'לא הצלחנו לבדוק מה כבר שולם.',
+            tone: FeedbackTone.danger,
+            actionLabel: 'ניסיון חוזר',
+            onAction: () => ref.invalidate(projectFinanceProvider(a.projectId!)),
+          )
+        else
+          const AppSkeleton.block(height: 132),
+        if (!_noCharge && !(sums?.covered ?? false)) ...[
           const SizedBox(height: Space.lg),
-          const CalFieldLabel('איך שילמו עכשיו'),
+          CalFieldLabel(balance > 0 ? 'איך שילמו עכשיו ${shekel(balance)}' : 'איך שילמו עכשיו'),
           if (desk)
             AppSegmentedControl(
               fit: true,
@@ -678,29 +707,55 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
           const SizedBox(height: Space.lg),
           CalSwitchRow(title: 'הסשן האחרון?', subtitle: 'נציע לסמן את הפרויקט כהושלם', value: _last, onChanged: (v) => setState(() => _last = v)),
         ],
-        const SizedBox(height: Space.lg),
-        if (desk)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Space.md),
-            decoration: BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner)),
-            child: Row(children: [
-              for (final (label, value) in sums)
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textSecondary)),
-                    Text(shekel(value), style: AppText.titleSmall.copyWith(fontSize: 19, color: c.textPrimary)),
-                  ]),
-                ),
-            ]),
-          )
-        else
-          CalKeyValueCard(rows: [
-            for (final (label, value) in sums) KeyValueRow(label: label, valueWidget: AmountDisplay(value, size: AmountSize.small)),
-          ]),
         if (_problem != null) ...[const SizedBox(height: Space.md), AppBanner(message: _problem!, tone: FeedbackTone.danger)],
       ]),
-      footer: SheetActions(primaryLabel: 'סגירת הסשן', onPrimary: _busy ? null : submit, secondaryLabel: 'ביטול', onSecondary: () => Navigator.pop(context)),
+      footer: SheetActions(primaryLabel: 'סגירת הסשן', onPrimary: _busy || sums == null ? null : submit, secondaryLabel: 'ביטול', onSecondary: () => Navigator.pop(context)),
     );
+  }
+}
+
+/// The full price, what was already paid, and what is left to collect.
+class _ClosingSumsView extends StatelessWidget {
+  const _ClosingSumsView({required this.sums});
+  final ClosingSums sums;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final rows = [
+      ('מחיר סופי', sums.price, AmountStyle.normal),
+      (sums.onlyDeposit ? 'מקדמה ששולמה' : 'שולם מראש', sums.prepaid, sums.prepaid > 0 ? AmountStyle.deducted : AmountStyle.normal),
+      ('נשאר לתשלום', sums.due, AmountStyle.normal),
+    ];
+    final notes = [
+      if (sums.kept > 0) 'מקדמה של ${shekel(sums.kept)} תקוזז בסשן האחרון.',
+      if (sums.unverified > 0) 'מקדמה של ${shekel(sums.unverified)} מחכה לאישור ולא קוזזה.',
+      if (sums.inDoubt > 0) 'מקדמה של ${shekel(sums.inDoubt)} מתור שלא התקיים לא קוזזה.',
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (context.onDesk)
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: Space.md),
+          decoration: BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner)),
+          child: Row(children: [
+            for (final (label, value, style) in rows)
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: context.meta.copyWith(color: c.textSecondary)),
+                  AmountDisplay(value, size: AmountSize.small, style: style),
+                ]),
+              ),
+          ]),
+        )
+      else
+        CalKeyValueCard(rows: [
+          for (final (label, value, style) in rows) KeyValueRow(label: label, valueWidget: AmountDisplay(value, size: AmountSize.small, style: style)),
+        ]),
+      for (final note in notes) ...[
+        const SizedBox(height: Space.sm),
+        Text(note, style: context.under.copyWith(color: c.textSecondary)),
+      ],
+    ]);
   }
 }
 

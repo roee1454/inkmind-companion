@@ -154,6 +154,9 @@ void main() {
     final data = c.read(calendarDataProvider).value!;
     final a = data.appointments.firstWhere((a) => a.status == ApptStatus.confirmed && a.kind.billable);
     await _pumpSheet(tester, c, CloseSessionSheet(id: a.id));
+    // The sheet reads the project's money from a mock that was loaded outside the test's fake clock: let that clock run too.
+    await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+    await settle(tester);
     final field = find.descendant(of: find.byType(AppAmountField), matching: find.byType(EditableText));
     await tester.tap(field);
     await settle(tester);

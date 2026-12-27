@@ -118,8 +118,8 @@ void main() {
   test('a deposit of an appointment that did not happen is not promised', () {
     FinanceAppt appt(String status) => FinanceAppt(id: 'a', kind: 'consultation', status: status, start: DateTime(2026), chargeWaived: false);
     const deposit = FinancePayment(id: 'p', appointmentId: 'a', kind: 'deposit', method: 'bit', amount: 100, status: 'verified');
-    expect(paidBeforeFirst(finance(credit: 100, appointments: [appt('completed')], payments: [deposit])), 100);
-    expect(paidBeforeFirst(finance(credit: 100, appointments: [appt('no_show')], payments: [deposit])), 0);
-    expect(paidBeforeFirst(finance()), 0);
+    expect(paidAhead(finance(credit: 100, appointments: [appt('completed')], payments: [deposit])), 100);
+    expect(paidAhead(finance(credit: 100, appointments: [appt('no_show')], payments: [deposit])), 0);
+    expect(paidAhead(finance()), 0);
   });
 }
