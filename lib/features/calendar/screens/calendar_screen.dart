@@ -331,7 +331,9 @@ class CalendarScreen extends ConsumerWidget {
       context,
       NewAppointmentSheet(day: day, staffId: focus.staffId),
     );
-    if (closure != null) {
+    // What was booked on a closed day on purpose is shown, as on a computer.
+    final booked = data.appointmentsOn(day, staffId: focus.staffId);
+    if (closure != null && booked.isEmpty) {
       return [
         AppEmptyState(
           icon: AppIcons.closures,
@@ -341,13 +343,23 @@ class CalendarScreen extends ConsumerWidget {
         ),
       ];
     }
-    if (isSaturday(day)) {
+    if (isSaturday(day) && booked.isEmpty) {
       return const [
         AppEmptyState(
           icon: AppIcons.closures,
           title: 'הסטודיו סגור בשבת',
           description: 'ימי העבודה והשעות מוגדרים לכל אמן בהגדרות הצוות.',
         ),
+      ];
+    }
+    if (data.isClosed(day)) {
+      return [
+        Padding(padding: const EdgeInsets.only(bottom: Space.md), child: _closed(closure)),
+        for (final a in booked)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.md),
+            child: CalApptTile(a, onTap: () => _openAppt(context, a)),
+          ),
       ];
     }
     final entries = data.agendaOn(day, staffId: focus.staffId);
@@ -409,6 +421,12 @@ class CalendarScreen extends ConsumerWidget {
     }
     return out;
   }
+
+  Widget _closed(Closure? closure) => EventBlock(
+    status: EventStatus.closure,
+    title: closure?.reason ?? 'הסטודיו סגור בשבת',
+    time: 'כל היום',
+  );
 
   // ── week ──
 
@@ -477,6 +495,7 @@ class CalendarScreen extends ConsumerWidget {
     final c = context.colors;
     final entries = data.agendaOn(focus.day, staffId: focus.staffId);
     final closure = data.closureOn(focus.day);
+    final booked = data.appointmentsOn(focus.day, staffId: focus.staffId);
     return [
       CalMonthGrid(
         data: data,
@@ -493,18 +512,20 @@ class CalendarScreen extends ConsumerWidget {
         onAction: () =>
             ref.read(calendarFocusProvider.notifier).openDay(focus.day),
       ),
-      if (closure != null)
-        EventBlock(
-          status: EventStatus.closure,
-          title: closure.reason,
-          time: 'כל היום',
-        )
-      else if (isSaturday(focus.day))
-        Text(
-          'סגור',
-          style: context.under.copyWith(color: c.textTertiary),
-        )
-      else if (entries.isEmpty)
+      if (data.isClosed(focus.day)) ...[
+        if (closure != null || booked.isNotEmpty)
+          Padding(padding: const EdgeInsets.only(bottom: Space.xs), child: _closed(closure))
+        else
+          Text(
+            'סגור',
+            style: context.under.copyWith(color: c.textTertiary),
+          ),
+        for (final a in booked)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.xs),
+            child: _compact(context, AgendaEntry.appt(a)),
+          ),
+      ] else if (entries.isEmpty)
         Text(
           'אין תורים',
           style: context.under.copyWith(color: c.textTertiary),
