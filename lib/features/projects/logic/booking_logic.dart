@@ -35,16 +35,20 @@ bool canBookFirstSession(ProjectDetail d) =>
 bool canSendEstimate(ProjectDetail d, {required bool hasChat}) =>
     hasChat && canBookFirstSession(d) && d.stage != 'consultation_scheduled';
 
-/// What the customer already paid towards the piece before its first session, without a deposit of an appointment that
-/// did not happen: the studio may have kept that one.
-int paidBeforeFirst(ProjectFinance f) {
+/// Verified deposits of appointments that did not happen: the studio may have kept them.
+int depositsInDoubt(ProjectFinance f) {
   final off = {
     for (final a in f.appointments)
       if (a.status == 'cancelled' || a.status == 'no_show') a.id,
   };
-  final doubtful = f.payments
+  return f.payments
       .where((p) => p.kind == 'deposit' && p.status == 'verified' && off.contains(p.appointmentId))
       .fold(0, (sum, p) => sum + p.amount);
+}
+
+/// What the customer paid beyond what was billed so far, such as the deposit of a consultation, without [depositsInDoubt].
+int paidAhead(ProjectFinance f) {
+  final doubtful = depositsInDoubt(f);
   return f.credit > doubtful ? f.credit - doubtful : 0;
 }
 

@@ -365,7 +365,8 @@ class SectionHeader extends StatelessWidget {
 
 enum AmountSize { small, large }
 
-enum AmountStyle { normal, voided, refund, waived }
+/// [deducted] is money that comes off a sum, such as a deposit off the final price.
+enum AmountStyle { normal, voided, refund, deducted, waived }
 
 /// Money, whole units: big number, small symbol beside it.
 class AmountDisplay extends StatelessWidget {
@@ -399,7 +400,7 @@ class AmountDisplay extends StatelessWidget {
         ? c.textTertiary
         : c.textPrimary;
     final symbolColor = refund ? c.textDanger : c.textSecondary;
-    final number = '${refund ? '−' : ''}${formatAmount(value)}';
+    final number = '${refund || style == AmountStyle.deducted ? '−' : ''}${formatAmount(value)}';
     return Row(
       mainAxisSize: MainAxisSize.min,
       textBaseline: TextBaseline.alphabetic,

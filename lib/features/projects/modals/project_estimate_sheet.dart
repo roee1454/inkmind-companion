@@ -35,7 +35,7 @@ class ProjectEstimateSheet extends ConsumerWidget {
       priceMin: detail.quoteMin,
       priceMax: detail.quoteMax,
       sessions: detail.estimatedSessions,
-      paid: finance == null ? 0 : paidBeforeFirst(finance),
+      paid: finance == null ? 0 : paidAhead(finance),
       onSend: (terms) async {
         try {
           await actions.sendEstimate(detail.id, terms);
