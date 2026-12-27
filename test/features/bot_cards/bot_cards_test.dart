@@ -49,9 +49,9 @@ class FakeBotCardsRepository implements BotCardsRepository {
   }
 
   @override
-  Future<void> estimate(BotCard card, {required int priceMin, required int priceMax, required int durationMinutes, required int sessions, required int deposit}) => decide(card, {
+  Future<void> estimate(BotCard card, EstimateTerms t) => decide(card, {
     'action': 'estimate',
-    'estimate': {'priceMin': priceMin, 'priceMax': priceMax, 'durationMinutes': durationMinutes, 'sessions': sessions, 'deposit': deposit},
+    'estimate': {'priceMin': t.priceMin, 'priceMax': t.priceMax, 'durationMinutes': t.durationMinutes, 'sessions': t.sessions, 'deposit': t.deposit},
   });
 
   @override

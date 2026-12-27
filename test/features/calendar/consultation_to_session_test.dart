@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:companion/core/api/api_providers.dart';
 import 'package:companion/core/routing/app_links.dart';
 import 'package:companion/features/calendar/data/calendar_models.dart';
@@ -5,6 +7,7 @@ import 'package:companion/features/calendar/modals/calendar_sheets.dart';
 import 'package:companion/features/calendar/state/calendar_state.dart';
 import 'package:companion/features/projects/logic/booking_logic.dart';
 import 'package:companion/features/projects/modals/project_booking_sheet.dart';
+import 'package:companion/features/projects/modals/project_estimate_sheet.dart';
 import 'package:companion/features/projects/state/projects_state.dart';
 import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
@@ -49,7 +52,7 @@ void main() {
   }
 
   for (final (name, size) in [('a phone', const Size(390, 844)), ('a computer', const Size(1440, 1200))]) {
-    testWidgets('a consultation that is over offers the first session as the main button, on $name', (tester) async {
+    testWidgets('a consultation that is over offers the first session beside the estimate, on $name', (tester) async {
       final container = await open(tester, 'pa-27', size: size);
       await tester.tap(find.widgetWithText(AppButton, book));
       await settleProjects(tester);
@@ -64,25 +67,40 @@ void main() {
     });
   }
 
-  testWidgets('the conversation stays beside it, as the second button', (tester) async {
-    // The offline server's project appointments carry no conversation.
-    final withChat = Appointment(
-      id: 'pa-10',
-      projectId: 'p-3',
-      customerId: 'cust-2',
-      chatId: 'c1',
+  testWidgets('the estimate is the main button, and the first session once it was sent', (tester) async {
+    final container = await open(tester, 'pa-27');
+    expect(find.text('פתיחת שיחה עם הלקוח'), findsOneWidget, reason: 'the conversation is among the links');
+    await tester.tap(find.widgetWithText(AppButton, 'שליחת הערכה'));
+    await settleProjects(tester);
+    expect(find.byType(ProjectEstimateSheet), findsOneWidget);
+    unawaited(container.read(projectActionsProvider).sendEstimate('p-13', (priceMin: 800, priceMax: 1200, durationMinutes: 180, sessions: 1, deposit: 200)));
+    await settleProjects(tester);
+    Navigator.of(tester.element(find.byType(ProjectEstimateSheet))).pop();
+    await settleProjects(tester);
+    expect(find.widgetWithText(AppButton, 'שליחת הערכה'), findsNothing);
+    expect(find.widgetWithText(AppButton, book), findsOneWidget);
+    expect(find.widgetWithText(AppButton, 'פתיחת שיחה'), findsOneWidget);
+    expect(find.text('שליחת הערכה חדשה'), findsOneWidget, reason: 'another one can still go out');
+  });
+
+  testWidgets('with no conversation there is nowhere to send an estimate', (tester) async {
+    final silent = Appointment(
+      id: 'pa-27',
+      projectId: 'p-13',
+      customerId: 'cust-8',
+      chatId: null,
       staffId: 'mock-staff-2',
       staffName: 'יובל אברהם',
-      clientName: 'יוסי כהן',
+      clientName: 'יעל שמש',
       clientPhone: null,
       start: DateTime(2026, 12, 20, 13),
       minutes: 30,
       kind: ApptKind.consultation,
       status: ApptStatus.completed,
     );
-    await open(tester, 'pa-10', overrides: [anyAppointmentProvider('pa-10').overrideWithValue(AsyncData(withChat))]);
+    await open(tester, 'pa-27', overrides: [anyAppointmentProvider('pa-27').overrideWithValue(AsyncData(silent))]);
     expect(find.widgetWithText(AppButton, book), findsOneWidget);
-    expect(find.widgetWithText(AppButton, 'פתיחת שיחה'), findsOneWidget);
+    expect(find.textContaining('שליחת הערכה'), findsNothing);
   });
 
   testWidgets('a consultation still ahead has it among its links, and the times start after it', (tester) async {

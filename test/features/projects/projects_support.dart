@@ -4,6 +4,7 @@ import 'package:companion/core/api/mock/mock_api_adapter.dart';
 import 'package:companion/core/api/session_tokens.dart';
 import 'package:companion/core/config/app_config.dart';
 import 'package:companion/core/errors/app_error.dart';
+import 'package:companion/features/bot_cards/data/bot_card_models.dart' show EstimateTerms;
 import 'package:companion/features/projects/data/project_models.dart';
 import 'package:companion/features/projects/data/projects_repository.dart';
 import 'package:companion/features/projects/screens/projects_screen.dart';
@@ -46,6 +47,8 @@ class FlakyProjectsRepository implements ProjectsRepository {
   @override
   Future<ProjectDetail> update(String id, ProjectEdit edit) => _inner.update(id, edit);
   @override
+  Future<void> sendEstimate(String id, EstimateTerms t) => _inner.sendEstimate(id, t);
+  @override
   Future<ProjectDetail> markLost(String id, {required String reason, String? note}) => _inner.markLost(id, reason: reason, note: note);
   @override
   Future<ProjectDetail> complete(String id) => _inner.complete(id);
@@ -69,8 +72,8 @@ Future<void> warmUp(WidgetTester tester) => tester.runAsync(() async {
   }
 }).then((_) {});
 
-/// Pumps the projects page in Hebrew on a phone-sized view (or [size]).
-Future<ProviderContainer> pumpProjects(WidgetTester tester, ProjectsRepository repo, {Size size = const Size(390, 844), bool settle = true, String? selectedId, List<Override> overrides = const []}) async {
+/// Pumps the projects page (or [page]) in Hebrew on a phone-sized view (or [size]).
+Future<ProviderContainer> pumpProjects(WidgetTester tester, ProjectsRepository repo, {Size size = const Size(390, 844), bool settle = true, String? selectedId, Widget? page, List<Override> overrides = const []}) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -86,7 +89,7 @@ Future<ProviderContainer> pumpProjects(WidgetTester tester, ProjectsRepository r
         locale: const Locale('he'),
         supportedLocales: const [Locale('he')],
         localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
-        home: ProjectsScreen(selectedId: selectedId),
+        home: page ?? ProjectsScreen(selectedId: selectedId),
       ),
     ),
   );

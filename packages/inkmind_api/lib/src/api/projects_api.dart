@@ -16,6 +16,7 @@ import 'package:inkmind_api/src/model/open_project_dto_output.dart';
 import 'package:inkmind_api/src/model/pipeline_dto_output.dart';
 import 'package:inkmind_api/src/model/problem_details_dto.dart';
 import 'package:inkmind_api/src/model/project_details_dto_output.dart';
+import 'package:inkmind_api/src/model/send_estimate_dto.dart';
 import 'package:inkmind_api/src/model/project_moved_to_artist_dto_output.dart';
 import 'package:inkmind_api/src/model/update_project_dto.dart';
 
@@ -684,6 +685,79 @@ _responseData = rawData == null ? null : deserialize<ProjectDetailsDtoOutput, Pr
       statusMessage: _response.statusMessage,
       extra: _response.extra,
     );
+  }
+
+  /// Send the customer the estimate of the tattoo, and let the bot find a time
+  /// For a project with no session yet, usually after its consultation. What was already paid counts in the deposit. Sent again before the customer picks a time, it replaces the estimate. 409 `whatsapp_window_closed` when 24 hours passed and the template is not approved; nothing is saved then.
+  ///
+  /// Parameters:
+  /// * [id] 
+  /// * [sendEstimateDto] 
+  /// * [cancelToken] - A [CancelToken] that can be used to cancel the operation
+  /// * [headers] - Can be used to add additional headers to the request
+  /// * [extras] - Can be used to add flags to the request
+  /// * [validateStatus] - A [ValidateStatus] callback that can be used to determine request success based on the HTTP status of the response
+  /// * [onSendProgress] - A [ProgressCallback] that can be used to get the send progress
+  /// * [onReceiveProgress] - A [ProgressCallback] that can be used to get the receive progress
+  ///
+  /// Returns a [Future]
+  /// Throws [DioException] if API call or serialization fails
+  Future<Response<void>> projectsControllerSendEstimate({ 
+    required String id,
+    required SendEstimateDto sendEstimateDto,
+    CancelToken? cancelToken,
+    Map<String, dynamic>? headers,
+    Map<String, dynamic>? extra,
+    ValidateStatus? validateStatus,
+    ProgressCallback? onSendProgress,
+    ProgressCallback? onReceiveProgress,
+  }) async {
+    final _path = r'/v1/projects/{id}/estimate'.replaceAll('{' r'id' '}', id.toString());
+    final _options = Options(
+      method: r'POST',
+      headers: <String, dynamic>{
+        ...?headers,
+      },
+      extra: <String, dynamic>{
+        'secure': <Map<String, String>>[
+          {
+            'type': 'http',
+            'scheme': 'bearer',
+            'name': 'bearer',
+          },
+        ],
+        ...?extra,
+      },
+      contentType: 'application/json',
+      validateStatus: validateStatus,
+    );
+
+    dynamic _bodyData;
+
+    try {
+_bodyData=jsonEncode(sendEstimateDto);
+    } catch(error, stackTrace) {
+      throw DioException(
+         requestOptions: _options.compose(
+          _dio.options,
+          _path,
+        ),
+        type: DioExceptionType.unknown,
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+
+    final _response = await _dio.request<Object>(
+      _path,
+      data: _bodyData,
+      options: _options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
+
+    return _response;
   }
 
   /// Split an appointment out into a new project of its own

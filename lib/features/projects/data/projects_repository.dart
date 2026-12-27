@@ -3,6 +3,7 @@ import 'package:inkmind_api/inkmind_api.dart';
 
 import '../../../core/api/api_providers.dart';
 import '../../../core/api/problem_mapper.dart';
+import '../../bot_cards/data/bot_card_models.dart' show EstimateTerms;
 import '../../calendar/logic/artist_move.dart';
 import 'project_models.dart';
 
@@ -91,6 +92,15 @@ class ProjectsRepository {
         id: id,
         updateProjectDto: UpdateProjectDto(title: edit.title, quoteMin: edit.quoteMin, quoteMax: edit.quoteMax, estimatedSessions: edit.estimatedSessions),
       )).data!,
+    ),
+  );
+
+  /// Sends the customer the estimate, and the bot goes on to find a time in this project. 409 `whatsapp_window_closed`,
+  /// `customer_has_open_request`, `project_has_session` or `customer_has_no_conversation` when it cannot: nothing is saved then.
+  Future<void> sendEstimate(String id, EstimateTerms t) => guard(
+    () => _projects.projectsControllerSendEstimate(
+      id: id,
+      sendEstimateDto: SendEstimateDto(priceMin: t.priceMin, priceMax: t.priceMax, durationMinutes: t.durationMinutes, sessions: t.sessions, deposit: t.deposit),
     ),
   );
 

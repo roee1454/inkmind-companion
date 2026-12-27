@@ -93,21 +93,23 @@ SheetActions _footer(BuildContext context, DecisionFormParts form, String label,
 
 Future<bool?> showEstimateSheet(BuildContext context, {required BotCard card, required BotCardNotify notify}) => showSheet<bool>(
   context,
-  (sheet) => EstimateForm(
-    card: card,
-    onSent: _sent(sheet, notify, estimateSent),
-    layout: (context, form) => SheetFrame(
-      title: _titled('הערכת מחיר', card),
-      footer: _footer(context, form, sendEstimate),
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: Space.lg,
-        children: [
-          if (form.error != null) AppBanner(message: form.error!, tone: FeedbackTone.danger),
-          if (card.details?.description case final String idea) Text(idea, style: AppText.bodyMedium.copyWith(color: context.colors.textPrimary)),
-          if (card.referenceImages.isNotEmpty) CardReferences(card: card),
-          form.fields,
-        ],
+  (sheet) => Consumer(
+    builder: (_, ref, _) => EstimateForm(
+      onSend: (terms) => decideCard(ref, card, (r) => r.estimate(card, terms)),
+      onSent: _sent(sheet, notify, estimateSent),
+      layout: (context, form) => SheetFrame(
+        title: _titled('הערכת מחיר', card),
+        footer: _footer(context, form, sendEstimate),
+        body: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: Space.lg,
+          children: [
+            if (form.error != null) AppBanner(message: form.error!, tone: FeedbackTone.danger),
+            if (card.details?.description case final String idea) Text(idea, style: AppText.bodyMedium.copyWith(color: context.colors.textPrimary)),
+            if (card.referenceImages.isNotEmpty) CardReferences(card: card),
+            form.fields,
+          ],
+        ),
       ),
     ),
   ),

@@ -174,6 +174,7 @@ Class | Method | HTTP request | Description
 [*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerLost**](doc/ProjectsApi.md#projectscontrollerlost) | **POST** /v1/projects/{id}/lost | Mark the project as lost, with a reason
 [*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerOpen**](doc/ProjectsApi.md#projectscontrolleropen) | **GET** /v1/projects/open | A customer&#39;s projects that are neither completed nor lost
 [*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerReopen**](doc/ProjectsApi.md#projectscontrollerreopen) | **POST** /v1/projects/{id}/reopen | Undo \&quot;lost\&quot; or \&quot;completed\&quot;
+[*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerSendEstimate**](doc/ProjectsApi.md#projectscontrollersendestimate) | **POST** /v1/projects/{id}/estimate | Send the customer the estimate of the tattoo, and let the bot find a time
 [*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerSplit**](doc/ProjectsApi.md#projectscontrollersplit) | **POST** /v1/projects/from-appointment/{appointmentId} | Split an appointment out into a new project of its own
 [*ProjectsApi*](doc/ProjectsApi.md) | [**projectsControllerUpdate**](doc/ProjectsApi.md#projectscontrollerupdate) | **PATCH** /v1/projects/{id} | Name, quote and session estimate; the stage stays
 [*SettingsApi*](doc/SettingsApi.md) | [**customerBotSettingsControllerGet**](doc/SettingsApi.md#customerbotsettingscontrollerget) | **GET** /v1/settings/customer-bot | 
@@ -381,6 +382,7 @@ Class | Method | HTTP request | Description
  - [ResumeBotDto](doc/ResumeBotDto.md)
  - [SeenResultDtoOutput](doc/SeenResultDtoOutput.md)
  - [SendBotDraftDto](doc/SendBotDraftDto.md)
+ - [SendEstimateDto](doc/SendEstimateDto.md)
  - [SendMessageDto](doc/SendMessageDto.md)
  - [SendTemplateDto](doc/SendTemplateDto.md)
  - [SessionDtoOutput](doc/SessionDtoOutput.md)

@@ -31,6 +31,12 @@
   },
   {
     "method": "POST",
+    "path": "/v1/projects/{id}/estimate",
+    "file": "seed.json",
+    "handler": "projects.estimate"
+  },
+  {
+    "method": "POST",
     "path": "/v1/projects/{id}/lost",
     "file": "seed.json",
     "handler": "projects.lost"

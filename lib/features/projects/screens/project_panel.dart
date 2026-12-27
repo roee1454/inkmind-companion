@@ -14,6 +14,7 @@ import '../data/project_models.dart';
 import '../logic/booking_logic.dart';
 import '../logic/project_format.dart';
 import '../modals/project_booking_sheet.dart';
+import '../modals/project_estimate_sheet.dart' show sendEstimateLabel;
 import '../modals/project_modals.dart';
 import '../state/projects_state.dart';
 import '../widgets/project_files.dart';
@@ -42,6 +43,9 @@ class ProjectPanel extends ConsumerWidget {
     final waiting = waitingList.isEmpty ? null : waitingList.last;
     // Nothing planned and nothing to close: the next thing to do is to book a session.
     final nextStep = value == null ? null : nextStepOf(value);
+    final estimate = value != null && canSendEstimate(value, hasChat: row?.conversationId != null);
+    // After the consultation the estimate comes first, and the bot finds the time. Once it was sent, booking by hand does.
+    final estimateFirst = estimate && nextStep != null && value.stage == 'consultation_done';
 
     final actions = value == null || !value.canManage
         ? const <_PanelAction>[]
@@ -55,6 +59,11 @@ class ProjectPanel extends ConsumerWidget {
               onPressed: () => showCloseSession(context, waiting.id),
             ),
             _PanelAction('עריכת פרטים', icon: AppIcons.edit, style: AppButtonStyle.tertiary, onPressed: () => run(ProjectAction.edit)),
+          ]
+        : estimateFirst
+        ? [
+            _PanelAction(sendEstimateLabel, onPressed: () => run(ProjectAction.estimate)),
+            _PanelAction(bookSessionLabel(nextStep.number), style: AppButtonStyle.secondary, onPressed: () => showProjectBooking(context, value)),
           ]
         : nextStep != null
         // Booking the session is the one thing to do. "Mark completed" stays in the ⋮ menu.
@@ -76,8 +85,12 @@ class ProjectPanel extends ConsumerWidget {
           detail: d,
           row: row,
           onAction: run,
+          estimate: estimate,
           actions: [
-            if (d.canManage && !d.closed)
+            // Beside two buttons the editing stays in the ⋮ menu.
+            if (estimateFirst)
+              AppButton(label: actions.last.label, icon: AppIcons.calendar, size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: actions.last.onPressed)
+            else if (d.canManage && !d.closed)
               AppButton(label: 'עריכה', icon: AppIcons.edit, size: AppButtonSize.small, style: AppButtonStyle.secondary, onPressed: () => run(ProjectAction.edit)),
             // What the project waits for is the one filled button.
             if (d.canManage && (d.closed || waiting != null || nextStep != null))
@@ -92,7 +105,7 @@ class ProjectPanel extends ConsumerWidget {
         ),
       );
     }
-    return _page(context, ref, detail, value, row, actions, run);
+    return _page(context, ref, detail, value, row, actions, run, estimate: estimate);
   }
 
   Widget _page(
@@ -102,8 +115,9 @@ class ProjectPanel extends ConsumerWidget {
     ProjectDetail? value,
     ProjectRow? row,
     List<_PanelAction> actions,
-    ValueChanged<ProjectAction> run,
-  ) {
+    ValueChanged<ProjectAction> run, {
+    required bool estimate,
+  }) {
     final c = context.colors;
     return Column(
       children: [
@@ -132,7 +146,7 @@ class ProjectPanel extends ConsumerWidget {
                 if (value != null) ...[
                   StatusBadge(label: stageLabel(value.stage), tone: stageTone(value.stage)),
                   const SizedBox(width: Space.xs),
-                  if (value.canManage) AppIconButton(icon: AppIcons.more, onPressed: () => showProjectActionsSheet(context, value, run), semanticLabel: 'פעולות'),
+                  if (value.canManage) AppIconButton(icon: AppIcons.more, onPressed: () => showProjectActionsSheet(context, value, run, estimate: estimate), semanticLabel: 'פעולות'),
                 ],
               ],
             ),
