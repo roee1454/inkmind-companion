@@ -9,6 +9,7 @@ import '../../customers/widgets/blacklist_widgets.dart' show BlacklistBadge, Cus
 import '../../settings/widgets/settings_frame.dart' show settingsPanel;
 import '../data/waitlist_models.dart';
 import '../logic/waitlist_format.dart';
+import 'waitlist_touch.dart';
 
 /// The people who wait for one day: the day as a heading, then a row each, first in line first. A row is a name and
 /// one line (the hours and the artist); the rest is in the entry it opens. On a phone each day has a panel of its own; on a
@@ -19,7 +20,6 @@ class WaitlistDaySection extends StatelessWidget {
     required this.group,
     required this.now,
     required this.onOpen,
-    required this.menuOf,
     this.selectedId,
     this.from = 0,
     this.to,
@@ -33,9 +33,6 @@ class WaitlistDaySection extends StatelessWidget {
   final int? to;
   final DateTime now;
   final ValueChanged<WaitlistEntry> onOpen;
-
-  /// The right-click menu of a row, on a computer.
-  final List<AppMenuEntry> Function(WaitlistEntry entry) menuOf;
 
   /// The entry open beside the list, on a computer.
   final String? selectedId;
@@ -76,10 +73,25 @@ class WaitlistDaySection extends StatelessWidget {
         for (final (i, e) in entries.indexed)
           AppContextMenu(
             key: ValueKey(e.id),
-            entries: menuOf(e),
+            entries: WaitlistActions(context, e, open: () => onOpen(e)).menu,
             child: _DeskRow(entry: e, selected: e.id == selectedId, showDivider: i < entries.length - 1, onTap: () => onOpen(e)),
           ),
       ],
+    );
+  }
+
+  /// On a phone the rows stand on the page itself, so a pulled one reaches both edges of the screen. In a wider window
+  /// they are inside the day's panel.
+  Widget _touch(BuildContext context, WaitlistEntry e, Widget row) {
+    final actions = WaitlistActions(context, e, open: () => onOpen(e));
+    return AppTouchRow(
+      key: ValueKey(e.id),
+      left: actions.left,
+      right: actions.right,
+      menu: () => actions.menu,
+      gutter: context.onPhone ? Space.lg : 0,
+      radius: 18,
+      child: row,
     );
   }
 
@@ -94,19 +106,22 @@ class WaitlistDaySection extends StatelessWidget {
         ),
         Container(
           decoration: settingsPanel(context),
-          clipBehavior: Clip.antiAlias,
+          clipBehavior: context.onPhone ? Clip.none : Clip.antiAlias,
           child: FlushRows(child: Column(
             children: [
               for (final (i, e) in entries.indexed)
-                AppListRow(
-                  key: ValueKey(e.id),
-                  title: e.customerName ?? 'לקוח ללא שם',
-                  subtitle: waitlistLine(e),
-                  leading: CustomerAvatar(customerId: e.customerId, initials: e.customerName == null ? null : initialsOf(e.customerName!)),
-                  trailing: e.offered ? const StatusBadge(label: 'הוצע מקום', tone: StatusTone.warning) : null,
-                  showChevron: true,
-                  showDivider: i < entries.length - 1,
-                  onTap: () => onOpen(e),
+                _touch(
+                  context,
+                  e,
+                  AppListRow(
+                    title: waitlistName(e),
+                    subtitle: waitlistLine(e),
+                    leading: CustomerAvatar(customerId: e.customerId, initials: e.customerName == null ? null : initialsOf(e.customerName!)),
+                    trailing: e.offered ? const StatusBadge(label: 'הוצע מקום', tone: StatusTone.warning) : null,
+                    showChevron: true,
+                    showDivider: i < entries.length - 1,
+                    onTap: () => onOpen(e),
+                  ),
                 ),
             ],
           )),
@@ -129,7 +144,7 @@ class _DeskRow extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final e = entry;
     return AppListRow(
-      title: e.customerName ?? 'לקוח ללא שם',
+      title: waitlistName(e),
       titleTrailing: ref.watch(blacklistOfProvider(e.customerId)) == null ? null : const BlacklistBadge(),
       subtitle: waitlistLine(e),
       leading: CustomerAvatar(customerId: e.customerId, initials: e.customerName == null ? null : initialsOf(e.customerName!)),

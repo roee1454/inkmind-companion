@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/routing/app_links.dart';
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
@@ -34,7 +35,7 @@ class DecisionRow extends ConsumerWidget {
     final d = decision;
     final card = d.card;
     final blacklisted = card?.customerBlacklist != null || (d.chat?.customerBlacklisted ?? false) || ref.watch(blacklistOfProvider(d.customerId)) != null;
-    return ActionListRow(
+    final row = ActionListRow(
       leading: decisionAvatar(initialsOf(card?.customerName ?? d.customerName), d.type, colorKey: card?.customerId ?? d.customerId, blackened: blacklisted),
       title: d.customerName,
       titleTrailing: blacklisted ? const BlacklistBadge() : null,
@@ -83,6 +84,36 @@ class DecisionRow extends ConsumerWidget {
                   onPressed: () => actOnCard(context, ref, card, a, notify),
                 ),
             ],
+    );
+    void open() => openDecision(context, ref, d, notify: notify);
+    void chat() => AppLinks.chat(context, d.conversationId!);
+    void customer() => AppLinks.customer(context, d.customerId);
+    // The same steps as the row's buttons, the filled one first. Turning a customer down is in the card alone.
+    final steps = <({String short, String label, AppGlyph icon, VoidCallback run})>[
+      if (d.parked != null)
+        (short: 'מענה', label: 'לענות', icon: AppIcons.edit, run: () => answerParkedQuestion(context, ref, d.parked!))
+      else if (card?.kind == BotCardKind.healthForm)
+        (short: 'קריאה', label: 'לקרוא את ההצהרה', icon: AppIcons.eye, run: open)
+      else if (card != null)
+        for (final a in rowActions(card))
+          (short: botCardActionWord(a), label: botCardActionLabel(a, card.kind), icon: botCardActionIcon(a), run: () => actOnCard(context, ref, card, a, notify)),
+    ];
+    return AppTouchRow(
+      left: [
+        if (d.conversationId != null) PullAction(label: 'שיחה', icon: AppIcons.chat, onDone: chat),
+        PullAction(label: 'לקוח', icon: AppIcons.user, onDone: customer),
+      ],
+      right: [for (final s in steps) PullAction(label: s.short, icon: s.icon, onDone: s.run)],
+      menu: () => [
+        // A handover or a draft opens in its conversation, which is below.
+        if (d.chat == null) AppMenuEntry(label: 'פתיחה', icon: AppIcons.eye, onSelected: open),
+        if (card?.kind != BotCardKind.healthForm) for (final s in steps) AppMenuEntry(label: s.label, icon: s.icon, onSelected: s.run),
+        if (d.conversationId != null) AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: chat),
+        AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: customer),
+      ],
+      inset: 10,
+      radius: 18,
+      child: row,
     );
   }
 }

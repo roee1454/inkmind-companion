@@ -38,6 +38,19 @@ CalendarDataController _ctl(WidgetRef ref) => ref.read(calendarDataProvider.noti
 
 Future<void> showAppointmentDetails(BuildContext context, String id) => showCalSheet<void>(context, AppointmentDetailsSheet(id: id), dialogWidth: 820);
 
+/// Asks before an appointment is cancelled: the customer hears of it, and the time may go to somebody else.
+Future<bool> confirmCancelAppointment(BuildContext context, Appointment a) async =>
+    await showAppDialog(
+      context,
+      title: 'לבטל את התור?',
+      subtitle: '${a.clientName} · ${shortDate(a.day)}, ${a.startText}',
+      body: 'המועד יתפנה ביומן וביומן גוגל. אפשר לשחזר את התור אחר כך.',
+      confirmLabel: 'ביטול התור',
+      cancelLabel: 'חזרה',
+      destructive: true,
+    ) ==
+    true;
+
 /// A sheet whose appointment is not here: still on its way from the server (one the calendar has not loaded), or gone.
 class _Missing extends StatelessWidget {
   const _Missing({required this.title, required this.loading});
@@ -149,16 +162,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
         onPrimary = () => _run(() async => ctl.setStatus(a, ApptStatus.pending).then((_) {}), done: 'התור שוחזר וממתין לאישור');
     }
     Future<void> cancel() async {
-      final ok = await showAppDialog(
-        context,
-        title: 'לבטל את התור?',
-        subtitle: '${a.clientName} · ${shortDate(a.day)}, ${a.startText}',
-        body: 'המועד יתפנה ביומן וביומן גוגל. אפשר לשחזר את התור אחר כך.',
-        confirmLabel: 'ביטול התור',
-        cancelLabel: 'חזרה',
-        destructive: true,
-      );
-      if (ok == true && mounted) await _run(() async => ctl.setStatus(a, ApptStatus.cancelled).then((_) {}), done: 'התור בוטל');
+      if (await confirmCancelAppointment(context, a) && mounted) await _run(() async => ctl.setStatus(a, ApptStatus.cancelled).then((_) {}), done: 'התור בוטל');
     }
 
     primary = desk
@@ -953,6 +957,19 @@ class _CalCustomerPickerState extends ConsumerState<CalCustomerPicker> {
 
 // ───────────── Time block ─────────────
 
+/// Asks before a time block is deleted.
+Future<bool> confirmRemoveBlock(BuildContext context, TimeBlock b) async =>
+    await showAppDialog(
+      context,
+      title: 'למחוק את החסימה?',
+      subtitle: '${b.staffName ?? ''} · ${context.onDesk ? b.wordsRange : b.range}',
+      body: 'השעות האלה יחזרו להיות מוצעות ללקוחות ולבוט.',
+      confirmLabel: 'מחיקה',
+      cancelLabel: 'חזרה',
+      destructive: true,
+    ) ==
+    true;
+
 /// A new time block, or (with [existing]) an existing one to look at and delete.
 class TimeBlockSheet extends ConsumerStatefulWidget {
   const TimeBlockSheet({super.key, required this.day, this.staffId, this.existing});
@@ -998,16 +1015,7 @@ class _BlockState extends ConsumerState<TimeBlockSheet> {
     if (b != null) {
       const about = 'הזמן הזה לא מוצע ללקוחות ולבוט.';
       Future<void> remove() async {
-        final ok = await showAppDialog(
-          context,
-          title: 'למחוק את החסימה?',
-          subtitle: '${b.staffName ?? ''} · ${desk ? b.wordsRange : b.range}',
-          body: 'השעות האלה יחזרו להיות מוצעות ללקוחות ולבוט.',
-          confirmLabel: 'מחיקה',
-          cancelLabel: 'חזרה',
-          destructive: true,
-        );
-        if (ok != true || !mounted) return;
+        if (!await confirmRemoveBlock(context, b) || !mounted) return;
         setState(() => _busy = true);
         try {
           await _ctl(ref).removeBlock(b);

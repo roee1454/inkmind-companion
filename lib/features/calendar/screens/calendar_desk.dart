@@ -15,6 +15,7 @@ import '../modals/calendar_sheet_frame.dart';
 import '../modals/calendar_sheets.dart';
 import '../modals/new_appointment_wizard.dart';
 import '../state/calendar_state.dart';
+import '../widgets/appointment_touch.dart';
 import '../widgets/calendar_desk_bar.dart';
 import '../widgets/calendar_week_grid.dart';
 
@@ -258,12 +259,6 @@ class _CalendarDeskState extends ConsumerState<CalendarDesk> {
   );
 
   /// A right click on an appointment.
-  List<AppMenuEntry> _menu(Appointment a, CalendarData data) => [
-    AppMenuEntry(label: 'פרטי התור', icon: AppIcons.calendar, onSelected: () => _back(showAppointmentDetails(context, a.id))),
-    if (a.isOpen) AppMenuEntry(label: 'העברת מועד', icon: AppIcons.clock, onSelected: () => _open(RescheduleSheet(id: a.id))),
-    if (a.isOpen && data.staff.any((s) => s.id != a.staffId))
-      AppMenuEntry(label: 'העברה למקעקע אחר', icon: AppIcons.team, onSelected: () => _open(MoveToArtistSheet(id: a.id))),
-    if (a.chatId != null) AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => context.go('${Paths.chats}/${a.chatId}')),
-    AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: () => context.go('${Paths.customers}/${a.customerId}')),
-  ];
+  List<AppMenuEntry> _menu(Appointment a, CalendarData data) =>
+      AppointmentActions(context, a, now: ref.read(calendarClockProvider)(), artists: data.staff, back: _back).menu;
 }

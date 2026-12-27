@@ -2,6 +2,7 @@ import 'package:companion/features/onboarding/state/setup_state.dart';
 import 'package:companion/core/api/api_client.dart';
 import 'package:companion/core/api/mock/mock_api_adapter.dart';
 import 'package:companion/core/api/session_tokens.dart';
+import 'package:companion/core/auth/session_controller.dart' show tokenStoreProvider;
 import 'package:companion/core/config/app_config.dart';
 import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/features/bot_cards/data/bot_card_models.dart' show EstimateTerms;
@@ -16,6 +17,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../support/fakes.dart' show MemoryTokenStore;
 
 /// The real repository over the offline server, so the screens run against the same answers the web mock gives.
 ProjectsRepository mockProjectsRepository() => ProjectsRepository(mockApiClient().api);
@@ -79,7 +82,7 @@ Future<ProviderContainer> pumpProjects(WidgetTester tester, ProjectsRepository r
   addTearDown(tester.view.reset);
   await warmUp(tester);
   // No one is signed in here, so the studio setup strip stays out of the way.
-  final container = ProviderContainer(overrides: [projectsRepositoryProvider.overrideWithValue(repo), visibleSetupProvider.overrideWithValue(null), ...overrides]);
+  final container = ProviderContainer(overrides: [projectsRepositoryProvider.overrideWithValue(repo), tokenStoreProvider.overrideWithValue(MemoryTokenStore()), visibleSetupProvider.overrideWithValue(null), ...overrides]);
   addTearDown(container.dispose);
   await tester.pumpWidget(
     UncontrolledProviderScope(

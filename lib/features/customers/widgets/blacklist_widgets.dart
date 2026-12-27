@@ -66,7 +66,7 @@ class BlacklistedCustomerRow extends StatelessWidget {
         constraints: BoxConstraints(minHeight: 76),
         padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
         decoration: BoxDecoration(
-          color: selected ? c.bgAccentSubtle : (pressed ? c.bgSubtle : c.bgSurface),
+          color: selected ? c.bgAccentSubtle : (pressed ? c.bgSubtle : null),
           border: Border(top: BorderSide(color: c.borderDefault)),
         ),
         child: Row(
@@ -295,7 +295,7 @@ class BlacklistBlock extends ConsumerWidget {
                 label: 'הסרה מהרשימה',
                 style: AppButtonStyle.tertiary,
                 size: AppButtonSize.small,
-                onPressed: () => confirmUnblacklist(context, ref, customerId: customer.id, customerName: customer.displayName),
+                onPressed: () => confirmUnblacklist(context, customerId: customer.id, customerName: customer.displayName),
               ),
             ],
           ),
@@ -340,7 +340,7 @@ class BlacklistBlock extends ConsumerWidget {
       label: 'הסרה מהרשימה',
       style: AppButtonStyle.tertiary,
       size: AppButtonSize.small,
-      onPressed: () => confirmUnblacklist(context, ref, customerId: customer.id, customerName: customer.displayName),
+      onPressed: () => confirmUnblacklist(context, customerId: customer.id, customerName: customer.displayName),
     );
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: 14),

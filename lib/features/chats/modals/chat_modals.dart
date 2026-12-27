@@ -6,6 +6,7 @@ import '../../../core/contacts/vcard.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../core/platform/device_apis.dart';
 import '../../../core/platform/url_opener.dart';
+import '../../../core/row_actions.dart' show lastingContext, providersOf;
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../customers/modals/blacklist_modals.dart';
@@ -33,11 +34,6 @@ Future<String?> runOnChat(ProviderContainer app, String chatId, Future<void> Fun
   final open = app.exists(threadProvider(chatId)) && app.read(threadProvider(chatId)).hasValue;
   return open ? app.read(threadProvider(chatId).notifier).run(action) : app.read(chatListProvider.notifier).run(action);
 }
-
-ProviderContainer providersOf(BuildContext context) => ProviderScope.containerOf(context, listen: false);
-
-/// Where a toast can be shown from once the row or the page that [context] is of may be gone.
-BuildContext lastingContext(BuildContext context) => Navigator.of(context, rootNavigator: true).context;
 
 void _done(BuildContext context, String message) {
   Navigator.of(context).pop(true);

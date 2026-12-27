@@ -20,6 +20,9 @@ class _GesturesSectionState extends State<GesturesSection> {
   final _pinned = <String>{};
   final _away = <String>{};
 
+  /// How many weeks from this one.
+  int _week = 0;
+
   BubbleQuote? _answering;
   String? _emoji = '🔥';
 
@@ -86,6 +89,37 @@ class _GesturesSectionState extends State<GesturesSection> {
                 for (final (i, name) in rows.indexed) ListGlide(key: ValueKey(name), index: i, list: rows, child: _row(name)),
                 if (rows.isEmpty) AppButton(label: 'להחזיר את כולן', style: AppButtonStyle.tertiary, onPressed: () => setState(_away.clear)),
               ],
+            ),
+          ),
+        ),
+        PlayDemo(
+          label: 'כרטיס בתוך שולי הדף: הנייר שנגרר הוא הדף עצמו',
+          padded: false,
+          child: PullGroup(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+              child: AppTouchRow(
+                left: [PullAction(label: 'שיחה', icon: AppIcons.chat, onDone: () => AppToast.show(context, 'שיחה'))],
+                right: [
+                  PullAction(label: 'אישור', icon: AppIcons.check, onDone: () => AppToast.show(context, 'אישור')),
+                  PullAction(label: 'מועד', icon: AppIcons.clock, onDone: () => AppToast.show(context, 'מועד')),
+                ],
+                menu: () => [AppMenuEntry(label: 'פרטי התור', icon: AppIcons.calendar, onSelected: () => AppToast.show(context, 'פרטי התור'))],
+                gutter: Space.lg,
+                gap: Space.md,
+                child: AppointmentCard(time: '10:00 – 12:00', clientName: 'דנה לוי', service: 'סשן קעקוע · מיכל לוי', status: AppointmentStatus.pending, initials: 'דל', onTap: () {}),
+              ),
+            ),
+          ),
+        ),
+        PlayDemo(
+          label: 'דפדוף באצבע: הבא מגיע משמאל',
+          child: PageTurn(
+            onTurn: (by) => setState(() => _week += by),
+            page: (context, by) => Text(
+              _week + by == 0 ? 'השבוע' : 'שבוע ${_week + by > 0 ? 'קדימה' : 'אחורה'}: ${(_week + by).abs()}',
+              textAlign: TextAlign.center,
+              style: AppText.titleSmall.copyWith(color: context.colors.textPrimary),
             ),
           ),
         ),

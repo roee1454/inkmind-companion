@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/session_controller.dart' show myStaffIdProvider;
 import '../../../core/routing/app_links.dart';
+import '../../../core/row_actions.dart' show lastingContext, providersOf;
 import '../../../ui/ui.dart';
 import '../data/chat_models.dart';
 import '../modals/chat_modals.dart';

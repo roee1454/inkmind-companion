@@ -1,4 +1,4 @@
-import '../../../ui/ui.dart' show formatAmount;
+import '../../../ui/ui.dart' show AppGlyph, AppIcons, formatAmount;
 import '../data/bot_card_models.dart';
 
 String botCardKindLabel(BotCardKind k) => switch (k) {
@@ -46,6 +46,32 @@ String botCardActionLabel(BotCardAction a, BotCardKind k) => switch (a) {
   BotCardAction.credit => 'זיכוי לתור הבא',
   BotCardAction.arrived => 'הגיע',
   BotCardAction.noShow => 'לא הגיע',
+};
+
+/// The same in a word, for the ink under a pulled row.
+String botCardActionWord(BotCardAction a) => switch (a) {
+  BotCardAction.estimate => 'הערכה',
+  BotCardAction.needsConsultation => 'ייעוץ',
+  BotCardAction.decline || BotCardAction.reject => 'דחייה',
+  BotCardAction.approve || BotCardAction.verify => 'אישור',
+  BotCardAction.proposeSlot => 'מועד אחר',
+  BotCardAction.unrelated => 'לא קשור',
+  BotCardAction.willTalk => 'אדבר',
+  BotCardAction.refund => 'החזר',
+  BotCardAction.forfeit => 'בלי החזר',
+  BotCardAction.credit => 'זיכוי',
+  BotCardAction.arrived => 'הגיע',
+  BotCardAction.noShow => 'לא הגיע',
+};
+
+AppGlyph botCardActionIcon(BotCardAction a) => switch (a) {
+  BotCardAction.estimate => AppIcons.send,
+  BotCardAction.needsConsultation || BotCardAction.willTalk => AppIcons.chat,
+  BotCardAction.proposeSlot => AppIcons.clock,
+  BotCardAction.refund => AppIcons.receipt,
+  BotCardAction.credit => AppIcons.wallet,
+  BotCardAction.approve || BotCardAction.verify || BotCardAction.arrived => AppIcons.check,
+  BotCardAction.decline || BotCardAction.reject || BotCardAction.forfeit || BotCardAction.unrelated || BotCardAction.noShow => AppIcons.close,
 };
 
 String botRejectReasonLabel(BotRejectReason r) => switch (r) {

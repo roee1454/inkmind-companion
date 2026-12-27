@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/routing/back_navigation.dart' show moreBack;
+import '../../../core/row_actions.dart' show RowActions;
 import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
@@ -8,6 +9,7 @@ import '../data/payment_models.dart';
 import '../modals/payment_modals.dart';
 import '../state/payments_state.dart';
 import '../widgets/payment_states.dart';
+import '../widgets/payment_touch.dart';
 import '../widgets/payment_widgets.dart';
 import 'payments_desk.dart';
 
@@ -58,6 +60,19 @@ class _ListPane extends ConsumerWidget {
   final ValueChanged<DebtRow> onDebt;
   final ValueChanged<DepositRow> onDeposit;
 
+  Widget _debt(BuildContext context, DebtRow debt) {
+    void open() => onDebt(debt);
+    return _touch(ValueKey(debt.projectId), DebtActions(context, debt, open: open), DebtTile(debt: debt, onTap: open));
+  }
+
+  Widget _deposit(BuildContext context, DepositRow deposit) {
+    void open() => onDeposit(deposit);
+    return _touch(ValueKey(deposit.appointmentId), DepositActions(context, deposit, receive: open), DepositTile(deposit: deposit, onTap: open));
+  }
+
+  Widget _touch(Key key, RowActions actions, Widget row) =>
+      AppTouchRow(key: key, left: actions.left, right: actions.right, menu: () => actions.menu, inset: 10, radius: 18, child: row);
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(paymentsProvider);
@@ -84,18 +99,18 @@ class _ListPane extends ConsumerWidget {
           : ListView.builder(
               physics: const AlwaysScrollableScrollPhysics(),
               itemCount: rowCount,
-              itemBuilder: (_, i) => tab == 0 ? DebtTile(debt: debts![i], onTap: () => onDebt(debts[i])) : DepositTile(deposit: deposits![i], onTap: () => onDeposit(deposits[i])),
+              itemBuilder: (_, i) => tab == 0 ? _debt(context, debts![i]) : _deposit(context, deposits![i]),
             );
       body = Column(
         children: [
           // Nothing open: the page says so, and a sum of zero over it says it again.
           if ((tab == 0 ? overview.debts : overview.deposits).isNotEmpty) PaymentsSummary(overview: overview, tab: tab),
           Expanded(
-            child: AppRefresh(
+            child: PullGroup(child: AppRefresh(
               onRefresh: controller.refresh,
               // An empty list still has to be pull-to-refreshable, so it scrolls too.
               child: rowCount == 0 ? LayoutBuilder(builder: (_, box) => SingleChildScrollView(physics: const AlwaysScrollableScrollPhysics(), child: SizedBox(height: box.maxHeight, child: list))) : list,
-            ),
+            )),
           ),
         ],
       );

@@ -86,83 +86,80 @@ class NotificationRow extends StatelessWidget {
     final c = context.colors;
     final n = notification;
     final unread = !n.read;
-    return GestureDetector(
-      onLongPress: onMenu,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-        child: Pressable(
-          onTap: onTap,
-          borderRadius: Radii.none,
-          wash: true,
-          semanticLabel: '${unread ? 'לא נקראה. ' : ''}${n.title}. ${n.message}',
-          builder: (_, pressed) => AnimatedContainer(
-            duration: const Duration(milliseconds: 120),
-            padding: const EdgeInsets.symmetric(vertical: Space.md),
-            // The row stands on the page; what was not read yet has a dot and a bold name.
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderDefault))),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                n.isWhatsApp
-                    ? AppAvatar(
-                        initials: initialsFor(n.title),
-                        colorKey: n.title,
-                        size: AvatarSize.medium,
-                      )
-                    : NotificationIcon(n.type, link: n.link),
-                const SizedBox(width: Space.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          if (unread) ...[
-                            Container(width: 9, height: 9, decoration: BoxDecoration(color: c.actionPrimary, shape: BoxShape.circle)),
-                            const SizedBox(width: 6),
-                          ],
-                          Expanded(
-                            child: Text(
-                              n.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.labelLarge.copyWith(
-                                color: unread ? c.textPrimary : c.textSecondary,
-                                fontWeight: unread ? FontWeight.w600 : FontWeight.w500,
-                              ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+      child: Pressable(
+        onTap: onTap,
+        borderRadius: Radii.none,
+        wash: true,
+        semanticLabel: '${unread ? 'לא נקראה. ' : ''}${n.title}. ${n.message}',
+        builder: (_, pressed) => AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          padding: const EdgeInsets.symmetric(vertical: Space.md),
+          // The row stands on the page; what was not read yet has a dot and a bold name.
+          decoration: BoxDecoration(border: Border(bottom: BorderSide(color: c.borderDefault))),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              n.isWhatsApp
+                  ? AppAvatar(
+                      initials: initialsFor(n.title),
+                      colorKey: n.title,
+                      size: AvatarSize.medium,
+                    )
+                  : NotificationIcon(n.type, link: n.link),
+              const SizedBox(width: Space.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        if (unread) ...[
+                          Container(width: 9, height: 9, decoration: BoxDecoration(color: c.actionPrimary, shape: BoxShape.circle)),
+                          const SizedBox(width: 6),
+                        ],
+                        Expanded(
+                          child: Text(
+                            n.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppText.labelLarge.copyWith(
+                              color: unread ? c.textPrimary : c.textSecondary,
+                              fontWeight: unread ? FontWeight.w600 : FontWeight.w500,
                             ),
                           ),
-                          const SizedBox(width: Space.sm),
-                          Text(
-                            notificationTime(n.createdAt, now),
-                            style: context.meta.copyWith(color: c.textTertiary),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        n.message,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.under.copyWith(
-                          color: c.textSecondary,
-                          height: 1.35,
                         ),
+                        const SizedBox(width: Space.sm),
+                        Text(
+                          notificationTime(n.createdAt, now),
+                          style: context.meta.copyWith(color: c.textTertiary),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      n.message,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: context.under.copyWith(
+                        color: c.textSecondary,
+                        height: 1.35,
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                Pressable(
-                  onTap: onMenu,
-                  borderRadius: Radii.full,
-                  semanticLabel: 'פעולות להתראה',
-                  builder: (_, _) => SizedBox(
-                    width: 36,
-                    height: 36,
-                    child: AppGlyphIcon(AppIcons.more, size: 16, color: c.textTertiary),
-                  ),
+              ),
+              Pressable(
+                onTap: onMenu,
+                borderRadius: Radii.full,
+                semanticLabel: 'פעולות להתראה',
+                builder: (_, _) => SizedBox(
+                  width: 36,
+                  height: 36,
+                  child: AppGlyphIcon(AppIcons.more, size: 16, color: c.textTertiary),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

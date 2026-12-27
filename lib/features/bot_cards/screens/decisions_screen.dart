@@ -76,7 +76,7 @@ class _List extends ConsumerWidget {
         slivers: [SliverFillRemaining(hasScrollBody: false, child: Center(child: _Empty(nothing: true, type: type)))],
       );
     }
-    return ListView(
+    return PullGroup(child: ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.only(bottom: Space.xxl),
       children: [
@@ -90,7 +90,7 @@ class _List extends ConsumerWidget {
         else
           for (final d in visible) DecisionRow(key: ValueKey(d.id), decision: d, now: now, notify: notify),
       ],
-    );
+    ));
   }
 }
 

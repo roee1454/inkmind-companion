@@ -38,6 +38,22 @@ class CalendarFocus {
     staffId: identical(staffId, _keep) ? this.staffId : staffId as String?,
   );
   static const Object _keep = Object();
+
+  /// On another day, with the month it is in.
+  CalendarFocus on(DateTime d) => copyWith(day: dateOnly(d), month: DateTime(d.year, d.month));
+
+  /// One day, week or month back (-1) or on (1), by the view.
+  CalendarFocus stepped(int dir) {
+    switch (view) {
+      case CalendarView.day:
+        return on(addDays(day, dir));
+      case CalendarView.week:
+        return on(addDays(day, 7 * dir));
+      case CalendarView.month:
+        final m = DateTime(month.year, month.month + dir);
+        return on(DateTime(m.year, m.month, day.day.clamp(1, DateTime(m.year, m.month + 1, 0).day)));
+    }
+  }
 }
 
 final calendarFocusProvider = NotifierProvider<CalendarFocusController, CalendarFocus>(CalendarFocusController.new);
@@ -51,27 +67,16 @@ class CalendarFocusController extends Notifier<CalendarFocus> {
 
   void setView(CalendarView v) => state = state.copyWith(view: v);
 
-  void pick(DateTime d) => state = state.copyWith(day: dateOnly(d), month: DateTime(d.year, d.month));
+  void pick(DateTime d) => state = state.on(d);
 
-  void openDay(DateTime d) => state = state.copyWith(day: dateOnly(d), month: DateTime(d.year, d.month), view: CalendarView.day);
+  void openDay(DateTime d) => state = state.on(d).copyWith(view: CalendarView.day);
 
   void setArtist(String? id) => state = state.copyWith(staffId: id);
 
   void today() => pick(ref.read(calendarClockProvider)());
 
   /// Previous (-1) or next (1) day, week or month, by the current view.
-  void step(int dir) {
-    switch (state.view) {
-      case CalendarView.day:
-        pick(addDays(state.day, dir));
-      case CalendarView.week:
-        pick(addDays(state.day, 7 * dir));
-      case CalendarView.month:
-        final m = DateTime(state.month.year, state.month.month + dir);
-        final lastDay = DateTime(m.year, m.month + 1, 0).day;
-        state = state.copyWith(month: m, day: DateTime(m.year, m.month, state.day.day.clamp(1, lastDay)));
-    }
-  }
+  void step(int dir) => state = state.stepped(dir);
 }
 
 /// Status, price and project filters from the filter sheet; the artist filter is [CalendarFocus.staffId].
