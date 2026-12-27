@@ -51,7 +51,6 @@ class CostsMonthDtoOutputProvidersInner {
     required  this.daily,
   });
 
-          /// `google`: what the customer bot's language models cost, most of it Google's Gemini.
   @JsonKey(
     
     name: r'provider',
