@@ -43,6 +43,7 @@ class ProjectsMock {
           'id': a.id,
           'projectId': p.id,
           'customerId': p.customerId,
+          'chatId': p.conversationId,
           'staffId': p.staffId,
           'start': a.start,
           'minutes': switch (a.kind) { 'consultation' => 30, 'touch_up' => 60, _ => 150 },
@@ -147,6 +148,17 @@ class ProjectsMock {
         if (body.containsKey('quoteMax')) p.quoteMax = max;
         if (body.containsKey('estimatedSessions')) p.estimatedSessions = body['estimatedSessions'] as int?;
         return _details(p);
+      case 'projects.estimate':
+        final p = _get(params['id']);
+        if (p.lostAt != null) throw ProjectsMockProblem('project_is_lost');
+        if (p.appointments.any((a) => a.kind == 'session' && !a.notHappening)) throw ProjectsMockProblem('project_has_session');
+        if (p.conversationId == null) throw ProjectsMockProblem('customer_has_no_conversation');
+        p.quoteMin = body['priceMin'] as int?;
+        p.quoteMax = body['priceMax'] as int?;
+        p.estimatedSessions = body['sessions'] as int? ?? 1;
+        p.quoteSent = true;
+        p.touchStage();
+        return null;
       case 'projects.lost':
         final p = _get(params['id']);
         if (p.lostAt != null) throw ProjectsMockProblem('project_already_lost');
@@ -421,7 +433,7 @@ class _Project {
   int? quoteMin;
   int? quoteMax;
   int? estimatedSessions;
-  final bool quoteSent;
+  bool quoteSent;
   DateTime? lostAt;
   String? lostReason;
   String? lostNote;

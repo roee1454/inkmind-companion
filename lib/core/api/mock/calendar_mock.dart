@@ -76,6 +76,7 @@ class CalendarMock {
         id: id,
         projectId: s['projectId'] as String,
         customerId: s['customerId'] as String,
+        chatId: s['chatId'] as String?,
         staffId: s['staffId'] as String?,
         start: s['start'] as DateTime,
         minutes: s['minutes'] as int,

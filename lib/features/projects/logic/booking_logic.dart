@@ -30,6 +30,24 @@ ProjectAppt? lastSession(ProjectDetail d) =>
 bool canBookFirstSession(ProjectDetail d) =>
     d.canManage && !d.closed && lastSession(d) == null;
 
+/// Whether an estimate can go to the customer from the project, for the bot to find the tattoo's first session: nothing is
+/// booked yet, no consultation is still ahead, and there is a conversation to send it in.
+bool canSendEstimate(ProjectDetail d, {required bool hasChat}) =>
+    hasChat && canBookFirstSession(d) && d.stage != 'consultation_scheduled';
+
+/// What the customer already paid towards the piece before its first session, without a deposit of an appointment that
+/// did not happen: the studio may have kept that one.
+int paidBeforeFirst(ProjectFinance f) {
+  final off = {
+    for (final a in f.appointments)
+      if (a.status == 'cancelled' || a.status == 'no_show') a.id,
+  };
+  final doubtful = f.payments
+      .where((p) => p.kind == 'deposit' && p.status == 'verified' && off.contains(p.appointmentId))
+      .fold(0, (sum, p) => sum + p.amount);
+  return f.credit > doubtful ? f.credit - doubtful : 0;
+}
+
 /// The day the suggested times for the next session start from: today, or the day after a consultation still ahead.
 DateTime suggestFrom(ProjectDetail d, DateTime now) {
   final ahead = d.timeline

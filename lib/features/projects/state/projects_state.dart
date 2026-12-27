@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../bot_cards/data/bot_card_models.dart' show EstimateTerms;
+import '../../bot_cards/state/bot_cards_state.dart' show botCardsProvider;
 import '../../calendar/data/calendar_models.dart' show Appointment, ApptKind;
 import '../../calendar/state/calendar_state.dart' show calendarDataProvider, relatedAppointmentsProvider;
 import '../data/project_models.dart';
@@ -223,6 +225,13 @@ class ProjectActions {
   Future<void> edit(String id, ProjectEdit edit) async {
     await _repo.update(id, edit);
     _changed();
+  }
+
+  /// Sends the estimate to the customer. A decision card that waited for it is answered with it.
+  Future<void> sendEstimate(String id, EstimateTerms terms) async {
+    await _repo.sendEstimate(id, terms);
+    _changed();
+    if (_ref.exists(botCardsProvider)) _ref.read(botCardsProvider.notifier).refresh();
   }
 
   Future<void> markLost(String id, {required String reason, String? note}) async {

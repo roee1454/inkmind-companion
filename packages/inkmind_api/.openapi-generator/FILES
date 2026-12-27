@@ -205,6 +205,7 @@ lib/src/model/resolve_parked_question_dto.dart
 lib/src/model/resume_bot_dto.dart
 lib/src/model/seen_result_dto_output.dart
 lib/src/model/send_bot_draft_dto.dart
+lib/src/model/send_estimate_dto.dart
 lib/src/model/send_message_dto.dart
 lib/src/model/send_template_dto.dart
 lib/src/model/session_dto_output.dart

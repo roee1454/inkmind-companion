@@ -29,13 +29,16 @@ import '../widgets/project_notices.dart';
 /// the side the pictures, what else it is related to, and its details. The customer, the artist and the conversation are
 /// in its head. A phone shows [ProjectPanel]'s cards.
 class ProjectRecord extends ConsumerWidget {
-  const ProjectRecord({super.key, required this.detail, required this.row, required this.onAction, required this.actions});
+  const ProjectRecord({super.key, required this.detail, required this.row, required this.onAction, required this.actions, this.estimate = false});
 
   final ProjectDetail detail;
 
   /// The board's row, once the board is loaded: the artist's name, the source and the conversation.
   final ProjectRow? row;
   final ValueChanged<ProjectAction> onAction;
+
+  /// An estimate can be sent to the customer from here.
+  final bool estimate;
 
   /// The main actions, as buttons of the header.
   final List<Widget> actions;
@@ -96,7 +99,7 @@ class ProjectRecord extends ConsumerWidget {
             ...actions,
             if (d.canManage)
               AppMenuButton(
-                entries: projectMenu(d, onAction),
+                entries: projectMenu(d, onAction, estimate: estimate),
                 builder: (_, toggle) => AppIconButton(icon: AppIcons.moreVertical, onPressed: toggle, semanticLabel: 'פעולות'),
               ),
           ],
@@ -123,7 +126,7 @@ class ProjectRecord extends ConsumerWidget {
                   ),
               ],
             ),
-          ...projectBanners(d),
+          ...projectBanners(d, estimate: estimate),
         ],
         main: [_Appointments(detail: d, staffName: staffName, staffId: staffId, onAction: onAction), _Money(detail: d)],
         side: [

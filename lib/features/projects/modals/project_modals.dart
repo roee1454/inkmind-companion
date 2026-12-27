@@ -13,20 +13,22 @@ import '../logic/project_format.dart';
 import '../state/projects_state.dart';
 import '../widgets/project_widgets.dart';
 import 'project_artist_sheet.dart';
+import 'project_estimate_sheet.dart';
 
 // Sheets and dialogs of the project panel. Each one is one server action: PATCH /projects/:id (edit), POST /lost,
 // /complete and /reopen, PUT /projects/:id/appointments/:id (attach) and POST /projects/from-appointment/:id (split).
-// POST /projects/:id/artist (another artist) is `project_artist_sheet.dart`.
+// POST /projects/:id/artist (another artist) is `project_artist_sheet.dart`, POST /projects/:id/estimate `project_estimate_sheet.dart`.
 
 /// Closes a started session: the calendar's close sheet, opened from the projects screen. It refreshes the board on success.
 Future<void> showCloseSession(BuildContext context, String appointmentId) => showCalSheet<void>(context, CloseSessionSheet(id: appointmentId));
 
 /// What the ⋮ menu of a project can do.
-enum ProjectAction { edit, attach, moveArtist, complete, lost, reopen }
+enum ProjectAction { estimate, edit, attach, moveArtist, complete, lost, reopen }
 
 /// ⋮ menu: which rows show depends on the stage and on what the customer has elsewhere. A sheet on a phone
-/// ([showProjectActionsSheet]), a menu under the button on a computer.
-List<AppMenuEntry> projectMenu(ProjectDetail detail, ValueChanged<ProjectAction> onAction) => [
+/// ([showProjectActionsSheet]), a menu under the button on a computer. [estimate]: one can be sent from here ([canSendEstimate]).
+List<AppMenuEntry> projectMenu(ProjectDetail detail, ValueChanged<ProjectAction> onAction, {bool estimate = false}) => [
+  if (estimate) AppMenuEntry(label: detail.stage == 'quoted' ? 'שליחת הערכה חדשה' : sendEstimateLabel, icon: AppIcons.send, onSelected: () => onAction(ProjectAction.estimate)),
   if (!detail.closed) AppMenuEntry(label: 'עריכת פרטים', icon: AppIcons.edit, onSelected: () => onAction(ProjectAction.edit)),
   if (!detail.closed && detail.attachable.isNotEmpty) AppMenuEntry(label: 'שיוך תור קיים לפרויקט', icon: AppIcons.link, onSelected: () => onAction(ProjectAction.attach)),
   if (!detail.closed) AppMenuEntry(label: 'העברה למקעקע אחר', icon: AppIcons.team, onSelected: () => onAction(ProjectAction.moveArtist)),
@@ -35,13 +37,15 @@ List<AppMenuEntry> projectMenu(ProjectDetail detail, ValueChanged<ProjectAction>
   if (detail.closed) AppMenuEntry(label: 'פתיחה מחדש', icon: AppIcons.refresh, onSelected: () => onAction(ProjectAction.reopen)),
 ];
 
-Future<void> showProjectActionsSheet(BuildContext context, ProjectDetail detail, ValueChanged<ProjectAction> onAction) =>
-    showAppActionSheet(context, entries: projectMenu(detail, onAction));
+Future<void> showProjectActionsSheet(BuildContext context, ProjectDetail detail, ValueChanged<ProjectAction> onAction, {bool estimate = false}) =>
+    showAppActionSheet(context, entries: projectMenu(detail, onAction, estimate: estimate));
 
 /// Runs [action] for [detail]: opens its sheet or confirmation, calls the server and tells the user how it went.
 Future<void> runProjectAction(BuildContext context, WidgetRef ref, ProjectDetail detail, ProjectAction action) async {
   final actions = ref.read(projectActionsProvider);
   switch (action) {
+    case ProjectAction.estimate:
+      await showProjectEstimate(context, detail);
     case ProjectAction.edit:
       final saved = await showSheet<bool>(context, (_) => EditProjectSheet(detail: detail));
       if (saved == true && context.mounted) AppToast.show(context, 'הפרויקט עודכן');

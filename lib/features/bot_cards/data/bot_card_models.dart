@@ -77,6 +77,9 @@ class CardImage {
   final String name;
 }
 
+/// What the artist sends the customer: the price range, how long a session takes, how many there are and the deposit.
+typedef EstimateTerms = ({int priceMin, int priceMax, int durationMinutes, int sessions, int deposit});
+
 /// What the artist gave this job: every one has its own length, price and deposit (0 is "no deposit").
 class CardEstimate {
   const CardEstimate({required this.durationMinutes, this.priceMin, this.priceMax, required this.deposit});

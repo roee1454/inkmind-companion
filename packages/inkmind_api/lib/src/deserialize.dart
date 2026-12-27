@@ -164,6 +164,7 @@ import 'package:inkmind_api/src/model/resolve_parked_question_dto.dart';
 import 'package:inkmind_api/src/model/resume_bot_dto.dart';
 import 'package:inkmind_api/src/model/seen_result_dto_output.dart';
 import 'package:inkmind_api/src/model/send_bot_draft_dto.dart';
+import 'package:inkmind_api/src/model/send_estimate_dto.dart';
 import 'package:inkmind_api/src/model/send_message_dto.dart';
 import 'package:inkmind_api/src/model/send_template_dto.dart';
 import 'package:inkmind_api/src/model/session_dto_output.dart';
@@ -568,6 +569,8 @@ final _regMap = RegExp(r'^Map<String,(.*)>$');
           return SeenResultDtoOutput.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SendBotDraftDto':
           return SendBotDraftDto.fromJson(value as Map<String, dynamic>) as ReturnType;
+        case 'SendEstimateDto':
+          return SendEstimateDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SendMessageDto':
           return SendMessageDto.fromJson(value as Map<String, dynamic>) as ReturnType;
         case 'SendTemplateDto':

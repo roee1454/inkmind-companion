@@ -94,7 +94,8 @@ void main() {
     test('the artist it already has is refused, and a customer with no conversation is not told', () async {
       final calendar = CalendarRepository(mockApiClient().api);
       expect((await failure(() => calendar.moveToArtist('pa-24', staffId: michal))).code, 'artist_unchanged');
-      final r = await calendar.moveToArtist('pa-24', staffId: roee, notifyCustomer: true);
+      // An appointment that did not come from a conversation.
+      final r = await calendar.moveToArtist('ap-12', staffId: roee, allowException: true, notifyCustomer: true);
       expect(r.told, CustomerTold.noConversation);
     });
   });

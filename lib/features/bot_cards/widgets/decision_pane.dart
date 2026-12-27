@@ -95,7 +95,7 @@ class _DecisionPaneState extends ConsumerState<DecisionPane> {
         layout: (_, form) => _step(card, 'לדחות את המועד', form, sendReject, danger: true),
       ),
       _ when card.actions.contains(BotCardAction.estimate) => EstimateForm(
-        card: card,
+        onSend: (terms) => decideCard(ref, card, (r) => r.estimate(card, terms)),
         columns: true,
         onSent: () => _went(estimateSent),
         onGone: _failed,

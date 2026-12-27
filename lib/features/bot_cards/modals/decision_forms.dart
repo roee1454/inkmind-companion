@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
-import '../../calendar/logic/calendar_format.dart' show duration;
+import '../../calendar/logic/calendar_format.dart' show duration, shekel;
 import '../../chats/modals/sheet_frame.dart' show SheetLabel;
 import '../data/bot_card_models.dart';
 import '../data/bot_cards_repository.dart';
@@ -36,12 +37,16 @@ mixin CardFormSending<W extends ConsumerStatefulWidget> on ConsumerState<W> {
   bool busy = false;
   String? error;
 
-  Future<void> submit(BotCard card, Future<void> Function(BotCardsRepository repo) action, {required VoidCallback onSent, ValueChanged<String>? onGone}) async {
+  Future<void> submit(BotCard card, Future<void> Function(BotCardsRepository repo) action, {required VoidCallback onSent, ValueChanged<String>? onGone}) =>
+      submitWith(() => decideCard(ref, card, action), onSent: onSent, onGone: onGone);
+
+  /// [send] answers with what went wrong, or null.
+  Future<void> submitWith(Future<AppError?> Function() send, {required VoidCallback onSent, ValueChanged<String>? onGone}) async {
     setState(() {
       busy = true;
       error = null;
     });
-    final err = await decideCard(ref, card, action);
+    final err = await send();
     if (err == null) return onSent();
     if (onGone != null && (!mounted || err.code == cardNotOpen)) return onGone(err.message);
     if (!mounted) return;
@@ -55,9 +60,10 @@ mixin CardFormSending<W extends ConsumerStatefulWidget> on ConsumerState<W> {
 /// The price range, the length, the number of sessions and the deposit of an estimate. Every job has its own length and
 /// deposit, so neither starts chosen: a forgotten choice must not go out as if somebody made it.
 class EstimateForm extends ConsumerStatefulWidget {
-  const EstimateForm({super.key, required this.card, required this.layout, required this.onSent, this.onGone, this.columns = false});
+  const EstimateForm({super.key, required this.onSend, required this.layout, required this.onSent, this.onGone, this.columns = false, this.priceMin, this.priceMax, this.sessions, this.paid = 0});
 
-  final BotCard card;
+  /// Sends the terms and answers with what went wrong, or null: from a decision card, or from a project.
+  final Future<AppError?> Function(EstimateTerms terms) onSend;
   final DecisionFormLayout layout;
   final VoidCallback onSent;
 
@@ -68,16 +74,24 @@ class EstimateForm extends ConsumerStatefulWidget {
   /// The length and the sessions stand side by side, for a wide card.
   final bool columns;
 
+  /// What the project already says about the price and the sessions, to start from.
+  final int? priceMin;
+  final int? priceMax;
+  final int? sessions;
+
+  /// What the customer already paid towards the piece: the bot asks only for the rest of the deposit.
+  final int paid;
+
   @override
   ConsumerState<EstimateForm> createState() => _EstimateFormState();
 }
 
 class _EstimateFormState extends ConsumerState<EstimateForm> with CardFormSending {
-  final _min = TextEditingController();
-  final _max = TextEditingController();
+  late final _min = TextEditingController(text: widget.priceMin?.toString());
+  late final _max = TextEditingController(text: widget.priceMax?.toString());
   final _other = TextEditingController();
   int? _minutes;
-  int _sessions = 1;
+  late int _sessions = (widget.sessions ?? 1).clamp(1, 5);
 
   /// The chosen deposit: an amount, 0 for none, [_otherDeposit] for the amount in [_other]; null until somebody chose.
   int? _depositChoice;
@@ -108,9 +122,20 @@ class _EstimateFormState extends ConsumerState<EstimateForm> with CardFormSendin
   bool get _valid =>
       _lo != null && _hi != null && _hi! >= _lo! && _hi! > 0 && _minutes != null && _deposit != null && _depositError == null;
 
-  void _send() => submit(
-    widget.card,
-    (r) => r.estimate(widget.card, priceMin: _lo!, priceMax: _hi!, durationMinutes: _minutes!, sessions: _sessions, deposit: _deposit!),
+  /// What the bot does about the deposit, with what was already paid.
+  String get _depositNote {
+    final paid = widget.paid;
+    if (paid == 0) return 'הבוט יבקש אותה אחרי שהלקוח בוחר מועד, והיא יורדת מהמחיר הסופי.';
+    return switch (_deposit) {
+      null => 'הלקוח כבר שילם ${shekel(paid)}, וזה יורד מהמקדמה.',
+      0 => 'הלקוח כבר שילם ${shekel(paid)}, וזה יורד מהמחיר הסופי.',
+      final d when d > paid => 'הלקוח כבר שילם ${shekel(paid)}, אז הבוט יבקש עוד ${shekel(d - paid)}. הכול יורד מהמחיר הסופי.',
+      _ => 'הלקוח כבר שילם ${shekel(paid)}, אז הבוט לא יבקש עוד מקדמה.',
+    };
+  }
+
+  void _send() => submitWith(
+    () => widget.onSend((priceMin: _lo!, priceMax: _hi!, durationMinutes: _minutes!, sessions: _sessions, deposit: _deposit!)),
     onSent: widget.onSent,
     onGone: widget.onGone,
   );
@@ -168,7 +193,7 @@ class _EstimateFormState extends ConsumerState<EstimateForm> with CardFormSendin
         if (error != null && _depositChoice != _otherDeposit)
           Text(error, style: under.copyWith(color: context.colors.textDanger))
         else
-          Text('הבוט יבקש אותה אחרי שהלקוח בוחר מועד, והיא יורדת מהמחיר הסופי.', style: under.copyWith(color: context.colors.textSecondary)),
+          Text(_depositNote, style: under.copyWith(color: context.colors.textSecondary)),
       ],
     );
     return Column(

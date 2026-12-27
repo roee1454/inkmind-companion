@@ -44,8 +44,8 @@ List<Widget> projectNotices(BuildContext context, ProjectDetail d, {required Val
 }
 
 /// The same on a computer, a title and a line each. Booking is the header's button there, and the appointment that belongs
-/// here is a note under the table of the appointments.
-List<Widget> projectBanners(ProjectDetail d) {
+/// here is a note under the table of the appointments. [estimate]: one can be sent to the customer from here.
+List<Widget> projectBanners(ProjectDetail d, {bool estimate = false}) {
   final quote = quoteText(d.quoteMin, d.quoteMax);
   final next = nextStepOf(d);
   final lostNote = d.lostNote?.trim() ?? '';
@@ -57,6 +57,12 @@ List<Widget> projectBanners(ProjectDetail d) {
         icon: AppIcons.clock,
         title: 'ממתינים לתשובת הלקוח${quote == null ? '' : ' להצעה $quote'}',
         message: '${next == null ? '' : 'הצעד הבא: ${book(next.number)}. '}בלי תשובה הפרויקט יסומן כאבוד אוטומטית.',
+      )
+    else if (next != null && next.kind == NextStepKind.first && estimate)
+      const AppBanner(
+        icon: AppIcons.sparkle,
+        title: 'הצעד הבא: לשלוח ללקוח הערכה',
+        message: 'הייעוץ הסתיים. הבוט ישלח את ההערכה וימצא מועד עם הלקוח, ואפשר גם לקבוע את הסשן כאן.',
       )
     else if (next != null && next.kind == NextStepKind.first)
       AppBanner(icon: AppIcons.sparkle, title: 'הצעד הבא: ${book(next.number)}', message: 'הייעוץ הסתיים. אפשר לקבוע עכשיו את הסשן.')

@@ -14,8 +14,9 @@ import '../data/calendar_models.dart';
 import '../data/calendar_repository.dart';
 import '../logic/calendar_format.dart';
 import '../logic/calendar_slots.dart';
-import '../../projects/logic/booking_logic.dart' show bookSessionLabel, canBookFirstSession, nextStepOf, sessionsDone;
+import '../../projects/logic/booking_logic.dart' show bookSessionLabel, canBookFirstSession, canSendEstimate, nextStepOf, sessionsDone;
 import '../../projects/modals/project_booking_sheet.dart' show LastSessionClosedOffer, SessionClosedFollowUp, showProjectBooking;
+import '../../projects/modals/project_estimate_sheet.dart' show sendEstimateLabel, showProjectEstimate;
 import '../../projects/state/projects_state.dart' show projectActionsProvider, projectDetailProvider, projectTitlesProvider;
 import '../state/calendar_state.dart';
 import '../widgets/calendar_widgets.dart';
@@ -104,6 +105,9 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
     final follows = a.kind == ApptKind.consultation && a.projectId != null && (a.isOpen || a.status == ApptStatus.completed);
     final project = follows ? ref.watch(projectDetailProvider(a.projectId!)).value : null;
     final bookFirst = project == null || !canBookFirstSession(project) ? null : () => unawaited(showProjectBooking(context, project));
+    // After the consultation the estimate comes first and the bot finds the time; once it was sent, booking by hand does.
+    final estimate = project == null || a.isOpen || !canSendEstimate(project, hasChat: a.chatId != null) ? null : () => unawaited(showProjectEstimate(context, project));
+    final estimateFirst = estimate != null && project!.stage == 'consultation_done';
     switch (a.status) {
       case ApptStatus.pending:
         primaryLabel = 'אישור התור';
@@ -120,6 +124,11 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
         }
         secondaryLabel = 'העברת מועד';
         onSecondary = move;
+      case ApptStatus.completed when bookFirst != null && estimateFirst:
+        primaryLabel = sendEstimateLabel;
+        onPrimary = estimate;
+        secondaryLabel = bookSessionLabel(1);
+        onSecondary = bookFirst;
       case ApptStatus.completed when bookFirst != null:
         primaryLabel = bookSessionLabel(1);
         onPrimary = bookFirst;
@@ -216,6 +225,7 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
     final ways = <({AppGlyph icon, String title, VoidCallback? onTap, bool chevron})>[
       // Once the consultation is over it is the filled button below.
       if (bookFirst != null && a.isOpen) (icon: AppIcons.calendar, title: bookSessionLabel(1), onTap: bookFirst, chevron: true),
+      if (estimate != null && !estimateFirst) (icon: AppIcons.send, title: 'שליחת הערכה חדשה', onTap: estimate, chevron: true),
       if (a.chatId != null) (icon: AppIcons.chat, title: 'פתיחת שיחה עם הלקוח', onTap: openChat, chevron: true),
       (icon: AppIcons.user, title: 'כרטיס הלקוח', onTap: () => AppLinks.customer(context, a.customerId, leaveSheet: true), chevron: true),
       (icon: AppIcons.calendar, title: 'הצגה ביומן', onTap: () => AppLinks.calendarDay(context, a.day, leaveSheet: true), chevron: true),

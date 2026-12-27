@@ -204,6 +204,7 @@ export 'package:inkmind_api/src/model/resolve_parked_question_dto.dart';
 export 'package:inkmind_api/src/model/resume_bot_dto.dart';
 export 'package:inkmind_api/src/model/seen_result_dto_output.dart';
 export 'package:inkmind_api/src/model/send_bot_draft_dto.dart';
+export 'package:inkmind_api/src/model/send_estimate_dto.dart';
 export 'package:inkmind_api/src/model/send_message_dto.dart';
 export 'package:inkmind_api/src/model/send_template_dto.dart';
 export 'package:inkmind_api/src/model/session_dto_output.dart';
