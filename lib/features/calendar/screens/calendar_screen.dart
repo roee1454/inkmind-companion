@@ -99,7 +99,7 @@ class CalendarScreen extends ConsumerWidget {
         ],
       ),
       const SizedBox(height: Space.md),
-      if (data != null && focus.view != CalendarView.month) ...[
+      if (data != null && focus.view == CalendarView.day) ...[
         CalDayStrip(
           data: data,
           weekOf: focus.day,
@@ -148,11 +148,7 @@ class CalendarScreen extends ConsumerWidget {
                 : null,
             index: focus.view.index,
             onChanged: (i) => focusCtl.setView(CalendarView.values[i]),
-            tabs: const [
-              AppTabData('חודש'),
-              AppTabData('שבוע'),
-              AppTabData('יום'),
-            ],
+            tabs: [for (final v in CalendarView.values) AppTabData(v.label)],
             actions: [
               AppIconButton(
                 icon: AppIcons.filter,
@@ -306,7 +302,7 @@ class CalendarScreen extends ConsumerWidget {
     }
     return switch (focus.view) {
       CalendarView.day => _day(context, ref, data, focus),
-      CalendarView.week => _week(context, ref, data, focus),
+      CalendarView.week => _week(context, ref, data, focus, today),
       CalendarView.month => _month(context, ref, data, focus, today),
     };
   }
@@ -430,36 +426,17 @@ class CalendarScreen extends ConsumerWidget {
 
   // ── week ──
 
+  /// The seven days one after the other, each under its own line. A day with nothing in it is that line alone.
   List<Widget> _week(
     BuildContext context,
     WidgetRef ref,
     CalendarData data,
     CalendarFocus focus,
+    DateTime today,
   ) {
-    final start = weekStart(focus.day);
-    final out = <Widget>[];
-    for (var i = 0; i < 7; i++) {
-      final d = addDays(start, i);
-      final entries = data.agendaOn(d, staffId: focus.staffId);
-      // Only the days that hold something; the strip over the list shows the empty and the closed ones.
-      if (entries.isEmpty) continue;
-      out.add(
-        SectionHeader(
-          title: '${weekdayName(d)} · ${d.day}.${d.month}',
-          onAction: () => ref.read(calendarFocusProvider.notifier).openDay(d),
-        ),
-      );
-      for (final e in entries) {
-        out.add(
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.sm),
-            child: _compact(context, e),
-          ),
-        );
-      }
-      out.add(const SizedBox(height: Space.md));
-    }
-    if (out.isEmpty) {
+    final days = [for (var i = 0; i < 7; i++) addDays(weekStart(focus.day), i)];
+    final agenda = {for (final d in days) d: data.agendaOn(d, staffId: focus.staffId)};
+    if (agenda.values.every((e) => e.isEmpty) && days.every((d) => data.closureOn(d) == null)) {
       return [
         AppEmptyState(
           icon: AppIcons.calendar,
@@ -470,7 +447,26 @@ class CalendarScreen extends ConsumerWidget {
         ),
       ];
     }
-    return out;
+    return [
+      for (final d in days) ...[
+        CalWeekDayLine(
+          day: d,
+          today: sameDay(d, today),
+          note: data.isClosed(d)
+              ? ['סגור', ?data.closureOn(d)?.reason].where((s) => s.isNotEmpty).join(' · ')
+              : agenda[d]!.isEmpty
+              ? 'אין תורים'
+              : null,
+          onTap: () => ref.read(calendarFocusProvider.notifier).openDay(d),
+        ),
+        for (final e in agenda[d]!)
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.sm),
+            child: _compact(context, e),
+          ),
+        if (agenda[d]!.isNotEmpty) const SizedBox(height: Space.sm),
+      ],
+    ];
   }
 
   Widget _compact(BuildContext context, AgendaEntry e) => e.appt != null

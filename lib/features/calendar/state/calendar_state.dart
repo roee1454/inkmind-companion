@@ -6,8 +6,15 @@ import '../data/calendar_repository.dart';
 import '../logic/calendar_filter.dart';
 import '../logic/calendar_format.dart';
 
-/// Month / week / day.
-enum CalendarView { month, week, day }
+/// Day / week / month, in the order of the tabs: the first is the rightmost.
+enum CalendarView {
+  day('יום'),
+  week('שבוע'),
+  month('חודש');
+
+  const CalendarView(this.label);
+  final String label;
+}
 
 /// What "now" is. Tests replace it.
 final calendarClockProvider = Provider<DateTime Function()>((_) => DateTime.now);

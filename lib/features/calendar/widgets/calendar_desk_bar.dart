@@ -31,7 +31,7 @@ class CalDeskBar extends ConsumerWidget {
     final today = dateOnly(ref.read(calendarClockProvider)());
     final (String title, bool away, String back, String forward) = switch (focus.view) {
       CalendarView.day => (longDate(focus.day), !sameDay(focus.day, today), 'היום הקודם', 'היום הבא'),
-      CalendarView.week => (weekRangeWords(weekStart(focus.day)), weekStart(focus.day) != weekStart(today), 'השבוע הקודם', 'השבוע הבא'),
+      CalendarView.week => (weekRange(weekStart(focus.day)), weekStart(focus.day) != weekStart(today), 'השבוע הקודם', 'השבוע הבא'),
       CalendarView.month => (monthTitle(focus.month), focus.month != DateTime(today.year, today.month), 'החודש הקודם', 'החודש הבא'),
     };
     final data = this.data;
