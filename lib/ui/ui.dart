@@ -69,7 +69,6 @@ export 'motion/ink_live.dart';
 export 'motion/ink_loading.dart';
 export 'motion/ink_nav_glyph.dart';
 export 'motion/ink_refresh.dart';
-export 'motion/ink_ring.dart';
 export 'motion/ink_row_mark.dart';
 export 'motion/ink_sheet.dart';
 export 'motion/ink_soft.dart';

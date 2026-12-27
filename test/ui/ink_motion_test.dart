@@ -16,11 +16,11 @@ Widget _app(Widget child, {TextDirection dir = TextDirection.rtl, bool reduced =
 );
 
 void main() {
-  testWidgets('the spinner is a ring of ink, and it turns', (tester) async {
+  testWidgets('the spinner is the squiggle, and it runs', (tester) async {
     await tester.pumpWidget(_app(const Center(child: AppSpinner(size: SpinnerSize.medium))));
-    expect(find.byType(InkRing), findsOneWidget);
+    expect(find.byType(InkSquiggle), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(tester.getSize(find.byType(InkRing)).width, SpinnerSize.medium.dimension);
+    expect(tester.getSize(find.byType(InkSquiggle)).width, SpinnerSize.medium.dimension);
     await tester.pump(const Duration(milliseconds: 400));
     expect(tester.hasRunningAnimations, isTrue);
   });
@@ -72,33 +72,6 @@ void main() {
     expect(find.text('נשמר'), findsOneWidget);
     expect(find.descendant(of: find.ancestor(of: find.text('נשמר'), matching: find.byType(Row)).first, matching: find.byType(InkCheck)), findsNothing);
     await tester.pump(const Duration(seconds: 6));
-  });
-
-  InkRingPainter ringInk(WidgetTester tester, Finder ring) =>
-      tester.widget<CustomPaint>(find.descendant(of: ring, matching: find.byType(CustomPaint))).painter! as InkRingPainter;
-
-  testWidgets('two rings on a page turn together, also when one came later', (tester) async {
-    await tester.pumpWidget(_app(const Column(children: [InkRing(size: 40, stroke: 4, ink: Color(0xFF0A1F4D), track: Color(0xFFD6EBFA))])));
-    final started = DateTime.now();
-    await tester.pumpWidget(_app(const Column(children: [
-      InkRing(size: 40, stroke: 4, ink: Color(0xFF0A1F4D), track: Color(0xFFD6EBFA)),
-      InkRing(size: 24, stroke: 3, ink: Color(0xFF0A1F4D), track: Color(0xFFD6EBFA)),
-    ])));
-    final gap = (ringInk(tester, find.byType(InkRing).first).clock.value - ringInk(tester, find.byType(InkRing).last).clock.value).abs();
-    // They start from the wall clock; only the time this test itself took stands between them.
-    final late = DateTime.now().difference(started).inMilliseconds / InkRing.period.inMilliseconds + 0.05;
-    expect(gap < late || gap > 1 - late, isTrue);
-  });
-
-  testWidgets('with less motion asked for the ring stands still and breathes', (tester) async {
-    await tester.pumpWidget(_app(const Center(child: AppSpinner()), reduced: true));
-    expect(ringInk(tester, find.byType(InkRing)).still, isTrue);
-  });
-
-  test('the stroke of the ring stays inside its own size', () {
-    const stroke = 4.0, radius = (40 - stroke * InkRingPainter.head) / 2;
-    final box = InkRingPainter.strokeOf(radius, stroke).getBounds();
-    expect(box.longestSide, lessThanOrEqualTo(40.01));
   });
 
   testWidgets('a page that loads shows one spinner, and only after a moment', (tester) async {

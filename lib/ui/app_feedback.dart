@@ -13,7 +13,7 @@ import 'motion/ink_bar.dart';
 import 'motion/ink_check.dart';
 import 'motion/ink_loading.dart';
 import 'motion/ink_soft.dart' show inkFlows;
-import 'motion/ink_ring.dart';
+import 'motion/ink_squiggle.dart';
 import 'motion/ink_toast.dart';
 import 'motion/tactile_toast_wrapper.dart';
 import 'pressable.dart';
@@ -535,19 +535,21 @@ class AppStepper extends StatelessWidget {
   }
 }
 
-/// Across the ring of a spinner, and how wide its line is.
+/// The width of the [InkSquiggle] a spinner draws and its ink width, and the same of the ring it is without ink.
 enum SpinnerSize {
-  small(24, 3),
-  medium(40, 4),
-  large(56, 5);
+  small(32, 2.2, ring: 24, ringStroke: 3),
+  medium(48, 2.8, ring: 40, ringStroke: 4),
+  large(64, 3.4, ring: 56, ringStroke: 5);
 
-  const SpinnerSize(this.dimension, this.stroke);
+  const SpinnerSize(this.dimension, this.stroke, {required this.ring, required this.ringStroke});
   final double dimension;
   final double stroke;
+  final double ring;
+  final double ringStroke;
 }
 
-/// Waiting for something: a ring of ink that turns ([InkRing]). In the look without ink it is a plain ring. A page or a part
-/// of one that waits for its first answer shows it through [AppLoading].
+/// Waiting for something: the hand-drawn squiggle in place of a spinning ring, everywhere in the app. In the look
+/// without ink it is the ring. A page or a part of one that waits for its first answer shows it through [AppLoading].
 class AppSpinner extends StatelessWidget {
   const AppSpinner({super.key, this.size = SpinnerSize.small, this.tone = ProgressTone.primary});
 
@@ -567,17 +569,17 @@ class AppSpinner extends StatelessWidget {
     };
     if (!DisplayScope.of(context).components.hasInk) {
       return SizedBox.square(
-        dimension: size.dimension,
-        child: CircularProgressIndicator(strokeWidth: size.stroke, color: color, backgroundColor: c.borderDefault, semanticsLabel: 'טוען'),
+        dimension: size.ring,
+        child: CircularProgressIndicator(strokeWidth: size.ringStroke, color: color, backgroundColor: c.borderDefault, semanticsLabel: 'טוען'),
       );
     }
     return Semantics(
       label: 'טוען',
-      child: InkRing(
-        size: size.dimension,
-        stroke: size.stroke,
-        ink: color,
-        track: tone == ProgressTone.primary ? c.bgAccentSubtle : color.withValues(alpha: 0.2),
+      child: InkSquiggle(
+        width: size.dimension,
+        strokeWidth: size.stroke,
+        color: color,
+        plateColor: tone == ProgressTone.primary ? null : color.withValues(alpha: 0.3),
       ),
     );
   }

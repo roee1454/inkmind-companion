@@ -61,7 +61,11 @@ class _InkSquiggleState extends State<InkSquiggle> with SingleTickerProviderStat
   void _sync() {
     final runs = widget.drawn == null;
     if (runs && !_clock.isAnimating) {
-      _clock.repeat();
+      // Every line that runs reads the same wall clock, so two that wait on one page write together.
+      final ms = InkSquiggle.period.inMilliseconds;
+      _clock
+        ..value = (DateTime.now().millisecondsSinceEpoch % ms) / ms
+        ..repeat();
     } else if (!runs && _clock.isAnimating) {
       _clock.stop();
     }
