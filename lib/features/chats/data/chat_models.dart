@@ -34,6 +34,10 @@ class ChatSummary {
     this.draftWaiting = false,
     this.openParkedQuestions = 0,
     this.customerBlacklisted = false,
+    this.archivedAt,
+    this.markedUnread = false,
+    this.pinnedBy = const [],
+    this.mutedBy = const [],
   });
 
   final String id;
@@ -71,6 +75,25 @@ class ChatSummary {
   /// The language the bot writes to this customer in: set by the customer's messages, or by staff.
   final ChatLanguage language;
 
+  /// Put away in the archive, for the whole studio; the customer's next message brings it back.
+  final DateTime? archivedAt;
+
+  /// Staff marked it as unread by hand, for the whole studio, whatever [unreadCount] says.
+  final bool markedUnread;
+
+  /// The staff members who pinned it to the top of their list, and those who get no notification of its new messages.
+  final List<String> pinnedBy;
+  final List<String> mutedBy;
+
+  bool get archived => archivedAt != null;
+  bool get unread => unreadCount > 0 || markedUnread;
+
+  /// Not in the working list: put away, or closed for good.
+  bool get putAway => archived || status == ChatStatus.closed;
+
+  bool pinnedFor(String? staffId) => pinnedBy.contains(staffId);
+  bool mutedFor(String? staffId) => mutedBy.contains(staffId);
+
   /// WhatsApp only lets the studio write freely for 24 hours after the customer's last message.
   bool windowOpen(DateTime now) =>
       windowExpiresAt != null && windowExpiresAt!.isAfter(now);
@@ -92,6 +115,10 @@ class ChatSummary {
     String? lastMessagePreview,
     DateTime? lastMessageAt,
     MessageSender? lastMessageSender,
+    DateTime? Function()? archivedAt,
+    bool? markedUnread,
+    List<String>? pinnedBy,
+    List<String>? mutedBy,
   }) => ChatSummary(
     id: id,
     customerId: customerId,
@@ -113,6 +140,10 @@ class ChatSummary {
     botTurnPhase: botTurnPhase,
     botLevelOverride: botLevelOverride,
     language: language,
+    archivedAt: archivedAt == null ? this.archivedAt : archivedAt(),
+    markedUnread: markedUnread ?? this.markedUnread,
+    pinnedBy: pinnedBy ?? this.pinnedBy,
+    mutedBy: mutedBy ?? this.mutedBy,
   );
 }
 
@@ -183,6 +214,22 @@ class PickedAttachment {
   bool get isPicture => mime.startsWith('image/');
 }
 
+/// The message another one answers, as much of it as a quote shows.
+class QuotedMessage {
+  const QuotedMessage({required this.id, required this.sender, required this.body, this.senderName, this.type = 'text', this.wamid});
+
+  factory QuotedMessage.of(ChatMessage m) => QuotedMessage(id: m.id, sender: m.sender, body: m.body, senderName: m.senderName, type: m.type, wamid: m.wamid);
+
+  final String id;
+  final MessageSender sender;
+  final String? senderName;
+  final String type;
+  final String body;
+
+  /// What a send names to answer it. Only on a quote made on this device: the server's copy of a message names it itself.
+  final String? wamid;
+}
+
 /// One message in a thread.
 class ChatMessage {
   const ChatMessage({
@@ -203,6 +250,10 @@ class ChatMessage {
     this.audio,
     this.localVoice,
     this.answersParkedQuestion,
+    this.wamid,
+    this.quoted,
+    this.customerReaction,
+    this.studioReaction,
   });
 
   final String id;
@@ -225,6 +276,19 @@ class ChatMessage {
 
   /// A staff message sent as the answer to a parked question: that question's id.
   final String? answersParkedQuestion;
+
+  /// WhatsApp's own id of the message: what an answer to it names. Null until WhatsApp has it.
+  final String? wamid;
+
+  /// The message this one answers.
+  final QuotedMessage? quoted;
+
+  /// The emoji the customer, and the studio, put on this message.
+  final String? customerReaction;
+  final String? studioReaction;
+
+  /// A message WhatsApp knows can be answered with a quote and get an emoji.
+  bool get reachable => wamid != null && !local && !failed;
 
   /// The file this device is sending: drawn from its bytes until the server's copy arrives, and sent again on retry.
   final PickedAttachment? attachment;
@@ -249,6 +313,7 @@ class ChatMessage {
     double? progress,
     bool clearProgress = false,
     PickedAttachment? attachment,
+    String? Function()? studioReaction,
   }) =>
       ChatMessage(
         id: id,
@@ -266,6 +331,10 @@ class ChatMessage {
         audio: audio,
         localVoice: localVoice,
         answersParkedQuestion: answersParkedQuestion,
+        wamid: wamid,
+        quoted: quoted,
+        customerReaction: customerReaction,
+        studioReaction: studioReaction == null ? this.studioReaction : studioReaction(),
         attachment: attachment ?? this.attachment,
         progress: clearProgress ? null : (progress ?? this.progress),
       );

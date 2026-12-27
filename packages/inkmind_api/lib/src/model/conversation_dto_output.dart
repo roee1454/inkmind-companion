@@ -59,6 +59,14 @@ class ConversationDtoOutput {
     required  this.draftWaiting,
 
     required  this.openParkedQuestions,
+
+    required  this.archivedAt,
+
+    required  this.markedUnread,
+
+    required  this.pinnedBy,
+
+    required  this.mutedBy,
   });
 
   @JsonKey(
@@ -323,6 +331,53 @@ class ConversationDtoOutput {
 
 
 
+  @JsonKey(
+    
+    name: r'archivedAt',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final DateTime? archivedAt;
+
+
+
+  @JsonKey(
+    
+    name: r'markedUnread',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final bool markedUnread;
+
+
+
+  @JsonKey(
+    
+    name: r'pinnedBy',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final List<String> pinnedBy;
+
+
+
+  @JsonKey(
+    
+    name: r'mutedBy',
+    required: true,
+    includeIfNull: false,
+  )
+
+
+  final List<String> mutedBy;
+
+
 
 
     @override
@@ -347,7 +402,11 @@ class ConversationDtoOutput {
       other.botLevelOverride == botLevelOverride &&
       other.language == language &&
       other.draftWaiting == draftWaiting &&
-      other.openParkedQuestions == openParkedQuestions;
+      other.openParkedQuestions == openParkedQuestions &&
+      other.archivedAt == archivedAt &&
+      other.markedUnread == markedUnread &&
+      other.pinnedBy == pinnedBy &&
+      other.mutedBy == mutedBy;
 
     @override
     int get hashCode =>
@@ -371,7 +430,11 @@ class ConversationDtoOutput {
         (botLevelOverride == null ? 0 : botLevelOverride.hashCode) +
         language.hashCode +
         draftWaiting.hashCode +
-        openParkedQuestions.hashCode;
+        openParkedQuestions.hashCode +
+        (archivedAt == null ? 0 : archivedAt.hashCode) +
+        markedUnread.hashCode +
+        pinnedBy.hashCode +
+        mutedBy.hashCode;
 
   factory ConversationDtoOutput.fromJson(Map<String, dynamic> json) => _$ConversationDtoOutputFromJson(json);
 

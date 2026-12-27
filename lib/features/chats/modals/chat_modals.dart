@@ -27,6 +27,18 @@ import 'sheet_frame.dart';
 ThreadController _thread(WidgetRef ref, String chatId) =>
     ref.read(threadProvider(chatId).notifier);
 
+/// Runs [action] on a conversation, from inside it or from the list. An open one shows that it is busy and loads again.
+/// It asks for the app's own providers, because a row that was put away takes its `ref` with it.
+Future<String?> runOnChat(ProviderContainer app, String chatId, Future<void> Function(ChatsRepository repo) action) {
+  final open = app.exists(threadProvider(chatId)) && app.read(threadProvider(chatId)).hasValue;
+  return open ? app.read(threadProvider(chatId).notifier).run(action) : app.read(chatListProvider.notifier).run(action);
+}
+
+ProviderContainer providersOf(BuildContext context) => ProviderScope.containerOf(context, listen: false);
+
+/// Where a toast can be shown from once the row or the page that [context] is of may be gone.
+BuildContext lastingContext(BuildContext context) => Navigator.of(context, rootNavigator: true).context;
+
 void _done(BuildContext context, String message) {
   Navigator.of(context).pop(true);
   AppToast.show(context, message);
@@ -56,10 +68,7 @@ class _ResumeState extends ConsumerState<ResumeBotSheet> {
       _busy = true;
       _error = null;
     });
-    final err = await _thread(
-      ref,
-      widget.chat.id,
-    ).resume(answerNow: windowOpen && _now);
+    final err = await runOnChat(providersOf(context), widget.chat.id, (r) => r.resume(widget.chat.id, answerNow: windowOpen && _now));
     if (!mounted) return;
     if (err == null) return _done(context, 'השיחה חזרה לבוט');
     setState(() {
@@ -809,7 +818,7 @@ List<AppMenuEntry> threadMenu(BuildContext context, WidgetRef ref, {required Thr
         AppMenuEntry(
           label: chat.paused ? 'שינוי זמן ההשהיה' : 'השהיית הבוט',
           icon: AppIcons.clock,
-          onSelected: () => showPauseBotSheet(context, ref, chatId: chat.id),
+          onSelected: () => showPauseBotSheet(context, chatId: chat.id),
         ),
       if (chat.customerBlacklisted || ref.read(blacklistOfProvider(chat.customerId)) != null)
         AppMenuEntry(
@@ -827,14 +836,14 @@ List<AppMenuEntry> threadMenu(BuildContext context, WidgetRef ref, {required Thr
         AppMenuEntry(
           label: 'ביטול חסימת הלקוח',
           icon: AppIcons.user,
-          onSelected: () => unblockCustomer(context, ref, chatId: chat.id),
+          onSelected: () => unblockCustomer(context, chatId: chat.id),
         )
       else
         AppMenuEntry(
           label: 'חסימת הלקוח',
           icon: AppIcons.userBlock,
           danger: true,
-          onSelected: () => confirmBlockCustomer(context, ref, chatId: chat.id),
+          onSelected: () => confirmBlockCustomer(context, chatId: chat.id),
         ),
   ];
 }
@@ -918,8 +927,7 @@ Future<void> showChatLanguageSheet(
 
 /// How long to pause the bot in this conversation: a few fixed lengths, counted from now.
 Future<void> showPauseBotSheet(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required String chatId,
 }) async {
   final picked = await showAppOptionsSheet<String>(
@@ -934,7 +942,7 @@ Future<void> showPauseBotSheet(
   );
   if (picked == null || !context.mounted) return;
   final until = pauseUntil(picked, DateTime.now());
-  final err = await _thread(ref, chatId).pause(until);
+  final err = await runOnChat(providersOf(context), chatId, (r) => r.pause(chatId, until));
   if (!context.mounted) return;
   AppToast.show(
     context,
@@ -952,12 +960,10 @@ DateTime pauseUntil(String choice, DateTime now) => switch (choice) {
 };
 
 Future<void> confirmBlockCustomer(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required String chatId,
 }) => _confirmThen(
   context,
-  ref,
   chatId,
   title: 'לחסום את הלקוח?',
   body: 'ההודעות שלו יישמרו, אבל הבוט לא יענה, לא יישלחו לו תזכורות ולא תקבלו התראות. אפשר לבטל את החסימה בכל רגע.',
@@ -968,14 +974,14 @@ Future<void> confirmBlockCustomer(
 );
 
 Future<void> unblockCustomer(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required String chatId,
 }) async {
-  final err = await _thread(ref, chatId).unblock();
-  if (!context.mounted) return;
+  final page = lastingContext(context);
+  final err = await runOnChat(providersOf(context), chatId, (r) => r.unblock(chatId));
+  if (!page.mounted) return;
   AppToast.show(
-    context,
+    page,
     err ?? 'החסימה בוטלה, הבוט יענה מההודעה הבאה',
     tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
   );
@@ -984,7 +990,6 @@ Future<void> unblockCustomer(
 /// Runs [action] after the user confirms the dialog, then toasts the result.
 Future<void> _confirmThen(
   BuildContext context,
-  WidgetRef ref,
   String chatId, {
   required String title,
   required String body,
@@ -1002,10 +1007,11 @@ Future<void> _confirmThen(
     destructive: destructive,
   );
   if (yes != true || !context.mounted) return;
-  final err = await _thread(ref, chatId).run(action);
-  if (context.mounted)
+  final page = lastingContext(context);
+  final err = await runOnChat(providersOf(context), chatId, action);
+  if (page.mounted)
     AppToast.show(
-      context,
+      page,
       err ?? ok,
       tone: err == null ? FeedbackTone.success : FeedbackTone.danger,
     );

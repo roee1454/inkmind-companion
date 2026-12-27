@@ -17,7 +17,7 @@ class _CountingChats extends ChatsRepository {
   int pages = 0;
 
   @override
-  Future<MessagesPage> messages(String id, {int limit = 50, DateTime? before}) {
+  Future<MessagesPage> messages(String id, {int limit = 50, String? before}) {
     pages++;
     return super.messages(id, limit: limit, before: before);
   }
@@ -49,6 +49,9 @@ Map<String, dynamic> _message(String id, String body, {String status = 'sent'}) 
   'appointmentId': null,
   'clientId': null,
   'answersParkedQuestion': null,
+  'quoted': null,
+  'customerReaction': null,
+  'studioReaction': null,
 };
 
 void main() {

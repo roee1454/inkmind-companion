@@ -30,6 +30,9 @@ MessageDtoOutput _$MessageDtoOutputFromJson(
       'status',
       'timestamp',
       'replyToWamid',
+      'quoted',
+      'customerReaction',
+      'studioReaction',
       'errorDetail',
       'seen',
       'mediaCategory',
@@ -91,6 +94,14 @@ MessageDtoOutput _$MessageDtoOutputFromJson(
     ),
     timestamp: $checkedConvert('timestamp', (v) => DateTime.parse(v as String)),
     replyToWamid: $checkedConvert('replyToWamid', (v) => v as String?),
+    quoted: $checkedConvert(
+      'quoted',
+      (v) => v == null
+          ? null
+          : MessageDtoOutputQuoted.fromJson(v as Map<String, dynamic>),
+    ),
+    customerReaction: $checkedConvert('customerReaction', (v) => v as String?),
+    studioReaction: $checkedConvert('studioReaction', (v) => v as String?),
     errorDetail: $checkedConvert('errorDetail', (v) => v as String?),
     seen: $checkedConvert('seen', (v) => v as bool),
     mediaCategory: $checkedConvert(
@@ -133,6 +144,9 @@ Map<String, dynamic> _$MessageDtoOutputToJson(
   'status': _$MessageDtoOutputStatusEnumEnumMap[instance.status],
   'timestamp': instance.timestamp.toIso8601String(),
   'replyToWamid': instance.replyToWamid,
+  'quoted': instance.quoted?.toJson(),
+  'customerReaction': instance.customerReaction,
+  'studioReaction': instance.studioReaction,
   'errorDetail': instance.errorDetail,
   'seen': instance.seen,
   'mediaCategory':

@@ -9,6 +9,7 @@ import 'app_bubble.dart';
 import 'app_desk.dart';
 import 'app_feedback.dart';
 import 'app_icons.dart';
+import 'app_message_touch.dart';
 import 'app_messaging.dart';
 import 'motion/ink_squiggle.dart';
 import 'pressable.dart';
@@ -309,10 +310,8 @@ class VoiceNoteBubble extends StatelessWidget {
       );
     }
 
-    return Align(
-      alignment: sender == MessageSender.client
-          ? AlignmentDirectional.centerStart
-          : AlignmentDirectional.centerEnd,
+    return BubbleSide(
+      sender: sender,
       child: Container(
         width: 264,
         padding: const EdgeInsets.fromLTRB(10, 10, 14, 8),

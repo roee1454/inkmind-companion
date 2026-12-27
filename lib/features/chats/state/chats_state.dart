@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/session_controller.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../core/live/live_stream.dart';
 import '../../bot_cards/state/bot_cards_state.dart';
@@ -14,17 +15,16 @@ enum ChatFilter {
   all('הכל'),
   bot('בוט'),
   staff('צוות'),
-  closed('סגורות');
+  archive('ארכיון');
 
   const ChatFilter(this.label);
   final String label;
 
   bool matches(ChatSummary c) => switch (this) {
-    ChatFilter.all => c.status != ChatStatus.closed,
-    ChatFilter.bot => c.botActive,
-    ChatFilter.staff =>
-      c.status != ChatStatus.closed && c.control != ChatControl.bot,
-    ChatFilter.closed => c.status == ChatStatus.closed,
+    ChatFilter.all => !c.putAway,
+    ChatFilter.bot => !c.putAway && c.botActive,
+    ChatFilter.staff => !c.putAway && c.control != ChatControl.bot,
+    ChatFilter.archive => c.putAway,
   };
 }
 
@@ -113,6 +113,66 @@ class ChatListController extends AsyncNotifier<ChatListState> {
     await future.catchError((_) => const ChatListState(chats: []));
   }
 
+  /// Marks a conversation in the inbox. The row changes at once, and goes back to what it was when the server refuses.
+  /// Returns the server's words then, or null.
+  Future<String?> mark(String id, {bool? unread, bool? archived, bool? pinned, bool? muted}) {
+    final me = ref.read(myStaffIdProvider);
+    List<String> own(List<String> all, bool? on) => on == null || me == null ? all : [for (final s in all) if (s != me) s, if (on) me];
+    return _change(
+      id,
+      (c) => c.copyWith(
+        markedUnread: unread,
+        archivedAt: archived == null ? null : () => archived ? DateTime.now() : null,
+        pinnedBy: own(c.pinnedBy, pinned),
+        mutedBy: own(c.mutedBy, muted),
+      ),
+      (repo) => repo.mark(id, unread: unread, archived: archived, pinned: pinned, muted: muted),
+    );
+  }
+
+  /// Marks a conversation as read without opening it.
+  Future<String?> seen(String id) => _change(id, (c) => c.copyWith(unreadCount: 0, markedUnread: false), (repo) async {
+    await repo.markSeen(id);
+    return null;
+  });
+
+  /// Changes a row at once with [change], asks the server with [ask], and shows the row it answers with.
+  Future<String?> _change(String id, ChatSummary Function(ChatSummary) change, Future<ChatSummary?> Function(ChatsRepository repo) ask) async {
+    final before = state.value?.chats.where((c) => c.id == id).firstOrNull;
+    patch(id, change);
+    try {
+      final fresh = await ask(ref.read(chatsRepositoryProvider));
+      if (fresh != null && ref.mounted) patch(id, (_) => fresh);
+      return null;
+    } on AppError catch (e) {
+      if (before != null && ref.mounted) {
+        // Only the marks: a message that came meanwhile stays.
+        patch(
+          id,
+          (c) => c.copyWith(
+            unreadCount: before.unreadCount,
+            markedUnread: before.markedUnread,
+            archivedAt: () => before.archivedAt,
+            pinnedBy: before.pinnedBy,
+            mutedBy: before.mutedBy,
+          ),
+        );
+      }
+      return e.message;
+    }
+  }
+
+  /// Runs a server action on a conversation from the list, then loads the list again. Returns the error text, or null.
+  Future<String?> run(Future<void> Function(ChatsRepository repo) action) async {
+    try {
+      await action(ref.read(chatsRepositoryProvider));
+    } on AppError catch (e) {
+      return e.message;
+    }
+    if (ref.mounted) await refresh();
+    return null;
+  }
+
   /// Updates one row in place (opening a thread clears its unread badge, a send changes the preview).
   void patch(String id, ChatSummary Function(ChatSummary) change) {
     final cur = state.value;
@@ -152,15 +212,17 @@ final chatsWithCardsProvider = Provider<Set<String>>((ref) {
 
 bool hasCard(Set<String> withCards, ChatSummary c) => withCards.contains(c.id) || withCards.contains(c.customerId);
 
-/// The conversations after the filter chip and the search box. Null while loading.
+/// The conversations after the filter chip and the search box, the member's pinned ones first. A search from "all" also
+/// finds what is in the archive. Null while loading.
 final visibleChatsProvider = Provider<List<ChatSummary>?>((ref) {
   final list = ref.watch(chatListProvider).value;
   if (list == null) return null;
   final filter = ref.watch(chatFilterProvider);
   final q = ref.watch(chatQueryProvider).trim().toLowerCase();
-  return [
+  final me = ref.watch(myStaffIdProvider);
+  final found = [
     for (final c in list.chats)
-      if (filter.matches(c) &&
+      if ((filter.matches(c) || filter == ChatFilter.all && q.isNotEmpty) &&
           (q.isEmpty ||
               c.customerName.toLowerCase().contains(q) ||
               c.customerPhone
@@ -169,15 +231,23 @@ final visibleChatsProvider = Provider<List<ChatSummary>?>((ref) {
               c.lastMessagePreview.toLowerCase().contains(q)))
         c,
   ];
+  bool top(ChatSummary c) => !c.putAway && c.pinnedFor(me);
+  return [
+    for (final c in found)
+      if (top(c)) c,
+    for (final c in found)
+      if (!top(c)) c,
+  ];
 });
 
-/// What the bottom bar badge shows.
+/// What the bottom bar badge shows. A conversation marked as unread by hand counts as one message; the archive is quiet.
 final unreadTotalProvider = Provider<int>(
   (ref) =>
       ref
           .watch(chatListProvider)
           .value
           ?.chats
-          .fold<int>(0, (n, c) => n + c.unreadCount) ??
+          .where((c) => !c.putAway)
+          .fold<int>(0, (n, c) => n + (c.unreadCount > 0 ? c.unreadCount : c.markedUnread ? 1 : 0)) ??
       0,
 );

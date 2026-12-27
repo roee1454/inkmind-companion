@@ -12,6 +12,7 @@ import 'app_desk.dart';
 import 'app_field.dart';
 import 'app_icons.dart';
 import 'app_menu.dart';
+import 'app_message_touch.dart';
 import 'app_voice.dart';
 import 'app_glyph.dart';
 
@@ -52,8 +53,9 @@ class MessageBubble extends StatelessWidget {
       MessageSender.bot => (c.bgAccentSubtle, c.textPrimary, c.textSecondary, false),
       MessageSender.staff => (c.actionPrimary, c.textOnPrimary, c.textOnPrimary.withValues(alpha: 0.72), false),
     };
-    return Align(
-      alignment: sender == MessageSender.client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+    final quote = BubbleScope.of(context)?.quote;
+    return BubbleSide(
+      sender: sender,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 270),
         child: Container(
@@ -63,13 +65,17 @@ class MessageBubble extends StatelessWidget {
             borderRadius: Radii.circular(Radii.lg),
             border: border ? Border.all(color: c.borderDefault) : null,
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: BubbleWords(
+            quote: quote,
             children: [
               if (senderLabel != null) ...[
                 Text(senderLabel!, style: AppText.caption.copyWith(color: meta, fontWeight: FontWeight.w600)),
                 const SizedBox(height: 2),
+              ],
+              if (quote != null) ...[
+                const SizedBox(height: 2),
+                QuoteBlock(quote, onPrimary: sender == MessageSender.staff),
+                const SizedBox(height: 6),
               ],
               Text(text, style: AppText.bodyMedium.copyWith(color: fg)),
               const SizedBox(height: Space.xs),
@@ -316,6 +322,7 @@ class ComposerBar extends StatefulWidget {
     this.onVoice,
     this.hasAttachments = false,
     this.onTyped,
+    this.focusNode,
   });
 
   final ValueChanged<String> onSend;
@@ -331,6 +338,9 @@ class ComposerBar extends StatefulWidget {
   /// The microphone; null leaves the composer text only.
   final VoiceCapture? voice;
   final ValueChanged<VoiceClip>? onVoice;
+
+  /// Lets the page put the cursor in the field.
+  final FocusNode? focusNode;
 
   /// Told when the field gets its first words, and when it is empty again.
   final ValueChanged<bool>? onTyped;
@@ -440,6 +450,7 @@ class _ComposerBarState extends State<ComposerBar> {
     final recording = voice?.recording ?? false;
     final field = TextField(
       controller: _controller,
+      focusNode: widget.focusNode,
       enabled: widget.enabled,
       minLines: 1,
       maxLines: context.onDesk ? 6 : 4,

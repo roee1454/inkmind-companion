@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/auth/session_controller.dart' show myStaffIdProvider;
 import '../../../core/errors/app_error.dart';
 import '../../../core/live/live_stream.dart';
-import '../../../core/routing/app_links.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../bot_cards/widgets/decisions_strip.dart';
@@ -12,7 +12,7 @@ import '../../onboarding/widgets/setup_strip.dart';
 import '../modals/chat_modals.dart';
 import '../state/chats_state.dart';
 import '../state/customer_rail_state.dart';
-import '../widgets/chat_widgets.dart';
+import '../widgets/inbox_row.dart';
 import 'thread_screen.dart';
 
 /// The conversations inbox: search, filter chips and the list, with loading, empty, error and offline states.
@@ -107,12 +107,16 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                     )
                   : AppEmptyState(
                       icon: AppIcons.chat,
-                      title: filter == ChatFilter.all
-                          ? 'אין שיחות כאן'
-                          : 'אין שיחות במסנן הזה',
-                      description: filter == ChatFilter.all
-                          ? 'כשלקוחות יכתבו בוואטסאפ, השיחות יופיעו כאן.'
-                          : 'נסו מסנן אחר.',
+                      title: switch (filter) {
+                        ChatFilter.all => 'אין שיחות כאן',
+                        ChatFilter.archive => 'הארכיון ריק',
+                        _ => 'אין שיחות במסנן הזה',
+                      },
+                      description: switch (filter) {
+                        ChatFilter.all => 'כשלקוחות יכתבו בוואטסאפ, השיחות יופיעו כאן.',
+                        ChatFilter.archive => 'העבירו לכאן שיחות שסיימתם איתן. הודעה חדשה מחזירה שיחה לרשימה.',
+                        _ => 'נסו מסנן אחר.',
+                      },
                       actionLabel: filter == ChatFilter.all ? null : 'הצגת הכל',
                       onAction: filter == ChatFilter.all
                           ? null
@@ -125,30 +129,40 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
         ],
       );
     } else {
+      final me = ref.watch(myStaffIdProvider);
+      final pinned = visible.where((c) => c.pinnedFor(me) && !c.putAway).length;
       body = AppRefresh(
         onRefresh: ref.read(chatListProvider.notifier).refresh,
-        child: ListView.builder(
-          controller: _scroll,
-          physics: const AlwaysScrollableScrollPhysics(),
-          // The decisions strip is the first item, so it scrolls away with the conversations.
-          itemCount: visible.length + 1,
-          itemBuilder: (_, i) => i == 0
-              ? const DecisionsStrip()
-              : AppContextMenu(
-                  // A right click on a computer.
-                  entries: [
-                    AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => _open(visible[i - 1].id)),
-                    AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: () => AppLinks.customer(context, visible[i - 1].customerId)),
-                    AppMenuEntry(label: 'העתקת הטלפון', icon: AppIcons.copy, onSelected: () => copyText(context, visible[i - 1].customerPhone, done: 'הטלפון הועתק')),
-                  ],
-                  child: ChatRow(
-                    chat: visible[i - 1],
-                    now: now,
-                    cardWaiting: hasCard(withCards, visible[i - 1]),
-                    selected: visible[i - 1].id == widget.selectedId,
-                    onTap: () => _open(visible[i - 1].id),
-                  ),
+        child: PullGroup(
+          child: ListView.builder(
+            controller: _scroll,
+            physics: const AlwaysScrollableScrollPhysics(),
+            // The decisions strip is the first item, so it scrolls away with the conversations.
+            itemCount: visible.length + 1,
+            // A row keeps what it is in the middle of when its place in the list changes.
+            findChildIndexCallback: (key) {
+              final i = visible.indexWhere((c) => key == ValueKey(c.id));
+              return i < 0 ? null : i + 1;
+            },
+            itemBuilder: (_, i) {
+              if (i == 0) return const DecisionsStrip();
+              final chat = visible[i - 1];
+              return ListGlide(
+                key: ValueKey(chat.id),
+                index: i,
+                list: (filter, query, Object.hashAllUnordered([for (final c in visible) c.id])),
+                child: InboxRow(
+                  chat: chat,
+                  now: now,
+                  cardWaiting: hasCard(withCards, chat),
+                  selected: chat.id == widget.selectedId,
+                  closesGroup: i == pinned && i < visible.length,
+                  searching: query.trim().isNotEmpty,
+                  onOpen: () => _open(chat.id),
                 ),
+              );
+            },
+          ),
         ),
       );
     }

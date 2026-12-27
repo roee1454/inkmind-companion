@@ -33,6 +33,7 @@ class AppListRow extends StatelessWidget {
     this.onTap,
     this.showChevron = false,
     this.showDivider = true,
+    this.closesGroup = false,
     this.unread = false,
     this.selected = false,
     this.dense = false,
@@ -74,6 +75,9 @@ class AppListRow extends StatelessWidget {
   final VoidCallback? onTap;
   final bool showChevron;
   final bool showDivider;
+
+  /// The last row of a group at the top of the list (the pinned ones): a heavier line under it, from side to side.
+  final bool closesGroup;
 
   /// Bold title and darker subtitle, for conversations with new messages.
   final bool unread;
@@ -167,7 +171,13 @@ class AppListRow extends StatelessWidget {
                 ),
               ),
               if (showDivider && (!card || flush))
-                Container(height: 1, margin: phone && !flush ? const EdgeInsets.symmetric(horizontal: Space.lg) : null, color: flush && !phone ? c.borderHair : c.borderDefault),
+                closesGroup
+                    // As high as the others in all, so that every row of the list is.
+                    ? SizedBox(
+                        height: 1,
+                        child: OverflowBox(alignment: Alignment.bottomCenter, minHeight: 2, maxHeight: 2, child: ColoredBox(color: c.borderStrong, child: const SizedBox.expand())),
+                      )
+                    : Container(height: 1, margin: phone && !flush ? const EdgeInsets.symmetric(horizontal: Space.lg) : null, color: flush && !phone ? c.borderHair : c.borderDefault),
             ],
           ),
         ),
@@ -180,7 +190,7 @@ class AppListRow extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           ClipRRect(borderRadius: Radii.circular(Radii.inner), child: row),
-          if (showDivider) Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: selected ? Colors.transparent : c.borderHair),
+          if (showDivider) Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: Space.sm), color: closesGroup ? c.borderStrong : selected ? Colors.transparent : c.borderHair),
         ],
       ),
     );
@@ -253,26 +263,47 @@ class _HoverLitState extends State<HoverLit> {
   );
 }
 
-/// Conversation row trailing: time above, unread counter below.
+/// Conversation row trailing: the time above, and under it what is marked on the conversation: pinned, muted, and how
+/// many messages wait to be read, or a dot when it was marked as unread by hand.
 class ConversationTrailing extends StatelessWidget {
-  const ConversationTrailing({super.key, required this.time, this.unreadCount});
+  const ConversationTrailing({super.key, required this.time, this.unreadCount, this.unread = false, this.pinned = false, this.muted = false});
 
   final String time;
   final int? unreadCount;
+  final bool unread;
+  final bool pinned;
+  final bool muted;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
+    final c = context.colors, waits = unreadCount != null || unread;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Text(
           time,
-          style: context.meta.copyWith(color: unreadCount != null ? c.textBrand : c.textTertiary),
+          style: context.meta.copyWith(color: waits ? c.textBrand : c.textTertiary),
         ),
         const SizedBox(height: Space.xs),
-        if (unreadCount != null) CountBadge(unreadCount!) else const SizedBox(height: 18),
+        SizedBox(
+          height: 18,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              if (pinned) AppGlyphIcon(AppIcons.pin, size: 16, color: c.iconSecondary, semanticLabel: 'מוצמדת'),
+              if (muted) AppGlyphIcon(AppIcons.bellOff, size: 16, color: c.iconSecondary, semanticLabel: 'מושתקת'),
+              if (unreadCount != null)
+                CountBadge(unreadCount!)
+              else if (unread)
+                Semantics(
+                  label: 'סומנה כלא נקראה',
+                  child: Container(width: 12, height: 12, decoration: BoxDecoration(color: c.actionDanger, shape: BoxShape.circle)),
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }

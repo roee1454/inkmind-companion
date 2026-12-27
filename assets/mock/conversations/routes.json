@@ -38,6 +38,16 @@
     "handler": "chats.seen"
   },
   {
+    "method": "PATCH",
+    "path": "/v1/conversations/{id}/marks",
+    "handler": "chats.marks"
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/conversations/messages/{messageId}/reaction",
+    "handler": "chats.react"
+  },
+  {
     "method": "POST",
     "path": "/v1/conversations/{id}/take-over",
     "handler": "chats.takeOver",

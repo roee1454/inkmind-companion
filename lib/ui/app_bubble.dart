@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_theme.dart';
 import 'app_glyph.dart';
 import 'app_icons.dart';
+import 'app_message_touch.dart';
 import 'app_messaging.dart';
 
 final _strongLetter = RegExp('[A-Za-z\u00C0-\u024F\u0400-\u04FF]|[\u0590-\u08FF\uFB1D-\uFEFC]');
@@ -95,11 +96,14 @@ class DeskBubble extends StatelessWidget {
       ],
     );
     final words = Text(caption, textDirection: wordsDirection(caption), textWidthBasis: TextWidthBasis.longestLine, style: AppText.bodyMedium.copyWith(color: fg));
-    final media = child;
+    final media = child, scope = BubbleScope.of(context), quote = scope?.quote;
+    final said = Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.end, spacing: 14, runSpacing: 2, children: [words, line]);
     final Widget content = media == null
         ? Padding(
             padding: const EdgeInsets.fromLTRB(14, 9, 14, 8),
-            child: Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.end, spacing: 14, runSpacing: 2, children: [words, line]),
+            child: quote == null
+                ? said
+                : BubbleWords(quote: quote, spacing: 6, children: [QuoteBlock(quote, onPrimary: sender == MessageSender.staff), said]),
           )
         : Padding(
             padding: const EdgeInsets.fromLTRB(inset, inset, inset, Space.sm),
@@ -132,13 +136,17 @@ class DeskBubble extends StatelessWidget {
       );
     }
     return Padding(
-      // The far side stays open even in a narrow conversation, so it always shows whose side a message is on.
-      padding: EdgeInsetsDirectional.only(start: client ? 0 : 40, end: client ? 40 : 0),
+      // The far side stays open even in a narrow conversation, so it always shows whose side a message is on. Buttons
+      // beside the bubble keep it open too.
+      padding: EdgeInsetsDirectional.only(start: client || scope != null ? 0 : 40, end: client && scope == null ? 40 : 0),
       child: Align(
         alignment: client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: maxWidth),
-          child: bubble,
+        child: BubbleScope.framed(
+          context,
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: maxWidth),
+            child: bubble,
+          ),
         ),
       ),
     );

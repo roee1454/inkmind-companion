@@ -86,4 +86,13 @@ abstract final class AppIcons {
   static const AppGlyph moreVertical = AppGlyph.moreVertical;
   static const AppGlyph installMobile = AppGlyph.installMobile;
   static const AppGlyph installDesktop = AppGlyph.installDesktop;
+  static const AppGlyph pin = AppGlyph.pin;
+  static const AppGlyph pinOff = AppGlyph.pinOff;
+  static const AppGlyph archive = AppGlyph.archive;
+  static const AppGlyph unarchive = AppGlyph.unarchive;
+  static const AppGlyph reply = AppGlyph.reply;
+  static const AppGlyph bellOff = AppGlyph.bellOff;
+  static const AppGlyph markUnread = AppGlyph.markUnread;
+  static const AppGlyph markRead = AppGlyph.markRead;
+  static const AppGlyph smile = AppGlyph.smile;
 }
