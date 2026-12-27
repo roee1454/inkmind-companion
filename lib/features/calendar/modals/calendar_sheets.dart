@@ -14,8 +14,8 @@ import '../data/calendar_models.dart';
 import '../data/calendar_repository.dart';
 import '../logic/calendar_format.dart';
 import '../logic/calendar_slots.dart';
-import '../../projects/logic/booking_logic.dart' show nextStepOf, sessionsDone;
-import '../../projects/modals/project_booking_sheet.dart' show LastSessionClosedOffer, SessionClosedFollowUp;
+import '../../projects/logic/booking_logic.dart' show bookSessionLabel, canBookFirstSession, nextStepOf, sessionsDone;
+import '../../projects/modals/project_booking_sheet.dart' show LastSessionClosedOffer, SessionClosedFollowUp, showProjectBooking;
 import '../../projects/state/projects_state.dart' show projectActionsProvider, projectDetailProvider, projectTitlesProvider;
 import '../state/calendar_state.dart';
 import '../widgets/calendar_widgets.dart';
@@ -100,6 +100,10 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
     String? secondaryLabel;
     VoidCallback? onSecondary;
     void move() => _open(RescheduleSheet(id: a.id));
+    // The tattoo that follows a consultation is booked in the same project, straight from here.
+    final follows = a.kind == ApptKind.consultation && a.projectId != null && (a.isOpen || a.status == ApptStatus.completed);
+    final project = follows ? ref.watch(projectDetailProvider(a.projectId!)).value : null;
+    final bookFirst = project == null || !canBookFirstSession(project) ? null : () => unawaited(showProjectBooking(context, project));
     switch (a.status) {
       case ApptStatus.pending:
         primaryLabel = 'אישור התור';
@@ -116,6 +120,13 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
         }
         secondaryLabel = 'העברת מועד';
         onSecondary = move;
+      case ApptStatus.completed when bookFirst != null:
+        primaryLabel = bookSessionLabel(1);
+        onPrimary = bookFirst;
+        if (a.chatId != null) {
+          secondaryLabel = 'פתיחת שיחה';
+          onSecondary = openChat;
+        }
       case ApptStatus.completed:
         primaryLabel = 'פתיחת שיחה';
         onPrimary = a.chatId == null ? null : openChat;
@@ -203,6 +214,8 @@ class _DetailsState extends ConsumerState<AppointmentDetailsSheet> {
     ];
     // The ways on from here; the ones that change the appointment at the end.
     final ways = <({AppGlyph icon, String title, VoidCallback? onTap, bool chevron})>[
+      // Once the consultation is over it is the filled button below.
+      if (bookFirst != null && a.isOpen) (icon: AppIcons.calendar, title: bookSessionLabel(1), onTap: bookFirst, chevron: true),
       if (a.chatId != null) (icon: AppIcons.chat, title: 'פתיחת שיחה עם הלקוח', onTap: openChat, chevron: true),
       (icon: AppIcons.user, title: 'כרטיס הלקוח', onTap: () => AppLinks.customer(context, a.customerId, leaveSheet: true), chevron: true),
       (icon: AppIcons.calendar, title: 'הצגה ביומן', onTap: () => AppLinks.calendarDay(context, a.day, leaveSheet: true), chevron: true),

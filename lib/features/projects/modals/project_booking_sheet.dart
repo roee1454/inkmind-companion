@@ -162,7 +162,7 @@ class _BookingState extends ConsumerState<ProjectBookingSheet> {
                 b.data,
                 staffId: b.staffId,
                 minutes: b.minutes,
-                from: now,
+                from: suggestFrom(d, now),
                 now: now,
               ),
               onChanged: (v) => setState(() => _choice = v),
