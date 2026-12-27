@@ -26,7 +26,6 @@ class CustomerTrackingScreen extends ConsumerWidget {
       body: SectionView<ProjectPolicy>(
         value: ref.watch(projectPolicyProvider),
         onRetry: ref.read(projectPolicyProvider.notifier).retry,
-        skeleton: card ? _DeskList(policy: null, canEdit: admin) : null,
         builder: (context, p) {
           if (card) return _DeskList(policy: p, canEdit: admin);
           Widget row(_Count n) {
@@ -65,11 +64,11 @@ class CustomerTrackingScreen extends ConsumerWidget {
 }
 
 /// The four settings on a computer: each line reads as a sentence, what happens and after how long, and the number is
-/// chosen from a list that opens in place. Without a [policy] yet, the lines stand and only their values are loading.
+/// chosen from a list that opens in place.
 class _DeskList extends ConsumerStatefulWidget {
   const _DeskList({required this.policy, required this.canEdit});
 
-  final ProjectPolicy? policy;
+  final ProjectPolicy policy;
   final bool canEdit;
 
   @override
@@ -87,15 +86,12 @@ class _DeskListState extends ConsumerState<_DeskList> {
   }
 
   Widget _line(_Count n) {
-    final policy = widget.policy;
-    final value = policy == null ? null : _saving[n.key] ?? n.read(policy) ?? n.fallback;
+    final value = _saving[n.key] ?? n.read(widget.policy) ?? n.fallback;
     String say(int v) => 'אחרי ${n.labelOf(v)}';
     return SettingsLine(
       title: n.title,
       note: n.deskNote,
-      control: value == null
-          ? AppSkeleton(width: widget.canEdit ? SettingsSelect.widthOf(context) : 84, height: widget.canEdit ? 46 : 16, radius: widget.canEdit ? Radii.inner : Radii.sm)
-          : !widget.canEdit
+      control: !widget.canEdit
           ? SettingsLineValue(say(value), strong: true)
           : SettingsSelect<int>(
               label: n.title,

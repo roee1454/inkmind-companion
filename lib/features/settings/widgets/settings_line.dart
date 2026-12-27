@@ -64,7 +64,7 @@ class SettingsLine extends StatelessWidget {
   final bool noteLive;
   final Widget? leading;
 
-  /// Where the setting stands: a [SettingsLineValue], a badge or a skeleton.
+  /// Where the setting stands: a [SettingsLineValue], a badge, or a spinner while it is asked for.
   final Widget? state;
   final Widget? control;
 
@@ -364,50 +364,6 @@ class SettingsMoreButton extends StatelessWidget {
       size: AppButtonSize.small,
       icon: open ? AppIcons.chevronUp : AppIcons.chevronDown,
       onPressed: onPressed,
-    ),
-  );
-}
-
-/// The place of a [SettingsLine] (or, with [mark], of a [SettingsConnectionLine]) whose content is still loading. What is
-/// known before the answer, the [title], stands there already.
-class SettingsLineSkeleton extends StatelessWidget {
-  const SettingsLineSkeleton({super.key, this.title, this.titleWidth = 130, this.note, this.mark, this.end = const AppSkeleton(width: 90, height: 14)});
-
-  final String? title;
-  final double titleWidth;
-
-  /// The width of the grey note under the name; null for a line without one.
-  final double? note;
-
-  /// What stands before the name: an avatar, a radio, a brand mark.
-  final Widget? mark;
-  final Widget? end;
-
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(minHeight: mark == null ? 60 : 64),
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: Row(
-        children: [
-          if (mark != null) ...[mark!, const SizedBox(width: Space.md)],
-          Expanded(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Space.sm,
-              children: [
-                if (title != null)
-                  Text(title!, style: AppText.labelLarge.copyWith(color: context.colors.textPrimary, height: 1.375))
-                else
-                  AppSkeleton(width: titleWidth, height: 14),
-                if (note != null) AppSkeleton(width: note, height: 12),
-              ],
-            ),
-          ),
-          if (end != null) ...[const SizedBox(width: Space.lg), end!],
-        ],
-      ),
     ),
   );
 }

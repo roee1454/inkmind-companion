@@ -57,7 +57,7 @@ class DebtDetail extends ConsumerWidget {
         ),
         const SizedBox(height: Space.lg),
         finance.when(
-          loading: () => const AppSkeleton.block(height: 220),
+          loading: () => const AppLoading.part(height: 220),
           error: (e, _) => Row(
             children: [
               Expanded(child: Text('לא הצלחנו לטעון את הכספים של הפרויקט.', style: context.under.copyWith(color: c.textSecondary))),

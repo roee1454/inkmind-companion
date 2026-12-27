@@ -303,31 +303,3 @@ class _ErrorLineState extends State<_ErrorLine> {
     );
   }
 }
-
-/// The page while it loads.
-class WhatsAppDeskSkeleton extends StatelessWidget {
-  const WhatsAppDeskSkeleton({super.key, required this.admin});
-
-  final bool admin;
-
-  @override
-  Widget build(BuildContext context) => SettingsForm(
-    children: [
-      SettingsLineSkeleton(
-        titleWidth: 170,
-        mark: const AppSkeleton(width: 48, height: 48, radius: Radii.inner),
-        end: admin ? const AppSkeleton(width: 148, height: 44, radius: Radii.full) : null,
-      ),
-      SettingsGroup(
-        margin: EdgeInsets.zero,
-        children: [
-          const SettingsLineSkeleton(titleWidth: 130, end: AppSkeleton(width: 80, height: 12)),
-          if (admin) ...const [
-            SettingsLineSkeleton(titleWidth: 120, end: AppSkeleton(width: 130, height: 12)),
-            SettingsLineSkeleton(titleWidth: 90, end: AppSkeleton(width: 100, height: 12)),
-          ],
-        ],
-      ),
-    ],
-  );
-}

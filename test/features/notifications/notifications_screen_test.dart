@@ -218,10 +218,10 @@ void main() {
       expect(black('דנה לוי'), isFalse);
     });
 
-    testWidgets('while it loads the card holds lines without words, and a failure stands in the card', (tester) async {
+    testWidgets('while it loads the card holds one spinner, and a failure stands in the card', (tester) async {
       final repo = FlakyNotificationsRepository(mockNotificationsRepository())..hold = Completer<void>();
       await pumpNotifications(tester, repo, size: desktop);
-      expect(find.byType(NotificationDaysSkeleton), findsOneWidget);
+      expect(find.byType(AppLoading), findsOneWidget);
       expect(tester.takeException(), isNull);
       repo.failure = AppError.network;
       repo.hold!.complete();
@@ -382,11 +382,11 @@ void main() {
   });
 
   group('states', () {
-    testWidgets('loading shows skeleton rows', (tester) async {
+    testWidgets('loading shows one spinner', (tester) async {
       final repo = FlakyNotificationsRepository(mockNotificationsRepository())
         ..hold = Completer<void>();
       await pumpNotifications(tester, repo);
-      expect(find.byType(ListRowSkeleton), findsWidgets);
+      expect(find.byType(AppLoading), findsOneWidget);
       expect(find.byType(NotificationRow), findsNothing);
     });
 

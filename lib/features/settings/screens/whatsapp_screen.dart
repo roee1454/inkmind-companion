@@ -25,7 +25,6 @@ class WhatsAppScreen extends ConsumerWidget {
     body: SectionView<WhatsAppOverview>(
       value: ref.watch(whatsappProvider),
       onRetry: ref.read(whatsappProvider.notifier).retry,
-      skeleton: context.onCard ? WhatsAppDeskSkeleton(admin: ref.watch(settingsViewerProvider).isAdmin) : const FormSkeleton(fields: 2),
       builder: (context, overview) => context.onCard
           ? WhatsAppDesk(overview: overview)
           : AppRefresh(

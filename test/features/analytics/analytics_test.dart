@@ -312,13 +312,12 @@ void main() {
         await tester.pump(const Duration(seconds: 5));
       });
 
-      testWidgets('while it loads the page has its names and no numbers', (tester) async {
+      testWidgets('while it loads the page has its name, its periods and one spinner', (tester) async {
         final r = repo()..hold = Completer<void>();
         await pumpAnalytics(tester, r, size: window);
-        expect(find.text('ביקשו לקבוע'), findsOneWidget);
-        expect(find.byType(DeskAnswerRow), findsNWidgets(5));
-        expect(find.byType(AppSkeleton), findsWidgets);
-        expect(find.text('0'), findsNothing);
+        expect(find.text('אנליטיקה'), findsOneWidget);
+        expect(find.byType(DeskAnswerRow), findsNothing);
+        expect(find.byType(AppSpinner), findsOneWidget);
         r.hold!.complete();
         await settle(tester);
         expect(find.text('46'), findsWidgets);

@@ -9,7 +9,6 @@ import '../widgets/biometric_permission_card.dart';
 import '../widgets/keep_awake_card.dart';
 import '../widgets/microphone_permission_card.dart';
 import '../widgets/notification_permission_card.dart';
-import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../widgets/settings_frame.dart';
 
@@ -33,10 +32,7 @@ class PermissionsScreen extends ConsumerWidget {
               SectionView<NotificationPermission>(
                 value: notifications,
                 onRetry: ref.read(notificationPermissionProvider.notifier).refresh,
-                skeleton: const Padding(
-                  padding: EdgeInsets.all(Space.lg),
-                  child: AppSkeleton(height: Sizes.controlMd, radius: Radii.md),
-                ),
+                loading: const AppLoading.part(),
                 builder: (context, status) => NotificationPermissionCard(status: status),
               ),
               if (ref.watch(microphonePermissionProvider).hasValue) const MicrophonePermissionCard(),
@@ -88,7 +84,7 @@ class _DeskPage extends ConsumerWidget {
                   ),
                 )
               else
-                const SettingsLineSkeleton(title: 'במכשיר הזה', note: 240, end: AppSkeleton(width: 52, height: 14)),
+                const SettingsLine(title: 'במכשיר הזה', state: AppSpinner()),
               const NotificationChoicesLink(),
             ],
           ),

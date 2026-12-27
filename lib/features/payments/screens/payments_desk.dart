@@ -63,7 +63,7 @@ class _PaymentsDeskState extends ConsumerState<PaymentsDesk> {
       emptyText: tab == 0 ? 'בחרו חוב' : 'בחרו מקדמה',
       emptyDescription: tab == 0 ? 'הכספים של הפרויקט ייפתחו כאן.' : 'הפרטים והסימון כשולמה ייפתחו כאן.',
       detail: overview == null
-          ? const DebtPaneSkeleton()
+          ? const SizedBox.shrink()
           : tab == 0
           ? _debt(overview, ref.watch(selectedDebtProvider))
           : _deposit(overview, ref.watch(selectedDepositProvider)),
@@ -136,7 +136,7 @@ class _DeskList extends ConsumerWidget {
               child: failed
                   ? PaymentsFailed(error: page.error, onRetry: ref.read(paymentsProvider.notifier).retry)
                   : overview == null
-                  ? ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < 9; i++) const ListRowSkeleton()])
+                  ? const AppLoading()
                   : _rows(ref, tab, empty: empty),
             ),
           ),

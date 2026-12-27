@@ -96,7 +96,7 @@ class CostsDesk extends ConsumerWidget {
             ),
           ),
         ),
-        _ => const _Loading(),
+        _ => const AppLoading(),
       },
     );
   }
@@ -178,47 +178,4 @@ class _Foot extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _Loading extends StatelessWidget {
-  const _Loading();
-
-  @override
-  Widget build(BuildContext context) => SettingsForm(
-    children: [
-      const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(height: Space.xs),
-          AppSkeleton(width: 110, height: 14),
-          SizedBox(height: 10),
-          AppSkeleton(width: 150, height: 46, radius: 12),
-          SizedBox(height: 10),
-          FractionallySizedBox(widthFactor: 0.67, child: AppSkeleton(height: 15)),
-          SizedBox(height: 42),
-          AppSkeleton(height: 14, radius: 5),
-          SizedBox(height: Space.xl),
-        ],
-      ),
-      SettingsGroup(
-        title: servicesTitle,
-        margin: EdgeInsets.zero,
-        children: [
-          for (final (name, what, budget) in const [(100.0, 80.0, true), (114.0, 90.0, true), (128.0, 100.0, false)])
-            SettingsLineSkeleton(
-              mark: const AppSkeleton(width: 44, height: 44, radius: Radii.md),
-              titleWidth: name,
-              note: what,
-              end: Row(
-                spacing: 66,
-                children: [
-                  if (budget && MediaQuery.sizeOf(context).width >= 1440) const AppSkeleton(width: 190, height: 8, radius: 4),
-                  const AppSkeleton(width: 56, height: 18),
-                ],
-              ),
-            ),
-        ],
-      ),
-    ],
-  );
 }

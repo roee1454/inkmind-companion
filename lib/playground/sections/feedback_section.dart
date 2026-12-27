@@ -117,9 +117,9 @@ class FeedbackSection extends StatelessWidget {
         const PlayDemo(label: 'השלמת פעולה (ווי בדיו)', child: _CompletionDemo()),
         const PlayDemo(label: 'פס סנכרון', padded: false, child: _SyncDemo()),
         const PlayDemo(
-          label: 'שלד טעינה (נושם)',
+          label: 'טעינה של מסך, וטעינה של חלק ממסך',
           padded: false,
-          child: Column(children: [ListRowSkeleton(), ListRowSkeleton(), ListRowSkeleton()]),
+          child: Column(children: [SizedBox(height: 220, child: AppLoading()), AppLoading.part()]),
         ),
         PlayDemo(
           label: 'משיכה לרענון',

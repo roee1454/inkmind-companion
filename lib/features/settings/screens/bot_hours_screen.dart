@@ -37,7 +37,6 @@ class BotHoursScreen extends ConsumerWidget {
       body: SectionView<CustomerBotSettings>(
         value: ref.watch(customerBotProvider),
         onRetry: ref.read(customerBotProvider.notifier).retry,
-        skeleton: context.onCard ? _DeskSkeleton(canEdit: admin) : null,
         builder: (context, bot) {
           if (context.onCard) return _DeskHours(bot: bot, canEdit: admin);
           void save(Map<String, Object?> changes) =>
@@ -426,7 +425,7 @@ class _DeskDay extends StatelessWidget {
 class _DeskMode extends StatelessWidget {
   const _DeskMode({required this.note, required this.control});
 
-  final String? note;
+  final String note;
   final Widget control;
 
   @override
@@ -448,7 +447,7 @@ class _DeskMode extends StatelessWidget {
           ],
         ),
       ),
-      if (note != null) BotNote(note!) else const FractionallySizedBox(widthFactor: 0.82, alignment: AlignmentDirectional.centerStart, child: AppSkeleton(height: 12)),
+      BotNote(note),
     ],
   );
 }
@@ -499,40 +498,9 @@ class _DeskClosures extends ConsumerWidget {
         BotOpenLine(
           title: 'כל ימי הסגירה',
           value: all == null ? null : closuresCount(all.length),
-          loading: closures.isLoading && all == null,
           onTap: () => context.push(Paths.closures),
         ),
       ],
     );
   }
-}
-
-class _DeskSkeleton extends StatelessWidget {
-  const _DeskSkeleton({required this.canEdit});
-
-  final bool canEdit;
-
-  @override
-  Widget build(BuildContext context) => SettingsForm(
-    readOnly: !canEdit,
-    children: [
-      const _DeskMode(note: null, control: AppSkeleton(width: 232, height: 40, radius: 20)),
-      SettingsGroup(
-        title: 'ימים ושעות',
-        margin: EdgeInsets.zero,
-        children: [
-          for (var day = 0; day < 7; day++)
-            _DeskDay(
-              name: botDayName(day).replaceFirst('יום ', ''),
-              lead: canEdit ? const AppSkeleton(width: 46, height: 28, radius: 14) : null,
-              child: SizedBox(
-                height: 44,
-                child: Align(alignment: AlignmentDirectional.centerStart, child: AppSkeleton(width: canEdit ? 168 : 110, height: canEdit ? 44 : 14, radius: canEdit ? Radii.md : Radii.xs)),
-              ),
-            ),
-        ],
-      ),
-      const _DeskClosures(),
-    ],
-  );
 }

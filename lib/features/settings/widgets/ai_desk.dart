@@ -199,32 +199,3 @@ class _Tile extends StatelessWidget {
     ),
   );
 }
-
-/// The page while it loads.
-class AiDeskSkeleton extends StatelessWidget {
-  const AiDeskSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) => SettingsForm(
-    children: [for (final (heading, title) in const [(110.0, 130.0), (140.0, 90.0)]) _group(heading, title)],
-  );
-
-  Widget _group(double heading, double title) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Padding(padding: const EdgeInsets.symmetric(vertical: Space.sm), child: AppSkeleton(width: heading, height: 18)),
-      SettingsGroup(
-        margin: EdgeInsets.zero,
-        children: [
-          for (final less in const [0.0, 26.0])
-            SettingsLineSkeleton(
-              titleWidth: title - less,
-              note: title + 60,
-              mark: const AppSkeleton(width: _Tile.size, height: _Tile.size, radius: Radii.md),
-              end: const AppSkeleton(width: 72, height: 36, radius: Radii.full),
-            ),
-        ],
-      ),
-    ],
-  );
-}

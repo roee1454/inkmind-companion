@@ -229,7 +229,7 @@ class _SendTemplateState extends ConsumerState<SendTemplateSheet> {
         future: _templates,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done)
-            return const _OptionsLoading(space: Space.xl);
+            return const AppLoading.part(height: 200);
           if (snap.hasError)
             return AppBanner(
               message: 'לא הצלחנו לטעון את התבניות.',
@@ -286,42 +286,6 @@ class _SendTemplateState extends ConsumerState<SendTemplateSheet> {
       ),
     );
   }
-}
-
-/// While a dialog's options load: their shape on a computer, a spinner on a phone.
-class _OptionsLoading extends StatelessWidget {
-  const _OptionsLoading({this.space = Space.lg});
-
-  /// Around the spinner.
-  final double space;
-
-  @override
-  Widget build(BuildContext context) => context.onDesk
-      ? Column(
-          children: [
-            for (var i = 0; i < 4; i++)
-              const SizedBox(
-                height: 53,
-                child: Row(
-                  spacing: Space.md,
-                  children: [
-                    SizedBox(width: Space.sm),
-                    AppSkeleton.circle(size: 24),
-                    Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: Space.sm,
-                      children: [AppSkeleton.line(width: 160), AppSkeleton(width: 110, height: 11)],
-                    ),
-                  ],
-                ),
-              ),
-          ],
-        )
-      : Padding(
-          padding: EdgeInsets.all(space),
-          child: const Center(child: AppSpinner()),
-        );
 }
 
 class _OptionTile extends StatelessWidget {
@@ -547,7 +511,7 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
                 future: _customers,
                 builder: (context, snap) {
                   if (snap.connectionState != ConnectionState.done)
-                    return const _OptionsLoading();
+                    return const AppLoading.part(height: 200);
                   if (snap.hasError)
                     return const AppBanner(
                       message: 'לא הצלחנו לטעון את הלקוחות.',
@@ -659,7 +623,7 @@ class _NewConversationState extends ConsumerState<NewConversationSheet> {
               future: _templates,
               builder: (context, snap) {
                 if (snap.connectionState != ConnectionState.done)
-                  return const _OptionsLoading();
+                  return const AppLoading.part(height: 200);
                 if (snap.hasError)
                   return const AppBanner(
                     message: 'לא הצלחנו לטעון את התבניות.',

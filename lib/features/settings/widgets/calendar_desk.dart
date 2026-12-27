@@ -115,28 +115,3 @@ class _NobodyTile extends StatelessWidget {
     child: AppGlyphIcon(AppIcons.users, size: 20, color: context.colors.textBrand),
   );
 }
-
-/// The page while it loads.
-class CalendarDeskSkeleton extends StatelessWidget {
-  const CalendarDeskSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) => const SettingsForm(
-    children: [
-      SettingsLineSkeleton(
-        titleWidth: 150,
-        note: 210,
-        mark: AppSkeleton(width: 48, height: 48, radius: Radii.inner),
-        end: AppSkeleton(width: 140, height: 44, radius: Radii.full),
-      ),
-      Padding(
-        padding: EdgeInsets.only(top: Space.sm),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: Space.lg,
-          children: [AppSkeleton(width: 110, height: 18), AppSkeleton(width: 290, height: 14), AppSkeleton(width: 260, height: 14)],
-        ),
-      ),
-    ],
-  );
-}

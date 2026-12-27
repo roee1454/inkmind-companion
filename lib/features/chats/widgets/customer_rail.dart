@@ -41,7 +41,7 @@ class CustomerGlance extends ConsumerWidget {
     final List<Widget> words = o == null
         ? overview.hasError
               ? [Expanded(child: Text(_failed, maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet))]
-              : const [AppSkeleton(width: 120, height: 14), AppSkeleton(width: 60, height: 22, radius: 11), Spacer()]
+              : const [AppSpinner(), Spacer()]
         : first == null
         ? [Expanded(child: Text(_none, maxLines: 1, overflow: TextOverflow.ellipsis, style: quiet))]
         : [
@@ -179,14 +179,7 @@ class _RailContent extends ConsumerWidget {
             ],
           )
         else
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: Space.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Space.md,
-              children: [AppSkeleton.line(width: 160), AppSkeleton(width: 200, height: 11), AppSkeleton.line(width: 120)],
-            ),
-          ),
+          const AppLoading.part(),
         if (totals != null) ...[
           const SizedBox(height: Space.md),
           heading('כסף'),

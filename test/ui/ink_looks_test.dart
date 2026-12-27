@@ -31,14 +31,13 @@ Future<bool> _stirs(WidgetTester tester, Finder target) async {
 
 void main() {
   group('without ink', () {
-    testWidgets('the loading marks are rings and plain shapes', (tester) async {
+    testWidgets('the loading marks are plain rings and shapes', (tester) async {
       await tester.pumpWidget(
         _app(
           const Column(
             children: [
               AppSpinner(),
               AppButton(label: 'שמירה', onPressed: null, loading: true),
-              AppSkeleton.line(),
               AppDots(),
               AppProgressBar(value: 0.5),
             ],
@@ -48,7 +47,7 @@ void main() {
       );
       expect(find.byType(CircularProgressIndicator), findsNWidgets(2));
       final painters = tester.widgetList<CustomPaint>(find.byType(CustomPaint)).map((p) => p.painter);
-      expect(painters.where((p) => p is InkSkeletonPainter || p is InkDotsPainter || p is InkBarPainter), isEmpty);
+      expect(painters.where((p) => p is InkDotsPainter || p is InkBarPainter), isEmpty);
     });
 
     testWidgets('the top bar is a white surface with a line under the chosen filter, and a plain way back', (tester) async {

@@ -74,10 +74,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final failed = _desktop && chats.hasError;
     Widget body;
     if (chats.isLoading && chats.value == null && !failed) {
-      body = ListView(
-        physics: const NeverScrollableScrollPhysics(),
-        children: [for (var i = 0; i < (_desktop ? 9 : 7); i++) const ListRowSkeleton()],
-      );
+      body = const AppLoading();
     } else if (chats.hasError && chats.value == null) {
       final network =
           chats.error is AppError &&

@@ -80,7 +80,6 @@ class _CalendarSettingsScreenState extends ConsumerState<CalendarSettingsScreen>
       body: SectionView<List<CalendarConnection>>(
         value: ref.watch(calendarConnectionsProvider),
         onRetry: ref.read(calendarConnectionsProvider.notifier).retry,
-        skeleton: context.onCard ? const CalendarDeskSkeleton() : const FormSkeleton(fields: 1),
         builder: (context, connections) {
           final mine = connections
               .where((c) => c.staffId == viewer.id)

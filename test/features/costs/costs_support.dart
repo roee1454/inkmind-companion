@@ -128,7 +128,7 @@ Future<ProviderContainer> pumpCosts(
   return container;
 }
 
-/// Skeletons pulse forever, so pumpAndSettle would never return: advance a fixed time instead.
+/// Spinners turn forever, so pumpAndSettle would never return: advance a fixed time instead.
 Future<void> settle(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));

@@ -113,9 +113,7 @@ class SettingsScreen extends ConsumerWidget {
             short: 'רמה, שעות, שלבים והודעות',
             status: stageOr(
               const [SetupStepId.payment, SetupStepId.faq, SetupStepId.healthForm, SetupStepId.policies, SetupStepId.reviewLink],
-              customerBot.value == null
-                  ? (customerBot.isLoading ? const StatusSkeleton() : null)
-                  : SettingsStateText(botLevelLabel(customerBot.value!.level)),
+              customerBot.value == null ? null : SettingsStateText(botLevelLabel(customerBot.value!.level)),
             ),
           ),
           const _Item(
@@ -244,15 +242,15 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  /// The state of a setup item: a skeleton while loading, nothing when it failed (the banner above says so), plain text when
-  /// it is in order and a badge when it is not.
+  /// The state of a setup item: nothing until it comes or when it failed (the banner above says so), plain text when it
+  /// is in order and a badge when it is not.
   static Widget? _state<T>(
     AsyncValue<T> value, {
     required bool Function(T) done,
     required String doneLabel,
     String openLabel = 'להשלמה',
   }) {
-    if (!value.hasValue) return value.isLoading ? const StatusSkeleton() : null;
+    if (!value.hasValue) return null;
     return done(value.requireValue)
         ? SettingsStateText(doneLabel)
         : StatusBadge(label: openLabel, tone: StatusTone.warning, dot: false);

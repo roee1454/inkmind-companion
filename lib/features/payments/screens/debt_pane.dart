@@ -63,7 +63,7 @@ class DebtPane extends ConsumerWidget {
         actions: [AppButton(label: 'פתיחת הפרויקט', icon: AppIcons.folder, size: AppButtonSize.small, onPressed: () => AppLinks.project(context, d.projectId))],
       ),
       child: finance.when(
-        loading: () => const LedgerPaneSkeleton(),
+        loading: () => const AppLoading.part(height: 220),
         error: (_, _) => AppBanner(
           message: 'לא הצלחנו לטעון את הכספים של הפרויקט.',
           tone: FeedbackTone.danger,
@@ -74,27 +74,4 @@ class DebtPane extends ConsumerWidget {
       ),
     );
   }
-}
-
-/// The open debt's card while the page loads for the first time.
-class DebtPaneSkeleton extends StatelessWidget {
-  const DebtPaneSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) => const PaymentPane(
-    header: Row(
-      children: [
-        AppSkeleton.circle(size: 56),
-        SizedBox(width: Space.lg),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: Space.sm,
-            children: [AppSkeleton(width: 150, height: 22), AppSkeleton.line(), AppSkeleton.line(width: 180)],
-          ),
-        ),
-      ],
-    ),
-    child: LedgerPaneSkeleton(),
-  );
 }

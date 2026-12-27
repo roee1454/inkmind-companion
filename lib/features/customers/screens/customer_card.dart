@@ -33,7 +33,7 @@ class CustomerCard extends ConsumerWidget {
     if (onBack == null) {
       final loaded = customer.value;
       if (loaded != null) return CustomerRecord(customer: loaded, onChat: () => openCustomerChat(context, loaded));
-      return customer.hasError ? _CardError(error: customer.error!, onRetry: retry) : const CustomerRecordSkeleton();
+      return customer.hasError ? _CardError(error: customer.error!, onRetry: retry) : const AppLoading();
     }
     return Column(
       children: [
@@ -58,7 +58,7 @@ class CustomerCard extends ConsumerWidget {
         ),
         Expanded(
           child: HeaderShadow(child: customer.when(
-            loading: () => const _CardSkeleton(),
+            loading: () => const AppLoading(),
             error: (e, _) => _CardError(error: e, onRetry: retry),
             data: (data) => _CardBody(customer: data),
           )),
@@ -93,12 +93,12 @@ class _CardBody extends ConsumerWidget {
     );
 
     final Widget projects = overview.when(
-      loading: () => const _BlockSkeleton(height: 72),
+      loading: () => const AppLoading.part(height: 72),
       error: (e, _) => _InlineError(onRetry: () => ref.invalidate(customerOverviewProvider(customer.id))),
       data: (o) => o.projects.isEmpty ? empty('אין פרויקטים עדיין.') : Column(children: [for (final p in o.projects) CustomerProjectRow(project: p)]),
     );
     final Widget money = overview.when(
-      loading: () => const _BlockSkeleton(height: 140),
+      loading: () => const AppLoading.part(height: 140),
       error: (e, _) => _InlineError(onRetry: () => ref.invalidate(customerOverviewProvider(customer.id))),
       data: (o) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -224,40 +224,6 @@ class _InlineError extends StatelessWidget {
           AppButton(label: 'ניסיון חוזר', size: AppButtonSize.small, style: AppButtonStyle.tertiary, onPressed: onRetry),
         ],
       ),
-    );
-  }
-}
-
-class _BlockSkeleton extends StatelessWidget {
-  const _BlockSkeleton({required this.height});
-  final double height;
-
-  @override
-  Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.only(bottom: Space.sm), child: AppSkeleton(height: height));
-}
-
-class _CardSkeleton extends StatelessWidget {
-  const _CardSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    Widget block(double h) => Padding(padding: const EdgeInsets.only(bottom: Space.md), child: AppSkeleton(height: h));
-    return ListView(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(Space.lg),
-      children: [
-        const Center(child: AppSkeleton.circle(size: 56)),
-        const SizedBox(height: Space.md),
-        const Center(child: AppSkeleton(width: 140, height: 20)),
-        const SizedBox(height: Space.sm),
-        const Center(child: AppSkeleton(width: 96, height: 24)),
-        const SizedBox(height: Space.xl),
-        block(48),
-        block(160),
-        block(96),
-        block(120),
-      ],
     );
   }
 }

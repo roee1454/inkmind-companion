@@ -28,7 +28,15 @@ class BotStepScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => BotPage(
     // On a computer the page is one place for all the steps, and the row under its name says which one is open.
     title: context.onCard ? 'הדרך של לקוח' : step.title,
-    skeleton: context.onCard ? _DeskSkeleton(step: step) : null,
+    loading: context.onCard
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _Way(step: step),
+              const Expanded(child: AppLoading()),
+            ],
+          )
+        : null,
     builder: (context, data, canEdit) {
       if (context.onCard) return _DeskStep(step: step, data: data, canEdit: canEdit);
       final next = BotStep.ofNumber(step.number + 1);
@@ -241,36 +249,4 @@ class _Way extends StatelessWidget {
       child: BotStepWay(current: step, waits: waits, onOpen: (s) => context.pushReplacement(SettingsPaths.botStep(s.number))),
     ),
   );
-}
-
-class _DeskSkeleton extends StatelessWidget {
-  const _DeskSkeleton({required this.step});
-
-  final BotStep step;
-
-  @override
-  Widget build(BuildContext context) {
-    final field = AppSkeleton(width: SettingsSelect.widthOf(context), height: 46, radius: Radii.inner);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _Way(step: step),
-        Expanded(
-          child: SettingsForm(
-            children: [
-              BotNote(step.intro),
-              for (final widths in const [[120.0, 104.0], [110.0, 96.0]])
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Padding(padding: EdgeInsets.symmetric(vertical: 7), child: AppSkeleton(width: 96, height: 18)),
-                    for (final w in widths) SettingsLineSkeleton(titleWidth: w, end: field),
-                  ],
-                ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
 }

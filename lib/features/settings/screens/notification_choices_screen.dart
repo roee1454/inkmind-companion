@@ -35,7 +35,6 @@ class NotificationChoicesScreen extends ConsumerWidget {
       body: SectionView<TeamSnapshot>(
         value: ref.watch(teamListProvider),
         onRetry: ref.read(teamListProvider.notifier).retry,
-        skeleton: card ? const _DeskSkeleton() : null,
         builder: (context, team) {
           final me = team.members.where((m) => m.id == viewer.id).firstOrNull;
           if (me == null) {
@@ -161,28 +160,6 @@ class _TeamChoicesState extends State<_TeamChoices> {
       ),
     );
   }
-}
-
-/// The page on a computer while it loads.
-class _DeskSkeleton extends StatelessWidget {
-  const _DeskSkeleton();
-
-  @override
-  Widget build(BuildContext context) => const SettingsForm(
-    children: [
-      SettingsLineSkeleton(title: 'לקבל התראות', note: 130, end: AppSkeleton(width: 46, height: 28, radius: Radii.full)),
-      SettingsGroup(
-        title: 'מה מגיע אליי',
-        intro: notificationChoiceRule,
-        margin: EdgeInsets.zero,
-        children: [
-          SettingsLineSkeleton(mark: AppSkeleton.circle(size: 22), titleWidth: 150, note: 300, end: null),
-          SettingsLineSkeleton(mark: AppSkeleton.circle(size: 22), titleWidth: 170, note: 270, end: null),
-          SettingsLineSkeleton(mark: AppSkeleton.circle(size: 22), titleWidth: 210, note: 240, end: null),
-        ],
-      ),
-    ],
-  );
 }
 
 /// A member of the team with their choice in a few words; the row opens the sheet that changes it.

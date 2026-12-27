@@ -96,10 +96,7 @@ class NotificationsScreen extends ConsumerWidget {
 
     Widget body;
     if (list.isLoading && state == null) {
-      body = desk ? const NotificationDaysSkeleton() : ListView(
-        physics: const NeverScrollableScrollPhysics(),
-        children: [for (var i = 0; i < 7; i++) const ListRowSkeleton()],
-      );
+      body = const AppLoading();
     } else if (list.hasError && state == null) {
       final network =
           list.error is AppError &&

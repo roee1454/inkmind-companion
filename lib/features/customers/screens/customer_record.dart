@@ -96,37 +96,12 @@ class CustomerRecord extends ConsumerWidget {
         side: [
           _Health(customer: p),
           if (related.isNotEmpty || waiting)
-            RecordSection(title: 'קשור ללקוח', child: related.isEmpty ? const RecordLinesSkeleton(titled: false) : AppLinkList(rows: related)),
+            RecordSection(title: 'קשור ללקוח', child: related.isEmpty ? const AppLoading.part() : AppLinkList(rows: related)),
         ],
         rest: [_Appointments(customer: p), _Money(customerId: p.id)],
       ),
     );
   }
-}
-
-/// The record while the customer loads, in its own shape.
-class CustomerRecordSkeleton extends StatelessWidget {
-  const CustomerRecordSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) => const RecordColumns(
-    header: Row(
-      spacing: Space.lg,
-      children: [
-        AppSkeleton.circle(size: 56),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 10,
-            children: [AppSkeleton(width: 160, height: 22), AppSkeleton.line(width: 240)],
-          ),
-        ),
-      ],
-    ),
-    main: [RecordLinesSkeleton()],
-    side: [RecordLinesSkeleton(lines: 2), RecordLinesSkeleton(lines: 2)],
-    rest: [RecordLinesSkeleton(lines: 3)],
-  );
 }
 
 ({String? customerId, String? projectId, String? staffId, DateTime? from}) _appointmentsOf(String customerId) =>
@@ -161,7 +136,7 @@ class _Projects extends ConsumerWidget {
     return RecordSection(
       title: n == 0 ? 'פרויקטים' : 'פרויקטים ($n)',
       child: overview.when(
-        loading: () => const RecordLinesSkeleton(titled: false),
+        loading: () => const AppLoading.part(),
         error: (_, _) => _Failed('לא הצלחנו לטעון את הפרויקטים והכספים.', () => ref.invalidate(customerOverviewProvider(customerId))),
         data: (o) => o.projects.isEmpty
             ? const _Empty('אין פרויקטים עדיין.')
@@ -195,7 +170,7 @@ class _Appointments extends ConsumerWidget {
         NewAppointmentSheet(day: dateOnly(now), customer: CalCustomer(id: p.id, name: p.displayName, phone: p.phone)),
       ),
       child: appointments.when(
-        loading: () => const RecordLinesSkeleton(lines: 3, titled: false),
+        loading: () => const AppLoading.part(),
         error: (_, _) => _Failed('לא הצלחנו לטעון את התורים.', () => ref.invalidate(relatedAppointmentsProvider(to))),
         data: (all) => all.isEmpty
             ? const _Empty('אין תורים עדיין.')
@@ -239,7 +214,7 @@ class _Money extends ConsumerWidget {
       actionLabel: 'לדף התשלומים',
       onAction: () => AppLinks.open(context, Paths.payments),
       child: o == null || t == null
-          ? const AppStatRowSkeleton()
+          ? const AppLoading.part(height: 64)
           : o.payments.isEmpty && t.paid == 0 && t.due == 0 && t.credit == 0 && t.awaitingVerification == 0
           ? const _Empty('אין תשלומים עדיין.')
           : Column(

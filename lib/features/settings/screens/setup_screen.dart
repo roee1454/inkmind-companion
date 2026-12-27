@@ -36,7 +36,6 @@ class SetupScreen extends ConsumerWidget {
       body: SectionView<StudioSetup>(
         value: setup == null && !loaded.hasError ? const AsyncLoading() : loaded,
         onRetry: () => ref.invalidate(setupProvider),
-        skeleton: const SetupStagesSkeleton(),
         builder: (context, data) => SettingsForm(children: [SetupStages(setup: data)]),
       ),
     );

@@ -87,11 +87,11 @@ void main() {
     expect(find.byType(MemberPane), findsOneWidget);
   });
 
-  testWidgets('while the team loads the page beside it is a skeleton', (tester) async {
+  testWidgets('while the team loads one spinner stands in the list and the page beside it is quiet', (tester) async {
     final gate = Completer<void>();
     await pumpTeam(tester, FakeTeamRepository(gate: gate), size: desktop, settle: false);
     await tester.pump(const Duration(milliseconds: 100));
-    expect(find.byType(MemberPaneSkeleton), findsOneWidget);
+    expect(find.byType(AppLoading), findsOneWidget);
     expect(find.text('בחרו איש צוות'), findsNothing);
     gate.complete();
     await settleTeam(tester);

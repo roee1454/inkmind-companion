@@ -552,13 +552,13 @@ void main() {
       expect(button('מחיקת השאלה'), findsNothing);
     });
 
-    testWidgets('loading shows skeleton rows and a failure shows a retry', (
+    testWidgets('loading shows one spinner and a failure shows a retry', (
       tester,
     ) async {
       final gate = Completer<void>();
       final repo = FakeSettingsRepository(gates: {'faq': gate});
       await pumpSettings(tester, repo, at: SettingsPaths.botFaq);
-      expect(find.byType(AppSkeleton), findsWidgets);
+      expect(find.byType(AppLoading), findsOneWidget);
       gate.complete();
       await settleSettings(tester);
       expect(find.text('כמה כואב?'), findsOneWidget);

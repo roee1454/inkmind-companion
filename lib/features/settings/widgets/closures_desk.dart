@@ -163,54 +163,6 @@ class _Line extends StatelessWidget {
   }
 }
 
-/// The two cards while the days load.
-class ClosuresDeskSkeleton extends StatelessWidget {
-  const ClosuresDeskSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    Widget two(double name, double under) => Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: Space.sm,
-      children: [AppSkeleton(width: name, height: 14), AppSkeleton(width: under, height: 11)],
-    );
-    Widget card(int rows, {required bool past}) => AppCard.flush(
-      child: Padding(
-        padding: const EdgeInsets.only(top: 18, bottom: Space.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(DeskSizes.edge, 3, DeskSizes.edge, 9),
-              child: Align(alignment: AlignmentDirectional.centerStart, child: AppSkeleton(width: past ? 56 : 76, height: 18)),
-            ),
-            for (var i = 0; i < rows; i++)
-              DeskListRow(
-                showDivider: i < rows - 1,
-                child: SizedBox(
-                  height: _Line.height - 18,
-                  child: Row(
-                    children: [
-                      if (!past) SizedBox(width: _narrow(context) ? 132 : 160, child: Align(alignment: AlignmentDirectional.centerStart, child: two(104, 62))),
-                      Expanded(child: Align(alignment: AlignmentDirectional.centerStart, child: two(80 + i * 37 % 50, past ? 130 : 110))),
-                      const AppSkeleton(width: 62, height: 12),
-                    ],
-                  ),
-                ),
-              ),
-          ],
-        ),
-      ),
-    );
-    return SingleChildScrollView(
-      physics: const NeverScrollableScrollPhysics(),
-      clipBehavior: Clip.none,
-      child: _Cards(upcoming: card(6, past: false), past: card(3, past: true)),
-    );
-  }
-}
-
 /// On a computer, one card over the whole page for what is said instead of the days: that there are none, or that they did
 /// not load ([whole]). Elsewhere only [child].
 class ClosuresFrame extends StatelessWidget {

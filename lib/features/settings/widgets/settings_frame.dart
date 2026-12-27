@@ -22,8 +22,7 @@ export 'settings_line.dart';
 /// (closures, FAQ) passes `showBack: false`, like every other page of the navigation.
 ///
 /// On a computer the page is the card beside the settings list: its name at the top, then one column at the start edge
-/// ([SettingsColumn]). A page whose body keeps to that column by itself ([SettingsForm], [SectionView], [FormSkeleton],
-/// [SettingsColumn]) passes [fill], so the mouse wheel works over the whole card and the save bar's line runs across it.
+/// ([SettingsColumn]). A page whose body keeps to that column by itself ([SettingsForm], [SectionView], [SettingsColumn]) passes [fill], so the mouse wheel works over the whole card and the save bar's line runs across it.
 class SettingsPageFrame extends StatelessWidget {
   const SettingsPageFrame({
     super.key,
@@ -242,7 +241,7 @@ class SectionView<T> extends StatelessWidget {
     required this.value,
     required this.onRetry,
     required this.builder,
-    this.skeleton,
+    this.loading,
     this.errorTitle = 'לא הצלחנו לטעון את ההגדרות',
   });
 
@@ -250,8 +249,9 @@ class SectionView<T> extends StatelessWidget {
   final VoidCallback onRetry;
   final Widget Function(BuildContext context, T data) builder;
 
-  /// Placeholder while the first load runs.
-  final Widget? skeleton;
+  /// What stands here while the first load runs, when it is not the whole page or something stands above it; [AppLoading]
+  /// when null.
+  final Widget? loading;
   final String errorTitle;
 
   @override
@@ -275,38 +275,8 @@ class SectionView<T> extends StatelessWidget {
         ),
       );
     }
-    return skeleton ?? const FormSkeleton();
+    return loading ?? const AppLoading();
   }
-}
-
-/// Grey blocks where a form's fields will be.
-class FormSkeleton extends StatelessWidget {
-  const FormSkeleton({super.key, this.fields = 3});
-
-  final int fields;
-
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    physics: const NeverScrollableScrollPhysics(),
-    padding: context.onCard ? const EdgeInsets.only(top: Space.sm) : const EdgeInsets.all(Space.lg),
-    child: context.onCard ? SettingsColumn(child: _fields(context)) : _fields(context),
-  );
-
-  Widget _fields(BuildContext context) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: Space.xl,
-      children: [
-        for (var i = 0; i < fields; i++)
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: Space.sm,
-            children: [
-              const AppSkeleton(width: 96, height: 14),
-              AppSkeleton(height: Sizes.controlMd, radius: context.onCard ? Radii.inner : Radii.md),
-            ],
-          ),
-      ],
-    );
 }
 
 /// What an artist reads on a page they may read but not change: a strip, or on a computer a quiet sentence. It is the first
@@ -474,7 +444,7 @@ class SettingsNavRow extends StatelessWidget {
   final String title;
   final String? subtitle;
 
-  /// A badge, a skeleton while loading, or nothing.
+  /// A badge, or nothing (also while it loads).
   final Widget? status;
   final VoidCallback? onTap;
 
@@ -538,15 +508,6 @@ class SettingsStateText extends StatelessWidget {
     label,
     style: context.under.copyWith(color: context.colors.textSecondary),
   );
-}
-
-/// A grey placeholder where a row's badge will be.
-class StatusSkeleton extends StatelessWidget {
-  const StatusSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) =>
-      const AppSkeleton(width: 56, height: 24, radius: Radii.full);
 }
 
 /// Latin text (links, ids, phone numbers) inside a right-to-left page: it reads left to right and stays on one line.

@@ -15,7 +15,7 @@ Future<void> _pumpApp(WidgetTester tester, {Size size = const Size(900, 1600)}) 
   }
 }
 
-/// Skeletons and spinners animate forever, so pumpAndSettle would never return.
+/// Spinners turn forever, so pumpAndSettle would never return.
 Future<void> _settle(WidgetTester tester) async {
   for (var i = 0; i < 6; i++) {
     await tester.pump(const Duration(milliseconds: 150));

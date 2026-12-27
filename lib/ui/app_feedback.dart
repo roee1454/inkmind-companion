@@ -8,7 +8,6 @@ import 'app_desk.dart';
 import 'app_icons.dart';
 import 'app_link.dart';
 import 'app_phone.dart';
-import 'app_list.dart' show FlushRows;
 import 'app_usage.dart' show DataColors, UsageTone;
 import 'motion/ink_bar.dart';
 import 'motion/ink_check.dart';
@@ -439,154 +438,6 @@ class AppEmptyState extends StatelessWidget {
   }
 }
 
-/// Placeholder while content loads, in spilled ink: the shape filled with pale ink, a sliver of paint slipping out
-/// from under it and drips under it growing as it breathes (2.4 s a breath). Every skeleton on screen breathes
-/// together, because they all read the same wall clock. When the device asks for less motion nothing moves: the shape
-/// only fades a little. In the look without ink it is a grey shape that pulses.
-class AppSkeleton extends StatefulWidget {
-  const AppSkeleton({super.key, this.width, required this.height, this.radius = 7, this.circle = false});
-
-  const AppSkeleton.line({super.key, this.width = 200}) : height = 14, radius = 7, circle = false;
-  const AppSkeleton.circle({super.key, double size = 40}) : width = size, height = size, radius = 0, circle = true;
-  const AppSkeleton.block({super.key, this.width, this.height = 96}) : radius = Radii.lg, circle = false;
-
-  final double? width;
-  final double height;
-  final double radius;
-  final bool circle;
-
-  static const breath = Duration(milliseconds: 2400);
-
-  /// How far the paint slips out from under the shape at the out-breath.
-  static const drift = 3.0;
-
-  /// How much of the brand ink the shape is filled with.
-  static const tint = 0.14;
-
-  @override
-  State<AppSkeleton> createState() => _AppSkeletonState();
-}
-
-class _AppSkeletonState extends State<AppSkeleton> with SingleTickerProviderStateMixin {
-  late final AnimationController _anim = AnimationController(vsync: this, duration: AppSkeleton.breath);
-
-  @override
-  void initState() {
-    super.initState();
-    // Start where every other skeleton is in its breath, so a list of them moves as one.
-    final ms = AppSkeleton.breath.inMilliseconds;
-    _anim
-      ..value = (DateTime.now().millisecondsSinceEpoch % ms) / ms
-      ..repeat();
-  }
-
-  @override
-  void dispose() {
-    _anim.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final reduced = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    // Navy at this strength reads as grey on a phone's white page, so the shapes there are pale azure.
-    final (Color ink, double tint) = context.onPhone ? (c.bgAccentSubtle, widget.height > 60 && !widget.circle ? 0.45 : 0.8) : (c.textBrand, AppSkeleton.tint);
-    if (!DisplayScope.of(context).components.hasInk) {
-      return AnimatedBuilder(
-        animation: _anim,
-        builder: (_, _) => Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            color: Color.lerp(c.bgSubtle, context.onPhone ? c.bgAccentSubtle : c.borderDefault, Curves.easeInOut.transform(1 - (2 * _anim.value - 1).abs())),
-            shape: widget.circle ? BoxShape.circle : BoxShape.rectangle,
-            borderRadius: widget.circle ? null : Radii.circular(widget.radius),
-          ),
-        ),
-      );
-    }
-    return SizedBox(
-      width: widget.width,
-      height: widget.height,
-      child: AnimatedBuilder(
-        animation: _anim,
-        builder: (_, _) {
-          // 0 at the out-breath (the paint slipped out, the drips run), 1 halfway through with all drawn back in.
-          final held = Curves.easeInOut.transform(1 - (2 * _anim.value - 1).abs());
-          return CustomPaint(
-            // With no width given the shape fills what its parent offers, also where the parent does not stretch it.
-            size: Size.infinite,
-            painter: InkSkeletonPainter(
-              circle: widget.circle,
-              radius: widget.radius,
-              ink: ink.withValues(alpha: reduced ? tint * (0.7 + 0.3 * held) : tint),
-              splash: AppGlyphIcon.splashFor(c.textBrand).withValues(alpha: 0.75),
-              slip: reduced ? 0 : AppSkeleton.drift * (1 - held),
-              grown: reduced ? 0.4 : 1 - held,
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// Skeleton shaped like an [AppListRow] with an avatar.
-class ListRowSkeleton extends StatelessWidget {
-  const ListRowSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final card = context.onCard;
-    return SizedBox(
-      height: card ? 60 : 72,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: FlushRows.of(context) ? 0 : card ? DeskSizes.edge : Space.lg),
-        child: const Row(
-          children: [
-            AppSkeleton.circle(),
-            SizedBox(width: Space.md),
-            Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppSkeleton.line(width: 160),
-                SizedBox(height: Space.sm),
-                AppSkeleton.line(width: 100),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// While a dialog's list of choices loads, the shape of its rows: the mark at the start and two lines of words.
-class ChoiceRowsSkeleton extends StatelessWidget {
-  const ChoiceRowsSkeleton({super.key, this.rows = 3});
-
-  final int rows;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (var i = 0; i < rows; i++)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 10),
-          child: Row(
-            spacing: 14,
-            children: [
-              AppSkeleton.circle(size: 22),
-              Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 6, children: [AppSkeleton.line(width: 160), AppSkeleton(width: 110, height: 11)]),
-            ],
-          ),
-        ),
-    ],
-  );
-}
-
 /// [onPrimary] draws on a primary-colored surface, such as a staff message bubble. [warning] and [danger] are the meter
 /// colours of a budget that is about to run out or has (the same as [UsageMeter]'s).
 enum ProgressTone { primary, accent, neutral, onPrimary, warning, danger }
@@ -698,7 +549,7 @@ enum SpinnerSize {
 }
 
 /// Waiting for something: the hand-drawn squiggle in place of a spinning ring, everywhere in the app. In the look
-/// without ink it is the ring.
+/// without ink it is the ring. A page or a part of one that waits for its first answer shows it through [AppLoading].
 class AppSpinner extends StatelessWidget {
   const AppSpinner({super.key, this.size = SpinnerSize.small, this.tone = ProgressTone.primary});
 
@@ -730,6 +581,42 @@ class AppSpinner extends StatelessWidget {
         color: color,
         plateColor: tone == ProgressTone.primary ? null : color.withValues(alpha: 0.3),
       ),
+    );
+  }
+}
+
+/// What stands in the place of content that is on its way: one spinner in the middle of a quiet surface. What is known
+/// already (the page's name, its tabs, its actions) stays around it.
+///
+/// One surface, one spinner: two parts that wait for the same answer share it, and a value at the end of a line leaves
+/// its place empty until it comes. The spinner fades in after a moment, so an answer that is quick shows none.
+class AppLoading extends StatelessWidget {
+  /// A whole page or pane.
+  const AppLoading({super.key}) : height = null;
+
+  /// A part of a page or of a dialog that already stands, about as high as what will come.
+  const AppLoading.part({super.key, double this.height = 96});
+
+  /// Null for a whole page, which fills the room it is given.
+  final double? height;
+
+  static const _fade = Duration(milliseconds: 400);
+  static const _wait = Interval(0.5, 1, curve: Curves.easeOut);
+
+  @override
+  Widget build(BuildContext context) {
+    final spinner = TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: _fade,
+      curve: _wait,
+      builder: (_, shown, child) => Opacity(opacity: shown, child: child),
+      child: AppSpinner(size: height == null ? SpinnerSize.medium : SpinnerSize.small),
+    );
+    if (height != null) return SizedBox(height: height, child: Center(child: spinner));
+    // A little above the middle, where the eye takes the middle to be.
+    return Align(
+      alignment: const Alignment(0, -0.16),
+      child: Padding(padding: const EdgeInsets.symmetric(vertical: Space.xl), child: spinner),
     );
   }
 }

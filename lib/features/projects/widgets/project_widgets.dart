@@ -336,54 +336,6 @@ class _Pill extends StatelessWidget {
   );
 }
 
-/// Placeholder shaped like a [ProjectCard] (or its row on a computer) while the board loads.
-class ProjectCardSkeleton extends StatelessWidget {
-  const ProjectCardSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    if (context.onCard) {
-      return const DeskListRow(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AppSkeleton.circle(size: 40),
-            SizedBox(width: Space.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: Space.sm,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [AppSkeleton.line(width: 140), AppSkeleton(width: 70, height: 22, radius: 11)],
-                  ),
-                  AppSkeleton.line(width: 110),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-    return Container(
-      padding: const EdgeInsets.all(Space.md),
-      decoration: cardFrame(context),
-      child: const Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          AppSkeleton.circle(size: 40),
-          SizedBox(width: Space.md),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [AppSkeleton.line(width: 160), SizedBox(height: Space.sm), AppSkeleton.line(width: 110), SizedBox(height: Space.sm), AppSkeleton.line(width: 80)],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 /// A customer who never asked to book.
 class LeadTile extends StatelessWidget {
   const LeadTile({super.key, required this.lead, required this.onTap, required this.sourceText});

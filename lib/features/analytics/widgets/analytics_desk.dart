@@ -55,7 +55,7 @@ class AnalyticsDesk extends ConsumerWidget {
         primary: true,
       );
     } else {
-      alone = null;
+      alone = value == null ? const AppLoading() : null;
     }
     return _Page(
       actions: [
@@ -73,9 +73,9 @@ class AnalyticsDesk extends ConsumerWidget {
       onRefresh: ref.read(analyticsProvider.notifier).refresh,
       alone: alone,
       children: [
-        if (alone == null) ...[
-          _Journey(report: value?.report),
-          if (value != null && value.report.tooFew)
+        if (alone == null && value != null) ...[
+          _Journey(report: value.report),
+          if (value.report.tooFew)
             ArrivingPart(child: AppBanner(message: tooFewNotice(value.report), tone: FeedbackTone.info)),
           IntrinsicHeight(
             child: Row(
@@ -87,10 +87,10 @@ class AnalyticsDesk extends ConsumerWidget {
                     >= DeskSizes.large => 480,
                     _ => 400,
                   },
-                  child: _Questions(report: value?.report, selected: question, onSelect: onSelect),
+                  child: _Questions(report: value.report, selected: question, onSelect: onSelect),
                 ),
                 const SizedBox(width: DeskSizes.gap),
-                Expanded(child: _AnswerCard(question: question, report: value?.report, onOpenLinks: openLinks)),
+                Expanded(child: _AnswerCard(question: question, report: value.report, onOpenLinks: openLinks)),
               ],
             ),
           ),
@@ -169,8 +169,7 @@ class _Page extends StatelessWidget {
 class _Journey extends StatelessWidget {
   const _Journey({required this.report});
 
-  /// Null while it loads.
-  final InquiriesReport? report;
+  final InquiriesReport report;
 
   @override
   Widget build(BuildContext context) {
@@ -189,20 +188,14 @@ class _Journey extends StatelessWidget {
               children: [
                 Text('פניות חדשות', style: AppText.titleSmall.copyWith(color: c.textBrand)),
                 const SizedBox(height: Space.xs),
-                if (r == null) ...const [
-                  AppSkeleton(width: 84, height: 46, radius: 12),
-                  SizedBox(height: Space.md),
-                  AppSkeleton(width: 210, height: 14),
-                ] else ...[
-                  Text('${r.inquiries}', style: AppText.displayLarge.copyWith(fontSize: 52, height: 1.1, color: c.textPrimary)),
-                  const SizedBox(height: Space.xs),
-                  Text(heroSentence(r), style: AppText.bodyMedium.copyWith(fontSize: 15, color: c.textSecondary)),
-                ],
+                Text('${r.inquiries}', style: AppText.displayLarge.copyWith(fontSize: 52, height: 1.1, color: c.textPrimary)),
+                const SizedBox(height: Space.xs),
+                Text(heroSentence(r), style: AppText.bodyMedium.copyWith(fontSize: 15, color: c.textSecondary)),
               ],
             ),
           ),
           SizedBox(width: narrow ? 28 : Space.xxxl),
-          Expanded(child: StepBars(steps: journeySteps(r), loading: r == null)),
+          Expanded(child: StepBars(steps: journeySteps(r))),
         ],
       ),
     );
@@ -213,7 +206,7 @@ class _Journey extends StatelessWidget {
 class _Questions extends StatelessWidget {
   const _Questions({required this.report, required this.selected, required this.onSelect});
 
-  final InquiriesReport? report;
+  final InquiriesReport report;
   final Question selected;
   final ValueChanged<Question> onSelect;
 
@@ -228,10 +221,7 @@ class _Questions extends StatelessWidget {
           for (final q in Question.values)
             DeskAnswerRow(
               question: q,
-              answer: switch (report) {
-                final r? => answerFor(q, r),
-                null => null,
-              },
+              answer: answerFor(q, report),
               selected: q == selected,
               onTap: () => onSelect(q),
               showDivider: q != Question.values.last,
@@ -253,7 +243,7 @@ class _AnswerCard extends StatelessWidget {
   const _AnswerCard({required this.question, required this.report, required this.onOpenLinks});
 
   final Question question;
-  final InquiriesReport? report;
+  final InquiriesReport report;
   final VoidCallback onOpenLinks;
 
   @override
@@ -263,43 +253,15 @@ class _AnswerCard extends StatelessWidget {
       title: questionTitle(question),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(DeskSizes.edge, 0, DeskSizes.edge, Space.sm),
-        child: r == null
-            ? const _AnswerSkeleton()
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(answerFor(question, r).lead, style: AppText.bodyMedium.copyWith(fontSize: 15, color: context.colors.textSecondary)),
-                  const SizedBox(height: Space.md),
-                  AnswerDetails(question: question, report: r, onOpenLinks: onOpenLinks),
-                ],
-              ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(answerFor(question, r).lead, style: AppText.bodyMedium.copyWith(fontSize: 15, color: context.colors.textSecondary)),
+            const SizedBox(height: Space.md),
+            AnswerDetails(question: question, report: r, onOpenLinks: onOpenLinks),
+          ],
+        ),
       ),
     );
   }
-}
-
-class _AnswerSkeleton extends StatelessWidget {
-  const _AnswerSkeleton();
-
-  static const _rows = [(70.0, 0.92), (101.0, 0.58), (82.0, 0.44), (113.0, 0.3), (94.0, 0.18), (75.0, 0.5)];
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const SizedBox(height: Space.xs),
-      const AppSkeleton(width: 300, height: 14),
-      const SizedBox(height: Space.xl),
-      for (final (name, bar) in _rows)
-        SizedBox(
-          height: 43,
-          child: Row(
-            children: [
-              SizedBox(width: 164, child: Align(alignment: AlignmentDirectional.centerStart, child: AppSkeleton(width: name, height: 13))),
-              Expanded(child: FractionallySizedBox(alignment: AlignmentDirectional.centerStart, widthFactor: bar, child: const AppSkeleton(height: 12, radius: 4))),
-            ],
-          ),
-        ),
-    ],
-  );
 }

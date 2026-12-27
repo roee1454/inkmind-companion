@@ -44,7 +44,6 @@ class BotContextScreen extends ConsumerWidget {
       body: SectionView<CustomerBotSettings>(
         value: ref.watch(customerBotProvider),
         onRetry: ref.read(customerBotProvider.notifier).retry,
-        skeleton: context.onCard ? _DeskSkeleton(canEdit: admin) : const FormSkeleton(fields: 2),
         builder: (context, bot) => BotContextForm(text: bot.studioContext, canEdit: admin),
       ),
     );
@@ -243,24 +242,5 @@ class _DeskFaqLink extends StatelessWidget {
     title: title,
     margin: EdgeInsets.zero,
     children: [BotOpenLine(title: 'שאלות נפוצות', value: note, onTap: () => context.push(SettingsPaths.botFaq))],
-  );
-}
-
-class _DeskSkeleton extends StatelessWidget {
-  const _DeskSkeleton({required this.canEdit});
-
-  final bool canEdit;
-
-  @override
-  Widget build(BuildContext context) => SettingsForm(
-    readOnly: !canEdit,
-    children: [
-      if (canEdit)
-        const Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Space.md, children: [BotNote(_lead), AppSkeleton(height: 252, radius: Radii.inner)])
-      else
-        const AppSkeleton(height: 200, radius: Radii.inner),
-      if (canEdit) const _DeskHelp(),
-      canEdit ? const _DeskFaqLink(title: _faqTitle, note: _faqNote) : const _DeskFaqLink(title: _readFaqTitle, note: _readFaqNote),
-    ],
   );
 }

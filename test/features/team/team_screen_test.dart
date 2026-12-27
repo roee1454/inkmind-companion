@@ -99,11 +99,11 @@ void main() {
   });
 
   group('loading, failing, offline', () {
-    testWidgets('shows skeleton rows while the team loads', (tester) async {
+    testWidgets('shows one spinner while the team loads', (tester) async {
       final gate = Completer<void>();
       await pumpTeam(tester, FakeTeamRepository(gate: gate), settle: false);
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byType(ListRowSkeleton), findsWidgets);
+      expect(find.byType(AppLoading), findsOneWidget);
       expect(find.byType(MemberRow), findsNothing);
       gate.complete();
       await settleTeam(tester);

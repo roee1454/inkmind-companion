@@ -789,7 +789,7 @@ Future<SettingsHarness> pumpSettings(
   return SettingsHarness(container, router, opener);
 }
 
-/// Skeletons pulse forever, so pumpAndSettle would never return: advance a fixed time instead.
+/// Spinners turn forever, so pumpAndSettle would never return: advance a fixed time instead.
 Future<void> settleSettings(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));

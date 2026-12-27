@@ -128,7 +128,7 @@ Future<PumpedPayments> pumpPayments(WidgetTester tester, PaymentsRepository repo
   return PumpedPayments(container, router);
 }
 
-/// Skeletons pulse forever, so pumpAndSettle would never return: advance a fixed time instead. Between pumps the real clock turns
+/// Spinners turn forever, so pumpAndSettle would never return: advance a fixed time instead. Between pumps the real clock turns
 /// for a moment, which is what lets the offline server's own async work finish.
 Future<void> settlePayments(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {

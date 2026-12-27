@@ -71,7 +71,7 @@ class _AnalyticsScreenState extends ConsumerState<AnalyticsScreen> {
           ),
         ),
         AsyncValue(:final error?) => _Failed(error: error),
-        _ => const _Loading(),
+        _ => const AppLoading(),
       },
     );
   }
@@ -176,16 +176,6 @@ class _NoInquiries extends ConsumerWidget {
       ),
     );
   }
-}
-
-class _Loading extends StatelessWidget {
-  const _Loading();
-
-  @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(Space.lg),
-    children: const [AppSkeleton(height: 240), SizedBox(height: Space.xl), AppSkeleton(height: 360)],
-  );
 }
 
 class _Failed extends ConsumerWidget {

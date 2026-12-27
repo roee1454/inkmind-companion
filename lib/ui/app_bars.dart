@@ -4,7 +4,6 @@ import '../theme/app_theme.dart';
 import 'app_phone.dart';
 import 'app_chart.dart' show ChartKey;
 import 'app_desk.dart';
-import 'app_feedback.dart' show AppSkeleton;
 import 'app_usage.dart' show DataColors;
 
 /// One row of a ranked list of bars: what is counted and its number, and under them a bar as long as its share of the
@@ -196,13 +195,10 @@ class BarTable extends StatelessWidget {
 /// Steps of one journey as short bars in a table: the step, its bar against the first step, and its number. Meant for
 /// the top of a page, where the list is read at a glance.
 class StepBars extends StatelessWidget {
-  const StepBars({super.key, required this.steps, this.loading = false});
+  const StepBars({super.key, required this.steps});
 
   /// In order; the first is the whole every other step is measured against.
   final List<(String label, int value)> steps;
-
-  /// The numbers are on their way: the steps have their names, and placeholders for bars.
-  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -215,7 +211,7 @@ class StepBars extends StatelessWidget {
       columnWidths: const {0: IntrinsicColumnWidth(), 1: FlexColumnWidth(), 2: IntrinsicColumnWidth()},
       defaultVerticalAlignment: TableCellVerticalAlignment.middle,
       children: [
-        for (final (i, (label, value)) in steps.indexed)
+        for (final (label, value) in steps)
           TableRow(
             children: [
               Padding(
@@ -228,16 +224,13 @@ class StepBars extends StatelessWidget {
                   ),
                 ),
               ),
-              if (loading)
-                FractionallySizedBox(alignment: AlignmentDirectional.centerStart, widthFactor: 1 - i * 0.15, child: const AppSkeleton(height: 10, radius: 4))
-              else
-                Semantics(label: '$value', child: _Bar(value: value, max: max, strong: true, height: desk ? 10 : 8)),
+              Semantics(label: '$value', child: _Bar(value: value, max: max, strong: true, height: desk ? 10 : 8)),
               Container(
                 // On a computer the bars keep their length when the numbers change.
                 constraints: BoxConstraints(minWidth: desk ? 64 : 0),
                 padding: const EdgeInsetsDirectional.only(start: Space.md),
                 child: ExcludeSemantics(
-                  child: Text(loading ? '' : '$value', textAlign: TextAlign.end, style: numbers.copyWith(color: c.textPrimary)),
+                  child: Text('$value', textAlign: TextAlign.end, style: numbers.copyWith(color: c.textPrimary)),
                 ),
               ),
             ],
