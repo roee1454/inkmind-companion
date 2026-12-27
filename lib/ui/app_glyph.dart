@@ -102,6 +102,15 @@ class AppGlyph {
     'moreVertical': Icons.more_vert_rounded,
     'installMobile': Icons.install_mobile_rounded,
     'installDesktop': Icons.install_desktop_rounded,
+    'pin': Icons.push_pin_outlined,
+    'pinOff': Icons.push_pin_rounded,
+    'archive': Icons.archive_outlined,
+    'unarchive': Icons.unarchive_outlined,
+    'reply': Icons.reply_rounded,
+    'bellOff': Icons.notifications_off_outlined,
+    'markUnread': Icons.mark_chat_unread_outlined,
+    'markRead': Icons.mark_chat_read_outlined,
+    'smile': Icons.add_reaction_outlined,
   };
 
   static const home = AppGlyph._('home');
@@ -181,6 +190,15 @@ class AppGlyph {
   static const moreVertical = AppGlyph._('moreVertical');
   static const installMobile = AppGlyph._('installMobile');
   static const installDesktop = AppGlyph._('installDesktop');
+  static const pin = AppGlyph._('pin');
+  static const pinOff = AppGlyph._('pinOff');
+  static const archive = AppGlyph._('archive');
+  static const unarchive = AppGlyph._('unarchive');
+  static const reply = AppGlyph._('reply');
+  static const bellOff = AppGlyph._('bellOff');
+  static const markUnread = AppGlyph._('markUnread');
+  static const markRead = AppGlyph._('markRead');
+  static const smile = AppGlyph._('smile');
 
   static const all = [
     home,
@@ -260,6 +278,15 @@ class AppGlyph {
     moreVertical,
     installMobile,
     installDesktop,
+    pin,
+    pinOff,
+    archive,
+    unarchive,
+    reply,
+    bellOff,
+    markUnread,
+    markRead,
+    smile,
   ];
 }
 

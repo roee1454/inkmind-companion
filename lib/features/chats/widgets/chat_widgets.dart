@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/auth/session_controller.dart' show myStaffIdProvider;
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../customers/state/customers_state.dart' show blacklistOfProvider;
@@ -19,6 +20,8 @@ class ChatRow extends ConsumerWidget {
     this.cardWaiting = false,
     this.selected = false,
     this.showDivider = true,
+    this.closesGroup = false,
+    this.tools,
     required this.onTap,
   });
   final ChatSummary chat;
@@ -32,12 +35,19 @@ class ChatRow extends ConsumerWidget {
 
   /// Off for the last row of a short list.
   final bool showDivider;
+
+  /// The last of the pinned ones.
+  final bool closesGroup;
+
+  /// In place of the time, while the mouse is on the row.
+  final Widget? tools;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.colors;
-    final unread = chat.unreadCount > 0;
+    final unread = chat.unread;
+    final me = ref.watch(myStaffIdProvider);
     // The row's own flag, or a mark set a moment ago that the row has not caught up with.
     final blacklisted = chat.customerBlacklisted || ref.watch(blacklistOfProvider(chat.customerId)) != null;
     final prefix = switch (chat.lastMessageSender) {
@@ -67,6 +77,7 @@ class ChatRow extends ConsumerWidget {
       unread: unread,
       selected: selected,
       showDivider: showDivider,
+      closesGroup: closesGroup,
       onTap: onTap,
       titleTrailing: blacklisted ? const BlacklistBadge() : null,
       leading: Stack(
@@ -90,10 +101,15 @@ class ChatRow extends ConsumerWidget {
             ),
         ],
       ),
-      trailing: ConversationTrailing(
-        time: inboxTime(chat.lastMessageAt, now),
-        unreadCount: unread ? chat.unreadCount : null,
-      ),
+      trailing:
+          tools ??
+          ConversationTrailing(
+            time: inboxTime(chat.lastMessageAt, now),
+            unreadCount: chat.unreadCount > 0 ? chat.unreadCount : null,
+            unread: chat.markedUnread,
+            pinned: chat.pinnedFor(me) && !chat.putAway,
+            muted: chat.mutedFor(me),
+          ),
     );
   }
 }

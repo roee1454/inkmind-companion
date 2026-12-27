@@ -9,6 +9,7 @@ import 'app_bubble.dart';
 import 'app_desk.dart';
 import 'app_feedback.dart';
 import 'app_icons.dart';
+import 'app_message_touch.dart';
 import 'app_messaging.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
@@ -248,8 +249,8 @@ class MediaImageBubble extends StatelessWidget {
         ),
       );
     }
-    return Align(
-      alignment: sender == MessageSender.client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+    return BubbleSide(
+      sender: sender,
       child: Pressable(
         onTap: onTap,
         borderRadius: Radii.lg,
@@ -438,8 +439,8 @@ class MediaAlbumBubble extends StatelessWidget {
     if (desk) {
       return DeskBubble.media(sender: sender, time: time, senderLabel: senderLabel, delivered: delivered, width: 300, caption: caption, child: picture);
     }
-    return Align(
-      alignment: sender == MessageSender.client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+    return BubbleSide(
+      sender: sender,
       child: Container(
         width: MediaImageBubble.width,
         padding: const EdgeInsets.all(3),
@@ -616,8 +617,8 @@ class MediaFileBubble extends StatelessWidget {
         ),
       );
     }
-    return Align(
-      alignment: sender == MessageSender.client ? AlignmentDirectional.centerStart : AlignmentDirectional.centerEnd,
+    return BubbleSide(
+      sender: sender,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 280),
         child: Container(

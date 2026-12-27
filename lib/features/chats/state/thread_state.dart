@@ -53,6 +53,27 @@ class ThreadState {
 final threadProvider = AsyncNotifierProvider.autoDispose
     .family<ThreadController, ThreadState, String>(ThreadController.new);
 
+/// The message that the next one sent in a conversation answers; null for none.
+final answeringProvider = NotifierProvider.autoDispose.family<Answering, QuotedMessage?, String>(Answering.new);
+
+class Answering extends Notifier<QuotedMessage?> {
+  Answering(this.chatId);
+  final String chatId;
+
+  @override
+  QuotedMessage? build() => null;
+
+  void to(ChatMessage message) => state = QuotedMessage.of(message);
+  void none() => state = null;
+
+  /// What the message on its way answers; the one after it answers nothing.
+  QuotedMessage? take() {
+    final now = state;
+    state = null;
+    return now;
+  }
+}
+
 class ThreadController extends AsyncNotifier<ThreadState> {
   ThreadController(this.id);
   final String id;
@@ -142,7 +163,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
       await _repo.markSeen(id);
       ref
           .read(chatListProvider.notifier)
-          .patch(id, (c) => c.copyWith(unreadCount: 0));
+          .patch(id, (c) => c.copyWith(unreadCount: 0, markedUnread: false));
     } on AppError {
       // Seen-marking is best effort.
     }
@@ -191,13 +212,14 @@ class ThreadController extends AsyncNotifier<ThreadState> {
 
   Future<void> loadOlder() async {
     final cur = state.value;
-    if (cur == null || !cur.hasMore || cur.loadingOlder || cur.messages.isEmpty)
-      return;
+    // The server pages from a message it knows.
+    final oldest = cur?.messages.where((m) => !m.local).firstOrNull;
+    if (cur == null || !cur.hasMore || cur.loadingOlder || oldest == null) return;
     state = AsyncData(cur.copyWith(loadingOlder: true));
     try {
       final page = await _repo.messages(
         id,
-        before: cur.messages.first.timestamp,
+        before: oldest.id,
       );
       if (!ref.mounted) return;
       final latest = state.value ?? cur;
@@ -215,10 +237,47 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     }
   }
 
+  /// Loads further back until the message [messageId] is here (a quote leads to it). False when it is not in the
+  /// conversation, or so far back that nobody waits for it.
+  Future<bool> reach(String messageId) async {
+    for (var page = 0; page < 10; page++) {
+      final cur = state.value;
+      if (cur == null) return false;
+      if (cur.messages.any((m) => m.id == messageId)) return true;
+      if (!cur.hasMore || cur.loadingOlder) return false;
+      final had = cur.messages.length;
+      await loadOlder();
+      if (!ref.mounted || state.value?.messages.length == had) return false;
+    }
+    return false;
+  }
+
+  /// Puts [emoji] on [message] for the customer to see, or takes the studio's emoji off (null). It shows at once, and
+  /// goes back when the server refuses; the answer is then its words.
+  Future<String?> react(ChatMessage message, String? emoji) async {
+    void show(String? e) {
+      final cur = state.value;
+      if (cur != null && ref.mounted) {
+        state = AsyncData(cur.copyWith(messages: [for (final m in cur.messages) m.id == message.id ? m.copyWith(studioReaction: () => e) : m]));
+      }
+    }
+
+    show(emoji);
+    try {
+      final fresh = await _repo.react(message.id, emoji);
+      if (ref.mounted) show(fresh.studioReaction);
+      return null;
+    } on AppError catch (e) {
+      show(message.studioReaction);
+      return e.message;
+    }
+  }
+
   /// Sends a text. The message shows at once with a clock, becomes the server's copy when it is accepted,
   /// and stays (marked failed, with "try again") when it is not.
-  /// [clientId] is given for "try again", so a send whose answer was lost is not sent twice.
-  Future<void> send(String text, {String? clientId}) async {
+  /// [clientId] is given for "try again", so a send whose answer was lost is not sent twice. [answers] is the message it
+  /// quotes.
+  Future<void> send(String text, {String? clientId, QuotedMessage? answers}) async {
     final cur = state.value;
     if (cur == null) return;
     final key = clientId ?? newClientId();
@@ -229,6 +288,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
       timestamp: DateTime.now(),
       status: DeliveryStatus.sending,
       clientId: key,
+      quoted: answers,
     );
     state = AsyncData(
       cur.copyWith(
@@ -237,7 +297,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
       ),
     );
     try {
-      final sent = await _repo.send(id, text, clientId: key);
+      final sent = await _repo.send(id, text, clientId: key, replyToWamid: answers?.wamid);
       if (!ref.mounted) return;
       _replace(pending.id, sent);
       ref
@@ -254,21 +314,13 @@ class ThreadController extends AsyncNotifier<ThreadState> {
       if (!ref.mounted) return;
       _replace(
         pending.id,
-        ChatMessage(
-          id: pending.id,
-          sender: pending.sender,
-          body: text,
-          timestamp: pending.timestamp,
-          status: DeliveryStatus.failed,
-          errorDetail: e.message,
-          clientId: key,
-        ),
+        pending.copyWith(status: DeliveryStatus.failed, errorDetail: e.message),
       );
     }
   }
 
   /// Sends a recording as a voice note, shown at once with a clock like a text (see [send]).
-  Future<void> sendVoice(VoiceClip clip, {String? clientId}) async {
+  Future<void> sendVoice(VoiceClip clip, {String? clientId, QuotedMessage? answers}) async {
     final cur = state.value;
     if (cur == null) return;
     final key = clientId ?? newClientId();
@@ -282,13 +334,14 @@ class ThreadController extends AsyncNotifier<ThreadState> {
       errorDetail: error,
       clientId: key,
       localVoice: clip,
+      quoted: answers,
     );
     final pending = local(DeliveryStatus.sending);
     state = AsyncData(
       cur.copyWith(messages: [...cur.messages, pending], problems: ThreadProblems.none),
     );
     try {
-      final sent = await _repo.sendVoice(id, clip, clientId: key);
+      final sent = await _repo.sendVoice(id, clip, clientId: key, replyToWamid: answers?.wamid);
       if (!ref.mounted) return;
       _replace(pending.id, sent);
       ref
@@ -309,7 +362,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
 
   /// Sends a file, drawn at once from its bytes with the upload's progress; like a text it becomes the server's copy,
   /// or stays marked failed with "try again", which sends it again under the same [clientId].
-  Future<void> sendAttachment(PickedAttachment file, {String caption = '', String? clientId}) async {
+  Future<void> sendAttachment(PickedAttachment file, {String caption = '', String? clientId, QuotedMessage? answers}) async {
     final cur = state.value;
     if (cur == null) return;
     final key = clientId ?? newClientId();
@@ -323,6 +376,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
       clientId: key,
       attachment: file,
       progress: 0,
+      quoted: answers,
     );
     state = AsyncData(cur.copyWith(messages: [...cur.messages, pending], problems: ThreadProblems.none));
     try {
@@ -331,6 +385,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
         file,
         caption: caption,
         clientId: key,
+        replyToWamid: answers?.wamid,
         onProgress: (p) => _patchLocal(pending.id, (m) => m.copyWith(progress: p)),
       );
       if (!ref.mounted) return;
@@ -376,11 +431,11 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     final voice = failed.localVoice;
     final file = failed.attachment;
     if (voice != null) {
-      await sendVoice(voice, clientId: failed.clientId);
+      await sendVoice(voice, clientId: failed.clientId, answers: failed.quoted);
     } else if (file != null) {
-      await sendAttachment(file, caption: failed.body, clientId: failed.clientId);
+      await sendAttachment(file, caption: failed.body, clientId: failed.clientId, answers: failed.quoted);
     } else {
-      await send(failed.body, clientId: failed.clientId);
+      await send(failed.body, clientId: failed.clientId, answers: failed.quoted);
     }
   }
 

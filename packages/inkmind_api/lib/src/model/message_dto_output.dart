@@ -4,6 +4,7 @@
 
 // ignore_for_file: unused_element
 import 'package:inkmind_api/src/model/message_dto_output_audio.dart';
+import 'package:inkmind_api/src/model/message_dto_output_quoted.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'message_dto_output.g.dart';
@@ -54,6 +55,12 @@ class MessageDtoOutput {
     required  this.timestamp,
 
     required  this.replyToWamid,
+
+    required  this.quoted,
+
+    required  this.customerReaction,
+
+    required  this.studioReaction,
 
     required  this.errorDetail,
 
@@ -298,6 +305,41 @@ class MessageDtoOutput {
 
   @JsonKey(
     
+    name: r'quoted',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final MessageDtoOutputQuoted? quoted;
+
+
+
+  @JsonKey(
+    
+    name: r'customerReaction',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? customerReaction;
+
+
+
+  @JsonKey(
+    
+    name: r'studioReaction',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? studioReaction;
+
+
+  @JsonKey(
+    
     name: r'errorDetail',
     required: true,
     includeIfNull: true,
@@ -403,6 +445,9 @@ class MessageDtoOutput {
       other.status == status &&
       other.timestamp == timestamp &&
       other.replyToWamid == replyToWamid &&
+      other.quoted == quoted &&
+      other.customerReaction == customerReaction &&
+      other.studioReaction == studioReaction &&
       other.errorDetail == errorDetail &&
       other.seen == seen &&
       other.mediaCategory == mediaCategory &&
@@ -431,6 +476,9 @@ class MessageDtoOutput {
         (status == null ? 0 : status.hashCode) +
         timestamp.hashCode +
         (replyToWamid == null ? 0 : replyToWamid.hashCode) +
+        (quoted == null ? 0 : quoted.hashCode) +
+        (customerReaction == null ? 0 : customerReaction.hashCode) +
+        (studioReaction == null ? 0 : studioReaction.hashCode) +
         (errorDetail == null ? 0 : errorDetail.hashCode) +
         seen.hashCode +
         (mediaCategory == null ? 0 : mediaCategory.hashCode) +

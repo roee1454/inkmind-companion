@@ -38,6 +38,7 @@
     },
     {
       "id": "m9-340565",
+      "customerReaction": "🙏",
       "direction": "outbound",
       "senderType": "staff",
       "senderStaffId": "st-mock",
@@ -47,7 +48,7 @@
       "mediaUrl": null,
       "status": "delivered",
       "timestamp": "@now-29h",
-      "replyToWamid": null,
+      "replyToWamid": "wamid.c9-1",
       "errorDetail": null,
       "seen": true,
       "mediaCategory": null,

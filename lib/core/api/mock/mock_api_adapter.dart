@@ -498,15 +498,42 @@ class MockApiAdapter implements HttpClientAdapter {
         q['state'] = 'resolved';
         _countParked();
         return null;
+      case 'chats.marks':
+        await _loadChats();
+        final c = _chats[params['id']] ?? (throw _Problem('not_found'));
+        final me = _member?['id'] as String?;
+        List<String> own(String key, bool on) => [...(c[key] as List).cast<String>().where((s) => s != me), if (on && me != null) me];
+        if (b['pinned'] == true) {
+          final others = _chats.values.where((o) => o['id'] != c['id'] && o['archivedAt'] == null && (o['pinnedBy'] as List).contains(me));
+          if (others.length >= 3) throw _Problem('pin_limit_reached');
+        }
+        if (b['unread'] == true) c['markedUnread'] = true;
+        if (b['archived'] case final bool on) c['archivedAt'] = on ? DateTime.now().toUtc().toIso8601String() : null;
+        if (b['pinned'] case final bool on) c['pinnedBy'] = own('pinnedBy', on);
+        if (b['muted'] case final bool on) c['mutedBy'] = own('mutedBy', on);
+        return c;
+      case 'chats.react':
+        await _loadChats();
+        for (final e in _messages.entries) {
+          final m = e.value.where((m) => m['id'] == params['messageId']).firstOrNull;
+          if (m == null) continue;
+          final window = DateTime.tryParse('${_chats[e.key]?['windowExpiresAt']}');
+          if (window == null || window.isBefore(DateTime.now())) throw _Problem('whatsapp_window_closed');
+          return m..['studioReaction'] = b['emoji'];
+        }
+        throw _Problem('not_found');
       case 'chats.unseenCount':
         await _loadChats();
         return {'count': _chats.values.fold<int>(0, (n, c) => n + (c['unreadCount'] as int))};
       case 'chats.messages':
         await _loadChats();
         final all = await _chatMessages(params['id']!);
-        final before = DateTime.tryParse(params['q.before'] ?? '');
+        // Like the server: `before` is the id of a message of this conversation.
+        final before = params['q.before'];
+        final end = before == null ? all.length : all.indexWhere((m) => m['id'] == before);
+        if (end < 0) throw _Problem('invalid_cursor');
         final limit = int.tryParse(params['q.limit'] ?? '') ?? 50;
-        final older = [for (final m in all) if (before == null || DateTime.parse(m['timestamp'] as String).isBefore(before)) m];
+        final older = all.sublist(0, end);
         final page = older.length > limit ? older.sublist(older.length - limit) : older;
         return {'messages': page.reversed.toList(), 'hasMore': older.length > limit};
       case 'chats.send':
@@ -515,7 +542,8 @@ class MockApiAdapter implements HttpClientAdapter {
         final body = name == 'chats.template' ? (b['renderedBody'] ?? '') : (b['body'] ?? '');
         final clientId = b['clientId'] as String?;
         final sent = (_messages[params['id']] ?? const []).where((m) => clientId != null && m['clientId'] == clientId).firstOrNull;
-        return sent ?? _appendStaff(params['id']!, '$body', template: name == 'chats.template', clientId: clientId);
+        if (sent != null) return sent;
+        return _appendStaff(params['id']!, '$body', template: name == 'chats.template', clientId: clientId)..addAll(_answers(params['id']!, b));
       case 'chats.attach':
         await _loadChats();
         final clientId = b['clientId'] as String?;
@@ -531,6 +559,7 @@ class MockApiAdapter implements HttpClientAdapter {
             'mediaMime': mime,
             'mediaName': b['filename'],
             'mediaBytes': file['bytes'],
+            ..._answers(params['id']!, b),
           });
       case 'chats.voice':
         await _loadChats();
@@ -544,6 +573,7 @@ class MockApiAdapter implements HttpClientAdapter {
             'mediaUrl': file['url'],
             'mediaMime': file['mime'],
             'audio': {'durationMs': 3000, 'waveform': List.filled(40, 50)},
+            ..._answers(params['id']!, b),
           });
         _chats[params['id']]?['lastMessagePreview'] = 'הודעה קולית';
         return m;
@@ -552,6 +582,7 @@ class MockApiAdapter implements HttpClientAdapter {
         final c = _chats[params['id']] ?? (throw _Problem('not_found'));
         final n = c['unreadCount'] as int;
         c['unreadCount'] = 0;
+        c['markedUnread'] = false;
         return {'readNotifications': n};
       case 'chats.takeOver':
         await _loadChats();
@@ -611,6 +642,7 @@ class MockApiAdapter implements HttpClientAdapter {
             'unreadCount': 0,
             'botTurnPhase': null,
             'openParkedQuestions': 0,
+            ..._noMarks(),
           };
           _messages[id] = [];
         }
@@ -647,7 +679,12 @@ class MockApiAdapter implements HttpClientAdapter {
   Future<void> _readChats() async {
     for (final c in (await _fresh('conversations/list.json') as List).cast<Map<String, dynamic>>()) {
       c.putIfAbsent('customerBlacklisted', () => false);
-      _chats[c['id'] as String] = c;
+      _chats[c['id'] as String] = {..._noMarks(), ...c};
+      final row = _chats[c['id'] as String]!;
+      for (final key in const ['pinnedBy', 'mutedBy']) {
+        // `"@me"` in the data files is whoever is signed in.
+        row[key] = [for (final s in row[key] as List) s == '@me' ? '${_member?['id']}' : '$s'];
+      }
     }
     _parked.addAll((await _fresh('conversations/parked_questions.json') as List).cast<Map<String, dynamic>>());
     _countParked();
@@ -670,17 +707,32 @@ class MockApiAdapter implements HttpClientAdapter {
     try {
       final page = await _fresh('conversations/messages/$id.json') as Map<String, dynamic>;
       // The stored files predate the client id of a send (BC-068), the file facts (BC-069) and voice note details
-      // (BC-070): theirs are null.
+      // (BC-070): theirs are null. So are the reactions and quotes (BC-198); a quote is made from the id it answers.
       list = [
         for (final m in (page['messages'] as List).cast<Map<String, dynamic>>())
-          {'clientId': null, 'audio': null, 'answersParkedQuestion': null, ...noMediaFacts, ...m},
+          {'clientId': null, 'audio': null, 'answersParkedQuestion': null, 'quoted': null, 'customerReaction': null, 'studioReaction': null, ...noMediaFacts, ...m},
       ];
+      for (final m in list) {
+        if (m['replyToWamid'] != null) m['quoted'] = _quoteOf(list.where((o) => o['whatsappMessageId'] == m['replyToWamid']).firstOrNull);
+      }
     } catch (_) {
       // A conversation without a messages file starts empty.
     }
     list.sort((a, b) => (a['timestamp'] as String).compareTo(b['timestamp'] as String));
     return _messages[id] = list;
   }
+
+  static Map<String, dynamic>? _quoteOf(Map<String, dynamic>? m) =>
+      m == null ? null : {for (final key in const ['id', 'senderType', 'senderStaffName', 'type', 'body']) key: m[key]};
+
+  /// What a send in [chat] with this [body] answers.
+  Map<String, dynamic> _answers(String chat, Map body) {
+    final wamid = body['replyToWamid'];
+    return {'replyToWamid': wamid, 'quoted': wamid == null ? null : _quoteOf((_messages[chat] ?? const []).where((m) => m['whatsappMessageId'] == wamid).firstOrNull)};
+  }
+
+  /// How a conversation nobody marked stands in the inbox (BC-197).
+  static Map<String, dynamic> _noMarks() => {'archivedAt': null, 'markedUnread': false, 'pinnedBy': <String>[], 'mutedBy': <String>[]};
 
   void _setChat(String id, {String? status, Object? reason = _keep, String? control, String? pausedUntil}) {
     final c = _chats[id] ?? (throw _Problem('not_found'));
@@ -710,6 +762,9 @@ class MockApiAdapter implements HttpClientAdapter {
       'status': sender == 'customer' ? null : 'sent',
       'timestamp': now,
       'replyToWamid': null,
+      'quoted': null,
+      'customerReaction': null,
+      'studioReaction': null,
       'errorDetail': null,
       'seen': true,
       'mediaCategory': null,
@@ -724,6 +779,8 @@ class MockApiAdapter implements HttpClientAdapter {
       c['lastMessageAt'] = now;
       c['lastMessagePreview'] = body;
       c['lastMessageSender'] = sender;
+      // A message from the customer or from staff brings the conversation back from the archive; the bot's own does not.
+      if (sender != 'ai_bot') c['archivedAt'] = null;
     }
     return m;
   }

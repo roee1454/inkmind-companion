@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import '../../parked_questions/state/parked_questions_state.dart';
 import '../data/chat_models.dart';
 import '../logic/attachment_picker.dart';
 import '../logic/client_id.dart';
+import '../logic/message_quote.dart';
 import '../state/thread_state.dart';
 import '../voice/voice_recorder.dart';
 
@@ -45,6 +47,14 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
   /// Where the last touch on the composer landed: the paperclip when it opens the picker, so the browser's menu opens
   /// from there.
   Offset? _touch;
+
+  final _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
 
   void _tellReady() => widget.onReady?.call(_typed || _files.isNotEmpty);
 
@@ -106,8 +116,9 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
       _answer(q, text.trim());
       return;
     }
+    final answers = ref.read(answeringProvider(widget.chatId).notifier).take();
     if (_files.isEmpty) {
-      t.send(text);
+      t.send(text, answers: answers);
       return;
     }
     final files = List.of(_files);
@@ -116,7 +127,7 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
     // One after another, so they reach the customer in the order they were picked.
     () async {
       for (var i = 0; i < files.length; i++) {
-        await t.sendAttachment(files[i], caption: i == 0 ? text : '');
+        await t.sendAttachment(files[i], caption: i == 0 ? text : '', answers: i == 0 ? answers : null);
       }
     }();
   }
@@ -132,56 +143,73 @@ class _ThreadComposerState extends ConsumerState<ThreadComposer> {
   }
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      if (widget.question != null && _files.isEmpty)
-        Padding(
-          padding: context.onDesk ? const EdgeInsets.fromLTRB(Space.xs, 0, Space.xs, 10) : const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: AppCheckbox(
-              value: _asAnswer,
-              label: 'לשלוח כתשובה לשאלה על ${widget.question!.topic.label}',
-              onChanged: (v) => setState(() => _asAnswer = v),
+  Widget build(BuildContext context) {
+    // Choosing what to answer goes on with the words. An iPhone's browser opens its keyboard only under a finger, so there
+    // the field waits to be touched.
+    ref.listen(answeringProvider(widget.chatId), (_, now) {
+      if (now != null && (!kIsWeb || context.onDesk)) _focus.requestFocus();
+    });
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnswerStrip(
+          answering: switch (ref.watch(answeringProvider(widget.chatId))) {
+            final QuotedMessage q => bubbleQuote(q, customer: ref.watch(threadProvider(widget.chatId).select((t) => t.value?.chat.customerName ?? ''))),
+            null => null,
+          },
+          onClose: ref.read(answeringProvider(widget.chatId).notifier).none,
+        ),
+        if (widget.question != null && _files.isEmpty)
+          Padding(
+            padding: context.onDesk ? const EdgeInsets.fromLTRB(Space.xs, 0, Space.xs, 10) : const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: AppCheckbox(
+                value: _asAnswer,
+                label: 'לשלוח כתשובה לשאלה על ${widget.question!.topic.label}',
+                onChanged: (v) => setState(() => _asAnswer = v),
+              ),
             ),
           ),
+        if (_files.isNotEmpty || _preparing)
+          AttachmentTray(
+            children: [
+              for (final f in _files)
+                AttachmentTile(
+                  key: ObjectKey(f),
+                  name: f.name,
+                  mime: f.mime,
+                  size: f.bytes.length,
+                  bytes: f.isPicture ? f.bytes : null,
+                  onRemove: () {
+                    setState(() => _files.remove(f));
+                    _tellReady();
+                  },
+                ),
+              if (_preparing) const AttachmentLoadingTile(),
+            ],
+          ),
+        Listener(
+          onPointerDown: (e) => _touch = e.position,
+          child: ComposerBar(
+            focusNode: _focus,
+            onSend: _send,
+            onTyped: (typed) {
+              _typed = typed;
+              _tellReady();
+            },
+            hint: widget.hint,
+            onAttach: _preparing ? null : _attach,
+            attachMenu: [for (final s in ref.watch(attachmentPickerProvider).sources) _sourceEntry(s)],
+            hasAttachments: _files.isNotEmpty,
+            // Files waiting to go hide the mic: the round button sends them.
+            voice: ref.watch(voiceCaptureProvider),
+            onVoice: (clip) => ref
+                .read(threadProvider(widget.chatId).notifier)
+                .sendVoice(clip, answers: ref.read(answeringProvider(widget.chatId).notifier).take()),
+          ),
         ),
-      if (_files.isNotEmpty || _preparing)
-        AttachmentTray(
-          children: [
-            for (final f in _files)
-              AttachmentTile(
-                key: ObjectKey(f),
-                name: f.name,
-                mime: f.mime,
-                size: f.bytes.length,
-                bytes: f.isPicture ? f.bytes : null,
-                onRemove: () {
-                  setState(() => _files.remove(f));
-                  _tellReady();
-                },
-              ),
-            if (_preparing) const AttachmentLoadingTile(),
-          ],
-        ),
-      Listener(
-        onPointerDown: (e) => _touch = e.position,
-        child: ComposerBar(
-          onSend: _send,
-          onTyped: (typed) {
-            _typed = typed;
-            _tellReady();
-          },
-          hint: widget.hint,
-          onAttach: _preparing ? null : _attach,
-          attachMenu: [for (final s in ref.watch(attachmentPickerProvider).sources) _sourceEntry(s)],
-          hasAttachments: _files.isNotEmpty,
-          // Files waiting to go hide the mic: the round button sends them.
-          voice: ref.watch(voiceCaptureProvider),
-          onVoice: ref.read(threadProvider(widget.chatId).notifier).sendVoice,
-        ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 }

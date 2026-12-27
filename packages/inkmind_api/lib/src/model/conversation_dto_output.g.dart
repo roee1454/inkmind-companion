@@ -33,6 +33,10 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
       'language',
       'draftWaiting',
       'openParkedQuestions',
+      'archivedAt',
+      'markedUnread',
+      'pinnedBy',
+      'mutedBy',
     ],
   );
   final val = ConversationDtoOutput(
@@ -120,6 +124,19 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
       'openParkedQuestions',
       (v) => (v as num).toInt(),
     ),
+    archivedAt: $checkedConvert(
+      'archivedAt',
+      (v) => v == null ? null : DateTime.parse(v as String),
+    ),
+    markedUnread: $checkedConvert('markedUnread', (v) => v as bool),
+    pinnedBy: $checkedConvert(
+      'pinnedBy',
+      (v) => (v as List<dynamic>).map((e) => e as String).toList(),
+    ),
+    mutedBy: $checkedConvert(
+      'mutedBy',
+      (v) => (v as List<dynamic>).map((e) => e as String).toList(),
+    ),
   );
   return val;
 });
@@ -153,6 +170,10 @@ Map<String, dynamic> _$ConversationDtoOutputToJson(
   'language': _$ConversationDtoOutputLanguageEnumEnumMap[instance.language]!,
   'draftWaiting': instance.draftWaiting,
   'openParkedQuestions': instance.openParkedQuestions,
+  'archivedAt': instance.archivedAt?.toIso8601String(),
+  'markedUnread': instance.markedUnread,
+  'pinnedBy': instance.pinnedBy,
+  'mutedBy': instance.mutedBy,
 };
 
 const _$ConversationDtoOutputStatusEnumEnumMap = {

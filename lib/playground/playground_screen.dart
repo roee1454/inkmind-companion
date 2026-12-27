@@ -9,6 +9,7 @@ import 'sections/data_section.dart';
 import 'sections/display_section.dart';
 import 'sections/feedback_section.dart';
 import 'sections/foundations_section.dart';
+import 'sections/gestures_section.dart';
 import 'sections/inputs_section.dart';
 import 'sections/menus_section.dart';
 import 'sections/messaging_section.dart';
@@ -31,7 +32,7 @@ const _pages = [
   _PlayPage('קלט', AppIcons.edit, [InputsSection(), SelectionSection(), PickersSection()]),
   _PlayPage('תצוגה', AppIcons.fileText, [DisplaySection(), DataSection(), CardsSection(), ActionItemsSection()]),
   _PlayPage('משוב', AppIcons.bell, [FeedbackSection(), MenusSection(), OverlaysSection()]),
-  _PlayPage('שיחה וניווט', AppIcons.chat, [MessagingSection(), NavigationSection()]),
+  _PlayPage('שיחה וניווט', AppIcons.chat, [MessagingSection(), GesturesSection(), NavigationSection()]),
 ];
 
 /// Every base component of the design system with live demos, in both modes.

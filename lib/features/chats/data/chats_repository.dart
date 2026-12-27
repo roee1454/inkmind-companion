@@ -27,16 +27,16 @@ class ChatsRepository {
     () async => (await _chats.conversationsControllerUnseenCount()).data!.count,
   );
 
-  /// The newest messages first page; pass [before] (a message's timestamp) for older ones. Oldest first in the result.
+  /// The newest messages first page; pass [before] (a message's id) for the ones before it. Oldest first in the result.
   Future<MessagesPage> messages(
     String id, {
     int limit = 50,
-    DateTime? before,
+    String? before,
   }) => guard(() async {
     final page = (await _chats.conversationsControllerMessages(
       id: id,
       limit: limit,
-      before: before?.toUtc().toIso8601String(),
+      before: before,
     )).data!;
     return MessagesPage(
       messages: [for (final m in page.messages) _message(m)]
@@ -48,12 +48,29 @@ class ChatsRepository {
   Future<void> markSeen(String id) =>
       guard(() async => _chats.conversationsControllerSeen(id: id));
 
+  /// Changes how the conversation stands in the inbox and answers with its row. [unread] and [archived] are the whole
+  /// studio's; [pinned] and [muted] are the signed-in member's own.
+  Future<ChatSummary> mark(String id, {bool? unread, bool? archived, bool? pinned, bool? muted}) => guard(() async {
+    final r = await _api.dio.patch<Object?>(
+      '/v1/conversations/$id/marks',
+      data: {'unread': ?unread, 'archived': ?archived, 'pinned': ?pinned, 'muted': ?muted},
+    );
+    return chatSummaryFromJson((r.data! as Map).cast<String, dynamic>());
+  });
+
+  /// Puts [emoji] on a message, where the customer sees it; null takes the studio's emoji off.
+  Future<ChatMessage> react(String messageId, String? emoji) => guard(() async {
+    final r = await _api.dio.put<Object?>('/v1/conversations/messages/$messageId/reaction', data: {'emoji': emoji});
+    return chatMessageFromJson((r.data! as Map).cast<String, dynamic>());
+  });
+
   /// [clientId] makes the send safe to repeat: the server answers a second one with the message it already sent.
-  Future<ChatMessage> send(String id, String body, {String? clientId}) => guard(
+  /// [replyToWamid] is the message it answers, which the customer sees quoted above it.
+  Future<ChatMessage> send(String id, String body, {String? clientId, String? replyToWamid}) => guard(
     () async => _messageOf(
       (await _actions.conversationActionsControllerSend(
         id: id,
-        sendMessageDto: SendMessageDto(body: body, clientId: clientId),
+        sendMessageDto: SendMessageDto(body: body, clientId: clientId, replyToWamid: replyToWamid),
       )).data!,
     ),
   );
@@ -65,6 +82,7 @@ class ChatsRepository {
     PickedAttachment file, {
     String caption = '',
     String? clientId,
+    String? replyToWamid,
     void Function(double progress)? onProgress,
   }) => guard(() async {
     // A plain call: the generated client builds no body for a multipart route.
@@ -75,6 +93,7 @@ class ChatsRepository {
         'filename': file.name,
         if (caption.trim().isNotEmpty) 'caption': caption.trim(),
         'clientId': ?clientId,
+        'replyToWamid': ?replyToWamid,
       }),
       onSendProgress: onProgress == null
           ? null
@@ -84,8 +103,9 @@ class ChatsRepository {
     );
     return chatMessageFromJson((r.data! as Map).cast<String, dynamic>());
   });
+
   /// Sends a recording as a WhatsApp voice note; the server converts it, so any format the phone records will do.
-  Future<ChatMessage> sendVoice(String id, VoiceClip clip, {String? clientId}) => guard(() async {
+  Future<ChatMessage> sendVoice(String id, VoiceClip clip, {String? clientId, String? replyToWamid}) => guard(() async {
     // A plain call: the generated client builds no body for a multipart route (the server answered "Boundary not found").
     final r = await _api.dio.post<Object?>(
       '/v1/conversations/$id/voice-notes',
@@ -96,6 +116,7 @@ class ChatsRepository {
           contentType: DioMediaType.parse(clip.audio.mimeType),
         ),
         'clientId': ?clientId,
+        'replyToWamid': ?replyToWamid,
       }),
     );
     return chatMessageFromJson((r.data! as Map).cast<String, dynamic>());
@@ -310,6 +331,10 @@ ChatSummary _summary(ConversationDtoOutput d) => ChatSummary(
   pausedUntil: d.pausedUntil,
   draftWaiting: d.draftWaiting,
   openParkedQuestions: d.openParkedQuestions,
+  archivedAt: d.archivedAt,
+  markedUnread: d.markedUnread,
+  pinnedBy: d.pinnedBy,
+  mutedBy: d.mutedBy,
   staffCallReason: d.staffCallReason,
   staffCallDetails: d.staffCallDetails,
   botLevelOverride: fromWire(BotLevel.values, d.botLevelOverride?.value),
@@ -358,6 +383,10 @@ ChatMessage _message(MessagesPageDtoOutputMessagesInner m) => ChatMessage(
   clientId: m.clientId,
   audio: _voiceOf(m.audio),
   answersParkedQuestion: m.answersParkedQuestion,
+  wamid: m.whatsappMessageId,
+  quoted: _quotedOf(m.quoted),
+  customerReaction: m.customerReaction,
+  studioReaction: m.studioReaction,
 );
 
 ChatMessage _messageOf(MessageDtoOutput m) => ChatMessage(
@@ -385,7 +414,15 @@ ChatMessage _messageOf(MessageDtoOutput m) => ChatMessage(
   clientId: m.clientId,
   audio: _voiceOf(m.audio),
   answersParkedQuestion: m.answersParkedQuestion,
+  wamid: m.whatsappMessageId,
+  quoted: _quotedOf(m.quoted),
+  customerReaction: m.customerReaction,
+  studioReaction: m.studioReaction,
 );
+
+QuotedMessage? _quotedOf(MessageDtoOutputQuoted? q) => q == null
+    ? null
+    : QuotedMessage(id: q.id, sender: _senderOf(q.senderType.value) ?? MessageSender.client, senderName: q.senderStaffName, type: q.type.value, body: q.body);
 
 VoiceInfo? _voiceOf(MessageDtoOutputAudio? a) => a == null
     ? null
