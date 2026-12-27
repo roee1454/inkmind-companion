@@ -94,7 +94,7 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
 
     Widget body;
     if (list.isLoading && snapshot == null) {
-      body = ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < 6; i++) const ListRowSkeleton()]);
+      body = const AppLoading();
     } else if (list.hasError && snapshot == null) {
       final network = list.error is AppError && (list.error as AppError).code == AppError.network.code;
       body = Center(
@@ -229,7 +229,7 @@ class _TeamScreenState extends ConsumerState<TeamScreen> {
       emptyText: 'בחרו איש צוות',
       emptyDescription: 'הפרטים שלו ייפתחו כאן.',
       detail: team == null
-          ? const MemberPaneSkeleton()
+          ? const SizedBox.shrink()
           : shownId == null
           ? null
           : MemberPane(key: ValueKey(shownId), memberId: shownId, onDeleted: () => setState(() => _selected = null)),

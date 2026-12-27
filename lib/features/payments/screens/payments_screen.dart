@@ -73,7 +73,7 @@ class _ListPane extends ConsumerWidget {
 
     Widget body;
     if (async.isLoading && state == null) {
-      body = const PaymentsSkeleton();
+      body = const AppLoading();
     } else if (async.hasError && state == null) {
       body = PaymentsFailed(error: async.error, onRetry: controller.retry);
     } else {

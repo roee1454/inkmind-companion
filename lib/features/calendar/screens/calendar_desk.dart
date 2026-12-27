@@ -123,7 +123,7 @@ class _CalendarDeskState extends ConsumerState<CalendarDesk> {
 
   Widget _card(AsyncValue<CalendarData> async, CalendarData? data, CalendarFocus focus, bool withOff) {
     if (data == null) {
-      if (!async.hasError || async.isLoading) return CalBoardSkeleton(view: focus.view);
+      if (!async.hasError || async.isLoading) return const AppCard.flush(child: AppLoading());
       final error = async.error;
       return _message(
         AppEmptyState(

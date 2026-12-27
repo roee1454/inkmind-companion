@@ -350,7 +350,7 @@ class _Money extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           finance.when(
-            loading: () => const AppStatRowSkeleton(count: 4),
+            loading: () => const AppLoading.part(height: 64),
             error: (_, _) => AppBanner(
               message: 'לא הצלחנו לטעון את הכספים.',
               tone: FeedbackTone.danger,
@@ -478,7 +478,7 @@ class _Related extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (customer.isLoading && !customer.hasValue) const Padding(padding: EdgeInsets.symmetric(vertical: Space.sm), child: AppSkeleton(height: 40, radius: Radii.md)),
+        if (customer.isLoading && !customer.hasValue) const AppLoading.part(height: 56),
         AppLinkList(
           rows: [
             if (customer.value case final person?) _health(context, person),

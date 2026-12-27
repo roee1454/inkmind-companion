@@ -78,22 +78,3 @@ class PaymentsOfflineBanner extends StatelessWidget {
     );
   }
 }
-
-/// The page while it loads for the first time: two summary tiles and a few rows.
-class PaymentsSkeleton extends StatelessWidget {
-  const PaymentsSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      physics: const NeverScrollableScrollPhysics(),
-      children: [
-        const Padding(
-          padding: EdgeInsets.fromLTRB(Space.lg, Space.xl, Space.lg, Space.lg),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: Space.md, children: [AppSkeleton(width: 64, height: 12), AppSkeleton(width: 120, height: 24)]),
-        ),
-        for (var i = 0; i < 6; i++) const ListRowSkeleton(),
-      ],
-    );
-  }
-}

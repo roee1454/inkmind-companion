@@ -150,11 +150,11 @@ void main() {
   });
 
   group('the states', () {
-    testWidgets('loading shows skeletons, not an empty page', (tester) async {
+    testWidgets('loading shows one spinner, not an empty page', (tester) async {
       final repo = FlakyPaymentsRepository(mockPaymentsRepository())..hold = Completer<void>();
       await pumpPayments(tester, repo, settle: false);
       await tester.pump(const Duration(milliseconds: 200));
-      expect(find.byType(PaymentsSkeleton), findsOneWidget);
+      expect(find.byType(AppLoading), findsOneWidget);
       expect(find.byType(DebtTile), findsNothing);
       expect(find.text('אין חובות פתוחים'), findsNothing);
       repo.hold!.complete();

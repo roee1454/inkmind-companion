@@ -49,10 +49,6 @@ class DecisionsScreen extends ConsumerWidget {
                 value: ref.watch(botCardsProvider),
                 onRetry: () => ref.invalidate(botCardsProvider),
                 errorTitle: 'לא הצלחנו לטעון את ההחלטות',
-                skeleton: ListView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: [for (var i = 0; i < 5; i++) const ListRowSkeleton()],
-                ),
                 builder: (context, _) => AppRefresh(onRefresh: () => _refresh(ref), child: const _List()),
               ),
             ),
@@ -243,10 +239,7 @@ class _DecisionsDeskState extends ConsumerState<_DecisionsDesk> {
       return single(SectionView(value: cards, onRetry: _retry, errorTitle: 'לא הצלחנו לטעון את ההחלטות', builder: (_, _) => const SizedBox.shrink()));
     }
     if (!ref.watch(decisionsSettledProvider)) {
-      return pair(
-        ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < 10; i++) const ListRowSkeleton()]),
-        const DecisionPaneSkeleton(),
-      );
+      return pair(const AppLoading(), const SizedBox.shrink());
     }
     if (visible.isEmpty) {
       final nothing = all.isEmpty;

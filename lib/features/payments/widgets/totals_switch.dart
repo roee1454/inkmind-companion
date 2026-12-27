@@ -92,13 +92,10 @@ class _Half extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               line(label, AppText.labelMedium.copyWith(color: quiet)),
-              if (sum == null) ...[
-                const SizedBox(height: Space.sm),
-                // The ink of a skeleton does not show on the filled half: there it is a pale bar.
-                selected
-                    ? Container(width: 84, height: 22, decoration: BoxDecoration(color: c.textOnPrimary.withValues(alpha: 0.3), borderRadius: Radii.circular(7)))
-                    : const AppSkeleton(width: 84, height: 22),
-              ] else ...[
+              // The place of the sum and the line under it: the list under the switch says that the page is loading.
+              if (sum == null)
+                const SizedBox(height: 44)
+              else ...[
                 line(sumText(sum), AppText.titleMedium.copyWith(fontSize: 22, height: 28 / 22, color: selected ? c.textOnPrimary : c.textPrimary)),
                 line(caption, AppText.caption.copyWith(color: quiet)),
               ],

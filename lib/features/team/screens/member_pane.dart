@@ -178,30 +178,6 @@ class _MemberPaneState extends ConsumerState<MemberPane> with MemberActions<Memb
   }
 }
 
-/// The page while the team loads, in its own shape.
-class MemberPaneSkeleton extends StatelessWidget {
-  const MemberPaneSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) => const RecordColumns(
-    header: Row(
-      spacing: Space.lg,
-      children: [
-        AppSkeleton.circle(size: 56),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 10,
-            children: [AppSkeleton(width: 180, height: 22), AppSkeleton.line(width: 380)],
-          ),
-        ),
-      ],
-    ),
-    main: [AppStatRowSkeleton(count: 4), RecordLinesSkeleton(), RecordLinesSkeleton(lines: 4)],
-    side: [],
-  );
-}
-
 /// Whether their Google calendar is connected, with the service's own mark; without its colours while it is not.
 class _GoogleFact extends StatelessWidget {
   const _GoogleFact({required this.connected});
@@ -244,7 +220,7 @@ class _Figures extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final recent = ref.watch(relatedAppointmentsProvider(_recentOf(memberId)));
     final board = canEdit ? ref.watch(projectBoardProvider) : null;
-    if (_first(recent) || (board != null && _first(board))) return AppStatRowSkeleton(count: canEdit ? 4 : 2);
+    if (_first(recent) || (board != null && _first(board))) return const AppLoading.part(height: 64);
     final from = weekStart(DateTime.now());
     final to = addDays(from, 7);
     final appointments = recent.value;
@@ -299,7 +275,7 @@ class _Upcoming extends ConsumerWidget {
     return RecordSection(
       title: ahead.isEmpty ? 'התורים הקרובים' : 'התורים הקרובים (${ahead.length})',
       child: appointments.when(
-        loading: () => const RecordLinesSkeleton(lines: 4, titled: false),
+        loading: () => const AppLoading.part(),
         error: (_, _) => _Failed('לא הצלחנו לטעון את התורים.', () => ref.invalidate(relatedAppointmentsProvider(to))),
         data: (_) => ahead.isEmpty
             ? const _Empty('אין תורים קרובים.')
@@ -344,7 +320,7 @@ class _OpenProjects extends ConsumerWidget {
       child: projects == null
           ? board.hasError && !board.isLoading
                 ? _Failed('לא הצלחנו לטעון את הפרויקטים.', ref.read(projectBoardProvider.notifier).retry)
-                : const RecordLinesSkeleton(lines: 3, titled: false)
+                : const AppLoading.part()
           : open.isEmpty
           ? const _Empty('אין פרויקטים פתוחים.')
           : ProjectTable(

@@ -125,7 +125,7 @@ class _ProjectsScreenState extends ConsumerState<ProjectsScreen> {
           : selected != null
           ? ProjectPanel(key: ValueKey(selected), projectId: selected)
           : board.isLoading && !board.hasValue
-          ? const ProjectSkeleton()
+          ? const SizedBox.shrink()
           : null,
     );
   }
@@ -174,11 +174,7 @@ class _ListPane extends ConsumerWidget {
     Widget Function(int index)? row;
     Widget body;
     if (loading) {
-      body = ListView(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: wide ? EdgeInsets.zero : const EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg),
-        children: [for (var i = 0; i < (wide ? 7 : 4); i++) Padding(padding: EdgeInsets.only(bottom: wide ? 0 : Space.sm), child: const ProjectCardSkeleton())],
-      );
+      body = const AppLoading();
     } else if (failed) {
       final network = board.error is AppError && (board.error as AppError).code == AppError.network.code;
       body = Center(
@@ -310,8 +306,6 @@ class _ListPane extends ConsumerWidget {
     // "waiting to be closed" in it while sessions wait.
     final stages = tab == 1 || noData || failed
         ? null
-        : loading
-        ? const AppSkeleton(height: 46, radius: Radii.inner)
         : AppDropdown<ProjectFilter>(
             value: filter,
             options: [

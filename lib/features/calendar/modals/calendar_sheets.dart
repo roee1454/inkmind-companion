@@ -47,10 +47,10 @@ class _Missing extends StatelessWidget {
   @override
   Widget build(BuildContext context) => CalSheetFrame(
     title: title,
-    body: !context.onDesk
-        ? (loading ? const AppSkeleton.block(height: 160) : const Text('התור לא נמצא.'))
-        : loading
-        ? const CalSheetSkeleton()
+    body: loading
+        ? const AppLoading.part(height: 200)
+        : !context.onDesk
+        ? const Text('התור לא נמצא.')
         : const Center(child: AppEmptyState(small: true, icon: AppIcons.calendar, title: 'התור לא נמצא', description: '')),
   );
 }
@@ -689,7 +689,7 @@ class _CloseState extends ConsumerState<CloseSessionSheet> {
             onAction: () => ref.invalidate(projectFinanceProvider(a.projectId!)),
           )
         else
-          const AppSkeleton.block(height: 132),
+          const AppLoading.part(height: 132),
         if (!_noCharge && !(sums?.covered ?? false)) ...[
           const SizedBox(height: Space.lg),
           CalFieldLabel(balance > 0 ? 'איך שילמו עכשיו ${shekel(balance)}' : 'איך שילמו עכשיו'),
@@ -931,7 +931,7 @@ class _CalCustomerPickerState extends ConsumerState<CalCustomerPicker> {
         const SizedBox(height: Space.md),
         FlushRows(
           child: list.when(
-          loading: () => desk ? const Column(children: [ListRowSkeleton(), ListRowSkeleton(), ListRowSkeleton(), ListRowSkeleton(), ListRowSkeleton()]) : const Padding(padding: EdgeInsets.all(Space.xl), child: Center(child: AppSpinner())),
+          loading: () => const AppLoading.part(height: 200),
           error: (e, _) => desk ? AppBanner(message: _error(e), tone: FeedbackTone.danger) : Text(_error(e), style: AppText.bodySmall.copyWith(color: c.textDanger)),
           data: (items) => items.isEmpty
               ? desk ? const Center(child: AppEmptyState(small: true, icon: AppIcons.search, title: 'לא נמצאו לקוחות', description: '')) : Padding(padding: const EdgeInsets.all(Space.lg), child: Text('לא נמצאו לקוחות.', textAlign: TextAlign.center, style: AppText.bodyMedium.copyWith(color: c.textSecondary)))

@@ -26,7 +26,6 @@ class CustomerBotScreen extends ConsumerWidget {
     return BotPage(
       title: 'בוט לקוחות',
       backTo: SettingsPaths.home,
-      skeleton: context.onCard ? const _DeskHubSkeleton() : null,
       builder: (context, data, canEdit) {
         final bot = data.bot;
         final pending = pendingTemplates(data);
@@ -271,59 +270,10 @@ class _DeskHubState extends ConsumerState<_DeskHub> with BotLineSaves {
             BotOpenLine(
               title: 'כל ההודעות והתבניות',
               value: ['${BotTextKey.values.length} קבועות', if (catalog != null) '${catalog.length} תבניות'].join(' · '),
-              loading: catalog == null && !data.templatesFailed,
               badge: pending == 0 ? null : StatusBadge(label: CustomerBotScreen._pendingLabel(pending), tone: StatusTone.warning, dot: false),
               onTap: () => open(SettingsPaths.botMessages),
             ),
           ],
-        ),
-      ],
-    );
-  }
-}
-
-class _DeskHubSkeleton extends StatelessWidget {
-  const _DeskHubSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    Widget line(String title, double value, [int? number]) => ConstrainedBox(
-      constraints: BoxConstraints(minHeight: MediaQuery.sizeOf(context).width < Breakpoints.wide ? 58 : 44),
-      child: Row(
-        children: [
-          if (number != null) ...[BotStepNumber(number), const SizedBox(width: Space.md)],
-          Text(title, style: AppText.labelLarge.copyWith(color: context.colors.textPrimary, height: 1.375)),
-          const SizedBox(width: Space.lg),
-          Expanded(
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: ConstrainedBox(constraints: BoxConstraints(maxWidth: value), child: const AppSkeleton(height: 12)),
-            ),
-          ),
-        ],
-      ),
-    );
-    return SettingsForm(
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: Space.sm,
-          children: [
-            const SectionHeader(title: 'רמת הבוט'),
-            const AppSkeleton(height: 40, radius: 20),
-            // As tall as the two lines of what the level means.
-            const SizedBox(
-              height: 40,
-              child: FractionallySizedBox(widthFactor: 0.82, alignment: AlignmentDirectional.centerStart, child: Align(child: AppSkeleton(height: 12))),
-            ),
-            SettingsGroup(margin: EdgeInsets.zero, children: [line('שעות פעילות', 270), line('תזכורות לצוות', 330)]),
-          ],
-        ),
-        SettingsGroup(title: 'מה הבוט יודע', margin: EdgeInsets.zero, children: [line('מידע על הסטודיו', 280), line('שאלות נפוצות', 150)]),
-        SettingsGroup(
-          title: 'הדרך של לקוח',
-          margin: EdgeInsets.zero,
-          children: [for (final step in BotStep.values) line(step.title, 140.0 + step.index * 47 % 90, step.number), line('כל ההודעות והתבניות', 150)],
         ),
       ],
     );

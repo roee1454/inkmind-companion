@@ -104,7 +104,6 @@ class _BotTemplateScreenState extends ConsumerState<BotTemplateScreen> {
         value: value,
         onRetry: _wordings.retry,
         errorTitle: 'לא הצלחנו לקרוא את התבניות ממטא',
-        skeleton: desk ? const _DeskSkeleton() : const FormSkeleton(fields: 3),
         builder: (context, data) {
           final t = data.of(widget.templateKey);
           if (t == null) {
@@ -489,20 +488,6 @@ class _DeskPart extends StatelessWidget {
     children: [
       Row(children: [Flexible(child: SizedBox(height: 32, child: Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: Semantics(header: true, child: Text(title, style: AppText.titleSmall.copyWith(color: context.colors.textBrand)))))), if (badge != null) ...[const SizedBox(width: 10), badge!]]),
       for (final child in children) child is AppButton || child is Row ? child : SizedBox(width: double.infinity, child: child),
-    ],
-  );
-}
-
-class _DeskSkeleton extends StatelessWidget {
-  const _DeskSkeleton();
-
-  @override
-  Widget build(BuildContext context) => const SettingsForm(
-    children: [
-      BotTwoParts(
-        first: _DeskPart(title: 'מה הלקוח מקבל עכשיו', children: [AppSkeleton(height: 200, radius: Radii.inner), AppSkeleton(width: 190, height: 12)]),
-        second: _DeskPart(title: 'נוסח חדש', children: [AppSkeleton(height: 12), AppSkeleton(width: 170, height: 12), AppSkeleton(width: 170, height: 44, radius: 22)]),
-      ),
     ],
   );
 }

@@ -19,7 +19,6 @@ import '../state/customers_state.dart';
 import '../widgets/blacklist_widgets.dart';
 import '../widgets/customer_widgets.dart';
 import 'customer_card.dart';
-import 'customer_record.dart' show CustomerRecordSkeleton;
 
 /// The customers page: search, filter chips (two quiet dropdowns on a computer) and the list, with loading, empty, error and
 /// offline states. From 1024 px wide the customer opens beside the list instead of on a page of its own.
@@ -134,7 +133,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
       detail: selected != null
           ? CustomerCard(key: ValueKey(selected), customerId: selected)
           : list.isLoading && !list.hasValue && !list.hasError
-          ? const CustomerRecordSkeleton()
+          ? const SizedBox.shrink()
           : null,
     );
   }
@@ -209,7 +208,7 @@ class _ListPane extends ConsumerWidget {
         ),
       );
     } else if (visible == null || (list.isLoading && state == null && !onBlacklist)) {
-      body = ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < (wide ? 10 : 7); i++) const ListRowSkeleton()]);
+      body = const AppLoading();
     } else if (visible.isEmpty && (onBlacklist || !(state?.hasMore ?? false))) {
       if (onBlacklist && query.isEmpty) {
         body = Center(

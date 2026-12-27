@@ -209,7 +209,7 @@ class _DecisionPaneState extends ConsumerState<DecisionPane> {
       title: 'הטיוטה',
       child: switch (ref.watch(draftTextProvider(d.conversationId!))) {
         AsyncValue(value: final text?) => _Words(text),
-        AsyncValue(isLoading: true, hasError: false) => const AppSkeleton(height: 52, radius: Radii.inner),
+        AsyncValue(isLoading: true, hasError: false) => const AppLoading.part(height: 52),
         _ => const _Prose('אפשר לקרוא את הטיוטה בשיחה.'),
       },
     ),
@@ -376,46 +376,4 @@ class _Words extends StatelessWidget {
     decoration: BoxDecoration(color: context.inset, borderRadius: Radii.circular(Radii.inner)),
     child: Text(text, textDirection: wordsDirection(text), style: AppText.bodyMedium.copyWith(color: context.colors.textPrimary)),
   );
-}
-
-/// The shape of an open decision while the list loads.
-class DecisionPaneSkeleton extends StatelessWidget {
-  const DecisionPaneSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    Widget line(Widget child) => Align(alignment: AlignmentDirectional.centerStart, child: child);
-    return ListView(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(Space.xl, 20, Space.xl, Space.xl),
-      children: [
-        const Row(
-          spacing: 14,
-          children: [
-            AppSkeleton.circle(size: 56),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: Space.sm,
-              children: [AppSkeleton(width: 150, height: 20), AppSkeleton(width: 210, height: 12)],
-            ),
-          ],
-        ),
-        const SizedBox(height: Space.xl),
-        for (final width in const [200.0, 150.0, 90.0])
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.xl),
-            child: Row(spacing: 40, children: [const AppSkeleton.line(width: 70), AppSkeleton.line(width: width)]),
-          ),
-        line(const Row(mainAxisSize: MainAxisSize.min, spacing: Space.sm, children: [AppSkeleton(width: 130, height: 98, radius: Radii.inner), AppSkeleton(width: 130, height: 98, radius: Radii.inner)])),
-        const SizedBox(height: Space.xl),
-        const Row(
-          spacing: Space.lg,
-          children: [
-            Expanded(child: AppSkeleton(height: 46, radius: Radii.inner)),
-            Expanded(child: AppSkeleton(height: 46, radius: Radii.inner)),
-          ],
-        ),
-      ],
-    );
-  }
 }

@@ -76,7 +76,7 @@ class _WaitlistScreenState extends ConsumerState<WaitlistScreen> {
       detail: shown != null
           ? WaitlistEntryView(key: ValueKey(shown.id), entry: shown, page: context, inPane: true)
           : !list.hasValue && !list.hasError
-          ? const WaitlistEntrySkeleton()
+          ? const SizedBox.shrink()
           : null,
     );
   }
@@ -185,9 +185,7 @@ class _ListPane extends ConsumerWidget {
         ),
       );
     } else if (all == null || visible == null) {
-      body = wide
-          ? const WaitlistListSkeleton()
-          : ListView(physics: const NeverScrollableScrollPhysics(), children: [for (var i = 0; i < 5; i++) const ListRowSkeleton()]);
+      body = const AppLoading();
     } else if (visible.isEmpty) {
       final AppEmptyState message;
       if (all.isEmpty) {

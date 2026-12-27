@@ -141,29 +141,3 @@ class _StageHeader extends StatelessWidget {
     );
   }
 }
-
-/// The stages while they load: their three headers.
-class SetupStagesSkeleton extends StatelessWidget {
-  const SetupStagesSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) => SettingsColumn(
-    child: Padding(
-      padding: const EdgeInsets.only(top: Space.lg),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: Space.xxl,
-        children: [
-          for (final width in [220.0, 260.0, 200.0])
-            Row(
-              children: [
-                const AppSkeleton.circle(size: 36),
-                const SizedBox(width: Space.md),
-                AppSkeleton.line(width: width),
-              ],
-            ),
-        ],
-      ),
-    ),
-  );
-}

@@ -52,17 +52,11 @@ class ClosuresScreen extends ConsumerWidget {
         ],
       ],
       body: ClosuresFrame(
-        whole: nothing || (closures.hasError && !closures.hasValue),
+        whole: nothing || !closures.hasValue,
         child: SectionView<List<Closure>>(
           value: closures,
           onRetry: ref.read(closuresProvider.notifier).retry,
           errorTitle: 'לא הצלחנו לטעון את ימי הסגירה',
-          skeleton: desk
-              ? const ClosuresDeskSkeleton()
-              : ListView(
-                  physics: const NeverScrollableScrollPhysics(),
-                  children: [for (var i = 0; i < 6; i++) const ListRowSkeleton()],
-                ),
           builder: (context, closures) => ClosuresList(
             closures: closures,
             canEdit: admin,

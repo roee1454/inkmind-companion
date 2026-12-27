@@ -45,27 +45,6 @@ class LedgerPane extends StatelessWidget {
   }
 }
 
-/// [LedgerPane] while the money loads.
-class LedgerPaneSkeleton extends StatelessWidget {
-  const LedgerPaneSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const AppStatRowSkeleton(),
-      const SizedBox(height: 28),
-      const AppSkeleton(width: 70, height: 20),
-      const SizedBox(height: Space.lg),
-      for (var i = 0; i < 3; i++)
-        const Padding(
-          padding: EdgeInsets.symmetric(vertical: 14),
-          child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [AppSkeleton.line(width: 110), AppSkeleton.line(width: 70), AppSkeleton.line(width: 60)]),
-        ),
-    ],
-  );
-}
-
 class _LedgerTable extends StatelessWidget {
   const _LedgerTable({required this.payments});
   final List<FinancePayment> payments;

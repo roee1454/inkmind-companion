@@ -61,7 +61,7 @@ class _CostsScreenState extends ConsumerState<CostsScreen> {
           ),
         ),
         AsyncValue(:final error?) => _Failed(error: error),
-        _ => const _Loading(),
+        _ => const AppLoading(),
       },
     );
   }
@@ -118,22 +118,6 @@ class _Foot extends ConsumerWidget {
       child: Align(alignment: AlignmentDirectional.centerEnd, child: AppSpinner(size: SpinnerSize.small)),
     );
   }
-}
-
-class _Loading extends StatelessWidget {
-  const _Loading();
-
-  @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(Space.lg),
-    children: const [
-      AppSkeleton(height: 28, width: 160),
-      SizedBox(height: Space.md),
-      AppSkeleton(height: 220),
-      SizedBox(height: Space.lg),
-      AppSkeleton(height: 200),
-    ],
-  );
 }
 
 class _Failed extends ConsumerWidget {

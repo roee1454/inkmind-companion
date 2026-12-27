@@ -264,13 +264,7 @@ class _HolidaysSheetState extends ConsumerState<HolidaysSheet> {
               onAction: () => ref.invalidate(holidaysProvider(_minor)),
             )
           : !holidays.hasValue
-          ? Column(
-              spacing: Space.md,
-              children: [
-                for (var i = 0; i < 5; i++)
-                  const AppSkeleton(height: 44, radius: Radii.md),
-              ],
-            )
+          ? const AppLoading.part(height: 240)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: Space.lg,
@@ -324,8 +318,7 @@ class _HolidaysSheetState extends ConsumerState<HolidaysSheet> {
             margin: EdgeInsets.zero,
             children: [
               if (list == null)
-                for (var i = 0; i < 5; i++)
-                  SettingsLineSkeleton(titleWidth: 70 + i * 29 % 50, note: 170, end: const AppSkeleton(width: 46, height: 28, radius: 14))
+                const AppLoading.part(height: 280)
               else
                 for (final h in list)
                   SwitchRow(

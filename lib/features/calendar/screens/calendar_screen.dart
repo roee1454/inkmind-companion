@@ -293,11 +293,8 @@ class CalendarScreen extends ConsumerWidget {
         ];
       }
       return [
-        for (var i = 0; i < 4; i++)
-          const Padding(
-            padding: EdgeInsets.only(bottom: Space.sm),
-            child: AppSkeleton.block(height: 112),
-          ),
+        // In a list there is no room to fill: about what is left of the screen under the day's name.
+        SizedBox(height: MediaQuery.sizeOf(context).height * 0.56, child: const AppLoading()),
       ];
     }
     return switch (focus.view) {

@@ -112,7 +112,7 @@ class _ProjectArtistSheetState extends ConsumerState<ProjectArtistSheet> {
           const SizedBox(height: Space.lg),
           const SheetLabel('עובר אל'),
           if (staff.isLoading)
-            desk ? const ChoiceRowsSkeleton() : const AppSkeleton.block(height: 120)
+            const AppLoading.part(height: 120)
           else if (staff.hasError)
             const AppBanner(message: 'לא הצלחנו לטעון את רשימת הצוות. נסו שוב.', tone: FeedbackTone.danger)
           else if (others.isEmpty)

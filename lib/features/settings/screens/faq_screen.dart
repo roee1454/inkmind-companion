@@ -41,16 +41,6 @@ class FaqScreen extends ConsumerWidget {
         value: value,
         onRetry: ref.read(faqProvider.notifier).retry,
         errorTitle: 'לא הצלחנו לטעון את השאלות',
-        skeleton: desk
-            ? SettingsForm(
-                children: [
-                  SettingsGroup(margin: EdgeInsets.zero, children: [for (var i = 0; i < 6; i++) BotTextLineSkeleton(at: i, minHeight: 62)]),
-                ],
-              )
-            : ListView(
-                physics: const NeverScrollableScrollPhysics(),
-                children: [for (var i = 0; i < 6; i++) const ListRowSkeleton()],
-              ),
         builder: (context, entries) => FaqList(
           entries: entries,
           canEdit: admin,

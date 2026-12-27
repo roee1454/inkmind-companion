@@ -153,9 +153,7 @@ class NotificationChoicesLink extends ConsumerWidget {
       return SettingsLine(
         title: 'ניהול התראות',
         note: 'מה מגיע אליי, בכל המכשירים שלי',
-        state: choice == null
-            ? (ref.watch(teamListProvider).isLoading ? const AppSkeleton(width: 110, height: 14) : null)
-            : SettingsLineValue(choice),
+        state: choice == null ? null : SettingsLineValue(choice),
         semanticLabel: choice == null ? 'ניהול התראות' : 'ניהול התראות, $choice',
         onTap: () => openSettingsPage(context, SettingsPaths.notificationChoices),
       );

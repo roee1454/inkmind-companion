@@ -235,17 +235,6 @@ class DisplaySection extends StatelessWidget {
             ],
           ),
         ),
-        const PlayDemo(
-          label: 'שלד טעינה',
-          child: Column(
-            children: [
-              ListRowSkeleton(),
-              ListRowSkeleton(),
-              SizedBox(height: 8),
-              AppSkeleton.block(),
-            ],
-          ),
-        ),
         PlayDemo(
           label: 'מצב ריק',
           child: AppEmptyState(

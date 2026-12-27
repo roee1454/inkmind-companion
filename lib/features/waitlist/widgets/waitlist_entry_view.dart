@@ -307,37 +307,6 @@ class _DeskFacts extends StatelessWidget {
   }
 }
 
-/// The open person's card while the list loads.
-class WaitlistEntrySkeleton extends StatelessWidget {
-  const WaitlistEntrySkeleton({super.key});
-
-  static Widget _lines(List<double> widths) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      for (final w in widths) SizedBox(height: 56, child: Align(alignment: AlignmentDirectional.centerStart, widthFactor: 1, child: AppSkeleton.line(width: w))),
-    ],
-  );
-
-  @override
-  Widget build(BuildContext context) => _PaneLayout(
-    header: (_) => const Row(
-      spacing: Space.lg,
-      children: [
-        AppSkeleton.circle(size: 56),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 10,
-            children: [AppSkeleton(width: 160, height: 22), AppSkeleton.line(width: 110)],
-          ),
-        ),
-      ],
-    ),
-    facts: _lines(const [220, 170, 130]),
-    related: _lines(const [140, 180, 150]),
-  );
-}
-
 /// The entry in a sheet, on a phone.
 Future<void> showWaitlistEntrySheet(BuildContext context, String entryId) =>
     showAppSheet<void>(context, body: _EntrySheet(entryId: entryId, page: context));

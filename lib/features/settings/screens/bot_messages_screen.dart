@@ -100,7 +100,6 @@ class _BotMessagesScreenState extends ConsumerState<BotMessagesScreen> {
       title: _title,
       backTo: SettingsPaths.customerBot,
       actions: (data) => [if (beside && data != null) kinds(data)],
-      skeleton: _DeskRowsSkeleton(head: beside ? null : kinds(null)),
       builder: (context, data, canEdit) {
         final head = SettingsColumn(
           child: Column(
@@ -135,7 +134,7 @@ class _BotMessagesScreenState extends ConsumerState<BotMessagesScreen> {
           value: ref.watch(whatsappProvider),
           onRetry: ref.read(whatsappProvider.notifier).retry,
           errorTitle: 'לא הצלחנו לטעון את התבניות',
-          skeleton: _DeskRowsSkeleton(head: head),
+          loading: Column(children: [head, const Expanded(child: AppLoading())]),
           builder: (context, line) {
             final staffOnly = data.wordings?.staffOnly ?? const <WordingTemplate>[];
             return _pages(head, [
@@ -213,34 +212,6 @@ class _DeskGroup extends StatelessWidget {
       ],
     );
   }
-}
-
-class _DeskRowsSkeleton extends StatelessWidget {
-  const _DeskRowsSkeleton({this.head});
-
-  final Widget? head;
-
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    physics: const NeverScrollableScrollPhysics(),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ?head,
-        SettingsColumn(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (final (i, rows) in const [1, 3, 2, 2].indexed) ...[
-                Padding(padding: const EdgeInsets.only(top: 17, bottom: 5), child: AppSkeleton(width: 110.0 + i * 31 % 40, height: 12)),
-                for (var r = 0; r < rows; r++) BotTextLineSkeleton(at: i * 3 + r),
-              ],
-            ],
-          ),
-        ),
-      ],
-    ),
-  );
 }
 
 /// A fixed text: its name, and the editor on tap.

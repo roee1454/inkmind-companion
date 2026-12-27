@@ -87,7 +87,7 @@ class CalendarFilterBody extends ConsumerWidget {
     final data = ref.watch(calendarDataProvider).value;
     final titles = ref.watch(projectTitlesProvider);
     final ctl = ref.read(calendarFiltersProvider.notifier);
-    if (data == null) return const Padding(padding: EdgeInsets.all(Space.lg), child: AppSkeleton.block(height: 112));
+    if (data == null) return const AppLoading.part(height: 144);
 
     final artist = data.staffById(focus.staffId);
     // Projects that have an appointment in the loaded window, so every option leads somewhere.

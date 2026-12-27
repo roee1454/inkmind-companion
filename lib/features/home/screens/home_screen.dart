@@ -44,7 +44,10 @@ class HomeScreen extends ConsumerWidget {
     final now = ref.read(calendarClockProvider)();
     final session = ref.watch(sessionProvider);
     final name = session is SignedIn ? session.staff.name.trim().split(RegExp(r'\s+')).first : null;
-    final today = ref.watch(homeTodayProvider).value;
+    final day = ref.watch(homeTodayProvider);
+    final today = day.value;
+    // Until the first of the two main cards has something to say the page has one spinner, and not one in every card.
+    final loading = ref.watch(homeWaitingChatsProvider) == null && !_failed(ref.watch(chatListProvider)) && today == null && !_failed(day);
     final setup = ref.watch(visibleSetupProvider);
     const gap = SizedBox.square(dimension: DeskSizes.gap);
 
@@ -78,29 +81,33 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                   gap,
-                  if (setup != null && !setup.botReady) ...[const ArrivingPart(child: StudioSetupStrip()), gap],
-                  _Together(
-                    children: [
-                      (7, const _WaitingPanel()),
-                      (
-                        5,
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (setup != null && setup.botReady) ...[const SetupHomePanel(), gap],
-                            const Expanded(child: _TodayPanel()),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  gap,
-                  if (box.maxWidth >= _threeFrom)
-                    const _Together(children: [(118, _ProjectsPanel()), (100, _MoneyPanel()), (96, _WaitlistPanel())])
+                  if (loading)
+                    SizedBox(height: MediaQuery.sizeOf(context).height * 0.64, child: const AppLoading())
                   else ...[
-                    const _Together(children: [(122, _ProjectsPanel()), (100, _MoneyPanel())]),
+                    if (setup != null && !setup.botReady) ...[const ArrivingPart(child: StudioSetupStrip()), gap],
+                    _Together(
+                      children: [
+                        (7, const _WaitingPanel()),
+                        (
+                          5,
+                          Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              if (setup != null && setup.botReady) ...[const SetupHomePanel(), gap],
+                              const Expanded(child: _TodayPanel()),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                     gap,
-                    const _WaitlistPanel(wide: true),
+                    if (box.maxWidth >= _threeFrom)
+                      const _Together(children: [(118, _ProjectsPanel()), (100, _MoneyPanel()), (96, _WaitlistPanel())])
+                    else ...[
+                      const _Together(children: [(122, _ProjectsPanel()), (100, _MoneyPanel())]),
+                      gap,
+                      const _WaitlistPanel(wide: true),
+                    ],
                   ],
                 ],
               ),
@@ -183,45 +190,6 @@ class _Failed extends StatelessWidget {
   );
 }
 
-/// Rows on their way, in the shape and the height of the rows that come: a circle, a square or nothing before one line or two.
-class _Loading extends StatelessWidget {
-  const _Loading(this.count, {this.height = 60, this.lead, this.lines = 2});
-  final int count;
-  final double height;
-  final Widget? lead;
-  final int lines;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: DeskSizes.edge),
-    child: Column(
-      children: [
-        for (var i = 0; i < count; i++)
-          Container(
-            height: height + (i < count - 1 ? 1 : 0),
-            decoration: i < count - 1 ? BoxDecoration(border: Border(bottom: BorderSide(color: context.colors.borderHair))) : null,
-            child: Row(
-              children: [
-                if (lead != null) ...[lead!, const SizedBox(width: Space.md)],
-                Expanded(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: Space.sm,
-                    children: [
-                      AppSkeleton(width: 96 + i * 37 % 60, height: 12),
-                      if (lines > 1) AppSkeleton(width: 130 + i * 53 % 50, height: 10),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-      ],
-    ),
-  );
-}
-
 /// The middle of a card with nothing to show.
 class _Nothing extends StatelessWidget {
   const _Nothing({required this.icon, required this.title, this.text = '', this.small = false});
@@ -255,7 +223,7 @@ class _WaitingPanel extends ConsumerWidget {
       child: waiting == null
           ? _failed(ref.watch(chatListProvider))
                 ? _Failed('לא הצלחנו לטעון את השיחות.', onRetry: ref.read(chatListProvider.notifier).retry)
-                : const _Loading(_max, lead: AppSkeleton.circle())
+                : const AppLoading.part(height: 240)
           : waiting.isEmpty
           ? _Nothing(icon: AppIcons.chat, title: 'אין כרגע שיחות שמחכות לך', text: botWorks ? 'הבוט מטפל בכל השאר.' : '')
           : Column(
@@ -305,7 +273,7 @@ class _TodayPanel extends ConsumerWidget {
                       ..invalidate(calendarDataProvider)
                       ..invalidate(homeTodayProvider),
                   )
-                : const _Loading(3, lead: AppSkeleton(width: 44, height: 30, radius: 10))
+                : const AppLoading.part(height: 180)
           : list.isEmpty
           ? _Nothing(icon: AppIcons.calendar, title: isSaturday(today) ? 'שבת. הסטודיו סגור.' : 'אין תורים היום')
           : Column(children: [for (final (i, a) in list.indexed) _TodayRow(a, showDivider: i < list.length - 1)]),
@@ -363,10 +331,9 @@ class _MoneyPanel extends ConsumerWidget {
     );
     final Widget child;
     if (state == null) {
-      const tile = AppSkeleton(height: _Figure.height, radius: Radii.inner);
       child = _failed(async)
           ? _Failed('לא הצלחנו לטעון את התשלומים.', onRetry: ref.read(paymentsProvider.notifier).retry)
-          : Column(children: [figures(tile, tile), const _Loading(3, height: 48, lines: 1)]);
+          : const AppLoading.part(height: 200);
     } else {
       final o = state.overview;
       final debts = [for (final d in o.debts) if (d.due > 0) d];
@@ -462,7 +429,7 @@ class _ProjectsPanel extends ConsumerWidget {
       child: steps == null
           ? _failed(async)
                 ? _Failed('לא הצלחנו לטעון את הפרויקטים.', onRetry: ref.read(projectBoardProvider.notifier).retry)
-                : const _Loading(4, height: 48, lines: 1, lead: AppSkeleton(width: 36, height: 36, radius: Radii.md))
+                : const AppLoading.part(height: 200)
           : steps.total == 0
           ? const _Nothing(icon: AppIcons.folder, title: 'כל הפרויקטים מתקדמים', text: 'אין מה לעשות כרגע.', small: true)
           : Column(
@@ -532,13 +499,7 @@ class _WaitlistPanel extends ConsumerWidget {
       child: list == null
           ? _failed(async)
                 ? _Failed('לא הצלחנו לטעון את רשימת ההמתנה.', onRetry: () => ref.invalidate(waitlistProvider))
-                : const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(padding: line, child: AppSkeleton(width: 220, height: 13)),
-                      _Loading(3, height: 48, lines: 1, lead: AppSkeleton.circle(size: 32)),
-                    ],
-                  )
+                : const AppLoading.part(height: 200)
           : list.isEmpty
           ? const _Nothing(icon: AppIcons.clock, title: 'אין אף אחד ברשימת ההמתנה', small: true)
           : Column(

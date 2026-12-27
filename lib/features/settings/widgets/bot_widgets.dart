@@ -253,14 +253,14 @@ int? pendingTemplates(BotPageData data) => data.templates == null || data.catalo
 /// A page of the bot settings: the frame, and the body once everything it reads has come. On a computer the body gets the
 /// whole card and keeps to the page's column itself.
 class BotPage extends ConsumerWidget {
-  const BotPage({super.key, required this.title, required this.builder, this.backTo = SettingsPaths.customerBot, this.skeleton, this.actions});
+  const BotPage({super.key, required this.title, required this.builder, this.backTo = SettingsPaths.customerBot, this.loading, this.actions});
 
   final String title;
   final String backTo;
   final Widget Function(BuildContext context, BotPageData data, bool canEdit) builder;
 
-  /// What stands in the body's place while it loads; grey fields when null.
-  final Widget? skeleton;
+  /// What stands in the body's place while it loads ([SectionView.loading]).
+  final Widget? loading;
 
   /// What stands at the end of the page's name; it gets null while the page has nothing to show.
   final List<Widget> Function(BotPageData? data)? actions;
@@ -272,7 +272,7 @@ class BotPage extends ConsumerWidget {
     final body = SectionView<BotPageData>(
       value: value,
       onRetry: () => retryBotPage(ref),
-      skeleton: skeleton ?? const FormSkeleton(fields: 5),
+      loading: loading,
       builder: (context, data) => builder(context, data, admin),
     );
     return SettingsPageFrame(

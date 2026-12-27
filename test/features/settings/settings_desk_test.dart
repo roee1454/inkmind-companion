@@ -213,11 +213,11 @@ void main() {
       expect(find.byType(AppSelectField), findsNothing);
     });
 
-    testWidgets('while it loads the names stand and the numbers wait', (tester) async {
+    testWidgets('while it loads the page has its name and one spinner', (tester) async {
       final gate = Completer<void>();
       await pumpSettings(tester, FakeSettingsRepository(gates: {'projectPolicy': gate}), at: SettingsPaths.tracking, size: _wide);
-      expect(find.text('לקוח רדום'), findsOneWidget);
-      expect(find.byType(AppSkeleton), findsWidgets);
+      expect(find.text('לקוח רדום'), findsNothing);
+      expect(find.byType(AppLoading), findsOneWidget);
       gate.complete();
       await settleSettings(tester);
       expect(find.text('אחרי 12 חודשים'), findsOneWidget);

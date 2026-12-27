@@ -31,7 +31,6 @@ class BotStaffScreen extends ConsumerWidget {
       body: SectionView(
         value: value,
         onRetry: ref.read(customerBotProvider.notifier).retry,
-        skeleton: context.onCard ? _DeskList(bot: null, canEdit: admin) : null,
         builder: (context, bot) {
           if (context.onCard) return _DeskList(bot: bot, canEdit: admin);
           Future<void> pick(String key, String title, int current, {List<int> choices = staffReminderChoices}) async {
@@ -123,12 +122,11 @@ class BotStaffScreen extends ConsumerWidget {
   }
 }
 
-/// The same on a computer: every line reads as a sentence, and its hours are changed at its end and saved on the spot. While
-/// it loads ([bot] is null) the names stand already.
+/// The same on a computer: every line reads as a sentence, and its hours are changed at its end and saved on the spot.
 class _DeskList extends ConsumerStatefulWidget {
   const _DeskList({required this.bot, required this.canEdit});
 
-  final CustomerBotSettings? bot;
+  final CustomerBotSettings bot;
   final bool canEdit;
 
   @override
@@ -140,15 +138,13 @@ class _DeskListState extends ConsumerState<_DeskList> with BotLineSaves {
 
   Future<void> _save(String key, Object value) => saveLine(key, value, () => ref.read(customerBotProvider.notifier).save({key: value}));
 
-  Widget _hours(String key, String title, String note, int? saved, [bool Function(int)? may]) {
+  Widget _hours(String key, String title, String note, int saved, [bool Function(int)? may]) {
     String say(int h) => 'אחרי ${botHours(h)}';
-    final value = saved == null ? null : chosen(key, saved);
+    final value = chosen(key, saved);
     return SettingsLine(
       title: title,
       note: note,
-      control: value == null
-          ? _waiting(SettingsSelect.widthOf(context), 46, Radii.inner)
-          : widget.canEdit
+      control: widget.canEdit
           ? SettingsSelect<int>(
               label: title,
               options: [for (final h in withCurrent([for (final h in staffReminderChoices) if (may == null || may(h)) h], value)) (say(h), h)],
@@ -160,14 +156,11 @@ class _DeskListState extends ConsumerState<_DeskList> with BotLineSaves {
     );
   }
 
-  Widget _waiting(double width, double height, double radius) =>
-      widget.canEdit ? AppSkeleton(width: width, height: height, radius: radius) : const AppSkeleton(width: 84, height: 16);
-
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final bot = widget.bot;
-    final parks = bot == null ? null : chosen(_park, bot.parkUnknownQuestions);
+    final parks = chosen(_park, bot.parkUnknownQuestions);
     return SettingsForm(
       readOnly: !widget.canEdit,
       children: [
@@ -176,8 +169,8 @@ class _DeskListState extends ConsumerState<_DeskList> with BotLineSaves {
           title: 'מתי להזכיר',
           margin: EdgeInsets.zero,
           children: [
-            _hours('staffIdleReminderHours', 'שיחה אצל הצוות בלי תשובה', 'מישהו לקח את השיחה ולא כתב.', bot?.staffIdleReminderHours),
-            _hours('proofReviewReminderHours', 'צילום תשלום שמחכה לאישור', 'השריון עוצר עד שמאשרים.', bot?.proofReviewReminderHours),
+            _hours('staffIdleReminderHours', 'שיחה אצל הצוות בלי תשובה', 'מישהו לקח את השיחה ולא כתב.', bot.staffIdleReminderHours),
+            _hours('proofReviewReminderHours', 'צילום תשלום שמחכה לאישור', 'השריון עוצר עד שמאשרים.', bot.proofReviewReminderHours),
           ],
         ),
         SettingsGroup(
@@ -186,16 +179,14 @@ class _DeskListState extends ConsumerState<_DeskList> with BotLineSaves {
           children: [
             SettingsLine(
               title: 'הבוט ממשיך בהזמנה',
-              note: parks == null ? null : (parks ? _goesOn : 'שאלה שהבוט לא יודע מעבירה את כל השיחה לצוות.'),
+              note: parks ? _goesOn : 'שאלה שהבוט לא יודע מעבירה את כל השיחה לצוות.',
               state: isSaving(_park) ? const AppSpinner() : null,
-              control: parks == null
-                  ? _waiting(46, 28, 14)
-                  : widget.canEdit
+              control: widget.canEdit
                   ? AppSwitch(value: parks, semanticLabel: 'הבוט ממשיך בהזמנה', onChanged: isSaving(_park) ? null : (v) => _save(_park, v))
                   : SettingsLineValue(parks ? 'פעיל' : 'כבוי', strong: true),
             ),
             // They stand once the switch is saved: the server takes them only with it.
-            if (bot != null && bot.parkUnknownQuestions && parks == true) ...[
+            if (bot.parkUnknownQuestions && parks) ...[
               _hours('parkedQuestionReminderHours', 'שאלה שמחכה לתשובה', 'תזכורת ראשונה.', bot.parkedQuestionReminderHours, (h) => h < bot.parkedQuestionEscalateHours),
               _hours(
                 'parkedQuestionEscalateHours',

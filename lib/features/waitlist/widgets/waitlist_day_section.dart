@@ -141,28 +141,3 @@ class _DeskRow extends ConsumerWidget {
     );
   }
 }
-
-/// The list on a computer while it loads: days, and people under them.
-class WaitlistListSkeleton extends StatelessWidget {
-  const WaitlistListSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    physics: const NeverScrollableScrollPhysics(),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final people in const [3, 2, 2]) ...[
-          Container(
-            height: WaitlistDaySection.headingExtent,
-            padding: const EdgeInsets.fromLTRB(DeskSizes.edge, 0, DeskSizes.edge, 9),
-            alignment: AlignmentDirectional.bottomStart,
-            child: const AppSkeleton.line(width: 110),
-          ),
-          for (var i = 0; i < people; i++)
-            const SizedBox(height: WaitlistDaySection.rowExtent + WaitlistDaySection.lineExtent, child: ListRowSkeleton()),
-        ],
-      ],
-    ),
-  );
-}

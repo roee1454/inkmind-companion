@@ -28,7 +28,7 @@ mixin BotLineSaves<T extends StatefulWidget> on State<T> {
 /// A line of the bot's first page: a name, what is set there now, and the way in. In a narrow card the value goes under the
 /// name.
 class BotOpenLine extends StatelessWidget {
-  const BotOpenLine({super.key, required this.title, this.value, this.number, this.badge, this.loading = false, this.oneLine = false, required this.onTap});
+  const BotOpenLine({super.key, required this.title, this.value, this.number, this.badge, this.oneLine = false, required this.onTap});
 
   final String title;
 
@@ -40,9 +40,6 @@ class BotOpenLine extends StatelessWidget {
 
   /// What still waits for somebody here.
   final Widget? badge;
-
-  /// More of [value] is on its way.
-  final bool loading;
 
   /// The studio's own words: only where they start.
   final bool oneLine;
@@ -65,7 +62,6 @@ class BotOpenLine extends StatelessWidget {
             textAlign: narrow ? TextAlign.start : TextAlign.end,
             style: context.under.copyWith(color: c.textSecondary),
           );
-    const wait = AppSkeleton(width: 64, height: 12);
     final number = this.number;
     return HoverLit(
       builder: (context, lit) {
@@ -89,8 +85,8 @@ class BotOpenLine extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           name,
-                          if (words != null || badge != null || loading)
-                            Wrap(spacing: Space.sm, runSpacing: Space.xs, crossAxisAlignment: WrapCrossAlignment.center, children: [?words, if (loading) wait, ?badge]),
+                          if (words != null || badge != null)
+                            Wrap(spacing: Space.sm, runSpacing: Space.xs, crossAxisAlignment: WrapCrossAlignment.center, children: [?words, ?badge]),
                         ],
                       ),
                     )
@@ -102,7 +98,6 @@ class BotOpenLine extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.end,
                         children: [
                           if (words != null) Flexible(child: words),
-                          if (loading) ...[const SizedBox(width: Space.sm), wait],
                           if (badge != null) ...[const SizedBox(width: 10), badge!],
                         ],
                       ),
@@ -220,29 +215,6 @@ class BotTextLine extends StatelessWidget {
       ),
     );
   }
-}
-
-/// The place of a [BotTextLine] whose words are still loading.
-class BotTextLineSkeleton extends StatelessWidget {
-  const BotTextLineSkeleton({super.key, required this.at, this.minHeight = 52});
-
-  /// Its place in the list, which sets how long its lines are.
-  final int at;
-  final double minHeight;
-
-  @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: BoxConstraints(minHeight: minHeight, minWidth: double.infinity),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 9,
-      children: [
-        AppSkeleton(width: 110.0 + at * 47 % 80, height: 14),
-        FractionallySizedBox(alignment: AlignmentDirectional.centerStart, widthFactor: 0.45 + (at * 83 % 40) / 100, child: const AppSkeleton(height: 12)),
-      ],
-    ),
-  );
 }
 
 /// Two parts of a page side by side, or one under the other where the card is narrow.

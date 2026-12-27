@@ -151,7 +151,7 @@ void main() {
       expect(find.textContaining('נשארו'), findsNothing);
     });
 
-    testWidgets('shows skeletons while loading, never a blank page', (
+    testWidgets('while the states load the rows stand without them, never a blank page', (
       tester,
     ) async {
       final gate = Completer<void>();
@@ -159,7 +159,7 @@ void main() {
         tester,
         FakeSettingsRepository(gates: {'policy': gate, 'whatsapp': gate}),
       );
-      expect(find.byType(AppSkeleton), findsWidgets);
+      expect(find.text('מחובר'), findsNothing);
       expect(
         find.text('וואטסאפ'),
         findsOneWidget,
@@ -167,7 +167,7 @@ void main() {
       );
       gate.complete();
       await settleSettings(tester);
-      expect(find.byType(AppSkeleton), findsNothing);
+      expect(find.text('מחובר'), findsWidgets);
     });
 
     testWidgets(

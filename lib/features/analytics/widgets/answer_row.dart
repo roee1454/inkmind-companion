@@ -95,8 +95,7 @@ class DeskAnswerRow extends StatelessWidget {
 
   final Question question;
 
-  /// Null while the report loads.
-  final Answer? answer;
+  final Answer answer;
   final VoidCallback onTap;
   final bool selected;
   final bool showDivider;
@@ -122,22 +121,12 @@ class DeskAnswerRow extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(questionTitle(question), style: AppText.labelLarge.copyWith(color: c.textPrimary, height: 1.375)),
-                    if (a == null)
-                      const Padding(padding: EdgeInsets.only(top: 6, bottom: 2), child: AppSkeleton(width: 150, height: 12))
-                    else
-                      Text(a.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: quiet)),
+                    Text(a.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppText.bodySmall.copyWith(color: quiet)),
                   ],
                 ),
               ),
               const SizedBox(width: Space.lg),
-              if (a == null)
-                const Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: Space.xs,
-                  children: [AppSkeleton(width: 28, height: 18), AppSkeleton(width: 52, height: 10)],
-                )
-              else if (a.figure != null)
+              if (a.figure != null)
                 Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,

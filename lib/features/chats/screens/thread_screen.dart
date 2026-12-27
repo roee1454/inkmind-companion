@@ -90,7 +90,7 @@ class ThreadScreen extends ConsumerWidget {
               // A failed load is tried again by itself for about a minute; a computer says so meanwhile.
               loading: () => switch (context.onDesk) {
                 true when async.hasError || listFailed => failed,
-                true => ThreadDeskSkeleton(chatId: chatId),
+                true => const AppLoading(),
                 // The way back is there from the start.
                 _ => Column(
                   children: [
@@ -102,7 +102,7 @@ class ThreadScreen extends ConsumerWidget {
                           child: AppBackButton(onPressed: () => goBack(context, fallback: Paths.chats)),
                         ),
                       ),
-                    const Expanded(child: HeaderShadow(child: Center(child: AppSpinner()))),
+                    const Expanded(child: HeaderShadow(child: AppLoading())),
                   ],
                 ),
               },

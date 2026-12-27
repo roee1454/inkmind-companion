@@ -2,103 +2,12 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'ink_live.dart';
-import 'ink_mesh.dart';
 import 'ink_spill.dart';
 
-/// The loading states in spilled ink: the placeholder shapes of a skeleton, the typing dots and the progress bar.
+/// The loading states in spilled ink: the typing dots and the progress bar.
 /// They share the drips of the icons and the logo ([inkDrip]).
 
 double _easeOut(double x) => 1 - math.pow(1 - x, 4).toDouble();
-
-/// A placeholder shape filled with pale ink. A sliver of paint slips out from under it as it breathes out, and a drip
-/// or two under it grow longer with the breath.
-class InkSkeletonPainter extends CustomPainter {
-  InkSkeletonPainter({
-    required this.circle,
-    required this.radius,
-    required this.ink,
-    required this.splash,
-    required this.slip,
-    required this.grown,
-  });
-
-  final bool circle;
-  final double radius;
-
-  /// The pale ink of the shape and its drips, and the paint under it.
-  final Color ink;
-  final Color splash;
-
-  /// How far the paint has slipped out from under the shape, in pixels.
-  final double slip;
-
-  /// How far the drips have run, 0 to 1 (the first; the second runs when the first draws back).
-  final double grown;
-
-  /// The drips of a shape of this [size]: where along its lower edge, how wide, how long at rest and how much longer
-  /// when fully run. A wide block gets two heavy ones, a line one or two fine ones, a short line none.
-  static List<(double, double, double, double)> dripsFor(Size size) {
-    final w = size.width, h = size.height;
-    if (h >= 40) {
-      return [
-        (math.min(w * 0.22, 70), 9, 6, 10),
-        if (w >= 120) (w * 0.7, 7, 4, 7),
-      ];
-    }
-    if (w < 44) return const [];
-    final fine = math.min(5.5, h * 0.4);
-    return [
-      (math.max(16, w * 0.3), fine, 2.5, 5),
-      if (w >= 150) (w * 0.74, fine * 0.8, 2, 3.5),
-    ];
-  }
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final box = Offset.zero & size, corners = circle ? size.width / 2 : math.min(radius, size.shortestSide / 2);
-    if (slip > 0.05) {
-      final edge = _underside(box, corners);
-      drawInkRibbon(canvas, edge, [for (final p in edge) p + Offset(slip, slip)], splash);
-    }
-    final fill = Paint()..color = ink;
-    circle ? canvas.drawOval(box, fill) : canvas.drawRRect(RRect.fromRectAndRadius(box, Radius.circular(corners)), fill);
-    // The drips only where the shape is not: the ink is pale, and twice of it would be darker.
-    if (circle) {
-      final r = size.width / 2, x = size.width * 0.38;
-      final edge = r + math.sqrt(r * r - (x - r) * (x - r));
-      final drip = inkDripOffDisc(Offset(r, r), r, x, edge + r * (0.2 + 0.3 * grown), math.max(3.5, r * 0.26));
-      canvas.drawPath(Path.combine(PathOperation.difference, drip, Path()..addOval(box)), fill);
-      return;
-    }
-    canvas
-      ..save()
-      ..clipRect(Rect.fromLTRB(0, size.height, size.width, size.height + 60));
-    for (final (i, (x, width, rest, more)) in dripsFor(size).indexed) {
-      final run = i.isEven ? grown : 1 - grown;
-      canvas.drawPath(inkDrip(x, size.height, rest + more * run, width, root: math.min(3, size.height / 2)), fill);
-    }
-    canvas.restore();
-  }
-
-  /// The edge of the shape that looks down and to the right, from its upper right corner round to its lower left one.
-  static List<Offset> _underside(Rect box, double corners) {
-    final inner = box.deflate(corners);
-    List<Offset> bend(Offset middle, double from, double to) => [
-      for (var i = 0; i <= 8; i++) middle + Offset.fromDirection(inkLerp(from, to, i / 8) * math.pi, corners),
-    ];
-    return [...bend(inner.topRight, -0.25, 0), ...bend(inner.bottomRight, 0, 0.5), ...bend(inner.bottomLeft, 0.5, 0.75)];
-  }
-
-  @override
-  bool shouldRepaint(InkSkeletonPainter old) =>
-      old.slip != slip ||
-      old.grown != grown ||
-      old.ink != ink ||
-      old.splash != splash ||
-      old.circle != circle ||
-      old.radius != radius;
-}
 
 /// Three drops of ink in a row. While they work each one in turn swells into a drip, lets a small drop fall and
 /// springs back; [phase] is where in the round they are (0 to 1), or null to stand still.

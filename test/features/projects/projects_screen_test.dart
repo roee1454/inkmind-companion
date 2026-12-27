@@ -156,12 +156,12 @@ void main() {
   });
 
   group('loading, failing and offline', () {
-    testWidgets('shows skeleton cards while the board loads', (tester) async {
+    testWidgets('shows one spinner while the board loads', (tester) async {
       await pumpProjects(tester, mockProjectsRepository(), settle: false);
       await tester.pump();
-      expect(find.byType(ProjectCardSkeleton), findsWidgets);
+      expect(find.byType(AppLoading), findsOneWidget);
       await settleProjects(tester);
-      expect(find.byType(ProjectCardSkeleton), findsNothing);
+      expect(find.byType(AppLoading), findsNothing);
     });
 
     testWidgets('an unreachable server shows an error with a retry that recovers', (tester) async {

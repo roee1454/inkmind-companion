@@ -88,7 +88,7 @@ class _BiometricPermissionCardState extends ConsumerState<BiometricPermissionCar
                 onPressed: () => ref.invalidate(passkeysProvider),
               ),
             )
-          : const SettingsLine(title: title, note: intro, control: AppSkeleton(width: 160, height: 36, radius: Radii.full));
+          : const SettingsLine(title: title, note: intro, state: AppSpinner());
     }
     // The filled button of the page is the first thing that is missing.
     final first =
@@ -151,7 +151,7 @@ class _BiometricPermissionCardState extends ConsumerState<BiometricPermissionCar
               onPressed: () => ref.invalidate(passkeysProvider),
             )
           else
-            const AppSkeleton(height: Sizes.controlMd, radius: Radii.md),
+            const AppLoading.part(height: Sizes.controlMd),
         ],
       );
     }

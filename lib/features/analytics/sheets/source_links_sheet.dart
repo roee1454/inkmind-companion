@@ -64,45 +64,10 @@ class _Links extends ConsumerWidget {
         actionLabel: 'ניסיון חוזר',
         onAction: () => ref.invalidate(sourceLinksProvider),
       ),
-      _ when desk => const _DeskLoading(),
-      _ => const Padding(
-        padding: EdgeInsets.all(Space.lg),
-        child: Column(
-          spacing: Space.md,
-          children: [AppSkeleton(height: 48), AppSkeleton(height: 48), AppSkeleton(height: 48)],
-        ),
-      ),
+      // As high as the rows that come, so the dialog does not jump.
+      _ => AppLoading.part(height: 61.0 * _places.length),
     };
   }
-}
-
-/// The rows of a computer's dialog before the links arrive: as high as they will be, so the dialog does not jump.
-class _DeskLoading extends StatelessWidget {
-  const _DeskLoading();
-
-  @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      for (final (i, _) in _places.keys.indexed)
-        Container(
-          height: 61,
-          decoration: i == _places.length - 1 ? null : BoxDecoration(border: Border(bottom: BorderSide(color: context.colors.borderHair))),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: Space.sm,
-                  children: [AppSkeleton(width: 70.0 + i * 23 % 40, height: 14), AppSkeleton(width: 130.0 + i * 31 % 50, height: 11)],
-                ),
-              ),
-              const AppSkeleton(width: 84, height: 30, radius: 15),
-            ],
-          ),
-        ),
-    ],
-  );
 }
 
 class _LinkRow extends StatelessWidget {

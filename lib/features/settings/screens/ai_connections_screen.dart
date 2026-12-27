@@ -30,7 +30,6 @@ class AiConnectionsScreen extends ConsumerWidget {
           ? SectionView<List<AccessToken>>(
               value: ref.watch(accessTokensProvider),
               onRetry: ref.read(accessTokensProvider.notifier).retry,
-              skeleton: context.onCard ? const AiDeskSkeleton() : const FormSkeleton(fields: 2),
               builder: (context, tokens) => context.onCard
                   ? AiDesk(
                       tokens: tokens,

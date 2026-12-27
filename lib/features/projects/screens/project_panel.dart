@@ -79,7 +79,7 @@ class ProjectPanel extends ConsumerWidget {
     if (onBack == null) {
       // Beside the list on a computer: the record's own page, whatever the pane's width.
       return detail.when(
-        loading: () => const ProjectSkeleton(),
+        loading: () => const AppLoading(),
         error: (e, _) => _PanelError(error: e, onRetry: () => ref.invalidate(projectDetailProvider(projectId))),
         data: (d) => ProjectRecord(
           detail: d,
@@ -154,7 +154,7 @@ class ProjectPanel extends ConsumerWidget {
         ),
         Expanded(
           child: HeaderShadow(child: detail.when(
-            loading: () => const _PanelSkeleton(),
+            loading: () => const AppLoading(),
             error: (e, _) => _PanelError(error: e, onBack: onBack, onRetry: () => ref.invalidate(projectDetailProvider(projectId))),
             data: (d) => _PanelBody(detail: d, row: row, onAction: run),
           )),
@@ -376,7 +376,7 @@ class _FinanceBlock extends ConsumerWidget {
     final c = context.colors;
     final finance = ref.watch(projectFinanceProvider(projectId));
     return finance.when(
-      loading: () => const AppSkeleton.block(height: 132),
+      loading: () => const AppLoading.part(height: 132),
       error: (e, _) => InfoCard(
         rows: [
           Padding(
@@ -458,38 +458,6 @@ class _PaymentRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class _PanelSkeleton extends StatelessWidget {
-  const _PanelSkeleton();
-
-  @override
-  Widget build(BuildContext context) => ListView(
-    physics: const NeverScrollableScrollPhysics(),
-    padding: const EdgeInsets.all(Space.lg),
-    children: const [AppSkeleton.block(height: 80), SizedBox(height: Space.lg), AppSkeleton.block(height: 180), SizedBox(height: Space.lg), AppSkeleton.block(height: 140)],
-  );
-}
-
-/// A computer's pane while its project loads: the name, the stages, the appointments, the money.
-class ProjectSkeleton extends StatelessWidget {
-  const ProjectSkeleton({super.key});
-
-  @override
-  Widget build(BuildContext context) => const SingleChildScrollView(
-    physics: NeverScrollableScrollPhysics(),
-    padding: EdgeInsets.symmetric(horizontal: Space.xl, vertical: 26),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 26,
-      children: [
-        Align(alignment: AlignmentDirectional.centerStart, child: AppSkeleton(width: 260, height: 26, radius: 10)),
-        AppSkeleton(height: 44, radius: Radii.inner),
-        AppSkeleton(height: 170, radius: Radii.inner),
-        AppSkeleton(height: 76, radius: Radii.inner),
-      ],
-    ),
-  );
 }
 
 class _PanelError extends StatelessWidget {

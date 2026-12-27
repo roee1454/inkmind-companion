@@ -16,11 +16,11 @@ Widget _app(Widget child, {TextDirection dir = TextDirection.rtl, bool reduced =
 );
 
 void main() {
-  testWidgets('the spinner is the squiggle, and it runs', (tester) async {
+  testWidgets('the spinner is a ring of ink, and it turns', (tester) async {
     await tester.pumpWidget(_app(const Center(child: AppSpinner(size: SpinnerSize.medium))));
-    expect(find.byType(InkSquiggle), findsOneWidget);
+    expect(find.byType(InkRing), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(tester.getSize(find.byType(InkSquiggle)).width, SpinnerSize.medium.dimension);
+    expect(tester.getSize(find.byType(InkRing)).width, SpinnerSize.medium.dimension);
     await tester.pump(const Duration(milliseconds: 400));
     expect(tester.hasRunningAnimations, isTrue);
   });
@@ -74,59 +74,48 @@ void main() {
     await tester.pump(const Duration(seconds: 6));
   });
 
-  InkSkeletonPainter skeletonInk(WidgetTester tester, Finder skeleton) =>
-      tester.widget<CustomPaint>(find.descendant(of: skeleton, matching: find.byType(CustomPaint))).painter! as InkSkeletonPainter;
+  InkRingPainter ringInk(WidgetTester tester, Finder ring) =>
+      tester.widget<CustomPaint>(find.descendant(of: ring, matching: find.byType(CustomPaint))).painter! as InkRingPainter;
 
-  testWidgets('skeletons breathe together: the paint slips out from under them and their drips run', (tester) async {
-    await tester.pumpWidget(_app(const Column(children: [AppSkeleton.line(), AppSkeleton.line()])));
-    await tester.pump(const Duration(milliseconds: 300));
-    final a = skeletonInk(tester, find.byType(AppSkeleton).first), b = skeletonInk(tester, find.byType(AppSkeleton).last);
-    // They read the same wall clock when they start, so they sit at the same point of the breath.
-    expect(a.slip, moreOrLessEquals(b.slip, epsilon: 0.1));
-    expect(a.grown, moreOrLessEquals(b.grown, epsilon: 0.05));
-    // Over a whole breath the paint goes from in register to fully slipped out, and the drips with it.
-    final slips = <double>[], runs = <double>[];
-    for (var i = 0; i < 24; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-      final p = skeletonInk(tester, find.byType(AppSkeleton).first);
-      slips.add(p.slip);
-      runs.add(p.grown);
-    }
-    expect(slips.reduce((x, y) => x < y ? x : y), lessThan(0.3));
-    expect(slips.reduce((x, y) => x > y ? x : y), greaterThan(AppSkeleton.drift - 0.3));
-    expect(runs.reduce((x, y) => x > y ? x : y), greaterThan(0.9));
+  testWidgets('two rings on a page turn together, also when one came later', (tester) async {
+    await tester.pumpWidget(_app(const Column(children: [InkRing(size: 40, stroke: 4, ink: Color(0xFF0A1F4D), track: Color(0xFFD6EBFA))])));
+    final started = DateTime.now();
+    await tester.pumpWidget(_app(const Column(children: [
+      InkRing(size: 40, stroke: 4, ink: Color(0xFF0A1F4D), track: Color(0xFFD6EBFA)),
+      InkRing(size: 24, stroke: 3, ink: Color(0xFF0A1F4D), track: Color(0xFFD6EBFA)),
+    ])));
+    final gap = (ringInk(tester, find.byType(InkRing).first).clock.value - ringInk(tester, find.byType(InkRing).last).clock.value).abs();
+    // They start from the wall clock; only the time this test itself took stands between them.
+    final late = DateTime.now().difference(started).inMilliseconds / InkRing.period.inMilliseconds + 0.05;
+    expect(gap < late || gap > 1 - late, isTrue);
   });
 
-  testWidgets('with less motion asked for a skeleton only fades', (tester) async {
-    await tester.pumpWidget(_app(const AppSkeleton.line(), reduced: true));
-    final first = skeletonInk(tester, find.byType(AppSkeleton));
-    await tester.pump(const Duration(milliseconds: 700));
-    final later = skeletonInk(tester, find.byType(AppSkeleton));
-    expect(first.slip, 0);
-    expect(later.slip, 0);
-    expect(later.grown, first.grown);
+  testWidgets('with less motion asked for the ring stands still and breathes', (tester) async {
+    await tester.pumpWidget(_app(const Center(child: AppSpinner()), reduced: true));
+    expect(ringInk(tester, find.byType(InkRing)).still, isTrue);
   });
 
-  testWidgets('a skeleton with no width fills its parent, also where the parent does not stretch it', (tester) async {
-    await tester.pumpWidget(_app(const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [AppSkeleton.block(height: 96), AppSkeleton.line(width: 120)],
-    )));
-    expect(tester.getSize(find.byType(AppSkeleton).first), const Size(800, 96));
-    expect(tester.getSize(find.byType(AppSkeleton).last), const Size(120, 14));
+  test('the stroke of the ring stays inside its own size', () {
+    const stroke = 4.0, radius = (40 - stroke * InkRingPainter.head) / 2;
+    final box = InkRingPainter.strokeOf(radius, stroke).getBounds();
+    expect(box.longestSide, lessThanOrEqualTo(40.01));
   });
 
-  test('a skeleton drips by its shape: a block heavily, a line finely, a stub not at all', () {
-    final block = InkSkeletonPainter.dripsFor(const Size(300, 96));
-    final line = InkSkeletonPainter.dripsFor(const Size(200, 14));
-    expect(block, hasLength(2));
-    expect(line, hasLength(2));
-    expect(block.first.$2, greaterThan(line.first.$2), reason: 'a block\'s drips are wider');
-    expect(InkSkeletonPainter.dripsFor(const Size(100, 14)), hasLength(1));
-    expect(InkSkeletonPainter.dripsFor(const Size(40, 14)), isEmpty);
-    for (final (x, width, _, _) in [...block, ...line]) {
-      expect(x - width, greaterThan(0));
-    }
+  testWidgets('a page that loads shows one spinner, and only after a moment', (tester) async {
+    await tester.pumpWidget(_app(const AppLoading()));
+    double shown() => tester.widget<Opacity>(find.descendant(of: find.byType(AppLoading), matching: find.byType(Opacity))).opacity;
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(shown(), 0);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(shown(), 1);
+    expect(tester.widget<AppSpinner>(find.byType(AppSpinner)).size, SpinnerSize.medium);
+    expect(find.bySemanticsLabel('טוען'), findsOneWidget);
+  });
+
+  testWidgets('a part that loads keeps the room of what will come, also in a list', (tester) async {
+    await tester.pumpWidget(_app(ListView(children: const [AppLoading.part(height: 140), AppLoading()])));
+    expect(tester.getSize(find.byType(AppLoading).first).height, 140);
+    expect(tester.takeException(), isNull);
   });
 
   InkDotsPainter dotsInk(WidgetTester tester) =>

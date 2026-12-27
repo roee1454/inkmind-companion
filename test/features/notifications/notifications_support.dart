@@ -180,7 +180,7 @@ Future<PumpedNotifications> pumpNotifications(
   return PumpedNotifications(container, router);
 }
 
-/// Skeletons pulse forever, so pumpAndSettle would never return: advance a fixed time instead. Between pumps the real clock turns
+/// Spinners turn forever, so pumpAndSettle would never return: advance a fixed time instead. Between pumps the real clock turns
 /// for a moment, which is what lets the offline server's own async work finish.
 Future<void> settleNotifications(WidgetTester tester) async {
   for (var i = 0; i < 10; i++) {
