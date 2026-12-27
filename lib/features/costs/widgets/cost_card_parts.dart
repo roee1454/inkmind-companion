@@ -4,9 +4,6 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../logic/costs_format.dart';
 
-/// Claude's mark is one colour; it is drawn in Anthropic's coral, as Anthropic shows it.
-const claudeCoral = Color(0xFFD97757);
-
 /// The surface the page's panels sit on.
 class CostCardFrame extends StatelessWidget {
   const CostCardFrame({super.key, required this.children, this.gap = Space.lg, this.padding = const EdgeInsets.all(Space.lg)});
@@ -38,18 +35,20 @@ class CostCardFrame extends StatelessWidget {
   }
 }
 
-/// One part of a bill: what it is, a quiet second line, and what it cost ("חינם" for nothing).
+/// One part of a bill: what it is, a quiet second line, and what it cost, or [nothing] in words when that rounds to 0.
 class CostLineRow extends StatelessWidget {
-  const CostLineRow({super.key, required this.label, this.detail, required this.amount, required this.currency});
+  const CostLineRow({super.key, required this.label, this.detail, required this.amount, this.nothing, required this.currency});
 
   final String label;
   final String? detail;
   final int amount;
+  final (String, CostTone)? nothing;
   final String currency;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
+    final none = nothing;
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 44),
       child: Row(
@@ -65,11 +64,18 @@ class CostLineRow extends StatelessWidget {
             ),
           ),
           const SizedBox(width: Space.md),
-          amount == 0
-              ? Text('חינם', style: AppText.labelLarge.copyWith(color: c.textSuccess))
+          none != null
+              ? Text(none.$1, style: AppText.labelLarge.copyWith(color: toneColor(context, none.$2)))
               : AmountDisplay(amount, size: AmountSize.small, symbol: currencySymbol(currency)),
         ],
       ),
     );
   }
 }
+
+Color toneColor(BuildContext context, CostTone tone) => switch (tone) {
+  CostTone.quiet => context.colors.textTertiary,
+  CostTone.ok => context.colors.textSuccess,
+  CostTone.warn => DataColors.caption(context, UsageTone.warn),
+  CostTone.over => context.colors.textDanger,
+};

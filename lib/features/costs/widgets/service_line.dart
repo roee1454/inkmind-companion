@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/platform/url_opener.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../settings/settings_paths.dart';
@@ -12,7 +11,6 @@ import '../state/costs_state.dart';
 import 'budget_bar.dart';
 import 'cost_card_parts.dart';
 import 'month_summary.dart' show StatusSentence;
-import 'service_row.dart' show adminKeysPage;
 
 /// Between the service's mark and its words, and between the columns of a line.
 const double _gap = 14;
@@ -160,7 +158,7 @@ class BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tile = BrandTile(asset: providerAsset(provider), label: providerName(provider), tint: provider == CostProvider.claude ? claudeCoral : null, size: _mark);
+    final tile = BrandTile(asset: providerAsset(provider), label: providerName(provider), size: _mark);
     return connected ? tile : ColorFiltered(colorFilter: _grey, child: tile);
   }
 }
@@ -210,13 +208,14 @@ class _Details extends ConsumerWidget {
     final budget = p.budget;
     final budgetLine = serviceBudgetLine(p, running: month.running, currency: cur);
     final today = todayAllowance(p);
+    final estimate = estimateNote(p);
     final value = AppText.labelLarge.copyWith(fontSize: 15, height: 1.375, color: c.textPrimary);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (p.status == ProviderStatus.notConfigured)
-          ..._notConnected(context, ref)
+          ..._notConnected(context)
         else if (p.status == ProviderStatus.pending)
           const _Paragraph(nothingFetchedYet)
         else if (p.status == ProviderStatus.failed)
@@ -232,7 +231,10 @@ class _Details extends ConsumerWidget {
               _BillLine(
                 name: plainLineLabel(l),
                 detail: billDetail(p, l),
-                value: l.amount == 0 ? Text(_free, style: value.copyWith(color: c.textSuccess)) : Text(money(l.amount!, currency: cur), style: value),
+                value: switch (nothingText(p, l, currency: cur)) {
+                  (final words, final tone) => Text(words, style: value.copyWith(color: toneColor(context, tone))),
+                  null => Text(money(l.amount!, currency: cur), style: value),
+                },
               ),
             if (today != null) _BillLine(name: 'היום', value: Text(freeUseLine(today), style: today.state == AllowanceState.over ? value.copyWith(color: c.textDanger) : value)),
             for (final a in tightAllowances(p))
@@ -265,65 +267,41 @@ class _Details extends ConsumerWidget {
         ],
         Padding(
           padding: const EdgeInsets.only(top: 10),
-          child: Text('${groq && p.hasFigures ? '$groqEstimate ' : ''}${serviceBiller(p.provider)}.', style: _small(c.textTertiary)),
+          child: Text('${estimate != null && p.hasFigures ? '$estimate ' : ''}${serviceBiller(p.provider)}.', style: _small(c.textTertiary)),
         ),
       ],
     );
   }
 
-  List<Widget> _notConnected(BuildContext context, WidgetRef ref) => [
-    _Paragraph(notConnectedText(provider.provider), strong: adminKeyVariable),
-    if (provider.provider != CostProvider.groq)
+  List<Widget> _notConnected(BuildContext context) => [
+    _Paragraph(notConnectedText(provider.provider)),
+    if (provider.provider == CostProvider.whatsapp)
       Align(
         alignment: AlignmentDirectional.centerStart,
         child: Padding(
           padding: const EdgeInsets.only(bottom: 6),
-          child: provider.provider == CostProvider.claude
-              ? AppButton(
-                  label: 'איך יוצרים מפתח Admin',
-                  icon: AppIcons.link,
-                  style: AppButtonStyle.secondary,
-                  size: AppButtonSize.small,
-                  onPressed: () => ref.read(urlOpenerProvider).open(adminKeysPage),
-                )
-              : AppButton(
-                  label: 'הגדרות וואטסאפ',
-                  style: AppButtonStyle.secondary,
-                  size: AppButtonSize.small,
-                  onPressed: () => context.go(SettingsPaths.whatsapp),
-                ),
+          child: AppButton(
+            label: 'הגדרות וואטסאפ',
+            style: AppButtonStyle.secondary,
+            size: AppButtonSize.small,
+            onPressed: () => context.go(SettingsPaths.whatsapp),
+          ),
         ),
       ),
   ];
 }
 
-/// A sentence that stands instead of the figures; [strong] is a word in it to copy as it is.
+/// A sentence that stands instead of the figures.
 class _Paragraph extends StatelessWidget {
-  const _Paragraph(this.text, {this.strong = ''});
+  const _Paragraph(this.text);
 
   final String text;
-  final String strong;
 
   @override
-  Widget build(BuildContext context) {
-    final c = context.colors;
-    final at = strong.isEmpty ? -1 : text.indexOf(strong);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: _gap),
-      child: Text.rich(
-        at < 0
-            ? TextSpan(text: text)
-            : TextSpan(
-                children: [
-                  TextSpan(text: text.substring(0, at)),
-                  TextSpan(text: strong, style: TextStyle(fontWeight: FontWeight.w600, color: c.textPrimary)),
-                  TextSpan(text: text.substring(at + strong.length)),
-                ],
-              ),
-        style: AppText.bodyMedium.copyWith(fontSize: 15, color: c.textSecondary),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: _gap),
+    child: Text(text, style: AppText.bodyMedium.copyWith(fontSize: 15, color: context.colors.textSecondary)),
+  );
 }
 
 /// One line of a service's bill: what it is, a quiet second line, and its amount or a fact at the end.

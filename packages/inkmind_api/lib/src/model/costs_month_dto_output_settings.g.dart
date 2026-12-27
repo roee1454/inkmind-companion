@@ -12,7 +12,7 @@ CostsMonthDtoOutputSettings _$CostsMonthDtoOutputSettingsFromJson(
   $checkKeys(
     json,
     requiredKeys: const [
-      'claudeBudget',
+      'botBudget',
       'whatsappBudget',
       'usdRate',
       'usdRateAuto',
@@ -20,7 +20,7 @@ CostsMonthDtoOutputSettings _$CostsMonthDtoOutputSettingsFromJson(
     ],
   );
   final val = CostsMonthDtoOutputSettings(
-    claudeBudget: $checkedConvert('claudeBudget', (v) => (v as num).toInt()),
+    botBudget: $checkedConvert('botBudget', (v) => (v as num).toInt()),
     whatsappBudget: $checkedConvert(
       'whatsappBudget',
       (v) => (v as num).toInt(),
@@ -35,7 +35,7 @@ CostsMonthDtoOutputSettings _$CostsMonthDtoOutputSettingsFromJson(
 Map<String, dynamic> _$CostsMonthDtoOutputSettingsToJson(
   CostsMonthDtoOutputSettings instance,
 ) => <String, dynamic>{
-  'claudeBudget': instance.claudeBudget,
+  'botBudget': instance.botBudget,
   'whatsappBudget': instance.whatsappBudget,
   'usdRate': instance.usdRate,
   'usdRateAuto': instance.usdRateAuto,

@@ -7,7 +7,7 @@ import '../play_widgets.dart';
 class DataSection extends StatelessWidget {
   const DataSection({super.key});
 
-  static const _claude = <double>[12, 18, 15, 22, 9, 4, 19, 17, 21, 16, 13, 24, 20, 6, 18, 23, 23];
+  static const _bot = <double>[12, 18, 15, 22, 9, 4, 19, 17, 21, 16, 13, 24, 20, 6, 18, 23, 23];
   static const _whatsapp = <double>[1.5, 2.2, 1.8, 2.6, 1.1, 0.4, 2.4, 2.1, 2.5, 2.0, 1.7, 2.9, 2.4, 0.7, 2.3, 2.8, 2.6];
 
   @override
@@ -62,8 +62,8 @@ class DataSection extends StatelessWidget {
           child: DailyBarsChart(
             daysInMonth: 31,
             today: 17,
-            values: [_claude, _whatsapp],
-            series: [ChartSeries('Claude', series[0]), ChartSeries('וואטסאפ', series[1])],
+            values: [_bot, _whatsapp],
+            series: [ChartSeries('הבוט', series[0]), ChartSeries('וואטסאפ', series[1])],
             formatValue: (v) => '${v.round()} ₪',
             dayLabel: (d) => '$d בדצמבר',
             semanticsLabel: 'הוצאה יומית בדצמבר',
@@ -110,7 +110,7 @@ class DataSection extends StatelessWidget {
           label: 'סמלי מותג',
           child: PlayWrap(
             children: [
-              BrandTile(asset: 'assets/brands/claude.svg', label: 'Claude'),
+              BrandTile(asset: 'assets/brands/gemini.svg', label: 'Google Gemini'),
               BrandTile(asset: 'assets/brands/whatsapp.svg', label: 'WhatsApp'),
               BrandTile(asset: 'assets/brands/groq.svg', label: 'Groq'),
               BrandTile(asset: 'assets/brands/groq.svg', label: 'Groq', size: 40),

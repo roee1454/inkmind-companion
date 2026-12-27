@@ -39,19 +39,19 @@ void main() {
 
     test('a service row says one word on how it stands', () {
       final m = seedMonth();
-      expect(serviceCaption(m.of(CostProvider.claude)), ('קרוב לתקציב', CostTone.warn));
+      expect(serviceCaption(m.of(CostProvider.google)), ('קרוב לתקציב', CostTone.warn));
       expect(serviceCaption(m.of(CostProvider.whatsapp)), ('עבר ב-4 ₪', CostTone.over));
       expect(serviceCaption(m.of(CostProvider.groq)), ('בתוכנית החינמית', CostTone.quiet));
       expect(isFree(m.of(CostProvider.groq)), isTrue);
-      final off = seedMonth((j) => providerJson(j, 'claude')['status'] = 'not_configured');
-      expect(serviceCaption(off.of(CostProvider.claude)), ('לא מחובר', CostTone.quiet));
+      final off = seedMonth((j) => providerJson(j, 'google')['status'] = 'not_configured');
+      expect(serviceCaption(off.of(CostProvider.google)), ('לא מחובר', CostTone.quiet));
     });
 
     test('a service says since when it is over its budget, or when it will be', () {
       final m = seedMonth();
       expect(serviceBudgetLine(m.of(CostProvider.whatsapp), running: true), ('עבר את התקציב ב-4 ₪, מאז 16 בדצמבר.', CostTone.over));
-      expect(serviceBudgetLine(m.of(CostProvider.claude), running: true), ('בקצב הזה יעבור את התקציב בערך ב-29 בדצמבר.', CostTone.warn));
-      expect(serviceBudgetLine(m.of(CostProvider.claude), running: false), ('נשארו 200 ₪ מהתקציב.', CostTone.ok));
+      expect(serviceBudgetLine(m.of(CostProvider.google), running: true), ('בקצב הזה יעבור את התקציב בערך ב-29 בדצמבר.', CostTone.warn));
+      expect(serviceBudgetLine(m.of(CostProvider.google), running: false), ('נשארו 200 ₪ מהתקציב.', CostTone.ok));
       expect(serviceBudgetLine(m.of(CostProvider.groq), running: true), isNull);
     });
 
@@ -59,7 +59,15 @@ void main() {
       final wa = seedMonth().of(CostProvider.whatsapp);
       expect([for (final l in wa.lines) plainLineLabel(l)], ['תשובות ללקוחות', 'תזכורות ואישורי תור', 'הודעות שיווק']);
       expect(plainLineLabel(const CostLine(key: 'new_kind', label: 'משהו חדש')), 'משהו חדש');
-      expect(serviceName(CostProvider.claude), 'הבוט');
+      expect(serviceName(CostProvider.google), 'הבוט');
+    });
+
+    test('a model of the bot that rounds to nothing is cheap, not free', () {
+      final m = seedMonth((j) => ((providerJson(j, 'google')['lines'] as List)[1] as Map)['amount'] = 0);
+      final bot = m.of(CostProvider.google);
+      expect([for (final l in bot.lines) nothingText(bot, l)], [null, ('פחות מ-1 ₪', CostTone.quiet)]);
+      final groq = m.of(CostProvider.groq);
+      expect(nothingText(groq, const CostLine(key: 'voice_notes', label: '', amount: 0)), ('חינם', CostTone.ok));
     });
 
     test('free use is counted in what people count: messages, minutes', () {
@@ -135,7 +143,9 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('הבוט'));
       await settle(tester);
-      expect(find.text('טוקני פלט'), findsNothing, reason: 'vendor categories mean nothing to the studio');
+      expect(find.text('Gemini 4 Hydrogen'), findsOneWidget);
+      expect(find.textContaining('גוגל לא מאפשרת למשוך את החיוב'), findsOneWidget);
+      expect(find.text('מחויב על ידי Google (Gemini) ו-Anthropic (Claude)'), findsOneWidget);
       expect(find.text('צפי לסוף החודש'), findsOneWidget);
       expect(button('שינוי התקציב'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -149,14 +159,13 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('without an Admin key the bot row says how to get one', (tester) async {
-      final repo = FakeCostsRepository(seedMonth((j) => providerJson(j, 'claude')['status'] = 'not_configured'));
+    testWidgets('without a Gemini key the bot row says it is not active', (tester) async {
+      final repo = FakeCostsRepository(seedMonth((j) => providerJson(j, 'google')['status'] = 'not_configured'));
       await pumpCosts(tester, repo);
       expect(find.text('לא מחובר'), findsOneWidget);
       await tester.tap(find.text('הבוט'));
       await settle(tester);
-      expect(find.textContaining('מפתח Admin'), findsWidgets);
-      expect(button('איך יוצרים מפתח Admin'), findsOneWidget);
+      expect(find.text(notConnectedText(CostProvider.google)), findsOneWidget);
     });
 
     testWidgets('the budgets sheet saves and the page reloads', (tester) async {
@@ -202,13 +211,13 @@ void main() {
     test('a line says only what the budget beside it does not', () {
       final m = seedMonth();
       (String, CostTone)? note(CostsMonth m, CostProvider p) => serviceNote(m.of(p), running: m.running);
-      expect(note(m, CostProvider.claude), ('יעבור בערך ב-29 בדצמבר', CostTone.warn));
+      expect(note(m, CostProvider.google), ('יעבור בערך ב-29 בדצמבר', CostTone.warn));
       expect(note(m, CostProvider.whatsapp), ('עבר ב-4 ₪', CostTone.over));
       expect(note(m, CostProvider.groq), ('בתוכנית החינמית', CostTone.quiet));
-      CostsMonth claude(Map<String, Object?> facts) => seedMonth((j) => providerJson(j, 'claude').addAll(facts));
-      expect(note(claude({'projectedOverOn': null, 'amount': 400}), CostProvider.claude), ('קרוב לתקציב', CostTone.warn));
-      expect(note(claude({'projectedOverOn': null, 'amount': 48}), CostProvider.claude), isNull, reason: 'a tenth of the budget is not close to it');
-      expect(note(claude({'status': 'failed'}), CostProvider.claude), ('לא התעדכן', CostTone.over));
+      CostsMonth bot(Map<String, Object?> facts) => seedMonth((j) => providerJson(j, 'google').addAll(facts));
+      expect(note(bot({'projectedOverOn': null, 'amount': 400}), CostProvider.google), ('קרוב לתקציב', CostTone.warn));
+      expect(note(bot({'projectedOverOn': null, 'amount': 48}), CostProvider.google), isNull, reason: 'a tenth of the budget is not close to it');
+      expect(note(bot({'status': 'failed'}), CostProvider.google), ('לא התעדכן', CostTone.over));
     });
 
     testWidgets('the month and its budget are one bar, and every service has a bar of its own', (tester) async {
@@ -246,7 +255,7 @@ void main() {
       testWidgets('holds in a window ${size.width.round()} wide, also with very large sums', (tester) async {
         final big = seedMonth((j) {
           (j['total'] as Map<String, dynamic>).addAll({'amount': 1383284, 'budget': 2000000, 'forecast': 2583240});
-          providerJson(j, 'claude').addAll({'amount': 1284560, 'budget': 1000000, 'forecast': 2398876, 'overSince': '2026-12-13'});
+          providerJson(j, 'google').addAll({'amount': 1284560, 'budget': 1000000, 'forecast': 2398876, 'overSince': '2026-12-13'});
           providerJson(j, 'whatsapp').addAll({
             'status': 'failed',
             'amount': 1098412,
@@ -321,7 +330,7 @@ void main() {
         FakeCostsRepository(
           seedMonth((j) {
             (j['total'] as Map)['budget'] = null;
-            providerJson(j, 'claude').addAll({'budget': null, 'projectedOverOn': null});
+            providerJson(j, 'google').addAll({'budget': null, 'projectedOverOn': null});
           }),
         ),
         size: wide,
@@ -333,12 +342,11 @@ void main() {
     });
 
     testWidgets('a service that is not connected says what it takes', (tester) async {
-      final repo = FakeCostsRepository(seedMonth((j) => providerJson(j, 'claude').addAll({'status': 'not_configured', 'syncedAt': null})));
+      final repo = FakeCostsRepository(seedMonth((j) => providerJson(j, 'google').addAll({'status': 'not_configured', 'syncedAt': null})));
       await pumpCosts(tester, repo, size: wide);
       await tester.tap(find.text('הבוט'));
       await settle(tester);
-      expect(find.textContaining(adminKeyVariable, findRichText: true), findsOneWidget);
-      expect(button('איך יוצרים מפתח Admin'), findsOneWidget);
+      expect(find.text(notConnectedText(CostProvider.google)), findsOneWidget);
     });
 
     testWidgets('an artist who comes by address reads whose page it is, and nothing is asked of the server', (tester) async {

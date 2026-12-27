@@ -51,6 +51,7 @@ class CostsMonthDtoOutputProvidersInner {
     required  this.daily,
   });
 
+          /// `google`: what the customer bot's language models cost, most of it Google's Gemini.
   @JsonKey(
     
     name: r'provider',
@@ -277,8 +278,8 @@ class CostsMonthDtoOutputProvidersInner {
 
 
 enum CostsMonthDtoOutputProvidersInnerProviderEnum {
-@JsonValue(r'claude')
-claude(r'claude'),
+@JsonValue(r'google')
+google(r'google'),
 @JsonValue(r'whatsapp')
 whatsapp(r'whatsapp'),
 @JsonValue(r'groq')

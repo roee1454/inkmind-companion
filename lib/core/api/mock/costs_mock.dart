@@ -63,7 +63,7 @@ class CostsMock {
     }
 
     final s = _settings!;
-    final budgets = {'claude': s['claudeBudget'] as int, 'whatsapp': s['whatsappBudget'] as int};
+    final budgets = {'google': s['botBudget'] as int, 'whatsapp': s['whatsappBudget'] as int};
     final providers = [
       for (final p in (seed['providers'] as List).cast<Map<String, dynamic>>())
         () {
