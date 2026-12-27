@@ -188,19 +188,17 @@ class EventBlock extends StatelessWidget {
       color: cancelled ? c.textTertiary : c.textPrimary,
       decoration: cancelled ? TextDecoration.lineThrough : null,
     );
-    final timeColumn = SizedBox(
-      width: 56,
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(start, maxLines: 1, style: AppText.labelLarge.copyWith(color: cancelled ? c.textTertiary : c.textPrimary, fontFeatures: const [FontFeature.tabularFigures()])),
-            if (end != null && !compact)
-              Text(end, maxLines: 1, style: context.meta.copyWith(color: c.textTertiary, fontFeatures: const [FontFeature.tabularFigures()])),
-          ],
-        ),
+    // Follows the page's direction, so the hours stand at the card's right edge like the rest of its text.
+    final timeColumn = ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 48),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(start, maxLines: 1, style: AppText.labelLarge.copyWith(color: cancelled ? c.textTertiary : c.textPrimary, fontFeatures: const [FontFeature.tabularFigures()])),
+          if (end != null && !compact)
+            Text(end, maxLines: 1, style: context.meta.copyWith(color: c.textTertiary, fontFeatures: const [FontFeature.tabularFigures()])),
+        ],
       ),
     );
     return Pressable(

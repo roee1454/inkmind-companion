@@ -79,7 +79,7 @@ class _CalendarDeskState extends ConsumerState<CalendarDesk> {
                   actions: [
                     AppSegmentedControl(
                       shrink: true,
-                      options: const ['חודש', 'שבוע', 'יום'],
+                      options: [for (final v in CalendarView.values) v.label],
                       selectedIndex: focus.view.index,
                       onChanged: (i) => focusCtl.setView(CalendarView.values[i]),
                     ),

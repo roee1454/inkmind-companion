@@ -29,15 +29,8 @@ String longDate(DateTime d) => 'יום ${weekdayName(d)}, ${d.day} ב${calMonths
 /// "ראשון 13.12"
 String shortDate(DateTime d) => '${weekdayName(d)} ${d.day}.${d.month}';
 
-/// "13–19 בדצמבר" (or across months: "28 בדצמבר – 3 בינואר")
+/// "13 עד 19 בדצמבר", "28 בדצמבר עד 3 בינואר": in words, so the two numbers read from right to left like the rest.
 String weekRange(DateTime start) {
-  final end = addDays(start, 6);
-  if (start.month == end.month) return '${ltrRange('${start.day}–${end.day}')} ב${calMonths[start.month - 1]}';
-  return '${start.day} ב${calMonths[start.month - 1]} – ${end.day} ב${calMonths[end.month - 1]}';
-}
-
-/// [weekRange] in words, for the computer: "13 עד 19 בדצמבר", "28 בדצמבר עד 3 בינואר".
-String weekRangeWords(DateTime start) {
   final end = addDays(start, 6);
   final month = start.month == end.month ? '' : ' ב${calMonths[start.month - 1]}';
   return '${start.day}$month עד ${end.day} ב${calMonths[end.month - 1]}';

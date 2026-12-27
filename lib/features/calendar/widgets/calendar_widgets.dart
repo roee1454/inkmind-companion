@@ -86,6 +86,44 @@ class CalDayStrip extends StatelessWidget {
   }
 }
 
+/// A day of the phone's week: its name and date over what is booked on it, and "אין תורים" or "סגור" beside them. A tap opens the day.
+class CalWeekDayLine extends StatelessWidget {
+  const CalWeekDayLine({super.key, required this.day, required this.today, required this.onTap, this.note});
+  final DateTime day;
+  final bool today;
+
+  /// What the list under the line cannot say: that the day is empty or closed.
+  final String? note;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return Pressable(
+      onTap: onTap,
+      borderRadius: Radii.sm,
+      semanticLabel: [longDate(day), if (today) 'היום', ?note].join(', '),
+      builder: (_, _) => ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Row(children: [
+          Text(weekdayName(day), style: AppText.titleSmall.copyWith(color: c.textBrand)),
+          const SizedBox(width: Space.sm),
+          Text('${day.day}.${day.month}', style: context.under.copyWith(color: c.textSecondary)),
+          if (today) ...[const SizedBox(width: Space.sm), const StatusBadge(label: 'היום', tone: StatusTone.info, dot: false)],
+          const SizedBox(width: Space.md),
+          Expanded(
+            child: note == null
+                ? const SizedBox.shrink()
+                : Text(note!, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: context.under.copyWith(color: c.textTertiary)),
+          ),
+          const SizedBox(width: Space.xs),
+          AppGlyphIcon(AppIcons.forward, size: 16, color: c.textTertiary),
+        ]),
+      ),
+    );
+  }
+}
+
 /// What [filters] ask for, in a few words: "ממתין · עד ₪500 · פרויקט אחד".
 String filterSummary(CalendarFilters filters, {String? artist}) => [
   ?artist,

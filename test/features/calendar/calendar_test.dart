@@ -12,7 +12,7 @@ import 'package:companion/features/calendar/screens/calendar_screen.dart';
 import 'package:companion/features/calendar/state/calendar_state.dart';
 import 'package:companion/features/calendar/widgets/calendar_desk_bar.dart';
 import 'package:companion/features/calendar/widgets/calendar_week_grid.dart';
-import 'package:companion/features/calendar/widgets/calendar_widgets.dart' show CalNavButton;
+import 'package:companion/features/calendar/widgets/calendar_widgets.dart' show CalDayStrip, CalNavButton, CalWeekDayLine;
 import 'package:companion/ui/app_month_grid.dart';
 import 'package:companion/ui/app_time_grid.dart';
 import 'package:companion/ui/app_week_board.dart';
@@ -258,13 +258,54 @@ void main() {
     await tester.tap(find.text('שבוע'));
     await settle(tester);
     expect(c.read(calendarFocusProvider).view, CalendarView.week);
-    expect(find.textContaining('· '), findsWidgets);
+    expect(find.byType(CalWeekDayLine), findsWidgets);
     await tester.tap(find.text('חודש'));
     await settle(tester);
     expect(c.read(calendarFocusProvider).view, CalendarView.month);
     await tester.tap(find.text('יום'));
     await settle(tester);
     expect(c.read(calendarFocusProvider).view, CalendarView.day);
+  });
+
+  testWidgets('the tabs read from the right: day, week, month', (tester) async {
+    final c = container();
+    await pumpCalendar(tester, c);
+    double x(String label) => tester.getCenter(find.text(label)).dx;
+    expect(x('יום'), greaterThan(x('שבוע')));
+    expect(x('שבוע'), greaterThan(x('חודש')));
+  });
+
+  testWidgets('the week on a phone is its seven days one under the other, with no strip of days over them', (tester) async {
+    final c = container();
+    await pumpCalendar(tester, c);
+    expect(find.byType(CalDayStrip), findsOneWidget, reason: 'the day keeps it');
+    final focus = c.read(calendarFocusProvider);
+    // Days of the month that is loaded: a Sunday to Saturday inside it, an appointment on its Sunday, a closure on its Tuesday.
+    final sunday = weekStart(DateTime(focus.month.year, focus.month.month, 14));
+    final appt = Appointment(
+      id: 'a', customerId: 'c', staffId: null, staffName: null, clientName: 'דנה', clientPhone: null,
+      start: sunday.add(const Duration(hours: 10)), minutes: 60, kind: ApptKind.session, status: ApptStatus.confirmed);
+    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+    c.read(calendarDataProvider.notifier).state = AsyncData(
+      c.read(calendarDataProvider).value!.copyWith(appointments: [appt], blocks: const [], closures: [Closure(id: 'x', day: addDays(sunday, 2), reason: 'חנוכה')]),
+    );
+    c.read(calendarFocusProvider.notifier)
+      ..pick(sunday)
+      ..setView(CalendarView.week);
+    await settle(tester);
+    expect(find.byType(CalDayStrip), findsNothing);
+    final lines = tester.widgetList<CalWeekDayLine>(find.byType(CalWeekDayLine)).toList();
+    expect([for (final l in lines) l.day], [for (var i = 0; i < 7; i++) addDays(sunday, i)]);
+    expect([for (final l in lines) l.note], [null, 'אין תורים', 'סגור · חנוכה', 'אין תורים', 'אין תורים', 'אין תורים', 'סגור']);
+
+    // Both hours of the card end at the same right edge, before the name.
+    expect(tester.getTopRight(find.text('10:00')).dx, tester.getTopRight(find.text('11:00')).dx);
+    expect(tester.getTopRight(find.text('דנה')).dx, lessThan(tester.getTopLeft(find.text('10:00')).dx));
+
+    await tester.tap(find.text('שני'));
+    await settle(tester);
+    expect(c.read(calendarFocusProvider).view, CalendarView.day);
+    expect(c.read(calendarFocusProvider).day, addDays(sunday, 1));
   });
 
   testWidgets('opens the appointment details sheet and confirms a pending one', (tester) async {
