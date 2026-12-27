@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
@@ -143,15 +145,17 @@ class SheetActions extends StatelessWidget {
   }
 }
 
-/// Modal bottom sheet: header, scrolling body, pinned footer.
-/// Makes a bottom sheet absorb the on-screen keyboard: the sheet keeps the height it had without the keyboard,
-/// so its top edge stays put, and its content area shrinks (and scrolls) by the keyboard height instead of the
-/// whole sheet being pushed up. Short sheets keep at least [minVisible] of content above the keyboard.
+/// Makes a bottom sheet absorb the on-screen keyboard. A tall sheet keeps the height it had without the keyboard, so its
+/// top edge stays put and its content shrinks (and scrolls). Where that would leave less than [comfortable] above the
+/// keyboard the sheet rises instead, by as much as its content asks for: a short sheet stands whole on the keyboard, and
+/// a field being typed in is not squeezed between the title and the button.
 class KeyboardAnchored extends StatefulWidget {
-  const KeyboardAnchored({super.key, required this.child, this.minVisible = 220});
+  const KeyboardAnchored({super.key, required this.child, this.comfortable = 380});
 
   final Widget child;
-  final double minVisible;
+
+  /// Room for the title, a text area of a few lines and the main button.
+  final double comfortable;
 
   @override
   State<KeyboardAnchored> createState() => _KeyboardAnchoredState();
@@ -170,12 +174,12 @@ class _KeyboardAnchoredState extends State<KeyboardAnchored> {
         if (h != null) _restHeight = h;
       });
     }
-    final rest = _restHeight;
-    final cap = MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor;
-    final height = inset > 0 && rest != null ? (rest > inset + widget.minVisible ? rest : (inset + widget.minVisible).clamp(0.0, cap)) : null;
+    // Only a limit, not a height: what the content does not need stays the page's. The sheet itself stops at the top of
+    // the screen.
+    final limit = inset > 0 ? math.max(_restHeight ?? 0, inset + widget.comfortable) : double.infinity;
     // Same widget chain with or without the keyboard, so the focused field keeps its state.
-    return SizedBox(
-      height: height,
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: limit),
       child: Padding(
         padding: EdgeInsets.only(bottom: inset),
         child: KeyedSubtree(key: _key, child: widget.child),
@@ -184,7 +188,8 @@ class _KeyboardAnchoredState extends State<KeyboardAnchored> {
   }
 }
 
-/// Bottom sheets never grow past this share of the screen height, so the page behind stays visible at the top.
+/// Bottom sheets never grow past this share of the screen height, so the page behind stays visible at the top. Only with the
+/// keyboard open may one go higher (see [KeyboardAnchored]).
 const double kSheetMaxHeightFactor = 0.85;
 
 /// Pass as `constraints:` to `showModalBottomSheet` so a sheet stops at [kSheetMaxHeightFactor].
@@ -261,15 +266,17 @@ class AppSheetFrame extends StatelessWidget {
     final top = header ?? (title == null ? null : SheetHeader(title: title!, subtitle: subtitle, onClose: onClose));
     final line = Container(height: 1, color: desk ? c.borderHair : c.borderDefault);
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
+    // Tighter around the title and the button while typing: the room goes to the field.
+    final gap = typing ? Space.sm : Space.lg;
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor),
+      constraints: BoxConstraints(maxHeight: typing && !desk ? double.infinity : MediaQuery.sizeOf(context).height * kSheetMaxHeightFactor),
       child: KeyboardAnchored(
         child: Column(
           mainAxisSize: fixedHeight ? MainAxisSize.max : MainAxisSize.min,
           children: [
             if (top != null) ...[
               Padding(
-                padding: desk ? const EdgeInsets.fromLTRB(Space.xl, 20, Space.xl, Space.md) : const EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.lg),
+                padding: desk ? const EdgeInsets.fromLTRB(Space.xl, 20, Space.xl, Space.md) : EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, gap),
                 child: top,
               ),
               if (!desk) line,
@@ -289,7 +296,7 @@ class AppSheetFrame extends StatelessWidget {
               Padding(
                 padding: desk
                     ? const EdgeInsets.fromLTRB(Space.xl, 14, Space.xl, 20)
-                    : EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.lg + (typing ? 0 : MediaQuery.viewPaddingOf(context).bottom)),
+                    : EdgeInsets.fromLTRB(Space.lg, gap, Space.lg, gap + (typing ? 0 : MediaQuery.viewPaddingOf(context).bottom)),
                 child: footer,
               ),
             ],

@@ -350,8 +350,12 @@ class _ElasticSheetFrameState<T> extends State<_ElasticSheetFrame<T>> {
         LayoutBuilder(
           builder: (context, box) {
             final maxHeight = route.isScrollControlled ? box.maxHeight : box.maxHeight * 9 / 16;
-            final limits = (route.constraints ?? sheetTheme.constraints ?? const BoxConstraints(maxWidth: 640))
+            var limits = (route.constraints ?? sheetTheme.constraints ?? const BoxConstraints(maxWidth: 640))
                 .enforce(BoxConstraints(maxWidth: box.maxWidth, maxHeight: maxHeight));
+            // The keyboard takes the lower half of the screen, so a sheet being typed in may use the rest up to the top.
+            if (route.isScrollControlled && route.isCurrent && MediaQuery.viewInsetsOf(context).bottom > 0) {
+              limits = limits.copyWith(maxHeight: math.max(limits.maxHeight, box.maxHeight - Space.sm));
+            }
             return Align(
               alignment: Alignment.bottomCenter,
               child: ConstrainedBox(
