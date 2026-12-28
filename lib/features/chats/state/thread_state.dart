@@ -6,6 +6,8 @@ import '../../../core/auth/session_controller.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../core/live/live_stream.dart';
 import '../../../ui/ui.dart';
+import '../../past_chats/data/past_chat_models.dart';
+import '../../past_chats/data/past_chats_repository.dart';
 import '../data/chat_models.dart';
 import '../data/chats_repository.dart';
 import '../logic/client_id.dart';
@@ -22,11 +24,19 @@ class ThreadState {
     this.problems = ThreadProblems.none,
     this.busy = false,
     this.loadingOlder = false,
+    this.past,
   });
 
   final ChatSummary chat;
   final List<ChatMessage> messages;
   final bool hasMore;
+
+  /// What was written in WhatsApp before the studio worked here, as far as it was read. Null until everything of the
+  /// conversation itself is here, and for a conversation without a past.
+  final PastMessagesPage? past;
+
+  /// There is something further up: older messages, or the past before them.
+  bool get goesBack => hasMore || chat.pastChatId != null && (past?.hasMore ?? true);
   final ThreadProblems problems;
 
   /// An action (take over, confirm…) is running.
@@ -40,6 +50,7 @@ class ThreadState {
     ThreadProblems? problems,
     bool? busy,
     bool? loadingOlder,
+    PastMessagesPage? past,
   }) => ThreadState(
     chat: chat ?? this.chat,
     messages: messages ?? this.messages,
@@ -47,6 +58,7 @@ class ThreadState {
     problems: problems ?? this.problems,
     busy: busy ?? this.busy,
     loadingOlder: loadingOlder ?? this.loadingOlder,
+    past: past ?? this.past,
   );
 }
 
@@ -101,6 +113,8 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     final sub = ref.read(liveStreamProvider).frames.listen((f) => loaded ? _onLive(f) : early.add(f));
     ref.onDispose(sub.cancel);
     final page = await _repo.messages(id);
+    // A short conversation never scrolls, so what came before it is loaded with it.
+    final past = page.hasMore ? null : await _pastOf(chat);
     loaded = true;
     unawaited(_markSeen());
     var messages = page.messages;
@@ -115,7 +129,19 @@ class ThreadController extends AsyncNotifier<ThreadState> {
       chat: chat,
       messages: messages,
       hasMore: page.hasMore,
+      past: past,
     );
+  }
+
+  /// The WhatsApp messages before [before], or the newest of them. The conversation opens without them when they fail.
+  Future<PastMessagesPage?> _pastOf(ChatSummary chat, {String? before}) async {
+    final pastId = chat.pastChatId;
+    if (pastId == null) return null;
+    try {
+      return await ref.read(pastChatsRepositoryProvider).messages(pastId, before: before);
+    } on AppError {
+      return null;
+    }
   }
 
   void _onLive(LiveFrame frame) {
@@ -216,6 +242,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
 
   Future<void> loadOlder() async {
     final cur = state.value;
+    if (cur != null && !cur.hasMore) return _loadPast(cur);
     // The server pages from a message it knows.
     final oldest = cur?.messages.where((m) => !m.local).firstOrNull;
     if (cur == null || !cur.hasMore || cur.loadingOlder || oldest == null) return;
@@ -239,6 +266,19 @@ class ThreadController extends AsyncNotifier<ThreadState> {
         state = AsyncData((state.value ?? cur).copyWith(loadingOlder: false));
       }
     }
+  }
+
+  Future<void> _loadPast(ThreadState cur) async {
+    if (!cur.goesBack || cur.loadingOlder) return;
+    state = AsyncData(cur.copyWith(loadingOlder: true));
+    final page = await _pastOf(cur.chat, before: cur.past?.messages.firstOrNull?.id);
+    if (!ref.mounted) return;
+    state = AsyncData(
+      (state.value ?? cur).copyWith(
+        loadingOlder: false,
+        past: page == null ? null : PastMessagesPage(messages: [...page.messages, ...?cur.past?.messages], hasMore: page.hasMore),
+      ),
+    );
   }
 
   /// Loads further back until the message [messageId] is here (a quote leads to it). False when it is not in the

@@ -10,6 +10,7 @@ import 'analytics_mock.dart';
 import 'costs_mock.dart';
 import 'customers_mock.dart';
 import 'notifications_mock.dart';
+import 'past_chats_mock.dart';
 import 'projects_mock.dart';
 import 'mock_presets.dart';
 import 'setup_mock.dart';
@@ -69,6 +70,7 @@ class MockApiAdapter implements HttpClientAdapter {
   });
   late final _projectsMock = ProjectsMock(_fresh);
   late final _notificationsMock = NotificationsMock(_fresh);
+  late final _pastMock = PastChatsMock(_fresh);
   late final _costsMock = CostsMock(_fresh);
   late final _tokensMock = AccessTokensMock(_fresh);
   late final _wordingsMock = WordingsMock(_fresh);
@@ -133,7 +135,8 @@ class MockApiAdapter implements HttpClientAdapter {
       (preset.defaultRole == null ? null : _staff.values.where((e) => e['role'] == preset.defaultRole && e['active'] == true).firstOrNull) ?? _owner;
 
   /// The setup steps that depend on the team, as the server works them out for the signed-in owner.
-  Map<String, bool> _setupFacts() {
+  Future<Map<String, bool>> _setupFacts() async {
+    await _pastMock.load();
     final working = _staff.values.where((s) => s['active'] == true && s['invitePending'] != true).toList();
     final me = _owner;
     return {
@@ -141,6 +144,7 @@ class MockApiAdapter implements HttpClientAdapter {
       'google_calendar': _ownerId != null && _calendar.contains(_ownerId),
       'portfolio': ((me?['portfolioUrl'] as String?) ?? '').trim().isNotEmpty,
       'team': _staff.values.where((s) => s['active'] == true).length > 1,
+      'past_chats': _pastMock.any,
     };
   }
 
@@ -282,10 +286,18 @@ class MockApiAdapter implements HttpClientAdapter {
         throw _Problem(p.file);
       }
     }
+    if (name.startsWith('past.')) {
+      try {
+        await _loadChats();
+        return _pastMock.handle(name, b, params, join: _joinPast);
+      } on PastChatsMockProblem catch (p) {
+        throw _Problem(p.file);
+      }
+    }
     if (name.startsWith('analytics.')) return _analyticsMock.handle(name, params);
     if (name.startsWith('setup.')) {
       try {
-        return _setupMock.handle(name, b, params, template, _setupFacts());
+        return _setupMock.handle(name, b, params, template, await _setupFacts());
       } on SetupMockProblem catch (p) {
         throw _Problem(p.file);
       }
@@ -645,6 +657,7 @@ class MockApiAdapter implements HttpClientAdapter {
             ..._noMarks(),
           };
           _messages[id] = [];
+          _joinPast();
         }
         final msg = _appendStaff(id, '${b['renderedBody'] ?? ''}', template: true);
         return {'conversationId': id, 'message': msg};
@@ -686,6 +699,8 @@ class MockApiAdapter implements HttpClientAdapter {
         row[key] = [for (final s in row[key] as List) s == '@me' ? '${_member?['id']}' : '$s'];
       }
     }
+    await _pastMock.load();
+    _joinPast();
     _parked.addAll((await _fresh('conversations/parked_questions.json') as List).cast<Map<String, dynamic>>());
     _countParked();
   }
@@ -732,7 +747,13 @@ class MockApiAdapter implements HttpClientAdapter {
   }
 
   /// How a conversation nobody marked stands in the inbox (BC-197).
-  static Map<String, dynamic> _noMarks() => {'archivedAt': null, 'markedUnread': false, 'pinnedBy': <String>[], 'mutedBy': <String>[]};
+  static Map<String, dynamic> _noMarks() => {'archivedAt': null, 'markedUnread': false, 'pinnedBy': <String>[], 'mutedBy': <String>[], 'pastChatId': null};
+
+  /// A past chat belongs to the conversation of its number, as on the server (BC-202).
+  void _joinPast() {
+    final joined = _pastMock.join({for (final c in _chats.values) '${c['customerPhone']}': c['id'] as String});
+    joined.forEach((conversation, past) => _chats[conversation]!['pastChatId'] = past);
+  }
 
   void _setChat(String id, {String? status, Object? reason = _keep, String? control, String? pausedUntil}) {
     final c = _chats[id] ?? (throw _Problem('not_found'));

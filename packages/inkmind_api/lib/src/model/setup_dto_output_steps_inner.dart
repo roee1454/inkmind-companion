@@ -125,6 +125,8 @@ policies(r'policies'),
 closures(r'closures'),
 @JsonValue(r'portfolio')
 portfolio(r'portfolio'),
+@JsonValue(r'past_chats')
+pastChats(r'past_chats'),
 @JsonValue(r'team')
 team(r'team'),
 @JsonValue(r'notifications')

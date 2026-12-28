@@ -59,6 +59,7 @@ class _MessagingSectionState extends State<MessagingSection> {
                   status: DeliveryStatus.read,
                 ),
                 const MessageBubble(text: 'קטן, על פרק היד', sender: MessageSender.client, time: '14:32'),
+                const MessageBubble(text: 'משהו כזה', was: (AppIcons.image, 'תמונה'), sender: MessageSender.client, time: '14:32'),
                 const MessageBubble(text: 'אני לוקח את זה מכאן, מחר בשעה 14:00 מתאים?', sender: MessageSender.staff, time: '14:35', status: DeliveryStatus.read),
                 VoiceNoteBubble(
                   sender: MessageSender.client,

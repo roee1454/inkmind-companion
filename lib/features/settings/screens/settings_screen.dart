@@ -123,6 +123,15 @@ class SettingsScreen extends ConsumerWidget {
             subtitle: 'מתי פנייה או ייעוץ נחשבים אבודים, ומתי לקוח רדום',
             short: 'מתי פנייה אבודה ומתי לקוח רדום',
           ),
+          if (viewer.isAdmin)
+            _Item(
+              path: SettingsPaths.pastChats,
+              icon: AppIcons.archive,
+              title: 'היסטוריית שיחות',
+              subtitle: 'הבאת השיחות מוואטסאפ מלפני INKMIND',
+              short: 'השיחות מלפני INKMIND',
+              status: stageOr(const [SetupStepId.pastChats], null),
+            ),
         ],
       ),
       (

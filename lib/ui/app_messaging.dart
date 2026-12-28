@@ -33,9 +33,13 @@ class MessageBubble extends StatelessWidget {
     required this.time,
     this.status,
     this.senderLabel,
+    this.was,
   });
 
   final String text;
+
+  /// See [BubbleText.was].
+  final (AppGlyph, String)? was;
 
   /// Who wrote it, above the text: "הבוט" or a staff member's name. Null for the customer.
   final String? senderLabel;
@@ -47,7 +51,7 @@ class MessageBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (context.onDesk) return DeskBubble.words(sender: sender, time: time, text: text, senderLabel: senderLabel, status: status);
+    if (context.onDesk) return DeskBubble.words(sender: sender, time: time, text: text, was: was, senderLabel: senderLabel, status: status);
     final tones = BubbleTones.of(context, sender);
     final quote = BubbleScope.of(context)?.quote;
     return BubbleSide(
@@ -71,7 +75,7 @@ class MessageBubble extends StatelessWidget {
                   QuoteBlock(quote, onPrimary: sender == MessageSender.staff),
                   const SizedBox(height: 6),
                 ],
-                Text(text, style: AppText.bodyMedium.copyWith(color: tones.on)),
+                BubbleText(text, was: was, color: tones.on, direction: wordsDirection(text)),
                 const SizedBox(height: Space.xs),
                 BubbleMeta(time: time, sender: sender, status: status),
               ],

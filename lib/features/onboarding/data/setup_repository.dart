@@ -15,6 +15,7 @@ enum SetupStepId {
   policies('policies'),
   closures('closures'),
   portfolio('portfolio'),
+  pastChats('past_chats'),
   team('team'),
   notifications('notifications'),
   reviewLink('review_link');

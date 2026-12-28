@@ -23,6 +23,10 @@ abstract final class Paths {
   static const team = '/team';
   /// Everything that waits for a person (decision cards, handovers, drafts): a page over the inbox.
   static const decisions = '/chats/decisions';
+
+  /// The WhatsApp chats from before the studio worked here.
+  static const history = '/chats/history';
+
   /// The old address of the decision cards; notifications of the server still link here, and it opens [decisions].
   static const botCards = '/bot-cards';
   static const waitlist = '/waitlist';

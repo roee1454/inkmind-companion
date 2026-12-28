@@ -8,6 +8,7 @@ import '../../core/routing/route_guard.dart';
 import '../../theme/app_theme.dart';
 import '../costs/screens/costs_screen.dart';
 import '../onboarding/state/setup_state.dart';
+import '../past_chats/screens/import_screen.dart';
 import 'logic/bot_journey.dart';
 import 'screens/ai_connections_screen.dart';
 import 'screens/bot_context_screen.dart';
@@ -99,6 +100,7 @@ GoRoute settingsRoute(GlobalKey<NavigatorState> rootKey) => GoRoute(
     GoRoute(path: 'notifications', redirect: (_, _) => SettingsPaths.permissions),
     GoRoute(path: 'ai', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const AiConnectionsScreen())),
     GoRoute(path: 'costs', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const CostsScreen())),
+    GoRoute(path: 'past-chats', parentNavigatorKey: rootKey, pageBuilder: (context, state) => settingsPage(context, state, const ImportScreen())),
   ],
 );
 

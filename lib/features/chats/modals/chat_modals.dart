@@ -148,22 +148,30 @@ Future<bool?> showSendTemplateSheet(
 }) => showSheet<bool>(
   context,
   (_) => SendTemplateSheet(
-    chatId: chatId,
     customerName: customerName,
     language: language,
+    send: (ref, template, values) => _thread(ref, chatId).sendTemplate(template, values),
   ),
 );
 
 class SendTemplateSheet extends ConsumerStatefulWidget {
   const SendTemplateSheet({
     super.key,
-    required this.chatId,
+    this.title = 'שליחת תבנית מאושרת',
+    this.subtitle,
+    this.sendLabel = 'שליחה',
     required this.customerName,
     this.language = ChatLanguage.he,
+    required this.send,
   });
-  final String chatId;
+  final String title;
+  final String? subtitle;
+  final String sendLabel;
   final String customerName;
   final ChatLanguage language;
+
+  /// Answers with what went wrong, or null when it was sent.
+  final Future<String?> Function(WidgetRef ref, MessageTemplate template, List<String> values) send;
   @override
   ConsumerState<SendTemplateSheet> createState() => _SendTemplateState();
 }
@@ -177,18 +185,28 @@ class _SendTemplateState extends ConsumerState<SendTemplateSheet> {
   bool _busy = false;
   String? _error;
 
-  void _pick(MessageTemplate t) => setState(() {
-    for (final p in _params) {
-      p.dispose();
-    }
-    _picked = t;
-    _params = [
-      for (var i = 0; i < t.params.length; i++)
-        TextEditingController(
-          text: i == 0 ? widget.customerName.split(' ').first : '',
-        ),
-    ];
-  });
+  /// What is left to fill, and how the message will look.
+  final _rest = GlobalKey();
+
+  void _pick(MessageTemplate t) {
+    setState(() {
+      for (final p in _params) {
+        p.dispose();
+      }
+      _picked = t;
+      _params = [
+        for (var i = 0; i < t.params.length; i++)
+          TextEditingController(
+            text: i == 0 ? widget.customerName.split(' ').first : '',
+          ),
+      ];
+    });
+    // It stands under a long list: without this the button stays off and nothing says why.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final rest = _rest.currentContext;
+      if (rest != null) Scrollable.ensureVisible(rest, alignment: 0.1, duration: AppMotion.tab, curve: AppMotion.curve);
+    });
+  }
 
   @override
   void dispose() {
@@ -203,10 +221,7 @@ class _SendTemplateState extends ConsumerState<SendTemplateSheet> {
       _busy = true;
       _error = null;
     });
-    final err = await _thread(
-      ref,
-      widget.chatId,
-    ).sendTemplate(_picked!, [for (final p in _params) p.text.trim()]);
+    final err = await widget.send(ref, _picked!, [for (final p in _params) p.text.trim()]);
     if (!mounted) return;
     if (err == null) return _done(context, 'התבנית נשלחה');
     setState(() {
@@ -221,9 +236,10 @@ class _SendTemplateState extends ConsumerState<SendTemplateSheet> {
     final t = _picked;
     final values = [for (final p in _params) p.text.trim()];
     return SheetFrame(
-      title: 'שליחת תבנית מאושרת',
+      title: widget.title,
+      subtitle: widget.subtitle,
       footer: SheetActions(
-        primaryLabel: 'שליחה',
+        primaryLabel: widget.sendLabel,
         onPrimary: t == null || _busy || values.any((v) => v.isEmpty)
             ? null
             : _send,
@@ -263,7 +279,7 @@ class _SendTemplateState extends ConsumerState<SendTemplateSheet> {
                   onTap: () => _pick(x),
                 ),
               if (t != null) ...[
-                const SizedBox(height: Space.md),
+                SizedBox(key: _rest, height: Space.md),
                 for (var i = 0; i < t.params.length; i++) ...[
                   AppTextField(
                     label: '${t.params[i]} (משתנה ${i + 1})',

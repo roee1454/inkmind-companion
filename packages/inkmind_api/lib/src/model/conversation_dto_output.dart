@@ -67,6 +67,8 @@ class ConversationDtoOutput {
     required  this.pinnedBy,
 
     required  this.mutedBy,
+
+    required  this.pastChatId,
   });
 
   @JsonKey(
@@ -379,6 +381,18 @@ class ConversationDtoOutput {
 
 
 
+  @JsonKey(
+    
+    name: r'pastChatId',
+    required: true,
+    includeIfNull: true,
+  )
+
+
+  final String? pastChatId;
+
+
+
 
     @override
     bool operator ==(Object other) => identical(this, other) || other is ConversationDtoOutput &&
@@ -406,7 +420,8 @@ class ConversationDtoOutput {
       other.archivedAt == archivedAt &&
       other.markedUnread == markedUnread &&
       other.pinnedBy == pinnedBy &&
-      other.mutedBy == mutedBy;
+      other.mutedBy == mutedBy &&
+      other.pastChatId == pastChatId;
 
     @override
     int get hashCode =>
@@ -434,7 +449,8 @@ class ConversationDtoOutput {
         (archivedAt == null ? 0 : archivedAt.hashCode) +
         markedUnread.hashCode +
         pinnedBy.hashCode +
-        mutedBy.hashCode;
+        mutedBy.hashCode +
+        (pastChatId == null ? 0 : pastChatId.hashCode);
 
   factory ConversationDtoOutput.fromJson(Map<String, dynamic> json) => _$ConversationDtoOutputFromJson(json);
 

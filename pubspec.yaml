@@ -114,6 +114,7 @@ flutter:
     - assets/mock/errors/
     - assets/mock/conversations/
     - assets/mock/conversations/messages/
+    - assets/mock/past_chats/
     - assets/mock/whatsapp/
     - assets/mock/customers/
     - assets/mock/appointments/

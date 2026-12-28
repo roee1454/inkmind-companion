@@ -41,6 +41,9 @@ abstract final class SettingsPaths {
   static const notifications = '${Paths.settings}/notifications';
   static const ai = '${Paths.settings}/ai';
 
+  /// Bringing in the studio's WhatsApp chats from before INKMIND, from a file. Owners and admins only.
+  static const pastChats = '${Paths.settings}/past-chats';
+
   /// What the studio pays each month for Claude, WhatsApp messages and voice transcription. Owners and admins only.
   static const costs = '${Paths.settings}/costs';
 
@@ -62,5 +65,6 @@ abstract final class SettingsPaths {
     display,
     ai,
     costs,
+    pastChats,
   ];
 }

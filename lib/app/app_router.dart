@@ -15,6 +15,8 @@ import '../features/chats/screens/thread_screen.dart';
 import '../features/customers/screens/customer_screen.dart';
 import '../features/customers/screens/customers_screen.dart';
 import '../features/notifications/screens/notifications_screen.dart';
+import '../features/past_chats/screens/history_screen.dart';
+import '../features/past_chats/screens/past_chat_screen.dart';
 import '../features/payments/screens/payments_screen.dart';
 import '../features/projects/screens/project_screen.dart';
 import '../features/projects/screens/projects_screen.dart';
@@ -132,6 +134,18 @@ GoRoute _pageRoute(Destination d, GlobalKey<NavigatorState> rootKey) => GoRoute(
             parentNavigatorKey: rootKey,
             builder: (_, _) => const DecisionsScreen(),
           ),
+          for (final path in const ['history', 'history/:past'])
+            GoRoute(
+              path: path,
+              parentNavigatorKey: rootKey,
+              // As with a conversation: on a computer the chat stands beside the list of the archive.
+              pageBuilder: (context, state) {
+                final id = state.pathParameters['past'];
+                return AppMotion.isWide(context)
+                    ? NoTransitionPage(key: const ValueKey('history-workspace'), child: HistoryScreen(selectedId: id))
+                    : MaterialPage(key: state.pageKey, child: id == null ? const HistoryScreen() : PastChatScreen(id: id));
+              },
+            ),
           GoRoute(
             path: ':id',
             parentNavigatorKey: rootKey,
