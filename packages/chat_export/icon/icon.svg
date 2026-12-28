@@ -1,0 +1,7 @@
+<!-- The program's icon: a chat that comes down to the computer. The colours are the design system's navy900, azure600 and white.
+     icon/make.sh turns it into the files each system asks for. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" rx="230" fill="#0A1F4D"/>
+  <path fill="#FFFFFF" d="M312 212h400a120 120 0 0 1 120 120v230a120 120 0 0 1-120 120H470L330 800a20 20 0 0 1-34-14V680A120 120 0 0 1 192 562V332a120 120 0 0 1 120-120Z"/>
+  <path fill="none" stroke="#1273D1" stroke-width="64" stroke-linecap="round" stroke-linejoin="round" d="M512 322v236M408 462l104 104 104-104"/>
+</svg>

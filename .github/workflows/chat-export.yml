@@ -1,0 +1,171 @@
+name: chat-export
+# The desktop program that takes WhatsApp chats out of an iPhone (packages/chat_export), for Windows, Mac and Linux.
+# Each system packs the engine, runs its tests on what was packed, and then takes the whole program from a made-up iPhone to the
+# file. On main the three downloads replace the `chat-export-latest` release, a fixed address:
+# https://github.com/roee1454/inkmind-companion/releases/download/chat-export-latest/chat-export-windows.exe  (-mac.dmg, -linux.tar.gz)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: &paths
+      - packages/chat_export/**
+      - packages/inkmind_ui/**
+      - lib/ui/**
+      - lib/theme/**
+      - .github/workflows/chat-export.yml
+  pull_request:
+    paths: *paths
+
+concurrency:
+  group: chat-export-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: packages/chat_export
+
+env:
+  UV_PYTHON: '3.12'
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: The engine's own checks
+        working-directory: packages/chat_export/engine
+        run: |
+          pipx install uv
+          uv sync --locked
+          uv run ruff check .
+          uv run ruff format --check .
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: windows, runner: windows-latest, file: chat-export-windows.exe }
+          - { system: macos, runner: macos-26, file: chat-export-mac.dmg }
+          # Not the latest: a program built here also runs on newer systems, and not the other way round.
+          - { system: linux, runner: ubuntu-22.04, file: chat-export-linux.tar.gz }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      # The design system comes in through links (packages/inkmind_ui), which git on Windows would write as text files.
+      - run: git config --global core.symlinks true
+        working-directory: .
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - if: matrix.system == 'linux'
+        run: sudo apt-get update -q && sudo apt-get install -qy clang cmake ninja-build pkg-config libgtk-3-dev xvfb
+      - run: pipx install uv
+      - run: flutter pub get
+
+      - name: Pack the engine and test what was packed
+        working-directory: packages/chat_export/engine
+        run: |
+          pack() { # <folder>
+            uv sync --locked
+            uv run python build.py "$1"
+            ENGINE="$1/chat-export-engine/chat-export-engine" uv run pytest
+          }
+          if [ "${{ matrix.system }}" != macos ]; then pack "$PWD/dist"; exit; fi
+          # One Mac packs for both kinds: a Python of the other kind runs through Rosetta, and packs for its own.
+          softwareupdate --install-rosetta --agree-to-license || true
+          UV_PYTHON=cpython-3.12-macos-aarch64 UV_PROJECT_ENVIRONMENT=.venv-arm64 pack "$PWD/dist/arm64"
+          UV_PYTHON=cpython-3.12-macos-x86_64 UV_PROJECT_ENVIRONMENT=.venv-x86_64 pack "$PWD/dist/x86_64"
+          file dist/*/chat-export-engine/chat-export-engine
+
+      - name: From a made-up iPhone to the file
+        run: |
+          engine="$PWD/engine/dist/${{ matrix.system == 'macos' && 'arm64/' || '' }}chat-export-engine/chat-export-engine${{ matrix.system == 'windows' && '.exe' || '' }}"
+          [ "${{ matrix.system }}" = windows ] && engine=$(cygpath -w "$engine")
+          cd engine
+          ${{ matrix.system == 'macos' && 'UV_PROJECT_ENVIRONMENT=.venv-arm64' || '' }} \
+            uv run --no-sync python tests/fake_iphone.py --port 27099 --seconds 3 --passcode 1 > "$RUNNER_TEMP/iphone.log" 2>&1 &
+          trap "kill $!" EXIT
+          cd ..
+          export USBMUXD_SOCKET_ADDRESS=127.0.0.1:27099 CHAT_EXPORT_ENGINE="$engine"
+          ${{ matrix.system == 'linux' && 'xvfb-run -a' || '' }} flutter test integration_test -d ${{ matrix.system }}
+
+      - run: flutter build ${{ matrix.system }} --release --build-number=${{ github.run_number }}
+
+      - name: Pack for Windows
+        if: matrix.system == 'windows'
+        run: |
+          app=build/windows/x64/runner/Release
+          cp -R engine/dist/chat-export-engine "$app/engine"
+          # A new Windows does not have Visual C++'s libraries, which Flutter's window needs.
+          cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1}.dll "$app/"
+          "$app/engine/chat-export-engine.exe" --version
+          export PATH="/c/Program Files (x86)/Inno Setup 6:$PATH"
+          command -v ISCC >/dev/null || choco install innosetup -y --no-progress
+          MSYS2_ARG_CONV_EXCL='*' ISCC /O"$(cygpath -w "$PWD/build")" /DVersion=1.0.${{ github.run_number }} windows/installer.iss
+
+      - name: Pack for a Mac
+        if: matrix.system == 'macos'
+        run: |
+          app="build/macos/Build/Products/Release/Chat Export.app"
+          for kind in arm64 x86_64; do
+            mkdir -p "$app/Contents/Resources/engine"
+            cp -R "engine/dist/$kind/chat-export-engine" "$app/Contents/Resources/engine/$kind"
+            "$app/Contents/Resources/engine/$kind/chat-export-engine" --version
+          done
+          # Not signed by a developer account: Apple's processors only run what has a signature, and this one names nobody.
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep "$app"
+          mkdir build/disk
+          cp -R "$app" build/disk/
+          ln -s /Applications build/disk/Applications
+          hdiutil create -volname "Chat Export" -srcfolder build/disk -format UDZO build/${{ matrix.file }}
+
+      - name: Pack for Linux
+        if: matrix.system == 'linux'
+        run: |
+          mv build/linux/x64/release/bundle build/chat-export
+          cp -R engine/dist/chat-export-engine build/chat-export/engine
+          build/chat-export/engine/chat-export-engine --version
+          tar -C build -czf build/${{ matrix.file }} chat-export
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.system }}
+          path: packages/chat_export/build/${{ matrix.file }}
+          if-no-files-found: error
+
+  publish:
+    needs: [check, build]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Move the chat-export-latest release to this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete chat-export-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
+          gh release create chat-export-latest chat-export-* --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" --prerelease --title "Chat Export (${GITHUB_SHA::7})" \
+            --notes "The desktop program that takes WhatsApp chats out of an iPhone. The source of all of it, the GPL engine too, is packages/chat_export at ${GITHUB_SHA}."
