@@ -1,0 +1,40 @@
+name: chat_export
+description: A desktop program that takes the WhatsApp chats out of an iPhone and into a file the companion app reads.
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: '^3.14.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  file_selector: ^1.0.3
+  inkmind_ui:
+    path: ../inkmind_ui
+  material_ui: ^1.11.0
+  path_provider: ^2.1.6
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+
+  # The app's own files, through links: the design system asks for them by these names.
+  assets:
+    - assets/icons/
+  fonts:
+    - family: Heebo
+      fonts:
+        - asset: assets/fonts/Heebo.ttf
+    - family: SecularOne
+      fonts:
+        - asset: assets/fonts/SecularOne.ttf
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono.ttf

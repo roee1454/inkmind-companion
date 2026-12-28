@@ -113,6 +113,10 @@ A paid build also needs the server's `APPLE_TEAM_ID` and `IOS_BUNDLE_ID` (`com.i
 
 `packages/inkmind_media` is our own small iOS plugin: it makes a photo a JPEG and a video an H.264 MP4 before they go to WhatsApp.
 
+## Chat Export, the desktop program
+
+`packages/chat_export` is a program of its own for Windows, Mac and Linux: it takes the WhatsApp chats out of an iPhone, over the cable, into the file this app imports as past chats. It uses this app's design system through links (`packages/inkmind_ui`), so a change in `lib/ui` or `lib/theme` reaches it too, and the `chat-export` workflow builds it on Windows and Linux (on a Mac only when run by hand). Its [README](packages/chat_export/README.md) says how it works.
+
 ## Layout
 
 `lib/theme` (tokens from Penpot), `lib/ui` (design-system components), `lib/core` (API, auth session, routing guard, errors, config), `lib/app` (the app, router and splash; may import features), `lib/playground` (component catalog, dev only). Features go in `lib/features/<name>/` with `data/`, `state/`, `screens/`, `widgets/`.

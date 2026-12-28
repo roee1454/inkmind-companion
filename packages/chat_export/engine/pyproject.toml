@@ -1,0 +1,31 @@
+[project]
+name = "chat-export-engine"
+version = "1.0.0"
+description = "Gets the WhatsApp chats out of an iPhone and writes them as one past-chats file"
+requires-python = ">=3.12"
+license = "GPL-3.0-or-later"
+dependencies = [
+    "whatsapp-chat-exporter==0.14.0",
+    "pymobiledevice3==11.84.0",
+    "pyiosbackup",
+    "cryptography<49", # the last ones that come ready made for a Mac with an Intel processor
+]
+
+[dependency-groups]
+dev = ["pytest", "pytest-xdist", "pyinstaller", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+pythonpath = [".", "tests"]
+testpaths = ["tests"]
+addopts = "-n auto"
+
+[tool.ruff]
+line-length = 130
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+ignore = ["E501"] # the formatter wraps what it can; the rest is Hebrew text
