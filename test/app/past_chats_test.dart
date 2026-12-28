@@ -122,20 +122,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the program that makes the file: a computer downloads its own, a phone copies where it is', (tester) async {
+  testWidgets('the program that makes the file: a computer downloads its own, a phone and a Mac copy where it is', (tester) async {
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
       if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
       return null;
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-    await open(tester, SettingsPaths.pastChats);
-    await tap(tester, button('העתקת הקישור לתוכנה'));
-    expect(copied, endsWith('/releases/tag/chat-export-latest'));
-    expect(app.opener.opened, isEmpty);
-    await tester.pump(const Duration(seconds: 6));
+    for (final (platform, size) in [(TargetPlatform.iOS, const Size(390, 844)), (TargetPlatform.macOS, const Size(1440, 900))]) {
+      copied = null;
+      debugDefaultTargetPlatformOverride = platform;
+      await open(tester, SettingsPaths.pastChats, size: size);
+      expect(button('הורדת התוכנה'), findsNothing);
+      await tap(tester, button('העתקת הקישור לתוכנה'));
+      debugDefaultTargetPlatformOverride = null;
+      expect(copied, endsWith('/releases/tag/chat-export-latest'));
+      expect(app.opener.opened, isEmpty);
+      await tester.pump(const Duration(seconds: 6));
+    }
 
-    for (final (platform, file) in [(TargetPlatform.windows, 'chat-export-windows.exe'), (TargetPlatform.macOS, 'chat-export-mac.dmg')]) {
+    for (final (platform, file) in [(TargetPlatform.windows, 'chat-export-windows.exe'), (TargetPlatform.linux, 'chat-export-linux.tar.gz')]) {
       debugDefaultTargetPlatformOverride = platform;
       await open(tester, SettingsPaths.pastChats, size: const Size(1440, 900));
       await tap(tester, button('הורדת התוכנה'));

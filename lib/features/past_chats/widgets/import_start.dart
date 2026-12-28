@@ -31,7 +31,7 @@ class ImportStart extends ConsumerWidget {
   final VoidCallback onNone;
 
   static const _steps = [
-    ('שומרים את השיחות לקובץ', 'במחשב, עם תוכנת הייצוא. היא קוראת את השיחות מהטלפון.'),
+    ('שומרים את השיחות לקובץ', 'במחשב Windows, עם תוכנת הייצוא. היא קוראת את השיחות מהטלפון.'),
     ('בוחרים כאן את הקובץ', 'רק קוראים אותו במכשיר הזה. עדיין לא עולה כלום.'),
     ('מסמנים מה להביא', 'מאיזה חודש, ואילו שיחות. מה שלא תסמנו לא יעלה.'),
   ];
@@ -120,7 +120,7 @@ class ImportStart extends ConsumerWidget {
   }
 }
 
-/// The program of the first step: on a computer it is downloaded, on a phone its address is copied to open on one.
+/// The program of the first step: a computer that it runs on downloads it, anything else copies its address to open on one.
 class _Program extends ConsumerWidget {
   const _Program();
 
@@ -133,7 +133,7 @@ class _Program extends ConsumerWidget {
       style: AppButtonStyle.secondary,
       size: AppButtonSize.small,
       onPressed: () => file == null
-          ? copyText(context, exportProgramPage, done: 'הקישור הועתק. פותחים אותו במחשב')
+          ? copyText(context, exportProgramPage, done: 'הקישור הועתק. פותחים אותו במחשב Windows')
           : ref.read(urlOpenerProvider).open(file),
     );
   }

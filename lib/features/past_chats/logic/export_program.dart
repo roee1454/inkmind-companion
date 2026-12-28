@@ -4,14 +4,14 @@ import 'package:flutter/foundation.dart' show TargetPlatform;
 /// one version to the next.
 const _releases = 'https://github.com/roee1454/inkmind-companion/releases';
 
-/// The page with the program for every kind of computer.
+/// The page with every version of the program.
 const exportProgramPage = '$_releases/tag/chat-export-latest';
 
-/// The program for the computer the app runs on, in a browser or not; null on a phone, where there is nothing to do with it.
+/// The program for the computer the app runs on, in a browser or not; null where it does not run: on a phone, and on a Mac,
+/// for which there is no version yet.
 Uri? exportProgramFor(TargetPlatform platform) {
   final file = switch (platform) {
     TargetPlatform.windows => 'chat-export-windows.exe',
-    TargetPlatform.macOS => 'chat-export-mac.dmg',
     TargetPlatform.linux => 'chat-export-linux.tar.gz',
     _ => null,
   };
