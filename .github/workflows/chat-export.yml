@@ -150,7 +150,9 @@ jobs:
 
   publish:
     needs: [check, build]
-    if: github.ref == 'refs/heads/main'
+    # GitHub sometimes has no free Mac and drops that job after 15 minutes: `cancelled`. The other systems do not wait for it, and
+    # re-running the dropped job brings its file here too. A build that failed stops all of them.
+    if: github.ref == 'refs/heads/main' && !cancelled() && needs.check.result == 'success' && needs.build.result != 'failure'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -165,7 +167,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          built=$(ls chat-export-*)
+          # A system that was not built now keeps the file it had.
+          gh release download chat-export-latest --repo "$GITHUB_REPOSITORY" --pattern 'chat-export-*' --skip-existing || true
           gh release delete chat-export-latest --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
           gh release create chat-export-latest chat-export-* --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" --prerelease --title "Chat Export (${GITHUB_SHA::7})" \
-            --notes "The desktop program that takes WhatsApp chats out of an iPhone. The source of all of it, the GPL engine too, is packages/chat_export at ${GITHUB_SHA}."
+            --notes "The desktop program that takes WhatsApp chats out of an iPhone. The source of all of it, the GPL engine too, is packages/chat_export at ${GITHUB_SHA}. Built from it: ${built//$'\n'/, }. Any other file here is from an earlier build."

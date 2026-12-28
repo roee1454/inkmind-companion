@@ -48,6 +48,7 @@ Without an iPhone, start the made-up one of the engine's tests and point the app
 
 The `chat-export` workflow builds, tests and packs it on the three systems. A merge to main replaces the downloads at the
 [chat-export-latest release](https://github.com/roee1454/inkmind-companion/releases/tag/chat-export-latest).
+When GitHub has no free Mac, it drops that job after 15 minutes: the release keeps the Mac file it had until the job is run again.
 
 ## Known gaps
 
