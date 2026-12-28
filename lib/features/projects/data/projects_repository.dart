@@ -139,7 +139,7 @@ class ProjectsRepository {
         staffId: staffId,
         moveAppointments: moveAppointments,
         allowException: allowException ? true : null,
-        notifyCustomer: notifyCustomer ? true : null,
+        notifyCustomer: notifyCustomer,
       ),
     )).data!;
     return (appointments: r.movedAppointmentIds.length, told: CustomerTold.parse(r.customerTold.value));

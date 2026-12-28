@@ -13,7 +13,7 @@ import '../logic/calendar_slots.dart';
 import '../state/calendar_state.dart';
 import '../widgets/calendar_widgets.dart';
 import 'calendar_sheet_frame.dart';
-import 'calendar_sheets.dart' show ConflictNotice, SlotPicker;
+import 'calendar_sheets.dart' show ConflictNotice, SlotPicker, TellCustomerRow;
 
 /// Hands an appointment to another artist (`POST /appointments/:id/artist`): who takes it, whether the time changes too,
 /// whether the project goes along and whether the customer is told. Nothing moves before the button.
@@ -37,7 +37,7 @@ class _MoveToArtistState extends ConsumerState<MoveToArtistSheet> {
   DateTime? _day;
   int? _minutes;
   bool _newTime = false;
-  bool _allow = false, _notify = false, _busy = false;
+  bool _allow = false, _notify = true, _busy = false;
 
   /// Null until the project is read: the switch then starts from what fits it.
   bool? _moveProject;
@@ -98,7 +98,7 @@ class _MoveToArtistState extends ConsumerState<MoveToArtistSheet> {
           start: _newTime ? DateTime(day.year, day.month, day.day, minutes! ~/ 60, minutes % 60) : null,
           allowException: (conflict != null || _refused != null) && _allow,
           moveProject: moveProject,
-          notifyCustomer: _notify,
+          notifyCustomer: _notify && a.chatId != null,
         );
         if (r.projectMoved) ref.read(projectActionsProvider).artistChanged();
         if (!context.mounted) return;
@@ -199,14 +199,16 @@ class _MoveToArtistState extends ConsumerState<MoveToArtistSheet> {
               onChanged: (v) => setState(() => _moveProject = v),
             ),
           ],
-          const SizedBox(height: Space.lg),
-          CalSwitchRow(
-            title: 'לעדכן את הלקוח',
-            detail: a.chatId == null ? 'ללקוח אין שיחה בוואטסאפ' : null,
-            subtitle: 'הודעה קצרה בוואטסאפ עם השם של ${artist.firstName}',
-            value: _notify && a.chatId != null,
-            onChanged: a.chatId == null ? null : (v) => setState(() => _notify = v),
-          ),
+          // A first artist for an appointment that had none is no news to the customer; a new time always is.
+          if (a.staffId != null || _newTime) ...[
+            const SizedBox(height: Space.lg),
+            TellCustomerRow(
+              chatId: a.chatId,
+              subtitle: a.staffId == null ? 'הודעה בוואטסאפ עם המועד החדש' : 'הודעה בוואטסאפ על המעבר ל${artist.firstName}, עם שאלה אם זה בסדר',
+              value: _notify,
+              onChanged: (v) => setState(() => _notify = v),
+            ),
+          ],
         ],
         if (_problem != null) ...[const SizedBox(height: Space.md), AppBanner(message: _problem!, tone: FeedbackTone.danger)],
       ]),

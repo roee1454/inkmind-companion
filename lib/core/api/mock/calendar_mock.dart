@@ -322,7 +322,7 @@ class CalendarMock {
         return {
           'appointment': a,
           'projectMoved': body['moveProject'] == true && _projects.assignArtist(a['projectId'] as String, to, _staffNames[to]?['name'] as String?),
-          'customerTold': body['notifyCustomer'] != true ? 'not_asked' : a['chatId'] == null ? 'no_conversation' : 'sent',
+          'customerTold': body['notifyCustomer'] == false ? 'not_asked' : a['chatId'] == null ? 'no_conversation' : 'sent',
         };
       case 'cal.closeSession':
         final a = byId();

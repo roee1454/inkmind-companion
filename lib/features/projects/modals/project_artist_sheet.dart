@@ -24,7 +24,7 @@ class ProjectArtistSheet extends ConsumerStatefulWidget {
 
 class _ProjectArtistSheetState extends ConsumerState<ProjectArtistSheet> {
   String? _staffId;
-  bool _appointments = true, _notify = false, _allow = false, _saving = false;
+  bool _appointments = true, _notify = true, _allow = false, _saving = false;
 
   /// The server's "not free", naming each appointment the new artist cannot take as it stands.
   String? _refused;
@@ -152,7 +152,9 @@ class _ProjectArtistSheetState extends ConsumerState<ProjectArtistSheet> {
             const SizedBox(height: Space.lg),
             CalSwitchRow(
               title: 'לעדכן את הלקוח',
-              subtitle: 'הודעה קצרה בוואטסאפ עם השם של ${chosen.firstName}',
+              subtitle: ahead > 0 && _appointments
+                  ? 'הודעה בוואטסאפ על המעבר ל${chosen.firstName}, עם שאלה אם זה בסדר'
+                  : 'הודעה קצרה בוואטסאפ עם השם של ${chosen.firstName}',
               value: _notify,
               onChanged: _saving ? null : (v) => setState(() => _notify = v),
             ),
