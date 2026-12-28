@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/row_actions.dart' show providersOf;
 import '../../../core/routing/route_guard.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
@@ -36,14 +37,14 @@ Future<void> showBlacklistDetails(
     case _DetailsChoice.edit:
       await showBlacklistSheet(context, customerId: customerId, current: ref.read(blacklistOfProvider(customerId)) ?? known);
     case _DetailsChoice.remove:
-      await confirmUnblacklist(context, ref, customerId: customerId, customerName: customerName);
+      await confirmUnblacklist(context, customerId: customerId, customerName: customerName);
     case _DetailsChoice.openCard:
       await context.push('${Paths.customers}/$customerId');
   }
 }
 
 /// Asks, then takes the customer off the list. True when the mark came off.
-Future<bool> confirmUnblacklist(BuildContext context, WidgetRef ref, {required String customerId, required String customerName}) async {
+Future<bool> confirmUnblacklist(BuildContext context, {required String customerId, required String customerName}) async {
   final yes = await showAppDialog(
     context,
     title: 'להסיר מרשימת המושחרים?',
@@ -53,7 +54,7 @@ Future<bool> confirmUnblacklist(BuildContext context, WidgetRef ref, {required S
   );
   if (yes != true || !context.mounted) return false;
   try {
-    await ref.read(blacklistProvider.notifier).clear(customerId);
+    await providersOf(context).read(blacklistProvider.notifier).clear(customerId);
     if (context.mounted) AppToast.show(context, 'הלקוח הוסר מרשימת המושחרים', tone: FeedbackTone.success);
     return true;
   } on AppError catch (e) {

@@ -101,7 +101,7 @@ class NotificationListController extends AsyncNotifier<NotificationListState> {
     final page = await _repo.list(kind: tab.kind);
     _timer = Timer.periodic(notificationsPollInterval, (_) => refresh());
     return NotificationListState(
-      items: page.items,
+      items: _staying(page.items),
       nextCursor: page.nextCursor,
     );
   }
@@ -116,7 +116,7 @@ class NotificationListController extends AsyncNotifier<NotificationListState> {
       final page = await _repo.list(kind: tab.kind);
       if (tab != _tab) return;
       state = AsyncData(
-        NotificationListState(items: page.items, nextCursor: page.nextCursor),
+        NotificationListState(items: _staying(page.items), nextCursor: page.nextCursor),
       );
       ref.invalidate(unreadCountsProvider);
     } on AppError catch (e) {
@@ -150,7 +150,7 @@ class NotificationListController extends AsyncNotifier<NotificationListState> {
         NotificationListState(
           items: [
             ...current.items,
-            for (final n in page.items)
+            for (final n in _staying(page.items))
               if (!seen.contains(n.id)) n,
           ],
           nextCursor: page.nextCursor,
@@ -193,25 +193,50 @@ class NotificationListController extends AsyncNotifier<NotificationListState> {
     }
   }
 
-  /// Deletes one for everyone. The row leaves at once; a failure puts it back.
-  Future<void> remove(AppNotification n) async {
-    final before = state.value;
-    if (before != null)
-      state = AsyncData(
-        before.copyWith(
-          items: [
-            for (final x in before.items)
-              if (x.id != n.id) x,
-          ],
-        ),
-      );
-    try {
-      await _repo.delete(NotificationSelector.ids([n.id]));
-      ref.invalidate(unreadCountsProvider);
-    } on AppError {
-      if (before != null) state = AsyncData(before);
-      rethrow;
-    }
+  /// The ones that left the list and are deleted once their time is up.
+  final _leaving = <String, (Timer, Completer<void>)>{};
+
+  List<AppNotification> _staying(List<AppNotification> items) => _leaving.isEmpty ? items : [for (final n in items) if (!_leaving.containsKey(n.id)) n];
+
+  /// Takes one off the list at once and deletes it, for everyone, only after [wait], unless [keep] is called before that.
+  /// Done once either has happened; a failure puts it back and is thrown.
+  Future<void> removeAfter(AppNotification n, Duration wait) {
+    final done = Completer<void>(), repo = _repo;
+    _leaving[n.id] = (
+      Timer(wait, () async {
+        try {
+          await repo.delete(NotificationSelector.ids([n.id]));
+          _leaving.remove(n.id);
+          if (ref.mounted) ref.invalidate(unreadCountsProvider);
+          done.complete();
+        } on AppError catch (e, at) {
+          _leaving.remove(n.id);
+          if (ref.mounted) _bringBack(n);
+          done.completeError(e, at);
+        }
+      }),
+      done,
+    );
+    final current = state.value;
+    if (current != null) state = AsyncData(current.copyWith(items: _staying(current.items)));
+    return done.future;
+  }
+
+  /// Keeps one that [removeAfter] took off the list. Too late once it is being deleted.
+  void keep(AppNotification n) {
+    final leaving = _leaving[n.id];
+    if (leaving == null || !leaving.$1.isActive) return;
+    leaving.$1.cancel();
+    _leaving.remove(n.id);
+    leaving.$2.complete();
+    _bringBack(n);
+  }
+
+  /// Back to where it was: the newest is first.
+  void _bringBack(AppNotification n) {
+    final current = state.value;
+    if (current == null || current.items.any((x) => x.id == n.id)) return;
+    state = AsyncData(current.copyWith(items: [...current.items, n]..sort((a, b) => b.createdAt.compareTo(a.createdAt))));
   }
 
   /// Deletes everything of the open tab, including what is not loaded yet.

@@ -13,10 +13,10 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../data/customer_models.dart';
 import '../logic/customer_format.dart';
-import '../modals/blacklist_modals.dart';
 import '../modals/customer_modals.dart';
 import '../state/customers_state.dart';
 import '../widgets/blacklist_widgets.dart';
+import '../widgets/customer_touch.dart';
 import '../widgets/customer_widgets.dart';
 import 'customer_card.dart';
 
@@ -257,24 +257,15 @@ class _ListPane extends ConsumerWidget {
       final loadMore = ref.read(customerListProvider.notifier).loadMore;
       Widget row(int i) {
         final customer = visible[i];
-        final chatId = customer.chatId;
         final mark = customer.blacklist;
-        // A right click on a computer: the row's main actions without opening the card first.
-        return AppContextMenu(
-          entries: [
-            AppMenuEntry(label: 'פתיחת הכרטיס', icon: AppIcons.user, onSelected: () => onOpen(customer.id)),
-            if (chatId != null) AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => AppLinks.chat(context, chatId)),
-            AppMenuEntry(label: 'עריכה', icon: AppIcons.edit, onSelected: () => showCustomerFormSheet(context, customer: customer)),
-            AppMenuEntry(label: 'העתקת הטלפון', icon: AppIcons.copy, onSelected: () => copyText(context, phoneDisplay(customer.phone), done: 'הטלפון הועתק')),
-            if (mark == null)
-              AppMenuEntry(label: 'סימון כלקוח מושחר', icon: AppIcons.warning, danger: true, onSelected: () => showBlacklistSheet(context, customerId: customer.id))
-            else
-              AppMenuEntry(
-                label: 'הסרה מרשימת המושחרים',
-                icon: AppIcons.warning,
-                onSelected: () => confirmUnblacklist(context, ref, customerId: customer.id, customerName: customer.displayName),
-              ),
-          ],
+        final actions = CustomerActions(context, customer, open: () => onOpen(customer.id));
+        return AppTouchRow(
+          key: ValueKey(customer.id),
+          left: actions.left,
+          right: actions.right,
+          menu: () => actions.menu,
+          inset: 10,
+          radius: 18,
           child: onBlacklist && mark != null
               ? BlacklistedCustomerRow(customer: customer, mark: mark, selected: customer.id == selectedId, onTap: () => onOpen(customer.id))
               : CustomerRow(customer: customer, selected: customer.id == selectedId, onTap: () => onOpen(customer.id)),
@@ -297,7 +288,7 @@ class _ListPane extends ConsumerWidget {
               more: more ? LoadMoreFooter(key: ValueKey(state!.items.length), failed: state.moreFailed, onLoad: loadMore) : null,
               itemBuilder: (_, i) => row(i),
             )
-          : AppRefresh(
+          : PullGroup(child: AppRefresh(
               onRefresh: onBlacklist ? () async => ref.invalidate(blacklistProvider) : ref.read(customerListProvider.notifier).refresh,
               child: ListView.builder(
                 controller: scroll,
@@ -305,7 +296,7 @@ class _ListPane extends ConsumerWidget {
                 itemCount: visible.length + (more ? 1 : 0),
                 itemBuilder: (_, i) => i == visible.length ? LoadMoreFooter(failed: state!.moreFailed, onLoad: loadMore) : row(i),
               ),
-            );
+            ));
     }
 
     final content = Expanded(child: Opacity(opacity: reloading ? 0.5 : 1, child: UnderTopBar(child: body)));

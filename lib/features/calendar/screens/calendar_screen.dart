@@ -15,6 +15,7 @@ import '../modals/calendar_sheet_frame.dart';
 import '../modals/calendar_sheets.dart';
 import '../modals/new_appointment_wizard.dart';
 import '../state/calendar_state.dart';
+import '../widgets/appointment_touch.dart';
 import '../widgets/calendar_widgets.dart';
 import 'calendar_desk.dart';
 
@@ -51,10 +52,10 @@ class CalendarScreen extends ConsumerWidget {
       CalendarView.week => weekStart(focus.day) != weekStart(today),
       CalendarView.month => focus.month != DateTime(today.year, today.month),
     };
-    final title = switch (focus.view) {
-      CalendarView.day => longDate(focus.day),
-      CalendarView.week => weekRange(weekStart(focus.day)),
-      CalendarView.month => monthTitle(focus.month),
+    String titleOf(CalendarFocus f) => switch (f.view) {
+      CalendarView.day => longDate(f.day),
+      CalendarView.week => weekRange(weekStart(f.day)),
+      CalendarView.month => monthTitle(f.month),
     };
 
     // Which day, week or month is shown: it belongs to the header and stays while the list under it scrolls.
@@ -73,11 +74,15 @@ class CalendarScreen extends ConsumerWidget {
               onTap: showToday ? focusCtl.today : null,
               child: Column(
                 children: [
-                  Text(
-                    title,
-                    textAlign: TextAlign.center,
-                    style: AppText.titleSmall.copyWith(
-                      color: c.textPrimary,
+                  // A finger turns it like the two buttons beside it.
+                  PageTurn(
+                    onTurn: focusCtl.step,
+                    page: (_, by) => Text(
+                      titleOf(by == 0 ? focus : focus.stepped(by)),
+                      textAlign: TextAlign.center,
+                      style: AppText.titleSmall.copyWith(
+                        color: c.textPrimary,
+                      ),
                     ),
                   ),
                   if (showToday)
@@ -100,13 +105,21 @@ class CalendarScreen extends ConsumerWidget {
       ),
       const SizedBox(height: Space.md),
       if (data != null && focus.view == CalendarView.day) ...[
-        CalDayStrip(
-          data: data,
-          weekOf: focus.day,
-          selected: focus.day,
-          today: today,
-          staffId: focus.staffId,
-          onSelect: focusCtl.pick,
+        // The strip is a week, so a finger turns it by a week: the same day of the one beside it.
+        PageTurn(
+          gutter: Space.lg,
+          onTurn: (by) => focusCtl.pick(addDays(focus.day, 7 * by)),
+          page: (_, by) {
+            final day = addDays(focus.day, 7 * by);
+            return CalDayStrip(
+              data: data,
+              weekOf: day,
+              selected: day,
+              today: today,
+              staffId: focus.staffId,
+              onSelect: focusCtl.pick,
+            );
+          },
         ),
         const SizedBox(height: Space.md),
       ],
@@ -184,7 +197,7 @@ class CalendarScreen extends ConsumerWidget {
             child: UnderTopBar(child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),
-                child: AppRefresh(
+                child: PullGroup(child: AppRefresh(
                   onRefresh: ref.read(calendarDataProvider.notifier).refresh,
                   child: ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
@@ -205,7 +218,7 @@ class CalendarScreen extends ConsumerWidget {
                       ..._body(context, ref, async, data, focus, today),
                     ],
                   ),
-                ),
+                )),
               ),
             )),
           ),
@@ -310,6 +323,11 @@ class CalendarScreen extends ConsumerWidget {
   void _openBlock(BuildContext context, TimeBlock b) =>
       showCalSheet<void>(context, TimeBlockSheet(day: b.day, existing: b));
 
+  /// A card of the list with its gestures, [gap] away from the next one.
+  Widget _touch(CalendarData data, AgendaEntry e, {required double gap, required Widget child}) => e.appt != null
+      ? AppointmentTouch(key: ValueKey(e.appt!.id), appt: e.appt!, artists: data.staff, gutter: Space.lg, gap: gap, child: child)
+      : TimeBlockTouch(key: ValueKey(e.block!.id), block: e.block!, gutter: Space.lg, gap: gap, child: child);
+
   // ── day ──
 
   List<Widget> _day(
@@ -349,10 +367,7 @@ class CalendarScreen extends ConsumerWidget {
       return [
         Padding(padding: const EdgeInsets.only(bottom: Space.md), child: _closed(closure)),
         for (final a in booked)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.md),
-            child: CalApptTile(a, onTap: () => _openAppt(context, a)),
-          ),
+          _touch(data, AgendaEntry.appt(a), gap: Space.md, child: CalApptTile(a, onTap: () => _openAppt(context, a))),
       ];
     }
     final entries = data.agendaOn(day, staffId: focus.staffId);
@@ -376,8 +391,10 @@ class CalendarScreen extends ConsumerWidget {
       if (lastEnd != null && e.startMinutes - lastEnd >= 60)
         out.add(CalGapLabel(lastEnd, e.startMinutes));
       out.add(
-        Padding(
-          padding: const EdgeInsets.only(bottom: Space.md),
+        _touch(
+          data,
+          e,
+          gap: Space.md,
           child: e.appt != null
               ? CalApptTile(e.appt!, onTap: () => _openAppt(context, e.appt!))
               : CalBlockTile(
@@ -456,11 +473,7 @@ class CalendarScreen extends ConsumerWidget {
               : null,
           onTap: () => ref.read(calendarFocusProvider.notifier).openDay(d),
         ),
-        for (final e in agenda[d]!)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.sm),
-            child: _compact(context, e),
-          ),
+        for (final e in agenda[d]!) _touch(data, e, gap: Space.sm, child: _compact(context, e)),
         if (agenda[d]!.isNotEmpty) const SizedBox(height: Space.sm),
       ],
     ];
@@ -490,13 +503,20 @@ class CalendarScreen extends ConsumerWidget {
     final closure = data.closureOn(focus.day);
     final booked = data.appointmentsOn(focus.day, staffId: focus.staffId);
     return [
-      CalMonthGrid(
-        data: data,
-        month: focus.month,
-        selected: focus.day,
-        today: today,
-        staffId: focus.staffId,
-        onSelect: ref.read(calendarFocusProvider.notifier).pick,
+      PageTurn(
+        gutter: Space.lg,
+        onTurn: ref.read(calendarFocusProvider.notifier).step,
+        page: (_, by) {
+          final at = by == 0 ? focus : focus.stepped(by);
+          return CalMonthGrid(
+            data: data,
+            month: at.month,
+            selected: at.day,
+            today: today,
+            staffId: focus.staffId,
+            onSelect: ref.read(calendarFocusProvider.notifier).pick,
+          );
+        },
       ),
       const SizedBox(height: Space.lg),
       SectionHeader(
@@ -513,22 +533,14 @@ class CalendarScreen extends ConsumerWidget {
             'סגור',
             style: context.under.copyWith(color: c.textTertiary),
           ),
-        for (final a in booked)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.xs),
-            child: _compact(context, AgendaEntry.appt(a)),
-          ),
+        for (final a in booked) _touch(data, AgendaEntry.appt(a), gap: Space.xs, child: _compact(context, AgendaEntry.appt(a))),
       ] else if (entries.isEmpty)
         Text(
           'אין תורים',
           style: context.under.copyWith(color: c.textTertiary),
         )
       else
-        for (final e in entries)
-          Padding(
-            padding: const EdgeInsets.only(bottom: Space.xs),
-            child: _compact(context, e),
-          ),
+        for (final e in entries) _touch(data, e, gap: Space.xs, child: _compact(context, e)),
     ];
   }
 }

@@ -14,6 +14,7 @@ import '../../customers/logic/customer_format.dart' show sourceLabel;
 import '../../parked_questions/state/parked_questions_state.dart' show customersWithQuestionsProvider;
 import '../modals/project_modals.dart' show showCloseSession;
 import '../state/projects_state.dart';
+import '../widgets/project_touch.dart';
 import '../widgets/project_widgets.dart';
 import 'project_panel.dart';
 
@@ -138,7 +139,7 @@ class _ListPane extends ConsumerWidget {
   const _ListPane({required this.search, required this.scroll, required this.onClearSearch, required this.onOpen, required this.selectedId, required this.arrivedAt});
 
   /// Around the cards of the list.
-  static const _cardsPadding = EdgeInsets.fromLTRB(Space.lg, Space.xs, Space.lg, Space.lg);
+  static const _cardsPadding = EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.md);
   final TextEditingController search;
   final ScrollController scroll;
   final VoidCallback onClearSearch;
@@ -198,11 +199,18 @@ class _ListPane extends ConsumerWidget {
               ? AppEmptyState(icon: AppIcons.search, title: 'לא נמצאו תוצאות', description: 'נסו שם או טלפון אחרים, או בדקו את האיות.', actionLabel: 'ניקוי החיפוש', onAction: onClearSearch)
               : const AppEmptyState(icon: AppIcons.users, title: 'אין פניות ללא פרויקט', description: 'לקוחות ששוחחו עם הבוט ולא ביקשו לקבוע תור יופיעו כאן.');
         } else {
-          row = (i) => LeadTile(
-            lead: leads[i],
-            sourceText: sourceLabel(leads[i].source),
-            onTap: () => leads[i].conversationId == null ? AppLinks.customer(context, leads[i].customerId) : AppLinks.chat(context, leads[i].conversationId!),
-          );
+          row = (i) {
+            final lead = leads[i], actions = LeadActions(context, lead);
+            return AppTouchRow(
+              key: ValueKey(lead.customerId),
+              left: actions.left,
+              right: actions.right,
+              menu: () => actions.menu,
+              inset: 10,
+              radius: 18,
+              child: LeadTile(lead: lead, sourceText: sourceLabel(lead.source), onTap: lead.conversationId == null ? actions.customer : actions.chat),
+            );
+          };
           list = SliverList.builder(itemCount: leads.length, itemBuilder: (_, i) => row!(i));
         }
       } else if (projects!.isEmpty) {
@@ -227,13 +235,14 @@ class _ListPane extends ConsumerWidget {
         row = (i) {
           final p = projects[i];
           final waiting = p.awaitingClose;
-          // A right click on a computer.
-          return AppContextMenu(
-            entries: [
-              AppMenuEntry(label: 'פתיחת הפרויקט', icon: AppIcons.folder, onSelected: () => onOpen(p.projectId)),
-              if (waiting != null) AppMenuEntry(label: 'סגירת סשן', icon: AppIcons.check, onSelected: () => showCloseSession(context, waiting.appointmentId)),
-              AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: () => context.go('/customers/${p.customerId}')),
-            ],
+          final actions = ProjectCardActions(context, p, open: () => onOpen(p.projectId));
+          return AppTouchRow(
+            key: ValueKey(p.projectId),
+            left: actions.left,
+            right: actions.right,
+            menu: () => actions.menu,
+            gutter: wide ? 0 : Space.lg,
+            gap: wide ? 0 : Space.sm,
             child: ProjectCard(
               project: p,
               questionWaiting: asking.contains(p.customerId),
@@ -245,11 +254,8 @@ class _ListPane extends ConsumerWidget {
         };
         list = SliverPadding(
           padding: _cardsPadding,
-          sliver: SliverList.separated(
-            itemCount: projects.length,
-            separatorBuilder: (_, _) => const SizedBox(height: Space.sm),
-            itemBuilder: (_, i) => row!(i),
-          ),
+          // The space between two cards belongs to them: it comes along when one is pulled.
+          sliver: SliverList.builder(itemCount: projects.length, itemBuilder: (_, i) => row!(i)),
         );
       }
       if (wide && row != null) {
@@ -275,7 +281,7 @@ class _ListPane extends ConsumerWidget {
               );
       } else {
         // One scroll under the bar; the stage chips stay pinned.
-        body = AppRefresh(
+        body = PullGroup(child: AppRefresh(
           onRefresh: ref.read(projectBoardProvider.notifier).refresh,
           child: CustomScrollView(
             controller: scroll,
@@ -297,7 +303,7 @@ class _ListPane extends ConsumerWidget {
               SliverPadding(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom)),
             ],
           ),
-        );
+        ));
       }
     }
 

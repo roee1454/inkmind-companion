@@ -33,6 +33,12 @@ Future<void> openRowMenu(WidgetTester tester, String title) async {
   await settleNotifications(tester);
 }
 
+/// What was deleted goes to the server only once "undo" is no longer offered.
+Future<void> undoIsOver(WidgetTester tester) async {
+  await tester.pump(const Duration(seconds: 6));
+  await settleNotifications(tester);
+}
+
 void main() {
   group('the list', () {
     testWidgets(
@@ -176,6 +182,8 @@ void main() {
       await tester.tap(action('דנה לוי', 'מחיקה'));
       await settleNotifications(tester);
       expect(line('דנה לוי'), findsNothing);
+      await undoIsOver(tester);
+      expect(line('דנה לוי'), findsNothing);
 
       await tester.tap(line('יוסי כהן'), buttons: kSecondaryButton);
       await settleNotifications(tester);
@@ -301,6 +309,26 @@ void main() {
       await settleNotifications(tester);
       expect(row('יוסי כהן'), findsNothing);
       expect(find.text('ההתראה נמחקה'), findsOneWidget);
+      await undoIsOver(tester);
+      expect(row('יוסי כהן'), findsNothing);
+    });
+
+    testWidgets('a deleted one comes back to its place with "undo", and nothing is deleted on the server', (tester) async {
+      final p = await pumpNotifications(tester, mockNotificationsRepository());
+      final before = [for (final n in p.container.read(notificationListProvider).value!.items) n.id];
+      await openRowMenu(tester, 'יוסי כהן');
+      await tester.tap(find.text('מחיקה'));
+      await settleNotifications(tester);
+      // The page asks the server again meanwhile: it stays away.
+      unawaited(p.container.read(notificationListProvider.notifier).refresh());
+      await settleNotifications(tester);
+      expect(row('יוסי כהן'), findsNothing);
+      await tester.tap(find.text('ביטול'));
+      await undoIsOver(tester);
+      expect([for (final n in p.container.read(notificationListProvider).value!.items) n.id], before);
+      unawaited(p.container.read(notificationListProvider.notifier).refresh());
+      await settleNotifications(tester);
+      expect(row('יוסי כהן'), findsOneWidget);
     });
 
     testWidgets('a read notification has no "mark as read" in its menu', (
@@ -375,7 +403,7 @@ void main() {
       await pumpNotifications(tester, repo);
       await openRowMenu(tester, 'יוסי כהן');
       await tester.tap(find.text('מחיקה'));
-      await settleNotifications(tester);
+      await undoIsOver(tester);
       expect(row('יוסי כהן'), findsOneWidget);
       expect(find.text('השרת נתקל בבעיה.'), findsOneWidget);
     });

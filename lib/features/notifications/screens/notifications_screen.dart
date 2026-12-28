@@ -13,6 +13,7 @@ import '../modals/notification_modals.dart';
 import '../permission/notification_permission_banner.dart';
 import '../state/notifications_state.dart';
 import '../widgets/notification_desk.dart';
+import '../widgets/notification_touch.dart';
 import '../widgets/notification_widgets.dart';
 
 /// The notifications page: tabs for all, WhatsApp and system notifications, grouped by day, with loading, empty, error
@@ -63,8 +64,24 @@ class NotificationsScreen extends ConsumerWidget {
       case NotificationAction.markRead:
         await _run(context, () => list.markRead(n));
       case NotificationAction.delete:
-        await _run(context, () => list.remove(n), done: 'ההתראה נמחקה');
+        _actions(context, ref, n).remove();
     }
+  }
+
+  NotificationActions _actions(BuildContext context, WidgetRef ref, AppNotification n) => NotificationActions(context, n, open: () => _open(context, ref, n));
+
+  /// A row of the phone's list, with its gestures around it.
+  Widget _row(BuildContext context, WidgetRef ref, AppNotification n, DateTime now) {
+    final actions = _actions(context, ref, n);
+    return AppTouchRow(
+      key: ValueKey(n.id),
+      left: actions.left,
+      right: actions.right,
+      menu: () => actions.menu,
+      inset: 10,
+      radius: 18,
+      child: NotificationRow(notification: n, now: now, onTap: () => _open(context, ref, n), onMenu: () => _menu(context, ref, n)),
+    );
   }
 
   Future<void> _deleteAll(BuildContext context, WidgetRef ref) async {
@@ -155,23 +172,19 @@ class NotificationsScreen extends ConsumerWidget {
         for (final (group, items) in groups) ...[
           DayHeader(group),
           for (final n in items)
-            NotificationRow(
-              key: ValueKey(n.id),
-              notification: n,
-              now: now,
-              onTap: () => _open(context, ref, n),
-              onMenu: () => _menu(context, ref, n),
-            ),
+            _row(context, ref, n, now),
         ],
         if (state.hasMore)
           LoadMoreFooter(failed: state.moreFailed, onLoad: controller.loadMore),
       ];
-      body = AppRefresh(
-        onRefresh: controller.refresh,
-        child: ListView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: Space.xl),
-          children: rows,
+      body = PullGroup(
+        child: AppRefresh(
+          onRefresh: controller.refresh,
+          child: ListView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: Space.xl),
+            children: rows,
+          ),
         ),
       );
     }
@@ -280,7 +293,7 @@ class NotificationsScreen extends ConsumerWidget {
         now: now,
         onOpen: (n) => _open(context, ref, n),
         onMarkRead: (n) => _run(context, () => list.markRead(n)),
-        onDelete: (n) => _run(context, () => list.remove(n), done: 'ההתראה נמחקה'),
+        onDelete: (n) => _actions(context, ref, n).remove(),
       ),
     );
   }

@@ -2,13 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
-import '../../../core/routing/app_links.dart';
 import '../../../core/routing/back_navigation.dart' show moreBack;
 import '../../../core/routing/list_offset.dart';
 import '../../../core/routing/route_guard.dart' show Paths;
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
-import '../../customers/logic/customer_format.dart' show phoneDisplay;
 import '../data/waitlist_models.dart';
 import '../logic/waitlist_format.dart';
 import '../state/waitlist_state.dart';
@@ -104,8 +102,7 @@ class _ListPane extends ConsumerWidget {
   /// On a computer the list is cut into pages that fit the window. A day may go on in the next page, under its heading.
   Widget _pages(
     List<WaitlistDayGroup> days,
-    DateTime now,
-    List<AppMenuEntry> Function(WaitlistEntry) menuOf, {
+    DateTime now, {
     required PagedListPosition position,
     required Object resetKey,
   }) {
@@ -134,7 +131,6 @@ class _ListPane extends ConsumerWidget {
               to: to,
               now: now,
               onOpen: onOpen,
-              menuOf: menuOf,
               selectedId: selectedId,
             ),
           );
@@ -157,19 +153,6 @@ class _ListPane extends ConsumerWidget {
     final all = list.value;
     // A filter by artist is offered when people wait for more than one.
     final byArtist = artists.length > 1 || artist != null;
-
-    List<AppMenuEntry> menuOf(WaitlistEntry e) => [
-      AppMenuEntry(label: 'פתיחה', icon: AppIcons.clock, onSelected: () => onOpen(e)),
-      if (e.conversationId != null)
-        AppMenuEntry(label: 'פתיחת השיחה', icon: AppIcons.chat, onSelected: () => AppLinks.chat(context, e.conversationId!)),
-      AppMenuEntry(label: 'כרטיס הלקוח', icon: AppIcons.user, onSelected: () => AppLinks.customer(context, e.customerId)),
-      if (e.customerPhone != null)
-        AppMenuEntry(
-          label: 'העתקת הטלפון',
-          icon: AppIcons.copy,
-          onSelected: () => copyText(context, phoneDisplay(e.customerPhone!), done: 'הטלפון הועתק'),
-        ),
-    ];
 
     Widget body;
     if (all == null && list.hasError) {
@@ -229,22 +212,21 @@ class _ListPane extends ConsumerWidget {
         body = _pages(
           days,
           now,
-          menuOf,
           position: ref.read(listOffsetProvider(Paths.waitlist)).page,
           resetKey: (query, filter, artist),
         );
       } else {
-        body = AppRefresh(
+        body = PullGroup(child: AppRefresh(
           onRefresh: ref.read(waitlistProvider.notifier).refresh,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(Space.lg, 0, Space.lg, Space.xl + MediaQuery.paddingOf(context).bottom),
             children: [
               for (final day in days)
-                WaitlistDaySection(key: ValueKey(day.day), group: day, now: now, onOpen: onOpen, menuOf: menuOf, selectedId: selectedId),
+                WaitlistDaySection(key: ValueKey(day.day), group: day, now: now, onOpen: onOpen, selectedId: selectedId),
             ],
           ),
-        );
+        ));
       }
     }
 

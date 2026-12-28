@@ -44,7 +44,7 @@ class CustomerRow extends StatelessWidget {
         height: 76,
         padding: const EdgeInsets.symmetric(horizontal: Space.lg),
         decoration: BoxDecoration(
-          color: selected ? c.bgAccentSubtle : (pressed ? c.bgSubtle : c.bgSurface),
+          color: selected ? c.bgAccentSubtle : (pressed ? c.bgSubtle : null),
           border: Border(top: BorderSide(color: c.borderDefault)),
         ),
         child: Row(

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/errors/app_error.dart';
+import '../../../core/row_actions.dart' show providersOf;
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../calendar/modals/calendar_sheet_frame.dart' show showCalSheet;
@@ -41,8 +42,8 @@ Future<void> showProjectActionsSheet(BuildContext context, ProjectDetail detail,
     showAppActionSheet(context, entries: projectMenu(detail, onAction, estimate: estimate));
 
 /// Runs [action] for [detail]: opens its sheet or confirmation, calls the server and tells the user how it went.
-Future<void> runProjectAction(BuildContext context, WidgetRef ref, ProjectDetail detail, ProjectAction action) async {
-  final actions = ref.read(projectActionsProvider);
+Future<void> runProjectAction(BuildContext context, ProjectDetail detail, ProjectAction action) async {
+  final actions = providersOf(context).read(projectActionsProvider);
   switch (action) {
     case ProjectAction.estimate:
       await showProjectEstimate(context, detail);

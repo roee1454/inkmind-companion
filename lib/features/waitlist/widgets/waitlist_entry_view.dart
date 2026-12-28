@@ -14,6 +14,7 @@ import '../../settings/widgets/settings_frame.dart' show SettingsCard;
 import '../data/waitlist_models.dart';
 import '../logic/waitlist_format.dart';
 import '../state/waitlist_state.dart';
+import 'waitlist_touch.dart';
 
 /// One entry of the waitlist with everything it relates to: three facts, a link to each related record, and taking
 /// the person off the list. Beside the list on a computer ([inPane]), and in a sheet on a phone.
@@ -37,18 +38,10 @@ class _WaitlistEntryViewState extends ConsumerState<WaitlistEntryView> {
   static const _movedOn = {'waitlist_entry_not_found', 'waitlist_entry_not_waiting'};
 
   WaitlistEntry get _e => widget.entry;
-  String get _name => _e.customerName ?? 'לקוח ללא שם';
+  String get _name => waitlistName(_e);
 
   Future<void> _remove() async {
-    final sure = await showAppDialog(
-      context,
-      title: 'להוציא את $_name מהרשימה?',
-      body: _e.offered ? 'לא תישלח על כך הודעה ללקוח. המקום שהוצע יעבור לבא בתור.' : 'לא תישלח על כך הודעה ללקוח.',
-      confirmLabel: 'הוצאה',
-      cancelLabel: 'ביטול',
-      destructive: true,
-    );
-    if (sure != true || !mounted) return;
+    if (!await confirmLeaveWaitlist(context, _e) || !mounted) return;
     final name = _name;
     final page = widget.page;
     setState(() => _removing = true);

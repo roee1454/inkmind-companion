@@ -19,6 +19,7 @@ import '../modals/project_modals.dart';
 import '../state/projects_state.dart';
 import '../widgets/project_files.dart';
 import '../widgets/project_notices.dart';
+import '../widgets/project_touch.dart';
 import '../widgets/project_widgets.dart';
 import '../../customers/widgets/blacklist_widgets.dart' show CustomerAvatar;
 import 'project_record.dart';
@@ -36,7 +37,7 @@ class ProjectPanel extends ConsumerWidget {
     final value = detail.value;
     final row = _boardRow(ref, projectId);
 
-    void run(ProjectAction a) => runProjectAction(context, ref, value!, a);
+    void run(ProjectAction a) => runProjectAction(context, value!, a);
 
     // The oldest started session nobody closed (the timeline runs newest first).
     final waitingList = value == null || !value.canManage ? const <ProjectAppt>[] : [for (final a in value.timeline) if (a.awaitingClose()) a];
@@ -228,7 +229,7 @@ class _PanelBody extends ConsumerWidget {
         await ref.read(projectBoardProvider.notifier).refresh();
       },
       // On a big screen the stages and the appointments stand beside the summary and the money.
-      child: AdaptiveColumns(
+      child: PullGroup(child: AdaptiveColumns(
         primary: [
           const SizedBox(height: Space.sm),
           for (final n in projectNotices(context, d, onAction: onAction)) ...[n, gap],
@@ -302,19 +303,7 @@ class _PanelBody extends ConsumerWidget {
             )
           else
             for (final a in d.timeline) // already newest first (see the repository)
-              Padding(
-                padding: const EdgeInsets.only(bottom: Space.sm),
-                child: ApptTile(
-                  appt: a,
-                  onClose: d.canManage ? () => showCloseSession(context, a.id) : null,
-                  onTap: d.canManage
-                      ? () async {
-                          final moved = await showSheet<bool>(context, (_) => MoveAppointmentSheet(detail: d, appointment: a));
-                          if (moved == true && context.mounted) AppToast.show(context, 'התור הועבר');
-                        }
-                      : null,
-                ),
-              ),
+              _appointment(context, d, a),
           if (d.reschedules.isNotEmpty) ...[
             section,
             const SectionHeader(title: 'תיאומים מחדש'),
@@ -327,7 +316,25 @@ class _PanelBody extends ConsumerWidget {
             ),
           ],
         ],
-      ),
+      )),
+    );
+  }
+
+  Widget _appointment(BuildContext context, ProjectDetail d, ProjectAppt a) {
+    Future<void> move() async {
+      final moved = await showSheet<bool>(context, (_) => MoveAppointmentSheet(detail: d, appointment: a));
+      if (moved == true && context.mounted) AppToast.show(context, 'התור הועבר');
+    }
+
+    final actions = ProjectApptActions(context, a, manages: d.canManage, moveToProject: move);
+    return AppTouchRow(
+      key: ValueKey(a.id),
+      left: actions.left,
+      right: actions.right,
+      menu: () => actions.menu,
+      gutter: Space.lg,
+      gap: Space.sm,
+      child: ApptTile(appt: a, onClose: d.canManage ? actions.closeSession : null, onTap: d.canManage ? move : null),
     );
   }
 }
