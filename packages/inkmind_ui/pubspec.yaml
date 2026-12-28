@@ -1,0 +1,14 @@
+name: inkmind_ui
+description: The app's own design system (lib/ui and lib/theme of the companion app, through links), for the studio's desktop tools.
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: '^3.14.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.11.0
+  flutter_svg: ^2.6.0
+  web: ^1.1.1

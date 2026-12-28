@@ -1,0 +1,1 @@
+../../../../../lib/core/platform/browser_history_stub.dart
