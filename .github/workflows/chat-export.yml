@@ -1,10 +1,15 @@
 name: chat-export
 # The desktop program that takes WhatsApp chats out of an iPhone (packages/chat_export), for Windows, Mac and Linux.
 # Each system packs the engine, runs its tests on what was packed, and then takes the whole program from a made-up iPhone to the
-# file. On main the three downloads replace the `chat-export-latest` release, a fixed address:
+# file. On main the downloads replace the `chat-export-latest` release, a fixed address:
 # https://github.com/roee1454/inkmind-companion/releases/download/chat-export-latest/chat-export-windows.exe  (-mac.dmg, -linux.tar.gz)
 on:
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Build only the Mac file, and add it to the release
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: &paths
@@ -17,7 +22,7 @@ on:
     paths: *paths
 
 concurrency:
-  group: chat-export-${{ github.ref }}
+  group: chat-export-${{ github.ref }}-${{ inputs.mac }}
   cancel-in-progress: true
 
 permissions:
@@ -55,11 +60,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { system: windows, runner: windows-latest, file: chat-export-windows.exe }
-          - { system: macos, runner: macos-26, file: chat-export-mac.dmg }
-          # Not the latest: a program built here also runs on newer systems, and not the other way round.
-          - { system: linux, runner: ubuntu-22.04, file: chat-export-linux.tar.gz }
+        # A Mac only by hand: GitHub is short of free ones, and drops a job that waited 15 minutes.
+        # Linux is not the latest: a program built here also runs on newer systems, and not the other way round.
+        include: >-
+          ${{ fromJSON(inputs.mac
+          && '[{"system":"macos","runner":"macos-26","file":"chat-export-mac.dmg"}]'
+          || '[{"system":"windows","runner":"windows-latest","file":"chat-export-windows.exe"},
+          {"system":"linux","runner":"ubuntu-22.04","file":"chat-export-linux.tar.gz"}]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
@@ -150,10 +157,9 @@ jobs:
 
   publish:
     needs: [check, build]
-    # GitHub sometimes has no free Mac and drops that job after 15 minutes: `cancelled`. The other systems do not wait for it, and
-    # re-running the dropped job brings its file here too. A build that failed stops all of them.
-    if: github.ref == 'refs/heads/main' && !cancelled() && needs.check.result == 'success' && needs.build.result != 'failure'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    concurrency: chat-export-publish
     permissions:
       contents: write
     defaults:

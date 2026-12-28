@@ -46,13 +46,15 @@ PICTURES=/tmp/screens flutter test test/screens_test.dart   # also leaves a pict
 Without an iPhone, start the made-up one of the engine's tests and point the app at it with `USBMUXD_SOCKET_ADDRESS`.
 `integration_test/` takes the app from that phone to the file.
 
-The `chat-export` workflow builds, tests and packs it on the three systems. A merge to main replaces the downloads at the
+The `chat-export` workflow builds, tests and packs it on Windows and Linux. A merge to main replaces the downloads at the
 [chat-export-latest release](https://github.com/roee1454/inkmind-companion/releases/tag/chat-export-latest).
-When GitHub has no free Mac, it drops that job after 15 minutes: the release keeps the Mac file it had until the job is run again.
+The Mac file is built only by hand (Actions > chat-export > Run workflow, with `mac`), and joins the same release. GitHub is short of
+free Macs and drops a job that waited 15 minutes: run it again, best before 08:00 in Israel.
 
 ## Known gaps
 
 - **A real iPhone:** not tried yet. All of it was tested against a made-up iPhone and made-up databases.
+- **A Mac:** its build has never run, because GitHub had no free Mac (2026-12-28). There is no Mac file until it does.
 - **Not signed:** Windows says that it does not know the program (More info, Run anyway), and a Mac refuses it until it is allowed in
   System Settings, Privacy & Security. Signing needs a paid Apple developer account, and a certificate for Windows.
 - **Android phones** are not supported, and neither are photos, recordings and groups.

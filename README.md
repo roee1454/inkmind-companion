@@ -115,7 +115,7 @@ A paid build also needs the server's `APPLE_TEAM_ID` and `IOS_BUNDLE_ID` (`com.i
 
 ## Chat Export, the desktop program
 
-`packages/chat_export` is a program of its own for Windows, Mac and Linux: it takes the WhatsApp chats out of an iPhone, over the cable, into the file this app imports as past chats. It uses this app's design system through links (`packages/inkmind_ui`), so a change in `lib/ui` or `lib/theme` reaches it too, and the `chat-export` workflow builds it on all three systems. Its [README](packages/chat_export/README.md) says how it works.
+`packages/chat_export` is a program of its own for Windows, Mac and Linux: it takes the WhatsApp chats out of an iPhone, over the cable, into the file this app imports as past chats. It uses this app's design system through links (`packages/inkmind_ui`), so a change in `lib/ui` or `lib/theme` reaches it too, and the `chat-export` workflow builds it on Windows and Linux (on a Mac only when run by hand). Its [README](packages/chat_export/README.md) says how it works.
 
 ## Layout
 
