@@ -30,7 +30,10 @@ abstract final class AppMotion {
 }
 
 class AppPageTransitionsBuilder extends PageTransitionsBuilder {
-  const AppPageTransitionsBuilder();
+  const AppPageTransitionsBuilder({this.browserMoving = browserHistoryMoving});
+
+  /// Whether the browser took this step itself; replaced in tests, which have no browser.
+  final bool Function() browserMoving;
 
   // A route reads its duration once, so the wide set shortens itself with an interval of the same run (0.6 of 300 ms).
   @override
@@ -42,11 +45,11 @@ class AppPageTransitionsBuilder extends PageTransitionsBuilder {
   @override
   Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
     // The browser already animated its own step: show the page at once, hide the leaving one at once.
-    if (browserHistoryMoving()) {
-      return FadeTransition(
-        opacity: CurvedAnimation(parent: animation, curve: const Interval(0, 0.01)),
-        child: child,
-      );
+    // By status, not by a curve: a curve that shows a page at once keeps the leaving one opaque until its run is over,
+    // and the closed page flashed back after the iPhone's edge swipe.
+    if (browserMoving()) {
+      final leaving = animation.status == AnimationStatus.reverse || animation.status == AnimationStatus.dismissed;
+      return FadeTransition(opacity: AlwaysStoppedAnimation(leaving ? 0 : 1), child: child);
     }
     final incoming = CurvedAnimation(parent: animation, curve: AppMotion.curve, reverseCurve: AppMotion.reverseCurve);
     if (AppMotion.isWide(context)) {

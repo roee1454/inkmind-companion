@@ -1,10 +1,9 @@
 import 'package:companion/app/app_router.dart';
 import 'package:companion/theme/app_motion.dart';
 import 'package:companion/ui/ui.dart';
-import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/fakes.dart';
 import '../support/finders.dart';
@@ -112,5 +111,37 @@ void main() {
     await built(const Size(1280, 800));
     expect(find.byType(FadeTransition), findsOneWidget);
     expect(find.byType(SlideTransition), findsOneWidget);
+  });
+
+  testWidgets('a step the browser took shows and hides pages from the first frame', (tester) async {
+    final nav = GlobalKey<NavigatorState>();
+    await tester.pumpWidget(MaterialApp(
+      navigatorKey: nav,
+      theme: ThemeData(
+        pageTransitionsTheme: PageTransitionsTheme(
+          builders: {for (final p in TargetPlatform.values) p: AppPageTransitionsBuilder(browserMoving: () => true)},
+        ),
+      ),
+      home: const Text('list'),
+    ));
+    double opacity(String page) => tester
+        .widgetList<FadeTransition>(find.ancestor(of: find.text(page), matching: find.byType(FadeTransition)))
+        .fold(1, (o, f) => o * f.opacity.value);
+
+    nav.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Text('chat')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(opacity('chat'), 1);
+    await tester.pumpAndSettle();
+
+    nav.currentState!.pop();
+    await tester.pump();
+    for (var i = 0; i < 10; i++) {
+      expect(opacity('chat'), 0, reason: 'the closed page never flashes back');
+      expect(opacity('list'), 1);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('chat'), findsNothing);
   });
 }
