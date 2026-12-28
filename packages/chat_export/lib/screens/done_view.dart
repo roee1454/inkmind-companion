@@ -45,7 +45,7 @@ class DoneView extends StatelessWidget {
           _FileLine(name: file.uri.pathSegments.last, folder: file.parent.path),
           const SizedBox(height: Space.xl),
           Text(
-            'עכשיו פותחים את האפליקציה בדפדפן של המחשב הזה, נכנסים לייבוא של שיחות עבר ובוחרים את הקובץ.',
+            'עכשיו פותחים את האפליקציה בדפדפן של המחשב הזה, נכנסים להגדרות, להיסטוריית שיחות, ולוחצים על בחירת קובץ השיחות.',
             style: AppText.bodyLarge.copyWith(color: context.colors.textPrimary),
           ),
           const SizedBox(height: Space.md),
