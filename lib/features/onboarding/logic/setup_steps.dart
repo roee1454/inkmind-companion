@@ -93,6 +93,13 @@ extension SetupStepInfoOf on SetupStepId {
       path: Paths.team,
       icon: AppIcons.image,
     ),
+    SetupStepId.pastChats => const SetupStepInfo(
+      title: 'היסטוריית שיחות',
+      why: 'השיחות מוואטסאפ מלפני INKMIND, כדי שלא תתחילו מאפס.',
+      path: SettingsPaths.pastChats,
+      icon: AppIcons.archive,
+      doneLabel: 'הובאו',
+    ),
     SetupStepId.team => const SetupStepInfo(
       title: 'הזמנת הצוות',
       why: 'אמנים נוספים מקבלים יומן ושיחות משלהם.',

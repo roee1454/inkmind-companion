@@ -40,6 +40,7 @@ class ChatSummary {
     this.markedUnread = false,
     this.pinnedBy = const [],
     this.mutedBy = const [],
+    this.pastChatId,
   });
 
   final String id;
@@ -86,6 +87,9 @@ class ChatSummary {
   /// The staff members who pinned it to the top of their list, and those who get no notification of its new messages.
   final List<String> pinnedBy;
   final List<String> mutedBy;
+
+  /// The WhatsApp chat they had before the studio worked here, brought in from the phone: it shows above the messages.
+  final String? pastChatId;
 
   bool get archived => archivedAt != null;
   bool get unread => unreadCount > 0 || markedUnread;
@@ -146,6 +150,7 @@ class ChatSummary {
     markedUnread: markedUnread ?? this.markedUnread,
     pinnedBy: pinnedBy ?? this.pinnedBy,
     mutedBy: mutedBy ?? this.mutedBy,
+    pastChatId: pastChatId,
   );
 }
 

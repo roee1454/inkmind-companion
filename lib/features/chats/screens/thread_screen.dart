@@ -15,6 +15,8 @@ import '../../customers/widgets/blacklist_widgets.dart';
 import '../../parked_questions/data/parked_question_models.dart';
 import '../../parked_questions/state/parked_questions_state.dart';
 import '../../parked_questions/widgets/parked_questions_bar.dart';
+import '../../past_chats/data/past_chat_models.dart' show PastMessage;
+import '../../past_chats/widgets/past_bubbles.dart';
 import '../data/chat_models.dart';
 import '../logic/chat_format.dart';
 import '../logic/album_groups.dart';
@@ -523,7 +525,18 @@ class _MessagesState extends State<_Messages> {
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
-    final entries = <Widget>[];
+    // What was written in WhatsApp before the studio worked here, and where that ends.
+    final past = state.past?.messages ?? const <PastMessage>[];
+    final entries = <Widget>[
+      if (past.isNotEmpty) ...[
+        ...pastBubbles(past, widget.now),
+        const Padding(
+          key: ValueKey('past-ends'),
+          padding: EdgeInsets.only(top: Space.xl, bottom: Space.sm),
+          child: DaySeparator('עד כאן מוואטסאפ, מכאן ב־INKMIND'),
+        ),
+      ],
+    ];
     final placed = <GlobalKey>{};
     final desk = context.onDesk;
     ChatMessage? previous;
@@ -626,7 +639,7 @@ class _MessagesState extends State<_Messages> {
       children: [
         NotificationListener<ScrollNotification>(
           onNotification: (n) {
-            if (n.metrics.pixels >= n.metrics.maxScrollExtent - 80 && state.hasMore)
+            if (n.metrics.pixels >= n.metrics.maxScrollExtent - 80 && state.goesBack)
               widget.onTop();
             if (_unseen > 0 && n.metrics.pixels <= _awayFromBottom) setState(() => _unseen = 0);
             return false;

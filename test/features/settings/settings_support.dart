@@ -670,6 +670,7 @@ StudioSetup studioSetupOf(Map<SetupStepId, bool> done, {Set<SetupStepId> skipped
     SetupStepId.policies: 2,
     SetupStepId.closures: 2,
     SetupStepId.portfolio: 2,
+    SetupStepId.pastChats: 3,
     SetupStepId.team: 3,
     SetupStepId.notifications: 3,
     SetupStepId.reviewLink: 3,

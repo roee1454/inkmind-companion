@@ -91,7 +91,7 @@ void main() {
           setup: studioSetupOf({SetupStepId.whatsapp: true, SetupStepId.workHours: true}),
         );
         expect(find.text('הכנת הסטודיו'), findsOneWidget);
-        expect(find.text('2 מתוך 12'), findsOneWidget);
+        expect(find.text('2 מתוך 13'), findsOneWidget);
         expect(find.text('שלב 1: נשארו 2 צעדים'), findsOneWidget);
         for (final stage in ['לפני שמתחילים', 'שהבוט יענה טוב יותר', 'לסיום']) {
           expect(find.text(stage), findsWidgets, reason: stage);

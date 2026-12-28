@@ -335,6 +335,7 @@ ChatSummary _summary(ConversationDtoOutput d) => ChatSummary(
   markedUnread: d.markedUnread,
   pinnedBy: d.pinnedBy,
   mutedBy: d.mutedBy,
+  pastChatId: d.pastChatId,
   staffCallReason: d.staffCallReason,
   staffCallDetails: d.staffCallDetails,
   botLevelOverride: fromWire(BotLevel.values, d.botLevelOverride?.value),

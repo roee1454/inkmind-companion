@@ -136,6 +136,21 @@ void main() {
       expect(find.text('התבניות יופיעו אחרי שהקו יתחבר'), findsOneWidget);
     });
 
+    testWidgets('before a line is connected it says to save the chats first, and leads there', (tester) async {
+      for (final (size, setup, said) in [
+        (_wide, studioSetupOf({}), findsOneWidget),
+        (const Size(390, 844), studioSetupOf({}), findsOneWidget),
+        (_wide, studioSetupOf({SetupStepId.pastChats: true}), findsNothing),
+      ]) {
+        final h = await pumpSettings(tester, FakeSettingsRepository(whatsappConfigured: false), at: SettingsPaths.whatsapp, size: size, setup: setup);
+        expect(find.text('קודם שומרים את השיחות'), said);
+        if (said == findsNothing) continue;
+        await tester.tap(find.text('שמירת השיחות'));
+        await settleSettings(tester);
+        expect(h.location, SettingsPaths.pastChats);
+      }
+    });
+
     testWidgets('three errors are shown and the rest on a press; a long one opens in place', (tester) async {
       final long = 'בדיקת החיבור נכשלה (400): ${'Unsupported get request. ' * 12}';
       await pumpSettings(

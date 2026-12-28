@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../past_chats/widgets/save_first_banner.dart';
 import '../data/settings_models.dart';
 import '../data/settings_repository.dart';
 import '../logic/settings_format.dart';
@@ -98,9 +99,12 @@ class _WhatsAppViewState extends State<WhatsAppView> {
                 ),
               ),
               if (!configured)
-                AppBanner(
-                  message: whatsappHowToShort,
-                  tone: FeedbackTone.info,
+                const Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SaveFirstBanner(link: true, margin: EdgeInsets.only(bottom: Space.md)),
+                    AppBanner(message: whatsappHowToShort, tone: FeedbackTone.info),
+                  ],
                 ),
             ],
           ),

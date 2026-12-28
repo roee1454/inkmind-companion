@@ -12,7 +12,8 @@
     }
   },
   "files": {
-    "settings/access_tokens.json": []
+    "settings/access_tokens.json": [],
+    "past_chats/list.json": []
   },
   "dataset": {
     "customers": 0,

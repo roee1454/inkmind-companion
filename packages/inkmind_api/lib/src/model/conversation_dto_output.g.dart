@@ -37,6 +37,7 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
       'markedUnread',
       'pinnedBy',
       'mutedBy',
+      'pastChatId',
     ],
   );
   final val = ConversationDtoOutput(
@@ -137,6 +138,7 @@ ConversationDtoOutput _$ConversationDtoOutputFromJson(
       'mutedBy',
       (v) => (v as List<dynamic>).map((e) => e as String).toList(),
     ),
+    pastChatId: $checkedConvert('pastChatId', (v) => v as String?),
   );
   return val;
 });
@@ -174,6 +176,7 @@ Map<String, dynamic> _$ConversationDtoOutputToJson(
   'markedUnread': instance.markedUnread,
   'pinnedBy': instance.pinnedBy,
   'mutedBy': instance.mutedBy,
+  'pastChatId': instance.pastChatId,
 };
 
 const _$ConversationDtoOutputStatusEnumEnumMap = {

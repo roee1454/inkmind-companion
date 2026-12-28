@@ -101,6 +101,7 @@ class SetupMock {
     ('policies', 2),
     ('closures', 2),
     ('portfolio', 2),
+    ('past_chats', 3),
     ('team', 3),
     ('notifications', 3),
     ('review_link', 3),
@@ -172,7 +173,7 @@ class SetupMock {
   static bool _filled(Object? v) => v is String && v.trim().isNotEmpty;
 
   /// The setup as the server computes it. [studio] holds the steps the adapter knows from its staff: `work_hours`,
-  /// `google_calendar`, `portfolio`, `team`.
+  /// `google_calendar`, `portfolio`, `team`, and `past_chats` from the history it keeps.
   Map<String, dynamic> view(Map<String, bool> studio) {
     final done = <String, bool>{
       ...studio,

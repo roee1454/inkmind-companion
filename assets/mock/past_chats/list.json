@@ -1,0 +1,181 @@
+[
+  {
+    "id": "p1", "name": "דנה קעקוע גב 2", "profileName": null, "phone": "+972500000101",
+    "messages": [
+      {"id": "p1-1", "fromStudio": false, "kind": "text", "body": "היי, ראיתי את העבודות שלך ואני רוצה פרח על הגב", "sentAt": "@now-101d3h"},
+      {"id": "p1-2", "fromStudio": true, "kind": "text", "body": "איזה כיף 🖤 שלחי לי כמה דוגמאות שאת אוהבת", "sentAt": "@now-101d2h"},
+      {"id": "p1-3", "fromStudio": false, "kind": "image", "body": "", "sentAt": "@now-101d1h"},
+      {"id": "p1-4", "fromStudio": false, "kind": "image", "body": "משהו כזה, אבל עדין יותר", "sentAt": "@now-101d1h"},
+      {"id": "p1-5", "fromStudio": true, "kind": "text", "body": "מעולה. זה בערך 4 שעות עבודה. נקבע פגישת ייעוץ?", "sentAt": "@now-100d6h"},
+      {"id": "p1-6", "fromStudio": false, "kind": "text", "body": "כן! יום שלישי בערב אפשר?", "sentAt": "@now-100d5h"},
+      {"id": "p1-7", "fromStudio": true, "kind": "text", "body": "שלישי ב־18:00, רשמתי", "sentAt": "@now-100d4h"},
+      {"id": "p1-8", "fromStudio": false, "kind": "text", "body": "היה מושלם, תודה!", "sentAt": "@now-93d2h"},
+      {"id": "p1-9", "fromStudio": true, "kind": "text", "body": "היה לי כיף. נדבר על הצד השני אחרי שזה יחלים", "sentAt": "@now-93d1h"}
+    ]
+  },
+  {
+    "id": "p2", "name": null, "profileName": "Maya", "phone": "+972500000102",
+    "messages": [
+      {"id": "p2-1", "fromStudio": false, "kind": "text", "body": "שלום, כמה עולה קעקוע קטן על היד?", "sentAt": "@now-74d5h"},
+      {"id": "p2-2", "fromStudio": true, "kind": "text", "body": "היי, מתחיל מ־450. יש לך רעיון?", "sentAt": "@now-74d4h"},
+      {"id": "p2-3", "fromStudio": false, "kind": "text", "body": "עוד לא, אחזור אליך", "sentAt": "@now-74d3h"}
+    ]
+  },
+  {
+    "id": "p3", "name": "יוסי שרוול", "profileName": null, "phone": "+972500000103",
+    "messages": [
+      {"id": "p3-1", "fromStudio": false, "kind": "text", "body": "אפשר להוסיף גם שעון?", "sentAt": "@now-110d1h"},
+      {"id": "p3-2", "fromStudio": true, "kind": "text", "body": "כן, נוסיף אותו מתחת לכתף", "sentAt": "@now-109d2h"},
+      {"id": "p3-3", "fromStudio": false, "kind": "text", "body": "זה כואב על המרפק?", "sentAt": "@now-108d3h"},
+      {"id": "p3-4", "fromStudio": true, "kind": "text", "body": "קצת, עושים הפסקות", "sentAt": "@now-107d4h"},
+      {"id": "p3-5", "fromStudio": false, "kind": "text", "body": "מתי הפגישה הבאה?", "sentAt": "@now-106d5h"},
+      {"id": "p3-6", "fromStudio": true, "kind": "text", "body": "חמישי ב־11:00", "sentAt": "@now-105d1h"},
+      {"id": "p3-7", "fromStudio": false, "kind": "text", "body": "שלחתי לך עוד רפרנס", "sentAt": "@now-104d2h"},
+      {"id": "p3-8", "fromStudio": true, "kind": "text", "body": "קיבלתי, נראה טוב", "sentAt": "@now-103d3h"},
+      {"id": "p3-9", "fromStudio": false, "kind": "text", "body": "אפשר יותר כהה בצד הזה?", "sentAt": "@now-102d4h"},
+      {"id": "p3-10", "fromStudio": true, "kind": "text", "body": "ברור, נעבור על זה בפגישה", "sentAt": "@now-101d5h"},
+      {"id": "p3-11", "fromStudio": false, "kind": "text", "body": "כמה פגישות נשארו?", "sentAt": "@now-100d1h"},
+      {"id": "p3-12", "fromStudio": true, "kind": "text", "body": "שתיים, אולי שלוש", "sentAt": "@now-99d2h"},
+      {"id": "p3-13", "fromStudio": false, "kind": "text", "body": "הגעתי, אני למטה", "sentAt": "@now-98d3h"},
+      {"id": "p3-14", "fromStudio": true, "kind": "text", "body": "עולה, קומה שנייה", "sentAt": "@now-97d4h"},
+      {"id": "p3-15", "fromStudio": false, "kind": "text", "body": "אפשר להוסיף גם שעון?", "sentAt": "@now-96d5h"},
+      {"id": "p3-16", "fromStudio": true, "kind": "text", "body": "כן, נוסיף אותו מתחת לכתף", "sentAt": "@now-95d1h"},
+      {"id": "p3-17", "fromStudio": false, "kind": "text", "body": "זה כואב על המרפק?", "sentAt": "@now-94d2h"},
+      {"id": "p3-18", "fromStudio": true, "kind": "text", "body": "קצת, עושים הפסקות", "sentAt": "@now-93d3h"},
+      {"id": "p3-19", "fromStudio": false, "kind": "text", "body": "מתי הפגישה הבאה?", "sentAt": "@now-92d4h"},
+      {"id": "p3-20", "fromStudio": true, "kind": "text", "body": "חמישי ב־11:00", "sentAt": "@now-91d5h"},
+      {"id": "p3-21", "fromStudio": false, "kind": "text", "body": "שלחתי לך עוד רפרנס", "sentAt": "@now-90d1h"},
+      {"id": "p3-22", "fromStudio": true, "kind": "text", "body": "קיבלתי, נראה טוב", "sentAt": "@now-89d2h"},
+      {"id": "p3-23", "fromStudio": false, "kind": "text", "body": "אפשר יותר כהה בצד הזה?", "sentAt": "@now-88d3h"},
+      {"id": "p3-24", "fromStudio": true, "kind": "text", "body": "ברור, נעבור על זה בפגישה", "sentAt": "@now-87d4h"},
+      {"id": "p3-25", "fromStudio": false, "kind": "text", "body": "כמה פגישות נשארו?", "sentAt": "@now-86d5h"},
+      {"id": "p3-26", "fromStudio": true, "kind": "text", "body": "שתיים, אולי שלוש", "sentAt": "@now-85d1h"},
+      {"id": "p3-27", "fromStudio": false, "kind": "text", "body": "הגעתי, אני למטה", "sentAt": "@now-84d2h"},
+      {"id": "p3-28", "fromStudio": true, "kind": "text", "body": "עולה, קומה שנייה", "sentAt": "@now-83d3h"},
+      {"id": "p3-29", "fromStudio": false, "kind": "text", "body": "אפשר להוסיף גם שעון?", "sentAt": "@now-82d4h"},
+      {"id": "p3-30", "fromStudio": true, "kind": "text", "body": "כן, נוסיף אותו מתחת לכתף", "sentAt": "@now-81d5h"},
+      {"id": "p3-31", "fromStudio": false, "kind": "text", "body": "זה כואב על המרפק?", "sentAt": "@now-80d1h"},
+      {"id": "p3-32", "fromStudio": true, "kind": "text", "body": "קצת, עושים הפסקות", "sentAt": "@now-79d2h"},
+      {"id": "p3-33", "fromStudio": false, "kind": "text", "body": "מתי הפגישה הבאה?", "sentAt": "@now-78d3h"},
+      {"id": "p3-34", "fromStudio": true, "kind": "text", "body": "חמישי ב־11:00", "sentAt": "@now-77d4h"},
+      {"id": "p3-35", "fromStudio": false, "kind": "text", "body": "שלחתי לך עוד רפרנס", "sentAt": "@now-76d5h"},
+      {"id": "p3-36", "fromStudio": true, "kind": "text", "body": "קיבלתי, נראה טוב", "sentAt": "@now-75d1h"},
+      {"id": "p3-37", "fromStudio": false, "kind": "text", "body": "אפשר יותר כהה בצד הזה?", "sentAt": "@now-74d2h"},
+      {"id": "p3-38", "fromStudio": true, "kind": "text", "body": "ברור, נעבור על זה בפגישה", "sentAt": "@now-73d3h"},
+      {"id": "p3-39", "fromStudio": false, "kind": "text", "body": "כמה פגישות נשארו?", "sentAt": "@now-72d4h"},
+      {"id": "p3-40", "fromStudio": true, "kind": "text", "body": "שתיים, אולי שלוש", "sentAt": "@now-71d5h"},
+      {"id": "p3-41", "fromStudio": false, "kind": "text", "body": "הגעתי, אני למטה", "sentAt": "@now-70d1h"},
+      {"id": "p3-42", "fromStudio": true, "kind": "text", "body": "עולה, קומה שנייה", "sentAt": "@now-69d2h"},
+      {"id": "p3-43", "fromStudio": false, "kind": "text", "body": "אפשר להוסיף גם שעון?", "sentAt": "@now-68d3h"},
+      {"id": "p3-44", "fromStudio": true, "kind": "text", "body": "כן, נוסיף אותו מתחת לכתף", "sentAt": "@now-67d4h"},
+      {"id": "p3-45", "fromStudio": false, "kind": "text", "body": "זה כואב על המרפק?", "sentAt": "@now-66d5h"},
+      {"id": "p3-46", "fromStudio": true, "kind": "text", "body": "קצת, עושים הפסקות", "sentAt": "@now-65d1h"},
+      {"id": "p3-47", "fromStudio": false, "kind": "text", "body": "מתי הפגישה הבאה?", "sentAt": "@now-64d2h"},
+      {"id": "p3-48", "fromStudio": true, "kind": "text", "body": "חמישי ב־11:00", "sentAt": "@now-63d3h"},
+      {"id": "p3-49", "fromStudio": false, "kind": "text", "body": "שלחתי לך עוד רפרנס", "sentAt": "@now-62d4h"},
+      {"id": "p3-50", "fromStudio": true, "kind": "text", "body": "קיבלתי, נראה טוב", "sentAt": "@now-61d5h"},
+      {"id": "p3-51", "fromStudio": false, "kind": "text", "body": "אפשר יותר כהה בצד הזה?", "sentAt": "@now-60d1h"},
+      {"id": "p3-52", "fromStudio": true, "kind": "text", "body": "ברור, נעבור על זה בפגישה", "sentAt": "@now-59d2h"},
+      {"id": "p3-53", "fromStudio": false, "kind": "text", "body": "כמה פגישות נשארו?", "sentAt": "@now-58d3h"},
+      {"id": "p3-54", "fromStudio": true, "kind": "text", "body": "שתיים, אולי שלוש", "sentAt": "@now-57d4h"},
+      {"id": "p3-55", "fromStudio": false, "kind": "text", "body": "הגעתי, אני למטה", "sentAt": "@now-56d5h"},
+      {"id": "p3-56", "fromStudio": true, "kind": "text", "body": "עולה, קומה שנייה", "sentAt": "@now-55d1h"},
+      {"id": "p3-57", "fromStudio": false, "kind": "text", "body": "אפשר להוסיף גם שעון?", "sentAt": "@now-54d2h"},
+      {"id": "p3-58", "fromStudio": true, "kind": "text", "body": "כן, נוסיף אותו מתחת לכתף", "sentAt": "@now-53d3h"},
+      {"id": "p3-59", "fromStudio": false, "kind": "text", "body": "זה כואב על המרפק?", "sentAt": "@now-52d4h"},
+      {"id": "p3-60", "fromStudio": true, "kind": "text", "body": "קצת, עושים הפסקות", "sentAt": "@now-51d5h"},
+      {"id": "p3-61", "fromStudio": false, "kind": "text", "body": "מתי הפגישה הבאה?", "sentAt": "@now-50d1h"},
+      {"id": "p3-62", "fromStudio": true, "kind": "text", "body": "חמישי ב־11:00", "sentAt": "@now-49d2h"},
+      {"id": "p3-63", "fromStudio": false, "kind": "text", "body": "שלחתי לך עוד רפרנס", "sentAt": "@now-48d3h"},
+      {"id": "p3-64", "fromStudio": true, "kind": "text", "body": "קיבלתי, נראה טוב", "sentAt": "@now-47d4h"},
+      {"id": "p3-65", "fromStudio": false, "kind": "text", "body": "אפשר יותר כהה בצד הזה?", "sentAt": "@now-46d5h"},
+      {"id": "p3-66", "fromStudio": true, "kind": "text", "body": "ברור, נעבור על זה בפגישה", "sentAt": "@now-45d1h"},
+      {"id": "p3-67", "fromStudio": false, "kind": "text", "body": "כמה פגישות נשארו?", "sentAt": "@now-44d2h"},
+      {"id": "p3-68", "fromStudio": true, "kind": "text", "body": "שתיים, אולי שלוש", "sentAt": "@now-43d3h"},
+      {"id": "p3-69", "fromStudio": false, "kind": "text", "body": "הגעתי, אני למטה", "sentAt": "@now-42d4h"},
+      {"id": "p3-70", "fromStudio": true, "kind": "text", "body": "עולה, קומה שנייה", "sentAt": "@now-41d5h"},
+      {"id": "p3-71", "fromStudio": false, "kind": "text", "body": "אפשר להוסיף גם שעון?", "sentAt": "@now-40d1h"},
+      {"id": "p3-72", "fromStudio": true, "kind": "text", "body": "כן, נוסיף אותו מתחת לכתף", "sentAt": "@now-39d2h"},
+      {"id": "p3-73", "fromStudio": false, "kind": "text", "body": "זה כואב על המרפק?", "sentAt": "@now-38d3h"},
+      {"id": "p3-74", "fromStudio": true, "kind": "text", "body": "קצת, עושים הפסקות", "sentAt": "@now-37d4h"},
+      {"id": "p3-75", "fromStudio": false, "kind": "text", "body": "מתי הפגישה הבאה?", "sentAt": "@now-36d5h"},
+      {"id": "p3-76", "fromStudio": true, "kind": "text", "body": "חמישי ב־11:00", "sentAt": "@now-35d1h"}
+    ]
+  },
+  {
+    "id": "p4", "name": "נטע אחות של גיל", "profileName": null, "phone": "+972500000104",
+    "messages": [
+      {"id": "p4-1", "fromStudio": false, "kind": "text", "body": "גיל נתן לי את המספר, אני רוצה כיתוב על הצלעות", "sentAt": "@now-128d2h"},
+      {"id": "p4-2", "fromStudio": true, "kind": "text", "body": "בשמחה. מה הכיתוב?", "sentAt": "@now-128d1h"},
+      {"id": "p4-3", "fromStudio": false, "kind": "audio", "body": "", "sentAt": "@now-127d8h"},
+      {"id": "p4-4", "fromStudio": true, "kind": "text", "body": "הבנתי, אכין סקיצה עד סוף השבוע", "sentAt": "@now-127d7h"},
+      {"id": "p4-5", "fromStudio": true, "kind": "image", "body": "", "sentAt": "@now-121d4h"},
+      {"id": "p4-6", "fromStudio": false, "kind": "text", "body": "מהמם!! מתי אפשר לבוא?", "sentAt": "@now-120d9h"}
+    ]
+  },
+  {
+    "id": "p5", "name": null, "profileName": null, "phone": "+972500000105",
+    "messages": [
+      {"id": "p5-1", "fromStudio": false, "kind": "text", "body": "היי זה הסטודיו לקעקועים?", "sentAt": "@now-150d3h"},
+      {"id": "p5-2", "fromStudio": true, "kind": "text", "body": "כן, איך אפשר לעזור?", "sentAt": "@now-150d2h"}
+    ]
+  },
+  {
+    "id": "p6", "name": "עומר קאבר", "profileName": null, "phone": "+972500000106",
+    "messages": [
+      {"id": "p6-1", "fromStudio": false, "kind": "text", "body": "יש לי קעקוע ישן שאני רוצה לכסות", "sentAt": "@now-162d5h"},
+      {"id": "p6-2", "fromStudio": true, "kind": "text", "body": "שלח תמונה באור יום", "sentAt": "@now-162d4h"},
+      {"id": "p6-3", "fromStudio": false, "kind": "image", "body": "", "sentAt": "@now-162d3h"},
+      {"id": "p6-4", "fromStudio": true, "kind": "text", "body": "אפשר לכסות, צריך משהו כהה יותר. שלח לי כתובת מייל ואשלח הצעה", "sentAt": "@now-161d3h"},
+      {"id": "p6-5", "fromStudio": false, "kind": "text", "body": "omer@example.com", "sentAt": "@now-161d2h"}
+    ]
+  },
+  {
+    "id": "p7", "name": "Lena (tourist)", "profileName": null, "phone": "+4915550000107",
+    "messages": [
+      {"id": "p7-1", "fromStudio": false, "kind": "text", "body": "Hi, do you have a free spot next week?", "sentAt": "@now-171d5h"},
+      {"id": "p7-2", "fromStudio": true, "kind": "text", "body": "Yes, Tuesday or Wednesday", "sentAt": "@now-171d4h"},
+      {"id": "p7-3", "fromStudio": false, "kind": "text", "body": "Wednesday is great", "sentAt": "@now-171d3h"}
+    ]
+  },
+  {
+    "id": "p8", "name": "תום ברבר", "profileName": null, "phone": "+972500000108",
+    "messages": [
+      {"id": "p8-1", "fromStudio": false, "kind": "text", "body": "אחי בא לך לשתף פעולה? מביא לך לקוחות", "sentAt": "@now-190d5h"},
+      {"id": "p8-2", "fromStudio": true, "kind": "text", "body": "דבר איתי ביום ראשון", "sentAt": "@now-190d3h"}
+    ]
+  },
+  {
+    "id": "p9", "name": "רוני מקדמה", "profileName": null, "phone": "+972500000109",
+    "messages": [
+      {"id": "p9-1", "fromStudio": false, "kind": "text", "body": "העברתי מקדמה בביט", "sentAt": "@now-204d5h"},
+      {"id": "p9-2", "fromStudio": false, "kind": "document", "body": "", "sentAt": "@now-204d5h"},
+      {"id": "p9-3", "fromStudio": true, "kind": "text", "body": "התקבל, תודה. נתראה ביום חמישי", "sentAt": "@now-204d4h"}
+    ]
+  },
+  {
+    "id": "p10", "name": "שקד", "profileName": null, "phone": "+972500000110",
+    "messages": [
+      {"id": "p10-1", "fromStudio": false, "kind": "text", "body": "אפשר לדחות את התור?", "sentAt": "@now-233d5h"},
+      {"id": "p10-2", "fromStudio": true, "kind": "text", "body": "כן, מתי נוח לך?", "sentAt": "@now-233d4h"},
+      {"id": "p10-3", "fromStudio": false, "kind": "text", "body": "שבוע הבא", "sentAt": "@now-233d1h"}
+    ]
+  },
+  {
+    "id": "p11", "name": "אביגיל פירסינג", "profileName": null, "phone": "+972500000111",
+    "messages": [
+      {"id": "p11-1", "fromStudio": false, "kind": "text", "body": "כמה זמן פירסינג באף מחלים?", "sentAt": "@now-260d5h"},
+      {"id": "p11-2", "fromStudio": true, "kind": "text", "body": "בערך חודשיים, לא לגעת ולא לסובב", "sentAt": "@now-260d4h"}
+    ]
+  },
+  {
+    "id": "p12", "name": "אורן פז", "profileName": null, "phone": "+972549091010",
+    "messages": [
+      {"id": "p12-1", "fromStudio": false, "kind": "text", "body": "היי, רוצה קעקוע ראשון. קצת מפחד", "sentAt": "@now-300d5h"},
+      {"id": "p12-2", "fromStudio": true, "kind": "text", "body": "הכי טבעי. בוא לייעוץ, בלי התחייבות", "sentAt": "@now-300d4h"},
+      {"id": "p12-3", "fromStudio": false, "kind": "location", "body": "", "sentAt": "@now-299d5h"},
+      {"id": "p12-4", "fromStudio": false, "kind": "text", "body": "זה הסטודיו, כן?", "sentAt": "@now-299d4h"},
+      {"id": "p12-5", "fromStudio": true, "kind": "text", "body": "כן, קומה שנייה", "sentAt": "@now-299d3h"}
+    ]
+  }
+]

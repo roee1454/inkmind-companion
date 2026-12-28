@@ -45,6 +45,7 @@ const _$SetupDtoOutputStepsInnerIdEnumEnumMap = {
   SetupDtoOutputStepsInnerIdEnum.policies: 'policies',
   SetupDtoOutputStepsInnerIdEnum.closures: 'closures',
   SetupDtoOutputStepsInnerIdEnum.portfolio: 'portfolio',
+  SetupDtoOutputStepsInnerIdEnum.pastChats: 'past_chats',
   SetupDtoOutputStepsInnerIdEnum.team: 'team',
   SetupDtoOutputStepsInnerIdEnum.notifications: 'notifications',
   SetupDtoOutputStepsInnerIdEnum.reviewLink: 'review_link',

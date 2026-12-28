@@ -20,7 +20,7 @@ class _Live extends LiveStream {
   _Live() : super(baseUrl: 'http://unused', session: const NoSession(), enabled: false);
 
   /// What the offline server adds to the rows of its list.
-  static const _quiet = {'archivedAt': null, 'markedUnread': false, 'pinnedBy': <String>[], 'mutedBy': <String>[], 'customerBlacklisted': false, 'openParkedQuestions': 0};
+  static const _quiet = {'archivedAt': null, 'markedUnread': false, 'pinnedBy': <String>[], 'mutedBy': <String>[], 'customerBlacklisted': false, 'openParkedQuestions': 0, 'pastChatId': null};
 
   final _said = StreamController<LiveFrame>.broadcast();
 

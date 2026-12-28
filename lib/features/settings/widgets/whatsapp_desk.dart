@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
+import '../../past_chats/widgets/save_first_banner.dart';
 import '../data/settings_models.dart';
 import '../logic/settings_format.dart';
 import '../settings_paths.dart';
@@ -82,7 +83,10 @@ class _WhatsAppDeskState extends ConsumerState<WhatsAppDesk> {
       return SettingsForm(
         onRefresh: ref.read(whatsappProvider.notifier).refresh,
         children: [
-          line,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [line, const SaveFirstBanner(link: true, margin: EdgeInsets.only(top: Space.md))],
+          ),
           const SettingsBenefits(whatsappBenefits),
           FormSection(
             title: 'איך מחברים',

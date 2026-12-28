@@ -31,7 +31,9 @@ class SettingsPageFrame extends StatelessWidget {
     this.actions = const [],
     this.showBack = true,
     this.backTo = SettingsPaths.home,
+    this.onBack,
     this.notice,
+    this.showStage = true,
     this.subtitle,
     this.below,
     this.fill = false,
@@ -62,8 +64,15 @@ class SettingsPageFrame extends StatelessWidget {
   /// Where back goes when the page was opened by address and has nothing to pop to.
   final String backTo;
 
+  /// What back does instead of leaving, on a page of several steps: the step before this one. The system back does it too.
+  final VoidCallback? onBack;
+
   /// A strip above the header row (offline).
   final Widget? notice;
+
+  /// Whether the page may say which stage of the setup it belongs to, with the way to the next step. Not in the middle of
+  /// something that has steps of its own.
+  final bool showStage;
 
   /// The page's address, when it was opened through the router (not in a bare widget test).
   static String? _path(BuildContext context) {
@@ -80,7 +89,7 @@ class SettingsPageFrame extends StatelessWidget {
     // Beside the settings list the page is a card, and what it holds keeps to a column at the start edge.
     final width = card && maxWidth <= 720 ? SettingsColumn.textWidth(context) + DeskSizes.edge * 2 : maxWidth;
     final edge = context.onDesk ? AlignmentDirectional.topStart : Alignment.topCenter;
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: context.ground,
       body: DeskPage(child: Column(
         children: [
@@ -89,7 +98,7 @@ class SettingsPageFrame extends StatelessWidget {
             notice: notice,
             // Beside the settings list on a computer, a page opened from the list needs no way back to it.
             onBack: showBack && !(backTo == SettingsPaths.home && SettingsWorkspace.of(context))
-                ? () => goBack(context, fallback: backTo)
+                ? onBack ?? () => goBack(context, fallback: backTo)
                 : null,
             title: title,
             subtitle: subtitle,
@@ -100,7 +109,7 @@ class SettingsPageFrame extends StatelessWidget {
             actions: actions,
           ),
           // Which setup stage this page belongs to, while a step it sets is still open. The list beside it has the same address.
-          if (_path(context) case final path? when !card || SettingsWorkspace.of(context))
+          if (_path(context) case final path? when showStage && (!card || SettingsWorkspace.of(context)))
             Align(
               alignment: edge,
               child: ConstrainedBox(
@@ -119,6 +128,29 @@ class SettingsPageFrame extends StatelessWidget {
           ),
         ],
       )),
+    );
+    return PopScope(canPop: onBack == null, child: page);
+  }
+}
+
+/// The bar at the foot of a page, for its main action: it stays while the page scrolls.
+class SettingsFoot extends StatelessWidget {
+  const SettingsFoot({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors, card = context.onCard, phone = context.onPhone;
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: c.bgSurface,
+        border: phone ? null : Border(top: BorderSide(color: card ? c.borderHair : c.borderDefault)),
+        boxShadow: phone ? const [BoxShadow(color: Color(0x1F0A1F4D), offset: Offset(0, -4), blurRadius: 16)] : null,
+      ),
+      padding: card ? const EdgeInsets.symmetric(vertical: Space.md) : const EdgeInsets.all(Space.md),
+      child: card ? SettingsColumn(child: child) : child,
     );
   }
 }
@@ -161,7 +193,6 @@ class SettingsForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final card = context.onCard;
     final showBar = onSave != null && (dirty || busy);
     final save = SaveButton(dirty: dirty && canSave, busy: busy, onSave: onSave ?? () {});
@@ -193,19 +224,7 @@ class SettingsForm extends StatelessWidget {
           alignment: Alignment.bottomCenter,
           child: SizedBox(
             width: double.infinity,
-            child: showBar
-                ? DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: c.bgSurface,
-                      border: context.onPhone ? null : Border(top: BorderSide(color: card ? c.borderHair : c.borderDefault)),
-                      boxShadow: context.onPhone ? const [BoxShadow(color: Color(0x1F0A1F4D), offset: Offset(0, -4), blurRadius: 16)] : null,
-                    ),
-                    child: Padding(
-                      padding: card ? const EdgeInsets.symmetric(vertical: Space.md) : const EdgeInsets.all(Space.md),
-                      child: card ? SettingsColumn(child: save) : save,
-                    ),
-                  )
-                : null,
+            child: showBar ? SettingsFoot(child: save) : null,
           ),
         ),
       ],

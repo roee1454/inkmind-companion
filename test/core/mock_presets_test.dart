@@ -60,7 +60,7 @@ void main() {
         await c.api.getOnboardingApi().onboardingControllerGaps();
         await c.api.getGoogleCalendarApi().googleCalendarControllerConnections();
         final setup = (await c.api.getOnboardingApi().onboardingControllerSetup()).data!;
-        expect(setup.steps, hasLength(12), reason: reason);
+        expect(setup.steps, hasLength(13), reason: reason);
         await c.api.getWhatsappApi().whatsAppStaffControllerStatus();
         await c.api.getSettingsApi().policyControllerGet();
         await c.api.getFaqApi().faqControllerList();

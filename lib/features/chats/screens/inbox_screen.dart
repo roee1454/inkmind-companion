@@ -9,6 +9,8 @@ import '../../../theme/app_theme.dart';
 import '../../../ui/ui.dart';
 import '../../bot_cards/widgets/decisions_strip.dart';
 import '../../onboarding/widgets/setup_strip.dart';
+import '../../past_chats/state/past_chats_state.dart' show pastCountProvider, pastMatchesProvider;
+import '../../past_chats/widgets/history_in_inbox.dart';
 import '../modals/chat_modals.dart';
 import '../state/chats_state.dart';
 import '../state/customer_rail_state.dart';
@@ -66,6 +68,11 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
     final offline = chats.value?.offline ?? false;
     // The live stream is down for a few seconds: what is shown may be behind.
     final reconnecting = ref.watch(liveDownProvider);
+    // The history is searched too, from the list of everyone and from the archive.
+    final past = (filter == ChatFilter.all || filter == ChatFilter.archive) && query.trim().isNotEmpty ? ref.watch(pastMatchesProvider).value : null;
+    final found = past != null && past.chats.isNotEmpty ? past : null;
+    // What stands above the conversations: decisions that wait, and in the archive the way to the history.
+    final top = Column(children: [const DecisionsStrip(), if (filter == ChatFilter.archive && query.trim().isEmpty) const HistoryEntryRow()]);
     final noticeText = offline ? 'אין חיבור. מציגים שיחות שמורות.' : null;
     final now = DateTime.now();
 
@@ -91,12 +98,14 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
           onAction: ref.read(chatListProvider.notifier).retry,
         ),
       );
-    } else if (visible!.isEmpty) {
+    } else if (visible!.isEmpty && found != null) {
+      body = ListView(children: [PastMatches(page: found)]);
+    } else if (visible.isEmpty) {
       final searching = query.trim().isNotEmpty;
       // The decisions strip stays above an empty list: nothing to read can still mean something to decide.
       body = Column(
         children: [
-          const DecisionsStrip(),
+          top,
           Expanded(
             child: Center(
               child: searching
@@ -109,7 +118,7 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
                       icon: AppIcons.chat,
                       title: switch (filter) {
                         ChatFilter.all => 'אין שיחות כאן',
-                        ChatFilter.archive => 'הארכיון ריק',
+                        ChatFilter.archive => (ref.watch(pastCountProvider).value ?? 0) > 0 ? 'אין שיחות אחרות בארכיון' : 'הארכיון ריק',
                         _ => 'אין שיחות במסנן הזה',
                       },
                       description: switch (filter) {
@@ -138,14 +147,15 @@ class _InboxScreenState extends ConsumerState<InboxScreen> {
             controller: _scroll,
             physics: const AlwaysScrollableScrollPhysics(),
             // The decisions strip is the first item, so it scrolls away with the conversations.
-            itemCount: visible.length + 1,
+            itemCount: visible.length + (found == null ? 1 : 2),
             // A row keeps what it is in the middle of when its place in the list changes.
             findChildIndexCallback: (key) {
               final i = visible.indexWhere((c) => key == ValueKey(c.id));
               return i < 0 ? null : i + 1;
             },
             itemBuilder: (_, i) {
-              if (i == 0) return const DecisionsStrip();
+              if (i == 0) return top;
+              if (i > visible.length) return PastMatches(page: found!);
               final chat = visible[i - 1];
               return ListGlide(
                 key: ValueKey(chat.id),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
+import 'app_glyph.dart';
 import 'app_message_mark.dart';
 import 'app_message_touch.dart';
 import 'app_messaging.dart';
@@ -17,11 +18,45 @@ TextDirection? wordsDirection(String text) {
   return _rtlLetter.hasMatch(letter) ? TextDirection.rtl : TextDirection.ltr;
 }
 
+/// The words of a bubble. [was] stands before them in a message whose content is not here (a picture that stayed in
+/// WhatsApp): its sign and what it was, and under them the words that came with it.
+class BubbleText extends StatelessWidget {
+  const BubbleText(this.text, {super.key, required this.color, this.was, this.direction, this.widthBasis});
+
+  final String text;
+  final Color color;
+  final (AppGlyph, String)? was;
+  final TextDirection? direction;
+  final TextWidthBasis? widthBasis;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = Text(text, textDirection: direction, textWidthBasis: widthBasis, style: AppText.bodyMedium.copyWith(color: color));
+    final was = this.was;
+    if (was == null) return words;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 6,
+          children: [
+            AppGlyphIcon(was.$1, size: 18, color: color),
+            Flexible(child: Text(was.$2, style: AppText.labelLarge.copyWith(color: color))),
+          ],
+        ),
+        if (text.isNotEmpty) words,
+      ],
+    );
+  }
+}
+
 /// A message bubble in the computer's card look, for words and for media alike: soft and without an outline, with one
 /// quiet line at its end that says who wrote, when, and what became of it. Words share that line when there is room.
 class DeskBubble extends StatelessWidget {
   /// Words.
-  const DeskBubble.words({super.key, required this.sender, required this.time, required String text, this.senderLabel, this.status})
+  const DeskBubble.words({super.key, required this.sender, required this.time, required String text, this.was, this.senderLabel, this.status})
     : child = null,
       width = null,
       full = false,
@@ -38,7 +73,7 @@ class DeskBubble extends StatelessWidget {
     this.senderLabel,
     this.status,
     this.full = false,
-  });
+  }) : was = null;
 
   final MessageSender sender;
   final String time;
@@ -47,6 +82,9 @@ class DeskBubble extends StatelessWidget {
   final String caption;
   final String? senderLabel;
   final DeliveryStatus? status;
+
+  /// See [BubbleText.was].
+  final (AppGlyph, String)? was;
 
   /// See [BubbleFill.full].
   final bool full;
@@ -78,7 +116,7 @@ class DeskBubble extends StatelessWidget {
         ],
       ],
     );
-    final words = Text(caption, textDirection: wordsDirection(caption), textWidthBasis: TextWidthBasis.longestLine, style: AppText.bodyMedium.copyWith(color: tones.on));
+    final words = BubbleText(caption, was: was, color: tones.on, direction: wordsDirection(caption), widthBasis: TextWidthBasis.longestLine);
     final media = child, scope = BubbleScope.of(context), quote = scope?.quote;
     final said = Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.end, spacing: 14, runSpacing: 2, children: [words, line]);
     final Widget content = media == null
