@@ -63,6 +63,7 @@ UpdateAppointmentDto _$UpdateAppointmentDtoFromJson(
       'healthDeclarationFileUrl',
       (v) => v as String?,
     ),
+    notifyCustomer: $checkedConvert('notifyCustomer', (v) => v as bool?),
   );
   return val;
 });
@@ -88,6 +89,7 @@ Map<String, dynamic> _$UpdateAppointmentDtoToJson(
   'healthDeclarationSigned': ?instance.healthDeclarationSigned,
   'healthDeclarationDate': ?instance.healthDeclarationDate?.toIso8601String(),
   'healthDeclarationFileUrl': ?instance.healthDeclarationFileUrl,
+  'notifyCustomer': ?instance.notifyCustomer,
 };
 
 const _$UpdateAppointmentDtoKindEnumEnumMap = {

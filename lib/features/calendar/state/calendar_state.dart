@@ -188,8 +188,8 @@ class CalendarDataController extends AsyncNotifier<CalendarData> {
     return r;
   }
 
-  Future<Appointment> reschedule(Appointment a, DateTime start, {bool allowException = false}) async {
-    final r = await _repo.reschedule(a.id, start, allowException: allowException);
+  Future<Appointment> reschedule(Appointment a, DateTime start, {bool allowException = false, bool notifyCustomer = false}) async {
+    final r = await _repo.reschedule(a.id, start, allowException: allowException, notifyCustomer: notifyCustomer);
     _replace(r);
     return r;
   }

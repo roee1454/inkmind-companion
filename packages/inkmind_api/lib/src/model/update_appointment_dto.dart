@@ -53,6 +53,8 @@ class UpdateAppointmentDto {
      this.healthDeclarationDate,
 
      this.healthDeclarationFileUrl,
+
+     this.notifyCustomer,
   });
 
   @JsonKey(
@@ -281,6 +283,18 @@ class UpdateAppointmentDto {
 
 
 
+  @JsonKey(
+    
+    name: r'notifyCustomer',
+    required: false,
+    includeIfNull: false,
+  )
+
+
+  final bool? notifyCustomer;
+
+
+
 
 
     @override
@@ -302,7 +316,8 @@ class UpdateAppointmentDto {
       other.leadPhone == leadPhone &&
       other.healthDeclarationSigned == healthDeclarationSigned &&
       other.healthDeclarationDate == healthDeclarationDate &&
-      other.healthDeclarationFileUrl == healthDeclarationFileUrl;
+      other.healthDeclarationFileUrl == healthDeclarationFileUrl &&
+      other.notifyCustomer == notifyCustomer;
 
     @override
     int get hashCode =>
@@ -323,7 +338,8 @@ class UpdateAppointmentDto {
         leadPhone.hashCode +
         healthDeclarationSigned.hashCode +
         (healthDeclarationDate == null ? 0 : healthDeclarationDate.hashCode) +
-        (healthDeclarationFileUrl == null ? 0 : healthDeclarationFileUrl.hashCode);
+        (healthDeclarationFileUrl == null ? 0 : healthDeclarationFileUrl.hashCode) +
+        notifyCustomer.hashCode;
 
   factory UpdateAppointmentDto.fromJson(Map<String, dynamic> json) => _$UpdateAppointmentDtoFromJson(json);
 

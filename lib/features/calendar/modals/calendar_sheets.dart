@@ -834,6 +834,24 @@ class ConflictNotice extends StatelessWidget {
   }
 }
 
+/// Whether a move is told to the customer. On until staff turn it off; a customer with no WhatsApp conversation cannot be told.
+class TellCustomerRow extends StatelessWidget {
+  const TellCustomerRow({super.key, required this.chatId, required this.subtitle, required this.value, required this.onChanged});
+  final String? chatId;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => CalSwitchRow(
+    title: 'לעדכן את הלקוח',
+    detail: chatId == null ? 'ללקוח אין שיחה בוואטסאפ' : null,
+    subtitle: subtitle,
+    value: value && chatId != null,
+    onChanged: chatId == null ? null : onChanged,
+  );
+}
+
 // ───────────── Move ─────────────
 
 class RescheduleSheet extends ConsumerStatefulWidget {
@@ -850,7 +868,7 @@ class RescheduleSheet extends ConsumerStatefulWidget {
 class _RescheduleState extends ConsumerState<RescheduleSheet> {
   late DateTime? _day = widget.day == null ? null : dateOnly(widget.day!);
   late int? _minutes = widget.minutes;
-  bool _allow = false, _busy = false;
+  bool _allow = false, _notify = true, _busy = false;
   String? _problem;
 
   @override
@@ -871,7 +889,7 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
       });
       try {
         final start = DateTime(day.year, day.month, day.day, _minutes! ~/ 60, _minutes! % 60);
-        await _ctl(ref).reschedule(a, start, allowException: conflict != null && _allow);
+        await _ctl(ref).reschedule(a, start, allowException: conflict != null && _allow, notifyCustomer: _notify);
         if (mounted) {
           AppToast.show(context, 'התור הועבר ל-${hhmm(start)}');
           Navigator.pop(context);
@@ -899,6 +917,8 @@ class _RescheduleState extends ConsumerState<RescheduleSheet> {
         CalFieldLabel('שעות פנויות אצל ${a.artist}'),
         SlotPicker(day: day, staffId: staffId, minutes: a.minutes, ignoreId: a.id, selected: _minutes, onChanged: (m) => setState(() => _minutes = m)),
         ConflictNotice(reason: conflict, allow: _allow, onAllow: (v) => setState(() => _allow = v)),
+        const SizedBox(height: Space.lg),
+        TellCustomerRow(chatId: a.chatId, subtitle: 'הודעה בוואטסאפ עם המועד החדש', value: _notify, onChanged: (v) => setState(() => _notify = v)),
         if (_problem != null) ...[const SizedBox(height: Space.md), AppBanner(message: _problem!, tone: FeedbackTone.danger)],
       ]),
       footer: SheetActions(

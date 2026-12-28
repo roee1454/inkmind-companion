@@ -22,7 +22,7 @@ enum CustomerTold {
 String movedMessage(String done, CustomerTold told) => switch (told) {
   CustomerTold.notAsked => done,
   CustomerTold.sent => '$done, והלקוח עודכן',
-  CustomerTold.windowClosed => '$done. הלקוח לא עודכן: עברו יותר מ־24 שעות מההודעה האחרונה שלו.',
+  CustomerTold.windowClosed => '$done. הלקוח לא עודכן: עברו יותר מ־24 שעות מההודעה האחרונה שלו, והתבנית לא נשלחה.',
   CustomerTold.noConversation => '$done. הלקוח לא עודכן: אין לו שיחה בוואטסאפ.',
   CustomerTold.blocked => '$done. הלקוח לא עודכן: הוא חסום.',
   CustomerTold.failed => '$done. ההודעה ללקוח לא נשלחה, כדאי לכתוב לו.',

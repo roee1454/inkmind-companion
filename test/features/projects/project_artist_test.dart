@@ -96,7 +96,7 @@ void main() {
     await tester.tap(find.widgetWithText(AppButton, 'העברה לנועם'));
     await settleProjects(tester);
     expect(find.byType(ProjectArtistSheet), findsNothing);
-    expect(find.text('הפרויקט והתור הפתוח שלו הועברו לנועם'), findsOneWidget);
+    expect(find.text('הפרויקט והתור הפתוח שלו הועברו לנועם, והלקוח עודכן'), findsOneWidget, reason: 'the switch is on unless staff turn it off');
     expect((await r.container.read(projectDetailProvider('p-8').future)).primaryStaffId, noam);
     expect(find.text('נועם דור'), findsWidgets, reason: 'the summary names the new artist');
     // The toast's timer.
@@ -131,7 +131,7 @@ void main() {
     await tester.tap(button);
     await settleProjects(tester);
     expect(find.byType(ProjectArtistSheet), findsNothing);
-    expect(find.text('הפרויקט והתור הפתוח שלו הועברו לנועם'), findsOneWidget);
+    expect(find.text('הפרויקט והתור הפתוח שלו הועברו לנועם, והלקוח עודכן'), findsOneWidget, reason: 'the switch is on unless staff turn it off');
     expect((await r.container.read(projectDetailProvider('p-8').future)).primaryStaffId, noam);
     // The toast's timer.
     await tester.pump(const Duration(seconds: 5));

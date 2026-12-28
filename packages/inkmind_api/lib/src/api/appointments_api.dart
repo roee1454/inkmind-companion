@@ -23,7 +23,7 @@ class AppointmentsApi {
   const AppointmentsApi(this._dio);
 
   /// Hand an appointment to another artist
-  /// BC-131. Its Google event leaves the previous artist&#39;s calendar and the team is notified with both names. &#x60;moveProject&#x60; gives the artist the project too; &#x60;notifyCustomer&#x60; sends the customer a short message, and &#x60;customerTold&#x60; in the answer says whether it reached them. 409 &#x60;artist_not_available&#x60; says why the artist is not free then (send &#x60;allowException&#x60; to move it anyway), &#x60;artist_unchanged&#x60; when it is already theirs, &#x60;staff_inactive&#x60; for a member who left. 403 for an artist moving what is not theirs.
+  /// BC-131. Its Google event leaves the previous artist&#39;s calendar and the team is notified with both names. &#x60;moveProject&#x60; gives the artist the project too; &#x60;notifyCustomer: false&#x60; keeps it from the customer, who is otherwise told and asked whether it suits them; &#x60;customerTold&#x60; in the answer says whether it reached them. 409 &#x60;artist_not_available&#x60; says why the artist is not free then (send &#x60;allowException&#x60; to move it anyway), &#x60;artist_unchanged&#x60; when it is already theirs, &#x60;staff_inactive&#x60; for a member who left. 403 for an artist moving what is not theirs.
   ///
   /// Parameters:
   /// * [id] 
@@ -386,7 +386,7 @@ _responseData = rawData == null ? null : deserialize<List<AppointmentDtoOutput>,
   }
 
   /// Edit, move or change the status of an appointment
-  /// A status change is stamped and logged; a moved appointment is logged as a reschedule. A session completes only through &#x60;POST /payments/close-session&#x60; (it needs its final price).
+  /// A status change is stamped and logged; a moved appointment is logged as a reschedule. The customer is told on WhatsApp of another time or another artist unless &#x60;notifyCustomer&#x60; is false. A session completes only through &#x60;POST /payments/close-session&#x60; (it needs its final price).
   ///
   /// Parameters:
   /// * [id] 

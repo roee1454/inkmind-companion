@@ -1,14 +1,21 @@
+import 'dart:convert' show jsonDecode;
+
+import 'package:companion/core/api/api_providers.dart';
 import 'package:companion/core/errors/app_error.dart';
 import 'package:companion/features/calendar/data/calendar_models.dart';
 import 'package:companion/features/calendar/data/calendar_repository.dart';
 import 'package:companion/features/calendar/logic/artist_move.dart';
 import 'package:companion/features/calendar/logic/calendar_slots.dart';
 import 'package:companion/features/calendar/modals/artist_move_sheet.dart';
+import 'package:companion/features/calendar/modals/calendar_sheets.dart' show RescheduleSheet;
 import 'package:companion/features/calendar/state/calendar_state.dart';
 import 'package:companion/features/projects/data/projects_repository.dart';
+import 'package:companion/theme/app_theme.dart';
 import 'package:companion/ui/ui.dart';
+import 'package:dio/dio.dart' show InterceptorsWrapper;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show ListView, Scrollable;
+import 'package:material_ui/material_ui.dart';
 
 import '../projects/projects_support.dart';
 import 'calendar_test.dart' show container, pumpCalendar, settle;
@@ -24,6 +31,9 @@ Future<AppError> failure(Future<void> Function() call) async {
   }
   throw StateError('expected the call to fail');
 }
+
+AppSwitch tellSwitch(WidgetTester tester) =>
+    tester.widget<AppSwitch>(find.byWidgetPredicate((w) => w is AppSwitch && w.semanticLabel == 'לעדכן את הלקוח'));
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -139,8 +149,8 @@ void main() {
       await settle(tester);
       await tester.tap(find.text(to.name).last);
       await settle(tester);
-      // Telling the customer is a switch, off until staff set it.
-      expect(find.text('לעדכן את הלקוח'), findsOneWidget);
+      // Telling the customer is a switch, on until staff turn it off, where there is a conversation to tell them in.
+      expect(tellSwitch(tester).value, a.chatId != null);
       expect(find.text('לשנות גם את המועד'), findsOneWidget);
 
       await tester.ensureVisible(find.widgetWithText(AppButton, 'העברה ל${to.firstName}'));
@@ -153,9 +163,73 @@ void main() {
       expect(c.read(appointmentProvider(a.id))!.staffId, to.id);
       await settle(tester);
       expect(find.byType(MoveToArtistSheet), findsNothing, reason: 'the sheet closed');
-      expect(find.text('התור הועבר ל${to.firstName}'), findsOneWidget, reason: 'the customer was not asked about, so the toast says only what moved');
+      expect(find.text('התור הועבר ל${to.firstName}${a.chatId == null ? '' : ', והלקוח עודכן'}'), findsOneWidget);
       // The toast's timer.
       await tester.pump(const Duration(seconds: 5));
+    });
+  });
+
+  group('another time', () {
+    /// The sheet on [a], with every change it sends to the server.
+    Future<List<Object?>> open(WidgetTester tester, bool Function(Appointment) which) async {
+      final c = container();
+      addTearDown(c.dispose);
+      final sent = <Object?>[];
+      c.read(apiClientProvider).api.dio.interceptors.add(InterceptorsWrapper(onRequest: (o, next) {
+        if (o.method == 'PATCH') sent.add(jsonDecode(o.data as String));
+        next.next(o);
+      }));
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() => c.read(calendarDataProvider.future));
+      final data = c.read(calendarDataProvider).value!;
+      final a = data.appointments.firstWhere((a) => a.isOpen && a.staffId != null && which(a));
+      await tester.pumpWidget(UncontrolledProviderScope(
+        container: c,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          home: Directionality(textDirection: TextDirection.rtl, child: Scaffold(body: RescheduleSheet(id: a.id, day: a.day.add(const Duration(days: 40)), minutes: 12 * 60))),
+        ),
+      ));
+      await settle(tester);
+      return sent;
+    }
+
+    Future<void> confirm(WidgetTester tester) async {
+      if (find.bySemanticsLabel('לאשר חריגה').evaluate().isNotEmpty) {
+        await tester.tap(find.bySemanticsLabel('לאשר חריגה').last);
+        await settle(tester);
+      }
+      await tester.tap(find.textContaining('העברה ל-'));
+      for (var i = 0; i < 6; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await tester.pump(const Duration(seconds: 5));
+    }
+
+    testWidgets('the customer is told unless staff turn it off', (tester) async {
+      final sent = await open(tester, (a) => a.chatId != null);
+      expect(tellSwitch(tester).value, isTrue);
+      await confirm(tester);
+      expect(sent.single, containsPair('notifyCustomer', true));
+    });
+
+    testWidgets('turned off, the server is told so', (tester) async {
+      final sent = await open(tester, (a) => a.chatId != null);
+      await tester.tap(find.bySemanticsLabel('לעדכן את הלקוח').last);
+      await settle(tester);
+      expect(tellSwitch(tester).value, isFalse);
+      await confirm(tester);
+      expect(sent.single, containsPair('notifyCustomer', false));
+    });
+
+    testWidgets('a customer with no conversation cannot be told, and the sheet says so', (tester) async {
+      await open(tester, (a) => a.chatId == null);
+      expect(tellSwitch(tester).value, isFalse);
+      expect(tellSwitch(tester).onChanged, isNull);
+      expect(find.text('ללקוח אין שיחה בוואטסאפ'), findsOneWidget);
     });
   });
 }

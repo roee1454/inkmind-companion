@@ -103,11 +103,12 @@ class CalendarRepository {
     return _appointment(d);
   });
 
-  /// Moves the appointment to [start]. [allowException] books over a conflict or outside hours.
-  Future<Appointment> reschedule(String id, DateTime start, {bool allowException = false}) => guard(() async {
+  /// Moves the appointment to [start]. [allowException] books over a conflict or outside hours; [notifyCustomer] sends the
+  /// customer the new time. It is always sent: the server tells the customer when it is left out.
+  Future<Appointment> reschedule(String id, DateTime start, {bool allowException = false, bool notifyCustomer = false}) => guard(() async {
     final d = (await _appointments.appointmentsControllerUpdate(
       id: id,
-      updateAppointmentDto: UpdateAppointmentDto(startTime: start.toUtc(), allowException: allowException ? true : null),
+      updateAppointmentDto: UpdateAppointmentDto(startTime: start.toUtc(), allowException: allowException ? true : null, notifyCustomer: notifyCustomer),
     )).data!;
     return _appointment(d);
   });
@@ -121,7 +122,7 @@ class CalendarRepository {
 
   /// Hands the appointment to [staffId], at [start] when the time changes too. The server checks that artist's calendar
   /// (409 `artist_not_available` unless [allowException]), moves the Google event and tells the team; [moveProject] makes
-  /// them the project's artist as well, and [notifyCustomer] sends the customer a short message.
+  /// them the project's artist as well, and [notifyCustomer] tells the customer and asks whether it suits them.
   Future<ArtistMove> moveToArtist(
     String id, {
     required String staffId,
@@ -137,7 +138,7 @@ class CalendarRepository {
         startTime: start?.toUtc(),
         allowException: allowException ? true : null,
         moveProject: moveProject ? true : null,
-        notifyCustomer: notifyCustomer ? true : null,
+        notifyCustomer: notifyCustomer,
       ),
     )).data!;
     // The answer's appointment has the fields of any other, under a generated name of its own.

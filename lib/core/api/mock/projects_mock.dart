@@ -124,7 +124,7 @@ class ProjectsMock {
         p.staffId = to;
         p.staffName = staffNames[to];
         // The appointments that went along live in the calendar mock: the adapter fills the list in.
-        return {'project': _details(p), 'movedAppointmentIds': <String>[], 'customerTold': body['notifyCustomer'] == true ? 'sent' : 'not_asked'};
+        return {'project': _details(p), 'movedAppointmentIds': <String>[], 'customerTold': body['notifyCustomer'] == false ? 'not_asked' : 'sent'};
       case 'projects.pipeline':
         final rows = _projects.values.toList()..sort((a, b) => b.stageChangedAt.compareTo(a.stageChangedAt));
         return {'projects': [for (final p in rows) _pipelineRow(p)], 'leadsWithoutProject': _leads};
