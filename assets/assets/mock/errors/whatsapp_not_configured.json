@@ -1,0 +1,1 @@
+{ "status": 409, "code": "whatsapp_not_configured", "detail": "WhatsApp לא מוגדר: חסרים משתני הסביבה WHATSAPP_PHONE_NUMBER_ID או WHATSAPP_ACCESS_TOKEN." }

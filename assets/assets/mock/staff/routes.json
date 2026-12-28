@@ -1,0 +1,36 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/staff",
+    "handler": "staff.list"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/staff",
+    "status": 201,
+    "handler": "staff.create",
+    "file": "create_result.json"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/staff/{id}",
+    "handler": "staff.get"
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/staff/{id}",
+    "handler": "staff.update"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/staff/{id}",
+    "status": 204,
+    "handler": "staff.remove"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/staff/{id}/invite",
+    "handler": "staff.resendInvite",
+    "file": "create_result.json"
+  }
+]

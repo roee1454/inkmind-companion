@@ -1,0 +1,1 @@
+{"status": 400, "code": "validation_failed", "detail": "יש לבחור בדיוק אחד מבין ids, kind או all"}

@@ -1,0 +1,15 @@
+{
+  "label": "מעט פרויקטים",
+  "description": "6 לקוחות, 1-2 פרויקטים לכל אחד, 4 שיחות וצוות של 3. מתאים לבדיקה ידנית רגילה.",
+  "dataset": {
+    "seed": 11,
+    "team": 2,
+    "customers": 6,
+    "projects": [
+      1,
+      2
+    ],
+    "chats": 4,
+    "calendarConnected": "owner"
+  }
+}

@@ -1,0 +1,114 @@
+[
+  {
+    "active": true,
+    "bio": null,
+    "avatarUrl": null,
+    "invitePending": false,
+    "googleLinked": false,
+    "notificationsEnabled": true,
+    "notificationLevel": "everything",
+    "inviteExpiresAt": null,
+    "createdAt": "2026-01-01T09:00:00.000Z",
+    "id": "mock-staff-2",
+    "name": "יובל אברהם",
+    "email": "yuval@inkmindtattoos.com",
+    "phone": "052-1112233",
+    "role": "admin",
+    "portfolioUrl": "https://inkmindtattoos.com",
+    "workHours": [
+      {
+        "dayOfWeek": 0,
+        "startTime": "10:00",
+        "endTime": "19:00"
+      },
+      {
+        "dayOfWeek": 1,
+        "startTime": "10:00",
+        "endTime": "19:00"
+      },
+      {
+        "dayOfWeek": 2,
+        "startTime": "10:00",
+        "endTime": "19:00"
+      },
+      {
+        "dayOfWeek": 3,
+        "startTime": "10:00",
+        "endTime": "19:00"
+      }
+    ]
+  },
+  {
+    "active": true,
+    "bio": null,
+    "avatarUrl": null,
+    "invitePending": false,
+    "googleLinked": false,
+    "notificationsEnabled": true,
+    "notificationLevel": "mine",
+    "inviteExpiresAt": null,
+    "createdAt": "2026-01-01T09:00:00.000Z",
+    "id": "mock-staff-3",
+    "name": "מיכל לוי",
+    "email": "michal@inkmindtattoos.com",
+    "phone": "054-2223344",
+    "role": "staff",
+    "portfolioUrl": "https://inkmindtattoos.com",
+    "workHours": [
+      {
+        "dayOfWeek": 1,
+        "startTime": "11:00",
+        "endTime": "20:00"
+      },
+      {
+        "dayOfWeek": 2,
+        "startTime": "11:00",
+        "endTime": "20:00"
+      },
+      {
+        "dayOfWeek": 3,
+        "startTime": "11:00",
+        "endTime": "20:00"
+      },
+      {
+        "dayOfWeek": 4,
+        "startTime": "11:00",
+        "endTime": "20:00"
+      }
+    ]
+  },
+  {
+    "active": true,
+    "bio": null,
+    "avatarUrl": null,
+    "invitePending": false,
+    "googleLinked": false,
+    "notificationsEnabled": false,
+    "notificationLevel": "system",
+    "inviteExpiresAt": null,
+    "createdAt": "2026-01-01T09:00:00.000Z",
+    "id": "mock-staff-4",
+    "name": "נועם דור",
+    "email": "noam@inkmindtattoos.com",
+    "phone": "053-3334455",
+    "role": "staff",
+    "portfolioUrl": "https://inkmindtattoos.com",
+    "workHours": [
+      {
+        "dayOfWeek": 0,
+        "startTime": "10:00",
+        "endTime": "19:00"
+      },
+      {
+        "dayOfWeek": 2,
+        "startTime": "10:00",
+        "endTime": "19:00"
+      },
+      {
+        "dayOfWeek": 4,
+        "startTime": "10:00",
+        "endTime": "19:00"
+      }
+    ]
+  }
+]

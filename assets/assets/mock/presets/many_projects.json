@@ -1,0 +1,17 @@
+{
+  "label": "הרבה פרויקטים",
+  "description": "150 לקוחות, 1-4 פרויקטים לכל אחד, 80 שיחות, 120 התראות מערכת וצוות של 8. לבדיקת גלילה, חיפוש, עימוד וביצועים.",
+  "dataset": {
+    "seed": 21,
+    "team": 7,
+    "customers": 150,
+    "projects": [
+      1,
+      4
+    ],
+    "chats": 80,
+    "attention": 0.12,
+    "calendarConnected": "all",
+    "notifications": 120
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "messages": [
+    {
+      "id": "m5-781519",
+      "direction": "outbound",
+      "senderType": "ai_bot",
+      "senderStaffId": null,
+      "senderStaffName": null,
+      "type": "text",
+      "body": "איך מרגיש הקעקוע אחרי הסשן הראשון?",
+      "mediaUrl": null,
+      "status": "read",
+      "timestamp": "@now-1d6h",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c5-0",
+      "appointmentId": null
+    },
+    {
+      "id": "m5-529012",
+      "direction": "inbound",
+      "senderType": "customer",
+      "senderStaffId": null,
+      "senderStaffName": null,
+      "type": "text",
+      "body": "מצוין, מתי הסשן הבא?",
+      "mediaUrl": null,
+      "status": null,
+      "timestamp": "@now-1d5h",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c5-1",
+      "appointmentId": null
+    },
+    {
+      "id": "m5-762687",
+      "direction": "outbound",
+      "senderType": "ai_bot",
+      "senderStaffId": null,
+      "senderStaffName": null,
+      "type": "text",
+      "body": "הסשן הבא ביום חמישי. תודה רבה! נתראה",
+      "mediaUrl": null,
+      "status": "read",
+      "timestamp": "@now-1d5h",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c5-2",
+      "appointmentId": null
+    }
+  ],
+  "hasMore": false
+}

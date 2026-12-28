@@ -1,0 +1,58 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/appointments",
+    "handler": "cal.list"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/appointments",
+    "status": 201,
+    "handler": "cal.create"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/appointments/{id}",
+    "handler": "cal.get"
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/appointments/{id}",
+    "handler": "cal.update"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/appointments/{id}/close-session",
+    "status": 201,
+    "file": "finance.json",
+    "handler": "cal.closeSession"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/appointments/{id}/google-sync",
+    "file": "google_sync.json",
+    "handler": "cal.googleSync"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/appointments/{id}/artist",
+    "handler": "cal.moveArtist"
+  },
+  {
+    "method": "GET",
+    "path": "/v1/time-blocks",
+    "handler": "cal.blocks"
+  },
+  {
+    "method": "POST",
+    "path": "/v1/time-blocks",
+    "status": 201,
+    "handler": "cal.createBlock"
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/time-blocks/{id}",
+    "status": 204,
+    "handler": "cal.removeBlock"
+  }
+]

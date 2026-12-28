@@ -1,0 +1,1 @@
+{ "status": 501, "code": "mock_not_implemented", "detail": "המצב הלא מקוון עדיין לא תומך ב-{method} {path}." }

@@ -1,0 +1,540 @@
+{
+  "30d": {
+    "period": {
+      "from": "@now-30d",
+      "to": "@now",
+      "days": 30
+    },
+    "inquiries": 46,
+    "simulatedExcluded": 0,
+    "journey": {
+      "asked": 38,
+      "quoted": 27,
+      "reserved": 20,
+      "booked": 17
+    },
+    "sources": [
+      {
+        "source": "instagram",
+        "inquiries": 19,
+        "booked": 7
+      },
+      {
+        "source": "referral",
+        "inquiries": 8,
+        "booked": 5
+      },
+      {
+        "source": "tiktok",
+        "inquiries": 6,
+        "booked": 1
+      },
+      {
+        "source": "google",
+        "inquiries": 3,
+        "booked": 1
+      },
+      {
+        "source": "walk-in",
+        "inquiries": 1,
+        "booked": 1
+      },
+      {
+        "source": "unknown",
+        "inquiries": 9,
+        "booked": 2
+      }
+    ],
+    "bestSource": {
+      "source": "referral",
+      "inquiries": 8,
+      "booked": 5
+    },
+    "stops": [
+      {
+        "stop": "no_request",
+        "count": 8
+      },
+      {
+        "stop": "choosing_slot",
+        "count": 6
+      },
+      {
+        "stop": "details",
+        "count": 5
+      },
+      {
+        "stop": "hold",
+        "count": 3
+      },
+      {
+        "stop": "waiting_studio",
+        "count": 4
+      },
+      {
+        "stop": "in_progress",
+        "count": 3
+      }
+    ],
+    "artists": [
+      {
+        "staffId": "mock-staff-3",
+        "name": "מיכל לוי",
+        "inquiries": 21,
+        "booked": 9
+      },
+      {
+        "staffId": "mock-staff-4",
+        "name": "נועם דור",
+        "inquiries": 13,
+        "booked": 6
+      },
+      {
+        "staffId": null,
+        "name": null,
+        "inquiries": 4,
+        "booked": 2
+      }
+    ],
+    "styles": [
+      {
+        "style": "fine_line",
+        "inquiries": 11
+      },
+      {
+        "style": "lettering",
+        "inquiries": 8
+      },
+      {
+        "style": "realism",
+        "inquiries": 6
+      },
+      {
+        "style": "traditional",
+        "inquiries": 4
+      },
+      {
+        "style": "geometric",
+        "inquiries": 3
+      },
+      {
+        "style": "other",
+        "inquiries": 2
+      },
+      {
+        "style": "unspecified",
+        "inquiries": 4
+      }
+    ]
+  },
+  "90d": {
+    "period": {
+      "from": "@now-30d",
+      "to": "@now",
+      "days": 30
+    },
+    "inquiries": 131,
+    "simulatedExcluded": 0,
+    "journey": {
+      "asked": 104,
+      "quoted": 76,
+      "reserved": 58,
+      "booked": 49
+    },
+    "sources": [
+      {
+        "source": "instagram",
+        "inquiries": 52,
+        "booked": 17
+      },
+      {
+        "source": "referral",
+        "inquiries": 24,
+        "booked": 14
+      },
+      {
+        "source": "tiktok",
+        "inquiries": 19,
+        "booked": 4
+      },
+      {
+        "source": "google",
+        "inquiries": 9,
+        "booked": 4
+      },
+      {
+        "source": "facebook",
+        "inquiries": 4,
+        "booked": 1
+      },
+      {
+        "source": "walk-in",
+        "inquiries": 3,
+        "booked": 2
+      },
+      {
+        "source": "website",
+        "inquiries": 2,
+        "booked": 1
+      },
+      {
+        "source": "unknown",
+        "inquiries": 18,
+        "booked": 6
+      }
+    ],
+    "bestSource": {
+      "source": "referral",
+      "inquiries": 24,
+      "booked": 14
+    },
+    "stops": [
+      {
+        "stop": "no_request",
+        "count": 27
+      },
+      {
+        "stop": "choosing_slot",
+        "count": 16
+      },
+      {
+        "stop": "details",
+        "count": 12
+      },
+      {
+        "stop": "hold",
+        "count": 7
+      },
+      {
+        "stop": "left_waiting",
+        "count": 6
+      },
+      {
+        "stop": "cancelled",
+        "count": 4
+      },
+      {
+        "stop": "choosing",
+        "count": 3
+      },
+      {
+        "stop": "waiting_studio",
+        "count": 4
+      },
+      {
+        "stop": "in_progress",
+        "count": 3
+      }
+    ],
+    "artists": [
+      {
+        "staffId": "mock-staff-3",
+        "name": "מיכל לוי",
+        "inquiries": 53,
+        "booked": 24
+      },
+      {
+        "staffId": "mock-staff-4",
+        "name": "נועם דור",
+        "inquiries": 34,
+        "booked": 19
+      },
+      {
+        "staffId": null,
+        "name": null,
+        "inquiries": 11,
+        "booked": 6
+      }
+    ],
+    "styles": [
+      {
+        "style": "fine_line",
+        "inquiries": 29
+      },
+      {
+        "style": "lettering",
+        "inquiries": 21
+      },
+      {
+        "style": "realism",
+        "inquiries": 17
+      },
+      {
+        "style": "traditional",
+        "inquiries": 11
+      },
+      {
+        "style": "geometric",
+        "inquiries": 8
+      },
+      {
+        "style": "blackwork",
+        "inquiries": 5
+      },
+      {
+        "style": "japanese",
+        "inquiries": 3
+      },
+      {
+        "style": "other",
+        "inquiries": 3
+      },
+      {
+        "style": "unspecified",
+        "inquiries": 7
+      }
+    ]
+  },
+  "365d": {
+    "period": {
+      "from": "@now-30d",
+      "to": "@now",
+      "days": 30
+    },
+    "inquiries": 512,
+    "simulatedExcluded": 0,
+    "journey": {
+      "asked": 401,
+      "quoted": 298,
+      "reserved": 231,
+      "booked": 196
+    },
+    "sources": [
+      {
+        "source": "instagram",
+        "inquiries": 214,
+        "booked": 71
+      },
+      {
+        "source": "referral",
+        "inquiries": 97,
+        "booked": 58
+      },
+      {
+        "source": "tiktok",
+        "inquiries": 68,
+        "booked": 16
+      },
+      {
+        "source": "google",
+        "inquiries": 41,
+        "booked": 19
+      },
+      {
+        "source": "facebook",
+        "inquiries": 17,
+        "booked": 5
+      },
+      {
+        "source": "walk-in",
+        "inquiries": 12,
+        "booked": 8
+      },
+      {
+        "source": "website",
+        "inquiries": 9,
+        "booked": 4
+      },
+      {
+        "source": "other",
+        "inquiries": 3,
+        "booked": 1
+      },
+      {
+        "source": "unknown",
+        "inquiries": 51,
+        "booked": 14
+      }
+    ],
+    "bestSource": {
+      "source": "walk-in",
+      "inquiries": 12,
+      "booked": 8
+    },
+    "stops": [
+      {
+        "stop": "no_request",
+        "count": 111
+      },
+      {
+        "stop": "choosing_slot",
+        "count": 58
+      },
+      {
+        "stop": "details",
+        "count": 47
+      },
+      {
+        "stop": "hold",
+        "count": 29
+      },
+      {
+        "stop": "left_waiting",
+        "count": 24
+      },
+      {
+        "stop": "cancelled",
+        "count": 21
+      },
+      {
+        "stop": "choosing",
+        "count": 14
+      },
+      {
+        "stop": "waiting_studio",
+        "count": 7
+      },
+      {
+        "stop": "in_progress",
+        "count": 5
+      }
+    ],
+    "artists": [
+      {
+        "staffId": "mock-staff-3",
+        "name": "מיכל לוי",
+        "inquiries": 201,
+        "booked": 98
+      },
+      {
+        "staffId": "mock-staff-4",
+        "name": "נועם דור",
+        "inquiries": 137,
+        "booked": 77
+      },
+      {
+        "staffId": null,
+        "name": null,
+        "inquiries": 42,
+        "booked": 21
+      }
+    ],
+    "styles": [
+      {
+        "style": "fine_line",
+        "inquiries": 109
+      },
+      {
+        "style": "lettering",
+        "inquiries": 83
+      },
+      {
+        "style": "realism",
+        "inquiries": 61
+      },
+      {
+        "style": "traditional",
+        "inquiries": 44
+      },
+      {
+        "style": "geometric",
+        "inquiries": 31
+      },
+      {
+        "style": "blackwork",
+        "inquiries": 22
+      },
+      {
+        "style": "japanese",
+        "inquiries": 14
+      },
+      {
+        "style": "watercolor",
+        "inquiries": 9
+      },
+      {
+        "style": "anime",
+        "inquiries": 6
+      },
+      {
+        "style": "other",
+        "inquiries": 8
+      },
+      {
+        "style": "unspecified",
+        "inquiries": 14
+      }
+    ]
+  },
+  "few": {
+    "period": {
+      "from": "@now-30d",
+      "to": "@now",
+      "days": 30
+    },
+    "inquiries": 3,
+    "simulatedExcluded": 0,
+    "journey": {
+      "asked": 2,
+      "quoted": 1,
+      "reserved": 0,
+      "booked": 0
+    },
+    "sources": [
+      {
+        "source": "unknown",
+        "inquiries": 3,
+        "booked": 0
+      }
+    ],
+    "bestSource": null,
+    "stops": [
+      {
+        "stop": "no_request",
+        "count": 1
+      },
+      {
+        "stop": "waiting_studio",
+        "count": 1
+      },
+      {
+        "stop": "in_progress",
+        "count": 1
+      }
+    ],
+    "artists": [
+      {
+        "staffId": "mock-staff-3",
+        "name": "מיכל לוי",
+        "inquiries": 1,
+        "booked": 0
+      },
+      {
+        "staffId": "mock-staff-4",
+        "name": "נועם דור",
+        "inquiries": 1,
+        "booked": 0
+      }
+    ],
+    "styles": [
+      {
+        "style": "fine_line",
+        "inquiries": 1
+      },
+      {
+        "style": "lettering",
+        "inquiries": 1
+      }
+    ]
+  },
+  "empty": {
+    "period": {
+      "from": "@now-30d",
+      "to": "@now",
+      "days": 30
+    },
+    "inquiries": 0,
+    "simulatedExcluded": 0,
+    "journey": {
+      "asked": 0,
+      "quoted": 0,
+      "reserved": 0,
+      "booked": 0
+    },
+    "sources": [],
+    "bestSource": null,
+    "stops": [],
+    "artists": [],
+    "styles": []
+  }
+}

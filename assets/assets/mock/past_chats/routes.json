@@ -1,0 +1,8 @@
+[
+  { "method": "GET",    "path": "/v1/past-chats",               "handler": "past.list" },
+  { "method": "POST",   "path": "/v1/past-chats/import",        "handler": "past.import" },
+  { "method": "DELETE", "path": "/v1/past-chats",               "status": 204, "handler": "past.removeAll" },
+  { "method": "GET",    "path": "/v1/past-chats/{id}",          "handler": "past.get" },
+  { "method": "DELETE", "path": "/v1/past-chats/{id}",          "status": 204, "handler": "past.remove" },
+  { "method": "GET",    "path": "/v1/past-chats/{id}/messages", "handler": "past.messages" }
+]

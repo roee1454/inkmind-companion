@@ -1,0 +1,743 @@
+{
+ "canSubmit": true,
+ "engine": [
+  "appointment_reminder_3d",
+  "appointment_reminder_1d",
+  "hold_reminder",
+  "hold_released",
+  "booking_nudge",
+  "review_request",
+  "healing_check_next_session",
+  "waitlist_slot_held",
+  "waitlist_request_closed",
+  "waitlist_request_ended"
+ ],
+ "templates": [
+  {
+   "key": "booking_nudge",
+   "label": "תזכורת אחרי שקט",
+   "description": "כשהלקוח לא ענה בזמן שנקבע.",
+   "step": 1,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": {
+      "body": "היי {name} ✨\nרק מזכירים שהתחלנו לקבוע לך תור אצלנו.\nכשנוח לך, אפשר לענות כאן ונמשיך מאיפה שעצרנו 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": [
+      {
+       "id": "mock-wording-nudge-1",
+       "templateKey": "booking_nudge",
+       "language": "he",
+       "body": "היי {name} ✨\nראיתי שהשיחה שלנו נעצרה באמצע. אם עדיין מתאים לך לקבוע קעקוע, אפשר לענות לי כאן ונמשיך מאותה נקודה 🖤",
+       "state": "waiting",
+       "inUse": false,
+       "reason": null,
+       "submittedAt": "@now-3h",
+       "decidedAt": null,
+       "submittedByName": "רועי"
+      }
+     ]
+    },
+    {
+     "language": "en",
+     "original": {
+      "body": "Hi {name} ✨\nJust a reminder that you started booking a tattoo appointment.\nWhenever it suits you, reply here and I'll take it from there 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "waitlist_slot_held",
+   "label": "הצעת מועד מרשימת ההמתנה",
+   "description": "כשהתפנה מועד שמתאים לבקשה.",
+   "step": 2,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    },
+    {
+     "key": "day",
+     "label": "יום ותאריך",
+     "example": {
+      "he": "חמישי 24.12",
+      "en": "Thursday 24.12"
+     }
+    },
+    {
+     "key": "time",
+     "label": "שעה",
+     "example": {
+      "he": "10:00",
+      "en": "10:00"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": {
+      "body": "היי {name} ✨\nעדכון על הבקשה שלך ברשימת ההמתנה: התפנה מועד ביום {day} בשעה {time}, והוא שמור לבקשה שלך לזמן קצר.\nכדי לאשר אותו אפשר לענות כן, וכדי לוותר אפשר לענות לא 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    },
+    {
+     "language": "en",
+     "original": {
+      "body": "Hi {name} ✨\nAn update on your waitlist request: a slot opened on {day} at {time}, and it is held for your request for a short time.\nReply yes to confirm it, or no to pass 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "waitlist_request_closed",
+   "label": "יצא מרשימת ההמתנה",
+   "description": "אחרי שתי הצעות שלא נענו.",
+   "step": 2,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": {
+      "body": "היי {name} ✨\nעדכון על הבקשה שלך ברשימת ההמתנה: הבקשה נסגרה, כי כמה מועדים שהוצעו לך עברו בלי תשובה.\nלשאלות על הבקשה אפשר לענות כאן 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    },
+    {
+     "language": "en",
+     "original": {
+      "body": "Hi {name} ✨\nAn update on your waitlist request: the request was closed, because a few slots offered to you went by without an answer.\nFor any question about it, just reply here 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "waitlist_request_ended",
+   "label": "ההמתנה נגמרה",
+   "description": "כשתקופת ההמתנה עברה בלי מועד.",
+   "step": 2,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": {
+      "body": "היי {name} ✨\nעדכון על הבקשה שלך ברשימת ההמתנה: תקופת ההמתנה הסתיימה בלי שהתפנה מועד שמתאים למה שביקשת, ולכן הבקשה נסגרה.\nלשאלות על הבקשה אפשר לענות כאן 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    },
+    {
+     "language": "en",
+     "original": {
+      "body": "Hi {name} ✨\nAn update on your waitlist request: the waiting period ended without a slot that matches what you asked for, so the request was closed.\nFor any question about it, just reply here 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "hold_reminder",
+   "label": "תזכורת לשריון",
+   "description": "במקום ההודעה הקבועה, אחרי 24 שעות שקט.",
+   "step": 3,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    },
+    {
+     "key": "day",
+     "label": "יום ותאריך",
+     "example": {
+      "he": "חמישי 24.12",
+      "en": "Thursday 24.12"
+     }
+    },
+    {
+     "key": "time",
+     "label": "שעה",
+     "example": {
+      "he": "10:00",
+      "en": "10:00"
+     }
+    },
+    {
+     "key": "hoursLeft",
+     "label": "שעות עד שהשריון פג",
+     "example": {
+      "he": "36",
+      "en": "36"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": {
+      "body": "היי {name} ✨\nהמועד שלך ביום {day} בשעה {time} עדיין שמור לך. כדי לאשר אותו נשאר להשלים כמה פרטים, והשריון יפוג בעוד {hoursLeft} שעות.\nאפשר לענות כאן ונמשיך מאיפה שעצרנו 🖤",
+      "approved": true
+     },
+     "sent": "wording",
+     "wordings": [
+      {
+       "id": "mock-wording-hold-2",
+       "templateKey": "hold_reminder",
+       "language": "he",
+       "body": "היי {name} ✨\nשמרתי לך את יום {day} בשעה {time}. נשארו כמה פרטים קטנים כדי לסגור את התור, והשריון נשמר לעוד {hoursLeft} שעות.\nמספיק לענות לי כאן ונסיים את זה יחד 🖤",
+       "state": "approved",
+       "inUse": true,
+       "reason": null,
+       "submittedAt": "@now-12d",
+       "decidedAt": "@now-284h",
+       "submittedByName": "רועי"
+      },
+      {
+       "id": "mock-wording-hold-1",
+       "templateKey": "hold_reminder",
+       "language": "he",
+       "body": "היי {name} ✨\nרק מזכיר שהמועד שלך ביום {day} בשעה {time} עדיין שמור. השריון בתוקף לעוד {hoursLeft} שעות, ואפשר לענות לי כאן כדי לסיים את הפרטים 🖤",
+       "state": "approved",
+       "inUse": false,
+       "reason": null,
+       "submittedAt": "@now-30d",
+       "decidedAt": "@now-715h",
+       "submittedByName": "רועי"
+      }
+     ]
+    },
+    {
+     "language": "en",
+     "original": {
+      "body": "Hi {name} ✨\nYour slot on {day} at {time} is still held for you. A few details are still missing to confirm it, and the hold ends in {hoursLeft} hours.\nJust reply here and I'll take it from there 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "hold_released",
+   "label": "השריון פג",
+   "description": "במקום ההודעה הקבועה, אחרי 24 שעות שקט.",
+   "step": 3,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    },
+    {
+     "key": "day",
+     "label": "יום ותאריך",
+     "example": {
+      "he": "חמישי 24.12",
+      "en": "Thursday 24.12"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": {
+      "body": "היי {name} ✨\nעדכון לגבי המועד ששמרתי לך ביום {day}: השריון בוטל, כי הפרטים לא הושלמו בזמן.\nלשאלות על הבקשה שלך אפשר לענות כאן 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    },
+    {
+     "language": "en",
+     "original": {
+      "body": "Hi {name} ✨\nAn update on the slot I held for you on {day}: the hold was cancelled, because the details weren't completed in time.\nFor any question about your request, just reply here 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "appointment_reminder_3d",
+   "label": "תזכורת, 3 ימים לפני",
+   "description": "ב-10:00, שלושה ימים לפני התור.",
+   "step": 5,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    },
+    {
+     "key": "day",
+     "label": "יום ותאריך",
+     "example": {
+      "he": "חמישי 24.12",
+      "en": "Thursday 24.12"
+     }
+    },
+    {
+     "key": "time",
+     "label": "שעה",
+     "example": {
+      "he": "10:00",
+      "en": "10:00"
+     }
+    },
+    {
+     "key": "artist",
+     "label": "שם המקעקע/ת",
+     "example": {
+      "he": "מאיה",
+      "en": "Maya"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": {
+      "body": "היי {name} ✨\nמתרגשים לקראת התור שלך ביום {day} בשעה {time} אצל {artist}.\n📍 שוהם מרקט, קומה מינוס אחת. יש חנייה בשפע במתחם.\nאם צריך לשנות משהו, אפשר לענות כאן 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    },
+    {
+     "language": "en",
+     "original": {
+      "body": "Hi {name} ✨\nLooking forward to your appointment on {day} at {time} with {artist}.\n📍 Shoham Market, floor -1. There's plenty of parking at the complex.\nIf anything needs to change, just reply here 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "appointment_reminder_1d",
+   "label": "תזכורת, יום לפני",
+   "description": "ב-10:00, יום לפני התור.",
+   "step": 5,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    },
+    {
+     "key": "time",
+     "label": "שעה",
+     "example": {
+      "he": "10:00",
+      "en": "10:00"
+     }
+    },
+    {
+     "key": "artist",
+     "label": "שם המקעקע/ת",
+     "example": {
+      "he": "מאיה",
+      "en": "Maya"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": {
+      "body": "היי {name} ✨\nמחר בשעה {time} נתראה אצל {artist}.\n📍 שוהם מרקט, קומה מינוס אחת. יש חנייה בשפע במתחם.\nכדאי לאכול ולישון טוב ולהגיע בבגדים נוחים. אם משהו השתנה, אפשר לענות כאן 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": [
+      {
+       "id": "mock-wording-1d-1",
+       "templateKey": "appointment_reminder_1d",
+       "language": "he",
+       "body": "היי {name} ✨\nמחר בשעה {time} אני מחכה לך אצל {artist}.\n\n\n📍 שוהם מרקט, קומה מינוס אחת\nאם משהו השתנה, אפשר לענות לי כאן 🖤",
+       "state": "rejected",
+       "inUse": false,
+       "reason": "המבנה לא תקין (משתנים, סוגריים או שורות ריקות)",
+       "submittedAt": "@now-5d",
+       "decidedAt": "@now-118h",
+       "submittedByName": "מאיה"
+      }
+     ]
+    },
+    {
+     "language": "en",
+     "original": {
+      "body": "Hi {name} ✨\nSee you tomorrow at {time} with {artist}.\n📍 Shoham Market, floor -1. There's plenty of parking at the complex.\nEat and sleep well, and come in comfortable clothes. If anything changed, just reply here 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "healing_check_next_session",
+   "label": "בדיקת החלמה",
+   "description": "בסוף ההחלמה, כשיש עוד סשן בפרויקט.",
+   "step": 7,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": {
+      "body": "היי {name} ✨\nעבר זמן מאז הסשן שלך, וההחלמה אמורה להיות בשלבים מתקדמים. איך העור מרגיש?\nכשנוח לך, אפשר לענות כאן ונקבע את הסשן הבא 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    },
+    {
+     "language": "en",
+     "original": {
+      "body": "Hi {name} ✨\nIt's been a while since your session, and the healing should be well along. How does the skin feel?\nWhenever it suits you, reply here and I'll book the next session 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "review_request",
+   "label": "בקשת ביקורת",
+   "description": "שלושה ימים אחרי הסשן האחרון.",
+   "step": 7,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    },
+    {
+     "key": "link",
+     "label": "קישור לביקורת בגוגל",
+     "example": {
+      "he": "https://g.page/r/example/review",
+      "en": "https://g.page/r/example/review"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": {
+      "body": "היי {name} ✨\nתודה שבחרת בנו! אם נהנית מהחוויה, נשמח לביקורת קצרה בגוגל:\n{link}\nזה עוזר לנו מאוד 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": [
+      {
+       "id": "mock-wording-review-1",
+       "templateKey": "review_request",
+       "language": "he",
+       "body": "היי {name} ✨\nנהניתי לעבוד איתך! אשמח לביקורת קצרה בגוגל, ובביקור הבא מחכה לך הנחה קטנה:\n{link}\nתודה מראש 🖤",
+       "state": "marketing",
+       "inUse": false,
+       "reason": null,
+       "submittedAt": "@now-2d",
+       "decidedAt": "@now-46h",
+       "submittedByName": "רועי"
+      }
+     ]
+    },
+    {
+     "language": "en",
+     "original": {
+      "body": "Hi {name} ✨\nThank you for choosing the studio! If you enjoyed the experience, a short Google review would mean a lot:\n{link}\nIt really helps 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "healing_check",
+   "label": "בדיקת החלמה",
+   "description": "בסוף תקופת ההחלמה אחרי סשן.",
+   "step": null,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": null,
+     "sent": "none",
+     "wordings": []
+    },
+    {
+     "language": "en",
+     "original": null,
+     "sent": "none",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "nps_request",
+   "label": "שאלת משוב (1–10)",
+   "description": "בסוף הפרויקט, כשהסטודיו שואל קודם על דירוג.",
+   "step": null,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": null,
+     "sent": "none",
+     "wordings": []
+    },
+    {
+     "language": "en",
+     "original": null,
+     "sent": "none",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "consultation_followup",
+   "label": "מעקב אחרי פגישת ייעוץ",
+   "description": "כמה ימים אחרי ייעוץ, כשלא נקבע קעקוע.",
+   "step": null,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": {
+      "body": "היי {name} ✨\nרציתי לבדוק איך הרגשת אחרי פגישת הייעוץ. אם יש שאלות או שמתאים לך להמשיך, אפשר לענות לי כאן 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    },
+    {
+     "language": "en",
+     "original": {
+      "body": "Hi {name} ✨\nJust checking in after the consultation. If you have questions or want to go on, reply here 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "general_update",
+   "label": "עדכון כללי / יצירת קשר",
+   "description": "פתיחה מחודשת של חלון ההודעות מול הלקוח/ה.",
+   "step": null,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    },
+    {
+     "key": "text",
+     "label": "תוכן העדכון",
+     "example": {
+      "he": "הסטודיו סגור ביום שישי הקרוב",
+      "en": "The studio is closed this Friday"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": {
+      "body": "היי {name} ✨\nרציתי לעדכן אותך: {text}\nאם יש שאלה, אפשר לענות לי כאן 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    },
+    {
+     "language": "en",
+     "original": {
+      "body": "Hi {name} ✨\nA quick update from the studio: {text}\nIf you have a question, just reply here 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "staff_answer_ready",
+   "label": "יש תשובה לשאלה",
+   "description": "כשהצוות ענה על שאלה ממתינה אחרי שחלון 24 השעות נסגר.",
+   "step": null,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": {
+      "body": "היי {name} ✨\nיש לי תשובה מהסטודיו לשאלה ששאלת. אפשר לכתוב לי כאן כל הודעה, ואשלח לך אותה 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    },
+    {
+     "language": "en",
+     "original": {
+      "body": "Hi {name} ✨\nI have the studio's answer to the question you asked. Reply here with any message and I'll send it to you 🖤",
+      "approved": true
+     },
+     "sent": "original",
+     "wordings": []
+    }
+   ]
+  },
+  {
+   "key": "health_declaration_notice",
+   "label": "קישור להצהרת בריאות",
+   "description": "הודעת תבנית עם קישור למילוי הצהרת בריאות דיגיטלית.",
+   "step": null,
+   "variables": [
+    {
+     "key": "name",
+     "label": "שם הלקוח/ה",
+     "example": {
+      "he": "דנה",
+      "en": "Dana"
+     }
+    }
+   ],
+   "languages": [
+    {
+     "language": "he",
+     "original": null,
+     "sent": "none",
+     "wordings": []
+    },
+    {
+     "language": "en",
+     "original": null,
+     "sent": "none",
+     "wordings": []
+    }
+   ]
+  }
+ ]
+}

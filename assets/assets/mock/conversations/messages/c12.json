@@ -1,0 +1,41 @@
+{
+  "messages": [
+    {
+      "id": "m12-366861",
+      "direction": "inbound",
+      "senderType": "customer",
+      "senderStaffId": null,
+      "senderStaffName": null,
+      "type": "text",
+      "body": "יש לי שאלה על כיסוי קעקוע ישן",
+      "mediaUrl": null,
+      "status": null,
+      "timestamp": "@now-20m",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c12-0",
+      "appointmentId": null
+    },
+    {
+      "id": "m12-785778",
+      "direction": "outbound",
+      "senderType": "ai_bot",
+      "senderStaffId": null,
+      "senderStaffName": null,
+      "type": "text",
+      "body": "העברתי לצוות, מישהו יחזור אליך",
+      "mediaUrl": null,
+      "status": "read",
+      "timestamp": "@now-12m",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c12-1",
+      "appointmentId": null
+    }
+  ],
+  "hasMore": false
+}

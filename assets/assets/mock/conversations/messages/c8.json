@@ -1,0 +1,23 @@
+{
+  "messages": [
+    {
+      "id": "m8-371253",
+      "direction": "inbound",
+      "senderType": "customer",
+      "senderStaffId": null,
+      "senderStaffName": null,
+      "type": "text",
+      "body": "אפשר ביום חמישי ב-12:00?",
+      "mediaUrl": null,
+      "status": null,
+      "timestamp": "@now-55m",
+      "replyToWamid": null,
+      "errorDetail": null,
+      "seen": true,
+      "mediaCategory": null,
+      "whatsappMessageId": "wamid.c8-0",
+      "appointmentId": null
+    }
+  ],
+  "hasMore": false
+}

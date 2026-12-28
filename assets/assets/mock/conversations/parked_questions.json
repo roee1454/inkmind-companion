@@ -1,0 +1,66 @@
+[
+  {
+    "id": "pq-1",
+    "conversationId": "c3",
+    "customerId": "cust-3",
+    "customerName": "נועה בן־דוד",
+    "topic": "parking",
+    "question": "יש חניה ליד הסטודיו?",
+    "customerWords": "ויש חניה ליד הסטודיו?",
+    "state": "open",
+    "askCount": 1,
+    "createdAt": "@now-20m",
+    "lastAskedAt": "@now-20m",
+    "request": {
+      "id": "br-3",
+      "state": "collecting_details",
+      "kind": "session",
+      "artistName": "רואי"
+    },
+    "windowExpiresAt": "@now+20h",
+    "language": "he",
+    "answer": null,
+    "messageId": "m3-pq1"
+  },
+  {
+    "id": "pq-2",
+    "conversationId": "c4",
+    "customerId": "cust-4",
+    "customerName": "רון אביב",
+    "topic": "what_to_bring",
+    "question": "מה צריך להביא לתור?",
+    "customerWords": "מה צריך להביא לתור?",
+    "state": "escalated",
+    "askCount": 2,
+    "createdAt": "@now-7h",
+    "lastAskedAt": "@now-3h",
+    "request": {
+      "id": "br-4",
+      "state": "approved",
+      "kind": "session",
+      "artistName": "רואי"
+    },
+    "windowExpiresAt": "@now+20h",
+    "language": "he",
+    "answer": null,
+    "messageId": "m4-pq1"
+  },
+  {
+    "id": "pq-3",
+    "conversationId": "c9",
+    "customerId": "cust-9",
+    "customerName": "שירה מזרחי",
+    "topic": "studio_policy",
+    "question": "אפשר להגיע עם חבר?",
+    "customerWords": "שלום, מתי התור שלי? ואפשר להגיע עם חבר?",
+    "state": "open",
+    "askCount": 1,
+    "createdAt": "@now-30h",
+    "lastAskedAt": "@now-30h",
+    "request": null,
+    "windowExpiresAt": "@now-6h",
+    "language": "he",
+    "answer": null,
+    "messageId": "m9-915902"
+  }
+]

@@ -1,0 +1,789 @@
+{
+  "label": "מקדמות שלא שולמו",
+  "description": "רוב השיחות ממתינות למקדמה. במסך התשלומים: 8 פרויקטים עם חוב, תשלומים שמחכים לאימות ו-14 תורים שהמקדמה שלהם עוד לא התקבלה (חלקם כבר עברו).",
+  "dataset": {
+    "seed": 41,
+    "team": 2,
+    "customers": 12,
+    "projects": [
+      1,
+      2
+    ],
+    "chats": 12,
+    "attention": 0.0,
+    "depositsPending": 0.8,
+    "unpaid": 0.8,
+    "calendarConnected": "owner"
+  },
+  "files": {
+    "projects/seed.json": {
+      "projects": [
+        {
+          "id": "up-p-1",
+          "customerId": "cust-1",
+          "title": "קעקוע שרוול · זרוע ימין",
+          "staffId": "mock-staff-owner",
+          "staffName": "רואי חיילי",
+          "quoteMin": 900,
+          "quoteMax": 1500,
+          "estimatedSessions": 2,
+          "quoteSent": true,
+          "lostAt": null,
+          "lostReason": null,
+          "lostNote": null,
+          "completedAt": null,
+          "stageChangedAt": "@now-2d",
+          "customerName": "דנה לוי",
+          "customerPhone": "050-100-1000",
+          "conversationId": "g1",
+          "source": "whatsapp",
+          "appointments": [
+            {
+              "id": "up-ap-1-1",
+              "kind": "consultation",
+              "status": "completed",
+              "startTime": "@now-70d",
+              "finalPrice": null,
+              "chargeWaived": false
+            },
+            {
+              "id": "up-ap-1-2",
+              "kind": "session",
+              "status": "completed",
+              "startTime": "@now-40d",
+              "finalPrice": 1200,
+              "chargeWaived": false
+            },
+            {
+              "id": "up-ap-1-3",
+              "kind": "session",
+              "status": "completed",
+              "startTime": "@now-12d",
+              "finalPrice": 1150,
+              "chargeWaived": false
+            },
+            {
+              "id": "up-ap-1-4",
+              "kind": "session",
+              "status": "confirmed",
+              "startTime": "@now+6d",
+              "finalPrice": null,
+              "chargeWaived": false
+            }
+          ],
+          "payments": [
+            {
+              "kind": "deposit",
+              "method": "bit",
+              "amount": 500,
+              "status": "verified",
+              "appointmentIndex": 1,
+              "receivedAt": "@now-40d"
+            },
+            {
+              "kind": "payment",
+              "method": "cash",
+              "amount": 750,
+              "status": "verified",
+              "appointmentIndex": 1,
+              "receivedAt": "@now-20d"
+            },
+            {
+              "kind": "payment",
+              "method": "bank_transfer",
+              "amount": 350,
+              "status": "pending_verification",
+              "appointmentIndex": 2,
+              "receivedAt": null
+            }
+          ],
+          "reschedules": []
+        },
+        {
+          "id": "up-p-2",
+          "customerId": "cust-2",
+          "title": "כיסוי קעקוע ישן",
+          "staffId": "mock-staff-owner",
+          "staffName": "רואי חיילי",
+          "quoteMin": 1000,
+          "quoteMax": 1600,
+          "estimatedSessions": 2,
+          "quoteSent": true,
+          "lostAt": null,
+          "lostReason": null,
+          "lostNote": null,
+          "completedAt": null,
+          "stageChangedAt": "@now-3d",
+          "customerName": "יוסי פרץ",
+          "customerPhone": "052-137-8919",
+          "conversationId": "g2",
+          "source": "whatsapp",
+          "appointments": [
+            {
+              "id": "up-ap-2-1",
+              "kind": "session",
+              "status": "completed",
+              "startTime": "@now-9d",
+              "finalPrice": 900,
+              "chargeWaived": false
+            }
+          ],
+          "payments": [
+            {
+              "kind": "deposit",
+              "method": "bit",
+              "amount": 200,
+              "status": "verified",
+              "appointmentIndex": 0,
+              "receivedAt": "@now-30d"
+            }
+          ],
+          "reschedules": []
+        },
+        {
+          "id": "up-p-3",
+          "customerId": "cust-3",
+          "title": "ציפור קטנה בפרק כף היד",
+          "staffId": "mock-staff-owner",
+          "staffName": "רואי חיילי",
+          "quoteMin": 1100,
+          "quoteMax": 1700,
+          "estimatedSessions": 2,
+          "quoteSent": true,
+          "lostAt": null,
+          "lostReason": null,
+          "lostNote": null,
+          "completedAt": null,
+          "stageChangedAt": "@now-4d",
+          "customerName": "נועה דהן",
+          "customerPhone": "053-174-7838",
+          "conversationId": "g3",
+          "source": "whatsapp",
+          "appointments": [
+            {
+              "id": "up-ap-3-1",
+              "kind": "consultation",
+              "status": "completed",
+              "startTime": "@now-50d",
+              "finalPrice": null,
+              "chargeWaived": false
+            },
+            {
+              "id": "up-ap-3-2",
+              "kind": "session",
+              "status": "completed",
+              "startTime": "@now-30d",
+              "finalPrice": 1600,
+              "chargeWaived": false
+            },
+            {
+              "id": "up-ap-3-3",
+              "kind": "session",
+              "status": "completed",
+              "startTime": "@now-8d",
+              "finalPrice": 1600,
+              "chargeWaived": false
+            }
+          ],
+          "payments": [
+            {
+              "kind": "deposit",
+              "method": "paybox",
+              "amount": 400,
+              "status": "verified",
+              "appointmentIndex": 1,
+              "receivedAt": "@now-35d"
+            },
+            {
+              "kind": "payment",
+              "method": "cash",
+              "amount": 600,
+              "status": "verified",
+              "appointmentIndex": 1,
+              "receivedAt": "@now-30d"
+            }
+          ],
+          "reschedules": []
+        },
+        {
+          "id": "up-p-4",
+          "customerId": "cust-4",
+          "title": "כתובת בעברית על הצלע",
+          "staffId": "mock-staff-owner",
+          "staffName": "רואי חיילי",
+          "quoteMin": 1200,
+          "quoteMax": 1800,
+          "estimatedSessions": 2,
+          "quoteSent": true,
+          "lostAt": null,
+          "lostReason": null,
+          "lostNote": null,
+          "completedAt": null,
+          "stageChangedAt": "@now-5d",
+          "customerName": "רון גולן",
+          "customerPhone": "054-211-6757",
+          "conversationId": "g4",
+          "source": "whatsapp",
+          "appointments": [
+            {
+              "id": "up-ap-4-1",
+              "kind": "session",
+              "status": "completed",
+              "startTime": "@now-5d",
+              "finalPrice": 450,
+              "chargeWaived": false
+            }
+          ],
+          "payments": [
+            {
+              "kind": "payment",
+              "method": "bit",
+              "amount": 450,
+              "status": "pending_verification",
+              "appointmentIndex": 0,
+              "receivedAt": null
+            }
+          ],
+          "reschedules": []
+        },
+        {
+          "id": "up-p-5",
+          "customerId": "cust-5",
+          "title": "מנדלה על הכתף",
+          "staffId": "mock-staff-owner",
+          "staffName": "רואי חיילי",
+          "quoteMin": 1300,
+          "quoteMax": 1900,
+          "estimatedSessions": 2,
+          "quoteSent": true,
+          "lostAt": null,
+          "lostReason": null,
+          "lostNote": null,
+          "completedAt": null,
+          "stageChangedAt": "@now-6d",
+          "customerName": "מיכל ברק",
+          "customerPhone": "055-248-5676",
+          "conversationId": "g5",
+          "source": "whatsapp",
+          "appointments": [
+            {
+              "id": "up-ap-5-1",
+              "kind": "session",
+              "status": "completed",
+              "startTime": "@now-3d",
+              "finalPrice": 300,
+              "chargeWaived": false
+            }
+          ],
+          "payments": [
+            {
+              "kind": "deposit",
+              "method": "cash",
+              "amount": 100,
+              "status": "verified",
+              "appointmentIndex": 0,
+              "receivedAt": "@now-10d"
+            }
+          ],
+          "reschedules": []
+        },
+        {
+          "id": "up-p-6",
+          "customerId": "cust-6",
+          "title": "פרח לוטוס על השוק",
+          "staffId": "mock-staff-owner",
+          "staffName": "רואי חיילי",
+          "quoteMin": 1400,
+          "quoteMax": 2000,
+          "estimatedSessions": 2,
+          "quoteSent": true,
+          "lostAt": null,
+          "lostReason": null,
+          "lostNote": null,
+          "completedAt": "@now-24d",
+          "stageChangedAt": "@now-7d",
+          "customerName": "עמית מילר",
+          "customerPhone": "050-285-4595",
+          "conversationId": "g6",
+          "source": "whatsapp",
+          "appointments": [
+            {
+              "id": "up-ap-6-1",
+              "kind": "session",
+              "status": "completed",
+              "startTime": "@now-25d",
+              "finalPrice": 1800,
+              "chargeWaived": false
+            }
+          ],
+          "payments": [
+            {
+              "kind": "payment",
+              "method": "credit_card",
+              "amount": 1500,
+              "status": "verified",
+              "appointmentIndex": 0,
+              "receivedAt": "@now-25d"
+            }
+          ],
+          "reschedules": []
+        },
+        {
+          "id": "up-p-7",
+          "customerId": "cust-7",
+          "title": "דרקון על הגב",
+          "staffId": "mock-staff-owner",
+          "staffName": "רואי חיילי",
+          "quoteMin": 1500,
+          "quoteMax": 2100,
+          "estimatedSessions": 2,
+          "quoteSent": true,
+          "lostAt": "@now-3d",
+          "lostReason": "no_response",
+          "lostNote": null,
+          "completedAt": null,
+          "stageChangedAt": "@now-8d",
+          "customerName": "תמר בן־דוד",
+          "customerPhone": "052-322-3514",
+          "conversationId": "g7",
+          "source": "whatsapp",
+          "appointments": [
+            {
+              "id": "up-ap-7-1",
+              "kind": "consultation",
+              "status": "completed",
+              "startTime": "@now-60d",
+              "finalPrice": null,
+              "chargeWaived": false
+            },
+            {
+              "id": "up-ap-7-2",
+              "kind": "session",
+              "status": "completed",
+              "startTime": "@now-45d",
+              "finalPrice": 600,
+              "chargeWaived": false
+            }
+          ],
+          "payments": [
+            {
+              "kind": "payment",
+              "method": "cash",
+              "amount": 450,
+              "status": "verified",
+              "appointmentIndex": 1,
+              "receivedAt": "@now-45d"
+            }
+          ],
+          "reschedules": []
+        },
+        {
+          "id": "up-p-8",
+          "customerId": "cust-8",
+          "title": "פורטרט ריאליסטי",
+          "staffId": "mock-staff-owner",
+          "staffName": "רואי חיילי",
+          "quoteMin": 1600,
+          "quoteMax": 2200,
+          "estimatedSessions": 2,
+          "quoteSent": true,
+          "lostAt": null,
+          "lostReason": null,
+          "lostNote": null,
+          "completedAt": null,
+          "stageChangedAt": "@now-9d",
+          "customerName": "אורן כהן",
+          "customerPhone": "053-359-2433",
+          "conversationId": "g8",
+          "source": "whatsapp",
+          "appointments": [
+            {
+              "id": "up-ap-8-1",
+              "kind": "session",
+              "status": "completed",
+              "startTime": "@now-14d",
+              "finalPrice": 2500,
+              "chargeWaived": false
+            }
+          ],
+          "payments": [
+            {
+              "kind": "payment",
+              "method": "bank_transfer",
+              "amount": 2000,
+              "status": "verified",
+              "appointmentIndex": 0,
+              "receivedAt": "@now-14d"
+            }
+          ],
+          "reschedules": []
+        },
+        {
+          "id": "up-p-9",
+          "customerId": "cust-9",
+          "title": "עיצוב גיאומטרי על הזרוע",
+          "staffId": "mock-staff-owner",
+          "staffName": "רואי חיילי",
+          "quoteMin": 1700,
+          "quoteMax": 2300,
+          "estimatedSessions": 2,
+          "quoteSent": true,
+          "lostAt": null,
+          "lostReason": null,
+          "lostNote": null,
+          "completedAt": null,
+          "stageChangedAt": "@now-10d",
+          "customerName": "שירה ביטון",
+          "customerPhone": "054-396-1352",
+          "conversationId": "g9",
+          "source": "whatsapp",
+          "appointments": [
+            {
+              "id": "up-ap-9-1",
+              "kind": "consultation",
+              "status": "completed",
+              "startTime": "@now-20d",
+              "finalPrice": null,
+              "chargeWaived": false
+            },
+            {
+              "id": "up-ap-9-2",
+              "kind": "session",
+              "status": "confirmed",
+              "startTime": "@now+9d",
+              "finalPrice": null,
+              "chargeWaived": false
+            }
+          ],
+          "payments": [
+            {
+              "kind": "deposit",
+              "method": "bit",
+              "amount": 400,
+              "status": "verified",
+              "appointmentIndex": 1,
+              "receivedAt": "@now-15d"
+            }
+          ],
+          "reschedules": []
+        },
+        {
+          "id": "up-p-10",
+          "customerId": "cust-10",
+          "title": "ציטוט על הצוואר",
+          "staffId": "mock-staff-owner",
+          "staffName": "רואי חיילי",
+          "quoteMin": 1800,
+          "quoteMax": 2400,
+          "estimatedSessions": 2,
+          "quoteSent": true,
+          "lostAt": null,
+          "lostReason": null,
+          "lostNote": null,
+          "completedAt": null,
+          "stageChangedAt": "@now-11d",
+          "customerName": "גל אזולאי",
+          "customerPhone": "055-433-9271",
+          "conversationId": "g10",
+          "source": "whatsapp",
+          "appointments": [
+            {
+              "id": "up-ap-10-1",
+              "kind": "session",
+              "status": "completed",
+              "startTime": "@now-18d",
+              "finalPrice": 700,
+              "chargeWaived": false
+            }
+          ],
+          "payments": [
+            {
+              "kind": "payment",
+              "method": "cash",
+              "amount": 700,
+              "status": "verified",
+              "appointmentIndex": 0,
+              "receivedAt": "@now-18d"
+            }
+          ],
+          "reschedules": []
+        }
+      ],
+      "leadsWithoutProject": []
+    },
+    "calendar/appointments.json": [
+      {
+        "id": "up-cal-1",
+        "week": -1,
+        "dow": 3,
+        "time": "10:00",
+        "minutes": 90,
+        "kind": "session",
+        "status": "confirmed",
+        "customerId": "cust-1",
+        "staffId": "mock-staff-owner",
+        "chatId": "g1",
+        "style": "מנדלה על הכתף",
+        "deposit": 400,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-2",
+        "week": -1,
+        "dow": 4,
+        "time": "14:00",
+        "minutes": 90,
+        "kind": "session",
+        "status": "pending",
+        "customerId": "cust-3",
+        "staffId": "mock-staff-owner",
+        "chatId": "g3",
+        "style": "פרח לוטוס על השוק",
+        "deposit": 300,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-3",
+        "week": 0,
+        "dow": 0,
+        "time": "11:00",
+        "minutes": 90,
+        "kind": "session",
+        "status": "pending",
+        "customerId": "cust-4",
+        "staffId": "mock-staff-owner",
+        "chatId": "g4",
+        "style": "ציפור קטנה בפרק כף היד",
+        "deposit": 250,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-4",
+        "week": 0,
+        "dow": 1,
+        "time": "16:00",
+        "minutes": 90,
+        "kind": "session",
+        "status": "confirmed",
+        "customerId": "cust-5",
+        "staffId": "mock-staff-owner",
+        "chatId": "g5",
+        "style": "דרקון על הגב",
+        "deposit": 500,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-5",
+        "week": 0,
+        "dow": 2,
+        "time": "12:30",
+        "minutes": 45,
+        "kind": "consultation",
+        "status": "pending",
+        "customerId": "cust-6",
+        "staffId": "mock-staff-owner",
+        "chatId": "g6",
+        "style": null,
+        "deposit": 150,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-6",
+        "week": 0,
+        "dow": 3,
+        "time": "10:00",
+        "minutes": 90,
+        "kind": "session",
+        "status": "confirmed",
+        "customerId": "cust-7",
+        "staffId": "mock-staff-owner",
+        "chatId": "g7",
+        "style": "כתובת בעברית על הצלע",
+        "deposit": 300,
+        "hasDeposit": true,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-7",
+        "week": 0,
+        "dow": 4,
+        "time": "15:00",
+        "minutes": 90,
+        "kind": "session",
+        "status": "pending",
+        "customerId": "cust-8",
+        "staffId": "mock-staff-owner",
+        "chatId": "g8",
+        "style": "פורטרט ריאליסטי",
+        "deposit": 400,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-8",
+        "week": 0,
+        "dow": 5,
+        "time": "09:30",
+        "minutes": 45,
+        "kind": "touch_up",
+        "status": "confirmed",
+        "customerId": "cust-2",
+        "staffId": "mock-staff-owner",
+        "chatId": "g2",
+        "style": "תיקון קו עדין",
+        "deposit": 100,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-9",
+        "week": 1,
+        "dow": 0,
+        "time": "13:00",
+        "minutes": 90,
+        "kind": "session",
+        "status": "pending",
+        "customerId": "cust-9",
+        "staffId": "mock-staff-owner",
+        "chatId": "g9",
+        "style": "עיצוב גיאומטרי על הזרוע",
+        "deposit": 600,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-10",
+        "week": 1,
+        "dow": 1,
+        "time": "11:00",
+        "minutes": 90,
+        "kind": "session",
+        "status": "confirmed",
+        "customerId": "cust-10",
+        "staffId": "mock-staff-owner",
+        "chatId": "g10",
+        "style": "ציטוט על הצוואר",
+        "deposit": 350,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-11",
+        "week": 1,
+        "dow": 2,
+        "time": "17:00",
+        "minutes": 90,
+        "kind": "session",
+        "status": "pending",
+        "customerId": "cust-11",
+        "staffId": "mock-staff-owner",
+        "chatId": "g11",
+        "style": "קעקוע שרוול · זרוע ימין",
+        "deposit": 300,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-12",
+        "week": 1,
+        "dow": 4,
+        "time": "10:30",
+        "minutes": 45,
+        "kind": "consultation",
+        "status": "confirmed",
+        "customerId": "cust-12",
+        "staffId": "mock-staff-owner",
+        "chatId": "g12",
+        "style": null,
+        "deposit": 200,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-13",
+        "week": 2,
+        "dow": 0,
+        "time": "12:00",
+        "minutes": 90,
+        "kind": "session",
+        "status": "confirmed",
+        "customerId": "cust-1",
+        "staffId": "mock-staff-owner",
+        "chatId": "g1",
+        "style": "המשך שרוול",
+        "deposit": 450,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-14",
+        "week": 2,
+        "dow": 2,
+        "time": "14:30",
+        "minutes": 90,
+        "kind": "session",
+        "status": "pending",
+        "customerId": "cust-4",
+        "staffId": "mock-staff-owner",
+        "chatId": "g4",
+        "style": "ציפור קטנה",
+        "deposit": 300,
+        "hasDeposit": true,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-15",
+        "week": 2,
+        "dow": 3,
+        "time": "10:00",
+        "minutes": 90,
+        "kind": "session",
+        "status": "confirmed",
+        "customerId": "cust-5",
+        "staffId": "mock-staff-owner",
+        "chatId": "g5",
+        "style": "כיסוי קעקוע ישן",
+        "deposit": 500,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      },
+      {
+        "id": "up-cal-16",
+        "week": 3,
+        "dow": 1,
+        "time": "16:00",
+        "minutes": 90,
+        "kind": "session",
+        "status": "pending",
+        "customerId": "cust-8",
+        "staffId": "mock-staff-owner",
+        "chatId": "g8",
+        "style": "השלמת הפורטרט",
+        "deposit": 400,
+        "hasDeposit": false,
+        "healthSigned": true,
+        "sync": "synced"
+      }
+    ]
+  }
+}

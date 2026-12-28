@@ -1,0 +1,185 @@
+{
+  "items": [
+    {
+      "id": "n-1",
+      "title": "ענבר שלו",
+      "message": "העברתי לצוות, מישהו יחזור אליך",
+      "type": "info",
+      "kind": "whatsapp_message",
+      "read": false,
+      "link": "/conversations/c12",
+      "createdAt": "@now-12m"
+    },
+    {
+      "id": "n-2",
+      "title": "דנה לוי",
+      "message": "מחכה להצעת מחיר",
+      "type": "info",
+      "kind": "whatsapp_message",
+      "read": false,
+      "link": "/conversations/c1",
+      "createdAt": "@now-8m"
+    },
+    {
+      "id": "n-3",
+      "title": "נקבע תור חדש",
+      "message": "נקבע תור עבור יוסי כהן לתאריך 14.12.2026 בשעה 16:00",
+      "type": "success",
+      "kind": "system",
+      "read": false,
+      "link": "/calendar",
+      "createdAt": "@now-20m"
+    },
+    {
+      "id": "n-4",
+      "title": "יוסי כהן",
+      "message": "שילמתי, הנה הקבלה",
+      "type": "info",
+      "kind": "whatsapp_message",
+      "read": false,
+      "link": "/conversations/c2",
+      "createdAt": "@now-25m"
+    },
+    {
+      "id": "n-5",
+      "title": "נועה בן־דוד",
+      "message": "על הזרוע, בערך 10 ס״מ",
+      "type": "info",
+      "kind": "whatsapp_message",
+      "read": false,
+      "link": "/conversations/c3",
+      "createdAt": "@now-40m"
+    },
+    {
+      "id": "n-6",
+      "title": "אורן פז",
+      "message": "אפשר ביום חמישי ב-12:00?",
+      "type": "info",
+      "kind": "whatsapp_message",
+      "read": false,
+      "link": "/conversations/c8",
+      "createdAt": "@now-55m"
+    },
+    {
+      "id": "n-7",
+      "title": "עדכון תור",
+      "message": "התור של תמר רז בוטל על ידי הלקוחה. המשבצת התפנתה ביומן.",
+      "type": "warning",
+      "kind": "system",
+      "read": false,
+      "link": "/calendar",
+      "createdAt": "@now-3h"
+    },
+    {
+      "id": "n-8",
+      "title": "סשנים שלא נסגרו",
+      "message": "2 סשנים הסתיימו ועדיין לא נסגרו עם מחיר סופי:\nדנה לוי · אתמול 18:00\nרון אביב · אתמול 15:30",
+      "type": "warning",
+      "kind": "system",
+      "read": false,
+      "link": "/calendar",
+      "createdAt": "@now-5h"
+    },
+    {
+      "id": "n-9",
+      "title": "סוכן ה-AI הופעל",
+      "message": "הבוט חזר לפעילות ומשיב ללקוחות בוואטסאפ.",
+      "type": "info",
+      "kind": "system",
+      "read": true,
+      "link": "/settings/ai",
+      "createdAt": "@now-1d1h"
+    },
+    {
+      "id": "n-10",
+      "title": "תמר רז",
+      "message": "אני צריכה לבטל את התור",
+      "type": "info",
+      "kind": "whatsapp_message",
+      "read": true,
+      "link": "/conversations/c7",
+      "createdAt": "@now-1d3h"
+    },
+    {
+      "id": "n-11",
+      "title": "נקבע תור חדש",
+      "message": "נקבע תור עבור מיכל שפירא לתאריך 10.12.2026 בשעה 12:30",
+      "type": "success",
+      "kind": "system",
+      "read": true,
+      "link": "/calendar",
+      "createdAt": "@now-1d6h"
+    },
+    {
+      "id": "n-12",
+      "title": "שליחת הודעה נכשלה",
+      "message": "ההודעה ללקוח לא נשלחה: חלון השיחה בוואטסאפ נסגר. שלחו תבנית כדי להמשיך.",
+      "type": "error",
+      "kind": "system",
+      "read": true,
+      "link": "/conversations/c11",
+      "createdAt": "@now-2d"
+    },
+    {
+      "id": "n-13",
+      "title": "ליאור נחום",
+      "message": "לפני התשלום צריך למלא הצהרת בריאות",
+      "type": "info",
+      "kind": "whatsapp_message",
+      "read": true,
+      "link": "/conversations/c11",
+      "createdAt": "@now-2d2h"
+    },
+    {
+      "id": "n-14",
+      "title": "יומן גוגל התנתק",
+      "message": "החיבור ליומן של רואי חיילי פג. התחברו מחדש כדי שהתורים ימשיכו להסתנכרן.",
+      "type": "error",
+      "kind": "system",
+      "read": true,
+      "link": "/settings/calendar",
+      "createdAt": "@now-3d"
+    },
+    {
+      "id": "n-15",
+      "title": "עדכון תור",
+      "message": "התור של גל ברק אושר.",
+      "type": "info",
+      "kind": "system",
+      "read": true,
+      "link": "/calendar",
+      "createdAt": "@now-5d"
+    },
+    {
+      "id": "n-16",
+      "title": "שירה מזרחי",
+      "message": "שלום, מתי התור שלי?",
+      "type": "info",
+      "kind": "whatsapp_message",
+      "read": true,
+      "link": "/conversations/c9",
+      "createdAt": "@now-6d"
+    },
+    {
+      "id": "n-17",
+      "title": "נקבע תור חדש",
+      "message": "נקבע תור עבור עמית גולן לתאריך 29.11.2026 בשעה 11:00",
+      "type": "success",
+      "kind": "system",
+      "read": true,
+      "link": null,
+      "createdAt": "@now-9d"
+    },
+    {
+      "id": "n-18",
+      "title": "גל ברק",
+      "message": "תודה רבה, נשמח לראות אותך שוב",
+      "type": "info",
+      "kind": "whatsapp_message",
+      "read": true,
+      "link": "/conversations/c10",
+      "createdAt": "@now-12d"
+    }
+  ],
+  "nextCursor": null
+}

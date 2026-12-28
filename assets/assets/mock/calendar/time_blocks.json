@@ -1,0 +1,29 @@
+[
+  {
+    "id": "tb-1",
+    "week": 0,
+    "dow": 0,
+    "from": "12:00",
+    "to": "13:30",
+    "staffId": "mock-staff-2",
+    "reason": "הפסקת צהריים"
+  },
+  {
+    "id": "tb-2",
+    "week": 0,
+    "dow": 0,
+    "from": "14:30",
+    "to": "16:00",
+    "staffId": "mock-staff-2",
+    "reason": "ביקור רופא שיניים"
+  },
+  {
+    "id": "tb-3",
+    "week": 0,
+    "dow": 4,
+    "from": "12:00",
+    "to": "13:00",
+    "staffId": "mock-staff-3",
+    "reason": "פגישה עם ספק"
+  }
+]
