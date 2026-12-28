@@ -153,7 +153,7 @@ class _GesturesSectionState extends State<GesturesSection> {
                         words: true,
                         customerReaction: '🙏',
                         quote: BubbleQuote(name: 'דנה לוי', text: _question),
-                        child: MessageBubble(text: 'כן, חניון ציבורי ממש מול הסטודיו.', sender: MessageSender.staff, time: '14:52', delivered: true),
+                        child: MessageBubble(text: 'כן, חניון ציבורי ממש מול הסטודיו.', sender: MessageSender.staff, time: '14:52', status: DeliveryStatus.read),
                       ),
                     ],
                   ),

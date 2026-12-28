@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/auth/session_controller.dart';
 import '../../../core/errors/app_error.dart';
 import '../../../core/live/live_stream.dart';
 import '../../../ui/ui.dart';
@@ -79,6 +80,9 @@ class ThreadController extends AsyncNotifier<ThreadState> {
   final String id;
 
   ChatsRepository get _repo => ref.read(chatsRepositoryProvider);
+
+  /// Whose name is on what is sent from here, as on the server's copy of it.
+  String? get _me => ref.read(myNameProvider);
 
   @override
   Future<ThreadState> build() async {
@@ -284,6 +288,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     final pending = ChatMessage(
       id: '${ChatMessage.localIdPrefix}$key',
       sender: MessageSender.staff,
+      senderName: _me,
       body: text,
       timestamp: DateTime.now(),
       status: DeliveryStatus.sending,
@@ -327,6 +332,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     ChatMessage local(DeliveryStatus status, [String? error]) => ChatMessage(
       id: '${ChatMessage.localIdPrefix}$key',
       sender: MessageSender.staff,
+      senderName: _me,
       body: '',
       type: 'audio',
       timestamp: DateTime.now(),
@@ -369,6 +375,7 @@ class ThreadController extends AsyncNotifier<ThreadState> {
     final pending = ChatMessage(
       id: '${ChatMessage.localIdPrefix}$key',
       sender: MessageSender.staff,
+      senderName: _me,
       body: caption,
       timestamp: DateTime.now(),
       type: file.isPicture ? 'image' : 'document',

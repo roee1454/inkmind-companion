@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +18,7 @@ import '../../parked_questions/widgets/parked_questions_bar.dart';
 import '../data/chat_models.dart';
 import '../logic/chat_format.dart';
 import '../logic/album_groups.dart';
+import '../logic/thread_arrivals.dart';
 import '../logic/thread_view.dart';
 import '../modals/chat_modals.dart';
 import '../state/bot_draft_state.dart';
@@ -216,7 +218,7 @@ class _Body extends ConsumerWidget {
       return ThreadDesk(state: state, view: view, messages: messages, hasDraft: draft != null, onAction: (a) => _onAction(context, ref, a));
     }
 
-    // What falls from a message lands on the composer.
+    // What falls from a message lands on the composer; what only drips off one, on what waits above it.
     return InkStage(
       child: Column(
         children: [
@@ -249,18 +251,26 @@ class _Body extends ConsumerWidget {
               ),
             ),
           ),
-          ParkedQuestionsBar(conversationId: chatId, onSent: t.received),
-          ThreadBotCards(conversationId: chatId, customerId: state.chat.customerId),
-          if (draft != null) _draft(context, draft),
-          // On a phone the header says until when the bot is paused, and the line over the field gives the way back to it.
-          if (view.panel != null && !(context.onPhone && state.chat.control == ChatControl.paused && view.footer == ThreadFooter.composer))
-            ActionPanel(
-              panel: view.panel!,
-              danger: state.chat.needsStaff || state.problems.whatsappDown,
-              busy: state.busy,
-              onAction: (a) => _onAction(context, ref, a),
-              onShowReason: (r) => showStaffReasonSheet(context, r),
+          InkLedge(
+            inset: Space.sm,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ParkedQuestionsBar(conversationId: chatId, onSent: t.received),
+                ThreadBotCards(conversationId: chatId, customerId: state.chat.customerId),
+                if (draft != null) _draft(context, draft),
+                // On a phone the header says until when the bot is paused, and the line over the field gives the way back to it.
+                if (view.panel != null && !(context.onPhone && state.chat.control == ChatControl.paused && view.footer == ThreadFooter.composer))
+                  ActionPanel(
+                    panel: view.panel!,
+                    danger: state.chat.needsStaff || state.problems.whatsappDown,
+                    busy: state.busy,
+                    onAction: (a) => _onAction(context, ref, a),
+                    onShowReason: (r) => showStaffReasonSheet(context, r),
+                  ),
+              ],
             ),
+          ),
           InkFloor(
             child: switch (view.footer) {
               ThreadFooter.botActive => TakeoverBar.botActive(
@@ -296,7 +306,7 @@ class _Body extends ConsumerWidget {
 
 /// The messages with a date separator per day, newest at the bottom; scrolling up loads older ones.
 /// While someone reads further up, a new message neither moves what they read nor goes unnoticed: the list
-/// keeps its place and a "new messages" button takes them down.
+/// keeps its place and a "new messages" button takes them down. At the bottom, one that arrives comes in ([MessageRoom]).
 class _Messages extends StatefulWidget {
   const _Messages({
     required this.state,
@@ -337,8 +347,30 @@ class _MessagesState extends State<_Messages> {
   /// Further up than this from the newest message counts as reading back.
   static const _awayFromBottom = 120.0;
 
+  /// Messages that came together arrive this many seconds apart.
+  static const _apart = 0.11;
+
   final _scroll = ScrollController();
-  bool _unseen = false;
+
+  /// How many messages wait under what is being read.
+  int _unseen = 0;
+
+  /// The message whose place in the view is kept through the next layout, and where it stood.
+  (String, double)? _held;
+  late final _physics = _KeepPlace(_moved);
+
+  /// What arrived since the last build, by [ChatMessage.key].
+  Map<String, MessageArrival> _fresh = const {};
+
+  /// Who the typing bubble on the screen belongs to; null when there is none. It outlives the typing by a moment, since
+  /// the message it becomes may come just after.
+  late MessageSender? _typist = widget.typing;
+  bool _typistNew = false;
+  bool _typistLeaves = false;
+
+  /// The message came, and the server did not say yet that the typing is over.
+  bool _answered = false;
+  Timer? _typistWaits;
 
   /// Where each message stands, to go to the one that a quote came from, and the one that is lit after going there.
   final Map<String, GlobalKey> _places = {};
@@ -350,23 +382,111 @@ class _MessagesState extends State<_Messages> {
   @override
   void didUpdateWidget(_Messages old) {
     super.didUpdateWidget(old);
-    final before = old.state.messages.lastOrNull?.id;
-    final after = widget.state.messages.lastOrNull;
-    if (after == null || after.id == before || !_away) return;
-    // The list is reversed: a new message grows it at the bottom, under what is being read. Move by as much
-    // as it grew, after it is laid out, so the same lines stay in view.
-    final extent = _scroll.position.maxScrollExtent;
-    final pixels = _scroll.position.pixels;
+    final arrived = arrivalsIn(old.state.messages, widget.state.messages), away = _away, typist = _typist;
+    _followTyping(old, arrived);
+    if (!away) {
+      _arrive(arrived, typist);
+      return;
+    }
+    if (arrived.isEmpty && typist == _typist) return;
+    if (arrived.any((m) => m.local)) {
+      // What was just written here has to be seen.
+      _arrive(const [], null);
+      WidgetsBinding.instance.addPostFrameCallback((_) => _scroll.hasClients ? _toBottom() : null);
+      return;
+    }
+    _holdPlace();
+    _unseen += arrived.where((m) => m.sender != MessageSender.staff).length;
+  }
+
+  /// The list is reversed: what changes under a message that is being read moves it. Remembers where the lowest one that
+  /// is all in view stands, so the next layout can follow it ([_moved]) and the same lines stay in view.
+  void _holdPlace() {
+    final from = _scroll.position.pixels;
+    _held = null;
+    for (final m in widget.state.messages.reversed) {
+      final row = _rowOf(m.key), at = row?.layoutOffset;
+      if (at == null || at < from) continue;
+      _held = (m.key, at);
+      break;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _held = null);
+  }
+
+  /// How far the message of [_holdPlace] moved since it was last asked.
+  double _moved() {
+    final held = _held, now = held == null ? null : _rowOf(held.$1)?.layoutOffset;
+    if (held == null || now == null) return 0;
+    _held = (held.$1, now);
+    return now - held.$2;
+  }
+
+  /// Where the list keeps the message [key], while it is laid out.
+  SliverMultiBoxAdaptorParentData? _rowOf(String key) {
+    RenderObject? at = _places[key]?.currentContext?.findRenderObject();
+    while (at != null && at.parentData is! SliverMultiBoxAdaptorParentData) {
+      at = at.parent;
+    }
+    return at?.parentData as SliverMultiBoxAdaptorParentData?;
+  }
+
+  /// Lets [arrived] come in with this build, one after the other; the bot's first one out of the bubble of its typing.
+  void _arrive(List<ChatMessage> arrived, MessageSender? typist) {
+    final answer = typist == null || _typist != null ? null : arrived.where((m) => m.sender == typist).firstOrNull;
+    final typed = answer == null ? null : TypingIndicator.sizeOf(context, answer.sender);
+    _fresh = {
+      for (final (i, m) in arrived.indexed)
+        m.key: m == answer ? MessageArrival(from: typed, room: typed!.height + Space.sm) : MessageArrival(after: i * _apart),
+    };
+    // Once is enough: a bubble that is built again later was there already.
+    if (_fresh.isEmpty && !_typistNew) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!_scroll.hasClients) return;
-      _scroll.jumpTo(pixels + _scroll.position.maxScrollExtent - extent);
+      _fresh = const {};
+      _typistNew = false;
     });
-    if (after.sender != MessageSender.staff && !_unseen) setState(() => _unseen = true);
+  }
+
+  void _followTyping(_Messages old, List<ChatMessage> arrived) {
+    final now = widget.typing;
+    if (now == null) _answered = false;
+    if (_typist != null && arrived.any((m) => m.sender == _typist)) {
+      _typistWaits?.cancel();
+      _typist = null;
+      _typistLeaves = false;
+      if (now == null) return;
+      _answered = true;
+      // Still typing after its message: there is another one coming.
+      _typistWaits = Timer(const Duration(milliseconds: 1600), () {
+        if (!mounted || widget.typing == null) return;
+        if (_away) _holdPlace();
+        setState(() {
+          _answered = false;
+          _typist = widget.typing;
+          _typistNew = !_away;
+          _arrive(const [], null);
+        });
+      });
+      return;
+    }
+    if (now != null && !_answered && (now != _typist || _typistLeaves)) {
+      _typistWaits?.cancel();
+      _typistNew = _typist == null && !_away;
+      _typist = now;
+      _typistLeaves = false;
+    } else if (now == null && old.typing != null && _typist != null) {
+      _typistWaits?.cancel();
+      _typistWaits = Timer(const Duration(milliseconds: 350), () {
+        if (!mounted) return;
+        if (_away) _holdPlace();
+        setState(() => _away ? _typist = null : _typistLeaves = true);
+      });
+    }
   }
 
   @override
   void dispose() {
     _dim?.cancel();
+    _typistWaits?.cancel();
     _scroll.dispose();
     super.dispose();
   }
@@ -395,7 +515,8 @@ class _MessagesState extends State<_Messages> {
   }
 
   void _toBottom() {
-    setState(() => _unseen = false);
+    setState(() => _unseen = 0);
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return _scroll.jumpTo(0);
     _scroll.animateTo(0, duration: AppMotion.pageIn, curve: AppMotion.curve);
   }
 
@@ -414,59 +535,75 @@ class _MessagesState extends State<_Messages> {
       final day = DateTime(local.year, local.month, local.day);
       if (lastDay != day) {
         entries.add(
-          Padding(
+          MessageRoom(
             key: ValueKey('day-$day'),
-            padding: const EdgeInsets.only(top: Space.md, bottom: Space.xs),
-            child: DaySeparator(dayLabel(m.timestamp, widget.now)),
+            arrival: _fresh.containsKey(m.key) ? const MessageArrival() : null,
+            child: Padding(
+              padding: const EdgeInsets.only(top: Space.md, bottom: Space.xs),
+              child: DaySeparator(dayLabel(m.timestamp, widget.now)),
+            ),
           ),
         );
         lastDay = day;
       }
       // Pictures that were one album and are not any more each need a place of their own.
-      var place = _places[m.id] ?? GlobalKey();
+      var place = _places[m.key] ?? GlobalKey();
       if (!placed.add(place)) placed.add(place = GlobalKey());
       for (final x in item.messages) {
-        _places[x.id] = place;
+        _places[x.id] = _places[x.key] = place;
       }
       entries.add(
-        Padding(
-          // Keyed by message, so a reload keeps each bubble (and its loaded picture) instead of rebuilding it.
-          key: ValueKey(m.id),
-          // On a computer the two sides stand a little further apart than one side's own messages.
-          padding: EdgeInsets.only(top: desk && previous != null && previous.sender != m.sender ? 14 : Space.sm),
-          child: _noted(
-            ThreadMessage(
-              key: place,
-              chat: state.chat,
-              messages: item.messages,
-              footer: widget.footer,
-              lit: item.messages.any((x) => x.id == _lit),
-              onJump: _jump,
-              child: item.isAlbum
-                  ? AlbumBubble(messages: item.messages, onOpenImage: widget.onOpenImage)
-                  : ChatBubble(
-                      message: m,
-                      onRetry: () => widget.onRetry(m),
-                      onOpenImage: () => widget.onOpenImage(m),
-                      onOpenLink: widget.onOpenLink,
-                    ),
+        MessageRoom(
+          // Keyed by message, so a reload, or the server's copy of a send, keeps each bubble (and its loaded picture)
+          // instead of rebuilding it.
+          key: ValueKey(m.key),
+          arrival: _fresh[m.key],
+          child: Padding(
+            // On a computer the two sides stand a little further apart than one side's own messages.
+            padding: EdgeInsets.only(top: desk && previous != null && previous.sender != m.sender ? 14 : Space.sm),
+            child: _noted(
+              ThreadMessage(
+                key: place,
+                chat: state.chat,
+                messages: item.messages,
+                footer: widget.footer,
+                lit: item.messages.any((x) => x.id == _lit),
+                onJump: _jump,
+                child: item.isAlbum
+                    ? AlbumBubble(messages: item.messages, onOpenImage: widget.onOpenImage)
+                    : ChatBubble(
+                        message: m,
+                        onRetry: () => widget.onRetry(m),
+                        onOpenImage: () => widget.onOpenImage(m),
+                        onOpenLink: widget.onOpenLink,
+                      ),
+              ),
+              asked: item.messages.any((x) => asked.contains(x.id)),
+              answered: m.answersParkedQuestion == null ? null : questionById(widget.questions, m.answersParkedQuestion),
+              answers: m.answersParkedQuestion != null,
             ),
-            asked: item.messages.any((x) => asked.contains(x.id)),
-            answered: m.answersParkedQuestion == null ? null : questionById(widget.questions, m.answersParkedQuestion),
-            answers: m.answersParkedQuestion != null,
           ),
         ),
       );
       previous = item.messages.last;
     }
-    if (widget.typing != null)
+    if (_typist != null) {
       entries.add(
-        Padding(
+        MessageRoom(
           key: const ValueKey('typing'),
-          padding: const EdgeInsets.only(top: Space.sm),
-          child: TypingIndicator(sender: widget.typing!),
+          arrival: _typistNew ? const MessageArrival() : null,
+          leaves: _typistLeaves,
+          onLeft: () => setState(() {
+            _typist = null;
+            _typistLeaves = false;
+          }),
+          child: Padding(
+            padding: const EdgeInsets.only(top: Space.sm),
+            child: TypingIndicator(sender: _typist!),
+          ),
         ),
       );
+    }
     if (widget.draft != null) {
       entries.add(
         Padding(
@@ -491,11 +628,12 @@ class _MessagesState extends State<_Messages> {
           onNotification: (n) {
             if (n.metrics.pixels >= n.metrics.maxScrollExtent - 80 && state.hasMore)
               widget.onTop();
-            if (_unseen && n.metrics.pixels <= _awayFromBottom) setState(() => _unseen = false);
+            if (_unseen > 0 && n.metrics.pixels <= _awayFromBottom) setState(() => _unseen = 0);
             return false;
           },
           child: ListView(
             controller: _scroll,
+            physics: _physics,
             reverse: true,
             padding: EdgeInsets.symmetric(
               horizontal: !desk
@@ -508,11 +646,11 @@ class _MessagesState extends State<_Messages> {
             children: entries.reversed.toList(),
           ),
         ),
-        if (_unseen)
+        if (_unseen > 0)
           PositionedDirectional(
             bottom: Space.md,
             end: Space.lg,
-            child: _NewMessagesButton(onTap: _toBottom),
+            child: _NewMessagesButton(count: _unseen, onTap: _toBottom),
           ),
       ],
     );
@@ -539,17 +677,76 @@ Widget _noted(Widget bubble, {required bool asked, required bool answers, Parked
   );
 }
 
-/// "New messages" over the bottom of the thread, while reading further up.
-class _NewMessagesButton extends StatelessWidget {
-  const _NewMessagesButton({required this.onTap});
+/// Moves the view with what is being read, in the same frame that something under it grows.
+class _KeepPlace extends ScrollPhysics {
+  const _KeepPlace(this.moved, {super.parent});
+
+  final double Function() moved;
+
+  @override
+  _KeepPlace applyTo(ScrollPhysics? ancestor) => _KeepPlace(moved, parent: buildParent(ancestor));
+
+  @override
+  double adjustPositionForNewDimensions({required ScrollMetrics oldPosition, required ScrollMetrics newPosition, required bool isScrolling, required double velocity}) =>
+      super.adjustPositionForNewDimensions(oldPosition: oldPosition, newPosition: newPosition, isScrolling: isScrolling, velocity: velocity) + moved();
+}
+
+/// "New messages" over the bottom of the thread, while reading further up. It comes up when the first one waits, and
+/// gives a start with each one after it.
+class _NewMessagesButton extends StatefulWidget {
+  const _NewMessagesButton({required this.count, required this.onTap});
+  final int count;
   final VoidCallback onTap;
+
+  @override
+  State<_NewMessagesButton> createState() => _NewMessagesButtonState();
+}
+
+class _NewMessagesButtonState extends State<_NewMessagesButton> with SingleTickerProviderStateMixin {
+  late final _clock = InkClock(this, _step);
+  final _up = InkSpring(1, stiffness: 300, damping: 0.42);
+
+  bool _begun = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_begun) return;
+    _begun = true;
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return;
+    _up
+      ..jump(0)
+      ..to = 1;
+    _clock.wake();
+  }
+
+  @override
+  void didUpdateWidget(_NewMessagesButton old) {
+    super.didUpdateWidget(old);
+    if (widget.count <= old.count || (MediaQuery.maybeDisableAnimationsOf(context) ?? false)) return;
+    _up.velocity = 5;
+    _clock.wake();
+  }
+
+  bool _step(double dt) {
+    _up.step(dt);
+    if (!_up.still) return true;
+    _up.jump(1);
+    return false;
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final desk = context.onDesk;
-    return Pressable(
-      onTap: onTap,
+    final button = Pressable(
+      onTap: widget.onTap,
       borderRadius: Radii.full,
       semanticLabel: 'מעבר להודעות החדשות',
       builder: (_, _) => Container(
@@ -562,10 +759,24 @@ class _NewMessagesButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('הודעות חדשות', style: (desk ? AppText.bodySmall : AppText.caption).copyWith(color: c.textOnPrimary, fontWeight: FontWeight.w600)),
+            Text(
+              widget.count == 1 ? 'הודעה חדשה' : '${widget.count} הודעות חדשות',
+              style: (desk ? AppText.bodySmall : AppText.caption).copyWith(color: c.textOnPrimary, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(width: Space.xs),
             AppGlyphIcon(AppIcons.chevronDown, size: 16, color: c.textOnPrimary),
           ],
+        ),
+      ),
+    );
+    return AnimatedBuilder(
+      animation: _clock,
+      child: button,
+      builder: (_, child) => Opacity(
+        opacity: (_up.x * 3).clamp(0.0, 1.0),
+        child: Transform.translate(
+          offset: Offset(0, 26 * (1 - _up.x)),
+          child: Transform.scale(scale: 1 + (_up.x - 1) * 0.25, child: child),
         ),
       ),
     );

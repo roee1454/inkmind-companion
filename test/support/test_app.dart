@@ -34,6 +34,7 @@ class TestApp {
     TokenStore? store,
     FakePasskeys? passkeys,
     FakeGoogleSignIn? google,
+    LiveStream? live,
     List<Override> overrides = const [],
   }) : google = google ?? FakeGoogleSignIn(),
        passkeys = passkeys ?? FakePasskeys(supported: false),
@@ -57,11 +58,11 @@ class TestApp {
         passkeyPlatformProvider.overrideWithValue(this.passkeys),
         passkeyRepositoryProvider.overrideWithValue(this.passkeys),
         googleSignInServiceProvider.overrideWithValue(this.google),
-        // No server behind these tests: the live stream stays closed.
+        // No server behind these tests: the live stream stays closed, unless a test speaks on one of its own.
         liveStreamProvider.overrideWith((ref) {
-          final live = LiveStream(baseUrl: 'http://unused', session: const NoSession(), enabled: false);
-          ref.onDispose(live.dispose);
-          return live;
+          final stream = live ?? LiveStream(baseUrl: 'http://unused', session: const NoSession(), enabled: false);
+          ref.onDispose(stream.dispose);
+          return stream;
         }),
         ...overrides,
       ],

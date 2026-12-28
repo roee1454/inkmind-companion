@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/app_theme.dart';
 import '../../ui/ui.dart';
 import '../play_widgets.dart';
+import 'bubble_states_demo.dart';
 
 class MessagingSection extends StatefulWidget {
   const MessagingSection({super.key});
@@ -55,10 +56,10 @@ class _MessagingSectionState extends State<MessagingSection> {
                   text: 'שלום דנה! איזה גודל קעקוע חשבת עליו, ובאיזה אזור בגוף?',
                   sender: MessageSender.bot,
                   time: '14:30',
-                  delivered: true,
+                  status: DeliveryStatus.read,
                 ),
                 const MessageBubble(text: 'קטן, על פרק היד', sender: MessageSender.client, time: '14:32'),
-                const MessageBubble(text: 'אני לוקח את זה מכאן, מחר בשעה 14:00 מתאים?', sender: MessageSender.staff, time: '14:35', delivered: true),
+                const MessageBubble(text: 'אני לוקח את זה מכאן, מחר בשעה 14:00 מתאים?', sender: MessageSender.staff, time: '14:35', status: DeliveryStatus.read),
                 VoiceNoteBubble(
                   sender: MessageSender.client,
                   time: '14:33',
@@ -80,7 +81,7 @@ class _MessagingSectionState extends State<MessagingSection> {
                     time: 'עכשיו',
                     duration: v.duration,
                     waveform: v.waveform,
-                    delivered: true,
+                    status: DeliveryStatus.read,
                     onTogglePlay: () {},
                   ),
                 const TypingIndicator(),
@@ -88,6 +89,7 @@ class _MessagingSectionState extends State<MessagingSection> {
             ),
           ),
         ),
+        const PlayDemo(label: 'הבועה בכל מצב: מגיעה, נשלחת, נקראת, נכשלת', padded: false, child: BubbleStatesDemo(picture: _rose)),
         PlayDemo(
           label: 'שאלה שהועברה לצוות, והתשובה',
           child: Container(
@@ -103,7 +105,7 @@ class _MessagingSectionState extends State<MessagingSection> {
                   text: 'את זה אני בודק עם הצוות ונחזור אלייך כאן. בינתיים, יש לך העדפה לשעה ביום?',
                   sender: MessageSender.bot,
                   time: '14:40',
-                  delivered: true,
+                  status: DeliveryStatus.read,
                 ),
                 SizedBox(height: 8),
                 MessageNote(text: 'תשובה לשאלה: יש חניה ליד הסטודיו?', side: MessageSender.staff, icon: AppIcons.checkCircle),
@@ -112,7 +114,7 @@ class _MessagingSectionState extends State<MessagingSection> {
                   sender: MessageSender.staff,
                   senderLabel: 'רועי',
                   time: '15:02',
-                  delivered: true,
+                  status: DeliveryStatus.read,
                 ),
               ],
             ),
@@ -158,7 +160,7 @@ class _MessagingSectionState extends State<MessagingSection> {
                   bytes: 182400,
                   sender: MessageSender.staff,
                   time: '14:40',
-                  delivered: true,
+                  status: DeliveryStatus.read,
                 ),
                 const MediaFileBubble(
                   name: 'סקיצה-סופית.png',
@@ -166,7 +168,7 @@ class _MessagingSectionState extends State<MessagingSection> {
                   bytes: 2400000,
                   sender: MessageSender.staff,
                   time: 'עכשיו',
-                  pending: true,
+                  status: DeliveryStatus.sending,
                   progress: 0.45,
                 ),
               ],
@@ -259,7 +261,7 @@ class _MessagingSectionState extends State<MessagingSection> {
                   time: '09:14',
                   duration: const Duration(seconds: 12),
                   waveform: _demoWave,
-                  pending: true,
+                  status: DeliveryStatus.sending,
                 ),
                 const VoiceNoteBubble(
                   sender: MessageSender.client,

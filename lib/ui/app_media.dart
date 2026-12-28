@@ -9,8 +9,11 @@ import 'app_bubble.dart';
 import 'app_desk.dart';
 import 'app_feedback.dart';
 import 'app_icons.dart';
+import 'app_message_mark.dart';
 import 'app_message_touch.dart';
 import 'app_messaging.dart';
+import 'motion/message_ink.dart';
+import 'motion/picture_ink.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
 
@@ -18,8 +21,8 @@ import 'app_glyph.dart';
 ///
 /// On the web a link whose server does not allow the app's origin (CORS) falls back to a plain `<img>`, so a
 /// picture still shows when storage is misconfigured, only without being drawn into the canvas.
-class AppImage extends StatelessWidget {
-  const AppImage({super.key, this.url, this.bytes, this.fit = BoxFit.cover, this.decodeWidth, this.semanticLabel})
+class AppImage extends StatefulWidget {
+  const AppImage({super.key, this.url, this.bytes, this.fit = BoxFit.cover, this.decodeWidth, this.semanticLabel, this.onShown})
     : assert(url != null || bytes != null);
 
   final String? url;
@@ -30,40 +33,62 @@ class AppImage extends StatelessWidget {
   final double? decodeWidth;
   final String? semanticLabel;
 
+  /// Called in every build once there is something to see: the picture, or that it cannot load.
+  final VoidCallback? onShown;
+
+  @override
+  State<AppImage> createState() => _AppImageState();
+}
+
+class _AppImageState extends State<AppImage> {
+  /// A picture that was seen does not fade again when it comes from elsewhere, like one just sent that is now read from
+  /// the server: the old one stays until the new one is there.
+  bool _seen = false;
+
   @override
   Widget build(BuildContext context) {
-    final cacheWidth = decodeWidth == null ? null : (decodeWidth! * MediaQuery.devicePixelRatioOf(context)).round();
-    Widget frame(BuildContext context, Widget child, int? frame, bool sync) => sync
-        ? child
-        : AnimatedOpacity(
-            opacity: frame == null ? 0 : 1,
-            duration: const Duration(milliseconds: 180),
-            curve: AppMotion.curve,
-            child: child,
-          );
-    Widget broken(BuildContext context, Object _, StackTrace? _) => const _BrokenImage();
+    final cacheWidth = widget.decodeWidth == null ? null : (widget.decodeWidth! * MediaQuery.devicePixelRatioOf(context)).round();
+    Widget frame(BuildContext context, Widget child, int? frame, bool sync) {
+      if (sync || frame != null) {
+        _seen = true;
+        widget.onShown?.call();
+      }
+      if (sync) return child;
+      return AnimatedOpacity(
+        opacity: _seen ? 1 : 0,
+        duration: const Duration(milliseconds: 180),
+        curve: AppMotion.curve,
+        child: child,
+      );
+    }
+
+    Widget broken(BuildContext context, Object _, StackTrace? _) {
+      widget.onShown?.call();
+      return const _BrokenImage();
+    }
+
     // A data: link (a picture this app made itself, e.g. in the demo data) is drawn from memory: only the web can
     // load one through the network path.
-    final b = bytes ?? (url!.startsWith('data:') ? UriData.parse(url!).contentAsBytes() : null);
+    final b = widget.bytes ?? (widget.url!.startsWith('data:') ? UriData.parse(widget.url!).contentAsBytes() : null);
     if (b != null) {
       return Image.memory(
         b,
-        fit: fit,
+        fit: widget.fit,
         cacheWidth: cacheWidth,
         gaplessPlayback: true,
         frameBuilder: frame,
         errorBuilder: broken,
-        semanticLabel: semanticLabel,
+        semanticLabel: widget.semanticLabel,
       );
     }
     return Image.network(
-      url!,
-      fit: fit,
+      widget.url!,
+      fit: widget.fit,
       cacheWidth: cacheWidth,
       gaplessPlayback: true,
       frameBuilder: frame,
       errorBuilder: broken,
-      semanticLabel: semanticLabel,
+      semanticLabel: widget.semanticLabel,
       webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
     );
   }
@@ -91,49 +116,37 @@ class _BrokenImage extends StatelessWidget {
   }
 }
 
-/// Colors of a message bubble by who sent it, shared by text, picture and file bubbles.
-({Color bg, Color fg, Color meta, bool border}) bubbleColors(AppColors c, MessageSender sender) => switch (sender) {
-  MessageSender.client => (bg: c.bgSurface, fg: c.textPrimary, meta: c.textTertiary, border: true),
-  MessageSender.bot => (bg: c.bgAccentSubtle, fg: c.textPrimary, meta: c.textSecondary, border: false),
-  MessageSender.staff => (
-    bg: c.actionPrimary,
-    fg: c.textOnPrimary,
-    meta: c.textOnPrimary.withValues(alpha: 0.72),
-    border: false,
-  ),
-};
-
-/// Time and delivery of a bubble: the clock while sending, the double check once delivered.
+/// The time of a message, and what became of it ([MessageMark]) when the studio sent it.
 class BubbleMeta extends StatelessWidget {
-  const BubbleMeta({
-    super.key,
-    required this.time,
-    required this.color,
-    required this.sender,
-    this.delivered = false,
-    this.pending = false,
-  });
+  const BubbleMeta({super.key, required this.time, required this.sender, this.status}) : _onPicture = false;
+
+  /// On a dark chip over a picture.
+  const BubbleMeta.onPicture({super.key, required this.time, required this.sender, this.status}) : _onPicture = true;
 
   final String time;
-  final Color color;
   final MessageSender sender;
-  final bool delivered;
-  final bool pending;
+  final DeliveryStatus? status;
+  final bool _onPicture;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      Text(time, style: AppText.caption.copyWith(color: color)),
-      if (pending && sender != MessageSender.client) ...[
-        const SizedBox(width: Space.xs),
-        AppGlyphIcon(AppIcons.clock, size: 14, color: color, semanticLabel: 'נשלחת'),
-      ] else if (delivered && sender != MessageSender.client) ...[
-        const SizedBox(width: Space.xs),
-        AppGlyphIcon(AppIcons.checkDouble, size: 14, color: color),
+  Widget build(BuildContext context) {
+    final tones = BubbleTones.of(context, sender), status = this.status;
+    final color = _onPicture ? Palette.white : tones.quiet;
+    final line = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: Space.xs,
+      children: [
+        Text(time, style: AppText.caption.copyWith(color: color)),
+        if (status != null && sender != MessageSender.client) MessageMark(status, color: color, ground: _onPicture ? Palette.night950 : tones.ink),
       ],
-    ],
-  );
+    );
+    if (!_onPicture) return line;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xxs),
+      decoration: BoxDecoration(color: Palette.night950.withValues(alpha: 0.5), borderRadius: Radii.circular(Radii.full)),
+      child: line,
+    );
+  }
 }
 
 /// A picture in the conversation, at the picture's own shape (within limits) so the thread does not jump while it
@@ -149,8 +162,7 @@ class MediaImageBubble extends StatelessWidget {
     this.pixelHeight,
     this.caption = '',
     this.senderLabel,
-    this.delivered = false,
-    this.pending = false,
+    this.status,
     this.progress,
     this.onTap,
   });
@@ -165,8 +177,7 @@ class MediaImageBubble extends StatelessWidget {
   final int? pixelHeight;
   final String caption;
   final String? senderLabel;
-  final bool delivered;
-  final bool pending;
+  final DeliveryStatus? status;
 
   /// 0 to 1 while the file uploads; null otherwise.
   final double? progress;
@@ -185,49 +196,34 @@ class MediaImageBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final s = bubbleColors(c, sender);
+    final tones = BubbleTones.of(context, sender);
     final hasCaption = caption.trim().isNotEmpty;
     final desk = context.onDesk;
     const inner = Radii.lg - _inset;
-    final picture = ClipRRect(
-      borderRadius: Radii.circular(desk ? Radii.inner : inner),
-      child: AspectRatio(
-        aspectRatio: aspect,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            ColoredBox(color: sender == MessageSender.staff ? c.actionPrimaryPressed : desk ? c.bgSurface : c.bgSubtle),
-            if (url != null || bytes != null)
-              AppImage(url: url, bytes: bytes, decodeWidth: width, semanticLabel: hasCaption ? caption : 'תמונה'),
-            if (progress != null) ...[
-              ColoredBox(color: Palette.night950.withValues(alpha: 0.28)),
-              PositionedDirectional(
-                start: Space.md,
-                end: Space.md,
-                bottom: Space.md,
-                child: AppProgressBar(value: progress!),
+    final picture = KeptColors(
+      child: ClipRRect(
+        borderRadius: Radii.circular(desk ? Radii.inner : inner),
+        child: AspectRatio(
+          aspectRatio: aspect,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ColoredBox(color: sender == MessageSender.staff ? c.actionPrimaryPressed : desk ? c.bgSurface : c.bgSubtle),
+              PictureInk(
+                progress: progress,
+                loads: bytes == null && url != null,
+                builder: (_, shown) => url == null && bytes == null
+                    ? const SizedBox.expand()
+                    : AppImage(url: url, bytes: bytes, decodeWidth: width, semanticLabel: hasCaption ? caption : 'תמונה', onShown: shown),
               ),
-            ],
-            if (!hasCaption && !desk)
-              PositionedDirectional(
-                end: Space.sm,
-                bottom: Space.sm,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xxs),
-                  decoration: BoxDecoration(
-                    color: Palette.night950.withValues(alpha: 0.5),
-                    borderRadius: Radii.circular(Radii.full),
-                  ),
-                  child: BubbleMeta(
-                    time: time,
-                    color: Palette.white,
-                    sender: sender,
-                    delivered: delivered,
-                    pending: pending,
-                  ),
+              if (!hasCaption && !desk)
+                PositionedDirectional(
+                  end: Space.sm,
+                  bottom: Space.sm,
+                  child: BubbleMeta.onPicture(time: time, sender: sender, status: status),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -236,8 +232,8 @@ class MediaImageBubble extends StatelessWidget {
         sender: sender,
         time: time,
         senderLabel: senderLabel,
-        delivered: delivered,
-        pending: pending,
+        status: status,
+        full: true,
         width: 260,
         caption: caption,
         child: Pressable(
@@ -258,40 +254,40 @@ class MediaImageBubble extends StatelessWidget {
         builder: (_, pressed) => AnimatedScale(
           scale: pressed ? 0.985 : 1,
           duration: const Duration(milliseconds: 120),
-          child: Container(
-            width: width,
-            padding: const EdgeInsets.all(_inset),
-            decoration: BoxDecoration(
-              color: s.bg,
-              borderRadius: Radii.circular(Radii.lg),
-              border: s.border ? Border.all(color: c.borderDefault) : null,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (senderLabel != null)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(11, 5, 11, 5),
-                    child: Text(
-                      senderLabel!,
-                      style: AppText.caption.copyWith(color: s.meta, fontWeight: FontWeight.w600),
+          child: BubbleFill(
+            sender: sender,
+            status: status,
+            full: true,
+            child: Container(
+              width: width,
+              padding: const EdgeInsets.all(_inset) + BubbleTones.outline(sender),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (senderLabel != null)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(11, 5, 11, 5),
+                      child: Text(
+                        senderLabel!,
+                        style: AppText.caption.copyWith(color: tones.quiet, fontWeight: FontWeight.w600),
+                      ),
                     ),
-                  ),
-                picture,
-                if (hasCaption)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(11, Space.sm, 11, 5),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: Space.xs,
-                      children: [
-                        Text(caption, style: AppText.bodyMedium.copyWith(color: s.fg)),
-                        BubbleMeta(time: time, color: s.meta, sender: sender, delivered: delivered, pending: pending),
-                      ],
+                  picture,
+                  if (hasCaption)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(11, Space.sm, 11, 5),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: Space.xs,
+                        children: [
+                          Text(caption, style: AppText.bodyMedium.copyWith(color: tones.on)),
+                          BubbleMeta(time: time, sender: sender, status: status),
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -319,7 +315,7 @@ class MediaAlbumBubble extends StatelessWidget {
     required this.pictures,
     this.caption = '',
     this.senderLabel,
-    this.delivered = false,
+    this.status,
     this.onOpen,
   }) : assert(pictures.length >= 2);
 
@@ -328,7 +324,7 @@ class MediaAlbumBubble extends StatelessWidget {
   final List<AlbumPicture> pictures;
   final String caption;
   final String? senderLabel;
-  final bool delivered;
+  final DeliveryStatus? status;
 
   /// Called with the index in [pictures] of the tile that was tapped.
   final ValueChanged<int>? onOpen;
@@ -339,7 +335,7 @@ class MediaAlbumBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final s = bubbleColors(c, sender);
+    final tones = BubbleTones.of(context, sender);
     final hasCaption = caption.trim().isNotEmpty;
     final desk = context.onDesk;
     const inner = Radii.lg - 3;
@@ -409,72 +405,65 @@ class MediaAlbumBubble extends StatelessWidget {
       ),
     };
     final aspect = shown.length == 2 ? 2 / 1.5 : 1.0;
-    final picture = ClipRRect(
-      borderRadius: Radii.circular(desk ? Radii.inner : inner),
-      child: AspectRatio(
-        aspectRatio: aspect,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            grid,
-            if (!hasCaption && !desk)
-              PositionedDirectional(
-                end: Space.sm,
-                bottom: Space.sm,
-                child: IgnorePointer(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: Space.sm, vertical: Space.xxs),
-                    decoration: BoxDecoration(
-                      color: Palette.night950.withValues(alpha: 0.5),
-                      borderRadius: Radii.circular(Radii.full),
-                    ),
-                    child: BubbleMeta(time: time, color: Palette.white, sender: sender, delivered: delivered),
-                  ),
+    final picture = KeptColors(
+      child: ClipRRect(
+        borderRadius: Radii.circular(desk ? Radii.inner : inner),
+        child: AspectRatio(
+          aspectRatio: aspect,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              grid,
+              if (!hasCaption && !desk)
+                PositionedDirectional(
+                  end: Space.sm,
+                  bottom: Space.sm,
+                  child: IgnorePointer(child: BubbleMeta.onPicture(time: time, sender: sender, status: status)),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
     if (desk) {
-      return DeskBubble.media(sender: sender, time: time, senderLabel: senderLabel, delivered: delivered, width: 300, caption: caption, child: picture);
+      return DeskBubble.media(sender: sender, time: time, senderLabel: senderLabel, status: status, full: true, width: 300, caption: caption, child: picture);
     }
     return BubbleSide(
       sender: sender,
-      child: Container(
-        width: MediaImageBubble.width,
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(
-          color: s.bg,
-          borderRadius: Radii.circular(Radii.lg),
-          border: s.border ? Border.all(color: c.borderDefault) : null,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (senderLabel != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(11, 5, 11, 5),
-                child: Text(
-                  senderLabel!,
-                  style: AppText.caption.copyWith(color: s.meta, fontWeight: FontWeight.w600),
+      child: BubbleFill(
+        sender: sender,
+        status: status,
+        full: true,
+        child: Container(
+          width: MediaImageBubble.width,
+          padding: const EdgeInsets.all(3) + BubbleTones.outline(sender),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (senderLabel != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(11, 5, 11, 5),
+                  child: Text(
+                    senderLabel!,
+                    style: AppText.caption.copyWith(color: tones.quiet, fontWeight: FontWeight.w600),
+                  ),
                 ),
-              ),
-            picture,
-            if (hasCaption)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(11, Space.sm, 11, 5),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: Space.xs,
-                  children: [
-                    Text(caption, style: AppText.bodyMedium.copyWith(color: s.fg)),
-                    BubbleMeta(time: time, color: s.meta, sender: sender, delivered: delivered),
-                  ],
+              picture,
+              if (hasCaption)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(11, Space.sm, 11, 5),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: Space.xs,
+                    children: [
+                      Text(caption, style: AppText.bodyMedium.copyWith(color: tones.on)),
+                      BubbleMeta(time: time, sender: sender, status: status),
+                    ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -537,8 +526,7 @@ class MediaFileBubble extends StatelessWidget {
     this.bytes,
     this.caption = '',
     this.senderLabel,
-    this.delivered = false,
-    this.pending = false,
+    this.status,
     this.progress,
     this.onOpen,
     this.onDownload,
@@ -551,8 +539,7 @@ class MediaFileBubble extends StatelessWidget {
   final int? bytes;
   final String caption;
   final String? senderLabel;
-  final bool delivered;
-  final bool pending;
+  final DeliveryStatus? status;
   final double? progress;
   final VoidCallback? onOpen;
   final VoidCallback? onDownload;
@@ -560,17 +547,16 @@ class MediaFileBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final s = bubbleColors(c, sender);
+    final tones = BubbleTones.of(context, sender);
     final staff = sender == MessageSender.staff;
     final kind = MediaFileKind.of(mime);
     if (context.onDesk) {
-      final (_, ink, quiet) = DeskBubble.colors(c, sender);
+      final ink = tones.on, quiet = tones.quiet;
       return DeskBubble.media(
         sender: sender,
         time: time,
         senderLabel: senderLabel,
-        delivered: delivered,
-        pending: pending,
+        status: status,
         width: 300,
         caption: caption,
         child: Column(
@@ -621,94 +607,93 @@ class MediaFileBubble extends StatelessWidget {
       sender: sender,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 280),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(Space.sm, Space.sm, Space.sm, Space.sm),
-          decoration: BoxDecoration(
-            color: s.bg,
-            borderRadius: Radii.circular(Radii.lg),
-            border: s.border ? Border.all(color: c.borderDefault) : null,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (senderLabel != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(6, 2, 6, Space.xs),
-                  child: Text(
-                    senderLabel!,
-                    style: AppText.caption.copyWith(color: s.meta, fontWeight: FontWeight.w600),
+        child: BubbleFill(
+          sender: sender,
+          status: status,
+          child: Padding(
+            padding: const EdgeInsets.all(Space.sm) + BubbleTones.outline(sender),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (senderLabel != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 2, 6, Space.xs),
+                    child: Text(
+                      senderLabel!,
+                      style: AppText.caption.copyWith(color: tones.quiet, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                Pressable(
+                  onTap: onOpen,
+                  borderRadius: Radii.md,
+                  semanticLabel: 'פתיחת $name',
+                  builder: (_, pressed) => Container(
+                    padding: const EdgeInsets.all(Space.sm),
+                    decoration: BoxDecoration(
+                      color: staff
+                          ? c.textOnPrimary.withValues(alpha: pressed ? 0.18 : 0.12)
+                          : (pressed ? c.actionTertiaryPressed : c.bgSubtle),
+                      borderRadius: Radii.circular(Radii.md),
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: staff ? c.textOnPrimary.withValues(alpha: 0.16) : c.bgSurface,
+                            borderRadius: Radii.circular(Radii.sm),
+                          ),
+                          child: AppGlyphIcon(kind.icon, size: 22, color: staff ? c.textOnPrimary : c.textBrand),
+                        ),
+                        const SizedBox(width: Space.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                name,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppText.labelMedium.copyWith(color: tones.on),
+                              ),
+                              Text(
+                                fileMeta(name: name, mime: mime, bytes: bytes),
+                                style: AppText.caption.copyWith(color: tones.quiet),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (onDownload != null)
+                          _InlineIconButton(
+                            icon: AppIcons.download,
+                            color: staff ? c.textOnPrimary : c.iconPrimary,
+                            semanticLabel: 'שמירת הקובץ',
+                            onTap: onDownload!,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-              Pressable(
-                onTap: onOpen,
-                borderRadius: Radii.md,
-                semanticLabel: 'פתיחת $name',
-                builder: (_, pressed) => Container(
-                  padding: const EdgeInsets.all(Space.sm),
-                  decoration: BoxDecoration(
-                    color: staff
-                        ? c.textOnPrimary.withValues(alpha: pressed ? 0.18 : 0.12)
-                        : (pressed ? c.actionTertiaryPressed : c.bgSubtle),
-                    borderRadius: Radii.circular(Radii.md),
+                if (progress != null)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.xs, 0),
+                    child: AppProgressBar(value: progress!, tone: staff ? ProgressTone.onPrimary : ProgressTone.primary),
                   ),
-                  child: Row(
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(6, Space.sm, 6, 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: Space.xs,
                     children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: staff ? c.textOnPrimary.withValues(alpha: 0.16) : c.bgSurface,
-                          borderRadius: Radii.circular(Radii.sm),
-                        ),
-                        child: AppGlyphIcon(kind.icon, size: 22, color: staff ? c.textOnPrimary : c.textBrand),
-                      ),
-                      const SizedBox(width: Space.sm),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              name,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppText.labelMedium.copyWith(color: s.fg),
-                            ),
-                            Text(
-                              fileMeta(name: name, mime: mime, bytes: bytes),
-                              style: AppText.caption.copyWith(color: s.meta),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (onDownload != null)
-                        _InlineIconButton(
-                          icon: AppIcons.download,
-                          color: staff ? c.textOnPrimary : c.iconPrimary,
-                          semanticLabel: 'שמירת הקובץ',
-                          onTap: onDownload!,
-                        ),
+                      if (caption.trim().isNotEmpty) Text(caption, style: AppText.bodyMedium.copyWith(color: tones.on)),
+                      BubbleMeta(time: time, sender: sender, status: status),
                     ],
                   ),
                 ),
-              ),
-              if (progress != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(Space.xs, Space.sm, Space.xs, 0),
-                  child: AppProgressBar(value: progress!, tone: staff ? ProgressTone.onPrimary : ProgressTone.primary),
-                ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(6, Space.sm, 6, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: Space.xs,
-                  children: [
-                    if (caption.trim().isNotEmpty) Text(caption, style: AppText.bodyMedium.copyWith(color: s.fg)),
-                    BubbleMeta(time: time, color: s.meta, sender: sender, delivered: delivered, pending: pending),
-                  ],
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

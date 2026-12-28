@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_theme.dart';
-import 'app_glyph.dart';
-import 'app_icons.dart';
+import 'app_message_mark.dart';
 import 'app_message_touch.dart';
 import 'app_messaging.dart';
+import 'motion/message_ink.dart';
 
 final _strongLetter = RegExp('[A-Za-z\u00C0-\u024F\u0400-\u04FF]|[\u0590-\u08FF\uFB1D-\uFEFC]');
 final _rtlLetter = RegExp('[\u0590-\u08FF\uFB1D-\uFEFC]');
@@ -17,23 +17,14 @@ TextDirection? wordsDirection(String text) {
   return _rtlLetter.hasMatch(letter) ? TextDirection.rtl : TextDirection.ltr;
 }
 
-/// Everything under it is a message that was not sent: its [DeskBubble] has a red ring.
-class FailedMessage extends InheritedWidget {
-  const FailedMessage({super.key, required super.child});
-
-  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<FailedMessage>() != null;
-
-  @override
-  bool updateShouldNotify(FailedMessage old) => false;
-}
-
 /// A message bubble in the computer's card look, for words and for media alike: soft and without an outline, with one
 /// quiet line at its end that says who wrote, when, and what became of it. Words share that line when there is room.
 class DeskBubble extends StatelessWidget {
   /// Words.
-  const DeskBubble.words({super.key, required this.sender, required this.time, required String text, this.senderLabel, this.delivered = false, this.pending = false})
+  const DeskBubble.words({super.key, required this.sender, required this.time, required String text, this.senderLabel, this.status})
     : child = null,
       width = null,
+      full = false,
       caption = text;
 
   /// A picture, a file or a recording, [width] wide, with an optional [caption] under it.
@@ -45,8 +36,8 @@ class DeskBubble extends StatelessWidget {
     required double this.width,
     this.caption = '',
     this.senderLabel,
-    this.delivered = false,
-    this.pending = false,
+    this.status,
+    this.full = false,
   });
 
   final MessageSender sender;
@@ -55,8 +46,10 @@ class DeskBubble extends StatelessWidget {
   final double? width;
   final String caption;
   final String? senderLabel;
-  final bool delivered;
-  final bool pending;
+  final DeliveryStatus? status;
+
+  /// See [BubbleFill.full].
+  final bool full;
 
   static const double maxWidth = 460;
   static const double radius = 18;
@@ -64,17 +57,10 @@ class DeskBubble extends StatelessWidget {
   /// Around a picture or a file.
   static const double inset = 6;
 
-  /// The fill, the ink and the quiet line's colour.
-  static (Color, Color, Color) colors(AppColors c, MessageSender sender) => switch (sender) {
-    MessageSender.client => (c.bgSubtle, c.textPrimary, c.textSecondary),
-    MessageSender.bot => (c.bgAccentSubtle, c.textPrimary, c.textSecondary),
-    MessageSender.staff => (c.actionPrimary, c.textOnPrimary, c.textOnPrimary.withValues(alpha: 0.8)),
-  };
-
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, quiet) = colors(context.colors, sender);
-    final client = sender == MessageSender.client;
+    final tones = BubbleTones.of(context, sender);
+    final client = sender == MessageSender.client, status = this.status;
     final line = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -83,19 +69,16 @@ class DeskBubble extends StatelessWidget {
             [?senderLabel, time].join(' · '),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: AppText.caption.copyWith(color: quiet),
+            style: AppText.caption.copyWith(color: tones.quiet),
           ),
         ),
-        if (pending && !client) ...[
+        if (status != null && !client) ...[
           const SizedBox(width: Space.xs),
-          AppGlyphIcon(AppIcons.clock, size: 14, color: quiet, semanticLabel: 'נשלחת'),
-        ] else if (delivered && !client) ...[
-          const SizedBox(width: Space.xs),
-          AppGlyphIcon(AppIcons.checkDouble, size: 14, color: quiet),
+          MessageMark(status, color: tones.quiet, ground: tones.ink),
         ],
       ],
     );
-    final words = Text(caption, textDirection: wordsDirection(caption), textWidthBasis: TextWidthBasis.longestLine, style: AppText.bodyMedium.copyWith(color: fg));
+    final words = Text(caption, textDirection: wordsDirection(caption), textWidthBasis: TextWidthBasis.longestLine, style: AppText.bodyMedium.copyWith(color: tones.on));
     final media = child, scope = BubbleScope.of(context), quote = scope?.quote;
     final said = Wrap(alignment: WrapAlignment.end, crossAxisAlignment: WrapCrossAlignment.end, spacing: 14, runSpacing: 2, children: [words, line]);
     final Widget content = media == null
@@ -124,17 +107,6 @@ class DeskBubble extends StatelessWidget {
               ),
             ),
           );
-    Widget bubble = DecoratedBox(
-      decoration: BoxDecoration(color: bg, borderRadius: Radii.circular(radius)),
-      child: content,
-    );
-    if (FailedMessage.of(context)) {
-      bubble = Container(
-        padding: const EdgeInsets.all(2),
-        decoration: BoxDecoration(border: Border.all(color: context.colors.actionDanger, width: 1.5), borderRadius: Radii.circular(radius + 3.5)),
-        child: bubble,
-      );
-    }
     return Padding(
       // The far side stays open even in a narrow conversation, so it always shows whose side a message is on. Buttons
       // beside the bubble keep it open too.
@@ -145,7 +117,7 @@ class DeskBubble extends StatelessWidget {
           context,
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: maxWidth),
-            child: bubble,
+            child: BubbleFill(sender: sender, status: status, radius: radius, full: full, child: content),
           ),
         ),
       ),

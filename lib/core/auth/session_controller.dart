@@ -28,6 +28,12 @@ final myStaffIdProvider = Provider<String?>((ref) {
   return session is SignedIn ? session.staff.id : null;
 });
 
+/// The signed-in member's name; null while nobody is signed in.
+final myNameProvider = Provider<String?>((ref) {
+  final session = ref.watch(sessionProvider);
+  return session is SignedIn ? session.staff.name : null;
+});
+
 /// Owns who is signed in: restores the session at startup, signs in and out, and refreshes the access token.
 class SessionController extends Notifier<SessionState> {
   late final AuthRepository _auth = ref.read(authRepositoryProvider);
