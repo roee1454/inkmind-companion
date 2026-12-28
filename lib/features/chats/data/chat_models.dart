@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import '../../../ui/ui.dart';
 import '../../settings/data/customer_bot_models.dart' show BotLevel;
 
+export '../../../ui/app_message_mark.dart' show DeliveryStatus;
+
 /// Who is handling a conversation. Matches the server's `status`.
 enum ChatStatus { botActive, escalated, staffHandling, closed }
 
@@ -160,9 +162,6 @@ class BotDraft {
   final DateTime createdAt;
 }
 
-/// [sending]: shown at once on this device, not yet accepted by the server.
-enum DeliveryStatus { sending, sent, delivered, read, failed }
-
 enum MediaCategory { inspiration, verification }
 
 /// What the app knows about a message's file before it downloads it.
@@ -302,6 +301,11 @@ class ChatMessage {
   /// Made on this device (a send waiting for the server, or one that failed), not loaded from it.
   bool get local => id.startsWith(localIdPrefix);
   static const localIdPrefix = 'local-';
+
+  /// The same for a message sent from this device and for the server's copy that takes its place, so its bubble stays
+  /// the same bubble.
+  String get key => clientId == null ? id : '$localIdPrefix$clientId';
+
   bool get isImage => type == 'image';
 
   /// A file drawn as a file card: a document or a video (the app has no video player).

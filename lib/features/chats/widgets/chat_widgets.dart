@@ -337,9 +337,7 @@ class ChatBubble extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
     final time = clock(message.timestamp.toLocal());
-    final delivered = message.status == DeliveryStatus.delivered || message.status == DeliveryStatus.read;
     final senderLabel = switch (message.sender) {
       MessageSender.bot => 'הבוט',
       MessageSender.staff => message.senderName ?? 'צוות',
@@ -360,8 +358,7 @@ class ChatBubble extends StatelessWidget {
         pixelHeight: media?.height ?? local?.height,
         caption: message.body,
         senderLabel: senderLabel,
-        delivered: delivered,
-        pending: message.sending,
+        status: message.status,
         progress: message.sending ? message.progress : null,
         onTap: media != null ? onOpenImage : null,
       );
@@ -375,8 +372,7 @@ class ChatBubble extends StatelessWidget {
         bytes: media?.bytes ?? local?.bytes.length,
         caption: message.body,
         senderLabel: senderLabel,
-        delivered: delivered,
-        pending: message.sending,
+        status: message.status,
         progress: message.sending ? message.progress : null,
         onOpen: media == null || onOpenLink == null ? null : () => onOpenLink!(media.url),
         onDownload: media?.downloadUrl == null || onOpenLink == null ? null : () => onOpenLink!(media!.downloadUrl!),
@@ -386,89 +382,79 @@ class ChatBubble extends StatelessWidget {
         text: message.body,
         sender: message.sender,
         time: time,
-        delivered: delivered,
-        pending: message.sending,
+        status: message.status,
         senderLabel: senderLabel,
       );
     }
-    if (!message.failed) return bubble;
-    if (context.onDesk) return _failed(context, bubble);
+    final calm = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    // The same bubble before and after it fails, so it can empty and fill again.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: Radii.circular(Radii.lg),
-            border: Border.all(color: c.actionDanger),
-          ),
-          child: bubble,
-        ),
-        const SizedBox(height: Space.xs),
-        Pressable(
-          onTap: onRetry,
-          borderRadius: Radii.sm,
-          semanticLabel: 'שליחה מחדש',
-          builder: (_, _) => Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AppGlyphIcon(AppIcons.alertCircle, size: 14, color: c.textDanger),
-              const SizedBox(width: Space.xs),
-              Text(
-                'לא נשלחה · נסו שוב',
-                style: AppText.caption.copyWith(color: c.textDanger),
-              ),
-            ],
+        bubble,
+        AnimatedSize(
+          duration: calm ? Duration.zero : const Duration(milliseconds: 220),
+          curve: AppMotion.curve,
+          alignment: Alignment.topCenter,
+          child: AnimatedSwitcher(
+            duration: calm ? Duration.zero : const Duration(milliseconds: 300),
+            reverseDuration: Duration.zero,
+            child: message.failed ? _FailedLine(message: message, onRetry: onRetry) : const SizedBox(width: double.infinity),
           ),
         ),
-        // Why this device's send failed, as the server said it; a message the server marked failed shows its own.
-        if (message.local && (message.errorDetail ?? '').isNotEmpty)
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 280),
-            child: Text(
-              message.errorDetail!,
-              textAlign: TextAlign.end,
-              style: AppText.caption.copyWith(color: c.textDanger),
-            ),
-          ),
       ],
     );
   }
+}
 
-  Widget _failed(BuildContext context, Widget bubble) {
-    final c = context.colors;
+/// Under a message that was not sent: that it was not, and the way to send it again.
+class _FailedLine extends StatelessWidget {
+  const _FailedLine({required this.message, required this.onRetry});
+
+  final ChatMessage message;
+  final VoidCallback? onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors, desk = context.onDesk;
     // Why this device's send failed, as the server said it; a message the server marked failed shows its own.
     final why = message.local ? message.errorDetail ?? '' : '';
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        FailedMessage(child: bubble),
-        const SizedBox(height: Space.xs),
-        Pressable(
-          onTap: onRetry,
-          borderRadius: Radii.sm,
-          motion: PressMotion.none,
-          semanticLabel: 'שליחה מחדש',
-          builder: (_, _) => Padding(
-            padding: const EdgeInsets.all(Space.xs),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 6,
-              children: [
-                AppGlyphIcon(AppIcons.alertCircle, size: 16, color: c.textDanger),
-                Text('לא נשלחה · נסו שוב', style: AppText.bodySmall.copyWith(color: c.textDanger, fontWeight: FontWeight.w600)),
-              ],
+    return SizedBox(
+      width: double.infinity,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          const SizedBox(height: Space.xs),
+          Pressable(
+            onTap: onRetry,
+            borderRadius: Radii.sm,
+            motion: desk ? PressMotion.none : PressMotion.spring,
+            semanticLabel: 'שליחה מחדש',
+            builder: (_, _) => Padding(
+              padding: EdgeInsets.all(desk ? Space.xs : 0),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: desk ? 6 : Space.xs,
+                children: [
+                  AppGlyphIcon(AppIcons.alertCircle, size: desk ? 16 : 14, color: c.textDanger),
+                  Text(
+                    'לא נשלחה · נסו שוב',
+                    style: desk ? AppText.bodySmall.copyWith(color: c.textDanger, fontWeight: FontWeight.w600) : AppText.caption.copyWith(color: c.textDanger),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-        if (why.isNotEmpty)
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: DeskBubble.maxWidth),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Space.xs),
-              child: Text(why, textAlign: TextAlign.end, style: AppText.caption.copyWith(color: c.textDanger)),
+          if (why.isNotEmpty)
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: desk ? DeskBubble.maxWidth : 280),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: desk ? Space.xs : 0),
+                child: Text(why, textAlign: TextAlign.end, style: AppText.caption.copyWith(color: c.textDanger)),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -485,7 +471,6 @@ class AlbumBubble extends StatelessWidget {
     final last = messages.last;
     // WhatsApp lets each picture of an album carry its own caption; the bubble shows them one under the other.
     final caption = [for (final m in messages) if (m.body.trim().isNotEmpty) m.body.trim()].join('\n');
-    final delivered = last.status == DeliveryStatus.delivered || last.status == DeliveryStatus.read;
     return MediaAlbumBubble(
       sender: last.sender,
       time: clock(last.timestamp.toLocal()),
@@ -494,7 +479,7 @@ class AlbumBubble extends StatelessWidget {
           AlbumPicture(url: m.media!.url, width: m.media!.width, height: m.media!.height),
       ],
       caption: caption,
-      delivered: delivered,
+      status: last.status,
       onOpen: (i) => onOpenImage(messages[i]),
     );
   }

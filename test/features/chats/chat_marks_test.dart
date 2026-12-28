@@ -37,7 +37,7 @@ void main() {
     repo = _Repo(mockApiClient().api);
     final me = (await repo.list()).firstWhere((c) => c.pinnedBy.isNotEmpty).pinnedBy.single;
     final container = ProviderContainer(
-      overrides: [apiClientProvider.overrideWithValue(mockApiClient()), chatsRepositoryProvider.overrideWithValue(repo), myStaffIdProvider.overrideWithValue(me)],
+      overrides: [apiClientProvider.overrideWithValue(mockApiClient()), chatsRepositoryProvider.overrideWithValue(repo), myStaffIdProvider.overrideWithValue(me), myNameProvider.overrideWithValue(null)],
     );
     addTearDown(container.dispose);
     container.listen(visibleChatsProvider, (_, _) {});

@@ -63,31 +63,36 @@ class _ThreadDeskState extends ConsumerState<ThreadDesk> {
     final uploadError = widget.state.problems.uploadError;
     // A phone's notes about a failed message and a closed window are said here where they belong: on the message, and in
     // place of the composer.
-    final main = Column(
-      children: [
-        _head(context, place),
-        if (uploadError != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(DeskSizes.edge, Space.md, DeskSizes.edge, 0),
-            child: AppBanner(message: uploadError, tone: FeedbackTone.danger),
+    // What drips off a message lands on the foot.
+    final main = InkStage(
+      child: Column(
+        children: [
+          _head(context, place),
+          if (uploadError != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(DeskSizes.edge, Space.md, DeskSizes.edge, 0),
+              child: AppBanner(message: uploadError, tone: FeedbackTone.danger),
+            ),
+          Expanded(child: widget.messages),
+          InkFloor(
+            child: Container(
+              padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 14),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: c.borderHair)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: [
+                  if (waiting.isNotEmpty) WaitingList(items: waiting, soft: _ready || widget.hasDraft || (_onlyTemplate && !widget.state.problems.templateRejected)),
+                  ..._foot(context, questions.firstOrNull),
+                ],
+              ),
+            ),
           ),
-        Expanded(child: widget.messages),
-        Container(
-          padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, 14),
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: c.borderHair)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              if (waiting.isNotEmpty) WaitingList(items: waiting, soft: _ready || widget.hasDraft || (_onlyTemplate && !widget.state.problems.templateRejected)),
-              ..._foot(context, questions.firstOrNull),
-            ],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
     final close = place == RailPlace.always ? null : ref.read(customerRailProvider.notifier).close;
     return Stack(

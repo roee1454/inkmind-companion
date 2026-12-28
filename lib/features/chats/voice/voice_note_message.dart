@@ -31,8 +31,7 @@ class VoiceNoteMessage extends ConsumerWidget {
       onTogglePlay: playable ? () => controls.toggle(m) : null,
       onSeek: playable ? (f) => controls.seek(m, f) : null,
       onSpeed: controls.cycleSpeed,
-      delivered: m.status == DeliveryStatus.delivered || m.status == DeliveryStatus.read,
-      pending: m.sending,
+      status: m.status,
       senderLabel: switch (m.sender) {
         MessageSender.bot => 'הבוט',
         MessageSender.staff => m.senderName ?? 'צוות',

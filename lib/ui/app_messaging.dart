@@ -15,6 +15,11 @@ import 'app_menu.dart';
 import 'app_message_touch.dart';
 import 'app_voice.dart';
 import 'app_glyph.dart';
+import 'app_media.dart' show BubbleMeta;
+import 'app_message_mark.dart';
+import 'motion/ink_soft.dart' show inkFlows;
+import 'motion/ink_squiggle.dart';
+import 'motion/message_ink.dart';
 
 enum MessageSender { client, bot, staff }
 
@@ -26,8 +31,7 @@ class MessageBubble extends StatelessWidget {
     required this.text,
     required this.sender,
     required this.time,
-    this.delivered = false,
-    this.pending = false,
+    this.status,
     this.senderLabel,
   });
 
@@ -38,61 +42,40 @@ class MessageBubble extends StatelessWidget {
   final MessageSender sender;
   final String time;
 
-  /// Shows the double check on messages the studio sent.
-  final bool delivered;
-
-  /// Shows a clock: the message is on its way to the server.
-  final bool pending;
+  /// What became of it, for a message the studio sent ([MessageMark]).
+  final DeliveryStatus? status;
 
   @override
   Widget build(BuildContext context) {
-    if (context.onDesk) return DeskBubble.words(sender: sender, time: time, text: text, senderLabel: senderLabel, delivered: delivered, pending: pending);
-    final c = context.colors;
-    final (Color bg, Color fg, Color meta, bool border) = switch (sender) {
-      MessageSender.client => (c.bgSurface, c.textPrimary, c.textTertiary, true),
-      MessageSender.bot => (c.bgAccentSubtle, c.textPrimary, c.textSecondary, false),
-      MessageSender.staff => (c.actionPrimary, c.textOnPrimary, c.textOnPrimary.withValues(alpha: 0.72), false),
-    };
+    if (context.onDesk) return DeskBubble.words(sender: sender, time: time, text: text, senderLabel: senderLabel, status: status);
+    final tones = BubbleTones.of(context, sender);
     final quote = BubbleScope.of(context)?.quote;
     return BubbleSide(
       sender: sender,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 270),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: Radii.circular(Radii.lg),
-            border: border ? Border.all(color: c.borderDefault) : null,
-          ),
-          child: BubbleWords(
-            quote: quote,
-            children: [
-              if (senderLabel != null) ...[
-                Text(senderLabel!, style: AppText.caption.copyWith(color: meta, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 2),
-              ],
-              if (quote != null) ...[
-                const SizedBox(height: 2),
-                QuoteBlock(quote, onPrimary: sender == MessageSender.staff),
-                const SizedBox(height: 6),
-              ],
-              Text(text, style: AppText.bodyMedium.copyWith(color: fg)),
-              const SizedBox(height: Space.xs),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(time, style: AppText.caption.copyWith(color: meta)),
-                  if (pending && sender != MessageSender.client) ...[
-                    const SizedBox(width: Space.xs),
-                    AppGlyphIcon(AppIcons.clock, size: 14, color: meta, semanticLabel: 'נשלחת'),
-                  ] else if (delivered && sender != MessageSender.client) ...[
-                    const SizedBox(width: Space.xs),
-                    AppGlyphIcon(AppIcons.checkDouble, size: 14, color: meta),
-                  ],
+        child: BubbleFill(
+          sender: sender,
+          status: status,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 8) + BubbleTones.outline(sender),
+            child: BubbleWords(
+              quote: quote,
+              children: [
+                if (senderLabel != null) ...[
+                  Text(senderLabel!, style: AppText.caption.copyWith(color: tones.quiet, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
                 ],
-              ),
-            ],
+                if (quote != null) ...[
+                  const SizedBox(height: 2),
+                  QuoteBlock(quote, onPrimary: sender == MessageSender.staff),
+                  const SizedBox(height: 6),
+                ],
+                Text(text, style: AppText.bodyMedium.copyWith(color: tones.on)),
+                const SizedBox(height: Space.xs),
+                BubbleMeta(time: time, sender: sender, status: status),
+              ],
+            ),
           ),
         ),
       ),
@@ -192,12 +175,21 @@ class QuotedText extends StatelessWidget {
   }
 }
 
-/// "The customer is typing" bubble with three pulsing dots.
+/// "The bot is typing": a bubble with three pulsing dots, or with a line of ink that is written over and over in the looks
+/// where ink moves. The message it becomes grows out of it ([MessageArrival.from]).
 class TypingIndicator extends StatefulWidget {
   const TypingIndicator({super.key, this.sender = MessageSender.client});
 
   /// Who is typing: the customer's bubble starts on the reading side, the bot's ends on the studio's side.
   final MessageSender sender;
+
+  /// How big its bubble is.
+  static Size sizeOf(BuildContext context, MessageSender sender) => switch ((context.onDesk, sender)) {
+    (true, MessageSender.client) => const Size(58, 40),
+    (true, _) => const Size(156, 40),
+    (false, MessageSender.client) => const Size(56, 36),
+    (false, _) => const Size(104, 48),
+  };
 
   @override
   State<TypingIndicator> createState() => _TypingIndicatorState();
@@ -218,8 +210,8 @@ class _TypingIndicatorState extends State<TypingIndicator> with SingleTickerProv
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    final studio = widget.sender != MessageSender.client;
-    final dots = AnimatedBuilder(
+    final studio = widget.sender != MessageSender.client, desk = context.onDesk;
+    final Widget dots = inkFlows(context) ? InkSquiggle(width: 30, strokeWidth: 2.4, color: Theme.of(context).brightness == Brightness.dark ? Palette.azure300 : Palette.azure600) : AnimatedBuilder(
       animation: _anim,
       builder: (_, _) => Row(
         mainAxisSize: MainAxisSize.min,
@@ -239,43 +231,20 @@ class _TypingIndicatorState extends State<TypingIndicator> with SingleTickerProv
         ],
       ),
     );
-    if (context.onDesk) {
-      return Align(
-        alignment: studio ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-        child: Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(color: DeskBubble.colors(c, widget.sender).$1, borderRadius: Radii.circular(DeskBubble.radius)),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: Space.sm,
-            children: [
-              if (studio) Text('הבוט מקליד…', style: context.under.copyWith(color: c.textSecondary)),
-              dots,
-            ],
-          ),
-        ),
-      );
-    }
+    final says = studio ? Text('הבוט מקליד…', maxLines: 1, style: (desk ? context.under : context.meta).copyWith(color: c.textSecondary)) : null;
     return Align(
       alignment: studio ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-      child: Container(
-        width: studio ? 104 : 56,
-        height: studio ? 48 : 36,
-        decoration: BoxDecoration(
-          color: studio ? c.bgAccentSubtle : c.bgSurface,
-          borderRadius: Radii.circular(Radii.lg),
-          border: studio ? null : Border.all(color: c.borderDefault),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (studio) ...[
-              Text('הבוט מקליד…', style: context.meta.copyWith(color: c.textSecondary)),
-              const SizedBox(height: 2),
-            ],
-            dots,
-          ],
+      child: BubbleFill(
+        sender: widget.sender,
+        radius: desk ? DeskBubble.radius : Radii.lg,
+        child: SizedBox.fromSize(
+          size: TypingIndicator.sizeOf(context, widget.sender),
+          child: Flex(
+            direction: desk ? Axis.horizontal : Axis.vertical,
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: desk ? Space.sm : 2,
+            children: [?says, dots],
+          ),
         ),
       ),
     );

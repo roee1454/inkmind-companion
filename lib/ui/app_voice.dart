@@ -9,9 +9,15 @@ import 'app_bubble.dart';
 import 'app_desk.dart';
 import 'app_feedback.dart';
 import 'app_icons.dart';
+import 'app_media.dart' show BubbleMeta;
+import 'app_message_mark.dart';
 import 'app_message_touch.dart';
 import 'app_messaging.dart';
+import 'motion/ink_live.dart';
+import 'motion/ink_soft.dart' show inkFlows;
 import 'motion/ink_squiggle.dart';
+import 'motion/message_ink.dart';
+import 'motion/message_room.dart';
 import 'pressable.dart';
 import 'app_glyph.dart';
 
@@ -89,7 +95,10 @@ List<int> waveformFromLevels(
 /// The bars of a voice note, filled up to [progress]. Time runs left to right in Hebrew too, as on every media player
 /// (Material and Apple keep playback controls and timelines unmirrored). Tapping or dragging seeks, when [onSeek] is
 /// given; the knob shows only while the note is the one playing or paused part-way.
-class VoiceWaveform extends StatelessWidget {
+///
+/// In the looks where ink moves each bar fills from its foot when its moment comes, those around it swell, and there is no
+/// knob; the bars of a note that just arrived rise one after the other.
+class VoiceWaveform extends StatefulWidget {
   const VoiceWaveform({
     super.key,
     required this.waveform,
@@ -97,6 +106,7 @@ class VoiceWaveform extends StatelessWidget {
     required this.played,
     required this.unplayed,
     this.knob,
+    this.playing = false,
     this.onSeek,
     this.height = 28,
   });
@@ -108,33 +118,87 @@ class VoiceWaveform extends StatelessWidget {
 
   /// The knob's colour; null hides it.
   final Color? knob;
+  final bool playing;
   final ValueChanged<double>? onSeek;
   final double height;
 
   @override
+  State<VoiceWaveform> createState() => _VoiceWaveformState();
+}
+
+class _VoiceWaveformState extends State<VoiceWaveform> with SingleTickerProviderStateMixin {
+  late final _clock = InkClock(this, _step);
+  final _swell = InkSpring(0, stiffness: 320, damping: 0.5);
+
+  /// How far the bars have risen.
+  double _up = 1;
+  bool _begun = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final flows = inkFlows(context), arrival = MessageArrival.of(context);
+    if (!_begun && flows && arrival != null) {
+      // After the bubble itself.
+      _up = -0.22 - arrival.after / 0.55;
+      _clock.wake();
+    }
+    _begun = true;
+    if (!flows) _up = 1;
+    _follow();
+  }
+
+  @override
+  void didUpdateWidget(VoiceWaveform old) {
+    super.didUpdateWidget(old);
+    if (old.playing != widget.playing) _follow();
+  }
+
+  void _follow() {
+    final to = widget.playing && inkFlows(context) ? 1.0 : 0.0;
+    if (_swell.to == to) return;
+    _swell.to = to;
+    _clock.wake();
+  }
+
+  bool _step(double dt) {
+    _up = math.min(1, _up + dt / 0.55);
+    _swell.step(dt);
+    if (_up < 1 || !_swell.still) return true;
+    _swell.jump(_swell.to);
+    return false;
+  }
+
+  @override
+  void dispose() {
+    _clock.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final flows = inkFlows(context), seek = widget.onSeek;
     return LayoutBuilder(
       builder: (context, box) {
-        double fraction(Offset local) =>
-            (local.dx / box.maxWidth).clamp(0.0, 1.0);
+        double fraction(Offset local) => (local.dx / box.maxWidth).clamp(0.0, 1.0);
 
         final paint = CustomPaint(
-          size: Size(box.maxWidth, height),
+          size: Size(box.maxWidth, widget.height),
           painter: _WaveformPainter(
-            bars: waveform.isEmpty
-                ? List.filled(voiceWaveformBars, 0)
-                : waveform,
-            progress: progress.clamp(0.0, 1.0),
-            played: played,
-            unplayed: unplayed,
-            knob: knob,
+            this,
+            bars: widget.waveform.isEmpty ? List.filled(voiceWaveformBars, 0) : widget.waveform,
+            progress: widget.progress.clamp(0.0, 1.0),
+            played: widget.played,
+            unplayed: widget.unplayed,
+            knob: flows ? null : widget.knob,
+            flows: flows,
           ),
         );
-        if (onSeek == null) return paint;
+        if (seek == null) return paint;
         return GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTapDown: (d) => onSeek!(fraction(d.localPosition)),
-          onHorizontalDragUpdate: (d) => onSeek!(fraction(d.localPosition)),
+          onTapDown: (d) => seek(fraction(d.localPosition)),
+          onHorizontalDragUpdate: (d) => seek(fraction(d.localPosition)),
           child: paint,
         );
       },
@@ -143,41 +207,49 @@ class VoiceWaveform extends StatelessWidget {
 }
 
 class _WaveformPainter extends CustomPainter {
-  _WaveformPainter({
+  _WaveformPainter(
+    this.state, {
     required this.bars,
     required this.progress,
     required this.played,
     required this.unplayed,
     required this.knob,
-  });
+    required this.flows,
+  }) : super(repaint: state._clock);
 
+  final _VoiceWaveformState state;
   final List<int> bars;
   final double progress;
   final Color played;
   final Color unplayed;
   final Color? knob;
+  final bool flows;
 
   @override
   void paint(Canvas canvas, Size size) {
     final slot = size.width / bars.length;
     final width = math.max(2.0, slot * 0.58);
-    final paint = Paint()..strokeCap = StrokeCap.round;
+    final paint = Paint(), up = math.max(0.0, state._up);
     for (var i = 0; i < bars.length; i++) {
+      final away = i + 0.5 - progress * bars.length;
+      final risen = up == 1 ? 1.0 : inkEaseOut((up * 1.8 - i / bars.length * 0.8).clamp(0.0, 1.0));
+      final swollen = 1 + 0.38 * state._swell.x * math.exp(-away * away / 3.2);
       // A quiet bar still shows, so silence reads as a line and not as nothing.
-      final h = math.max(width, size.height * (bars[i].clamp(0, 100) / 100));
-      final x = slot * i + slot / 2;
-      paint.color = (i + 0.5) / bars.length <= progress ? played : unplayed;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(
-            center: Offset(x, size.height / 2),
-            width: width,
-            height: h,
-          ),
-          Radius.circular(width / 2),
-        ),
-        paint,
+      final h = math.max(width, size.height * (bars[i].clamp(0, 100) / 100)) * risen * swollen;
+      final bar = RRect.fromRectAndRadius(
+        Rect.fromCenter(center: Offset(slot * i + slot / 2, size.height / 2), width: width, height: h),
+        Radius.circular(width / 2),
       );
+      final full = flows ? (progress * bars.length - i).clamp(0.0, 1.0) : (away <= 0 ? 1.0 : 0.0);
+      if (full < 1) canvas.drawRRect(bar, paint..color = unplayed);
+      if (full <= 0) continue;
+      if (full < 1) {
+        canvas
+          ..save()
+          ..clipRect(Rect.fromLTRB(bar.left, bar.bottom - h * full, bar.right, bar.bottom));
+      }
+      canvas.drawRRect(bar, paint..color = played);
+      if (full < 1) canvas.restore();
     }
     if (knob != null) {
       final x = size.width * progress;
@@ -195,7 +267,8 @@ class _WaveformPainter extends CustomPainter {
       old.bars != bars ||
       old.played != played ||
       old.unplayed != unplayed ||
-      old.knob != knob;
+      old.knob != knob ||
+      old.flows != flows;
 }
 
 /// A voice note in the conversation: play or pause, the waveform (tap or drag to jump), its length or where playback is,
@@ -215,8 +288,7 @@ class VoiceNoteBubble extends StatelessWidget {
     this.onTogglePlay,
     this.onSeek,
     this.onSpeed,
-    this.delivered = false,
-    this.pending = false,
+    this.status,
     this.senderLabel,
   });
 
@@ -238,23 +310,14 @@ class VoiceNoteBubble extends StatelessWidget {
   final VoidCallback? onTogglePlay;
   final ValueChanged<double>? onSeek;
   final VoidCallback? onSpeed;
-  final bool delivered;
-  final bool pending;
+  final DeliveryStatus? status;
   final String? senderLabel;
 
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
     final staff = sender == MessageSender.staff;
-    final (Color bg, Color meta, bool border) = switch (sender) {
-      MessageSender.client => (c.bgSurface, c.textTertiary, true),
-      MessageSender.bot => (c.bgAccentSubtle, c.textSecondary, false),
-      MessageSender.staff => (
-        c.actionPrimary,
-        c.textOnPrimary.withValues(alpha: 0.72),
-        false,
-      ),
-    };
+    final meta = BubbleTones.of(context, sender).quiet;
     final played = staff ? c.textOnPrimary : c.textBrand;
     final unplayed = staff
         ? c.textOnPrimary.withValues(alpha: 0.36)
@@ -276,8 +339,7 @@ class VoiceNoteBubble extends StatelessWidget {
         sender: sender,
         time: time,
         senderLabel: senderLabel,
-        delivered: delivered,
-        pending: pending,
+        status: status,
         width: 288,
         // A timeline, so left to right like every player (see [VoiceWaveform]).
         child: Directionality(
@@ -299,10 +361,11 @@ class VoiceNoteBubble extends StatelessWidget {
                   played: played,
                   unplayed: unplayed,
                   knob: active ? played : null,
+                  playing: playing,
                   onSeek: onTogglePlay == null ? null : onSeek,
                 ),
               ),
-              Text(length, style: numbers.copyWith(color: DeskBubble.colors(c, sender).$3)),
+              Text(length, style: numbers),
               if (active && onSpeed != null) _SpeedChip(speed: speed, onTap: onSpeed!, staff: staff) else const SizedBox(width: Space.xs),
             ],
           ),
@@ -312,97 +375,81 @@ class VoiceNoteBubble extends StatelessWidget {
 
     return BubbleSide(
       sender: sender,
-      child: Container(
-        width: 264,
-        padding: const EdgeInsets.fromLTRB(10, 10, 14, 8),
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: Radii.circular(Radii.lg),
-          border: border ? Border.all(color: c.borderDefault) : null,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (senderLabel != null)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(start: 4, bottom: 4),
-                child: Text(
-                  senderLabel!,
-                  style: AppText.caption.copyWith(
-                    color: meta,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            // A timeline, so left to right like every player (see [VoiceWaveform]); only the sender label reads Hebrew.
-            Directionality(
-              textDirection: TextDirection.ltr,
-              child: Row(
-                children: [
-                  _PlayButton(
-                    playing: playing,
-                    loading: loading,
-                    onTap: onTogglePlay,
-                    fill: staff ? c.textOnPrimary : c.actionPrimary,
-                    glyph: staff ? c.actionPrimary : c.textOnPrimary,
-                  ),
-                  const SizedBox(width: Space.sm),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 6),
-                        VoiceWaveform(
-                          waveform: waveform,
-                          progress: progress,
-                          played: played,
-                          unplayed: unplayed,
-                          knob: active ? played : null,
-                          onSeek: onTogglePlay == null ? null : onSeek,
-                        ),
-                        const SizedBox(height: Space.xs),
-                        Row(
-                          children: [
-                            Text(
-                              length,
-                              style: numbers,
-                            ),
-                            if (active && onSpeed != null) ...[
-                              const SizedBox(width: Space.sm),
-                              _SpeedChip(
-                                speed: speed,
-                                onTap: onSpeed!,
-                                staff: staff,
-                              ),
-                            ],
-                            const Spacer(),
-                            Text(
-                              time,
-                              style: AppText.caption.copyWith(color: meta),
-                            ),
-                            if (pending && sender != MessageSender.client) ...[
-                              const SizedBox(width: Space.xs),
-                              AppGlyphIcon(
-                                AppIcons.clock,
-                                size: 14,
-                                color: meta,
-                                semanticLabel: 'נשלחת',
-                              ),
-                            ] else if (delivered &&
-                                sender != MessageSender.client) ...[
-                              const SizedBox(width: Space.xs),
-                              AppGlyphIcon(AppIcons.checkDouble, size: 14, color: meta),
-                            ],
-                          ],
-                        ),
-                      ],
+      child: BubbleFill(
+        sender: sender,
+        status: status,
+        child: Container(
+          width: 264,
+          padding: const EdgeInsets.fromLTRB(10, 10, 14, 8) + BubbleTones.outline(sender),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (senderLabel != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 4, bottom: 4),
+                  child: Text(
+                    senderLabel!,
+                    style: AppText.caption.copyWith(
+                      color: meta,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ],
+                ),
+              // A timeline, so left to right like every player (see [VoiceWaveform]); only the sender label reads Hebrew.
+              Directionality(
+                textDirection: TextDirection.ltr,
+                child: Row(
+                  children: [
+                    _PlayButton(
+                      playing: playing,
+                      loading: loading,
+                      onTap: onTogglePlay,
+                      fill: staff ? c.textOnPrimary : c.actionPrimary,
+                      glyph: staff ? c.actionPrimary : c.textOnPrimary,
+                    ),
+                    const SizedBox(width: Space.sm),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 6),
+                          VoiceWaveform(
+                            waveform: waveform,
+                            progress: progress,
+                            played: played,
+                            unplayed: unplayed,
+                            knob: active ? played : null,
+                    playing: playing,
+                            onSeek: onTogglePlay == null ? null : onSeek,
+                          ),
+                          const SizedBox(height: Space.xs),
+                          Row(
+                            children: [
+                              Text(
+                                length,
+                                style: numbers,
+                              ),
+                              if (active && onSpeed != null) ...[
+                                const SizedBox(width: Space.sm),
+                                _SpeedChip(
+                                  speed: speed,
+                                  onTap: onSpeed!,
+                                  staff: staff,
+                                ),
+                              ],
+                              const Spacer(),
+                              BubbleMeta(time: time, sender: sender, status: status),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
